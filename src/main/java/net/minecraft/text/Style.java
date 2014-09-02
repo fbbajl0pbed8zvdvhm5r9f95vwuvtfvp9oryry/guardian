@@ -2,6 +2,7 @@ package net.minecraft.text;
 
 import net.fabricmc.api.EnvType;
 import net.fabricmc.api.Environment;
+import net.minecraft.class_4896;
 import net.minecraft.util.Formatting;
 
 public class Style {
@@ -14,7 +15,8 @@ public class Style {
     private Boolean obfuscated;
     private ClickEvent clickEvent;
     private HoverEvent hoverEvent;
-    private static final Style ROOT = new RootStyle();
+    private String insertion;
+    private static final Style ROOT = new class_4896();
 
     public Formatting getColor() {
         return this.formatting == null ? this.getParent().getColor() : this.formatting;
@@ -59,6 +61,10 @@ public class Style {
         return this.hoverEvent == null ? this.getParent().getHoverEvent() : this.hoverEvent;
     }
 
+    public String getInsertion() {
+        return this.insertion == null ? this.getParent().getInsertion() : this.insertion;
+    }
+
     public Style setFormatting(Formatting var1) {
         this.formatting = var1;
         return this;
@@ -96,6 +102,11 @@ public class Style {
 
     public Style setHoverEvent(HoverEvent var1) {
         this.hoverEvent = var1;
+        return this;
+    }
+
+    public Style setInsertion(String var1) {
+        this.insertion = var1;
         return this;
     }
 
@@ -160,6 +171,8 @@ public class Style {
             + this.getClickEvent()
             + ", hoverEvent="
             + this.getHoverEvent()
+            + ", insertion="
+            + this.getInsertion()
             + '}';
     }
 
@@ -181,7 +194,8 @@ public class Style {
             && this.isStrikethrough() == var2.isStrikethrough()
             && this.isUnderlined() == var2.isUnderlined()
             && (this.getClickEvent() != null ? this.getClickEvent().equals(var2.getClickEvent()) : var2.getClickEvent() == null)
-            && (this.getHoverEvent() != null ? this.getHoverEvent().equals(var2.getHoverEvent()) : var2.getHoverEvent() == null);
+            && (this.getHoverEvent() != null ? this.getHoverEvent().equals(var2.getHoverEvent()) : var2.getHoverEvent() == null)
+            && (this.getInsertion() != null ? this.getInsertion().equals(var2.getInsertion()) : var2.getInsertion() == null);
     }
 
     @Override
@@ -193,7 +207,8 @@ public class Style {
         var1 = 31 * var1 + this.strikethrough.hashCode();
         var1 = 31 * var1 + this.obfuscated.hashCode();
         var1 = 31 * var1 + this.clickEvent.hashCode();
-        return 31 * var1 + this.hoverEvent.hashCode();
+        var1 = 31 * var1 + this.hoverEvent.hashCode();
+        return 31 * var1 + this.insertion.hashCode();
     }
 
     public Style deepCopy() {
@@ -207,6 +222,7 @@ public class Style {
         var1.clickEvent = this.clickEvent;
         var1.hoverEvent = this.hoverEvent;
         var1.parent = this.parent;
+        var1.insertion = this.insertion;
         return var1;
     }
 
@@ -220,6 +236,7 @@ public class Style {
         var1.setFormatting(this.getColor());
         var1.setClickEvent(this.getClickEvent());
         var1.setHoverEvent(this.getHoverEvent());
+        var1.setInsertion(this.getInsertion());
         return var1;
     }
 }

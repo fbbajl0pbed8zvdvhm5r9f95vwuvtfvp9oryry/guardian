@@ -19,8 +19,8 @@ public class TraderOfferList extends ArrayList {
     public TradeOffer getValidRecipe(ItemStack var1, ItemStack var2, int var3) {
         if (var3 > 0 && var3 < this.size()) {
             TradeOffer var6 = (TradeOffer)this.get(var3);
-            return var1.getItem() != var6.getFirstStack().getItem()
-                    || (var2 != null || var6.hasSecondStack()) && (!var6.hasSecondStack() || var2 == null || var6.getSecondStack().getItem() != var2.getItem())
+            return !ItemStack.equalsIgnoreNbt(var1, var6.getFirstStack())
+                    || (var2 != null || var6.hasSecondStack()) && (!var6.hasSecondStack() || !ItemStack.equalsIgnoreNbt(var2, var6.getSecondStack()))
                     || var1.count < var6.getFirstStack().count
                     || var6.hasSecondStack() && var2.count < var6.getSecondStack().count
                 ? null
@@ -29,35 +29,17 @@ public class TraderOfferList extends ArrayList {
 
         for (int var4 = 0; var4 < this.size(); var4++) {
             TradeOffer var5 = (TradeOffer)this.get(var4);
-            if (var1.getItem() == var5.getFirstStack().getItem()
+            if (ItemStack.equalsIgnoreNbt(var1, var5.getFirstStack())
                 && var1.count >= var5.getFirstStack().count
                 && (
                     !var5.hasSecondStack() && var2 == null
-                        || var5.hasSecondStack()
-                            && var2 != null
-                            && var5.getSecondStack().getItem() == var2.getItem()
-                            && var2.count >= var5.getSecondStack().count
+                        || var5.hasSecondStack() && ItemStack.equalsIgnoreNbt(var2, var5.getSecondStack()) && var2.count >= var5.getSecondStack().count
                 )) {
                 return var5;
             }
         }
 
         return null;
-    }
-
-    public void method_3562(TradeOffer var1) {
-        for (int var2 = 0; var2 < this.size(); var2++) {
-            TradeOffer var3 = (TradeOffer)this.get(var2);
-            if (var1.method_6391(var3)) {
-                if (var1.method_3551(var3)) {
-                    this.set(var2, var1);
-                }
-
-                return;
-            }
-        }
-
-        this.add(var1);
     }
 
     public void toPacket(PacketByteBuf var1) {
@@ -74,6 +56,8 @@ public class TraderOfferList extends ArrayList {
             }
 
             var1.writeBoolean(var3.isDisabled());
+            var1.writeInt(var3.getUses());
+            var1.writeInt(var3.getMaxUses());
         }
     }
 
@@ -91,12 +75,14 @@ public class TraderOfferList extends ArrayList {
             }
 
             boolean var7 = var0.readBoolean();
-            TradeOffer var8 = new TradeOffer(var4, var6, var5);
+            int var8 = var0.readInt();
+            int var9 = var0.readInt();
+            TradeOffer var10 = new TradeOffer(var4, var6, var5, var8, var9);
             if (var7) {
-                var8.clearUses();
+                var10.clearUses();
             }
 
-            var1.add(var8);
+            var1.add(var10);
         }
 
         return var1;

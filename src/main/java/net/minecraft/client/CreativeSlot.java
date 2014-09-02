@@ -54,8 +54,13 @@ class CreativeSlot extends Slot {
     }
 
     @Override
-    public Texture method_3297() {
-        return this.slot.method_3297();
+    public int getMaxStackAmount(ItemStack var1) {
+        return this.slot.getMaxStackAmount(var1);
+    }
+
+    @Override
+    public String getBackgroundSprite() {
+        return this.slot.getBackgroundSprite();
     }
 
     @Override

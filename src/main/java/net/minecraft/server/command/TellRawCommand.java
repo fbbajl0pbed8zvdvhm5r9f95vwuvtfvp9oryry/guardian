@@ -10,6 +10,8 @@ import net.minecraft.command.SyntaxException;
 import net.minecraft.entity.player.ServerPlayerEntity;
 import net.minecraft.server.MinecraftServer;
 import net.minecraft.text.Text;
+import net.minecraft.util.ChatSerializer;
+import net.minecraft.util.math.BlockPos;
 import org.apache.commons.lang3.exception.ExceptionUtils;
 
 public class TellRawCommand extends AbstractCommand {
@@ -35,18 +37,19 @@ public class TellRawCommand extends AbstractCommand {
         }
 
         ServerPlayerEntity var3 = getPlayer(var1, var2[0]);
-        String var4 = method_8408(var1, var2, 1);
+        String var4 = method_10706(var2, 1);
 
         try {
             Text var5 = class_1983.method_7479(var4);
-            var3.sendMessage(var5);
-        } catch (JsonParseException var6) {
-            throw new SyntaxException("commands.tellraw.jsonException", ExceptionUtils.getRootCause(var6).getMessage());
+            var3.sendMessage(ChatSerializer.process(var1, var5, var3));
+        } catch (JsonParseException var7) {
+            Throwable var6 = ExceptionUtils.getRootCause(var7);
+            throw new SyntaxException("commands.tellraw.jsonException", var6 == null ? "" : var6.getMessage());
         }
     }
 
     @Override
-    public List method_3276(CommandSource var1, String[] var2) {
+    public List getAutoCompleteHints(CommandSource var1, String[] var2, BlockPos var3) {
         return var2.length == 1 ? method_2894(var2, MinecraftServer.getServer().getPlayerNames()) : null;
     }
 

@@ -2,7 +2,6 @@ package net.minecraft.network;
 
 import com.google.common.collect.BiMap;
 import com.google.common.collect.HashBiMap;
-import com.google.common.collect.Iterables;
 import com.google.common.collect.Maps;
 import gnu.trove.map.TIntObjectMap;
 import gnu.trove.map.hash.TIntObjectHashMap;
@@ -15,70 +14,39 @@ public enum NetworkState {
     STATUS(1),
     LOGIN(2);
 
-    private static final TIntObjectMap TYPE = new TIntObjectHashMap();
+    private static final TIntObjectMap field_22433 = new TIntObjectHashMap();
     private static final Map PACKET_TO_STATE = Maps.newHashMap();
     private final int stateId;
-    private final BiMap CLIENT_TO_SERVER = HashBiMap.create();
-    private final BiMap SERVER_TO_CLIENT = HashBiMap.create();
+    private final Map packetClasses = Maps.newEnumMap(NetworkSide.class);
 
     NetworkState(int var3) {
         this.stateId = var3;
     }
 
-    protected NetworkState registerClientToServer(int var1, Class var2) {
-        if (this.CLIENT_TO_SERVER.containsKey(var1)) {
-            String var4 = "Serverbound packet ID " + var1 + " is already assigned to " + this.CLIENT_TO_SERVER.get(var1) + "; cannot re-assign to " + var2;
+    protected NetworkState register(NetworkSide var1, Class var2) {
+        BiMap var3 = (BiMap)this.packetClasses.get(var1);
+        if (var3 == null) {
+            var3 = HashBiMap.create();
+            this.packetClasses.put(var1, var3);
+        }
+
+        if (var3.containsValue(var2)) {
+            String var4 = var1 + " packet " + var2 + " is already known to ID " + var3.inverse().get(var2);
             LogManager.getLogger().fatal(var4);
             throw new IllegalArgumentException(var4);
-        } else if (this.CLIENT_TO_SERVER.containsValue(var2)) {
-            String var3 = "Serverbound packet "
-                + var2
-                + " is already assigned to ID "
-                + this.CLIENT_TO_SERVER.inverse().get(var2)
-                + "; cannot re-assign to "
-                + var1;
-            LogManager.getLogger().fatal(var3);
-            throw new IllegalArgumentException(var3);
         } else {
-            this.CLIENT_TO_SERVER.put(var1, var2);
+            var3.put(var3.size(), var2);
             return this;
         }
     }
 
-    protected NetworkState registerServerToClient(int var1, Class var2) {
-        if (this.SERVER_TO_CLIENT.containsKey(var1)) {
-            String var4 = "Clientbound packet ID " + var1 + " is already assigned to " + this.SERVER_TO_CLIENT.get(var1) + "; cannot re-assign to " + var2;
-            LogManager.getLogger().fatal(var4);
-            throw new IllegalArgumentException(var4);
-        } else if (this.SERVER_TO_CLIENT.containsValue(var2)) {
-            String var3 = "Clientbound packet "
-                + var2
-                + " is already assigned to ID "
-                + this.SERVER_TO_CLIENT.inverse().get(var2)
-                + "; cannot re-assign to "
-                + var1;
-            LogManager.getLogger().fatal(var3);
-            throw new IllegalArgumentException(var3);
-        } else {
-            this.SERVER_TO_CLIENT.put(var1, var2);
-            return this;
-        }
+    public Integer getRawId(NetworkSide var1, Packet var2) {
+        return (Integer)((BiMap)this.packetClasses.get(var1)).inverse().get(var2.getClass());
     }
 
-    public BiMap getClientToServer() {
-        return this.CLIENT_TO_SERVER;
-    }
-
-    public BiMap getServerToClient() {
-        return this.SERVER_TO_CLIENT;
-    }
-
-    public BiMap getReceivablePackets(boolean var1) {
-        return var1 ? this.getServerToClient() : this.getClientToServer();
-    }
-
-    public BiMap getSendablePackets(boolean var1) {
-        return var1 ? this.getClientToServer() : this.getServerToClient();
+    public Packet createPacket(NetworkSide var1, int var2) {
+        Class var3 = (Class)((BiMap)this.packetClasses.get(var1)).get(var2);
+        return var3 == null ? null : (Packet)var3.newInstance();
     }
 
     public int getId() {
@@ -86,7 +54,7 @@ public enum NetworkState {
     }
 
     public static NetworkState byId(int var0) {
-        return (NetworkState)TYPE.get(var0);
+        return (NetworkState)field_22433.get(var0);
     }
 
     public static NetworkState getPacketHandlerState(Packet var0) {
@@ -95,14 +63,22 @@ public enum NetworkState {
 
     static {
         for (NetworkState var3 : values()) {
-            TYPE.put(var3.getId(), var3);
+            field_22433.put(var3.getId(), var3);
 
-            for (Class var5 : Iterables.concat(var3.getServerToClient().values(), var3.getClientToServer().values())) {
-                if (PACKET_TO_STATE.containsKey(var5) && PACKET_TO_STATE.get(var5) != var3) {
-                    throw new Error("Packet " + var5 + " is already assigned to protocol " + PACKET_TO_STATE.get(var5) + " - can't reassign to " + var3);
+            for (NetworkSide var5 : var3.packetClasses.keySet()) {
+                for (Class var7 : ((BiMap)var3.packetClasses.get(var5)).values()) {
+                    if (PACKET_TO_STATE.containsKey(var7) && PACKET_TO_STATE.get(var7) != var3) {
+                        throw new Error("Packet " + var7 + " is already assigned to protocol " + PACKET_TO_STATE.get(var7) + " - can't reassign to " + var3);
+                    }
+
+                    try {
+                        var7.newInstance();
+                    } catch (Throwable var9) {
+                        throw new Error("Packet " + var7 + " fails instantiation checks! " + var7);
+                    }
+
+                    PACKET_TO_STATE.put(var7, var3);
                 }
-
-                PACKET_TO_STATE.put(var5, var3);
             }
         }
     }

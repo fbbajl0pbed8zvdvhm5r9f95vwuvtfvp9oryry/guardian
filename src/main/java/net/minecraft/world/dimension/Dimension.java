@@ -10,7 +10,9 @@ import net.minecraft.world.LayeredBiomeSource;
 import net.minecraft.world.World;
 import net.minecraft.world.biome.Biome;
 import net.minecraft.world.biome.SingletonBiomeSource;
+import net.minecraft.world.border.WorldBorder;
 import net.minecraft.world.chunk.ChunkProvider;
+import net.minecraft.world.chunk.DebugChunkGenerator;
 import net.minecraft.world.chunk.FlatChunkGenerator;
 import net.minecraft.world.chunk.SurfaceChunkGenerator;
 import net.minecraft.world.gen.FlatWorldHelper;
@@ -18,15 +20,15 @@ import net.minecraft.world.level.LevelGeneratorType;
 
 public abstract class Dimension {
     public static final float[] MOON_PHASE_TO_SIZE = new float[]{1.0F, 0.75F, 0.5F, 0.25F, 0.0F, 0.25F, 0.5F, 0.75F};
-    public World world;
-    public LevelGeneratorType generatorType;
-    public String generatorOptions;
-    public LayeredBiomeSource biomeSource;
-    public boolean waterVaporizes;
-    public boolean hasNoSkylight;
-    public float[] lightLevelToBrightness = new float[16];
-    public int dimensionType;
-    private float[] backgroundColor = new float[4];
+    protected World world;
+    private LevelGeneratorType generatorType;
+    private String generatorOptions;
+    protected LayeredBiomeSource biomeSource;
+    protected boolean waterVaporizes;
+    protected boolean hasNoSkylight;
+    protected final float[] lightLevelToBrightness = new float[16];
+    protected int dimensionType;
+    private final float[] backgroundColor = new float[4];
 
     public final void copyFromWorld(World var1) {
         this.world = var1;
@@ -46,22 +48,31 @@ public abstract class Dimension {
     }
 
     protected void init() {
-        if (this.world.getLevelProperties().getGeneratorType() == LevelGeneratorType.FLAT) {
-            FlatWorldHelper var1 = FlatWorldHelper.getHelper(this.world.getLevelProperties().getGeneratorOptions());
-            this.biomeSource = new SingletonBiomeSource(Biome.byId(var1.getBiomeId()), 0.5F);
+        LevelGeneratorType var1 = this.world.getLevelProperties().getGeneratorType();
+        if (var1 == LevelGeneratorType.FLAT) {
+            FlatWorldHelper var2 = FlatWorldHelper.getHelper(this.world.getLevelProperties().getGeneratorOptions());
+            this.biomeSource = new SingletonBiomeSource(Biome.getBiomeById(var2.getBiomeId(), Biome.DEFAULT), 0.5F);
+        } else if (var1 == LevelGeneratorType.DEBUG) {
+            this.biomeSource = new SingletonBiomeSource(Biome.PLAINS, 0.0F);
         } else {
             this.biomeSource = new LayeredBiomeSource(this.world);
         }
     }
 
     public ChunkProvider createChunkGenerator() {
-        return this.generatorType == LevelGeneratorType.FLAT
-            ? new FlatChunkGenerator(this.world, this.world.getSeed(), this.world.getLevelProperties().hasStructures(), this.generatorOptions)
-            : new SurfaceChunkGenerator(this.world, this.world.getSeed(), this.world.getLevelProperties().hasStructures());
+        if (this.generatorType == LevelGeneratorType.FLAT) {
+            return new FlatChunkGenerator(this.world, this.world.getSeed(), this.world.getLevelProperties().hasStructures(), this.generatorOptions);
+        } else if (this.generatorType == LevelGeneratorType.DEBUG) {
+            return new DebugChunkGenerator(this.world);
+        } else {
+            return this.generatorType == LevelGeneratorType.CUSTOMIZED
+                ? new SurfaceChunkGenerator(this.world, this.world.getSeed(), this.world.getLevelProperties().hasStructures(), this.generatorOptions)
+                : new SurfaceChunkGenerator(this.world, this.world.getSeed(), this.world.getLevelProperties().hasStructures(), this.generatorOptions);
+        }
     }
 
     public boolean isSpawnableBlock(int var1, int var2) {
-        return this.world.method_3650(var1, var2) == Blocks.GRASS;
+        return this.world.getBlockAt(new BlockPos(var1, 0, var2)) == Blocks.GRASS;
     }
 
     public float getSkyAngle(long var1, float var3) {
@@ -110,21 +121,14 @@ public abstract class Dimension {
     @Environment(EnvType.CLIENT)
     public Vec3d getFogColor(float var1, float var2) {
         float var3 = MathHelper.cos(var1 * (float) Math.PI * 2.0F) * 2.0F + 0.5F;
-        if (var3 < 0.0F) {
-            var3 = 0.0F;
-        }
-
-        if (var3 > 1.0F) {
-            var3 = 1.0F;
-        }
-
+        var3 = MathHelper.clamp(var3, 0.0F, 1.0F);
         float var4 = 0.7529412F;
         float var5 = 0.84705883F;
         float var6 = 1.0F;
         var4 *= var3 * 0.94F + 0.06F;
         var5 *= var3 * 0.94F + 0.06F;
         var6 *= var3 * 0.91F + 0.09F;
-        return this.world.method_22399().method_22408(var4, var5, var6);
+        return new Vec3d(var4, var5, var6);
     }
 
     public boolean containsWorldSpawn() {
@@ -151,17 +155,12 @@ public abstract class Dimension {
         return true;
     }
 
-    public BlockPos getWorldSpawn() {
+    public BlockPos getForcedSpawnPoint() {
         return null;
     }
 
     public int getAverageYLevel() {
         return this.generatorType == LevelGeneratorType.FLAT ? 4 : 64;
-    }
-
-    @Environment(EnvType.CLIENT)
-    public boolean hasVoidFog() {
-        return this.generatorType != LevelGeneratorType.FLAT && !this.hasNoSkylight;
     }
 
     @Environment(EnvType.CLIENT)
@@ -175,5 +174,31 @@ public abstract class Dimension {
     }
 
     public abstract String getName();
+
+    public abstract String getPersistentStateSuffix();
+
+    public LayeredBiomeSource getBiomeSource() {
+        return this.biomeSource;
+    }
+
+    public boolean doesWaterVaporize() {
+        return this.waterVaporizes;
+    }
+
+    public boolean hasNoSkylight() {
+        return this.hasNoSkylight;
+    }
+
+    public float[] getLightLevelToBrightness() {
+        return this.lightLevelToBrightness;
+    }
+
+    public int getType() {
+        return this.dimensionType;
+    }
+
+    public WorldBorder createWorldBorder() {
+        return new WorldBorder();
+    }
 }
 

@@ -1,27 +1,28 @@
 package net.minecraft.recipe;
 
+import com.google.common.collect.Lists;
 import java.util.ArrayList;
-import net.minecraft.block.WoolBlock;
 import net.minecraft.entity.passive.SheepEntity;
 import net.minecraft.inventory.CraftingInventory;
 import net.minecraft.item.ArmorItem;
 import net.minecraft.item.ArmorMaterial;
 import net.minecraft.item.ItemStack;
 import net.minecraft.item.Items;
+import net.minecraft.util.DyeColor;
 import net.minecraft.world.World;
 
 public class ArmorDyeRecipeType implements RecipeType {
     @Override
     public boolean matches(CraftingInventory var1, World var2) {
         ItemStack var3 = null;
-        ArrayList var4 = new ArrayList();
+        ArrayList var4 = Lists.newArrayList();
 
         for (int var5 = 0; var5 < var1.getInvSize(); var5++) {
             ItemStack var6 = var1.getInvStack(var5);
             if (var6 != null) {
                 if (var6.getItem() instanceof ArmorItem) {
                     ArmorItem var7 = (ArmorItem)var6.getItem();
-                    if (var7.method_4602() != ArmorMaterial.CLOTH || var3 != null) {
+                    if (var7.method_4602() != ArmorMaterial.LEATHER || var3 != null) {
                         return false;
                     }
 
@@ -52,7 +53,7 @@ public class ArmorDyeRecipeType implements RecipeType {
             if (var8 != null) {
                 if (var8.getItem() instanceof ArmorItem) {
                     var6 = (ArmorItem)var8.getItem();
-                    if (var6.method_4602() != ArmorMaterial.CLOTH || var2 != null) {
+                    if (var6.method_4602() != ArmorMaterial.LEATHER || var2 != null) {
                         return null;
                     }
 
@@ -74,7 +75,7 @@ public class ArmorDyeRecipeType implements RecipeType {
                         return null;
                     }
 
-                    float[] var17 = SheepEntity.field_3706[WoolBlock.method_6467(var8.getData())];
+                    float[] var17 = SheepEntity.getDyedColor(DyeColor.getById(var8.getData()));
                     int var20 = (int)(var17[0] * 255.0F);
                     int var22 = (int)(var17[1] * 255.0F);
                     int var24 = (int)(var17[2] * 255.0F);
@@ -114,6 +115,20 @@ public class ArmorDyeRecipeType implements RecipeType {
     @Override
     public ItemStack getOutput() {
         return null;
+    }
+
+    @Override
+    public ItemStack[] getRemainders(CraftingInventory var1) {
+        ItemStack[] var2 = new ItemStack[var1.getInvSize()];
+
+        for (int var3 = 0; var3 < var2.length; var3++) {
+            ItemStack var4 = var1.getInvStack(var3);
+            if (var4 != null && var4.getItem().isFood()) {
+                var2[var3] = new ItemStack(var4.getItem().getRecipeRemainder());
+            }
+        }
+
+        return var2;
     }
 }
 

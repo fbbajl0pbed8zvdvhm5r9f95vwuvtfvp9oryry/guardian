@@ -34,6 +34,10 @@ public class LevelSummary implements Comparable {
         return this.displayName;
     }
 
+    public long getSizeOnDisk() {
+        return this.sizeOnDisk;
+    }
+
     public boolean requiresConversion() {
         return this.requiresConversion;
     }

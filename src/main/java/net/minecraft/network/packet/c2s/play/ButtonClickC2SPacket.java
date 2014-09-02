@@ -6,7 +6,7 @@ import net.minecraft.network.Packet;
 import net.minecraft.network.listener.ServerPlayPacketListener;
 import net.minecraft.util.PacketByteBuf;
 
-public class ButtonClickC2SPacket extends Packet {
+public class ButtonClickC2SPacket implements Packet {
     private int syncId;
     private int buttonId;
 
@@ -33,11 +33,6 @@ public class ButtonClickC2SPacket extends Packet {
     public void write(PacketByteBuf var1) {
         var1.writeByte(this.syncId);
         var1.writeByte(this.buttonId);
-    }
-
-    @Override
-    public String dataToString() {
-        return String.format("id=%d, button=%d", this.syncId, this.buttonId);
     }
 
     public int getSyncId() {

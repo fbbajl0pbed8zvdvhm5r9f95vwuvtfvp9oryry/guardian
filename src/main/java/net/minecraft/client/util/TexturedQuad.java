@@ -2,6 +2,7 @@ package net.minecraft.client.util;
 
 import net.fabricmc.api.EnvType;
 import net.fabricmc.api.Environment;
+import net.minecraft.client.render.BufferBuilder;
 import net.minecraft.client.render.Tessellator;
 import net.minecraft.client.util.math.TexturePosition;
 import net.minecraft.util.math.Vec3d;
@@ -37,23 +38,23 @@ public class TexturedQuad {
         this.positions = var1;
     }
 
-    public void method_1179(Tessellator var1, float var2) {
+    public void draw(BufferBuilder var1, float var2) {
         Vec3d var3 = this.positions[1].position.reverseSubtract(this.positions[0].position);
         Vec3d var4 = this.positions[1].position.reverseSubtract(this.positions[2].position);
         Vec3d var5 = var4.crossProduct(var3).normalize();
-        var1.begin();
+        var1.method_21806();
         if (this.field_1507) {
-            var1.normal(-((float)var5.x), -((float)var5.y), -((float)var5.z));
+            var1.method_21808(-((float)var5.x), -((float)var5.y), -((float)var5.z));
         } else {
-            var1.normal((float)var5.x, (float)var5.y, (float)var5.z);
+            var1.method_21808((float)var5.x, (float)var5.y, (float)var5.z);
         }
 
         for (int var6 = 0; var6 < 4; var6++) {
             TexturePosition var7 = this.positions[var6];
-            var1.vertex((float)var7.position.x * var2, (float)var7.position.y * var2, (float)var7.position.z * var2, var7.u, var7.v);
+            var1.method_9728(var7.position.x * var2, var7.position.y * var2, var7.position.z * var2, var7.u, var7.v);
         }
 
-        var1.end();
+        Tessellator.getInstance().method_9927();
     }
 }
 

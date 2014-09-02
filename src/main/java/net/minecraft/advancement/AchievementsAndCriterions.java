@@ -1,6 +1,6 @@
 package net.minecraft.advancement;
 
-import java.util.ArrayList;
+import com.google.common.collect.Lists;
 import java.util.List;
 import net.minecraft.block.Blocks;
 import net.minecraft.item.ItemStack;
@@ -12,7 +12,7 @@ public class AchievementsAndCriterions {
     public static int minRow;
     public static int maxColumn;
     public static int maxRow;
-    public static List ACHIEVEMENTS = new ArrayList();
+    public static List ACHIEVEMENTS = Lists.newArrayList();
     /**
      * Achieved when opening the inventory
      */
@@ -152,6 +152,12 @@ public class AchievementsAndCriterions {
      */
     public static Achievement EXPLORE_ALL_BIOMES = new Achievement("achievement.exploreAllBiomes", "exploreAllBiomes", 4, 8, Items.DIAMOND_BOOTS, THE_END)
         .setJsonElementProvider(JsonSet.class)
+        .challenge()
+        .addStat();
+    /**
+     * Achieved when all kinds of entities have been killed
+     */
+    public static Achievement OVERPOWERED = new Achievement("achievement.overpowered", "overpowered", 6, 4, Items.GOLDEN_APPLE, BUILD_BETTER_PICKAXE)
         .challenge()
         .addStat();
 

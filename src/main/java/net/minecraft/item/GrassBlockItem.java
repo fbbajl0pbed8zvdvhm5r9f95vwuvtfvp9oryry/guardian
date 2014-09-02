@@ -3,7 +3,6 @@ package net.minecraft.item;
 import net.fabricmc.api.EnvType;
 import net.fabricmc.api.Environment;
 import net.minecraft.block.Block;
-import net.minecraft.client.Texture;
 
 public class GrassBlockItem extends BlockItem {
     private final Block coloredBlock;
@@ -21,13 +20,7 @@ public class GrassBlockItem extends BlockItem {
     @Environment(EnvType.CLIENT)
     @Override
     public int getDisplayColor(ItemStack var1, int var2) {
-        return this.coloredBlock.method_459(var1.getData());
-    }
-
-    @Environment(EnvType.CLIENT)
-    @Override
-    public Texture getTexture(int var1) {
-        return this.coloredBlock.getTexture(0, var1);
+        return this.coloredBlock.getColor(this.coloredBlock.stateFromData(var1.getData()));
     }
 
     @Override

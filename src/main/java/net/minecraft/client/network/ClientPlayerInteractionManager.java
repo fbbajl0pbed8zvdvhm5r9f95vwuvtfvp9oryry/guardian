@@ -3,14 +3,16 @@ package net.minecraft.client.network;
 import net.fabricmc.api.EnvType;
 import net.fabricmc.api.Environment;
 import net.minecraft.class_2062;
+import net.minecraft.class_2589;
 import net.minecraft.block.Block;
+import net.minecraft.block.BlockState;
 import net.minecraft.block.material.Material;
 import net.minecraft.client.MinecraftClient;
 import net.minecraft.client.sound.PositionedSoundInstance;
 import net.minecraft.client.world.ClientWorld;
 import net.minecraft.entity.Entity;
 import net.minecraft.entity.passive.HorseBaseEntity;
-import net.minecraft.entity.player.ControllablePlayerEntity;
+import net.minecraft.entity.player.ClientPlayerEntity;
 import net.minecraft.entity.player.PlayerEntity;
 import net.minecraft.item.BlockItem;
 import net.minecraft.item.ItemStack;
@@ -23,8 +25,10 @@ import net.minecraft.network.packet.c2s.play.PlayerInteractBlockC2SPacket;
 import net.minecraft.network.packet.c2s.play.PlayerInteractEntityC2SPacket;
 import net.minecraft.network.packet.c2s.play.UpdateSelectedSlotC2SPacket;
 import net.minecraft.stat.StatHandler;
-import net.minecraft.text.LiteralText;
 import net.minecraft.util.Identifier;
+import net.minecraft.util.hit.BlockHitResult;
+import net.minecraft.util.math.BlockPos;
+import net.minecraft.util.math.Direction;
 import net.minecraft.util.math.Vec3d;
 import net.minecraft.world.GameMode;
 import net.minecraft.world.World;
@@ -33,9 +37,7 @@ import net.minecraft.world.World;
 public class ClientPlayerInteractionManager {
     private final MinecraftClient client;
     private final ClientPlayNetworkHandler networkHandler;
-    private int field_1648 = -1;
-    private int field_1649 = -1;
-    private int field_1650 = -1;
+    private BlockPos currentBreakingPos = new BlockPos(-1, -1, -1);
     private ItemStack selectedStack;
     private float currentBreakingProgress;
     private float blockBreakingSoundCooldown;
@@ -49,9 +51,9 @@ public class ClientPlayerInteractionManager {
         this.networkHandler = var2;
     }
 
-    public static void method_1225(MinecraftClient var0, ClientPlayerInteractionManager var1, int var2, int var3, int var4, int var5) {
-        if (!var0.world.method_3638(var0.field_3805, var2, var3, var4, var5)) {
-            var1.method_1223(var2, var3, var4, var5);
+    public static void breakBlockOrFire(MinecraftClient var0, ClientPlayerInteractionManager var1, BlockPos var2, Direction var3) {
+        if (!var0.world.extinguishFire(var0.player, var2, var3)) {
+            var1.breakBlock(var2, var3);
         }
     }
 
@@ -60,12 +62,12 @@ public class ClientPlayerInteractionManager {
     }
 
     public boolean isSpectator() {
-        return false;
+        return this.gameMode == GameMode.SPECTATOR;
     }
 
     public void setGameMode(GameMode var1) {
         this.gameMode = var1;
-        this.gameMode.gameModeAbilities(this.client.field_3805.abilities);
+        this.gameMode.gameModeAbilities(this.client.player.abilities);
     }
 
     public void flipPlayer(PlayerEntity var1) {
@@ -76,151 +78,172 @@ public class ClientPlayerInteractionManager {
         return this.gameMode.canBeDamaged();
     }
 
-    public boolean method_1223(int var1, int var2, int var3, int var4) {
-        if (this.gameMode.isAdventure() && !this.client.field_3805.method_4579(var1, var2, var3)) {
-            return false;
-        }
+    public boolean breakBlock(BlockPos var1, Direction var2) {
+        if (this.gameMode.isAdventure()) {
+            if (this.gameMode == GameMode.SPECTATOR) {
+                return false;
+            }
 
-        if (this.gameMode.isCreative()
-            && this.client.field_3805.getStackInHand() != null
-            && this.client.field_3805.getStackInHand().getItem() instanceof SwordItem) {
-            return false;
-        }
+            if (!this.client.player.canModifyWorld()) {
+                Block var3 = this.client.world.getBlockState(var1).getBlock();
+                ItemStack var4 = this.client.player.getMainHandStack();
+                if (var4 == null) {
+                    return false;
+                }
 
-        ClientWorld var5 = this.client.world;
-        Block var6 = var5.getBlock(var1, var2, var3);
-        if (var6.getMaterial() == Material.AIR) {
-            return false;
-        }
-
-        var5.dispatchEvent(2001, var1, var2, var3, Block.getIdByBlock(var6) + (var5.getBlockData(var1, var2, var3) << 12));
-        int var7 = var5.getBlockData(var1, var2, var3);
-        boolean var8 = var5.method_4722(var1, var2, var3);
-        if (var8) {
-            var6.onDestroyed(var5, var1, var2, var3, var7);
-        }
-
-        this.field_1649 = -1;
-        if (!this.gameMode.isCreative()) {
-            ItemStack var9 = this.client.field_3805.getMainHandStack();
-            if (var9 != null) {
-                var9.method_3417(var5, var6, var1, var2, var3, this.client.field_3805);
-                if (var9.count == 0) {
-                    this.client.field_3805.removeSelectedSlotItem();
+                if (!var4.canDestroy(var3)) {
+                    return false;
                 }
             }
         }
 
-        return var8;
+        if (this.gameMode.isCreative() && this.client.player.getStackInHand() != null && this.client.player.getStackInHand().getItem() instanceof SwordItem) {
+            return false;
+        }
+
+        ClientWorld var8 = this.client.world;
+        BlockState var9 = var8.getBlockState(var1);
+        Block var5 = var9.getBlock();
+        if (var5.getMaterial() == Material.AIR) {
+            return false;
+        }
+
+        var8.syncGlobalEvent(2001, var1, Block.getByBlockState(var9));
+        boolean var6 = var8.setAir(var1);
+        if (var6) {
+            var5.onBreakByPlayer(var8, var1, var9);
+        }
+
+        this.currentBreakingPos = new BlockPos(this.currentBreakingPos.getX(), -1, this.currentBreakingPos.getZ());
+        if (!this.gameMode.isCreative()) {
+            ItemStack var7 = this.client.player.getMainHandStack();
+            if (var7 != null) {
+                var7.onBlockBroken(var8, var5, var1, this.client.player);
+                if (var7.count == 0) {
+                    this.client.player.removeSelectedSlotItem();
+                }
+            }
+        }
+
+        return var6;
     }
 
-    public void method_1235(int var1, int var2, int var3, int var4) {
-        if (!this.gameMode.isAdventure() || this.client.field_3805.method_4579(var1, var2, var3)) {
-            if (this.gameMode.isCreative()) {
-                this.networkHandler.sendPacket(new PlayerActionC2SPacket(0, var1, var2, var3, var4));
-                method_1225(this.client, this, var1, var2, var3, var4);
-                this.blockBreakingCooldown = 5;
-            } else if (!this.breakingBlock || !this.method_4278(var1, var2, var3)) {
-                if (this.breakingBlock) {
-                    this.networkHandler.sendPacket(new PlayerActionC2SPacket(1, this.field_1648, this.field_1649, this.field_1650, var4));
+    public boolean attackBlock(BlockPos var1, Direction var2) {
+        if (this.gameMode.isAdventure()) {
+            if (this.gameMode == GameMode.SPECTATOR) {
+                return false;
+            }
+
+            if (!this.client.player.canModifyWorld()) {
+                Block var3 = this.client.world.getBlockState(var1).getBlock();
+                ItemStack var4 = this.client.player.getMainHandStack();
+                if (var4 == null) {
+                    return false;
                 }
 
-                this.networkHandler.sendPacket(new PlayerActionC2SPacket(0, var1, var2, var3, var4));
-                Block var5 = this.client.world.getBlock(var1, var2, var3);
-                boolean var6 = var5.getMaterial() != Material.AIR;
-                if (var6 && this.currentBreakingProgress == 0.0F) {
-                    var5.onBlockBreakStart(this.client.world, var1, var2, var3, this.client.field_3805);
-                }
-
-                if (var6 && var5.method_405(this.client.field_3805, this.client.field_3805.world, var1, var2, var3) >= 1.0F) {
-                    this.method_1223(var1, var2, var3, var4);
-                } else {
-                    this.breakingBlock = true;
-                    this.field_1648 = var1;
-                    this.field_1649 = var2;
-                    this.field_1650 = var3;
-                    this.selectedStack = this.client.field_3805.getStackInHand();
-                    this.currentBreakingProgress = 0.0F;
-                    this.blockBreakingSoundCooldown = 0.0F;
-                    this.client
-                        .world
-                        .method_3698(
-                            this.client.field_3805.getEntityId(),
-                            this.field_1648,
-                            this.field_1649,
-                            this.field_1650,
-                            (int)(this.currentBreakingProgress * 10.0F) - 1
-                        );
+                if (!var4.canDestroy(var3)) {
+                    return false;
                 }
             }
         }
+
+        if (!this.client.world.getWorldBorder().contains(var1)) {
+            return false;
+        }
+
+        if (this.gameMode.isCreative()) {
+            this.networkHandler.sendPacket(new PlayerActionC2SPacket(class_2589.START_DESTROY_BLOCK, var1, var2));
+            breakBlockOrFire(this.client, this, var1, var2);
+            this.blockBreakingCooldown = 5;
+        } else if (!this.breakingBlock || !this.isCurrentlyBreaking(var1)) {
+            if (this.breakingBlock) {
+                this.networkHandler.sendPacket(new PlayerActionC2SPacket(class_2589.ABORT_DESTROY_BLOCK, this.currentBreakingPos, var2));
+            }
+
+            this.networkHandler.sendPacket(new PlayerActionC2SPacket(class_2589.START_DESTROY_BLOCK, var1, var2));
+            Block var5 = this.client.world.getBlockState(var1).getBlock();
+            boolean var6 = var5.getMaterial() != Material.AIR;
+            if (var6 && this.currentBreakingProgress == 0.0F) {
+                var5.onBlockBreakStart(this.client.world, var1, this.client.player);
+            }
+
+            if (var6 && var5.calcBlockBreakingData(this.client.player, this.client.player.world, var1) >= 1.0F) {
+                this.breakBlock(var1, var2);
+            } else {
+                this.breakingBlock = true;
+                this.currentBreakingPos = var1;
+                this.selectedStack = this.client.player.getStackInHand();
+                this.currentBreakingProgress = 0.0F;
+                this.blockBreakingSoundCooldown = 0.0F;
+                this.client
+                    .world
+                    .setBlockBreakingInfo(this.client.player.getEntityId(), this.currentBreakingPos, (int)(this.currentBreakingProgress * 10.0F) - 1);
+            }
+        }
+
+        return true;
     }
 
     public void cancelBlockBreaking() {
         if (this.breakingBlock) {
-            this.networkHandler.sendPacket(new PlayerActionC2SPacket(1, this.field_1648, this.field_1649, this.field_1650, -1));
+            this.networkHandler.sendPacket(new PlayerActionC2SPacket(class_2589.ABORT_DESTROY_BLOCK, this.currentBreakingPos, Direction.DOWN));
+            this.breakingBlock = false;
+            this.currentBreakingProgress = 0.0F;
+            this.client.world.setBlockBreakingInfo(this.client.player.getEntityId(), this.currentBreakingPos, -1);
         }
-
-        this.breakingBlock = false;
-        this.currentBreakingProgress = 0.0F;
-        this.client.world.method_3698(this.client.field_3805.getEntityId(), this.field_1648, this.field_1649, this.field_1650, -1);
     }
 
-    public void method_1239(int var1, int var2, int var3, int var4) {
+    public boolean updateBlockBreakingProgress(BlockPos var1, Direction var2) {
         this.syncSelectedSlot();
         if (this.blockBreakingCooldown > 0) {
             this.blockBreakingCooldown--;
-        } else if (this.gameMode.isCreative()) {
+            return true;
+        }
+
+        if (this.gameMode.isCreative() && this.client.world.getWorldBorder().contains(var1)) {
             this.blockBreakingCooldown = 5;
-            this.networkHandler.sendPacket(new PlayerActionC2SPacket(0, var1, var2, var3, var4));
-            method_1225(this.client, this, var1, var2, var3, var4);
-        } else {
-            if (this.method_4278(var1, var2, var3)) {
-                Block var5 = this.client.world.getBlock(var1, var2, var3);
-                if (var5.getMaterial() == Material.AIR) {
-                    this.breakingBlock = false;
-                    return;
-                }
+            this.networkHandler.sendPacket(new PlayerActionC2SPacket(class_2589.START_DESTROY_BLOCK, var1, var2));
+            breakBlockOrFire(this.client, this, var1, var2);
+            return true;
+        }
 
-                this.currentBreakingProgress = this.currentBreakingProgress
-                    + var5.method_405(this.client.field_3805, this.client.field_3805.world, var1, var2, var3);
-                if (this.blockBreakingSoundCooldown % 4.0F == 0.0F) {
-                    this.client
-                        .getSoundManager()
-                        .play(
-                            new PositionedSoundInstance(
-                                new Identifier(var5.soundGroup.getStepId()),
-                                (var5.soundGroup.getVolume() + 1.0F) / 8.0F,
-                                var5.soundGroup.getPitch() * 0.5F,
-                                var1 + 0.5F,
-                                var2 + 0.5F,
-                                var3 + 0.5F
-                            )
-                        );
-                }
-
-                this.blockBreakingSoundCooldown++;
-                if (this.currentBreakingProgress >= 1.0F) {
-                    this.breakingBlock = false;
-                    this.networkHandler.sendPacket(new PlayerActionC2SPacket(2, var1, var2, var3, var4));
-                    this.method_1223(var1, var2, var3, var4);
-                    this.currentBreakingProgress = 0.0F;
-                    this.blockBreakingSoundCooldown = 0.0F;
-                    this.blockBreakingCooldown = 5;
-                }
-
-                this.client
-                    .world
-                    .method_3698(
-                        this.client.field_3805.getEntityId(),
-                        this.field_1648,
-                        this.field_1649,
-                        this.field_1650,
-                        (int)(this.currentBreakingProgress * 10.0F) - 1
-                    );
-            } else {
-                this.method_1235(var1, var2, var3, var4);
+        if (this.isCurrentlyBreaking(var1)) {
+            Block var3 = this.client.world.getBlockState(var1).getBlock();
+            if (var3.getMaterial() == Material.AIR) {
+                this.breakingBlock = false;
+                return false;
             }
+
+            this.currentBreakingProgress = this.currentBreakingProgress + var3.calcBlockBreakingData(this.client.player, this.client.player.world, var1);
+            if (this.blockBreakingSoundCooldown % 4.0F == 0.0F) {
+                this.client
+                    .getSoundManager()
+                    .play(
+                        new PositionedSoundInstance(
+                            new Identifier(var3.soundGroup.getStepId()),
+                            (var3.soundGroup.getVolume() + 1.0F) / 8.0F,
+                            var3.soundGroup.getPitch() * 0.5F,
+                            var1.getX() + 0.5F,
+                            var1.getY() + 0.5F,
+                            var1.getZ() + 0.5F
+                        )
+                    );
+            }
+
+            this.blockBreakingSoundCooldown++;
+            if (this.currentBreakingProgress >= 1.0F) {
+                this.breakingBlock = false;
+                this.networkHandler.sendPacket(new PlayerActionC2SPacket(class_2589.STOP_DESTROY_BLOCK, var1, var2));
+                this.breakBlock(var1, var2);
+                this.currentBreakingProgress = 0.0F;
+                this.blockBreakingSoundCooldown = 0.0F;
+                this.blockBreakingCooldown = 5;
+            }
+
+            this.client.world.setBlockBreakingInfo(this.client.player.getEntityId(), this.currentBreakingPos, (int)(this.currentBreakingProgress * 10.0F) - 1);
+            return true;
+        } else {
+            return this.attackBlock(var1, var2);
         }
     }
 
@@ -232,71 +255,79 @@ public class ClientPlayerInteractionManager {
         this.syncSelectedSlot();
         if (this.networkHandler.getClientConnection().isOpen()) {
             this.networkHandler.getClientConnection().tick();
-        } else if (this.networkHandler.getClientConnection().getDisconnectReason() != null) {
-            this.networkHandler.getClientConnection().getPacketListener().onDisconnected(this.networkHandler.getClientConnection().getDisconnectReason());
         } else {
-            this.networkHandler.getClientConnection().getPacketListener().onDisconnected(new LiteralText("Disconnected from server"));
+            this.networkHandler.getClientConnection().handleDisconnection();
         }
     }
 
-    private boolean method_4278(int var1, int var2, int var3) {
-        ItemStack var4 = this.client.field_3805.getStackInHand();
-        boolean var5 = this.selectedStack == null && var4 == null;
-        if (this.selectedStack != null && var4 != null) {
-            var5 = var4.getItem() == this.selectedStack.getItem()
-                && ItemStack.equalsIgnoreDamage(var4, this.selectedStack)
-                && (var4.isDamageable() || var4.getData() == this.selectedStack.getData());
+    private boolean isCurrentlyBreaking(BlockPos var1) {
+        ItemStack var2 = this.client.player.getStackInHand();
+        boolean var3 = this.selectedStack == null && var2 == null;
+        if (this.selectedStack != null && var2 != null) {
+            var3 = var2.getItem() == this.selectedStack.getItem()
+                && ItemStack.equalsIgnoreDamage(var2, this.selectedStack)
+                && (var2.isDamageable() || var2.getData() == this.selectedStack.getData());
         }
 
-        return var1 == this.field_1648 && var2 == this.field_1649 && var3 == this.field_1650 && var5;
+        return var1.equals(this.currentBreakingPos) && var3;
     }
 
     private void syncSelectedSlot() {
-        int var1 = this.client.field_3805.inventory.selectedSlot;
+        int var1 = this.client.player.inventory.selectedSlot;
         if (var1 != this.lastSelectedSlot) {
             this.lastSelectedSlot = var1;
             this.networkHandler.sendPacket(new UpdateSelectedSlotC2SPacket(this.lastSelectedSlot));
         }
     }
 
-    public boolean method_1229(PlayerEntity var1, World var2, ItemStack var3, int var4, int var5, int var6, int var7, Vec3d var8) {
+    public boolean onRightClick(ClientPlayerEntity var1, ClientWorld var2, ItemStack var3, BlockPos var4, Direction var5, Vec3d var6) {
         this.syncSelectedSlot();
-        float var9 = (float)var8.x - var4;
-        float var10 = (float)var8.y - var5;
-        float var11 = (float)var8.z - var6;
-        boolean var12 = false;
-        if ((!var1.isSneaking() || var1.getStackInHand() == null)
-            && var2.getBlock(var4, var5, var6).onActivated(var2, var4, var5, var6, var1, var7, var9, var10, var11)) {
-            var12 = true;
+        float var7 = (float)(var6.x - var4.getX());
+        float var8 = (float)(var6.y - var4.getY());
+        float var9 = (float)(var6.z - var4.getZ());
+        boolean var10 = false;
+        if (!this.client.world.getWorldBorder().contains(var4)) {
+            return false;
         }
 
-        if (!var12 && var3 != null && var3.getItem() instanceof BlockItem) {
-            BlockItem var13 = (BlockItem)var3.getItem();
-            if (!var13.method_3463(var2, var4, var5, var6, var7, var1, var3)) {
-                return false;
+        if (this.gameMode != GameMode.SPECTATOR) {
+            BlockState var11 = var2.getBlockState(var4);
+            if ((!var1.isSneaking() || var1.getStackInHand() == null) && var11.getBlock().onUse(var2, var4, var11, var1, var5, var7, var8, var9)) {
+                var10 = true;
+            }
+
+            if (!var10 && var3 != null && var3.getItem() instanceof BlockItem) {
+                BlockItem var12 = (BlockItem)var3.getItem();
+                if (!var12.canPlaceItemBlock(var2, var4, var5, var1, var3)) {
+                    return false;
+                }
             }
         }
 
-        this.networkHandler.sendPacket(new PlayerInteractBlockC2SPacket(var4, var5, var6, var7, var1.inventory.getMainHandStack(), var9, var10, var11));
-        if (var12) {
+        this.networkHandler.sendPacket(new PlayerInteractBlockC2SPacket(var4, var5.getId(), var1.inventory.getMainHandStack(), var7, var8, var9));
+        if (var10 || this.gameMode == GameMode.SPECTATOR) {
             return true;
         } else if (var3 == null) {
             return false;
         } else if (this.gameMode.isCreative()) {
-            int var16 = var3.getData();
-            int var14 = var3.count;
-            boolean var15 = var3.method_3413(var1, var2, var4, var5, var6, var7, var9, var10, var11);
-            var3.setDamage(var16);
-            var3.count = var14;
-            return var15;
+            int var14 = var3.getData();
+            int var15 = var3.count;
+            boolean var13 = var3.use(var1, var2, var4, var5, var7, var8, var9);
+            var3.setDamage(var14);
+            var3.count = var15;
+            return var13;
         } else {
-            return var3.method_3413(var1, var2, var4, var5, var6, var7, var9, var10, var11);
+            return var3.use(var1, var2, var4, var5, var7, var8, var9);
         }
     }
 
     public boolean interactItem(PlayerEntity var1, World var2, ItemStack var3) {
+        if (this.gameMode == GameMode.SPECTATOR) {
+            return false;
+        }
+
         this.syncSelectedSlot();
-        this.networkHandler.sendPacket(new PlayerInteractBlockC2SPacket(-1, -1, -1, 255, var1.inventory.getMainHandStack(), 0.0F, 0.0F, 0.0F));
+        this.networkHandler.sendPacket(new PlayerInteractBlockC2SPacket(var1.inventory.getMainHandStack()));
         int var4 = var3.count;
         ItemStack var5 = var3.onStartUse(var2, var1);
         if (var5 != var3 || var5 != null && var5.count != var4) {
@@ -311,20 +342,29 @@ public class ClientPlayerInteractionManager {
         }
     }
 
-    public ControllablePlayerEntity method_1232(World var1, StatHandler var2) {
-        return new ControllablePlayerEntity(this.client, var1, this.client.getSession(), this.networkHandler, var2);
+    public ClientPlayerEntity createPlayer(World var1, StatHandler var2) {
+        return new ClientPlayerEntity(this.client, var1, this.networkHandler, var2);
     }
 
     public void attackEntity(PlayerEntity var1, Entity var2) {
         this.syncSelectedSlot();
         this.networkHandler.sendPacket(new PlayerInteractEntityC2SPacket(var2, class_2062.ATTACK));
-        var1.attack(var2);
+        if (this.gameMode != GameMode.SPECTATOR) {
+            var1.attack(var2);
+        }
     }
 
     public boolean interactEntity(PlayerEntity var1, Entity var2) {
         this.syncSelectedSlot();
         this.networkHandler.sendPacket(new PlayerInteractEntityC2SPacket(var2, class_2062.INTERACT));
-        return var1.method_3215(var2);
+        return this.gameMode != GameMode.SPECTATOR && var1.method_3215(var2);
+    }
+
+    public boolean interactEntityAtLocation(PlayerEntity var1, Entity var2, BlockHitResult var3) {
+        this.syncSelectedSlot();
+        Vec3d var4 = new Vec3d(var3.pos.x - var2.x, var3.pos.y - var2.y, var3.pos.z - var2.z);
+        this.networkHandler.sendPacket(new PlayerInteractEntityC2SPacket(var2, var4));
+        return this.gameMode != GameMode.SPECTATOR && var2.interactAt(var1, var4);
     }
 
     public ItemStack clickSlot(int var1, int var2, int var3, int var4, PlayerEntity var5) {
@@ -352,7 +392,7 @@ public class ClientPlayerInteractionManager {
 
     public void stopUsingItem(PlayerEntity var1) {
         this.syncSelectedSlot();
-        this.networkHandler.sendPacket(new PlayerActionC2SPacket(5, 0, 0, 0, 255));
+        this.networkHandler.sendPacket(new PlayerActionC2SPacket(class_2589.RELEASE_USE_ITEM, BlockPos.ORIGIN, Direction.DOWN));
         var1.stopUsingItem();
     }
 
@@ -373,7 +413,15 @@ public class ClientPlayerInteractionManager {
     }
 
     public boolean hasRidingInventory() {
-        return this.client.field_3805.hasVehicle() && this.client.field_3805.vehicle instanceof HorseBaseEntity;
+        return this.client.player.hasVehicle() && this.client.player.vehicle instanceof HorseBaseEntity;
+    }
+
+    public boolean isFlyingLocked() {
+        return this.gameMode == GameMode.SPECTATOR;
+    }
+
+    public GameMode method_9667() {
+        return this.gameMode;
     }
 }
 

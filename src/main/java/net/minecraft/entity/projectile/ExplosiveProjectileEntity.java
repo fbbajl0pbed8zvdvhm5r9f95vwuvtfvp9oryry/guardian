@@ -4,12 +4,15 @@ import java.util.List;
 import net.fabricmc.api.EnvType;
 import net.fabricmc.api.Environment;
 import net.minecraft.block.Block;
+import net.minecraft.client.particle.ParticleType;
 import net.minecraft.entity.Entity;
 import net.minecraft.entity.LivingEntity;
 import net.minecraft.entity.damage.DamageSource;
 import net.minecraft.nbt.NbtCompound;
 import net.minecraft.nbt.NbtList;
+import net.minecraft.util.Identifier;
 import net.minecraft.util.hit.BlockHitResult;
+import net.minecraft.util.math.BlockPos;
 import net.minecraft.util.math.Box;
 import net.minecraft.util.math.MathHelper;
 import net.minecraft.util.math.Vec3d;
@@ -40,7 +43,7 @@ public abstract class ExplosiveProjectileEntity extends Entity {
     @Environment(EnvType.CLIENT)
     @Override
     public boolean shouldRender(double var1) {
-        double var3 = this.boundingBox.getAverage() * 4.0;
+        double var3 = this.getBoundingBox().getAverage() * 4.0;
         var3 *= 64.0;
         return var1 < var3 * var3;
     }
@@ -62,7 +65,6 @@ public abstract class ExplosiveProjectileEntity extends Entity {
         this.setBounds(1.0F, 1.0F);
         this.refreshPositionAndAngles(var2.x, var2.y, var2.z, var2.yaw, var2.pitch);
         this.updatePosition(this.x, this.y, this.z);
-        this.heightOffset = 0.0F;
         this.velocityX = this.velocityY = this.velocityZ = 0.0;
         var3 += this.random.nextGaussian() * 0.4;
         var5 += this.random.nextGaussian() * 0.4;
@@ -75,11 +77,11 @@ public abstract class ExplosiveProjectileEntity extends Entity {
 
     @Override
     public void tick() {
-        if (this.world.isClient || (this.target == null || !this.target.removed) && this.world.isPosLoaded((int)this.x, (int)this.y, (int)this.z)) {
+        if (this.world.isClient || (this.target == null || !this.target.removed) && this.world.blockExists(new BlockPos(this))) {
             super.tick();
             this.setOnFireFor(1);
             if (this.inGround) {
-                if (this.world.getBlock(this.blockX, this.blockY, this.blockZ) == this.inBlock) {
+                if (this.world.getBlockState(new BlockPos(this.blockX, this.blockY, this.blockZ)).getBlock() == this.inBlock) {
                     this.life++;
                     if (this.life == 600) {
                         this.remove();
@@ -98,24 +100,24 @@ public abstract class ExplosiveProjectileEntity extends Entity {
                 this.field_4041++;
             }
 
-            Vec3d var1 = this.world.method_22399().method_22408(this.x, this.y, this.z);
-            Vec3d var2 = this.world.method_22399().method_22408(this.x + this.velocityX, this.y + this.velocityY, this.z + this.velocityZ);
+            Vec3d var1 = new Vec3d(this.x, this.y, this.z);
+            Vec3d var2 = new Vec3d(this.x + this.velocityX, this.y + this.velocityY, this.z + this.velocityZ);
             BlockHitResult var3 = this.world.rayTrace(var1, var2);
-            var1 = this.world.method_22399().method_22408(this.x, this.y, this.z);
-            var2 = this.world.method_22399().method_22408(this.x + this.velocityX, this.y + this.velocityY, this.z + this.velocityZ);
+            var1 = new Vec3d(this.x, this.y, this.z);
+            var2 = new Vec3d(this.x + this.velocityX, this.y + this.velocityY, this.z + this.velocityZ);
             if (var3 != null) {
-                var2 = this.world.method_22399().method_22408(var3.pos.x, var3.pos.y, var3.pos.z);
+                var2 = new Vec3d(var3.pos.x, var3.pos.y, var3.pos.z);
             }
 
             Entity var4 = null;
-            List var5 = this.world.getEntitiesIn(this, this.boundingBox.stretch(this.velocityX, this.velocityY, this.velocityZ).expand(1.0, 1.0, 1.0));
+            List var5 = this.world.getEntitiesIn(this, this.getBoundingBox().stretch(this.velocityX, this.velocityY, this.velocityZ).expand(1.0, 1.0, 1.0));
             double var6 = 0.0;
 
             for (int var8 = 0; var8 < var5.size(); var8++) {
                 Entity var9 = (Entity)var5.get(var8);
                 if (var9.collides() && (!var9.isPartOf(this.target) || this.field_4041 >= 25)) {
                     float var10 = 0.3F;
-                    Box var11 = var9.boundingBox.expand(var10, var10, var10);
+                    Box var11 = var9.getBoundingBox().expand(var10, var10, var10);
                     BlockHitResult var12 = var11.method_585(var1, var2);
                     if (var12 != null) {
                         double var13 = var1.distanceTo(var12.pos);
@@ -165,8 +167,8 @@ public abstract class ExplosiveProjectileEntity extends Entity {
                 for (int var19 = 0; var19 < 4; var19++) {
                     float var20 = 0.25F;
                     this.world
-                        .spawnParticle(
-                            "bubble",
+                        .addParticle(
+                            ParticleType.BUBBLE,
                             this.x - this.velocityX * var20,
                             this.y - this.velocityY * var20,
                             this.z - this.velocityZ * var20,
@@ -185,7 +187,7 @@ public abstract class ExplosiveProjectileEntity extends Entity {
             this.velocityX *= var18;
             this.velocityY *= var18;
             this.velocityZ *= var18;
-            this.world.spawnParticle("smoke", this.x, this.y + 0.5, this.z, 0.0, 0.0, 0.0);
+            this.world.addParticle(ParticleType.SMOKE, this.x, this.y + 0.5, this.z, 0.0, 0.0, 0.0);
             this.updatePosition(this.x, this.y, this.z);
         } else {
             this.remove();
@@ -203,7 +205,8 @@ public abstract class ExplosiveProjectileEntity extends Entity {
         var1.putShort("xTile", (short)this.blockX);
         var1.putShort("yTile", (short)this.blockY);
         var1.putShort("zTile", (short)this.blockZ);
-        var1.putByte("inTile", (byte)Block.getIdByBlock(this.inBlock));
+        Identifier var2 = (Identifier)Block.REGISTRY.getIdentifier(this.inBlock);
+        var1.putString("inTile", var2 == null ? "" : var2.toString());
         var1.putByte("inGround", (byte)(this.inGround ? 1 : 0));
         var1.put("direction", this.toListNbt(this.velocityX, this.velocityY, this.velocityZ));
     }
@@ -213,7 +216,12 @@ public abstract class ExplosiveProjectileEntity extends Entity {
         this.blockX = var1.getShort("xTile");
         this.blockY = var1.getShort("yTile");
         this.blockZ = var1.getShort("zTile");
-        this.inBlock = Block.getById(var1.getByte("inTile") & 255);
+        if (var1.contains("inTile", 8)) {
+            this.inBlock = Block.get(var1.getString("inTile"));
+        } else {
+            this.inBlock = Block.getById(var1.getByte("inTile") & 255);
+        }
+
         this.inGround = var1.getByte("inGround") == 1;
         if (var1.contains("direction", 9)) {
             NbtList var2 = var1.getList("direction", 6);
@@ -237,7 +245,7 @@ public abstract class ExplosiveProjectileEntity extends Entity {
 
     @Override
     public boolean damage(DamageSource var1, float var2) {
-        if (this.method_4447()) {
+        if (this.isInvulnerableTo(var1)) {
             return false;
         }
 
@@ -261,12 +269,6 @@ public abstract class ExplosiveProjectileEntity extends Entity {
         } else {
             return false;
         }
-    }
-
-    @Environment(EnvType.CLIENT)
-    @Override
-    public float method_2475() {
-        return 0.0F;
     }
 
     @Override

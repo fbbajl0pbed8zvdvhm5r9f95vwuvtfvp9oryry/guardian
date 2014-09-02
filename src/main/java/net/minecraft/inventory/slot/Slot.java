@@ -2,7 +2,6 @@ package net.minecraft.inventory.slot;
 
 import net.fabricmc.api.EnvType;
 import net.fabricmc.api.Environment;
-import net.minecraft.client.Texture;
 import net.minecraft.entity.player.PlayerEntity;
 import net.minecraft.inventory.Inventory;
 import net.minecraft.item.ItemStack;
@@ -67,8 +66,12 @@ public class Slot {
         return this.inventory.getInvMaxStackAmount();
     }
 
+    public int getMaxStackAmount(ItemStack var1) {
+        return this.getMaxStackAmount();
+    }
+
     @Environment(EnvType.CLIENT)
-    public Texture method_3297() {
+    public String getBackgroundSprite() {
         return null;
     }
 

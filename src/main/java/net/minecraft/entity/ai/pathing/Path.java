@@ -49,7 +49,7 @@ public class Path {
         double var3 = this.nodes[var2].posX + (int)(var1.width + 1.0F) * 0.5;
         double var5 = this.nodes[var2].posY;
         double var7 = this.nodes[var2].posZ + (int)(var1.width + 1.0F) * 0.5;
-        return var1.world.method_22399().method_22408(var3, var5, var7);
+        return new Vec3d(var3, var5, var7);
     }
 
     public Vec3d getCurrentPosition(Entity var1) {

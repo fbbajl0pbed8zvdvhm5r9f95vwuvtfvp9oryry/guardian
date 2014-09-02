@@ -5,9 +5,8 @@ import net.fabricmc.api.Environment;
 import net.minecraft.network.Packet;
 import net.minecraft.network.listener.ClientPlayPacketListener;
 import net.minecraft.util.PacketByteBuf;
-import org.apache.commons.lang3.ArrayUtils;
 
-public class CommandSuggestionsS2CPacket extends Packet {
+public class CommandSuggestionsS2CPacket implements Packet {
     private String[] suggestions;
 
     public CommandSuggestionsS2CPacket() {
@@ -31,7 +30,7 @@ public class CommandSuggestionsS2CPacket extends Packet {
         var1.writeVarInt(this.suggestions.length);
 
         for (String var5 : this.suggestions) {
-            var1.method_7423(var5);
+            var1.writeString(var5);
         }
     }
 
@@ -42,11 +41,6 @@ public class CommandSuggestionsS2CPacket extends Packet {
     @Environment(EnvType.CLIENT)
     public String[] getSuggestions() {
         return this.suggestions;
-    }
-
-    @Override
-    public String dataToString() {
-        return String.format("candidates='%s'", ArrayUtils.toString(this.suggestions));
     }
 }
 

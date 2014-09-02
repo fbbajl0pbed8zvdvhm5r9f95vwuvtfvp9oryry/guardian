@@ -4,8 +4,11 @@ import net.fabricmc.api.EnvType;
 import net.fabricmc.api.Environment;
 import net.minecraft.entity.LivingEntity;
 import net.minecraft.nbt.NbtCompound;
+import org.apache.logging.log4j.LogManager;
+import org.apache.logging.log4j.Logger;
 
 public class StatusEffectInstance {
+    private static final Logger LOGGER = LogManager.getLogger();
     private int effectId;
     private int duration;
     private int amplifier;
@@ -13,31 +16,35 @@ public class StatusEffectInstance {
     private boolean ambient;
     @Environment(EnvType.CLIENT)
     private boolean permanent;
+    private boolean showParticles;
 
     public StatusEffectInstance(int var1, int var2) {
         this(var1, var2, 0);
     }
 
     public StatusEffectInstance(int var1, int var2, int var3) {
-        this(var1, var2, var3, false);
+        this(var1, var2, var3, false, true);
     }
 
-    public StatusEffectInstance(int var1, int var2, int var3, boolean var4) {
+    public StatusEffectInstance(int var1, int var2, int var3, boolean var4, boolean var5) {
         this.effectId = var1;
         this.duration = var2;
         this.amplifier = var3;
         this.ambient = var4;
+        this.showParticles = var5;
     }
 
     public StatusEffectInstance(StatusEffectInstance var1) {
         this.effectId = var1.effectId;
         this.duration = var1.duration;
         this.amplifier = var1.amplifier;
+        this.ambient = var1.ambient;
+        this.showParticles = var1.showParticles;
     }
 
     public void setFrom(StatusEffectInstance var1) {
         if (this.effectId != var1.effectId) {
-            System.err.println("This method should only be called for matching effects!");
+            LOGGER.warn("This method should only be called for matching effects!");
         }
 
         if (var1.amplifier > this.amplifier) {
@@ -48,6 +55,8 @@ public class StatusEffectInstance {
         } else if (!var1.ambient && this.ambient) {
             this.ambient = var1.ambient;
         }
+
+        this.showParticles = var1.showParticles;
     }
 
     public int getEffectId() {
@@ -68,6 +77,10 @@ public class StatusEffectInstance {
 
     public boolean isAmbient() {
         return this.ambient;
+    }
+
+    public boolean shouldShowParticles() {
+        return this.showParticles;
     }
 
     public boolean method_6093(LivingEntity var1) {
@@ -114,6 +127,10 @@ public class StatusEffectInstance {
             var1 = var1 + ", Splash: true";
         }
 
+        if (!this.showParticles) {
+            var1 = var1 + ", Particles: false";
+        }
+
         return StatusEffect.STATUS_EFFECTS[this.effectId].method_2448() ? "(" + var1 + ")" : var1;
     }
 
@@ -136,6 +153,7 @@ public class StatusEffectInstance {
         var1.putByte("Amplifier", (byte)this.getAmplifier());
         var1.putInt("Duration", this.getDuration());
         var1.putBoolean("Ambient", this.isAmbient());
+        var1.putBoolean("ShowParticles", this.shouldShowParticles());
         return var1;
     }
 
@@ -145,7 +163,12 @@ public class StatusEffectInstance {
             byte var2 = var0.getByte("Amplifier");
             int var3 = var0.getInt("Duration");
             boolean var4 = var0.getBoolean("Ambient");
-            return new StatusEffectInstance(var1, var3, var2, var4);
+            boolean var5 = true;
+            if (var0.contains("ShowParticles", 1)) {
+                var5 = var0.getBoolean("ShowParticles");
+            }
+
+            return new StatusEffectInstance(var1, var3, var2, var4, var5);
         } else {
             return null;
         }

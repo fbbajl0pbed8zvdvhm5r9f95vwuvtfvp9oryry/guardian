@@ -2,10 +2,6 @@ package net.minecraft.util;
 
 import com.google.common.collect.Maps;
 import java.util.Map;
-import net.fabricmc.api.EnvType;
-import net.fabricmc.api.Environment;
-import net.minecraft.client.Texture;
-import net.minecraft.client.TextureRegistry;
 import net.minecraft.item.FishItem;
 import net.minecraft.item.ItemStack;
 
@@ -18,10 +14,6 @@ public enum FishType {
     private static final Map TYPES = Maps.newHashMap();
     private final int meta;
     private final String name;
-    @Environment(EnvType.CLIENT)
-    private Texture field_6965;
-    @Environment(EnvType.CLIENT)
-    private Texture field_6966;
     private final int field_6967;
     private final float field_6968;
     private final int field_6969;
@@ -70,24 +62,6 @@ public enum FishType {
 
     public float method_6356() {
         return this.field_6970;
-    }
-
-    @Environment(EnvType.CLIENT)
-    public void method_6351(TextureRegistry var1) {
-        this.field_6965 = var1.registerTexture("fish_" + this.name + "_raw");
-        if (this.field_6971) {
-            this.field_6966 = var1.registerTexture("fish_" + this.name + "_cooked");
-        }
-    }
-
-    @Environment(EnvType.CLIENT)
-    public Texture method_6357() {
-        return this.field_6965;
-    }
-
-    @Environment(EnvType.CLIENT)
-    public Texture method_6358() {
-        return this.field_6966;
     }
 
     public boolean method_6359() {

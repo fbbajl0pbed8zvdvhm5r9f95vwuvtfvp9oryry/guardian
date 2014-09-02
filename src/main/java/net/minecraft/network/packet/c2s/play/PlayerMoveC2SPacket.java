@@ -6,11 +6,10 @@ import net.minecraft.network.Packet;
 import net.minecraft.network.listener.ServerPlayPacketListener;
 import net.minecraft.util.PacketByteBuf;
 
-public class PlayerMoveC2SPacket extends Packet {
+public class PlayerMoveC2SPacket implements Packet {
     protected double x;
     protected double y;
     protected double z;
-    protected double field_8799;
     protected float yaw;
     protected float pitch;
     protected boolean onGround;
@@ -49,10 +48,6 @@ public class PlayerMoveC2SPacket extends Packet {
 
     public double getZ() {
         return this.z;
-    }
-
-    public double method_7994() {
-        return this.field_8799;
     }
 
     public float getYaw() {

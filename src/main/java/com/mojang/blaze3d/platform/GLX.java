@@ -6,10 +6,10 @@ import java.nio.IntBuffer;
 import net.fabricmc.api.EnvType;
 import net.fabricmc.api.Environment;
 import net.minecraft.client.MinecraftClient;
-import net.minecraft.client.option.GameOption;
 import org.lwjgl.opengl.ARBFramebufferObject;
 import org.lwjgl.opengl.ARBMultitexture;
 import org.lwjgl.opengl.ARBShaderObjects;
+import org.lwjgl.opengl.ARBVertexBufferObject;
 import org.lwjgl.opengl.ARBVertexShader;
 import org.lwjgl.opengl.ContextCapabilities;
 import org.lwjgl.opengl.EXTBlendFuncSeparate;
@@ -17,15 +17,13 @@ import org.lwjgl.opengl.EXTFramebufferObject;
 import org.lwjgl.opengl.GL11;
 import org.lwjgl.opengl.GL13;
 import org.lwjgl.opengl.GL14;
+import org.lwjgl.opengl.GL15;
 import org.lwjgl.opengl.GL20;
 import org.lwjgl.opengl.GL30;
 import org.lwjgl.opengl.GLContext;
 
 @Environment(EnvType.CLIENT)
 public class GLX {
-    public static boolean gl21Supported;
-    public static int textureUnit;
-    public static int lightmapTextureUnit;
     public static boolean nvidia;
     public static int framebuffer;
     public static int renderbuffer;
@@ -44,25 +42,98 @@ public class GLX {
     public static int compileStatus;
     public static int vertexShader;
     public static int fragmentShader;
-    public static boolean field_8388;
-    public static int staticDraw;
     private static boolean arbMultitexture;
+    public static int textureUnit;
+    public static int lightmapTextureUnit;
+    public static int texture;
+    private static boolean arbTextureEnvCombine;
+    public static int combine;
+    public static int interpolate;
+    public static int primary;
+    public static int constant;
+    public static int previous;
+    public static int combineRgb;
+    public static int source0Rgb;
+    public static int source1Rgb;
+    public static int source2Rgb;
+    public static int operand0Rgb;
+    public static int operand1Rgb;
+    public static int operand2Rgb;
+    public static int combineAlpha;
+    public static int source0Alpha;
+    public static int source1Alpha;
+    public static int source2Alpha;
+    public static int operand0Alpha;
+    public static int operand1Alpha;
+    public static int operand2Alpha;
     private static boolean gl14Supported;
     public static boolean blendFuncSeparateSupported;
+    public static boolean gl21Supported;
     public static boolean shadersSupported;
     private static String contextDescription = "";
+    public static boolean vboSupported;
+    private static boolean vboShadersSupported;
+    public static int arrayBuffer;
+    public static int staticDraw;
 
     public static void createContext() {
         ContextCapabilities var0 = GLContext.getCapabilities();
         arbMultitexture = var0.GL_ARB_multitexture && !var0.OpenGL13;
+        arbTextureEnvCombine = var0.GL_ARB_texture_env_combine && !var0.OpenGL13;
         if (arbMultitexture) {
-            contextDescription = contextDescription + "Using multitexturing ARB.\n";
+            contextDescription = contextDescription + "Using ARB_multitexture.\n";
             textureUnit = 33984;
             lightmapTextureUnit = 33985;
+            texture = 33986;
         } else {
             contextDescription = contextDescription + "Using GL 1.3 multitexturing.\n";
             textureUnit = 33984;
             lightmapTextureUnit = 33985;
+            texture = 33986;
+        }
+
+        if (arbTextureEnvCombine) {
+            contextDescription = contextDescription + "Using ARB_texture_env_combine.\n";
+            combine = 34160;
+            interpolate = 34165;
+            primary = 34167;
+            constant = 34166;
+            previous = 34168;
+            combineRgb = 34161;
+            source0Rgb = 34176;
+            source1Rgb = 34177;
+            source2Rgb = 34178;
+            operand0Rgb = 34192;
+            operand1Rgb = 34193;
+            operand2Rgb = 34194;
+            combineAlpha = 34162;
+            source0Alpha = 34184;
+            source1Alpha = 34185;
+            source2Alpha = 34186;
+            operand0Alpha = 34200;
+            operand1Alpha = 34201;
+            operand2Alpha = 34202;
+        } else {
+            contextDescription = contextDescription + "Using GL 1.3 texture combiners.\n";
+            combine = 34160;
+            interpolate = 34165;
+            primary = 34167;
+            constant = 34166;
+            previous = 34168;
+            combineRgb = 34161;
+            source0Rgb = 34176;
+            source1Rgb = 34177;
+            source2Rgb = 34178;
+            operand0Rgb = 34192;
+            operand1Rgb = 34193;
+            operand2Rgb = 34194;
+            combineAlpha = 34162;
+            source0Alpha = 34184;
+            source1Alpha = 34185;
+            source2Alpha = 34186;
+            operand0Alpha = 34200;
+            operand1Alpha = 34201;
+            operand2Alpha = 34202;
         }
 
         blendFuncSeparateSupported = var0.GL_EXT_blend_func_separate && !var0.OpenGL14;
@@ -116,16 +187,6 @@ public class GLX {
             contextDescription = contextDescription + "EXT_framebuffer_object is " + (var0.GL_EXT_framebuffer_object ? "" : "not ") + "supported.\n";
         }
 
-        field_8388 = var0.GL_EXT_texture_filter_anisotropic;
-        staticDraw = (int)(field_8388 ? GL11.glGetFloat(34047) : 0.0F);
-        contextDescription = contextDescription + "Anisotropic filtering is " + (field_8388 ? "" : "not ") + "supported";
-        if (field_8388) {
-            contextDescription = contextDescription + " and maximum anisotropy is " + staticDraw + ".\n";
-        } else {
-            contextDescription = contextDescription + ".\n";
-        }
-
-        GameOption.ANISOTROPIC_FILTERING.method_6658(staticDraw);
         gl21Supported = var0.OpenGL21;
         shaders = gl21Supported || var0.GL_ARB_vertex_shader && var0.GL_ARB_fragment_shader && var0.GL_ARB_shader_objects;
         contextDescription = contextDescription + "Shaders are " + (shaders ? "" : "not ") + "available because ";
@@ -154,6 +215,20 @@ public class GLX {
 
         shadersSupported = advanced && shaders;
         nvidia = GL11.glGetString(7936).toLowerCase().contains("nvidia");
+        vboShadersSupported = !var0.OpenGL15 && var0.GL_ARB_vertex_buffer_object;
+        vboSupported = var0.OpenGL15 || vboShadersSupported;
+        contextDescription = contextDescription + "VBOs are " + (vboSupported ? "" : "not ") + "available because ";
+        if (vboSupported) {
+            if (vboShadersSupported) {
+                contextDescription = contextDescription + "ARB_vertex_buffer_object is supported.\n";
+                staticDraw = 35044;
+                arrayBuffer = 34962;
+            } else {
+                contextDescription = contextDescription + "OpenGL 1.5 is supported.\n";
+                staticDraw = 35044;
+                arrayBuffer = 34962;
+            }
+        }
     }
 
     public static boolean areShadersSupported() {
@@ -427,6 +502,50 @@ public class GLX {
      */
     public static int gl20GetAttribLocation(int var0, CharSequence var1) {
         return arbShaderObjects ? ARBVertexShader.glGetAttribLocationARB(var0, var1) : GL20.glGetAttribLocation(var0, var1);
+    }
+
+    /**
+     * Generates buffer object names
+     */
+    public static int gl15GenBuffers() {
+        return vboShadersSupported ? ARBVertexBufferObject.glGenBuffersARB() : GL15.glGenBuffers();
+    }
+
+    public static void gl15BindBuffer(int var0, int var1) {
+        if (vboShadersSupported) {
+            ARBVertexBufferObject.glBindBufferARB(var0, var1);
+        } else {
+            GL15.glBindBuffer(var0, var1);
+        }
+    }
+
+    /**
+     * Binds a named buffer object
+     */
+    public static void gl15BufferData(int var0, ByteBuffer var1, int var2) {
+        if (vboShadersSupported) {
+            ARBVertexBufferObject.glBufferDataARB(var0, var1, var2);
+        } else {
+            GL15.glBufferData(var0, var1, var2);
+        }
+    }
+
+    /**
+     * Deletes named buffer objects
+     */
+    public static void gl15DeleteBuffers(int var0) {
+        if (vboShadersSupported) {
+            ARBVertexBufferObject.glDeleteBuffersARB(var0);
+        } else {
+            GL15.glDeleteBuffers(var0);
+        }
+    }
+
+    /**
+     * Returns whether OpenGl supports Vertex Buffer Objects
+     */
+    public static boolean supportsVbo() {
+        return vboSupported && MinecraftClient.getInstance().options.vbo;
     }
 
     /**

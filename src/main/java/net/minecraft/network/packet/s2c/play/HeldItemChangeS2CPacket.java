@@ -6,7 +6,7 @@ import net.minecraft.network.Packet;
 import net.minecraft.network.listener.ClientPlayPacketListener;
 import net.minecraft.util.PacketByteBuf;
 
-public class HeldItemChangeS2CPacket extends Packet {
+public class HeldItemChangeS2CPacket implements Packet {
     private int slot;
 
     public HeldItemChangeS2CPacket() {

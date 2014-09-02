@@ -3,60 +3,41 @@ package net.minecraft.block;
 import java.util.Random;
 import net.fabricmc.api.EnvType;
 import net.fabricmc.api.Environment;
+import net.minecraft.class_2560;
 import net.minecraft.block.material.Material;
-import net.minecraft.client.Texture;
-import net.minecraft.client.TextureRegistry;
+import net.minecraft.client.color.world.BiomeColors;
+import net.minecraft.client.particle.ParticleType;
+import net.minecraft.client.render.RenderLayer;
 import net.minecraft.entity.Entity;
 import net.minecraft.item.Item;
+import net.minecraft.state.StateManager;
+import net.minecraft.state.property.IntProperty;
+import net.minecraft.util.math.BlockPos;
 import net.minecraft.util.math.Box;
+import net.minecraft.util.math.Direction;
 import net.minecraft.util.math.Vec3d;
 import net.minecraft.world.BlockView;
 import net.minecraft.world.World;
 
 public abstract class AbstractFluidBlock extends Block {
-    @Environment(EnvType.CLIENT)
-    private Texture[] textures;
+    public static final IntProperty LEVEL = IntProperty.of("level", 0, 15);
 
     protected AbstractFluidBlock(Material var1) {
         super(var1);
-        float var2 = 0.0F;
-        float var3 = 0.0F;
-        this.setBoundingBox(0.0F + var3, 0.0F + var2, 0.0F + var3, 1.0F + var3, 1.0F + var2, 1.0F + var3);
+        this.setDefaultState(this.stateManager.getDefaultState().with(LEVEL, 0));
+        this.setBoundingBox(0.0F, 0.0F, 0.0F, 1.0F, 1.0F, 1.0F);
         this.setTickRandomly(true);
     }
 
     @Override
-    public boolean method_446(BlockView var1, int var2, int var3, int var4) {
+    public boolean blocksMovement(BlockView var1, BlockPos var2) {
         return this.material != Material.LAVA;
     }
 
     @Environment(EnvType.CLIENT)
     @Override
-    public int getColor() {
-        return 16777215;
-    }
-
-    @Environment(EnvType.CLIENT)
-    @Override
-    public int getTint(BlockView var1, int var2, int var3, int var4) {
-        if (this.material != Material.WATER) {
-            return 16777215;
-        }
-
-        int var5 = 0;
-        int var6 = 0;
-        int var7 = 0;
-
-        for (int var8 = -1; var8 <= 1; var8++) {
-            for (int var9 = -1; var9 <= 1; var9++) {
-                int var10 = var1.getBiome(var2 + var9, var4 + var8).waterColor;
-                var5 += (var10 & 0xFF0000) >> 16;
-                var6 += (var10 & 0xFF00) >> 8;
-                var7 += var10 & 0xFF;
-            }
-        }
-
-        return (var5 / 9 & 0xFF) << 16 | (var6 / 9 & 0xFF) << 8 | var7 / 9 & 0xFF;
+    public int getBlockColor(BlockView var1, BlockPos var2, int var3) {
+        return this.material == Material.WATER ? BiomeColors.getWaterColor(var1, var2) : 16777215;
     }
 
     public static float getHeightPercent(int var0) {
@@ -67,27 +48,13 @@ public abstract class AbstractFluidBlock extends Block {
         return (var0 + 1) / 9.0F;
     }
 
-    protected int method_332(World var1, int var2, int var3, int var4) {
-        return var1.getBlock(var2, var3, var4).getMaterial() == this.material ? var1.getBlockData(var2, var3, var4) : -1;
+    protected int getFluidLevel(BlockView var1, BlockPos var2) {
+        return var1.getBlockState(var2).getBlock().getMaterial() == this.material ? (Integer)var1.getBlockState(var2).get(LEVEL) : -1;
     }
 
-    @Environment(EnvType.CLIENT)
-    @Override
-    public Texture getTexture(int var1, int var2) {
-        return var1 != 0 && var1 != 1 ? this.textures[1] : this.textures[0];
-    }
-
-    protected int method_331(BlockView var1, int var2, int var3, int var4) {
-        if (var1.getBlock(var2, var3, var4).getMaterial() != this.material) {
-            return -1;
-        }
-
-        int var5 = var1.getBlockData(var2, var3, var4);
-        if (var5 >= 8) {
-            var5 = 0;
-        }
-
-        return var5;
+    protected int getFlowReduction(BlockView var1, BlockPos var2) {
+        int var3 = this.getFluidLevel(var1, var2);
+        return var3 >= 8 ? 0 : var3;
     }
 
     @Override
@@ -101,45 +68,60 @@ public abstract class AbstractFluidBlock extends Block {
     }
 
     @Override
-    public boolean method_400(int var1, boolean var2) {
-        return var2 && var1 == 0;
+    public boolean canCollide(BlockState var1, boolean var2) {
+        return var2 && (Integer)var1.get(LEVEL) == 0;
     }
 
     @Override
-    public boolean method_452(BlockView var1, int var2, int var3, int var4, int var5) {
-        Material var6 = var1.getBlock(var2, var3, var4).getMaterial();
-        if (var6 == this.material) {
+    public boolean hasCollision(BlockView var1, BlockPos var2, Direction var3) {
+        Material var4 = var1.getBlockState(var2).getBlock().getMaterial();
+        if (var4 == this.material) {
             return false;
-        } else if (var5 == 1) {
+        } else if (var3 == Direction.UP) {
             return true;
         } else {
-            return var6 == Material.ICE ? false : super.method_452(var1, var2, var3, var4, var5);
+            return var4 == Material.ICE ? false : super.hasCollision(var1, var2, var3);
         }
     }
 
     @Override
-    public Box getBoundingBox(World var1, int var2, int var3, int var4) {
+    public Box getCollisionBox(World var1, BlockPos var2, BlockState var3) {
         return null;
     }
 
     @Environment(EnvType.CLIENT)
     @Override
-    public boolean shouldRenderSide(BlockView var1, int var2, int var3, int var4, int var5) {
-        Material var6 = var1.getBlock(var2, var3, var4).getMaterial();
-        if (var6 == this.material) {
+    public boolean isSideInvisible(BlockView var1, BlockPos var2, Direction var3) {
+        if (var1.getBlockState(var2).getBlock().getMaterial() == this.material) {
             return false;
         } else {
-            return var5 == 1 ? true : super.shouldRenderSide(var1, var2, var3, var4, var5);
+            return var3 == Direction.UP ? true : super.isSideInvisible(var1, var2, var3);
         }
+    }
+
+    @Environment(EnvType.CLIENT)
+    public boolean shouldDisableCullingSides(BlockView var1, BlockPos var2) {
+        for (int var3 = -1; var3 <= 1; var3++) {
+            for (int var4 = -1; var4 <= 1; var4++) {
+                BlockState var5 = var1.getBlockState(var2.add(var3, 0, var4));
+                Block var6 = var5.getBlock();
+                Material var7 = var6.getMaterial();
+                if (var7 != this.material && !var6.isFullBlock()) {
+                    return true;
+                }
+            }
+        }
+
+        return false;
     }
 
     @Override
     public int getBlockType() {
-        return 4;
+        return 1;
     }
 
     @Override
-    public Item method_398(int var1, Random var2, int var3) {
+    public Item getDropItem(BlockState var1, Random var2, int var3) {
         return null;
     }
 
@@ -148,93 +130,43 @@ public abstract class AbstractFluidBlock extends Block {
         return 0;
     }
 
-    private Vec3d method_333(BlockView var1, int var2, int var3, int var4) {
-        Vec3d var5 = var1.method_22399().method_22408(0.0, 0.0, 0.0);
-        int var6 = this.method_331(var1, var2, var3, var4);
+    protected Vec3d getFluidVec(BlockView var1, BlockPos var2) {
+        Vec3d var3 = new Vec3d(0.0, 0.0, 0.0);
+        int var4 = this.getFlowReduction(var1, var2);
 
-        for (int var7 = 0; var7 < 4; var7++) {
-            int var8 = var2;
-            int var9 = var3;
-            int var10 = var4;
-            if (var7 == 0) {
-                var8--;
-            }
-
-            if (var7 == 1) {
-                var10--;
-            }
-
-            if (var7 == 2) {
-                var8++;
-            }
-
-            if (var7 == 3) {
-                var10++;
-            }
-
-            int var11 = this.method_331(var1, var8, var9, var10);
-            if (var11 < 0) {
-                if (!var1.getBlock(var8, var9, var10).getMaterial().blocksMovement()) {
-                    var11 = this.method_331(var1, var8, var9 - 1, var10);
-                    if (var11 >= 0) {
-                        int var12 = var11 - (var6 - 8);
-                        var5 = var5.add((var8 - var2) * var12, (var9 - var3) * var12, (var10 - var4) * var12);
+        for (Direction var6 : class_2560.HORIZONTAL) {
+            BlockPos var7 = var2.offset(var6);
+            int var8 = this.getFlowReduction(var1, var7);
+            if (var8 < 0) {
+                if (!var1.getBlockState(var7).getBlock().getMaterial().blocksMovement()) {
+                    var8 = this.getFlowReduction(var1, var7.down());
+                    if (var8 >= 0) {
+                        int var9 = var8 - (var4 - 8);
+                        var3 = var3.add((var7.getX() - var2.getX()) * var9, (var7.getY() - var2.getY()) * var9, (var7.getZ() - var2.getZ()) * var9);
                     }
                 }
-            } else if (var11 >= 0) {
-                int var15 = var11 - var6;
-                var5 = var5.add((var8 - var2) * var15, (var9 - var3) * var15, (var10 - var4) * var15);
+            } else if (var8 >= 0) {
+                int var14 = var8 - var4;
+                var3 = var3.add((var7.getX() - var2.getX()) * var14, (var7.getY() - var2.getY()) * var14, (var7.getZ() - var2.getZ()) * var14);
             }
         }
 
-        if (var1.getBlockData(var2, var3, var4) >= 8) {
-            boolean var13 = false;
-            if (var13 || this.method_452(var1, var2, var3, var4 - 1, 2)) {
-                var13 = true;
-            }
-
-            if (var13 || this.method_452(var1, var2, var3, var4 + 1, 3)) {
-                var13 = true;
-            }
-
-            if (var13 || this.method_452(var1, var2 - 1, var3, var4, 4)) {
-                var13 = true;
-            }
-
-            if (var13 || this.method_452(var1, var2 + 1, var3, var4, 5)) {
-                var13 = true;
-            }
-
-            if (var13 || this.method_452(var1, var2, var3 + 1, var4 - 1, 2)) {
-                var13 = true;
-            }
-
-            if (var13 || this.method_452(var1, var2, var3 + 1, var4 + 1, 3)) {
-                var13 = true;
-            }
-
-            if (var13 || this.method_452(var1, var2 - 1, var3 + 1, var4, 4)) {
-                var13 = true;
-            }
-
-            if (var13 || this.method_452(var1, var2 + 1, var3 + 1, var4, 5)) {
-                var13 = true;
-            }
-
-            if (var13) {
-                var5 = var5.normalize().add(0.0, -6.0, 0.0);
+        if ((Integer)var1.getBlockState(var2).get(LEVEL) >= 8) {
+            for (Direction var11 : class_2560.HORIZONTAL) {
+                BlockPos var12 = var2.offset(var11);
+                if (this.hasCollision(var1, var12, var11) || this.hasCollision(var1, var12.up(), var11)) {
+                    var3 = var3.normalize().add(0.0, -6.0, 0.0);
+                    break;
+                }
             }
         }
 
-        return var5.normalize();
+        return var3.normalize();
     }
 
     @Override
-    public void method_418(World var1, int var2, int var3, int var4, Entity var5, Vec3d var6) {
-        Vec3d var7 = this.method_333(var1, var2, var3, var4);
-        var6.x = var6.x + var7.x;
-        var6.y = var6.y + var7.y;
-        var6.z = var6.z + var7.z;
+    public Vec3d onEntityCollision(World var1, BlockPos var2, Entity var3, Vec3d var4) {
+        return var4.add(this.getFluidVec(var1, var2));
     }
 
     @Override
@@ -242,7 +174,7 @@ public abstract class AbstractFluidBlock extends Block {
         if (this.material == Material.WATER) {
             return 5;
         } else if (this.material == Material.LAVA) {
-            return var1.dimension.hasNoSkylight ? 10 : 30;
+            return var1.dimension.hasNoSkylight() ? 10 : 30;
         } else {
             return 0;
         }
@@ -250,225 +182,159 @@ public abstract class AbstractFluidBlock extends Block {
 
     @Environment(EnvType.CLIENT)
     @Override
-    public int getLight(BlockView var1, int var2, int var3, int var4) {
-        int var5 = var1.getLightmapCoordinates(var2, var3, var4, 0);
-        int var6 = var1.getLightmapCoordinates(var2, var3 + 1, var4, 0);
-        int var7 = var5 & 0xFF;
-        int var8 = var6 & 0xFF;
-        int var9 = var5 >> 16 & 0xFF;
-        int var10 = var6 >> 16 & 0xFF;
-        return (var7 > var8 ? var7 : var8) | (var9 > var10 ? var9 : var10) << 16;
+    public int getBrightness(BlockView var1, BlockPos var2) {
+        int var3 = var1.getLight(var2, 0);
+        int var4 = var1.getLight(var2.up(), 0);
+        int var5 = var3 & 0xFF;
+        int var6 = var4 & 0xFF;
+        int var7 = var3 >> 16 & 0xFF;
+        int var8 = var4 >> 16 & 0xFF;
+        return (var5 > var6 ? var5 : var6) | (var7 > var8 ? var7 : var8) << 16;
     }
 
     @Environment(EnvType.CLIENT)
     @Override
-    public int method_479() {
-        return this.material == Material.WATER ? 1 : 0;
+    public RenderLayer getRenderLayerType() {
+        return this.material == Material.WATER ? RenderLayer.TRANSLUCENT : RenderLayer.SOLID;
     }
 
     @Environment(EnvType.CLIENT)
     @Override
-    public void spawnParticles(World var1, int var2, int var3, int var4, Random var5) {
+    public void randomDisplayTick(World var1, BlockPos var2, BlockState var3, Random var4) {
+        double var5 = var2.getX();
+        double var7 = var2.getY();
+        double var9 = var2.getZ();
         if (this.material == Material.WATER) {
-            if (var5.nextInt(10) == 0) {
-                int var6 = var1.getBlockData(var2, var3, var4);
-                if (var6 <= 0 || var6 >= 8) {
-                    var1.spawnParticle("suspended", var2 + var5.nextFloat(), var3 + var5.nextFloat(), var4 + var5.nextFloat(), 0.0, 0.0, 0.0);
+            int var11 = (Integer)var3.get(LEVEL);
+            if (var11 > 0 && var11 < 8) {
+                if (var4.nextInt(64) == 0) {
+                    var1.playSound(var5 + 0.5, var7 + 0.5, var9 + 0.5, "liquid.water", var4.nextFloat() * 0.25F + 0.75F, var4.nextFloat() * 1.0F + 0.5F, false);
                 }
-            }
-
-            for (int var21 = 0; var21 < 0; var21++) {
-                int var7 = var5.nextInt(4);
-                int var8 = var2;
-                int var9 = var4;
-                if (var7 == 0) {
-                    var8--;
-                }
-
-                if (var7 == 1) {
-                    var8++;
-                }
-
-                if (var7 == 2) {
-                    var9--;
-                }
-
-                if (var7 == 3) {
-                    var9++;
-                }
-
-                if (var1.getBlock(var8, var3, var9).getMaterial() == Material.AIR
-                    && (var1.getBlock(var8, var3 - 1, var9).getMaterial().blocksMovement() || var1.getBlock(var8, var3 - 1, var9).getMaterial().isFluid())) {
-                    float var10 = 0.0625F;
-                    double var11 = var2 + var5.nextFloat();
-                    double var13 = var3 + var5.nextFloat();
-                    double var15 = var4 + var5.nextFloat();
-                    if (var7 == 0) {
-                        var11 = var2 - var10;
-                    }
-
-                    if (var7 == 1) {
-                        var11 = var2 + 1 + var10;
-                    }
-
-                    if (var7 == 2) {
-                        var15 = var4 - var10;
-                    }
-
-                    if (var7 == 3) {
-                        var15 = var4 + 1 + var10;
-                    }
-
-                    double var17 = 0.0;
-                    double var19 = 0.0;
-                    if (var7 == 0) {
-                        var17 = -var10;
-                    }
-
-                    if (var7 == 1) {
-                        var17 = var10;
-                    }
-
-                    if (var7 == 2) {
-                        var19 = -var10;
-                    }
-
-                    if (var7 == 3) {
-                        var19 = var10;
-                    }
-
-                    var1.spawnParticle("splash", var11, var13, var15, var17, 0.0, var19);
-                }
-            }
-        }
-
-        if (this.material == Material.WATER && var5.nextInt(64) == 0) {
-            int var22 = var1.getBlockData(var2, var3, var4);
-            if (var22 > 0 && var22 < 8) {
-                var1.playSound(var2 + 0.5F, var3 + 0.5F, var4 + 0.5F, "liquid.water", var5.nextFloat() * 0.25F + 0.75F, var5.nextFloat() * 1.0F + 0.5F, false);
+            } else if (var4.nextInt(10) == 0) {
+                var1.addParticle(ParticleType.SUSPENDED, var5 + var4.nextFloat(), var7 + var4.nextFloat(), var9 + var4.nextFloat(), 0.0, 0.0, 0.0);
             }
         }
 
         if (this.material == Material.LAVA
-            && var1.getBlock(var2, var3 + 1, var4).getMaterial() == Material.AIR
-            && !var1.getBlock(var2, var3 + 1, var4).hasTransparency()) {
-            if (var5.nextInt(100) == 0) {
-                double var23 = var2 + var5.nextFloat();
-                double var25 = var3 + this.boundingBoxMaxY;
-                double var27 = var4 + var5.nextFloat();
-                var1.spawnParticle("lava", var23, var25, var27, 0.0, 0.0, 0.0);
-                var1.playSound(var23, var25, var27, "liquid.lavapop", 0.2F + var5.nextFloat() * 0.2F, 0.9F + var5.nextFloat() * 0.15F, false);
+            && var1.getBlockState(var2.up()).getBlock().getMaterial() == Material.AIR
+            && !var1.getBlockState(var2.up()).getBlock().hasTransparency()) {
+            if (var4.nextInt(100) == 0) {
+                double var18 = var5 + var4.nextFloat();
+                double var13 = var7 + this.boundingBoxMaxY;
+                double var15 = var9 + var4.nextFloat();
+                var1.addParticle(ParticleType.LAVA, var18, var13, var15, 0.0, 0.0, 0.0);
+                var1.playSound(var18, var13, var15, "liquid.lavapop", 0.2F + var4.nextFloat() * 0.2F, 0.9F + var4.nextFloat() * 0.15F, false);
             }
 
-            if (var5.nextInt(200) == 0) {
-                var1.playSound(var2, var3, var4, "liquid.lava", 0.2F + var5.nextFloat() * 0.2F, 0.9F + var5.nextFloat() * 0.15F, false);
+            if (var4.nextInt(200) == 0) {
+                var1.playSound(var5, var7, var9, "liquid.lava", 0.2F + var4.nextFloat() * 0.2F, 0.9F + var4.nextFloat() * 0.15F, false);
             }
         }
 
-        if (var5.nextInt(10) == 0
-            && World.canBuildOnTopOfBlock(var1, var2, var3 - 1, var4)
-            && !var1.getBlock(var2, var3 - 2, var4).getMaterial().blocksMovement()) {
-            double var24 = var2 + var5.nextFloat();
-            double var26 = var3 - 1.05;
-            double var28 = var4 + var5.nextFloat();
-            if (this.material == Material.WATER) {
-                var1.spawnParticle("dripWater", var24, var26, var28, 0.0, 0.0, 0.0);
-            } else {
-                var1.spawnParticle("dripLava", var24, var26, var28, 0.0, 0.0, 0.0);
+        if (var4.nextInt(10) == 0 && World.isOpaque(var1, var2.down())) {
+            Material var19 = var1.getBlockState(var2.down(2)).getBlock().getMaterial();
+            if (!var19.blocksMovement() && !var19.isFluid()) {
+                double var12 = var5 + var4.nextFloat();
+                double var14 = var7 - 1.05;
+                double var16 = var9 + var4.nextFloat();
+                if (this.material == Material.WATER) {
+                    var1.addParticle(ParticleType.WATER_DRIP, var12, var14, var16, 0.0, 0.0, 0.0);
+                } else {
+                    var1.addParticle(ParticleType.LAVA_DRIP, var12, var14, var16, 0.0, 0.0, 0.0);
+                }
             }
         }
     }
 
     @Environment(EnvType.CLIENT)
-    public static double method_329(BlockView var0, int var1, int var2, int var3, Material var4) {
-        Vec3d var5 = null;
-        if (var4 == Material.WATER) {
-            var5 = Blocks.FLOWING_WATER.method_333(var0, var1, var2, var3);
-        }
-
-        if (var4 == Material.LAVA) {
-            var5 = Blocks.FLOWING_LAVA.method_333(var0, var1, var2, var3);
-        }
-
-        return var5.x == 0.0 && var5.z == 0.0 ? -1000.0 : Math.atan2(var5.z, var5.x) - (Math.PI / 2);
+    public static double getDirection(BlockView var0, BlockPos var1, Material var2) {
+        Vec3d var3 = getFlowingFluidByMaterial(var2).getFluidVec(var0, var1);
+        return var3.x == 0.0 && var3.z == 0.0 ? -1000.0 : Math.atan2(var3.z, var3.x) - (Math.PI / 2);
     }
 
     @Override
-    public void breakNaturally(World var1, int var2, int var3, int var4) {
-        this.method_335(var1, var2, var3, var4);
+    public void onCreation(World var1, BlockPos var2, BlockState var3) {
+        this.canChangeFromLava(var1, var2, var3);
     }
 
     @Override
-    public void onNeighborUpdate(World var1, int var2, int var3, int var4, Block var5) {
-        this.method_335(var1, var2, var3, var4);
+    public void neighborUpdate(World var1, BlockPos var2, BlockState var3, Block var4) {
+        this.canChangeFromLava(var1, var2, var3);
     }
 
-    private void method_335(World var1, int var2, int var3, int var4) {
-        if (var1.getBlock(var2, var3, var4) == this) {
-            if (this.material == Material.LAVA) {
-                boolean var5 = false;
-                if (var5 || var1.getBlock(var2, var3, var4 - 1).getMaterial() == Material.WATER) {
-                    var5 = true;
-                }
-
-                if (var5 || var1.getBlock(var2, var3, var4 + 1).getMaterial() == Material.WATER) {
-                    var5 = true;
-                }
-
-                if (var5 || var1.getBlock(var2 - 1, var3, var4).getMaterial() == Material.WATER) {
-                    var5 = true;
-                }
-
-                if (var5 || var1.getBlock(var2 + 1, var3, var4).getMaterial() == Material.WATER) {
-                    var5 = true;
-                }
-
-                if (var5 || var1.getBlock(var2, var3 + 1, var4).getMaterial() == Material.WATER) {
-                    var5 = true;
-                }
-
-                if (var5) {
-                    int var6 = var1.getBlockData(var2, var3, var4);
-                    if (var6 == 0) {
-                        var1.method_4719(var2, var3, var4, Blocks.OBSIDIAN);
-                    } else if (var6 <= 4) {
-                        var1.method_4719(var2, var3, var4, Blocks.COBBLESTONE);
-                    }
-
-                    this.method_334(var1, var2, var3, var4);
-                }
-            }
-        }
-    }
-
-    protected void method_334(World var1, int var2, int var3, int var4) {
-        var1.playSound(var2 + 0.5F, var3 + 0.5F, var4 + 0.5F, "random.fizz", 0.5F, 2.6F + (var1.random.nextFloat() - var1.random.nextFloat()) * 0.8F);
-
-        for (int var5 = 0; var5 < 8; var5++) {
-            var1.spawnParticle("largesmoke", var2 + Math.random(), var3 + 1.2, var4 + Math.random(), 0.0, 0.0, 0.0);
-        }
-    }
-
-    @Environment(EnvType.CLIENT)
-    @Override
-    public void registerTextures(TextureRegistry var1) {
+    public boolean canChangeFromLava(World var1, BlockPos var2, BlockState var3) {
         if (this.material == Material.LAVA) {
-            this.textures = new Texture[]{var1.registerTexture("lava_still"), var1.registerTexture("lava_flow")};
-        } else {
-            this.textures = new Texture[]{var1.registerTexture("water_still"), var1.registerTexture("water_flow")};
+            boolean var4 = false;
+
+            for (Direction var8 : Direction.values()) {
+                if (var8 != Direction.DOWN && var1.getBlockState(var2.offset(var8)).getBlock().getMaterial() == Material.WATER) {
+                    var4 = true;
+                    break;
+                }
+            }
+
+            if (var4) {
+                Integer var9 = (Integer)var3.get(LEVEL);
+                if (var9 == 0) {
+                    var1.setBlockState(var2, Blocks.OBSIDIAN.getDefaultState());
+                    this.playExtinguishEffects(var1, var2);
+                    return true;
+                }
+
+                if (var9 <= 4) {
+                    var1.setBlockState(var2, Blocks.COBBLESTONE.getDefaultState());
+                    this.playExtinguishEffects(var1, var2);
+                    return true;
+                }
+            }
+        }
+
+        return false;
+    }
+
+    protected void playExtinguishEffects(World var1, BlockPos var2) {
+        double var3 = var2.getX();
+        double var5 = var2.getY();
+        double var7 = var2.getZ();
+        var1.playSound(var3 + 0.5, var5 + 0.5, var7 + 0.5, "random.fizz", 0.5F, 2.6F + (var1.random.nextFloat() - var1.random.nextFloat()) * 0.8F);
+
+        for (int var9 = 0; var9 < 8; var9++) {
+            var1.addParticle(ParticleType.SMOKE_LARGE, var3 + Math.random(), var5 + 1.2, var7 + Math.random(), 0.0, 0.0, 0.0);
         }
     }
 
-    @Environment(EnvType.CLIENT)
-    public static Texture getTexture(String var0) {
-        if (var0 == "water_still") {
-            return Blocks.FLOWING_WATER.textures[0];
-        } else if (var0 == "water_flow") {
-            return Blocks.FLOWING_WATER.textures[1];
-        } else if (var0 == "lava_still") {
-            return Blocks.FLOWING_LAVA.textures[0];
+    @Override
+    public BlockState stateFromData(int var1) {
+        return this.getDefaultState().with(LEVEL, var1);
+    }
+
+    @Override
+    public int getData(BlockState var1) {
+        return (Integer)var1.get(LEVEL);
+    }
+
+    @Override
+    protected StateManager appendProperties() {
+        return new StateManager(this, LEVEL);
+    }
+
+    public static FlowingFluidBlock getFlowingFluidByMaterial(Material var0) {
+        if (var0 == Material.WATER) {
+            return Blocks.FLOWING_WATER;
+        } else if (var0 == Material.LAVA) {
+            return Blocks.FLOWING_LAVA;
         } else {
-            return var0 == "lava_flow" ? Blocks.FLOWING_LAVA.textures[1] : null;
+            throw new IllegalArgumentException("Invalid material");
+        }
+    }
+
+    public static FluidBlock getFluidByMaterial(Material var0) {
+        if (var0 == Material.WATER) {
+            return Blocks.WATER;
+        } else if (var0 == Material.LAVA) {
+            return Blocks.LAVA;
+        } else {
+            throw new IllegalArgumentException("Invalid material");
         }
     }
 }

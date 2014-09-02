@@ -1,5 +1,6 @@
 package net.minecraft.world.chunk;
 
+import com.google.common.collect.Lists;
 import java.io.BufferedInputStream;
 import java.io.ByteArrayInputStream;
 import java.io.DataInputStream;
@@ -7,7 +8,7 @@ import java.io.DataOutputStream;
 import java.io.File;
 import java.io.IOException;
 import java.io.RandomAccessFile;
-import java.util.ArrayList;
+import java.util.List;
 import java.util.zip.DeflaterOutputStream;
 import java.util.zip.GZIPInputStream;
 import java.util.zip.InflaterInputStream;
@@ -19,7 +20,7 @@ public class RegionFileFormat {
     private RandomAccessFile fileBuffer;
     private final int[] sectorData = new int[1024];
     private final int[] saveTimes = new int[1024];
-    private ArrayList field_4772;
+    private List field_9956;
     private int field_4773;
     private long lastModified;
 
@@ -52,22 +53,22 @@ public class RegionFileFormat {
             }
 
             int var9 = (int)this.fileBuffer.length() / 4096;
-            this.field_4772 = new ArrayList(var9);
+            this.field_9956 = Lists.newArrayListWithCapacity(var9);
 
             for (int var3 = 0; var3 < var9; var3++) {
-                this.field_4772.add(true);
+                this.field_9956.add(true);
             }
 
-            this.field_4772.set(0, false);
-            this.field_4772.set(1, false);
+            this.field_9956.set(0, false);
+            this.field_9956.set(1, false);
             this.fileBuffer.seek(0L);
 
             for (int var10 = 0; var10 < 1024; var10++) {
                 int var4 = this.fileBuffer.readInt();
                 this.sectorData[var10] = var4;
-                if (var4 != 0 && (var4 >> 8) + (var4 & 0xFF) <= this.field_4772.size()) {
+                if (var4 != 0 && (var4 >> 8) + (var4 & 0xFF) <= this.field_9956.size()) {
                     for (int var5 = 0; var5 < (var4 & 0xFF); var5++) {
-                        this.field_4772.set((var4 >> 8) + var5, false);
+                        this.field_9956.set((var4 >> 8) + var5, false);
                     }
                 }
             }
@@ -93,7 +94,7 @@ public class RegionFileFormat {
             } else {
                 int var4 = var3 >> 8;
                 int var5 = var3 & 0xFF;
-                if (var4 + var5 > this.field_4772.size()) {
+                if (var4 + var5 > this.field_9956.size()) {
                     return null;
                 } else {
                     this.fileBuffer.seek(var4 * 4096);
@@ -141,20 +142,20 @@ public class RegionFileFormat {
                 this.writeChunk(var6, var3, var4);
             } else {
                 for (int var9 = 0; var9 < var7; var9++) {
-                    this.field_4772.set(var6 + var9, true);
+                    this.field_9956.set(var6 + var9, true);
                 }
 
-                int var15 = this.field_4772.indexOf(true);
+                int var15 = this.field_9956.indexOf(true);
                 int var10 = 0;
                 if (var15 != -1) {
-                    for (int var11 = var15; var11 < this.field_4772.size(); var11++) {
+                    for (int var11 = var15; var11 < this.field_9956.size(); var11++) {
                         if (var10 != 0) {
-                            if ((Boolean)this.field_4772.get(var11)) {
+                            if ((Boolean)this.field_9956.get(var11)) {
                                 var10++;
                             } else {
                                 var10 = 0;
                             }
-                        } else if ((Boolean)this.field_4772.get(var11)) {
+                        } else if ((Boolean)this.field_9956.get(var11)) {
                             var15 = var11;
                             var10 = 1;
                         }
@@ -170,17 +171,17 @@ public class RegionFileFormat {
                     this.writeSectorData(var1, var2, var6 << 8 | var8);
 
                     for (int var17 = 0; var17 < var8; var17++) {
-                        this.field_4772.set(var6 + var17, false);
+                        this.field_9956.set(var6 + var17, false);
                     }
 
                     this.writeChunk(var6, var3, var4);
                 } else {
                     this.fileBuffer.seek(this.fileBuffer.length());
-                    var6 = this.field_4772.size();
+                    var6 = this.field_9956.size();
 
                     for (int var16 = 0; var16 < var8; var16++) {
                         this.fileBuffer.write(BYTES);
-                        this.field_4772.add(false);
+                        this.field_9956.add(false);
                     }
 
                     this.field_4773 += 4096 * var8;

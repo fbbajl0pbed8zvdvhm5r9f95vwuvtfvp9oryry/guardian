@@ -1,7 +1,7 @@
 package net.minecraft.network.packet.s2c.play;
 
-import com.mojang.authlib.GameProfile;
 import java.util.List;
+import java.util.UUID;
 import net.fabricmc.api.EnvType;
 import net.fabricmc.api.Environment;
 import net.minecraft.entity.data.DataTracker;
@@ -13,9 +13,9 @@ import net.minecraft.network.listener.ClientPlayPacketListener;
 import net.minecraft.util.PacketByteBuf;
 import net.minecraft.util.math.MathHelper;
 
-public class PlayerSpawnS2CPacket extends Packet {
+public class PlayerSpawnS2CPacket implements Packet {
     private int id;
-    private GameProfile field_8560;
+    private UUID uuid;
     private int x;
     private int y;
     private int z;
@@ -30,7 +30,7 @@ public class PlayerSpawnS2CPacket extends Packet {
 
     public PlayerSpawnS2CPacket(PlayerEntity var1) {
         this.id = var1.getEntityId();
-        this.field_8560 = var1.getGameProfile();
+        this.uuid = var1.getGameProfile().getId();
         this.x = MathHelper.floor(var1.x * 32.0);
         this.y = MathHelper.floor(var1.y * 32.0);
         this.z = MathHelper.floor(var1.z * 32.0);
@@ -44,7 +44,7 @@ public class PlayerSpawnS2CPacket extends Packet {
     @Override
     public void read(PacketByteBuf var1) {
         this.id = var1.readVarInt();
-        this.field_8560 = new GameProfile(var1.readString(36), var1.readString(16));
+        this.uuid = var1.readUuid();
         this.x = var1.readInt();
         this.y = var1.readInt();
         this.z = var1.readInt();
@@ -57,8 +57,7 @@ public class PlayerSpawnS2CPacket extends Packet {
     @Override
     public void write(PacketByteBuf var1) {
         var1.writeVarInt(this.id);
-        var1.method_7423(this.field_8560.getId());
-        var1.method_7423(this.field_8560.getName());
+        var1.writeUUID(this.uuid);
         var1.writeInt(this.x);
         var1.writeInt(this.y);
         var1.writeInt(this.z);
@@ -81,27 +80,14 @@ public class PlayerSpawnS2CPacket extends Packet {
         return this.dataTrackerEntries;
     }
 
-    @Override
-    public String dataToString() {
-        return String.format(
-            "id=%d, gameProfile='%s', x=%.2f, y=%.2f, z=%.2f, carried=%d",
-            this.id,
-            this.field_8560,
-            this.x / 32.0F,
-            this.y / 32.0F,
-            this.z / 32.0F,
-            this.handStackId
-        );
-    }
-
     @Environment(EnvType.CLIENT)
     public int getId() {
         return this.id;
     }
 
     @Environment(EnvType.CLIENT)
-    public GameProfile method_7663() {
-        return this.field_8560;
+    public UUID getPlayerUuid() {
+        return this.uuid;
     }
 
     @Environment(EnvType.CLIENT)

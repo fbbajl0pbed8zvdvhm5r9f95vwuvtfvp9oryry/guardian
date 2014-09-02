@@ -1,46 +1,46 @@
 package net.minecraft.client.render.entity;
 
+import com.google.common.collect.Lists;
+import java.util.List;
 import net.fabricmc.api.EnvType;
 import net.fabricmc.api.Environment;
+import net.minecraft.class_4827;
+import net.minecraft.client.render.entity.feature.FeatureRenderer;
+import net.minecraft.client.render.entity.feature.HeadFeatureRenderer;
+import net.minecraft.client.render.entity.feature.HeldItemRenderer;
+import net.minecraft.client.render.entity.feature.ZombieVillagerArmorRenderer;
 import net.minecraft.client.render.entity.model.AbstractZombieModel;
 import net.minecraft.client.render.entity.model.BiPedModel;
 import net.minecraft.client.render.entity.model.ZombieVillagerEntityModel;
 import net.minecraft.entity.mob.ZombieEntity;
-import net.minecraft.entity.mob.ZombiePigmanEntity;
 import net.minecraft.util.Identifier;
 
 @Environment(EnvType.CLIENT)
 public class ZombieBaseEntityRenderer extends BipedEntityRenderer {
-    private static final Identifier field_6541 = new Identifier("textures/entity/zombie_pigman.png");
     private static final Identifier ZOMBIE = new Identifier("textures/entity/zombie/zombie.png");
     private static final Identifier ZOMBIE_VILLAGER = new Identifier("textures/entity/zombie/zombie_villager.png");
-    private BiPedModel field_5219;
-    private ZombieVillagerEntityModel field_5220;
-    protected BiPedModel field_5215;
-    protected BiPedModel field_5216;
-    protected BiPedModel field_5217;
-    protected BiPedModel field_5218;
-    private int field_5221 = 1;
+    private final BiPedModel field_5219;
+    private final ZombieVillagerEntityModel field_5220;
+    private final List field_11139;
+    private final List field_11140;
 
-    public ZombieBaseEntityRenderer() {
-        super(new AbstractZombieModel(), 0.5F, 1.0F);
+    public ZombieBaseEntityRenderer(EntityRenderDispatcher var1) {
+        super(var1, new AbstractZombieModel(), 0.5F, 1.0F);
+        FeatureRenderer var2 = (FeatureRenderer)this.features.get(0);
         this.field_5219 = this.bipedModel;
         this.field_5220 = new ZombieVillagerEntityModel();
-    }
+        this.addFeature(new HeldItemRenderer(this));
+        class_4827 var3 = new class_4827(this, this);
+        this.addFeature(var3);
+        this.field_11140 = Lists.newArrayList(this.features);
+        if (var2 instanceof HeadFeatureRenderer) {
+            this.removeFeature(var2);
+            this.addFeature(new HeadFeatureRenderer(this.field_5220.head));
+        }
 
-    @Override
-    protected void method_4330() {
-        this.field_5193 = new AbstractZombieModel(1.0F, true);
-        this.field_5194 = new AbstractZombieModel(0.5F, true);
-        this.field_5215 = this.field_5193;
-        this.field_5216 = this.field_5194;
-        this.field_5217 = new ZombieVillagerEntityModel(1.0F, 0.0F, true);
-        this.field_5218 = new ZombieVillagerEntityModel(0.5F, 0.0F, true);
-    }
-
-    protected int method_4360(ZombieEntity var1, int var2, float var3) {
-        this.method_4356(var1);
-        return super.method_1564(var1, var2, var3);
+        this.removeFeature(var3);
+        this.addFeature(new ZombieVillagerArmorRenderer(this));
+        this.field_11139 = Lists.newArrayList(this.features);
     }
 
     public void render(ZombieEntity var1, double var2, double var4, double var6, float var8, float var9) {
@@ -49,34 +49,16 @@ public class ZombieBaseEntityRenderer extends BipedEntityRenderer {
     }
 
     protected Identifier getTexture(ZombieEntity var1) {
-        if (var1 instanceof ZombiePigmanEntity) {
-            return field_6541;
-        } else {
-            return var1.isVillager() ? ZOMBIE_VILLAGER : ZOMBIE;
-        }
-    }
-
-    protected void method_4358(ZombieEntity var1, float var2) {
-        this.method_4356(var1);
-        super.method_1569(var1, var2);
+        return var1.isVillager() ? ZOMBIE_VILLAGER : ZOMBIE;
     }
 
     private void method_4356(ZombieEntity var1) {
         if (var1.isVillager()) {
-            if (this.field_5221 != this.field_5220.method_4274()) {
-                this.field_5220 = new ZombieVillagerEntityModel();
-                this.field_5221 = this.field_5220.method_4274();
-                this.field_5217 = new ZombieVillagerEntityModel(1.0F, 0.0F, true);
-                this.field_5218 = new ZombieVillagerEntityModel(0.5F, 0.0F, true);
-            }
-
             this.model = this.field_5220;
-            this.field_5193 = this.field_5217;
-            this.field_5194 = this.field_5218;
+            this.features = this.field_11139;
         } else {
             this.model = this.field_5219;
-            this.field_5193 = this.field_5215;
-            this.field_5194 = this.field_5216;
+            this.features = this.field_11140;
         }
 
         this.bipedModel = (BiPedModel)this.model;

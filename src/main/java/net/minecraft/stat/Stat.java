@@ -5,6 +5,10 @@ import java.text.NumberFormat;
 import java.util.Locale;
 import net.fabricmc.api.EnvType;
 import net.fabricmc.api.Environment;
+import net.minecraft.class_4968;
+import net.minecraft.class_4969;
+import net.minecraft.class_4970;
+import net.minecraft.class_4971;
 import net.minecraft.scoreboard.ScoreboardCriterion;
 import net.minecraft.scoreboard.StartupParameter;
 import net.minecraft.text.HoverEvent;
@@ -21,11 +25,11 @@ public class Stat {
     private final ScoreboardCriterion criterion;
     private Class jsonElementProvider;
     private static NumberFormat DEFAULT_NUMBER_FORMAT = NumberFormat.getIntegerInstance(Locale.US);
-    public static StatTypeProvider INTEGER_PROVIDER = new class_820();
+    public static StatTypeProvider INTEGER_PROVIDER = new class_4968();
     private static DecimalFormat DEFAULT_DECIMAL_FORMAT = new DecimalFormat("########0.00");
-    public static StatTypeProvider TIME_PROVIDER = new class_821();
-    public static StatTypeProvider DISTANCE_PROVIDER = new class_822();
-    public static StatTypeProvider DAMAGE_PROVIDER = new class_1694();
+    public static StatTypeProvider TIME_PROVIDER = new class_4969();
+    public static StatTypeProvider DISTANCE_PROVIDER = new class_4970();
+    public static StatTypeProvider DAMAGE_PROVIDER = new class_4971();
 
     public Stat(String var1, Text var2, StatTypeProvider var3) {
         this.name = var1;

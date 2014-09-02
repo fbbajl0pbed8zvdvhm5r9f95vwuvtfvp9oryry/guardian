@@ -6,7 +6,7 @@ import net.minecraft.network.Packet;
 import net.minecraft.network.listener.ClientPlayPacketListener;
 import net.minecraft.util.PacketByteBuf;
 
-public class ConfirmGuiActionS2CPacket extends Packet {
+public class ConfirmGuiActionS2CPacket implements Packet {
     private int id;
     private short actionId;
     private boolean accepted;
@@ -36,11 +36,6 @@ public class ConfirmGuiActionS2CPacket extends Packet {
         var1.writeByte(this.id);
         var1.writeShort(this.actionId);
         var1.writeBoolean(this.accepted);
-    }
-
-    @Override
-    public String dataToString() {
-        return String.format("id=%d, uid=%d, accepted=%b", this.id, this.actionId, this.accepted);
     }
 
     @Environment(EnvType.CLIENT)

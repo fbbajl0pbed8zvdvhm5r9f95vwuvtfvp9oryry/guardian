@@ -41,7 +41,7 @@ public class AnvilWorldSaveHandler extends WorldSaveHandler {
     @Override
     public void clear() {
         try {
-            FileIoThread.INSTANCE.waitUntilComplete();
+            FileIoThread.getInstance().waitUntilComplete();
         } catch (InterruptedException var2) {
             var2.printStackTrace();
         }

@@ -1,6 +1,6 @@
 package net.minecraft.world;
 
-import java.util.ArrayList;
+import com.google.common.collect.Lists;
 import java.util.List;
 import java.util.Random;
 import net.fabricmc.api.EnvType;
@@ -9,7 +9,7 @@ import net.minecraft.util.collection.IntArrayCache;
 import net.minecraft.util.crash.CrashException;
 import net.minecraft.util.crash.CrashReport;
 import net.minecraft.util.crash.CrashReportSection;
-import net.minecraft.util.math.Vec3i;
+import net.minecraft.util.math.BlockPos;
 import net.minecraft.world.biome.Biome;
 import net.minecraft.world.biome.BiomeCache;
 import net.minecraft.world.biome.layer.Layer;
@@ -19,9 +19,11 @@ public class LayeredBiomeSource {
     private Layer layer;
     private Layer field_4714;
     private BiomeCache field_4715 = new BiomeCache(this);
-    private List biomes = new ArrayList();
+    private List biomes;
+    private String field_9239 = "";
 
     protected LayeredBiomeSource() {
+        this.biomes = Lists.newArrayList();
         this.biomes.add(Biome.FOREST);
         this.biomes.add(Biome.PLAINS);
         this.biomes.add(Biome.TAIGA);
@@ -31,23 +33,28 @@ public class LayeredBiomeSource {
         this.biomes.add(Biome.JUNGLE_HILLS);
     }
 
-    public LayeredBiomeSource(long var1, LevelGeneratorType var3) {
+    public LayeredBiomeSource(long var1, LevelGeneratorType var3, String var4) {
         this();
-        Layer[] var4 = Layer.method_146(var1, var3);
-        this.layer = var4[0];
-        this.field_4714 = var4[1];
+        this.field_9239 = var4;
+        Layer[] var5 = Layer.init(var1, var3, var4);
+        this.layer = var5[0];
+        this.field_4714 = var5[1];
     }
 
     public LayeredBiomeSource(World var1) {
-        this(var1.getSeed(), var1.getLevelProperties().getGeneratorType());
+        this(var1.getSeed(), var1.getLevelProperties().getGeneratorType(), var1.getLevelProperties().getGeneratorOptions());
     }
 
     public List getBiomes() {
         return this.biomes;
     }
 
-    public Biome method_3853(int var1, int var2) {
-        return this.field_4715.method_3843(var1, var2);
+    public Biome getBiomeAt(BlockPos var1) {
+        return this.getBiomeAt(var1, null);
+    }
+
+    public Biome getBiomeAt(BlockPos var1, Biome var2) {
+        return this.field_4715.method_3843(var1.getX(), var1.getZ(), var2);
     }
 
     public float[] method_3856(float[] var1, int var2, int var3, int var4, int var5) {
@@ -60,7 +67,7 @@ public class LayeredBiomeSource {
 
         for (int var7 = 0; var7 < var4 * var5; var7++) {
             try {
-                float var8 = Biome.byId(var6[var7]).getDownfall() / 65536.0F;
+                float var8 = Biome.getBiomeById(var6[var7], Biome.DEFAULT).getDownfall() / 65536.0F;
                 if (var8 > 1.0F) {
                     var8 = 1.0F;
                 }
@@ -97,7 +104,7 @@ public class LayeredBiomeSource {
 
         try {
             for (int var7 = 0; var7 < var4 * var5; var7++) {
-                var1[var7] = Biome.byId(var6[var7]);
+                var1[var7] = Biome.getBiomeById(var6[var7], Biome.DEFAULT);
             }
 
             return var1;
@@ -132,7 +139,7 @@ public class LayeredBiomeSource {
         int[] var7 = this.field_4714.method_143(var2, var3, var4, var5);
 
         for (int var8 = 0; var8 < var4 * var5; var8++) {
-            var1[var8] = Biome.byId(var7[var8]);
+            var1[var8] = Biome.getBiomeById(var7[var8], Biome.DEFAULT);
         }
 
         return var1;
@@ -169,7 +176,7 @@ public class LayeredBiomeSource {
         }
     }
 
-    public Vec3i method_3855(int var1, int var2, int var3, List var4, Random var5) {
+    public BlockPos method_3855(int var1, int var2, int var3, List var4, Random var5) {
         IntArrayCache.clear();
         int var6 = var1 - var3 >> 2;
         int var7 = var2 - var3 >> 2;
@@ -178,7 +185,7 @@ public class LayeredBiomeSource {
         int var10 = var8 - var6 + 1;
         int var11 = var9 - var7 + 1;
         int[] var12 = this.layer.method_143(var6, var7, var10, var11);
-        Vec3i var13 = null;
+        BlockPos var13 = null;
         int var14 = 0;
 
         for (int var15 = 0; var15 < var10 * var11; var15++) {
@@ -186,7 +193,7 @@ public class LayeredBiomeSource {
             int var17 = var7 + var15 / var10 << 2;
             Biome var18 = Biome.byId(var12[var15]);
             if (var4.contains(var18) && (var13 == null || var5.nextInt(var14 + 1) == 0)) {
-                var13 = new Vec3i(var16, 0, var17);
+                var13 = new BlockPos(var16, 0, var17);
                 var14++;
             }
         }

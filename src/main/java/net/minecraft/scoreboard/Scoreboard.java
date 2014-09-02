@@ -1,19 +1,22 @@
 package net.minecraft.scoreboard;
 
+import com.google.common.collect.Lists;
+import com.google.common.collect.Maps;
 import java.util.ArrayList;
 import java.util.Collection;
 import java.util.Collections;
-import java.util.HashMap;
 import java.util.List;
 import java.util.Map;
+import net.minecraft.util.Formatting;
 
 public class Scoreboard {
-    private final Map objectives = new HashMap();
-    private final Map objectivesByCriterion = new HashMap();
-    private final Map playerObjectives = new HashMap();
-    private final ScoreboardObjective[] objectivesArray = new ScoreboardObjective[3];
-    private final Map teams = new HashMap();
-    private final Map teamsByPlayer = new HashMap();
+    private final Map objectives = Maps.newHashMap();
+    private final Map objectivesByCriterion = Maps.newHashMap();
+    private final Map playerObjectives = Maps.newHashMap();
+    private final ScoreboardObjective[] objectivesArray = new ScoreboardObjective[19];
+    private final Map teams = Maps.newHashMap();
+    private final Map teamsByPlayer = Maps.newHashMap();
+    private static String[] names = null;
 
     public ScoreboardObjective getNullableObjective(String var1) {
         return (ScoreboardObjective)this.objectives.get(var1);
@@ -28,7 +31,7 @@ public class Scoreboard {
         var3 = new ScoreboardObjective(this, var1, var2);
         List var4 = (List)this.objectivesByCriterion.get(var2);
         if (var4 == null) {
-            var4 = new ArrayList();
+            var4 = Lists.newArrayList();
             this.objectivesByCriterion.put(var2, var4);
         }
 
@@ -40,13 +43,23 @@ public class Scoreboard {
 
     public Collection getObjective(ScoreboardCriterion var1) {
         Collection var2 = (Collection)this.objectivesByCriterion.get(var1);
-        return var2 == null ? new ArrayList() : new ArrayList(var2);
+        return var2 == null ? Lists.newArrayList() : Lists.newArrayList(var2);
+    }
+
+    public boolean playerHasObjective(String var1, ScoreboardObjective var2) {
+        Map var3 = (Map)this.playerObjectives.get(var1);
+        if (var3 == null) {
+            return false;
+        }
+
+        ScoreboardPlayerScore var4 = (ScoreboardPlayerScore)var3.get(var2);
+        return var4 != null;
     }
 
     public ScoreboardPlayerScore getPlayerScore(String var1, ScoreboardObjective var2) {
         Map var3 = (Map)this.playerObjectives.get(var1);
         if (var3 == null) {
-            var3 = new HashMap();
+            var3 = Maps.newHashMap();
             this.playerObjectives.put(var1, var3);
         }
 
@@ -60,7 +73,7 @@ public class Scoreboard {
     }
 
     public Collection getAllPlayerScores(ScoreboardObjective var1) {
-        ArrayList var2 = new ArrayList();
+        ArrayList var2 = Lists.newArrayList();
 
         for (Map var4 : this.playerObjectives.values()) {
             ScoreboardPlayerScore var5 = (ScoreboardPlayerScore)var4.get(var1);
@@ -81,16 +94,31 @@ public class Scoreboard {
         return this.playerObjectives.keySet();
     }
 
-    public void method_4893(String var1) {
-        Map var2 = (Map)this.playerObjectives.remove(var1);
-        if (var2 != null) {
-            this.updatePlayerScore(var1);
+    public void resetPlayerScore(String var1, ScoreboardObjective var2) {
+        if (var2 == null) {
+            Map var3 = (Map)this.playerObjectives.remove(var1);
+            if (var3 != null) {
+                this.updatePlayerScore(var1);
+            }
+        } else {
+            Map var6 = (Map)this.playerObjectives.get(var1);
+            if (var6 != null) {
+                ScoreboardPlayerScore var4 = (ScoreboardPlayerScore)var6.remove(var2);
+                if (var6.size() < 1) {
+                    Map var5 = (Map)this.playerObjectives.remove(var1);
+                    if (var5 != null) {
+                        this.updatePlayerScore(var1);
+                    }
+                } else if (var4 != null) {
+                    this.updatePlayerScore(var1, var2);
+                }
+            }
         }
     }
 
     public Collection method_4897() {
         Collection var1 = this.playerObjectives.values();
-        ArrayList var2 = new ArrayList();
+        ArrayList var2 = Lists.newArrayList();
 
         for (Map var4 : var1) {
             var2.addAll(var4.values());
@@ -102,7 +130,7 @@ public class Scoreboard {
     public Map getPlayerObjectives(String var1) {
         Map var2 = (Map)this.playerObjectives.get(var1);
         if (var2 == null) {
-            var2 = new HashMap();
+            var2 = Maps.newHashMap();
         }
 
         return var2;
@@ -111,7 +139,7 @@ public class Scoreboard {
     public void removeObjective(ScoreboardObjective var1) {
         this.objectives.remove(var1.getName());
 
-        for (int var2 = 0; var2 < 3; var2++) {
+        for (int var2 = 0; var2 < 19; var2++) {
             if (this.getObjectiveForSlot(var2) == var1) {
                 this.setObjectiveSlot(var2, null);
             }
@@ -224,6 +252,9 @@ public class Scoreboard {
     public void updatePlayerScore(String var1) {
     }
 
+    public void updatePlayerScore(String var1, ScoreboardObjective var2) {
+    }
+
     public void updateScoreboardTeamAndPlayers(Team var1) {
     }
 
@@ -242,6 +273,13 @@ public class Scoreboard {
             case 2:
                 return "belowName";
             default:
+                if (var0 >= 3 && var0 <= 18) {
+                    Formatting var1 = Formatting.byColorIndex(var0 - 3);
+                    if (var1 != null && var1 != Formatting.RESET) {
+                        return "sidebar.team." + var1.getName();
+                    }
+                }
+
                 return null;
         }
     }
@@ -249,11 +287,37 @@ public class Scoreboard {
     public static int getDisplaySlotId(String var0) {
         if (var0.equalsIgnoreCase("list")) {
             return 0;
-        } else if (var0.equalsIgnoreCase("sidebar")) {
-            return 1;
-        } else {
-            return var0.equalsIgnoreCase("belowName") ? 2 : -1;
         }
+
+        if (var0.equalsIgnoreCase("sidebar")) {
+            return 1;
+        }
+
+        if (var0.equalsIgnoreCase("belowName")) {
+            return 2;
+        }
+
+        if (var0.startsWith("sidebar.team.")) {
+            String var1 = var0.substring("sidebar.team.".length());
+            Formatting var2 = Formatting.byName(var1);
+            if (var2 != null && var2.getColorIndex() >= 0) {
+                return var2.getColorIndex() + 3;
+            }
+        }
+
+        return -1;
+    }
+
+    public static String[] getDisplaySlotNames() {
+        if (names == null) {
+            names = new String[19];
+
+            for (int var0 = 0; var0 < 19; var0++) {
+                names[var0] = getDisplaySlotName(var0);
+            }
+        }
+
+        return names;
     }
 }
 

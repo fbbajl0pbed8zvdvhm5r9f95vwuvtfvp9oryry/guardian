@@ -1,6 +1,6 @@
 package net.minecraft.client.gui.screen.ingame;
 
-import io.netty.buffer.ByteBuf;
+import com.mojang.blaze3d.platform.GlStateManager;
 import io.netty.buffer.Unpooled;
 import net.fabricmc.api.EnvType;
 import net.fabricmc.api.Environment;
@@ -12,140 +12,134 @@ import net.minecraft.client.gui.widget.ButtonWidget;
 import net.minecraft.client.render.DiffuseLighting;
 import net.minecraft.client.resource.language.I18n;
 import net.minecraft.entity.player.PlayerInventory;
+import net.minecraft.inventory.Inventory;
 import net.minecraft.item.ItemStack;
 import net.minecraft.item.Items;
 import net.minecraft.network.packet.c2s.play.CustomPayloadC2SPacket;
 import net.minecraft.screen.BeaconScreenHandler;
 import net.minecraft.util.Identifier;
+import net.minecraft.util.PacketByteBuf;
 import org.apache.logging.log4j.LogManager;
 import org.apache.logging.log4j.Logger;
-import org.lwjgl.opengl.GL11;
 
 @Environment(EnvType.CLIENT)
 public class BeaconScreen extends HandledScreen {
     private static final Logger LOGGER = LogManager.getLogger();
     private static final Identifier TEXTURE = new Identifier("textures/gui/container/beacon.png");
-    private BeaconBlockEntity field_5106;
+    private Inventory beaconInventory;
     private class_1325 field_5107;
     private boolean consumeGem;
 
-    public BeaconScreen(PlayerInventory var1, BeaconBlockEntity var2) {
+    public BeaconScreen(PlayerInventory var1, Inventory var2) {
         super(new BeaconScreenHandler(var1, var2));
-        this.field_5106 = var2;
+        this.beaconInventory = var2;
         this.backgroundWidth = 230;
         this.backgroundHeight = 219;
     }
 
     @Override
-    public void method_21947() {
-        super.method_21947();
-        this.field_22537.add(this.field_5107 = new class_1325(this, -1, this.x + 164, this.y + 107));
-        this.field_22537.add(new class_1324(this, -2, this.x + 190, this.y + 107));
+    public void init() {
+        super.init();
+        this.buttons.add(this.field_5107 = new class_1325(this, -1, this.x + 164, this.y + 107));
+        this.buttons.add(new class_1324(this, -2, this.x + 190, this.y + 107));
         this.consumeGem = true;
-        this.field_5107.field_22511 = false;
+        this.field_5107.active = false;
     }
 
     @Override
-    public void method_21936() {
-        super.method_21936();
-        if (this.consumeGem && this.field_5106.getLevels() >= 0) {
+    public void tick() {
+        super.tick();
+        int var1 = this.beaconInventory.getProperty(0);
+        int var2 = this.beaconInventory.getProperty(1);
+        int var3 = this.beaconInventory.getProperty(2);
+        if (this.consumeGem && var1 >= 0) {
             this.consumeGem = false;
 
-            for (int var1 = 0; var1 <= 2; var1++) {
-                int var2 = BeaconBlockEntity.EFFECTS[var1].length;
-                int var3 = var2 * 22 + (var2 - 1) * 2;
+            for (int var4 = 0; var4 <= 2; var4++) {
+                int var5 = BeaconBlockEntity.EFFECTS[var4].length;
+                int var6 = var5 * 22 + (var5 - 1) * 2;
 
-                for (int var4 = 0; var4 < var2; var4++) {
-                    int var5 = BeaconBlockEntity.EFFECTS[var1][var4].id;
-                    class_1326 var6 = new class_1326(this, var1 << 8 | var5, this.x + 76 + var4 * 24 - var3 / 2, this.y + 22 + var1 * 25, var5, var1);
-                    this.field_22537.add(var6);
-                    if (var1 >= this.field_5106.getLevels()) {
-                        var6.field_22511 = false;
-                    } else if (var5 == this.field_5106.getPrimary()) {
-                        var6.method_4266(true);
+                for (int var7 = 0; var7 < var5; var7++) {
+                    int var8 = BeaconBlockEntity.EFFECTS[var4][var7].id;
+                    class_1326 var9 = new class_1326(this, var4 << 8 | var8, this.x + 76 + var7 * 24 - var6 / 2, this.y + 22 + var4 * 25, var8, var4);
+                    this.buttons.add(var9);
+                    if (var4 >= var1) {
+                        var9.active = false;
+                    } else if (var8 == var2) {
+                        var9.method_4266(true);
                     }
                 }
             }
 
-            byte var7 = 3;
-            int var8 = BeaconBlockEntity.EFFECTS[var7].length + 1;
-            int var9 = var8 * 22 + (var8 - 1) * 2;
+            byte var10 = 3;
+            int var11 = BeaconBlockEntity.EFFECTS[var10].length + 1;
+            int var12 = var11 * 22 + (var11 - 1) * 2;
 
-            for (int var10 = 0; var10 < var8 - 1; var10++) {
-                int var12 = BeaconBlockEntity.EFFECTS[var7][var10].id;
-                class_1326 var13 = new class_1326(this, var7 << 8 | var12, this.x + 167 + var10 * 24 - var9 / 2, this.y + 47, var12, var7);
-                this.field_22537.add(var13);
-                if (var7 >= this.field_5106.getLevels()) {
-                    var13.field_22511 = false;
-                } else if (var12 == this.field_5106.getSecondary()) {
-                    var13.method_4266(true);
+            for (int var13 = 0; var13 < var11 - 1; var13++) {
+                int var15 = BeaconBlockEntity.EFFECTS[var10][var13].id;
+                class_1326 var16 = new class_1326(this, var10 << 8 | var15, this.x + 167 + var13 * 24 - var12 / 2, this.y + 47, var15, var10);
+                this.buttons.add(var16);
+                if (var10 >= var1) {
+                    var16.active = false;
+                } else if (var15 == var3) {
+                    var16.method_4266(true);
                 }
             }
 
-            if (this.field_5106.getPrimary() > 0) {
-                class_1326 var11 = new class_1326(
-                    this, var7 << 8 | this.field_5106.getPrimary(), this.x + 167 + (var8 - 1) * 24 - var9 / 2, this.y + 47, this.field_5106.getPrimary(), var7
-                );
-                this.field_22537.add(var11);
-                if (var7 >= this.field_5106.getLevels()) {
-                    var11.field_22511 = false;
-                } else if (this.field_5106.getPrimary() == this.field_5106.getSecondary()) {
-                    var11.method_4266(true);
+            if (var2 > 0) {
+                class_1326 var14 = new class_1326(this, var10 << 8 | var2, this.x + 167 + (var11 - 1) * 24 - var12 / 2, this.y + 47, var2, var10);
+                this.buttons.add(var14);
+                if (var10 >= var1) {
+                    var14.active = false;
+                } else if (var2 == var3) {
+                    var14.method_4266(true);
                 }
             }
         }
 
-        this.field_5107.field_22511 = this.field_5106.getInvStack(0) != null && this.field_5106.getPrimary() > 0;
+        this.field_5107.active = this.beaconInventory.getInvStack(0) != null && var2 > 0;
     }
 
     @Override
-    protected void method_21930(ButtonWidget var1) {
+    protected void buttonClicked(ButtonWidget var1) {
         if (var1.id == -2) {
-            this.field_22534.setScreen(null);
+            this.client.setScreen(null);
         } else if (var1.id == -1) {
             String var2 = "MC|Beacon";
-            ByteBuf var3 = Unpooled.buffer();
-
-            try {
-                var3.writeInt(this.field_5106.getPrimary());
-                var3.writeInt(this.field_5106.getSecondary());
-                this.field_22534.getNetworkHandler().sendPacket(new CustomPayloadC2SPacket(var2, var3));
-            } catch (Exception var8) {
-                LOGGER.error("Couldn't send beacon info", var8);
-            } finally {
-                var3.release();
-            }
-
-            this.field_22534.setScreen(null);
+            PacketByteBuf var3 = new PacketByteBuf(Unpooled.buffer());
+            var3.writeInt(this.beaconInventory.getProperty(1));
+            var3.writeInt(this.beaconInventory.getProperty(2));
+            this.client.getNetworkHandler().sendPacket(new CustomPayloadC2SPacket(var2, var3));
+            this.client.setScreen(null);
         } else if (var1 instanceof class_1326) {
             if (((class_1326)var1).method_4265()) {
                 return;
             }
 
-            int var10 = var1.id;
-            int var11 = var10 & 0xFF;
-            int var4 = var10 >> 8;
+            int var5 = var1.id;
+            int var6 = var5 & 0xFF;
+            int var4 = var5 >> 8;
             if (var4 < 3) {
-                this.field_5106.setPrimary(var11);
+                this.beaconInventory.setProperty(1, var6);
             } else {
-                this.field_5106.setSecondary(var11);
+                this.beaconInventory.setProperty(2, var6);
             }
 
-            this.field_22537.clear();
-            this.method_21947();
-            this.method_21936();
+            this.buttons.clear();
+            this.init();
+            this.tick();
         }
     }
 
     @Override
     protected void drawForeground(int var1, int var2) {
         DiffuseLighting.disable();
-        this.method_21881(this.field_22540, I18n.translate("tile.beacon.primary"), 62, 10, 14737632);
-        this.method_21881(this.field_22540, I18n.translate("tile.beacon.secondary"), 169, 10, 14737632);
+        this.drawCenteredString(this.textRenderer, I18n.translate("tile.beacon.primary"), 62, 10, 14737632);
+        this.drawCenteredString(this.textRenderer, I18n.translate("tile.beacon.secondary"), 169, 10, 14737632);
 
-        for (ButtonWidget var4 : this.field_22537) {
-            if (var4.method_21885()) {
-                var4.method_21891(var1 - this.x, var2 - this.y);
+        for (ButtonWidget var4 : this.buttons) {
+            if (var4.isHovered()) {
+                var4.renderToolTip(var1 - this.x, var2 - this.y);
                 break;
             }
         }
@@ -155,17 +149,17 @@ public class BeaconScreen extends HandledScreen {
 
     @Override
     protected void drawBackground(float var1, int var2, int var3) {
-        GL11.glColor4f(1.0F, 1.0F, 1.0F, 1.0F);
-        this.field_22534.getTextureManager().bindTexture(TEXTURE);
-        int var4 = (this.field_22535 - this.backgroundWidth) / 2;
-        int var5 = (this.field_22536 - this.backgroundHeight) / 2;
-        this.method_21883(var4, var5, 0, 0, this.backgroundWidth, this.backgroundHeight);
-        field_22533.zOffset = 100.0F;
-        field_22533.method_6920(this.field_22540, this.field_22534.getTextureManager(), new ItemStack(Items.EMERALD), var4 + 42, var5 + 109);
-        field_22533.method_6920(this.field_22540, this.field_22534.getTextureManager(), new ItemStack(Items.DIAMOND), var4 + 42 + 22, var5 + 109);
-        field_22533.method_6920(this.field_22540, this.field_22534.getTextureManager(), new ItemStack(Items.GOLD_INGOT), var4 + 42 + 44, var5 + 109);
-        field_22533.method_6920(this.field_22540, this.field_22534.getTextureManager(), new ItemStack(Items.IRON_INGOT), var4 + 42 + 66, var5 + 109);
-        field_22533.zOffset = 0.0F;
+        GlStateManager.color(1.0F, 1.0F, 1.0F, 1.0F);
+        this.client.getTextureManager().bindTexture(TEXTURE);
+        int var4 = (this.width - this.backgroundWidth) / 2;
+        int var5 = (this.height - this.backgroundHeight) / 2;
+        this.drawTexture(var4, var5, 0, 0, this.backgroundWidth, this.backgroundHeight);
+        this.itemRenderer.zOffset = 100.0F;
+        this.itemRenderer.renderInGuiWithOverrides(new ItemStack(Items.EMERALD), var4 + 42, var5 + 109);
+        this.itemRenderer.renderInGuiWithOverrides(new ItemStack(Items.DIAMOND), var4 + 42 + 22, var5 + 109);
+        this.itemRenderer.renderInGuiWithOverrides(new ItemStack(Items.GOLD_INGOT), var4 + 42 + 44, var5 + 109);
+        this.itemRenderer.renderInGuiWithOverrides(new ItemStack(Items.IRON_INGOT), var4 + 42 + 66, var5 + 109);
+        this.itemRenderer.zOffset = 0.0F;
     }
 }
 

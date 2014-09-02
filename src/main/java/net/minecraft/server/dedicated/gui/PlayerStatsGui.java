@@ -8,8 +8,8 @@ import javax.swing.JComponent;
 import javax.swing.Timer;
 import net.fabricmc.api.EnvType;
 import net.fabricmc.api.Environment;
+import net.minecraft.class_4940;
 import net.minecraft.server.MinecraftServer;
-import net.minecraft.server.class_783;
 
 @Environment(EnvType.SERVER)
 public class PlayerStatsGui extends JComponent {
@@ -24,7 +24,7 @@ public class PlayerStatsGui extends JComponent {
         this.setPreferredSize(new Dimension(456, 246));
         this.setMinimumSize(new Dimension(456, 246));
         this.setMaximumSize(new Dimension(456, 246));
-        new Timer(500, new class_783(this)).start();
+        new Timer(500, new class_4940(this)).start();
         this.setBackground(Color.BLACK);
     }
 

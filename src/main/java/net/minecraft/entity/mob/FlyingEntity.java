@@ -1,5 +1,7 @@
 package net.minecraft.entity.mob;
 
+import net.minecraft.block.Block;
+import net.minecraft.util.math.BlockPos;
 import net.minecraft.util.math.MathHelper;
 import net.minecraft.world.World;
 
@@ -9,11 +11,11 @@ public abstract class FlyingEntity extends MobEntity {
     }
 
     @Override
-    protected void method_2490(float var1) {
+    public void handleFallDamage(float var1, float var2) {
     }
 
     @Override
-    protected void method_2489(double var1, boolean var3) {
+    protected void fall(double var1, boolean var3, Block var4, BlockPos var5) {
     }
 
     @Override
@@ -24,7 +26,7 @@ public abstract class FlyingEntity extends MobEntity {
             this.velocityX *= 0.8F;
             this.velocityY *= 0.8F;
             this.velocityZ *= 0.8F;
-        } else if (this.method_2469()) {
+        } else if (this.isTouchingLava()) {
             this.updateVelocity(var1, var2, 0.02F);
             this.move(this.velocityX, this.velocityY, this.velocityZ);
             this.velocityX *= 0.5;
@@ -33,7 +35,10 @@ public abstract class FlyingEntity extends MobEntity {
         } else {
             float var3 = 0.91F;
             if (this.onGround) {
-                var3 = this.world.getBlock(MathHelper.floor(this.x), MathHelper.floor(this.boundingBox.minY) - 1, MathHelper.floor(this.z)).slipperiness
+                var3 = this.world
+                        .getBlockState(new BlockPos(MathHelper.floor(this.x), MathHelper.floor(this.getBoundingBox().minY) - 1, MathHelper.floor(this.z)))
+                        .getBlock()
+                        .slipperiness
                     * 0.91F;
             }
 
@@ -41,7 +46,10 @@ public abstract class FlyingEntity extends MobEntity {
             this.updateVelocity(var1, var2, this.onGround ? 0.1F * var4 : 0.02F);
             var3 = 0.91F;
             if (this.onGround) {
-                var3 = this.world.getBlock(MathHelper.floor(this.x), MathHelper.floor(this.boundingBox.minY) - 1, MathHelper.floor(this.z)).slipperiness
+                var3 = this.world
+                        .getBlockState(new BlockPos(MathHelper.floor(this.x), MathHelper.floor(this.getBoundingBox().minY) - 1, MathHelper.floor(this.z)))
+                        .getBlock()
+                        .slipperiness
                     * 0.91F;
             }
 

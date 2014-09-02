@@ -4,6 +4,7 @@ import net.minecraft.entity.Entity;
 import net.minecraft.entity.effect.StatusEffectInstance;
 import net.minecraft.entity.player.PlayerEntity;
 import net.minecraft.item.itemgroup.ItemGroup;
+import net.minecraft.stat.Stats;
 import net.minecraft.util.UseAction;
 import net.minecraft.world.World;
 
@@ -35,6 +36,7 @@ public class FoodItem extends Item {
         var3.getHungerManager().incrementStat(this, var1);
         var2.playSound((Entity)var3, "random.burp", 0.5F, var2.random.nextFloat() * 0.1F + 0.9F);
         this.eat(var1, var2, var3);
+        var3.incrementStat(Stats.USED[Item.getRawId(this)]);
         return var1;
     }
 

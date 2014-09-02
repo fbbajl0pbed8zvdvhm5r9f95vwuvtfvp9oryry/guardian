@@ -2,8 +2,9 @@ package net.minecraft.inventory;
 
 import net.minecraft.entity.player.PlayerEntity;
 import net.minecraft.item.ItemStack;
+import net.minecraft.text.Nameable;
 
-public interface Inventory {
+public interface Inventory extends Nameable {
     int getInvSize();
 
     ItemStack getInvStack(int slot);
@@ -14,20 +15,24 @@ public interface Inventory {
 
     void setInvStack(int slot, ItemStack stack);
 
-    String getInvName();
-
-    boolean hasCustomName();
-
     int getInvMaxStackAmount();
 
     void markDirty();
 
     boolean canPlayerUseInv(PlayerEntity player);
 
-    void method_2390();
+    void onInvOpen(PlayerEntity player);
 
-    void method_2387();
+    void onInvClose(PlayerEntity player);
 
     boolean isValidInvStack(int slot, ItemStack stack);
+
+    int getProperty(int key);
+
+    void setProperty(int id, int value);
+
+    int getProperties();
+
+    void clear();
 }
 

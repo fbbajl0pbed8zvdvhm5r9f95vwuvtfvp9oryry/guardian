@@ -3,7 +3,7 @@ package net.minecraft.world.biome;
 import java.util.Arrays;
 import java.util.List;
 import java.util.Random;
-import net.minecraft.util.math.Vec3i;
+import net.minecraft.util.math.BlockPos;
 import net.minecraft.world.LayeredBiomeSource;
 
 public class SingletonBiomeSource extends LayeredBiomeSource {
@@ -16,7 +16,7 @@ public class SingletonBiomeSource extends LayeredBiomeSource {
     }
 
     @Override
-    public Biome method_3853(int var1, int var2) {
+    public Biome getBiomeAt(BlockPos var1) {
         return this.biome;
     }
 
@@ -56,8 +56,8 @@ public class SingletonBiomeSource extends LayeredBiomeSource {
     }
 
     @Override
-    public Vec3i method_3855(int var1, int var2, int var3, List var4, Random var5) {
-        return var4.contains(this.biome) ? new Vec3i(var1 - var3 + var5.nextInt(var3 * 2 + 1), 0, var2 - var3 + var5.nextInt(var3 * 2 + 1)) : null;
+    public BlockPos method_3855(int var1, int var2, int var3, List var4, Random var5) {
+        return var4.contains(this.biome) ? new BlockPos(var1 - var3 + var5.nextInt(var3 * 2 + 1), 0, var2 - var3 + var5.nextInt(var3 * 2 + 1)) : null;
     }
 
     @Override

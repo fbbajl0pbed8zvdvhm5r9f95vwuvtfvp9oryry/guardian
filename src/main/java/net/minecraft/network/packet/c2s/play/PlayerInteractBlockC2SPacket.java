@@ -1,16 +1,14 @@
 package net.minecraft.network.packet.c2s.play;
 
-import net.fabricmc.api.EnvType;
-import net.fabricmc.api.Environment;
 import net.minecraft.item.ItemStack;
 import net.minecraft.network.Packet;
 import net.minecraft.network.listener.ServerPlayPacketListener;
 import net.minecraft.util.PacketByteBuf;
+import net.minecraft.util.math.BlockPos;
 
-public class PlayerInteractBlockC2SPacket extends Packet {
-    private int field_8830;
-    private int field_8831;
-    private int field_8832;
+public class PlayerInteractBlockC2SPacket implements Packet {
+    private static final BlockPos UNKNOWN_POS = new BlockPos(-1, -1, -1);
+    private BlockPos pos;
     private int directionId;
     private ItemStack stack;
     private float distanceX;
@@ -20,23 +18,22 @@ public class PlayerInteractBlockC2SPacket extends Packet {
     public PlayerInteractBlockC2SPacket() {
     }
 
-    @Environment(EnvType.CLIENT)
-    public PlayerInteractBlockC2SPacket(int var1, int var2, int var3, int var4, ItemStack var5, float var6, float var7, float var8) {
-        this.field_8830 = var1;
-        this.field_8831 = var2;
-        this.field_8832 = var3;
-        this.directionId = var4;
-        this.stack = var5 != null ? var5.copy() : null;
-        this.distanceX = var6;
-        this.distanceY = var7;
-        this.distanceZ = var8;
+    public PlayerInteractBlockC2SPacket(ItemStack var1) {
+        this(UNKNOWN_POS, 255, var1, 0.0F, 0.0F, 0.0F);
+    }
+
+    public PlayerInteractBlockC2SPacket(BlockPos var1, int var2, ItemStack var3, float var4, float var5, float var6) {
+        this.pos = var1;
+        this.directionId = var2;
+        this.stack = var3 != null ? var3.copy() : null;
+        this.distanceX = var4;
+        this.distanceY = var5;
+        this.distanceZ = var6;
     }
 
     @Override
     public void read(PacketByteBuf var1) {
-        this.field_8830 = var1.readInt();
-        this.field_8831 = var1.readUnsignedByte();
-        this.field_8832 = var1.readInt();
+        this.pos = var1.readBlockPos();
         this.directionId = var1.readUnsignedByte();
         this.stack = var1.readItemStack();
         this.distanceX = var1.readUnsignedByte() / 16.0F;
@@ -46,9 +43,7 @@ public class PlayerInteractBlockC2SPacket extends Packet {
 
     @Override
     public void write(PacketByteBuf var1) {
-        var1.writeInt(this.field_8830);
-        var1.writeByte(this.field_8831);
-        var1.writeInt(this.field_8832);
+        var1.writeBlockPos(this.pos);
         var1.writeByte(this.directionId);
         var1.writeItemStack(this.stack);
         var1.writeByte((int)(this.distanceX * 16.0F));
@@ -60,16 +55,8 @@ public class PlayerInteractBlockC2SPacket extends Packet {
         var1.onPlayerInteractBlock(this);
     }
 
-    public int method_8038() {
-        return this.field_8830;
-    }
-
-    public int method_8039() {
-        return this.field_8831;
-    }
-
-    public int method_8040() {
-        return this.field_8832;
+    public BlockPos getPos() {
+        return this.pos;
     }
 
     public int getDirectionId() {

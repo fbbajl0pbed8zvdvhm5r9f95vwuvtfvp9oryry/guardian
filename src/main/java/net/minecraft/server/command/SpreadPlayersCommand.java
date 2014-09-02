@@ -4,17 +4,18 @@ import com.google.common.collect.Lists;
 import com.google.common.collect.Maps;
 import com.google.common.collect.Sets;
 import java.util.ArrayList;
-import java.util.Collections;
 import java.util.HashMap;
 import java.util.HashSet;
 import java.util.List;
 import java.util.Random;
+import net.minecraft.class_2599;
 import net.minecraft.command.AbstractCommand;
 import net.minecraft.command.CommandException;
 import net.minecraft.command.CommandSource;
+import net.minecraft.command.EntityNotFoundException;
 import net.minecraft.command.IncorrectUsageException;
 import net.minecraft.command.PlayerNotFoundException;
-import net.minecraft.entity.LivingEntity;
+import net.minecraft.entity.Entity;
 import net.minecraft.entity.player.PlayerEntity;
 import net.minecraft.entity.player.ServerPlayerEntity;
 import net.minecraft.scoreboard.AbstractTeam;
@@ -22,6 +23,7 @@ import net.minecraft.server.MinecraftServer;
 import net.minecraft.text.TranslatableText;
 import net.minecraft.util.PlayerSelector;
 import net.minecraft.util.class_1598;
+import net.minecraft.util.math.BlockPos;
 import net.minecraft.util.math.MathHelper;
 import net.minecraft.world.World;
 
@@ -48,38 +50,40 @@ public class SpreadPlayersCommand extends AbstractCommand {
         }
 
         int var3 = 0;
-        double var4 = method_6332(var1, Double.NaN, var2[var3++]);
-        double var6 = method_6332(var1, Double.NaN, var2[var3++]);
-        double var8 = method_6334(var1, var2[var3++], 0.0);
-        double var10 = method_6334(var1, var2[var3++], var8 + 1.0);
-        boolean var12 = getBoolean(var1, var2[var3++]);
-        ArrayList var13 = Lists.newArrayList();
+        BlockPos var4 = var1.getBlockPos();
+        double var5 = parseDouble(var4.getX(), var2[var3++], true);
+        double var7 = parseDouble(var4.getZ(), var2[var3++], true);
+        double var9 = parseClampedDouble(var2[var3++], 0.0);
+        double var11 = parseClampedDouble(var2[var3++], var9 + 1.0);
+        boolean var13 = parseBoolean(var2[var3++]);
+        ArrayList var14 = Lists.newArrayList();
 
         while (var3 < var2.length) {
-            String var14 = var2[var3++];
-            if (PlayerSelector.method_4091(var14)) {
-                ServerPlayerEntity[] var21 = PlayerSelector.selectPlayers(var1, var14);
-                if (var21 == null || var21.length == 0) {
-                    throw new PlayerNotFoundException();
+            String var15 = var2[var3++];
+            if (PlayerSelector.method_4091(var15)) {
+                List var16 = PlayerSelector.method_10866(var1, var15, Entity.class);
+                if (var16.size() == 0) {
+                    throw new EntityNotFoundException();
                 }
 
-                Collections.addAll(var13, var21);
+                var14.addAll(var16);
             } else {
-                ServerPlayerEntity var15 = MinecraftServer.getServer().getPlayerManager().getPlayer(var14);
-                if (var15 == null) {
+                ServerPlayerEntity var22 = MinecraftServer.getServer().getPlayerManager().getPlayer(var15);
+                if (var22 == null) {
                     throw new PlayerNotFoundException();
                 }
 
-                var13.add(var15);
+                var14.add(var22);
             }
         }
 
-        if (var13.isEmpty()) {
-            throw new PlayerNotFoundException();
+        var1.method_10786(class_2599.AFFECTED_ENTITIES, var14.size());
+        if (var14.isEmpty()) {
+            throw new EntityNotFoundException();
         }
 
-        var1.sendMessage(new TranslatableText("commands.spreadplayers.spreading." + (var12 ? "teams" : "players"), var13.size(), var10, var4, var6, var8));
-        this.method_5549(var1, var13, new class_1598(var4, var6), var8, var10, ((LivingEntity)var13.get(0)).world, var12);
+        var1.sendMessage(new TranslatableText("commands.spreadplayers.spreading." + (var13 ? "teams" : "players"), var14.size(), var11, var5, var7, var9));
+        this.method_5549(var1, var14, new class_1598(var5, var7), var9, var11, ((Entity)var14.get(0)).world, var13);
     }
 
     private void method_5549(CommandSource var1, List var2, class_1598 var3, double var4, double var6, World var8, boolean var9) {
@@ -91,7 +95,7 @@ public class SpreadPlayersCommand extends AbstractCommand {
         class_1598[] var19 = this.method_5553(var10, var9 ? this.method_5551(var2) : var2.size(), var11, var13, var15, var17);
         int var20 = this.method_5550(var3, var4, var8, var10, var11, var13, var15, var17, var19, var9);
         double var21 = this.method_5552(var2, var8, var19, var9);
-        method_2890(var1, "commands.spreadplayers.success." + (var9 ? "teams" : "players"), var19.length, var3.field_6263, var3.field_6264);
+        run(var1, this, "commands.spreadplayers.success." + (var9 ? "teams" : "players"), var19.length, var3.field_6263, var3.field_6264);
         if (var19.length > 1) {
             var1.sendMessage(new TranslatableText("commands.spreadplayers.info." + (var9 ? "teams" : "players"), String.format("%.2f", var21), var20));
         }
@@ -100,9 +104,9 @@ public class SpreadPlayersCommand extends AbstractCommand {
     private int method_5551(List var1) {
         HashSet var2 = Sets.newHashSet();
 
-        for (LivingEntity var4 : var1) {
+        for (Entity var4 : var1) {
             if (var4 instanceof PlayerEntity) {
-                var2.add(var4.getScoreboardTeam());
+                var2.add(((PlayerEntity)var4).getScoreboardTeam());
             } else {
                 var2.add(null);
             }
@@ -184,10 +188,10 @@ public class SpreadPlayersCommand extends AbstractCommand {
         HashMap var8 = Maps.newHashMap();
 
         for (int var9 = 0; var9 < var1.size(); var9++) {
-            LivingEntity var10 = (LivingEntity)var1.get(var9);
+            Entity var10 = (Entity)var1.get(var9);
             class_1598 var11;
             if (var4) {
-                AbstractTeam var12 = var10 instanceof PlayerEntity ? var10.getScoreboardTeam() : null;
+                AbstractTeam var12 = var10 instanceof PlayerEntity ? ((PlayerEntity)var10).getScoreboardTeam() : null;
                 if (!var8.containsKey(var12)) {
                     var8.put(var12, var3[var7++]);
                 }
@@ -197,7 +201,7 @@ public class SpreadPlayersCommand extends AbstractCommand {
                 var11 = var3[var7++];
             }
 
-            var10.method_2577(MathHelper.floor(var11.field_6263) + 0.5F, var11.method_5559(var2), MathHelper.floor(var11.field_6264) + 0.5);
+            var10.refreshPositionAfterTeleport(MathHelper.floor(var11.field_6263) + 0.5F, var11.method_5559(var2), MathHelper.floor(var11.field_6264) + 0.5);
             double var17 = Double.MAX_VALUE;
 
             for (int var14 = 0; var14 < var3.length; var14++) {

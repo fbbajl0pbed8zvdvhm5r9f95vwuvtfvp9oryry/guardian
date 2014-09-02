@@ -6,7 +6,8 @@ import java.util.Map;
 public enum HoverEventAction {
     SHOW_TEXT("show_text", true),
     SHOW_ACHIEVEMENT("show_achievement", true),
-    SHOW_ITEM("show_item", true);
+    SHOW_ITEM("show_item", true),
+    SHOW_ENTITY("show_entity", true);
 
     private static final Map NAME_TO_ACTION = Maps.newHashMap();
     private final boolean userDefinable;

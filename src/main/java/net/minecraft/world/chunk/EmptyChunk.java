@@ -1,14 +1,16 @@
 package net.minecraft.world.chunk;
 
+import com.google.common.base.Predicate;
 import java.util.List;
 import java.util.Random;
 import net.fabricmc.api.EnvType;
 import net.fabricmc.api.Environment;
+import net.minecraft.class_2251;
 import net.minecraft.block.Block;
 import net.minecraft.block.Blocks;
 import net.minecraft.block.entity.BlockEntity;
 import net.minecraft.entity.Entity;
-import net.minecraft.entity.predicate.EntityPredicate;
+import net.minecraft.util.math.BlockPos;
 import net.minecraft.util.math.Box;
 import net.minecraft.world.LightType;
 import net.minecraft.world.World;
@@ -38,41 +40,31 @@ public class EmptyChunk extends Chunk {
     }
 
     @Override
-    public Block getBlock(int var1, int var2, int var3) {
+    public Block getBlockAtPos(BlockPos var1) {
         return Blocks.AIR;
     }
 
     @Override
-    public int getBlockOpacity(int var1, int var2, int var3) {
+    public int getBlockOpacityAtPos(BlockPos var1) {
         return 255;
     }
 
     @Override
-    public boolean method_3881(int var1, int var2, int var3, Block var4, int var5) {
-        return true;
-    }
-
-    @Override
-    public int getBlockData(int var1, int var2, int var3) {
+    public int getBlockData(BlockPos var1) {
         return 0;
     }
 
     @Override
-    public boolean method_3900(int var1, int var2, int var3, int var4) {
-        return false;
+    public int getLightAtPos(LightType var1, BlockPos var2) {
+        return var1.defaultValue;
     }
 
     @Override
-    public int method_3890(LightType var1, int var2, int var3, int var4) {
-        return 0;
+    public void setLightAtPos(LightType var1, BlockPos var2, int var3) {
     }
 
     @Override
-    public void method_3891(LightType var1, int var2, int var3, int var4, int var5) {
-    }
-
-    @Override
-    public int method_3905(int var1, int var2, int var3, int var4) {
+    public int getLightLevel(BlockPos var1, int var2) {
         return 0;
     }
 
@@ -89,12 +81,12 @@ public class EmptyChunk extends Chunk {
     }
 
     @Override
-    public boolean isAboveHighestBlock(int var1, int var2, int var3) {
+    public boolean hasDirectSunlight(BlockPos var1) {
         return false;
     }
 
     @Override
-    public BlockEntity getBlockEntity(int var1, int var2, int var3) {
+    public BlockEntity method_9138(BlockPos var1, class_2251 var2) {
         return null;
     }
 
@@ -103,11 +95,11 @@ public class EmptyChunk extends Chunk {
     }
 
     @Override
-    public void addBlockEntity(int var1, int var2, int var3, BlockEntity var4) {
+    public void method_9136(BlockPos var1, BlockEntity var2) {
     }
 
     @Override
-    public void removeBlockEntity(int var1, int var2, int var3) {
+    public void method_9150(BlockPos var1) {
     }
 
     @Override
@@ -123,11 +115,11 @@ public class EmptyChunk extends Chunk {
     }
 
     @Override
-    public void getEntitiesInBox(Entity var1, Box var2, List var3, EntityPredicate var4) {
+    public void method_9141(Entity var1, Box var2, List var3, Predicate var4) {
     }
 
     @Override
-    public void getEntitiesInBox(Class var1, Box var2, List var3, EntityPredicate var4) {
+    public void method_9140(Class var1, Box var2, List var3, Predicate var4) {
     }
 
     @Override
@@ -138,7 +130,11 @@ public class EmptyChunk extends Chunk {
     @Override
     public Random getRandom(long var1) {
         return new Random(
-            this.world.getSeed() + this.chunkX * this.chunkX * 4987142 + this.chunkX * 5947611 + this.chunkZ * this.chunkZ * 4392871L + this.chunkZ * 389711
+            this.getWorld().getSeed()
+                    + this.chunkX * this.chunkX * 4987142
+                    + this.chunkX * 5947611
+                    + this.chunkZ * this.chunkZ * 4392871L
+                    + this.chunkZ * 389711
                 ^ var1
         );
     }

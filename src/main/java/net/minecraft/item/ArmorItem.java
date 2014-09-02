@@ -2,11 +2,9 @@ package net.minecraft.item;
 
 import net.fabricmc.api.EnvType;
 import net.fabricmc.api.Environment;
+import net.minecraft.class_4559;
 import net.minecraft.block.DispenserBlock;
-import net.minecraft.block.dispenser.ArmorDispenserBehavior;
 import net.minecraft.block.dispenser.DispenserBehavior;
-import net.minecraft.client.Texture;
-import net.minecraft.client.TextureRegistry;
 import net.minecraft.entity.mob.MobEntity;
 import net.minecraft.entity.player.PlayerEntity;
 import net.minecraft.item.itemgroup.ItemGroup;
@@ -15,21 +13,17 @@ import net.minecraft.world.World;
 
 public class ArmorItem extends Item {
     private static final int[] BASE_DURABILITY = new int[]{11, 16, 15, 13};
-    private static final String[] field_6164 = new String[]{
-        "leather_helmet_overlay", "leather_chestplate_overlay", "leather_leggings_overlay", "leather_boots_overlay"
-    };
     public static final String[] EMPTY = new String[]{
-        "empty_armor_slot_helmet", "empty_armor_slot_chestplate", "empty_armor_slot_leggings", "empty_armor_slot_boots"
+        "minecraft:items/empty_armor_slot_helmet",
+        "minecraft:items/empty_armor_slot_chestplate",
+        "minecraft:items/empty_armor_slot_leggings",
+        "minecraft:items/empty_armor_slot_boots"
     };
-    private static final DispenserBehavior ARMOR_DISPENSER_BEHAVIOR = new ArmorDispenserBehavior();
+    private static final DispenserBehavior ARMOR_DISPENSER_BEHAVIOR = new class_4559();
     public final int slot;
     public final int protection;
     public final int materialId;
     private final ArmorMaterial material;
-    @Environment(EnvType.CLIENT)
-    private Texture field_6166;
-    @Environment(EnvType.CLIENT)
-    private Texture field_6167;
 
     public ArmorItem(ArmorMaterial var1, int var2, int var3) {
         this.material = var1;
@@ -39,7 +33,7 @@ public class ArmorItem extends Item {
         this.setMaxDamage(var1.method_3306(var3));
         this.maxCount = 1;
         this.setItemGroup(ItemGroup.COMBAT);
-        DispenserBlock.BEHAVIOR_REGISTRY.put(this, ARMOR_DISPENSER_BEHAVIOR);
+        DispenserBlock.SPECIAL_ITEMS.put(this, ARMOR_DISPENSER_BEHAVIOR);
     }
 
     @Environment(EnvType.CLIENT)
@@ -57,12 +51,6 @@ public class ArmorItem extends Item {
         return var3;
     }
 
-    @Environment(EnvType.CLIENT)
-    @Override
-    public boolean method_3397() {
-        return this.material == ArmorMaterial.CLOTH;
-    }
-
     @Override
     public int getEnchantability() {
         return this.material.method_3305();
@@ -73,7 +61,7 @@ public class ArmorItem extends Item {
     }
 
     public boolean hasColor(ItemStack var1) {
-        if (this.material != ArmorMaterial.CLOTH) {
+        if (this.material != ArmorMaterial.LEATHER) {
             return false;
         } else if (!var1.hasNbt()) {
             return false;
@@ -83,31 +71,23 @@ public class ArmorItem extends Item {
     }
 
     public int getColor(ItemStack var1) {
-        if (this.material != ArmorMaterial.CLOTH) {
+        if (this.material != ArmorMaterial.LEATHER) {
             return -1;
-        } else {
-            NbtCompound var2 = var1.getNbt();
-            if (var2 == null) {
-                return 10511680;
-            } else {
-                NbtCompound var3 = var2.getCompound("display");
-                if (var3 == null) {
-                    return 10511680;
-                } else {
-                    return var3.contains("color", 3) ? var3.getInt("color") : 10511680;
-                }
+        }
+
+        NbtCompound var2 = var1.getNbt();
+        if (var2 != null) {
+            NbtCompound var3 = var2.getCompound("display");
+            if (var3 != null && var3.contains("color", 3)) {
+                return var3.getInt("color");
             }
         }
-    }
 
-    @Environment(EnvType.CLIENT)
-    @Override
-    public Texture method_3369(int var1, int var2) {
-        return var2 == 1 ? this.field_6166 : super.method_3369(var1, var2);
+        return 10511680;
     }
 
     public void removeColor(ItemStack var1) {
-        if (this.material == ArmorMaterial.CLOTH) {
+        if (this.material == ArmorMaterial.LEATHER) {
             NbtCompound var2 = var1.getNbt();
             if (var2 != null) {
                 NbtCompound var3 = var2.getCompound("display");
@@ -119,7 +99,7 @@ public class ArmorItem extends Item {
     }
 
     public void setColor(ItemStack var1, int var2) {
-        if (this.material != ArmorMaterial.CLOTH) {
+        if (this.material != ArmorMaterial.LEATHER) {
             throw new UnsupportedOperationException("Can't dye non-leather!");
         }
 
@@ -145,40 +125,13 @@ public class ArmorItem extends Item {
     @Override
     public ItemStack onStartUse(ItemStack var1, World var2, PlayerEntity var3) {
         int var4 = MobEntity.getEquipableSlot(var1) - 1;
-        ItemStack var5 = var3.method_4485(var4);
+        ItemStack var5 = var3.getArmorSlot(var4);
         if (var5 == null) {
             var3.setArmorSlot(var4, var1.copy());
             var1.count = 0;
         }
 
         return var1;
-    }
-
-    @Environment(EnvType.CLIENT)
-    @Override
-    public void registerTextures(TextureRegistry var1) {
-        super.registerTextures(var1);
-        if (this.material == ArmorMaterial.CLOTH) {
-            this.field_6166 = var1.registerTexture(field_6164[this.slot]);
-        }
-
-        this.field_6167 = var1.registerTexture(EMPTY[this.slot]);
-    }
-
-    @Environment(EnvType.CLIENT)
-    public static Texture method_5457(int var0) {
-        switch (var0) {
-            case 0:
-                return Items.DIAMOND_HELMET.field_6167;
-            case 1:
-                return Items.DIAMOND_CHESTPLATE.field_6167;
-            case 2:
-                return Items.DIAMOND_LEGGINGS.field_6167;
-            case 3:
-                return Items.DIAMOND_BOOTS.field_6167;
-            default:
-                return null;
-        }
     }
 }
 

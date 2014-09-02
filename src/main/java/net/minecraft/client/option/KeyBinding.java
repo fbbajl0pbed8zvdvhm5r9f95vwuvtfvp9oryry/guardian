@@ -1,7 +1,7 @@
 package net.minecraft.client.option;
 
-import java.util.ArrayList;
-import java.util.HashSet;
+import com.google.common.collect.Lists;
+import com.google.common.collect.Sets;
 import java.util.List;
 import java.util.Set;
 import net.fabricmc.api.EnvType;
@@ -11,9 +11,9 @@ import net.minecraft.util.collection.IntObjectStorage;
 
 @Environment(EnvType.CLIENT)
 public class KeyBinding implements Comparable {
-    private static final List KEYS = new ArrayList();
+    private static final List KEYS = Lists.newArrayList();
     private static final IntObjectStorage KEY_MAP = new IntObjectStorage();
-    private static final Set categories = new HashSet();
+    private static final Set categories = Sets.newHashSet();
     private final String translationKey;
     private final int defaultCode;
     private final String category;

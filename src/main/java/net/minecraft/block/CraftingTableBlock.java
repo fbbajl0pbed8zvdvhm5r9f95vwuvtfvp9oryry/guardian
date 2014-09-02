@@ -1,52 +1,26 @@
 package net.minecraft.block;
 
-import net.fabricmc.api.EnvType;
-import net.fabricmc.api.Environment;
+import net.minecraft.class_2179;
 import net.minecraft.block.material.Material;
-import net.minecraft.client.Texture;
-import net.minecraft.client.TextureRegistry;
 import net.minecraft.entity.player.PlayerEntity;
 import net.minecraft.item.itemgroup.ItemGroup;
+import net.minecraft.util.math.BlockPos;
+import net.minecraft.util.math.Direction;
 import net.minecraft.world.World;
 
 public class CraftingTableBlock extends Block {
-    @Environment(EnvType.CLIENT)
-    private Texture top;
-    @Environment(EnvType.CLIENT)
-    private Texture front;
-
     protected CraftingTableBlock() {
         super(Material.WOOD);
         this.setItemGroup(ItemGroup.DECORATIONS);
     }
 
-    @Environment(EnvType.CLIENT)
     @Override
-    public Texture getTexture(int var1, int var2) {
-        if (var1 == 1) {
-            return this.top;
-        } else if (var1 == 0) {
-            return Blocks.PLANKS.getSideTexture(var1);
-        } else {
-            return var1 != 2 && var1 != 4 ? this.side : this.front;
-        }
-    }
-
-    @Environment(EnvType.CLIENT)
-    @Override
-    public void registerTextures(TextureRegistry var1) {
-        this.side = var1.registerTexture(this.getTextureName() + "_side");
-        this.top = var1.registerTexture(this.getTextureName() + "_top");
-        this.front = var1.registerTexture(this.getTextureName() + "_front");
-    }
-
-    @Override
-    public boolean onActivated(World var1, int var2, int var3, int var4, PlayerEntity var5, int var6, float var7, float var8, float var9) {
+    public boolean onUse(World var1, BlockPos var2, BlockState var3, PlayerEntity var4, Direction var5, float var6, float var7, float var8) {
         if (var1.isClient) {
             return true;
         }
 
-        var5.method_3173(var2, var3, var4);
+        var4.openHandledScreen(new class_2179(var1, var2));
         return true;
     }
 }

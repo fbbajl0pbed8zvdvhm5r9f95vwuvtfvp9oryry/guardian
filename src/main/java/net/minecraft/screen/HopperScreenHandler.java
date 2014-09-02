@@ -9,23 +9,23 @@ import net.minecraft.item.ItemStack;
 public class HopperScreenHandler extends ScreenHandler {
     private final Inventory inventory;
 
-    public HopperScreenHandler(PlayerInventory var1, Inventory var2) {
+    public HopperScreenHandler(PlayerInventory var1, Inventory var2, PlayerEntity var3) {
         this.inventory = var2;
-        var2.method_2390();
-        byte var3 = 51;
+        var2.onInvOpen(var3);
+        byte var4 = 51;
 
-        for (int var4 = 0; var4 < var2.getInvSize(); var4++) {
-            this.addSlot(new Slot(var2, var4, 44 + var4 * 18, 20));
+        for (int var5 = 0; var5 < var2.getInvSize(); var5++) {
+            this.addSlot(new Slot(var2, var5, 44 + var5 * 18, 20));
         }
 
-        for (int var6 = 0; var6 < 3; var6++) {
-            for (int var5 = 0; var5 < 9; var5++) {
-                this.addSlot(new Slot(var1, var5 + var6 * 9 + 9, 8 + var5 * 18, var6 * 18 + var3));
+        for (int var7 = 0; var7 < 3; var7++) {
+            for (int var6 = 0; var6 < 9; var6++) {
+                this.addSlot(new Slot(var1, var6 + var7 * 9 + 9, 8 + var6 * 18, var7 * 18 + var4));
             }
         }
 
-        for (int var7 = 0; var7 < 9; var7++) {
-            this.addSlot(new Slot(var1, var7, 8 + var7 * 18, 58 + var3));
+        for (int var8 = 0; var8 < 9; var8++) {
+            this.addSlot(new Slot(var1, var8, 8 + var8 * 18, 58 + var4));
         }
     }
 
@@ -62,7 +62,7 @@ public class HopperScreenHandler extends ScreenHandler {
     @Override
     public void close(PlayerEntity var1) {
         super.close(var1);
-        this.inventory.method_2387();
+        this.inventory.onInvClose(var1);
     }
 }
 

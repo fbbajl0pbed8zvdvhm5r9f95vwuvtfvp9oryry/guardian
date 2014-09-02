@@ -1,15 +1,15 @@
 package net.minecraft.client.render.entity;
 
 import com.google.common.collect.Maps;
+import com.mojang.blaze3d.platform.GlStateManager;
 import java.util.Map;
 import net.fabricmc.api.EnvType;
 import net.fabricmc.api.Environment;
 import net.minecraft.client.MinecraftClient;
-import net.minecraft.client.render.entity.model.EntityModel;
+import net.minecraft.client.render.entity.model.HorseBaseEntityModel;
 import net.minecraft.client.texture.LayeredTexture;
 import net.minecraft.entity.passive.HorseBaseEntity;
 import net.minecraft.util.Identifier;
-import org.lwjgl.opengl.GL11;
 
 @Environment(EnvType.CLIENT)
 public class HorseBaseEntityRenderer extends MobEntityRenderer {
@@ -20,8 +20,8 @@ public class HorseBaseEntityRenderer extends MobEntityRenderer {
     private static final Identifier ZOMBIE_HORSE = new Identifier("textures/entity/horse/horse_zombie.png");
     private static final Identifier SKELETON_HORSE = new Identifier("textures/entity/horse/horse_skeleton.png");
 
-    public HorseBaseEntityRenderer(EntityModel var1, float var2) {
-        super(var1, var2);
+    public HorseBaseEntityRenderer(EntityRenderDispatcher var1, HorseBaseEntityModel var2, float var3) {
+        super(var1, var2, var3);
     }
 
     protected void scale(HorseBaseEntity var1, float var2) {
@@ -33,17 +33,8 @@ public class HorseBaseEntityRenderer extends MobEntityRenderer {
             var3 *= 0.92F;
         }
 
-        GL11.glScalef(var3, var3, var3);
+        GlStateManager.scale(var3, var3, var3);
         super.scale(var1, var2);
-    }
-
-    protected void renderModel(HorseBaseEntity var1, float var2, float var3, float var4, float var5, float var6, float var7) {
-        if (var1.isInvisible()) {
-            this.model.setAngles(var2, var3, var4, var5, var6, var7, var1);
-        } else {
-            this.method_5746(var1);
-            this.model.render(var1, var2, var3, var4, var5, var6, var7);
-        }
     }
 
     protected Identifier getTexture(HorseBaseEntity var1) {
@@ -68,6 +59,10 @@ public class HorseBaseEntityRenderer extends MobEntityRenderer {
 
     private Identifier method_5756(HorseBaseEntity var1) {
         String var2 = var1.method_6272();
+        if (!var1.method_11071()) {
+            return null;
+        }
+
         Identifier var3 = (Identifier)MODEL_IDENTIFIERS.get(var2);
         if (var3 == null) {
             var3 = new Identifier(var2);

@@ -1,5 +1,6 @@
 package net.minecraft.client.render.block.entity;
 
+import com.mojang.blaze3d.platform.GlStateManager;
 import java.util.Calendar;
 import net.fabricmc.api.EnvType;
 import net.fabricmc.api.Environment;
@@ -9,7 +10,6 @@ import net.minecraft.block.entity.ChestBlockEntity;
 import net.minecraft.client.render.entity.model.ChestBlockEntityModel;
 import net.minecraft.client.render.entity.model.LargeChestBlockEntityModel;
 import net.minecraft.util.Identifier;
-import org.lwjgl.opengl.GL11;
 
 @Environment(EnvType.CLIENT)
 public class ChestBlockEntityRenderer extends BlockEntityRenderer {
@@ -30,26 +30,33 @@ public class ChestBlockEntityRenderer extends BlockEntityRenderer {
         }
     }
 
-    public void render(ChestBlockEntity var1, double var2, double var4, double var6, float var8) {
-        int var9;
+    public void render(ChestBlockEntity var1, double var2, double var4, double var6, float var8, int var9) {
+        int var10;
         if (!var1.hasWorld()) {
-            var9 = 0;
+            var10 = 0;
         } else {
-            Block var10 = var1.getBlock();
-            var9 = var1.getDataValue();
-            if (var10 instanceof ChestBlock && var9 == 0) {
-                ((ChestBlock)var10).method_287(var1.getEntityWorld(), var1.x, var1.y, var1.z);
-                var9 = var1.getDataValue();
+            Block var11 = var1.getBlock();
+            var10 = var1.getDataValue();
+            if (var11 instanceof ChestBlock && var10 == 0) {
+                ((ChestBlock)var11).getNearbyChest(var1.getEntityWorld(), var1.getPos(), var1.getEntityWorld().getBlockState(var1.getPos()));
+                var10 = var1.getDataValue();
             }
 
             var1.checkNeighborChests();
         }
 
         if (var1.neighborChestNorth == null && var1.neighborChestWest == null) {
-            ChestBlockEntityModel var14;
+            ChestBlockEntityModel var15;
             if (var1.neighborChestEast == null && var1.neighborChestSouth == null) {
-                var14 = this.model;
-                if (var1.getChestType() == 1) {
+                var15 = this.model;
+                if (var9 >= 0) {
+                    this.bindTexture(DESTROY_STAGE_TEXTURE[var9]);
+                    GlStateManager.matrixMode(5890);
+                    GlStateManager.pushMatrix();
+                    GlStateManager.scale(4.0F, 4.0F, 1.0F);
+                    GlStateManager.translate(0.0625F, 0.0625F, 0.0625F);
+                    GlStateManager.matrixMode(5888);
+                } else if (var1.getChestType() == 1) {
                     this.bindTexture(TRAPPED_TEXTURE);
                 } else if (this.christmas) {
                     this.bindTexture(CHRISTMAS_TEXTURE);
@@ -57,8 +64,15 @@ public class ChestBlockEntityRenderer extends BlockEntityRenderer {
                     this.bindTexture(NORMAL_TEXTURE);
                 }
             } else {
-                var14 = this.largeModel;
-                if (var1.getChestType() == 1) {
+                var15 = this.largeModel;
+                if (var9 >= 0) {
+                    this.bindTexture(DESTROY_STAGE_TEXTURE[var9]);
+                    GlStateManager.matrixMode(5890);
+                    GlStateManager.pushMatrix();
+                    GlStateManager.scale(8.0F, 4.0F, 1.0F);
+                    GlStateManager.translate(0.0625F, 0.0625F, 0.0625F);
+                    GlStateManager.matrixMode(5888);
+                } else if (var1.getChestType() == 1) {
                     this.bindTexture(TRAPPED_DOUBLE_TEXTURE);
                 } else if (this.christmas) {
                     this.bindTexture(CHRISTMAS_DOUBLE_TEXTURE);
@@ -67,63 +81,71 @@ public class ChestBlockEntityRenderer extends BlockEntityRenderer {
                 }
             }
 
-            GL11.glPushMatrix();
-            GL11.glEnable(32826);
-            GL11.glColor4f(1.0F, 1.0F, 1.0F, 1.0F);
-            GL11.glTranslatef((float)var2, (float)var4 + 1.0F, (float)var6 + 1.0F);
-            GL11.glScalef(1.0F, -1.0F, -1.0F);
-            GL11.glTranslatef(0.5F, 0.5F, 0.5F);
-            short var11 = 0;
-            if (var9 == 2) {
-                var11 = 180;
+            GlStateManager.pushMatrix();
+            GlStateManager.enableRescaleNormal();
+            if (var9 < 0) {
+                GlStateManager.color(1.0F, 1.0F, 1.0F, 1.0F);
             }
 
-            if (var9 == 3) {
-                var11 = 0;
+            GlStateManager.translate((float)var2, (float)var4 + 1.0F, (float)var6 + 1.0F);
+            GlStateManager.scale(1.0F, -1.0F, -1.0F);
+            GlStateManager.translate(0.5F, 0.5F, 0.5F);
+            short var12 = 0;
+            if (var10 == 2) {
+                var12 = 180;
             }
 
-            if (var9 == 4) {
-                var11 = 90;
+            if (var10 == 3) {
+                var12 = 0;
             }
 
-            if (var9 == 5) {
-                var11 = -90;
+            if (var10 == 4) {
+                var12 = 90;
             }
 
-            if (var9 == 2 && var1.neighborChestEast != null) {
-                GL11.glTranslatef(1.0F, 0.0F, 0.0F);
+            if (var10 == 5) {
+                var12 = -90;
             }
 
-            if (var9 == 5 && var1.neighborChestSouth != null) {
-                GL11.glTranslatef(0.0F, 0.0F, -1.0F);
+            if (var10 == 2 && var1.neighborChestEast != null) {
+                GlStateManager.translate(1.0F, 0.0F, 0.0F);
             }
 
-            GL11.glRotatef(var11, 0.0F, 1.0F, 0.0F);
-            GL11.glTranslatef(-0.5F, -0.5F, -0.5F);
-            float var12 = var1.animationAnglePrev + (var1.animationAngle - var1.animationAnglePrev) * var8;
+            if (var10 == 5 && var1.neighborChestSouth != null) {
+                GlStateManager.translate(0.0F, 0.0F, -1.0F);
+            }
+
+            GlStateManager.rotate(var12, 0.0F, 1.0F, 0.0F);
+            GlStateManager.translate(-0.5F, -0.5F, -0.5F);
+            float var13 = var1.animationAnglePrev + (var1.animationAngle - var1.animationAnglePrev) * var8;
             if (var1.neighborChestNorth != null) {
-                float var13 = var1.neighborChestNorth.animationAnglePrev
+                float var14 = var1.neighborChestNorth.animationAnglePrev
                     + (var1.neighborChestNorth.animationAngle - var1.neighborChestNorth.animationAnglePrev) * var8;
-                if (var13 > var12) {
-                    var12 = var13;
+                if (var14 > var13) {
+                    var13 = var14;
                 }
             }
 
             if (var1.neighborChestWest != null) {
-                float var17 = var1.neighborChestWest.animationAnglePrev
+                float var18 = var1.neighborChestWest.animationAnglePrev
                     + (var1.neighborChestWest.animationAngle - var1.neighborChestWest.animationAnglePrev) * var8;
-                if (var17 > var12) {
-                    var12 = var17;
+                if (var18 > var13) {
+                    var13 = var18;
                 }
             }
 
-            var12 = 1.0F - var12;
-            var12 = 1.0F - var12 * var12 * var12;
-            var14.lid.posX = -(var12 * (float) Math.PI / 2.0F);
-            var14.renderParts();
-            GL11.glDisable(32826);
-            GL11.glPopMatrix();
-            GL11.glColor4f(1.0F, 1.0F, 1.0F, 1.0F);
+            var13 = 1.0F - var13;
+            var13 = 1.0F - var13 * var13 * var13;
+            var15.lid.posX = -(var13 * (float) Math.PI / 2.0F);
+            var15.renderParts();
+            GlStateManager.disableRescaleNormal();
+            GlStateManager.popMatrix();
+            GlStateManager.color(1.0F, 1.0F, 1.0F, 1.0F);
+            if (var9 >= 0) {
+                GlStateManager.matrixMode(5890);
+                GlStateManager.popMatrix();
+                GlStateManager.matrixMode(5888);
+            }
         }
     }
 }

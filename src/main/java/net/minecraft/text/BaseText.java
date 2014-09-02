@@ -6,8 +6,8 @@ import java.util.Iterator;
 import java.util.List;
 import net.fabricmc.api.EnvType;
 import net.fabricmc.api.Environment;
-import net.minecraft.class_1978;
-import net.minecraft.class_1979;
+import net.minecraft.class_4894;
+import net.minecraft.class_4895;
 import net.minecraft.util.Formatting;
 
 public abstract class BaseText implements Text {
@@ -86,8 +86,8 @@ public abstract class BaseText implements Text {
     }
 
     public static Iterator method_7458(Iterable var0) {
-        Iterator var1 = Iterators.concat(Iterators.transform(var0.iterator(), new class_1978()));
-        return Iterators.transform(var1, new class_1979());
+        Iterator var1 = Iterators.concat(Iterators.transform(var0.iterator(), new class_4894()));
+        return Iterators.transform(var1, new class_4895());
     }
 
     @Override

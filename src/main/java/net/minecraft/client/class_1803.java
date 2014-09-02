@@ -2,11 +2,12 @@ package net.minecraft.client;
 
 import net.fabricmc.api.EnvType;
 import net.fabricmc.api.Environment;
-import net.minecraft.client.render.Tessellator;
 
 @Environment(EnvType.CLIENT)
 public interface class_1803 {
-    void method_6700(int i, int j, int k, int l, int m, Tessellator tessellator, int n, int o, boolean bl);
+    void method_9473(int i, int j, int k);
+
+    void method_6700(int i, int j, int k, int l, int m, int n, int o, boolean bl);
 
     boolean method_6699(int i, int j, int k, int l, int m, int n);
 

@@ -3,22 +3,25 @@ package net.minecraft.client.font;
 import com.ibm.icu.text.ArabicShaping;
 import com.ibm.icu.text.ArabicShapingException;
 import com.ibm.icu.text.Bidi;
+import com.mojang.blaze3d.platform.GlStateManager;
 import java.awt.image.BufferedImage;
 import java.io.IOException;
 import java.io.InputStream;
 import java.util.Arrays;
 import java.util.List;
 import java.util.Random;
-import javax.imageio.ImageIO;
 import net.fabricmc.api.EnvType;
 import net.fabricmc.api.Environment;
 import net.minecraft.client.MinecraftClient;
 import net.minecraft.client.option.GameOptions;
+import net.minecraft.client.render.BufferBuilder;
 import net.minecraft.client.render.Tessellator;
 import net.minecraft.client.texture.TextureManager;
+import net.minecraft.client.texture.TextureUtil;
 import net.minecraft.resource.ResourceManager;
 import net.minecraft.resource.ResourceReloadListener;
 import net.minecraft.util.Identifier;
+import org.apache.commons.io.IOUtils;
 import org.lwjgl.opengl.GL11;
 
 @Environment(EnvType.CLIENT)
@@ -90,7 +93,7 @@ public class TextRenderer implements ResourceReloadListener {
     private void init() {
         BufferedImage var1;
         try {
-            var1 = ImageIO.read(MinecraftClient.getInstance().getResourceManager().getResource(this.fontTexture).getInputStream());
+            var1 = TextureUtil.create(MinecraftClient.getInstance().getResourceManager().getResource(this.fontTexture).getInputStream());
         } catch (IOException var17) {
             throw new RuntimeException(var17);
         }
@@ -133,11 +136,15 @@ public class TextRenderer implements ResourceReloadListener {
     }
 
     private void readGlyphSizes() {
+        InputStream var1 = null;
+
         try {
-            InputStream var1 = MinecraftClient.getInstance().getResourceManager().getResource(new Identifier("font/glyph_sizes.bin")).getInputStream();
+            var1 = MinecraftClient.getInstance().getResourceManager().getResource(new Identifier("font/glyph_sizes.bin")).getInputStream();
             var1.read(this.glyphWidths);
-        } catch (IOException var2) {
-            throw new RuntimeException(var2);
+        } catch (IOException var6) {
+            throw new RuntimeException(var6);
+        } finally {
+            IOUtils.closeQuietly(var1);
         }
     }
 
@@ -213,7 +220,7 @@ public class TextRenderer implements ResourceReloadListener {
         return (var7 - var6) / 2.0F + 1.0F;
     }
 
-    public int method_956(String var1, int var2, int var3, int var4) {
+    public int drawWithShadow(String var1, float var2, float var3, int var4) {
         return this.draw(var1, var2, var3, var4, true);
     }
 
@@ -221,15 +228,15 @@ public class TextRenderer implements ResourceReloadListener {
         return this.draw(var1, var2, var3, var4, false);
     }
 
-    public int draw(String var1, int var2, int var3, int var4, boolean var5) {
-        GL11.glEnable(3008);
+    public int draw(String var1, float var2, float var3, int var4, boolean var5) {
+        GlStateManager.enableAlphaTest();
         this.resetState();
         int var7;
         if (var5) {
-            var7 = this.method_957(var1, var2 + 1, var3 + 1, var4, true);
-            var7 = Math.max(var7, this.method_957(var1, var2, var3, var4, false));
+            var7 = this.drawLayer(var1, var2 + 1.0F, var3 + 1.0F, var4, true);
+            var7 = Math.max(var7, this.drawLayer(var1, var2, var3, var4, false));
         } else {
-            var7 = this.method_957(var1, var2, var3, var4, false);
+            var7 = this.drawLayer(var1, var2, var3, var4, false);
         }
 
         return var7;
@@ -257,41 +264,41 @@ public class TextRenderer implements ResourceReloadListener {
         for (int var3 = 0; var3 < var1.length(); var3++) {
             char var4 = var1.charAt(var3);
             if (var4 == 167 && var3 + 1 < var1.length()) {
-                int var11 = "0123456789abcdefklmnor".indexOf(var1.toLowerCase().charAt(var3 + 1));
-                if (var11 < 16) {
+                int var12 = "0123456789abcdefklmnor".indexOf(var1.toLowerCase().charAt(var3 + 1));
+                if (var12 < 16) {
                     this.obfuscated = false;
                     this.bold = false;
                     this.strikethrough = false;
                     this.underline = false;
                     this.italic = false;
-                    if (var11 < 0 || var11 > 15) {
-                        var11 = 15;
+                    if (var12 < 0 || var12 > 15) {
+                        var12 = 15;
                     }
 
                     if (var2) {
-                        var11 += 16;
+                        var12 += 16;
                     }
 
-                    int var13 = this.colorCodes[var11];
-                    this.color = var13;
-                    GL11.glColor4f((var13 >> 16) / 255.0F, (var13 >> 8 & 0xFF) / 255.0F, (var13 & 0xFF) / 255.0F, this.alpha);
-                } else if (var11 == 16) {
+                    int var14 = this.colorCodes[var12];
+                    this.color = var14;
+                    GlStateManager.color((var14 >> 16) / 255.0F, (var14 >> 8 & 0xFF) / 255.0F, (var14 & 0xFF) / 255.0F, this.alpha);
+                } else if (var12 == 16) {
                     this.obfuscated = true;
-                } else if (var11 == 17) {
+                } else if (var12 == 17) {
                     this.bold = true;
-                } else if (var11 == 18) {
+                } else if (var12 == 18) {
                     this.strikethrough = true;
-                } else if (var11 == 19) {
+                } else if (var12 == 19) {
                     this.underline = true;
-                } else if (var11 == 20) {
+                } else if (var12 == 20) {
                     this.italic = true;
-                } else if (var11 == 21) {
+                } else if (var12 == 21) {
                     this.obfuscated = false;
                     this.bold = false;
                     this.strikethrough = false;
                     this.underline = false;
                     this.italic = false;
-                    GL11.glColor4f(this.red, this.green, this.blue, this.alpha);
+                    GlStateManager.color(this.red, this.green, this.blue, this.alpha);
                 }
 
                 var3++;
@@ -307,59 +314,61 @@ public class TextRenderer implements ResourceReloadListener {
                     var5 = var6;
                 }
 
-                float var12 = this.unicode ? 0.5F : 1.0F;
+                float var13 = this.unicode ? 0.5F : 1.0F;
                 boolean var7 = (var4 == 0 || var5 == -1 || this.unicode) && var2;
                 if (var7) {
-                    this.x -= var12;
-                    this.y -= var12;
+                    this.x -= var13;
+                    this.y -= var13;
                 }
 
                 float var8 = this.method_952(var5, var4, this.italic);
                 if (var7) {
-                    this.x += var12;
-                    this.y += var12;
+                    this.x += var13;
+                    this.y += var13;
                 }
 
                 if (this.bold) {
-                    this.x += var12;
+                    this.x += var13;
                     if (var7) {
-                        this.x -= var12;
-                        this.y -= var12;
+                        this.x -= var13;
+                        this.y -= var13;
                     }
 
                     this.method_952(var5, var4, this.italic);
-                    this.x -= var12;
+                    this.x -= var13;
                     if (var7) {
-                        this.x += var12;
-                        this.y += var12;
+                        this.x += var13;
+                        this.y += var13;
                     }
 
                     var8++;
                 }
 
                 if (this.strikethrough) {
-                    Tessellator var9 = Tessellator.INSTANCE;
-                    GL11.glDisable(3553);
-                    var9.begin();
-                    var9.vertex(this.x, this.y + this.fontHeight / 2, 0.0);
-                    var9.vertex(this.x + var8, this.y + this.fontHeight / 2, 0.0);
-                    var9.vertex(this.x + var8, this.y + this.fontHeight / 2 - 1.0F, 0.0);
-                    var9.vertex(this.x, this.y + this.fontHeight / 2 - 1.0F, 0.0);
-                    var9.end();
-                    GL11.glEnable(3553);
+                    Tessellator var9 = Tessellator.getInstance();
+                    BufferBuilder var10 = var9.getBuffer();
+                    GlStateManager.disableTexture();
+                    var10.method_21806();
+                    var10.method_9742(this.x, this.y + this.fontHeight / 2, 0.0);
+                    var10.method_9742(this.x + var8, this.y + this.fontHeight / 2, 0.0);
+                    var10.method_9742(this.x + var8, this.y + this.fontHeight / 2 - 1.0F, 0.0);
+                    var10.method_9742(this.x, this.y + this.fontHeight / 2 - 1.0F, 0.0);
+                    var9.method_9927();
+                    GlStateManager.enableTexture();
                 }
 
                 if (this.underline) {
-                    Tessellator var14 = Tessellator.INSTANCE;
-                    GL11.glDisable(3553);
-                    var14.begin();
-                    int var10 = this.underline ? -1 : 0;
-                    var14.vertex(this.x + var10, this.y + this.fontHeight, 0.0);
-                    var14.vertex(this.x + var8, this.y + this.fontHeight, 0.0);
-                    var14.vertex(this.x + var8, this.y + this.fontHeight - 1.0F, 0.0);
-                    var14.vertex(this.x + var10, this.y + this.fontHeight - 1.0F, 0.0);
-                    var14.end();
-                    GL11.glEnable(3553);
+                    Tessellator var15 = Tessellator.getInstance();
+                    BufferBuilder var16 = var15.getBuffer();
+                    GlStateManager.disableTexture();
+                    var16.method_21806();
+                    int var11 = this.underline ? -1 : 0;
+                    var16.method_9742(this.x + var11, this.y + this.fontHeight, 0.0);
+                    var16.method_9742(this.x + var8, this.y + this.fontHeight, 0.0);
+                    var16.method_9742(this.x + var8, this.y + this.fontHeight - 1.0F, 0.0);
+                    var16.method_9742(this.x + var11, this.y + this.fontHeight - 1.0F, 0.0);
+                    var15.method_9927();
+                    GlStateManager.enableTexture();
                 }
 
                 this.x += (int)var8;
@@ -373,10 +382,10 @@ public class TextRenderer implements ResourceReloadListener {
             var2 = var2 + var4 - var7;
         }
 
-        return this.method_957(var1, var2, var3, var5, var6);
+        return this.drawLayer(var1, var2, var3, var5, var6);
     }
 
-    private int method_957(String var1, int var2, int var3, int var4, boolean var5) {
+    private int drawLayer(String var1, float var2, float var3, int var4, boolean var5) {
         if (var1 == null) {
             return 0;
         }
@@ -397,7 +406,7 @@ public class TextRenderer implements ResourceReloadListener {
         this.green = (var4 >> 8 & 0xFF) / 255.0F;
         this.blue = (var4 & 0xFF) / 255.0F;
         this.alpha = (var4 >> 24 & 0xFF) / 255.0F;
-        GL11.glColor4f(this.red, this.green, this.blue, this.alpha);
+        GlStateManager.color(this.red, this.green, this.blue, this.alpha);
         this.x = var2;
         this.y = var3;
         this.draw(var1, var5);
@@ -620,7 +629,7 @@ public class TextRenderer implements ResourceReloadListener {
         return var0 >= 'k' && var0 <= 'o' || var0 >= 'K' && var0 <= 'O' || var0 == 'r' || var0 == 'R';
     }
 
-    private static String getFormattingOnly(String var0) {
+    public static String getFormattingOnly(String var0) {
         String var1 = "";
         int var2 = -1;
         int var3 = var0.length();
@@ -641,6 +650,10 @@ public class TextRenderer implements ResourceReloadListener {
 
     public boolean isRightToLeft() {
         return this.rightToLeft;
+    }
+
+    public int getColor(char var1) {
+        return this.colorCodes["0123456789abcdef".indexOf(var1)];
     }
 }
 

@@ -1,20 +1,25 @@
 package net.minecraft.scoreboard;
 
+import com.google.common.collect.Sets;
 import java.util.Collection;
-import java.util.HashSet;
 import java.util.Set;
 import net.fabricmc.api.EnvType;
 import net.fabricmc.api.Environment;
+import net.minecraft.class_2290;
+import net.minecraft.util.Formatting;
 
 public class Team extends AbstractTeam {
     private final Scoreboard scoreboardInstance;
     private final String name;
-    private final Set playerList = new HashSet();
+    private final Set playerList = Sets.newHashSet();
     private String displayName;
     private String prefix = "";
     private String suffix = "";
     private boolean friendlyFire = true;
     private boolean showFriendlyInvisibles = true;
+    private class_2290 field_10271 = class_2290.ALWAYS;
+    private class_2290 field_10272 = class_2290.ALWAYS;
+    private Formatting currentFormatting = Formatting.RESET;
 
     public Team(Scoreboard var1, String var2) {
         this.scoreboardInstance = var1;
@@ -40,6 +45,7 @@ public class Team extends AbstractTeam {
         this.scoreboardInstance.updateScoreboardTeam(this);
     }
 
+    @Override
     public Collection getPlayerList() {
         return this.playerList;
     }
@@ -62,10 +68,6 @@ public class Team extends AbstractTeam {
     }
 
     public void setSuffix(String var1) {
-        if (var1 == null) {
-            throw new IllegalArgumentException("Suffix cannot be null");
-        }
-
         this.suffix = var1;
         this.scoreboardInstance.updateScoreboardTeam(this);
     }
@@ -99,6 +101,26 @@ public class Team extends AbstractTeam {
         this.scoreboardInstance.updateScoreboardTeam(this);
     }
 
+    @Override
+    public class_2290 method_9363() {
+        return this.field_10271;
+    }
+
+    @Override
+    public class_2290 method_9364() {
+        return this.field_10272;
+    }
+
+    public void method_9353(class_2290 var1) {
+        this.field_10271 = var1;
+        this.scoreboardInstance.updateScoreboardTeam(this);
+    }
+
+    public void method_9354(class_2290 var1) {
+        this.field_10272 = var1;
+        this.scoreboardInstance.updateScoreboardTeam(this);
+    }
+
     public int getFriendlyFlagsBitwise() {
         byte var1 = 0;
         if (this.isFriendlyFireAllowed()) {
@@ -116,6 +138,14 @@ public class Team extends AbstractTeam {
     public void setFriendlyFlagsBitwise(int var1) {
         this.setFriendlyFireAllowed((var1 & 1) > 0);
         this.setShowFriendlyInvisibles((var1 & 2) > 0);
+    }
+
+    public void setFormatting(Formatting var1) {
+        this.currentFormatting = var1;
+    }
+
+    public Formatting getFormatting() {
+        return this.currentFormatting;
     }
 }
 

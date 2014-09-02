@@ -1,24 +1,19 @@
 package net.minecraft.structure;
 
 import java.util.Random;
-import net.minecraft.block.Block;
+import net.minecraft.block.BlockState;
 import net.minecraft.block.Blocks;
 
 public abstract class class_35 {
-    protected Block field_7541 = Blocks.AIR;
-    protected int field_68;
+    protected BlockState field_10228 = Blocks.AIR.getDefaultState();
 
     protected class_35() {
     }
 
     public abstract void method_77(Random random, int i, int j, int k, boolean bl);
 
-    public Block method_76() {
-        return this.field_7541;
-    }
-
-    public int method_78() {
-        return this.field_68;
+    public BlockState method_9276() {
+        return this.field_10228;
     }
 }
 

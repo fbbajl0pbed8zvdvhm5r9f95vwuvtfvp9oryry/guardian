@@ -7,7 +7,7 @@ import net.minecraft.network.Packet;
 import net.minecraft.network.listener.ClientPlayPacketListener;
 import net.minecraft.util.PacketByteBuf;
 
-public class EntityVelocityUpdateS2CPacket extends Packet {
+public class EntityVelocityUpdateS2CPacket implements Packet {
     private int id;
     private int velocityX;
     private int velocityY;
@@ -54,7 +54,7 @@ public class EntityVelocityUpdateS2CPacket extends Packet {
 
     @Override
     public void read(PacketByteBuf var1) {
-        this.id = var1.readInt();
+        this.id = var1.readVarInt();
         this.velocityX = var1.readShort();
         this.velocityY = var1.readShort();
         this.velocityZ = var1.readShort();
@@ -62,7 +62,7 @@ public class EntityVelocityUpdateS2CPacket extends Packet {
 
     @Override
     public void write(PacketByteBuf var1) {
-        var1.writeInt(this.id);
+        var1.writeVarInt(this.id);
         var1.writeShort(this.velocityX);
         var1.writeShort(this.velocityY);
         var1.writeShort(this.velocityZ);
@@ -70,11 +70,6 @@ public class EntityVelocityUpdateS2CPacket extends Packet {
 
     public void apply(ClientPlayPacketListener var1) {
         var1.onVelocityUpdate(this);
-    }
-
-    @Override
-    public String dataToString() {
-        return String.format("id=%d, x=%.2f, y=%.2f, z=%.2f", this.id, this.velocityX / 8000.0F, this.velocityY / 8000.0F, this.velocityZ / 8000.0F);
     }
 
     @Environment(EnvType.CLIENT)

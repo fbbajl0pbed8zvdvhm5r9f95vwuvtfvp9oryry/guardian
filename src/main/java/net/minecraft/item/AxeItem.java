@@ -8,7 +8,7 @@ import net.minecraft.block.material.Material;
 
 public class AxeItem extends ToolItem {
     private static final Set EFFECTIVE_BLOCKS = Sets.newHashSet(
-        Blocks.PLANKS, Blocks.BOOKSHELF, Blocks.LOG, Blocks.LOG2, Blocks.CHEST, Blocks.PUMPKIN, Blocks.JACK_O_LANTERN
+        Blocks.PLANKS, Blocks.BOOKSHELF, Blocks.LOG, Blocks.LOG2, Blocks.CHEST, Blocks.PUMPKIN, Blocks.JACK_O_LANTERN, Blocks.MELON_BLOCK, Blocks.LADDER
     );
 
     protected AxeItem(ToolMaterial var1) {

@@ -1,58 +1,66 @@
 package net.minecraft.client.world;
 
-import java.util.HashSet;
+import com.google.common.collect.Sets;
 import java.util.Random;
 import java.util.Set;
 import net.fabricmc.api.EnvType;
 import net.fabricmc.api.Environment;
+import net.minecraft.class_4761;
+import net.minecraft.class_4762;
+import net.minecraft.class_4763;
+import net.minecraft.class_4764;
 import net.minecraft.block.Block;
-import net.minecraft.block.material.Material;
+import net.minecraft.block.BlockState;
+import net.minecraft.block.Blocks;
 import net.minecraft.client.MinecraftClient;
 import net.minecraft.client.class_1341;
 import net.minecraft.client.network.ClientPlayNetworkHandler;
-import net.minecraft.client.render.entity.EntityRenderDispatcher;
+import net.minecraft.client.particle.ParticleType;
 import net.minecraft.client.sound.MinecartMovingSoundInstance;
 import net.minecraft.client.sound.PositionedSoundInstance;
 import net.minecraft.entity.Entity;
 import net.minecraft.entity.vehicle.AbstractMinecartEntity;
+import net.minecraft.item.ItemStack;
 import net.minecraft.nbt.NbtCompound;
 import net.minecraft.scoreboard.Scoreboard;
 import net.minecraft.text.LiteralText;
 import net.minecraft.util.Identifier;
-import net.minecraft.util.collection.IntObjectStorage;
 import net.minecraft.util.crash.CrashReport;
 import net.minecraft.util.crash.CrashReportSection;
-import net.minecraft.util.crash.provider.ServerBrandProvider;
-import net.minecraft.util.crash.provider.ServerTypeProvider;
-import net.minecraft.util.crash.provider.world.ForcedEntitiesProvider;
-import net.minecraft.util.crash.provider.world.RetryEntitiesProvider;
+import net.minecraft.util.math.BlockPos;
 import net.minecraft.util.math.ChunkPos;
 import net.minecraft.util.profiler.Profiler;
 import net.minecraft.world.Difficulty;
 import net.minecraft.world.EmptySaveHandler;
+import net.minecraft.world.GameMode;
+import net.minecraft.world.TemporaryStateManager;
 import net.minecraft.world.World;
 import net.minecraft.world.chunk.Chunk;
 import net.minecraft.world.chunk.ChunkProvider;
 import net.minecraft.world.chunk.ClientChunkProvider;
 import net.minecraft.world.dimension.Dimension;
 import net.minecraft.world.level.LevelInfo;
+import net.minecraft.world.level.LevelProperties;
 
 @Environment(EnvType.CLIENT)
 public class ClientWorld extends World {
     private ClientPlayNetworkHandler clientNetHandler;
     private ClientChunkProvider clientChunkCache;
-    private IntObjectStorage field_1663 = new IntObjectStorage();
-    private Set world = new HashSet();
-    private Set entitiesForSpawn = new HashSet();
+    private final Set world = Sets.newHashSet();
+    private final Set entitiesForSpawn = Sets.newHashSet();
     private final MinecraftClient client = MinecraftClient.getInstance();
-    private final Set previousChunkPos = new HashSet();
+    private final Set previousChunkPos = Sets.newHashSet();
 
     public ClientWorld(ClientPlayNetworkHandler var1, LevelInfo var2, int var3, Difficulty var4, Profiler var5) {
-        super(new EmptySaveHandler(), "MpServer", Dimension.getById(var3), var2, var5);
+        super(new EmptySaveHandler(), new LevelProperties(var2, "MpServer"), Dimension.getById(var3), var5, true);
         this.clientNetHandler = var1;
-        this.difficulty = var4;
-        this.setSpawnPos(8, 64, 8);
-        this.persistentStateManager = var1.stateManager;
+        this.getLevelProperties().setDifficulty(var4);
+        this.setSpawnPos(new BlockPos(8, 64, 8));
+        this.dimension.copyFromWorld(this);
+        this.chunkProvider = this.getChunkCache();
+        this.persistentStateManager = new TemporaryStateManager();
+        this.calculateAmbientDarkness();
+        this.initWeatherGradients();
     }
 
     @Override
@@ -73,8 +81,6 @@ public class ClientWorld extends World {
             }
         }
 
-        this.profiler.swap("connection");
-        this.clientNetHandler.tick();
         this.profiler.swap("chunkCache");
         this.clientChunkCache.tickChunks();
         this.profiler.swap("blocks");
@@ -168,10 +174,6 @@ public class ClientWorld extends World {
                 this.world.remove(var1);
             }
         }
-
-        if (EntityRenderDispatcher.INSTANCE.getRenderer(var1).method_6916() && !var2) {
-            this.client.worldRenderer.method_6413();
-        }
     }
 
     public void addEntity(int var1, Entity var2) {
@@ -186,19 +188,16 @@ public class ClientWorld extends World {
             this.entitiesForSpawn.add(var2);
         }
 
-        this.field_1663.set(var1, var2);
-        if (EntityRenderDispatcher.INSTANCE.getRenderer(var2).method_6916()) {
-            this.client.worldRenderer.method_6413();
-        }
+        this.idToEntity.set(var1, var2);
     }
 
     @Override
     public Entity getEntityById(int var1) {
-        return var1 == this.client.field_3805.getEntityId() ? this.client.field_3805 : (Entity)this.field_1663.get(var1);
+        return var1 == this.client.player.getEntityId() ? this.client.player : super.getEntityById(var1);
     }
 
     public Entity removeEntity(int var1) {
-        Entity var2 = (Entity)this.field_1663.remove(var1);
+        Entity var2 = (Entity)this.idToEntity.remove(var1);
         if (var2 != null) {
             this.world.remove(var2);
             this.removeEntity(var2);
@@ -207,9 +206,12 @@ public class ClientWorld extends World {
         return var2;
     }
 
-    public boolean method_1257(int var1, int var2, int var3, Block var4, int var5) {
-        this.method_1251(var1, var2, var3, var1, var2, var3);
-        return super.setBlock(var1, var2, var3, var4, var5, 3);
+    public boolean setBlockStateWithoutNeighborUpdates(BlockPos var1, BlockState var2) {
+        int var3 = var1.getX();
+        int var4 = var1.getY();
+        int var5 = var1.getZ();
+        this.method_1251(var3, var4, var5, var3, var4, var5);
+        return super.setBlockState(var1, var2, 3);
     }
 
     @Override
@@ -219,9 +221,6 @@ public class ClientWorld extends World {
 
     @Override
     protected void tickWeather() {
-        if (!this.dimension.hasNoSkylight) {
-            ;
-        }
     }
 
     @Override
@@ -232,20 +231,20 @@ public class ClientWorld extends World {
     public void spawnRandomParticles(int var1, int var2, int var3) {
         byte var4 = 16;
         Random var5 = new Random();
+        ItemStack var6 = this.client.player.getStackInHand();
+        boolean var7 = this.client.interactionManager.method_9667() == GameMode.CREATIVE
+            && var6 != null
+            && Block.getBlockFromItem(var6.getItem()) == Blocks.BARRIER;
 
-        for (int var6 = 0; var6 < 1000; var6++) {
-            int var7 = var1 + this.random.nextInt(var4) - this.random.nextInt(var4);
-            int var8 = var2 + this.random.nextInt(var4) - this.random.nextInt(var4);
-            int var9 = var3 + this.random.nextInt(var4) - this.random.nextInt(var4);
-            Block var10 = this.getBlock(var7, var8, var9);
-            if (var10.getMaterial() == Material.AIR) {
-                if (this.random.nextInt(8) > var8 && this.dimension.hasVoidFog()) {
-                    this.spawnParticle(
-                        "depthsuspend", var7 + this.random.nextFloat(), var8 + this.random.nextFloat(), var9 + this.random.nextFloat(), 0.0, 0.0, 0.0
-                    );
-                }
-            } else {
-                var10.spawnParticles(this, var7, var8, var9, var5);
+        for (int var8 = 0; var8 < 1000; var8++) {
+            int var9 = var1 + this.random.nextInt(var4) - this.random.nextInt(var4);
+            int var10 = var2 + this.random.nextInt(var4) - this.random.nextInt(var4);
+            int var11 = var3 + this.random.nextInt(var4) - this.random.nextInt(var4);
+            BlockPos var12 = new BlockPos(var9, var10, var11);
+            BlockState var13 = this.getBlockState(var12);
+            var13.getBlock().randomDisplayTick(this, var12, var13, var5);
+            if (var7 && var13.getBlock() == Blocks.BARRIER) {
+                this.addParticle(ParticleType.BARRIER, var9 + 0.5F, var10 + 0.5F, var11 + 0.5F, 0.0, 0.0, 0.0);
             }
         }
     }
@@ -257,7 +256,7 @@ public class ClientWorld extends World {
             Entity var2 = (Entity)this.unloadedEntities.get(var1);
             int var3 = var2.chunkX;
             int var4 = var2.chunkZ;
-            if (var2.updateNeeded && this.isChunkInsideSpawnChunks(var3, var4)) {
+            if (var2.updateNeeded && this.isChunkLoaded(var3, var4, true)) {
                 this.getChunk(var3, var4).removeEntity(var2);
             }
         }
@@ -282,7 +281,7 @@ public class ClientWorld extends World {
             if (var7.removed) {
                 int var8 = var7.chunkX;
                 int var9 = var7.chunkZ;
-                if (var7.updateNeeded && this.isChunkInsideSpawnChunks(var8, var9)) {
+                if (var7.updateNeeded && this.isChunkLoaded(var8, var9, true)) {
                     this.getChunk(var8, var9).removeEntity(var7);
                 }
 
@@ -295,16 +294,20 @@ public class ClientWorld extends World {
     @Override
     public CrashReportSection addToCrashReport(CrashReport var1) {
         CrashReportSection var2 = super.addToCrashReport(var1);
-        var2.add("Forced entities", new ForcedEntitiesProvider(this));
-        var2.add("Retry entities", new RetryEntitiesProvider(this));
-        var2.add("Server brand", new ServerBrandProvider(this));
-        var2.add("Server type", new ServerTypeProvider(this));
+        var2.add("Forced entities", new class_4761(this));
+        var2.add("Retry entities", new class_4762(this));
+        var2.add("Server brand", new class_4763(this));
+        var2.add("Server type", new class_4764(this));
         return var2;
+    }
+
+    public void playSound(BlockPos var1, String var2, float var3, float var4, boolean var5) {
+        this.playSound(var1.getX() + 0.5, var1.getY() + 0.5, var1.getZ() + 0.5, var2, var3, var4, var5);
     }
 
     @Override
     public void playSound(double var1, double var3, double var5, String var7, float var8, float var9, boolean var10) {
-        double var11 = this.client.field_6279.squaredDistanceTo(var1, var3, var5);
+        double var11 = this.client.getCameraEntity().squaredDistanceTo(var1, var3, var5);
         PositionedSoundInstance var13 = new PositionedSoundInstance(new Identifier(var7), var8, var9, (float)var1, (float)var3, (float)var5);
         if (var10 && var11 > 100.0) {
             double var14 = Math.sqrt(var11) / 40.0;

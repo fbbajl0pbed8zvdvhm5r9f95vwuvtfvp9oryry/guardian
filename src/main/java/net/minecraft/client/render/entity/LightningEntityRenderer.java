@@ -1,108 +1,114 @@
 package net.minecraft.client.render.entity;
 
+import com.mojang.blaze3d.platform.GlStateManager;
 import java.util.Random;
 import net.fabricmc.api.EnvType;
 import net.fabricmc.api.Environment;
+import net.minecraft.client.render.BufferBuilder;
 import net.minecraft.client.render.Tessellator;
 import net.minecraft.entity.LightningBoltEntity;
 import net.minecraft.util.Identifier;
-import org.lwjgl.opengl.GL11;
 
 @Environment(EnvType.CLIENT)
 public class LightningEntityRenderer extends EntityRenderer {
-    public void render(LightningBoltEntity var1, double var2, double var4, double var6, float var8, float var9) {
-        Tessellator var10 = Tessellator.INSTANCE;
-        GL11.glDisable(3553);
-        GL11.glDisable(2896);
-        GL11.glEnable(3042);
-        GL11.glBlendFunc(770, 1);
-        double[] var11 = new double[8];
-        double[] var12 = new double[8];
-        double var13 = 0.0;
-        double var15 = 0.0;
-        Random var17 = new Random(var1.seed);
+    public LightningEntityRenderer(EntityRenderDispatcher var1) {
+        super(var1);
+    }
 
-        for (int var18 = 7; var18 >= 0; var18--) {
-            var11[var18] = var13;
-            var12[var18] = var15;
-            var13 += var17.nextInt(11) - 5;
-            var15 += var17.nextInt(11) - 5;
+    public void render(LightningBoltEntity var1, double var2, double var4, double var6, float var8, float var9) {
+        Tessellator var10 = Tessellator.getInstance();
+        BufferBuilder var11 = var10.getBuffer();
+        GlStateManager.disableTexture();
+        GlStateManager.disableLighting();
+        GlStateManager.enableBlend();
+        GlStateManager.blendFunc(770, 1);
+        double[] var12 = new double[8];
+        double[] var13 = new double[8];
+        double var14 = 0.0;
+        double var16 = 0.0;
+        Random var18 = new Random(var1.seed);
+
+        for (int var19 = 7; var19 >= 0; var19--) {
+            var12[var19] = var14;
+            var13[var19] = var16;
+            var14 += var18.nextInt(11) - 5;
+            var16 += var18.nextInt(11) - 5;
         }
 
-        for (int var45 = 0; var45 < 4; var45++) {
-            Random var46 = new Random(var1.seed);
+        for (int var46 = 0; var46 < 4; var46++) {
+            Random var47 = new Random(var1.seed);
 
-            for (int var19 = 0; var19 < 3; var19++) {
-                int var20 = 7;
-                int var21 = 0;
-                if (var19 > 0) {
-                    var20 = 7 - var19;
+            for (int var20 = 0; var20 < 3; var20++) {
+                int var21 = 7;
+                int var22 = 0;
+                if (var20 > 0) {
+                    var21 = 7 - var20;
                 }
 
-                if (var19 > 0) {
-                    var21 = var20 - 2;
+                if (var20 > 0) {
+                    var22 = var21 - 2;
                 }
 
-                double var22 = var11[var20] - var13;
-                double var24 = var12[var20] - var15;
+                double var23 = var12[var21] - var14;
+                double var25 = var13[var21] - var16;
 
-                for (int var26 = var20; var26 >= var21; var26--) {
-                    double var27 = var22;
-                    double var29 = var24;
-                    if (var19 == 0) {
-                        var22 += var46.nextInt(11) - 5;
-                        var24 += var46.nextInt(11) - 5;
+                for (int var27 = var21; var27 >= var22; var27--) {
+                    double var28 = var23;
+                    double var30 = var25;
+                    if (var20 == 0) {
+                        var23 += var47.nextInt(11) - 5;
+                        var25 += var47.nextInt(11) - 5;
                     } else {
-                        var22 += var46.nextInt(31) - 15;
-                        var24 += var46.nextInt(31) - 15;
+                        var23 += var47.nextInt(31) - 15;
+                        var25 += var47.nextInt(31) - 15;
                     }
 
-                    var10.begin(5);
-                    float var31 = 0.5F;
-                    var10.color(0.9F * var31, 0.9F * var31, 1.0F * var31, 0.3F);
-                    double var32 = 0.1 + var45 * 0.2;
-                    if (var19 == 0) {
-                        var32 *= var26 * 0.1 + 1.0;
+                    var11.method_9737(5);
+                    float var32 = 0.5F;
+                    var11.method_9731(0.9F * var32, 0.9F * var32, 1.0F * var32, 0.3F);
+                    double var33 = 0.1 + var46 * 0.2;
+                    if (var20 == 0) {
+                        var33 *= var27 * 0.1 + 1.0;
                     }
 
-                    double var34 = 0.1 + var45 * 0.2;
-                    if (var19 == 0) {
-                        var34 *= (var26 - 1) * 0.1 + 1.0;
+                    double var35 = 0.1 + var46 * 0.2;
+                    if (var20 == 0) {
+                        var35 *= (var27 - 1) * 0.1 + 1.0;
                     }
 
-                    for (int var36 = 0; var36 < 5; var36++) {
-                        double var37 = var2 + 0.5 - var32;
-                        double var39 = var6 + 0.5 - var32;
-                        if (var36 == 1 || var36 == 2) {
-                            var37 += var32 * 2.0;
+                    for (int var37 = 0; var37 < 5; var37++) {
+                        double var38 = var2 + 0.5 - var33;
+                        double var40 = var6 + 0.5 - var33;
+                        if (var37 == 1 || var37 == 2) {
+                            var38 += var33 * 2.0;
                         }
 
-                        if (var36 == 2 || var36 == 3) {
-                            var39 += var32 * 2.0;
+                        if (var37 == 2 || var37 == 3) {
+                            var40 += var33 * 2.0;
                         }
 
-                        double var41 = var2 + 0.5 - var34;
-                        double var43 = var6 + 0.5 - var34;
-                        if (var36 == 1 || var36 == 2) {
-                            var41 += var34 * 2.0;
+                        double var42 = var2 + 0.5 - var35;
+                        double var44 = var6 + 0.5 - var35;
+                        if (var37 == 1 || var37 == 2) {
+                            var42 += var35 * 2.0;
                         }
 
-                        if (var36 == 2 || var36 == 3) {
-                            var43 += var34 * 2.0;
+                        if (var37 == 2 || var37 == 3) {
+                            var44 += var35 * 2.0;
                         }
 
-                        var10.vertex(var41 + var22, var4 + var26 * 16, var43 + var24);
-                        var10.vertex(var37 + var27, var4 + (var26 + 1) * 16, var39 + var29);
+                        var11.method_9742(var42 + var23, var4 + var27 * 16, var44 + var25);
+                        var11.method_9742(var38 + var28, var4 + (var27 + 1) * 16, var40 + var30);
                     }
 
-                    var10.end();
+                    var10.method_9927();
                 }
             }
         }
 
-        GL11.glDisable(3042);
-        GL11.glEnable(2896);
-        GL11.glEnable(3553);
+        GlStateManager.disableBlend();
+        GlStateManager.enableLighting();
+        GlStateManager.enableTexture();
     }
 
     protected Identifier getTexture(LightningBoltEntity var1) {

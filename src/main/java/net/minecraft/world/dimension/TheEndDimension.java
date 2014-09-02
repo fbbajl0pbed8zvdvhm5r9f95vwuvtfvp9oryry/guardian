@@ -39,21 +39,14 @@ public class TheEndDimension extends Dimension {
     public Vec3d getFogColor(float var1, float var2) {
         int var3 = 10518688;
         float var4 = MathHelper.cos(var1 * (float) Math.PI * 2.0F) * 2.0F + 0.5F;
-        if (var4 < 0.0F) {
-            var4 = 0.0F;
-        }
-
-        if (var4 > 1.0F) {
-            var4 = 1.0F;
-        }
-
+        var4 = MathHelper.clamp(var4, 0.0F, 1.0F);
         float var5 = (var3 >> 16 & 0xFF) / 255.0F;
         float var6 = (var3 >> 8 & 0xFF) / 255.0F;
         float var7 = (var3 & 0xFF) / 255.0F;
         var5 *= var4 * 0.0F + 0.15F;
         var6 *= var4 * 0.0F + 0.15F;
         var7 *= var4 * 0.0F + 0.15F;
-        return this.world.method_22399().method_22408(var5, var6, var7);
+        return new Vec3d(var5, var6, var7);
     }
 
     @Environment(EnvType.CLIENT)
@@ -80,11 +73,11 @@ public class TheEndDimension extends Dimension {
 
     @Override
     public boolean isSpawnableBlock(int var1, int var2) {
-        return this.world.method_3650(var1, var2).getMaterial().blocksMovement();
+        return this.world.getBlockAt(new BlockPos(var1, 0, var2)).getMaterial().blocksMovement();
     }
 
     @Override
-    public BlockPos getWorldSpawn() {
+    public BlockPos getForcedSpawnPoint() {
         return new BlockPos(100, 50, 0);
     }
 
@@ -102,6 +95,11 @@ public class TheEndDimension extends Dimension {
     @Override
     public boolean isFogThick(int var1, int var2) {
         return true;
+    }
+
+    @Override
+    public String getPersistentStateSuffix() {
+        return "_end";
     }
 }
 

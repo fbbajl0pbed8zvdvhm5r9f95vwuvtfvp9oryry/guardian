@@ -5,6 +5,7 @@ import net.minecraft.block.material.Material;
 import net.minecraft.item.Item;
 import net.minecraft.item.Items;
 import net.minecraft.item.itemgroup.ItemGroup;
+import net.minecraft.util.math.BlockPos;
 import net.minecraft.world.LightType;
 import net.minecraft.world.World;
 
@@ -16,7 +17,7 @@ public class SnowBlock extends Block {
     }
 
     @Override
-    public Item method_398(int var1, Random var2, int var3) {
+    public Item getDropItem(BlockState var1, Random var2, int var3) {
         return Items.SNOWBALL;
     }
 
@@ -26,10 +27,10 @@ public class SnowBlock extends Block {
     }
 
     @Override
-    public void onTick(World var1, int var2, int var3, int var4, Random var5) {
-        if (var1.method_3667(LightType.BLOCK, var2, var3, var4) > 11) {
-            this.canStayPlaced(var1, var2, var3, var4, var1.getBlockData(var2, var3, var4), 0);
-            var1.method_4722(var2, var3, var4);
+    public void onScheduledTick(World var1, BlockPos var2, BlockState var3, Random var4) {
+        if (var1.getLightAtPos(LightType.BLOCK, var2) > 11) {
+            this.dropAsItem(var1, var2, var1.getBlockState(var2), 0);
+            var1.setAir(var2);
         }
     }
 }

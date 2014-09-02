@@ -1,8 +1,11 @@
 package net.minecraft.entity.passive;
 
+import com.google.common.collect.Maps;
+import java.util.Map;
 import java.util.Random;
 import net.fabricmc.api.EnvType;
 import net.fabricmc.api.Environment;
+import net.minecraft.class_4535;
 import net.minecraft.block.Block;
 import net.minecraft.block.Blocks;
 import net.minecraft.entity.EntityData;
@@ -16,6 +19,7 @@ import net.minecraft.entity.ai.goal.LookAtEntityGoal;
 import net.minecraft.entity.ai.goal.SwimGoal;
 import net.minecraft.entity.ai.goal.TemptGoal;
 import net.minecraft.entity.ai.goal.WanderAroundGoal;
+import net.minecraft.entity.ai.pathing.MobNavigation;
 import net.minecraft.entity.attribute.EntityAttributes;
 import net.minecraft.entity.player.PlayerEntity;
 import net.minecraft.inventory.CraftingInventory;
@@ -24,37 +28,26 @@ import net.minecraft.item.ItemStack;
 import net.minecraft.item.Items;
 import net.minecraft.nbt.NbtCompound;
 import net.minecraft.recipe.RecipeDispatcher;
-import net.minecraft.screen.class_1407;
+import net.minecraft.util.DyeColor;
+import net.minecraft.util.math.BlockPos;
 import net.minecraft.util.math.MathHelper;
+import net.minecraft.world.LocalDifficulty;
 import net.minecraft.world.World;
 
 public class SheepEntity extends AnimalEntity {
-    private final CraftingInventory field_5369 = new CraftingInventory(new class_1407(this), 2, 1);
-    public static final float[][] field_3706 = new float[][]{
-        {1.0F, 1.0F, 1.0F},
-        {0.85F, 0.5F, 0.2F},
-        {0.7F, 0.3F, 0.85F},
-        {0.4F, 0.6F, 0.85F},
-        {0.9F, 0.9F, 0.2F},
-        {0.5F, 0.8F, 0.1F},
-        {0.95F, 0.5F, 0.65F},
-        {0.3F, 0.3F, 0.3F},
-        {0.6F, 0.6F, 0.6F},
-        {0.3F, 0.5F, 0.6F},
-        {0.5F, 0.25F, 0.7F},
-        {0.2F, 0.3F, 0.7F},
-        {0.4F, 0.3F, 0.2F},
-        {0.4F, 0.5F, 0.2F},
-        {0.6F, 0.2F, 0.2F},
-        {0.1F, 0.1F, 0.1F}
-    };
+    private final CraftingInventory field_5369 = new CraftingInventory(new class_4535(this), 2, 1);
+    private static final Map COLORS = Maps.newEnumMap(DyeColor.class);
     private int eatGrassTimer;
     private EatGrassGoal eatGrassGoal = new EatGrassGoal(this);
+
+    public static float[] getDyedColor(DyeColor var0) {
+        return (float[])COLORS.get(var0);
+    }
 
     public SheepEntity(World var1) {
         super(var1);
         this.setBounds(0.9F, 1.3F);
-        this.getNavigation().method_2780(true);
+        ((MobNavigation)this.getNavigation()).method_11027(true);
         this.goals.add(0, new SwimGoal(this));
         this.goals.add(1, new EscapeDangerGoal(this, 1.25));
         this.goals.add(2, new BreedGoal(this, 1.0));
@@ -66,11 +59,6 @@ public class SheepEntity extends AnimalEntity {
         this.goals.add(8, new LookAroundGoal(this));
         this.field_5369.setInvStack(0, new ItemStack(Items.DYE, 1, 0));
         this.field_5369.setInvStack(1, new ItemStack(Items.DYE, 1, 0));
-    }
-
-    @Override
-    protected boolean method_2608() {
-        return true;
     }
 
     @Override
@@ -104,7 +92,17 @@ public class SheepEntity extends AnimalEntity {
     @Override
     protected void dropLoot(boolean var1, int var2) {
         if (!this.isSheared()) {
-            this.dropItem(new ItemStack(Item.fromBlock(Blocks.WOOL), 1, this.method_2866()), 0.0F);
+            this.dropItem(new ItemStack(Item.fromBlock(Blocks.WOOL), 1, this.getColor().getId()), 0.0F);
+        }
+
+        int var3 = this.random.nextInt(2) + 1 + this.random.nextInt(1 + var2);
+
+        for (int var4 = 0; var4 < var3; var4++) {
+            if (this.isOnFire()) {
+                this.dropItem(Items.COOKED_MUTTON, 1);
+            } else {
+                this.dropItem(Items.MUTTON, 1);
+            }
         }
     }
 
@@ -153,7 +151,7 @@ public class SheepEntity extends AnimalEntity {
                 int var3 = 1 + this.random.nextInt(3);
 
                 for (int var4 = 0; var4 < var3; var4++) {
-                    ItemEntity var5 = this.dropItem(new ItemStack(Item.fromBlock(Blocks.WOOL), 1, this.method_2866()), 1.0F);
+                    ItemEntity var5 = this.dropItem(new ItemStack(Item.fromBlock(Blocks.WOOL), 1, this.getColor().getId()), 1.0F);
                     var5.velocityY = var5.velocityY + this.random.nextFloat() * 0.05F;
                     var5.velocityX = var5.velocityX + (this.random.nextFloat() - this.random.nextFloat()) * 0.1F;
                     var5.velocityZ = var5.velocityZ + (this.random.nextFloat() - this.random.nextFloat()) * 0.1F;
@@ -171,14 +169,14 @@ public class SheepEntity extends AnimalEntity {
     public void writeCustomDataToNbt(NbtCompound var1) {
         super.writeCustomDataToNbt(var1);
         var1.putBoolean("Sheared", this.isSheared());
-        var1.putByte("Color", (byte)this.method_2866());
+        var1.putByte("Color", (byte)this.getColor().getId());
     }
 
     @Override
     public void readCustomDataFromNbt(NbtCompound var1) {
         super.readCustomDataFromNbt(var1);
         this.setSheared(var1.getBoolean("Sheared"));
-        this.method_2862(var1.getByte("Color"));
+        this.setColor(DyeColor.byId(var1.getByte("Color")));
     }
 
     @Override
@@ -197,17 +195,17 @@ public class SheepEntity extends AnimalEntity {
     }
 
     @Override
-    protected void method_2494(int var1, int var2, int var3, Block var4) {
+    protected void playStepSound(BlockPos var1, Block var2) {
         this.playSound("mob.sheep.step", 0.15F, 1.0F);
     }
 
-    public int method_2866() {
-        return this.dataTracker.getByte(16) & 15;
+    public DyeColor getColor() {
+        return DyeColor.byId(this.dataTracker.getByte(16) & 15);
     }
 
-    public void method_2862(int var1) {
+    public void setColor(DyeColor var1) {
         byte var2 = this.dataTracker.getByte(16);
-        this.dataTracker.setProperty(16, (byte)(var2 & 240 | var1 & 15));
+        this.dataTracker.setProperty(16, (byte)(var2 & 240 | var1.getId() & 15));
     }
 
     public boolean isSheared() {
@@ -223,26 +221,25 @@ public class SheepEntity extends AnimalEntity {
         }
     }
 
-    public static int method_2861(Random var0) {
+    public static DyeColor generateDefaultColor(Random var0) {
         int var1 = var0.nextInt(100);
         if (var1 < 5) {
-            return 15;
+            return DyeColor.BLACK;
         } else if (var1 < 10) {
-            return 7;
+            return DyeColor.GRAY;
         } else if (var1 < 15) {
-            return 8;
+            return DyeColor.SILVER;
         } else if (var1 < 18) {
-            return 12;
+            return DyeColor.BROWN;
         } else {
-            return var0.nextInt(500) == 0 ? 6 : 0;
+            return var0.nextInt(500) == 0 ? DyeColor.PINK : DyeColor.WHITE;
         }
     }
 
     public SheepEntity breed(PassiveEntity var1) {
         SheepEntity var2 = (SheepEntity)var1;
         SheepEntity var3 = new SheepEntity(this.world);
-        int var4 = this.method_4524(this, var2);
-        var3.method_2862(15 - var4);
+        var3.setColor(this.getChildColor(this, var2));
         return var3;
     }
 
@@ -255,15 +252,15 @@ public class SheepEntity extends AnimalEntity {
     }
 
     @Override
-    public EntityData method_6156(EntityData var1) {
-        var1 = super.method_6156(var1);
-        this.method_2862(method_2861(this.world.random));
-        return var1;
+    public EntityData initialize(LocalDifficulty var1, EntityData var2) {
+        var2 = super.initialize(var1, var2);
+        this.setColor(generateDefaultColor(this.world.random));
+        return var2;
     }
 
-    private int method_4524(AnimalEntity var1, AnimalEntity var2) {
-        int var3 = this.method_4526(var1);
-        int var4 = this.method_4526(var2);
+    private DyeColor getChildColor(AnimalEntity var1, AnimalEntity var2) {
+        int var3 = ((SheepEntity)var1).getColor().getSwappedId();
+        int var4 = ((SheepEntity)var2).getColor().getSwappedId();
         this.field_5369.getInvStack(0).setDamage(var3);
         this.field_5369.getInvStack(1).setDamage(var4);
         ItemStack var5 = RecipeDispatcher.getInstance().matches(this.field_5369, ((SheepEntity)var1).world);
@@ -274,11 +271,31 @@ public class SheepEntity extends AnimalEntity {
             var6 = this.world.random.nextBoolean() ? var3 : var4;
         }
 
-        return var6;
+        return DyeColor.getById(var6);
     }
 
-    private int method_4526(AnimalEntity var1) {
-        return 15 - ((SheepEntity)var1).method_2866();
+    @Override
+    public float getEyeHeight() {
+        return 0.95F * this.height;
+    }
+
+    static {
+        COLORS.put(DyeColor.WHITE, new float[]{1.0F, 1.0F, 1.0F});
+        COLORS.put(DyeColor.ORANGE, new float[]{0.85F, 0.5F, 0.2F});
+        COLORS.put(DyeColor.MAGENTA, new float[]{0.7F, 0.3F, 0.85F});
+        COLORS.put(DyeColor.LIGHT_BLUE, new float[]{0.4F, 0.6F, 0.85F});
+        COLORS.put(DyeColor.YELLOW, new float[]{0.9F, 0.9F, 0.2F});
+        COLORS.put(DyeColor.LIME, new float[]{0.5F, 0.8F, 0.1F});
+        COLORS.put(DyeColor.PINK, new float[]{0.95F, 0.5F, 0.65F});
+        COLORS.put(DyeColor.GRAY, new float[]{0.3F, 0.3F, 0.3F});
+        COLORS.put(DyeColor.SILVER, new float[]{0.6F, 0.6F, 0.6F});
+        COLORS.put(DyeColor.CYAN, new float[]{0.3F, 0.5F, 0.6F});
+        COLORS.put(DyeColor.PURPLE, new float[]{0.5F, 0.25F, 0.7F});
+        COLORS.put(DyeColor.BLUE, new float[]{0.2F, 0.3F, 0.7F});
+        COLORS.put(DyeColor.BROWN, new float[]{0.4F, 0.3F, 0.2F});
+        COLORS.put(DyeColor.GREEN, new float[]{0.4F, 0.5F, 0.2F});
+        COLORS.put(DyeColor.RED, new float[]{0.6F, 0.2F, 0.2F});
+        COLORS.put(DyeColor.BLACK, new float[]{0.1F, 0.1F, 0.1F});
     }
 }
 

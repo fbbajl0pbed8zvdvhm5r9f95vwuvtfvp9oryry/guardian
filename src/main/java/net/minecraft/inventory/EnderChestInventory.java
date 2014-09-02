@@ -53,21 +53,21 @@ public class EnderChestInventory extends SimpleInventory {
     }
 
     @Override
-    public void method_2390() {
+    public void onInvOpen(PlayerEntity var1) {
         if (this.blockEntity != null) {
             this.blockEntity.onOpen();
         }
 
-        super.method_2390();
+        super.onInvOpen(var1);
     }
 
     @Override
-    public void method_2387() {
+    public void onInvClose(PlayerEntity var1) {
         if (this.blockEntity != null) {
             this.blockEntity.onClose();
         }
 
-        super.method_2387();
+        super.onInvClose(var1);
         this.blockEntity = null;
     }
 }

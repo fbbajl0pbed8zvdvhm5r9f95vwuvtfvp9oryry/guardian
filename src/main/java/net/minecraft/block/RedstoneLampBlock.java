@@ -6,6 +6,7 @@ import net.fabricmc.api.Environment;
 import net.minecraft.block.material.Material;
 import net.minecraft.item.Item;
 import net.minecraft.item.ItemStack;
+import net.minecraft.util.math.BlockPos;
 import net.minecraft.world.World;
 
 public class RedstoneLampBlock extends Block {
@@ -20,47 +21,49 @@ public class RedstoneLampBlock extends Block {
     }
 
     @Override
-    public void breakNaturally(World var1, int var2, int var3, int var4) {
+    public void onCreation(World var1, BlockPos var2, BlockState var3) {
         if (!var1.isClient) {
-            if (this.powered && !var1.isAnyFacePowered(var2, var3, var4)) {
-                var1.method_3599(var2, var3, var4, this, 4);
-            } else if (!this.powered && var1.isAnyFacePowered(var2, var3, var4)) {
-                var1.setBlock(var2, var3, var4, Blocks.LIT_REDSTONE_LAMP, 0, 2);
+            if (this.powered && !var1.isReceivingRedstonePower(var2)) {
+                var1.setBlockState(var2, Blocks.REDSTONE_LAMP.getDefaultState(), 2);
+            } else if (!this.powered && var1.isReceivingRedstonePower(var2)) {
+                var1.setBlockState(var2, Blocks.LIT_REDSTONE_LAMP.getDefaultState(), 2);
             }
         }
     }
 
     @Override
-    public void onNeighborUpdate(World var1, int var2, int var3, int var4, Block var5) {
+    public void neighborUpdate(World var1, BlockPos var2, BlockState var3, Block var4) {
         if (!var1.isClient) {
-            if (this.powered && !var1.isAnyFacePowered(var2, var3, var4)) {
-                var1.method_3599(var2, var3, var4, this, 4);
-            } else if (!this.powered && var1.isAnyFacePowered(var2, var3, var4)) {
-                var1.setBlock(var2, var3, var4, Blocks.LIT_REDSTONE_LAMP, 0, 2);
+            if (this.powered && !var1.isReceivingRedstonePower(var2)) {
+                var1.createAndScheduleBlockTick(var2, this, 4);
+            } else if (!this.powered && var1.isReceivingRedstonePower(var2)) {
+                var1.setBlockState(var2, Blocks.LIT_REDSTONE_LAMP.getDefaultState(), 2);
             }
         }
     }
 
     @Override
-    public void onTick(World var1, int var2, int var3, int var4, Random var5) {
-        if (!var1.isClient && this.powered && !var1.isAnyFacePowered(var2, var3, var4)) {
-            var1.setBlock(var2, var3, var4, Blocks.REDSTONE_LAMP, 0, 2);
+    public void onScheduledTick(World var1, BlockPos var2, BlockState var3, Random var4) {
+        if (!var1.isClient) {
+            if (this.powered && !var1.isReceivingRedstonePower(var2)) {
+                var1.setBlockState(var2, Blocks.REDSTONE_LAMP.getDefaultState(), 2);
+            }
         }
     }
 
     @Override
-    public Item method_398(int var1, Random var2, int var3) {
+    public Item getDropItem(BlockState var1, Random var2, int var3) {
         return Item.fromBlock(Blocks.REDSTONE_LAMP);
     }
 
     @Environment(EnvType.CLIENT)
     @Override
-    public Item method_407(World var1, int var2, int var3, int var4) {
+    public Item getPickItem(World var1, BlockPos var2) {
         return Item.fromBlock(Blocks.REDSTONE_LAMP);
     }
 
     @Override
-    protected ItemStack method_448(int var1) {
+    protected ItemStack createStackFromBlock(BlockState var1) {
         return new ItemStack(Blocks.REDSTONE_LAMP);
     }
 }

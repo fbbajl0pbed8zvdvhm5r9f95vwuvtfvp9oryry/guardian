@@ -1,7 +1,6 @@
 package net.minecraft.entity;
 
-import net.fabricmc.api.EnvType;
-import net.fabricmc.api.Environment;
+import net.minecraft.client.particle.ParticleType;
 import net.minecraft.nbt.NbtCompound;
 import net.minecraft.world.World;
 
@@ -13,7 +12,6 @@ public class TntEntity extends Entity {
         super(var1);
         this.inanimate = true;
         this.setBounds(0.98F, 0.98F);
-        this.heightOffset = this.height / 2.0F;
     }
 
     public TntEntity(World var1, double var2, double var4, double var6, LivingEntity var8) {
@@ -66,13 +64,14 @@ public class TntEntity extends Entity {
                 this.explode();
             }
         } else {
-            this.world.spawnParticle("smoke", this.x, this.y + 0.5, this.z, 0.0, 0.0, 0.0);
+            this.updateWaterState();
+            this.world.addParticle(ParticleType.SMOKE, this.x, this.y + 0.5, this.z, 0.0, 0.0, 0.0);
         }
     }
 
     private void explode() {
         float var1 = 4.0F;
-        this.world.createExplosion(this, this.x, this.y, this.z, var1, true);
+        this.world.createExplosion(this, this.x, this.y + this.height / 2.0F, this.z, var1, true);
     }
 
     @Override
@@ -85,14 +84,13 @@ public class TntEntity extends Entity {
         this.fuseTimer = var1.getByte("Fuse");
     }
 
-    @Environment(EnvType.CLIENT)
-    @Override
-    public float method_2475() {
-        return 0.0F;
-    }
-
     public LivingEntity getIgniter() {
         return this.igniter;
+    }
+
+    @Override
+    public float getEyeHeight() {
+        return 0.0F;
     }
 }
 

@@ -6,10 +6,18 @@ import net.minecraft.util.math.Box;
 
 @Environment(EnvType.CLIENT)
 public class CullingCameraView implements CameraView {
-    private BaseFrustum field_2076 = Frustum.getInstance();
+    private BaseFrustum clipper;
     private double x;
     private double y;
     private double z;
+
+    public CullingCameraView() {
+        this(Frustum.getInstance());
+    }
+
+    public CullingCameraView(BaseFrustum var1) {
+        this.clipper = var1;
+    }
 
     @Override
     public void setPos(double var1, double var3, double var5) {
@@ -19,7 +27,7 @@ public class CullingCameraView implements CameraView {
     }
 
     public boolean isBoxInFrustum(double var1, double var3, double var5, double var7, double var9, double var11) {
-        return this.field_2076.isInFrustum(var1 - this.x, var3 - this.y, var5 - this.z, var7 - this.x, var9 - this.y, var11 - this.z);
+        return this.clipper.isInFrustum(var1 - this.x, var3 - this.y, var5 - this.z, var7 - this.x, var9 - this.y, var11 - this.z);
     }
 
     @Override

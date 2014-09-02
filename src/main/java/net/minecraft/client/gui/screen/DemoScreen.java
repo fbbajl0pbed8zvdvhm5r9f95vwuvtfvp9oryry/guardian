@@ -1,5 +1,6 @@
 package net.minecraft.client.gui.screen;
 
+import com.mojang.blaze3d.platform.GlStateManager;
 import java.net.URI;
 import net.fabricmc.api.EnvType;
 import net.fabricmc.api.Environment;
@@ -9,7 +10,6 @@ import net.minecraft.client.resource.language.I18n;
 import net.minecraft.util.Identifier;
 import org.apache.logging.log4j.LogManager;
 import org.apache.logging.log4j.Logger;
-import org.lwjgl.opengl.GL11;
 
 @Environment(EnvType.CLIENT)
 public class DemoScreen extends Screen {
@@ -17,18 +17,18 @@ public class DemoScreen extends Screen {
     private static final Identifier BACKGROUND_TEXTURE = new Identifier("textures/gui/demo_background.png");
 
     @Override
-    public void method_21947() {
-        this.field_22537.clear();
+    public void init() {
+        this.buttons.clear();
         byte var1 = -16;
-        this.field_22537.add(new ButtonWidget(1, this.field_22535 / 2 - 116, this.field_22536 / 2 + 62 + var1, 114, 20, I18n.translate("demo.help.buy")));
-        this.field_22537.add(new ButtonWidget(2, this.field_22535 / 2 + 2, this.field_22536 / 2 + 62 + var1, 114, 20, I18n.translate("demo.help.later")));
+        this.buttons.add(new ButtonWidget(1, this.width / 2 - 116, this.height / 2 + 62 + var1, 114, 20, I18n.translate("demo.help.buy")));
+        this.buttons.add(new ButtonWidget(2, this.width / 2 + 2, this.height / 2 + 62 + var1, 114, 20, I18n.translate("demo.help.later")));
     }
 
     @Override
-    protected void method_21930(ButtonWidget var1) {
+    protected void buttonClicked(ButtonWidget var1) {
         switch (var1.id) {
             case 1:
-                var1.field_22511 = false;
+                var1.active = false;
 
                 try {
                     Class var2 = Class.forName("java.awt.Desktop");
@@ -39,35 +39,35 @@ public class DemoScreen extends Screen {
                 }
                 break;
             case 2:
-                this.field_22534.setScreen(null);
-                this.field_22534.closeScreen();
+                this.client.setScreen(null);
+                this.client.closeScreen();
         }
     }
 
     @Override
-    public void method_21936() {
-        super.method_21936();
+    public void tick() {
+        super.tick();
     }
 
     @Override
-    public void method_21946() {
-        super.method_21946();
-        GL11.glColor4f(1.0F, 1.0F, 1.0F, 1.0F);
-        this.field_22534.getTextureManager().bindTexture(BACKGROUND_TEXTURE);
-        int var1 = (this.field_22535 - 248) / 2;
-        int var2 = (this.field_22536 - 166) / 2;
-        this.method_21883(var1, var2, 0, 0, 248, 166);
+    public void renderBackground() {
+        super.renderBackground();
+        GlStateManager.color(1.0F, 1.0F, 1.0F, 1.0F);
+        this.client.getTextureManager().bindTexture(BACKGROUND_TEXTURE);
+        int var1 = (this.width - 248) / 2;
+        int var2 = (this.height - 166) / 2;
+        this.drawTexture(var1, var2, 0, 0, 248, 166);
     }
 
     @Override
-    public void method_21925(int var1, int var2, float var3) {
-        this.method_21946();
-        int var4 = (this.field_22535 - 248) / 2 + 10;
-        int var5 = (this.field_22536 - 166) / 2 + 8;
-        this.field_22540.draw(I18n.translate("demo.help.title"), var4, var5, 2039583);
+    public void render(int var1, int var2, float var3) {
+        this.renderBackground();
+        int var4 = (this.width - 248) / 2 + 10;
+        int var5 = (this.height - 166) / 2 + 8;
+        this.textRenderer.draw(I18n.translate("demo.help.title"), var4, var5, 2039583);
         var5 += 12;
-        GameOptions var6 = this.field_22534.options;
-        this.field_22540
+        GameOptions var6 = this.client.options;
+        this.textRenderer
             .draw(
                 I18n.translate(
                     "demo.help.movementShort",
@@ -80,12 +80,12 @@ public class DemoScreen extends Screen {
                 var5,
                 5197647
             );
-        this.field_22540.draw(I18n.translate("demo.help.movementMouse"), var4, var5 + 12, 5197647);
-        this.field_22540.draw(I18n.translate("demo.help.jump", GameOptions.getFormattedNameForKeyCode(var6.jumpKey.getCode())), var4, var5 + 24, 5197647);
-        this.field_22540
+        this.textRenderer.draw(I18n.translate("demo.help.movementMouse"), var4, var5 + 12, 5197647);
+        this.textRenderer.draw(I18n.translate("demo.help.jump", GameOptions.getFormattedNameForKeyCode(var6.jumpKey.getCode())), var4, var5 + 24, 5197647);
+        this.textRenderer
             .draw(I18n.translate("demo.help.inventory", GameOptions.getFormattedNameForKeyCode(var6.inventoryKey.getCode())), var4, var5 + 36, 5197647);
-        this.field_22540.drawTrimmed(I18n.translate("demo.help.fullWrapped"), var4, var5 + 68, 218, 2039583);
-        super.method_21925(var1, var2, var3);
+        this.textRenderer.drawTrimmed(I18n.translate("demo.help.fullWrapped"), var4, var5 + 68, 218, 2039583);
+        super.render(var1, var2, var3);
     }
 }
 

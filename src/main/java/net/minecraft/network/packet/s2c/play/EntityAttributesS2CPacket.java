@@ -1,5 +1,6 @@
 package net.minecraft.network.packet.s2c.play;
 
+import com.google.common.collect.Lists;
 import java.util.ArrayList;
 import java.util.Collection;
 import java.util.List;
@@ -13,9 +14,9 @@ import net.minecraft.network.Packet;
 import net.minecraft.network.listener.ClientPlayPacketListener;
 import net.minecraft.util.PacketByteBuf;
 
-public class EntityAttributesS2CPacket extends Packet {
+public class EntityAttributesS2CPacket implements Packet {
     private int entityId;
-    private final List entries = new ArrayList();
+    private final List entries = Lists.newArrayList();
 
     public EntityAttributesS2CPacket() {
     }
@@ -30,17 +31,17 @@ public class EntityAttributesS2CPacket extends Packet {
 
     @Override
     public void read(PacketByteBuf var1) {
-        this.entityId = var1.readInt();
+        this.entityId = var1.readVarInt();
         int var2 = var1.readInt();
 
         for (int var3 = 0; var3 < var2; var3++) {
             String var4 = var1.readString(64);
             double var5 = var1.readDouble();
-            ArrayList var7 = new ArrayList();
-            short var8 = var1.readShort();
+            ArrayList var7 = Lists.newArrayList();
+            int var8 = var1.readVarInt();
 
             for (int var9 = 0; var9 < var8; var9++) {
-                UUID var10 = new UUID(var1.readLong(), var1.readLong());
+                UUID var10 = var1.readUuid();
                 var7.add(new AttributeModifier(var10, "Unknown synced attribute modifier", var1.readDouble(), var1.readByte()));
             }
 
@@ -50,17 +51,16 @@ public class EntityAttributesS2CPacket extends Packet {
 
     @Override
     public void write(PacketByteBuf var1) {
-        var1.writeInt(this.entityId);
+        var1.writeVarInt(this.entityId);
         var1.writeInt(this.entries.size());
 
         for (class_1692 var3 : this.entries) {
-            var1.method_7423(var3.method_6058());
+            var1.writeString(var3.method_6058());
             var1.writeDouble(var3.method_6059());
-            var1.writeShort(var3.method_6060().size());
+            var1.writeVarInt(var3.method_6060().size());
 
             for (AttributeModifier var5 : var3.method_6060()) {
-                var1.writeLong(var5.getId().getMostSignificantBits());
-                var1.writeLong(var5.getId().getLeastSignificantBits());
+                var1.writeUUID(var5.getId());
                 var1.writeDouble(var5.getAmount());
                 var1.writeByte(var5.getOperation());
             }

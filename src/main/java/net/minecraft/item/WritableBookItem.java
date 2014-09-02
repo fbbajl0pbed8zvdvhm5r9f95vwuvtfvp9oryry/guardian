@@ -3,6 +3,7 @@ package net.minecraft.item;
 import net.minecraft.entity.player.PlayerEntity;
 import net.minecraft.nbt.NbtCompound;
 import net.minecraft.nbt.NbtList;
+import net.minecraft.stat.Stats;
 import net.minecraft.world.World;
 
 public class WritableBookItem extends Item {
@@ -13,12 +14,8 @@ public class WritableBookItem extends Item {
     @Override
     public ItemStack onStartUse(ItemStack var1, World var2, PlayerEntity var3) {
         var3.openBookEditScreen(var1);
+        var3.incrementStat(Stats.USED[Item.getRawId(this)]);
         return var1;
-    }
-
-    @Override
-    public boolean shouldSyncNbtToClient() {
-        return true;
     }
 
     public static boolean isValid(NbtCompound var0) {
@@ -38,7 +35,7 @@ public class WritableBookItem extends Item {
                 return false;
             }
 
-            if (var3.length() > 256) {
+            if (var3.length() > 32767) {
                 return false;
             }
         }

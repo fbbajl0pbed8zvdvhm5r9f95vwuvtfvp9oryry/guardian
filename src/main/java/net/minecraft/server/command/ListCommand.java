@@ -1,5 +1,6 @@
 package net.minecraft.server.command;
 
+import net.minecraft.class_2599;
 import net.minecraft.command.AbstractCommand;
 import net.minecraft.command.CommandSource;
 import net.minecraft.server.MinecraftServer;
@@ -24,10 +25,10 @@ public class ListCommand extends AbstractCommand {
 
     @Override
     public void execute(CommandSource var1, String[] var2) {
-        var1.sendMessage(
-            new TranslatableText("commands.players.list", MinecraftServer.getServer().getCurrentPlayerCount(), MinecraftServer.getServer().getMaxPlayerCount())
-        );
+        int var3 = MinecraftServer.getServer().getCurrentPlayerCount();
+        var1.sendMessage(new TranslatableText("commands.players.list", var3, MinecraftServer.getServer().getMaxPlayerCount()));
         var1.sendMessage(new LiteralText(MinecraftServer.getServer().getPlayerManager().method_8226()));
+        var1.method_10786(class_2599.QUERY_RESULT, var3);
     }
 }
 

@@ -3,9 +3,13 @@ package net.minecraft.world.biome;
 import java.util.Random;
 import net.fabricmc.api.EnvType;
 import net.fabricmc.api.Environment;
-import net.minecraft.block.FlowerBlock;
+import net.minecraft.class_2184;
+import net.minecraft.class_2185;
+import net.minecraft.class_4614;
+import net.minecraft.class_4615;
 import net.minecraft.entity.SpawnEntry;
 import net.minecraft.entity.passive.WolfEntity;
+import net.minecraft.util.math.BlockPos;
 import net.minecraft.util.math.MathHelper;
 import net.minecraft.world.World;
 import net.minecraft.world.gen.feature.BirchTreeFeature;
@@ -72,90 +76,86 @@ public class ForestBiome extends Biome {
     }
 
     @Override
-    public String method_6423(Random var1, int var2, int var3, int var4) {
+    public class_2185 method_8589(Random var1, BlockPos var2) {
         if (this.field_7237 == 1) {
-            double var5 = MathHelper.clamp((1.0 + FOLIAGE_NOISE.noise(var2 / 48.0, var4 / 48.0)) / 2.0, 0.0, 0.9999);
-            int var7 = (int)(var5 * FlowerBlock.field_7457.length);
-            if (var7 == 1) {
-                var7 = 0;
-            }
-
-            return FlowerBlock.field_7457[var7];
+            double var3 = MathHelper.clamp((1.0 + FOLIAGE_NOISE.noise(var2.getX() / 48.0, var2.getZ() / 48.0)) / 2.0, 0.0, 0.9999);
+            class_2185 var5 = class_2185.values()[(int)(var3 * class_2185.values().length)];
+            return var5 == class_2185.BLUE_ORCHID ? class_2185.POPPY : var5;
         } else {
-            return super.method_6423(var1, var2, var3, var4);
+            return super.method_8589(var1, var2);
         }
     }
 
     @Override
-    public void decorate(World var1, Random var2, int var3, int var4) {
+    public void decorate(World var1, Random var2, BlockPos var3) {
         if (this.field_7237 == 3) {
-            for (int var5 = 0; var5 < 4; var5++) {
-                for (int var6 = 0; var6 < 4; var6++) {
-                    int var7 = var3 + var5 * 4 + 1 + 8 + var2.nextInt(3);
-                    int var8 = var4 + var6 * 4 + 1 + 8 + var2.nextInt(3);
-                    int var9 = var1.getHighestBlockY(var7, var8);
+            for (int var4 = 0; var4 < 4; var4++) {
+                for (int var5 = 0; var5 < 4; var5++) {
+                    int var6 = var4 * 4 + 1 + 8 + var2.nextInt(3);
+                    int var7 = var5 * 4 + 1 + 8 + var2.nextInt(3);
+                    BlockPos var8 = var1.getHighestBlock(var3.add(var6, 0, var7));
                     if (var2.nextInt(20) == 0) {
-                        HugeMushroomFeature var10 = new HugeMushroomFeature();
-                        var10.method_4028(var1, var2, var7, var9, var8);
+                        HugeMushroomFeature var9 = new HugeMushroomFeature();
+                        var9.generate(var1, var2, var8);
                     } else {
-                        FoliageFeature var17 = this.method_3822(var2);
-                        var17.method_4025(1.0, 1.0, 1.0);
-                        if (var17.method_4028(var1, var2, var7, var9, var8)) {
-                            var17.method_6549(var1, var2, var7, var9, var8);
+                        FoliageFeature var16 = this.method_3822(var2);
+                        var16.setLeafRadius();
+                        if (var16.generate(var1, var2, var8)) {
+                            var16.generateSurroundingFeatures(var1, var2, var8);
                         }
                     }
                 }
             }
         }
 
-        int var12 = var2.nextInt(5) - 3;
+        int var11 = var2.nextInt(5) - 3;
         if (this.field_7237 == 1) {
-            var12 += 2;
+            var11 += 2;
         }
 
-        for (int var13 = 0; var13 < var12; var13++) {
-            int var14 = var2.nextInt(3);
-            if (var14 == 0) {
-                DOUBLE_PLANT_FEATURE.method_6550(1);
-            } else if (var14 == 1) {
-                DOUBLE_PLANT_FEATURE.method_6550(4);
-            } else if (var14 == 2) {
-                DOUBLE_PLANT_FEATURE.method_6550(5);
+        for (int var12 = 0; var12 < var11; var12++) {
+            int var13 = var2.nextInt(3);
+            if (var13 == 0) {
+                DOUBLE_PLANT_FEATURE.method_9207(class_2184.SYRINGA);
+            } else if (var13 == 1) {
+                DOUBLE_PLANT_FEATURE.method_9207(class_2184.ROSE);
+            } else if (var13 == 2) {
+                DOUBLE_PLANT_FEATURE.method_9207(class_2184.PAEONIA);
             }
 
-            for (int var15 = 0; var15 < 5; var15++) {
-                int var16 = var3 + var2.nextInt(16) + 8;
-                int var18 = var4 + var2.nextInt(16) + 8;
-                int var11 = var2.nextInt(var1.getHighestBlockY(var16, var18) + 32);
-                if (DOUBLE_PLANT_FEATURE.method_4028(var1, var2, var16, var11, var18)) {
+            for (int var14 = 0; var14 < 5; var14++) {
+                int var15 = var2.nextInt(16) + 8;
+                int var17 = var2.nextInt(16) + 8;
+                int var10 = var2.nextInt(var1.getHighestBlock(var3.add(var15, 0, var17)).getY() + 32);
+                if (DOUBLE_PLANT_FEATURE.generate(var1, var2, new BlockPos(var3.getX() + var15, var10, var3.getZ() + var17))) {
                     break;
                 }
             }
         }
 
-        super.decorate(var1, var2, var3, var4);
+        super.decorate(var1, var2, var3);
     }
 
     @Environment(EnvType.CLIENT)
     @Override
-    public int method_6425(int var1, int var2, int var3) {
-        int var4 = super.method_6425(var1, var2, var3);
-        return this.field_7237 == 3 ? (var4 & 16711422) + 2634762 >> 1 : var4;
+    public int getGrassColor(BlockPos var1) {
+        int var2 = super.getGrassColor(var1);
+        return this.field_7237 == 3 ? (var2 & 16711422) + 2634762 >> 1 : var2;
     }
 
     @Override
-    protected Biome getMutatedVariant() {
+    protected Biome getMutatedVariant(int var1) {
         if (this.id == Biome.FOREST.id) {
-            ForestBiome var1 = new ForestBiome(this.id + 128, 1);
-            var1.method_6422(new class_1742(this.depth, this.variationModifier + 0.2F));
-            var1.setName("Flower Forest");
-            var1.seedModifier(6976549, true);
-            var1.method_3820(8233509);
-            return var1;
+            ForestBiome var2 = new ForestBiome(var1, 1);
+            var2.method_6422(new class_1742(this.depth, this.variationModifier + 0.2F));
+            var2.setName("Flower Forest");
+            var2.seedModifier(6976549, true);
+            var2.method_3820(8233509);
+            return var2;
         } else {
             return this.id != Biome.BIRCH_FOREST.id && this.id != Biome.BIRCH_FOREST_HILLS.id
-                ? new class_1745(this, this.id + 128, this)
-                : new class_1744(this, this.id + 128, this);
+                ? new class_4615(this, var1, this)
+                : new class_4614(this, var1, this);
         }
     }
 }

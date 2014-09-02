@@ -5,6 +5,7 @@ import net.fabricmc.api.Environment;
 import net.minecraft.entity.passive.PigEntity;
 import net.minecraft.entity.player.PlayerEntity;
 import net.minecraft.item.itemgroup.ItemGroup;
+import net.minecraft.stat.Stats;
 import net.minecraft.world.World;
 
 public class CarrotOnAStickItem extends Item {
@@ -35,12 +36,13 @@ public class CarrotOnAStickItem extends Item {
                 var1.damage(7, var3);
                 if (var1.count == 0) {
                     ItemStack var5 = new ItemStack(Items.FISHING_ROD);
-                    var5.setNbt(var1.nbt);
+                    var5.setNbt(var1.getNbt());
                     return var5;
                 }
             }
         }
 
+        var3.incrementStat(Stats.USED[Item.getRawId(this)]);
         return var1;
     }
 }

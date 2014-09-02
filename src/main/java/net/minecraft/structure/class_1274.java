@@ -1,14 +1,18 @@
 package net.minecraft.structure;
 
+import com.google.common.collect.Lists;
 import java.util.List;
 import java.util.Random;
+import net.minecraft.block.Blocks;
+import net.minecraft.item.Item;
 import net.minecraft.item.Items;
 import net.minecraft.nbt.NbtCompound;
 import net.minecraft.util.WeightedRandomChestContent;
 import net.minecraft.util.math.BlockBox;
+import net.minecraft.util.math.Direction;
 
 abstract class class_1274 extends StructurePiece {
-    protected static final WeightedRandomChestContent[] field_6234 = new WeightedRandomChestContent[]{
+    protected static final List field_10186 = Lists.newArrayList(
         new WeightedRandomChestContent(Items.DIAMOND, 0, 1, 3, 5),
         new WeightedRandomChestContent(Items.IRON_INGOT, 0, 1, 5, 5),
         new WeightedRandomChestContent(Items.GOLD_INGOT, 0, 1, 3, 15),
@@ -19,8 +23,9 @@ abstract class class_1274 extends StructurePiece {
         new WeightedRandomChestContent(Items.SADDLE, 0, 1, 1, 10),
         new WeightedRandomChestContent(Items.GOLDEN_HORSE_ARMOR, 0, 1, 1, 8),
         new WeightedRandomChestContent(Items.IRON_HORSE_ARMOR, 0, 1, 1, 5),
-        new WeightedRandomChestContent(Items.DIAMOND_HORSE_ARMOR, 0, 1, 1, 3)
-    };
+        new WeightedRandomChestContent(Items.DIAMOND_HORSE_ARMOR, 0, 1, 1, 3),
+        new WeightedRandomChestContent(Item.fromBlock(Blocks.OBSIDIAN), 0, 2, 4, 2)
+    );
 
     public class_1274() {
     }
@@ -52,7 +57,7 @@ abstract class class_1274 extends StructurePiece {
         return var2 ? var3 : -1;
     }
 
-    private class_1274 method_4073(class_1278 var1, List var2, List var3, Random var4, int var5, int var6, int var7, int var8, int var9) {
+    private class_1274 method_4073(class_1278 var1, List var2, List var3, Random var4, int var5, int var6, int var7, Direction var8, int var9) {
         int var10 = this.method_4071(var2);
         boolean var11 = var10 > 0 && var9 <= 30;
         int var12 = 0;
@@ -85,7 +90,7 @@ abstract class class_1274 extends StructurePiece {
         return class_1263.method_4060(var3, var4, var5, var6, var7, var8, var9);
     }
 
-    private StructurePiece method_4074(class_1278 var1, List var2, Random var3, int var4, int var5, int var6, int var7, int var8, boolean var9) {
+    private StructurePiece method_4074(class_1278 var1, List var2, Random var3, int var4, int var5, int var6, Direction var7, int var8, boolean var9) {
         if (Math.abs(var4 - var1.getBoundingBox().minX) <= 112 && Math.abs(var6 - var1.getBoundingBox().minZ) <= 112) {
             List var10 = var1.field_4929;
             if (var9) {
@@ -95,7 +100,7 @@ abstract class class_1274 extends StructurePiece {
             class_1274 var11 = this.method_4073(var1, var10, var2, var3, var4, var5, var6, var7, var8 + 1);
             if (var11 != null) {
                 var2.add(var11);
-                var1.field_4931.add(var11);
+                var1.field_10187.add(var11);
             }
 
             return var11;
@@ -104,105 +109,181 @@ abstract class class_1274 extends StructurePiece {
         }
     }
 
+    // $VF: Unable to simplify switch on enum
+    // Please report this to the Vineflower issue tracker, at https://github.com/Vineflower/vineflower/issues with a copy of the class file (if you have the rights to distribute it!)
     protected StructurePiece method_4075(class_1278 var1, List var2, Random var3, int var4, int var5, boolean var6) {
-        switch (this.field_65) {
-            case 0:
-                return this.method_4074(
-                    var1,
-                    var2,
-                    var3,
-                    this.boundingBox.minX + var4,
-                    this.boundingBox.minY + var5,
-                    this.boundingBox.maxZ + 1,
-                    this.field_65,
-                    this.getChainLength(),
-                    var6
-                );
-            case 1:
-                return this.method_4074(
-                    var1,
-                    var2,
-                    var3,
-                    this.boundingBox.minX - 1,
-                    this.boundingBox.minY + var5,
-                    this.boundingBox.minZ + var4,
-                    this.field_65,
-                    this.getChainLength(),
-                    var6
-                );
-            case 2:
-                return this.method_4074(
-                    var1,
-                    var2,
-                    var3,
-                    this.boundingBox.minX + var4,
-                    this.boundingBox.minY + var5,
-                    this.boundingBox.minZ - 1,
-                    this.field_65,
-                    this.getChainLength(),
-                    var6
-                );
-            case 3:
-                return this.method_4074(
-                    var1,
-                    var2,
-                    var3,
-                    this.boundingBox.maxX + 1,
-                    this.boundingBox.minY + var5,
-                    this.boundingBox.minZ + var4,
-                    this.field_65,
-                    this.getChainLength(),
-                    var6
-                );
-            default:
-                return null;
+        if (this.facing != null) {
+            switch (this.facing) {
+                case NORTH:
+                    return this.method_4074(
+                        var1,
+                        var2,
+                        var3,
+                        this.boundingBox.minX + var4,
+                        this.boundingBox.minY + var5,
+                        this.boundingBox.minZ - 1,
+                        this.facing,
+                        this.getChainLength(),
+                        var6
+                    );
+                case SOUTH:
+                    return this.method_4074(
+                        var1,
+                        var2,
+                        var3,
+                        this.boundingBox.minX + var4,
+                        this.boundingBox.minY + var5,
+                        this.boundingBox.maxZ + 1,
+                        this.facing,
+                        this.getChainLength(),
+                        var6
+                    );
+                case WEST:
+                    return this.method_4074(
+                        var1,
+                        var2,
+                        var3,
+                        this.boundingBox.minX - 1,
+                        this.boundingBox.minY + var5,
+                        this.boundingBox.minZ + var4,
+                        this.facing,
+                        this.getChainLength(),
+                        var6
+                    );
+                case EAST:
+                    return this.method_4074(
+                        var1,
+                        var2,
+                        var3,
+                        this.boundingBox.maxX + 1,
+                        this.boundingBox.minY + var5,
+                        this.boundingBox.minZ + var4,
+                        this.facing,
+                        this.getChainLength(),
+                        var6
+                    );
+            }
         }
+
+        return null;
     }
 
-    protected StructurePiece method_4076(class_1278 var1, List var2, Random var3, int var4, int var5, boolean var6) {
-        switch (this.field_65) {
-            case 0:
-                return this.method_4074(
-                    var1, var2, var3, this.boundingBox.minX - 1, this.boundingBox.minY + var4, this.boundingBox.minZ + var5, 1, this.getChainLength(), var6
-                );
-            case 1:
-                return this.method_4074(
-                    var1, var2, var3, this.boundingBox.minX + var5, this.boundingBox.minY + var4, this.boundingBox.minZ - 1, 2, this.getChainLength(), var6
-                );
-            case 2:
-                return this.method_4074(
-                    var1, var2, var3, this.boundingBox.minX - 1, this.boundingBox.minY + var4, this.boundingBox.minZ + var5, 1, this.getChainLength(), var6
-                );
-            case 3:
-                return this.method_4074(
-                    var1, var2, var3, this.boundingBox.minX + var5, this.boundingBox.minY + var4, this.boundingBox.minZ - 1, 2, this.getChainLength(), var6
-                );
-            default:
-                return null;
+    // $VF: Unable to simplify switch on enum
+    // Please report this to the Vineflower issue tracker, at https://github.com/Vineflower/vineflower/issues with a copy of the class file (if you have the rights to distribute it!)
+    protected StructurePiece method_9238(class_1278 var1, List var2, Random var3, int var4, int var5, boolean var6) {
+        if (this.facing != null) {
+            switch (this.facing) {
+                case NORTH:
+                    return this.method_4074(
+                        var1,
+                        var2,
+                        var3,
+                        this.boundingBox.minX - 1,
+                        this.boundingBox.minY + var4,
+                        this.boundingBox.minZ + var5,
+                        Direction.WEST,
+                        this.getChainLength(),
+                        var6
+                    );
+                case SOUTH:
+                    return this.method_4074(
+                        var1,
+                        var2,
+                        var3,
+                        this.boundingBox.minX - 1,
+                        this.boundingBox.minY + var4,
+                        this.boundingBox.minZ + var5,
+                        Direction.WEST,
+                        this.getChainLength(),
+                        var6
+                    );
+                case WEST:
+                    return this.method_4074(
+                        var1,
+                        var2,
+                        var3,
+                        this.boundingBox.minX + var5,
+                        this.boundingBox.minY + var4,
+                        this.boundingBox.minZ - 1,
+                        Direction.NORTH,
+                        this.getChainLength(),
+                        var6
+                    );
+                case EAST:
+                    return this.method_4074(
+                        var1,
+                        var2,
+                        var3,
+                        this.boundingBox.minX + var5,
+                        this.boundingBox.minY + var4,
+                        this.boundingBox.minZ - 1,
+                        Direction.NORTH,
+                        this.getChainLength(),
+                        var6
+                    );
+            }
         }
+
+        return null;
     }
 
-    protected StructurePiece method_4077(class_1278 var1, List var2, Random var3, int var4, int var5, boolean var6) {
-        switch (this.field_65) {
-            case 0:
-                return this.method_4074(
-                    var1, var2, var3, this.boundingBox.maxX + 1, this.boundingBox.minY + var4, this.boundingBox.minZ + var5, 3, this.getChainLength(), var6
-                );
-            case 1:
-                return this.method_4074(
-                    var1, var2, var3, this.boundingBox.minX + var5, this.boundingBox.minY + var4, this.boundingBox.maxZ + 1, 0, this.getChainLength(), var6
-                );
-            case 2:
-                return this.method_4074(
-                    var1, var2, var3, this.boundingBox.maxX + 1, this.boundingBox.minY + var4, this.boundingBox.minZ + var5, 3, this.getChainLength(), var6
-                );
-            case 3:
-                return this.method_4074(
-                    var1, var2, var3, this.boundingBox.minX + var5, this.boundingBox.minY + var4, this.boundingBox.maxZ + 1, 0, this.getChainLength(), var6
-                );
-            default:
-                return null;
+    // $VF: Unable to simplify switch on enum
+    // Please report this to the Vineflower issue tracker, at https://github.com/Vineflower/vineflower/issues with a copy of the class file (if you have the rights to distribute it!)
+    protected StructurePiece method_9239(class_1278 var1, List var2, Random var3, int var4, int var5, boolean var6) {
+        if (this.facing != null) {
+            switch (this.facing) {
+                case NORTH:
+                    return this.method_4074(
+                        var1,
+                        var2,
+                        var3,
+                        this.boundingBox.maxX + 1,
+                        this.boundingBox.minY + var4,
+                        this.boundingBox.minZ + var5,
+                        Direction.EAST,
+                        this.getChainLength(),
+                        var6
+                    );
+                case SOUTH:
+                    return this.method_4074(
+                        var1,
+                        var2,
+                        var3,
+                        this.boundingBox.maxX + 1,
+                        this.boundingBox.minY + var4,
+                        this.boundingBox.minZ + var5,
+                        Direction.EAST,
+                        this.getChainLength(),
+                        var6
+                    );
+                case WEST:
+                    return this.method_4074(
+                        var1,
+                        var2,
+                        var3,
+                        this.boundingBox.minX + var5,
+                        this.boundingBox.minY + var4,
+                        this.boundingBox.maxZ + 1,
+                        Direction.SOUTH,
+                        this.getChainLength(),
+                        var6
+                    );
+                case EAST:
+                    return this.method_4074(
+                        var1,
+                        var2,
+                        var3,
+                        this.boundingBox.minX + var5,
+                        this.boundingBox.minY + var4,
+                        this.boundingBox.maxZ + 1,
+                        Direction.SOUTH,
+                        this.getChainLength(),
+                        var6
+                    );
+            }
         }
+
+        return null;
     }
 
     protected static boolean method_4072(BlockBox var0) {

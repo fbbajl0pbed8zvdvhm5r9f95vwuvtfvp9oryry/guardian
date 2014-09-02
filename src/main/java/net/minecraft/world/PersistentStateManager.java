@@ -1,12 +1,12 @@
 package net.minecraft.world;
 
+import com.google.common.collect.Lists;
+import com.google.common.collect.Maps;
 import java.io.DataInputStream;
 import java.io.DataOutputStream;
 import java.io.File;
 import java.io.FileInputStream;
 import java.io.FileOutputStream;
-import java.util.ArrayList;
-import java.util.HashMap;
 import java.util.List;
 import java.util.Map;
 import net.minecraft.nbt.NbtCompound;
@@ -16,9 +16,9 @@ import net.minecraft.nbt.NbtShort;
 
 public class PersistentStateManager {
     private SaveHandler saveHandler;
-    private Map stateMap = new HashMap();
-    private List states = new ArrayList();
-    private Map idCounts = new HashMap();
+    protected Map stateMap = Maps.newHashMap();
+    private List states = Lists.newArrayList();
+    private Map idCounts = Maps.newHashMap();
 
     public PersistentStateManager(SaveHandler var1) {
         this.saveHandler = var1;
@@ -60,10 +60,6 @@ public class PersistentStateManager {
     }
 
     public void replace(String var1, PersistentState var2) {
-        if (var2 == null) {
-            throw new RuntimeException("Can't set null data");
-        }
-
         if (this.stateMap.containsKey(var1)) {
             this.states.remove(this.stateMap.remove(var1));
         }
@@ -111,7 +107,7 @@ public class PersistentStateManager {
             File var1 = this.saveHandler.getDataFile("idcounts");
             if (var1 != null && var1.exists()) {
                 DataInputStream var2 = new DataInputStream(new FileInputStream(var1));
-                NbtCompound var3 = NbtIo.method_7362(var2);
+                NbtCompound var3 = NbtIo.read(var2);
                 var2.close();
 
                 for (String var5 : var3.getKeys()) {

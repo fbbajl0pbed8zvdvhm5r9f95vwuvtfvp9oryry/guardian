@@ -13,6 +13,7 @@ import java.util.UUID;
 import java.util.Map.Entry;
 import net.fabricmc.api.EnvType;
 import net.fabricmc.api.Environment;
+import net.minecraft.class_4975;
 
 public class Snooper {
     private final Map systemInfo = Maps.newHashMap();
@@ -41,7 +42,7 @@ public class Snooper {
         if (!this.active) {
             this.active = true;
             this.addJavaInfo();
-            this.timer.schedule(new SnooperTask(this), 0L, 900000L);
+            this.timer.schedule(new class_4975(this), 0L, 900000L);
         }
     }
 
@@ -53,7 +54,7 @@ public class Snooper {
         this.addSystemInfo("os_version", System.getProperty("os.version"));
         this.addSystemInfo("os_architecture", System.getProperty("os.arch"));
         this.addSystemInfo("java_version", System.getProperty("java.version"));
-        this.addSystemInfo("version", "1.7.4");
+        this.addSystemInfo("version", "1.8");
         this.snooped.addSnooper(this);
     }
 
@@ -93,7 +94,7 @@ public class Snooper {
 
     @Environment(EnvType.CLIENT)
     public Map getAllInfo() {
-        LinkedHashMap var1 = new LinkedHashMap();
+        LinkedHashMap var1 = Maps.newLinkedHashMap();
         synchronized (this.lock) {
             this.addCpuInfo();
 

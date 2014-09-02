@@ -1,10 +1,11 @@
 package net.minecraft.world.chunk;
 
+import com.google.common.collect.Lists;
 import java.io.IOException;
-import java.util.ArrayList;
-import java.util.HashSet;
+import java.util.Collections;
 import java.util.List;
 import java.util.Set;
+import java.util.concurrent.ConcurrentHashMap;
 import net.minecraft.entity.EntityCategory;
 import net.minecraft.server.world.ServerWorld;
 import net.minecraft.util.ProgressListener;
@@ -14,7 +15,6 @@ import net.minecraft.util.crash.CrashReport;
 import net.minecraft.util.crash.CrashReportSection;
 import net.minecraft.util.math.BlockPos;
 import net.minecraft.util.math.ChunkPos;
-import net.minecraft.util.math.Vec3i;
 import net.minecraft.world.World;
 import net.minecraft.world.level.storage.WorldSaveException;
 import org.apache.logging.log4j.LogManager;
@@ -22,13 +22,13 @@ import org.apache.logging.log4j.Logger;
 
 public class ServerChunkProvider implements ChunkProvider {
     private static final Logger LOGGER = LogManager.getLogger();
-    private Set chunksToUnload = new HashSet();
+    private Set chunksToUnload = Collections.newSetFromMap(new ConcurrentHashMap());
     private Chunk empty;
     private ChunkProvider chunkGenerator;
     private ChunkStorage chunkWriter;
     public boolean canGenerateChunks = true;
     private LongObjectStorage chunkStorage = new LongObjectStorage();
-    private List chunks = new ArrayList();
+    private List chunks = Lists.newArrayList();
     private ServerWorld world;
 
     public ServerChunkProvider(ServerWorld var1, ChunkStorage var2, ChunkProvider var3) {
@@ -43,13 +43,13 @@ public class ServerChunkProvider implements ChunkProvider {
         return this.chunkStorage.contains(ChunkPos.getIdFromCoords(var1, var2));
     }
 
+    public List getChunks() {
+        return this.chunks;
+    }
+
     public void scheduleUnload(int var1, int var2) {
         if (this.world.dimension.containsWorldSpawn()) {
-            BlockPos var3 = this.world.getWorldSpawnPos();
-            int var4 = var1 * 16 + 8 - var3.x;
-            int var5 = var2 * 16 + 8 - var3.z;
-            short var6 = 128;
-            if (var4 < -var6 || var4 > var6 || var5 < -var6 || var5 > var6) {
+            if (!this.world.isChunkInsideSpawnChunks(var1, var2)) {
                 this.chunksToUnload.add(ChunkPos.getIdFromCoords(var1, var2));
             }
         } else {
@@ -63,7 +63,6 @@ public class ServerChunkProvider implements ChunkProvider {
         }
     }
 
-    @Override
     public Chunk getOrGenerateChunk(int var1, int var2) {
         long var3 = ChunkPos.getIdFromCoords(var1, var2);
         this.chunksToUnload.remove(var3);
@@ -100,7 +99,7 @@ public class ServerChunkProvider implements ChunkProvider {
     public Chunk getChunk(int var1, int var2) {
         Chunk var3 = (Chunk)this.chunkStorage.get(ChunkPos.getIdFromCoords(var1, var2));
         if (var3 == null) {
-            return !this.world.field_4523 && !this.canGenerateChunks ? this.empty : this.getOrGenerateChunk(var1, var2);
+            return !this.world.method_8522() && !this.canGenerateChunks ? this.empty : this.getOrGenerateChunk(var1, var2);
         } else {
             return var3;
         }
@@ -114,9 +113,9 @@ public class ServerChunkProvider implements ChunkProvider {
         try {
             Chunk var3 = this.chunkWriter.loadChunk(this.world, var1, var2);
             if (var3 != null) {
-                var3.lastSaveTime = this.world.getLastUpdateTime();
+                var3.setLastSaveTime(this.world.getLastUpdateTime());
                 if (this.chunkGenerator != null) {
-                    this.chunkGenerator.method_4702(var1, var2);
+                    this.chunkGenerator.handleInitialLoad(var3, var1, var2);
                 }
             }
 
@@ -140,7 +139,7 @@ public class ServerChunkProvider implements ChunkProvider {
     private void saveChunk(Chunk var1) {
         if (this.chunkWriter != null) {
             try {
-                var1.lastSaveTime = this.world.getLastUpdateTime();
+                var1.setLastSaveTime(this.world.getLastUpdateTime());
                 this.chunkWriter.writeChunk(this.world, var1);
             } catch (IOException var3) {
                 LOGGER.error("Couldn't save chunk", var3);
@@ -153,12 +152,23 @@ public class ServerChunkProvider implements ChunkProvider {
     @Override
     public void decorateChunk(ChunkProvider var1, int var2, int var3) {
         Chunk var4 = this.getChunk(var2, var3);
-        if (!var4.terrainPopulated) {
+        if (!var4.isTerrainPopulated()) {
             var4.populate();
             if (this.chunkGenerator != null) {
                 this.chunkGenerator.decorateChunk(var1, var2, var3);
                 var4.setModified();
             }
+        }
+    }
+
+    @Override
+    public boolean isChunkModified(ChunkProvider var1, Chunk var2, int var3, int var4) {
+        if (this.chunkGenerator != null && this.chunkGenerator.isChunkModified(var1, var2, var3, var4)) {
+            Chunk var5 = this.getChunk(var3, var4);
+            var5.setModified();
+            return true;
+        } else {
+            return false;
         }
     }
 
@@ -174,7 +184,7 @@ public class ServerChunkProvider implements ChunkProvider {
 
             if (var5.shouldSave(var1)) {
                 this.saveChunk(var5);
-                var5.modified = false;
+                var5.setModified(false);
                 if (++var3 == 24 && !var1) {
                     return false;
                 }
@@ -198,12 +208,15 @@ public class ServerChunkProvider implements ChunkProvider {
                 if (!this.chunksToUnload.isEmpty()) {
                     Long var2 = (Long)this.chunksToUnload.iterator().next();
                     Chunk var3 = (Chunk)this.chunkStorage.get(var2);
-                    var3.unloadFromWorld();
-                    this.saveChunk(var3);
-                    this.saveEntities(var3);
+                    if (var3 != null) {
+                        var3.unloadFromWorld();
+                        this.saveChunk(var3);
+                        this.saveEntities(var3);
+                        this.chunkStorage.remove(var2);
+                        this.chunks.remove(var3);
+                    }
+
                     this.chunksToUnload.remove(var2);
-                    this.chunkStorage.remove(var2);
-                    this.chunks.remove(var3);
                 }
             }
 
@@ -226,13 +239,13 @@ public class ServerChunkProvider implements ChunkProvider {
     }
 
     @Override
-    public List method_3865(EntityCategory var1, int var2, int var3, int var4) {
-        return this.chunkGenerator.method_3865(var1, var2, var3, var4);
+    public List getSpawnEntries(EntityCategory var1, BlockPos var2) {
+        return this.chunkGenerator.getSpawnEntries(var1, var2);
     }
 
     @Override
-    public Vec3i getFeatureLocation(World var1, String var2, int var3, int var4, int var5) {
-        return this.chunkGenerator.getFeatureLocation(var1, var2, var3, var4, var5);
+    public BlockPos getNearestStructurePos(World var1, String var2, BlockPos var3) {
+        return this.chunkGenerator.getNearestStructurePos(var1, var2, var3);
     }
 
     @Override
@@ -241,7 +254,12 @@ public class ServerChunkProvider implements ChunkProvider {
     }
 
     @Override
-    public void method_4702(int var1, int var2) {
+    public void handleInitialLoad(Chunk var1, int var2, int var3) {
+    }
+
+    @Override
+    public Chunk getChunk(BlockPos var1) {
+        return this.getChunk(var1.getX() >> 4, var1.getZ() >> 4);
     }
 }
 

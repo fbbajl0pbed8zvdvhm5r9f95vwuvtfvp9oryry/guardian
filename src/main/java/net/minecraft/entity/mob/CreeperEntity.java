@@ -2,6 +2,7 @@ package net.minecraft.entity.mob;
 
 import net.fabricmc.api.EnvType;
 import net.fabricmc.api.Environment;
+import net.minecraft.class_4991;
 import net.minecraft.entity.Entity;
 import net.minecraft.entity.LightningBoltEntity;
 import net.minecraft.entity.ai.goal.CreeperIgniteGoal;
@@ -15,7 +16,6 @@ import net.minecraft.entity.ai.goal.SwimGoal;
 import net.minecraft.entity.ai.goal.WanderAroundGoal;
 import net.minecraft.entity.attribute.EntityAttributes;
 import net.minecraft.entity.damage.DamageSource;
-import net.minecraft.entity.passive.OcelotEntity;
 import net.minecraft.entity.player.PlayerEntity;
 import net.minecraft.item.Item;
 import net.minecraft.item.ItemStack;
@@ -28,17 +28,19 @@ public class CreeperEntity extends HostileEntity {
     private int currentFuseTime;
     private int fuseTime = 30;
     private int explosionRadius = 3;
+    private int headsDropped = 0;
 
     public CreeperEntity(World var1) {
         super(var1);
         this.goals.add(1, new SwimGoal(this));
         this.goals.add(2, new CreeperIgniteGoal(this));
-        this.goals.add(3, new FleeEntityGoal(this, OcelotEntity.class, 6.0F, 1.0, 1.2));
+        this.goals.add(2, this.field_22424);
+        this.goals.add(3, new FleeEntityGoal(this, new class_4991(this), 6.0F, 1.0, 1.2));
         this.goals.add(4, new MeleeAttackGoal(this, 1.0, false));
         this.goals.add(5, new WanderAroundGoal(this, 0.8));
         this.goals.add(6, new LookAtEntityGoal(this, PlayerEntity.class, 8.0F));
         this.goals.add(6, new LookAroundGoal(this));
-        this.attackGoals.add(1, new FollowTargetGoal(this, PlayerEntity.class, 0, true));
+        this.attackGoals.add(1, new FollowTargetGoal(this, PlayerEntity.class, true));
         this.attackGoals.add(2, new RevengeGoal(this, false));
     }
 
@@ -49,18 +51,13 @@ public class CreeperEntity extends HostileEntity {
     }
 
     @Override
-    public boolean method_2608() {
-        return true;
-    }
-
-    @Override
     public int getSafeFallDistance() {
         return this.getTarget() == null ? 3 : 3 + (int)(this.getHealth() - 1.0F);
     }
 
     @Override
-    protected void method_2490(float var1) {
-        super.method_2490(var1);
+    public void handleFallDamage(float var1, float var2) {
+        super.handleFallDamage(var1, var2);
         this.currentFuseTime = (int)(this.currentFuseTime + var1 * 1.5F);
         if (this.currentFuseTime > this.fuseTime - 5) {
             this.currentFuseTime = this.fuseTime - 5;
@@ -149,6 +146,12 @@ public class CreeperEntity extends HostileEntity {
             int var3 = Item.getRawId(Items.RECORD_WAIT);
             int var4 = var2 + this.random.nextInt(var3 - var2 + 1);
             this.dropItem(Item.byRawId(var4), 1);
+        } else if (var1.getAttacker() instanceof CreeperEntity
+            && var1.getAttacker() != this
+            && ((CreeperEntity)var1.getAttacker()).method_3074()
+            && ((CreeperEntity)var1.getAttacker()).shouldDropHead()) {
+            ((CreeperEntity)var1.getAttacker()).onHeadDropped();
+            this.dropItem(new ItemStack(Items.SKULL, 1, 4), 0.0F);
         }
     }
 
@@ -204,12 +207,8 @@ public class CreeperEntity extends HostileEntity {
     private void explode() {
         if (!this.world.isClient) {
             boolean var1 = this.world.getGameRules().getBoolean("mobGriefing");
-            if (this.method_3074()) {
-                this.world.createExplosion(this, this.x, this.y, this.z, this.explosionRadius * 2, var1);
-            } else {
-                this.world.createExplosion(this, this.x, this.y, this.z, this.explosionRadius, var1);
-            }
-
+            float var2 = this.method_3074() ? 2.0F : 1.0F;
+            this.world.createExplosion(this, this.x, this.y, this.z, this.explosionRadius * var2, var1);
             this.remove();
         }
     }
@@ -220,6 +219,14 @@ public class CreeperEntity extends HostileEntity {
 
     public void ignite() {
         this.dataTracker.setProperty(18, (byte)1);
+    }
+
+    public boolean shouldDropHead() {
+        return this.headsDropped < 1 && this.world.getGameRules().getBoolean("doMobLoot");
+    }
+
+    public void onHeadDropped() {
+        this.headsDropped++;
     }
 }
 

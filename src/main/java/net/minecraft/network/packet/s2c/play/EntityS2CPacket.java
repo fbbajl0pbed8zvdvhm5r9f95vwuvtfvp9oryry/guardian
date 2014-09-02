@@ -8,13 +8,14 @@ import net.minecraft.network.listener.ClientPlayPacketListener;
 import net.minecraft.util.PacketByteBuf;
 import net.minecraft.world.World;
 
-public class EntityS2CPacket extends Packet {
+public class EntityS2CPacket implements Packet {
     protected int id;
     protected byte x;
     protected byte y;
     protected byte z;
     protected byte yaw;
     protected byte pitch;
+    protected boolean onGround;
     protected boolean rotate;
 
     public EntityS2CPacket() {
@@ -26,21 +27,16 @@ public class EntityS2CPacket extends Packet {
 
     @Override
     public void read(PacketByteBuf var1) {
-        this.id = var1.readInt();
+        this.id = var1.readVarInt();
     }
 
     @Override
     public void write(PacketByteBuf var1) {
-        var1.writeInt(this.id);
+        var1.writeVarInt(this.id);
     }
 
     public void apply(ClientPlayPacketListener var1) {
         var1.onEntityUpdate(this);
-    }
-
-    @Override
-    public String dataToString() {
-        return String.format("id=%d", this.id);
     }
 
     @Override
@@ -81,6 +77,11 @@ public class EntityS2CPacket extends Packet {
     @Environment(EnvType.CLIENT)
     public boolean shouldRotate() {
         return this.rotate;
+    }
+
+    @Environment(EnvType.CLIENT)
+    public boolean isOnGround() {
+        return this.onGround;
     }
 }
 

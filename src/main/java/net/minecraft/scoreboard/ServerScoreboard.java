@@ -1,8 +1,9 @@
 package net.minecraft.scoreboard;
 
+import com.google.common.collect.Lists;
+import com.google.common.collect.Sets;
 import java.util.ArrayList;
 import java.util.Arrays;
-import java.util.HashSet;
 import java.util.List;
 import java.util.Set;
 import net.minecraft.entity.player.ServerPlayerEntity;
@@ -15,7 +16,7 @@ import net.minecraft.server.MinecraftServer;
 
 public class ServerScoreboard extends Scoreboard {
     private final MinecraftServer server;
-    private final Set objectives = new HashSet();
+    private final Set objectives = Sets.newHashSet();
     private ScoreboardState state;
 
     public ServerScoreboard(MinecraftServer var1) {
@@ -26,7 +27,7 @@ public class ServerScoreboard extends Scoreboard {
     public void updateScore(ScoreboardPlayerScore var1) {
         super.updateScore(var1);
         if (this.objectives.contains(var1.getObjective())) {
-            this.server.getPlayerManager().sendToAll(new ScoreboardPlayerUpdateS2CPacket(var1, 0));
+            this.server.getPlayerManager().sendToAll(new ScoreboardPlayerUpdateS2CPacket(var1));
         }
 
         this.markDirtyIfNull();
@@ -36,6 +37,13 @@ public class ServerScoreboard extends Scoreboard {
     public void updatePlayerScore(String var1) {
         super.updatePlayerScore(var1);
         this.server.getPlayerManager().sendToAll(new ScoreboardPlayerUpdateS2CPacket(var1));
+        this.markDirtyIfNull();
+    }
+
+    @Override
+    public void updatePlayerScore(String var1, ScoreboardObjective var2) {
+        super.updatePlayerScore(var1, var2);
+        this.server.getPlayerManager().sendToAll(new ScoreboardPlayerUpdateS2CPacket(var1, var2));
         this.markDirtyIfNull();
     }
 
@@ -139,17 +147,17 @@ public class ServerScoreboard extends Scoreboard {
     }
 
     public List createChangePackets(ScoreboardObjective var1) {
-        ArrayList var2 = new ArrayList();
+        ArrayList var2 = Lists.newArrayList();
         var2.add(new ScoreboardObjectiveUpdateS2CPacket(var1, 0));
 
-        for (int var3 = 0; var3 < 3; var3++) {
+        for (int var3 = 0; var3 < 19; var3++) {
             if (this.getObjectiveForSlot(var3) == var1) {
                 var2.add(new ScoreboardDisplayS2CPacket(var3, var1));
             }
         }
 
         for (ScoreboardPlayerScore var4 : this.getAllPlayerScores(var1)) {
-            var2.add(new ScoreboardPlayerUpdateS2CPacket(var4, 0));
+            var2.add(new ScoreboardPlayerUpdateS2CPacket(var4));
         }
 
         return var2;
@@ -168,10 +176,10 @@ public class ServerScoreboard extends Scoreboard {
     }
 
     public List method_5301(ScoreboardObjective var1) {
-        ArrayList var2 = new ArrayList();
+        ArrayList var2 = Lists.newArrayList();
         var2.add(new ScoreboardObjectiveUpdateS2CPacket(var1, 1));
 
-        for (int var3 = 0; var3 < 3; var3++) {
+        for (int var3 = 0; var3 < 19; var3++) {
             if (this.getObjectiveForSlot(var3) == var1) {
                 var2.add(new ScoreboardDisplayS2CPacket(var3, var1));
             }
@@ -195,7 +203,7 @@ public class ServerScoreboard extends Scoreboard {
     public int getSlot(ScoreboardObjective var1) {
         int var2 = 0;
 
-        for (int var3 = 0; var3 < 3; var3++) {
+        for (int var3 = 0; var3 < 19; var3++) {
             if (this.getObjectiveForSlot(var3) == var1) {
                 var2++;
             }

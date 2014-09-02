@@ -1,6 +1,7 @@
 package net.minecraft.scoreboard;
 
 import java.util.List;
+import net.minecraft.class_2292;
 import net.minecraft.entity.player.PlayerEntity;
 import net.minecraft.util.math.MathHelper;
 
@@ -27,6 +28,11 @@ public class HealthScoreboardCriteria extends GenericScoreboardCriteria {
     @Override
     public boolean isReadOnly() {
         return true;
+    }
+
+    @Override
+    public class_2292 method_9367() {
+        return class_2292.HEARTS;
     }
 }
 

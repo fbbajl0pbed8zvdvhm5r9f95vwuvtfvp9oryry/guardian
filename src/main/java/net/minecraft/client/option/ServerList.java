@@ -1,7 +1,7 @@
 package net.minecraft.client.option;
 
+import com.google.common.collect.Lists;
 import java.io.File;
-import java.util.ArrayList;
 import java.util.List;
 import net.fabricmc.api.EnvType;
 import net.fabricmc.api.Environment;
@@ -17,7 +17,7 @@ import org.apache.logging.log4j.Logger;
 public class ServerList {
     private static final Logger LOGGER = LogManager.getLogger();
     private final MinecraftClient client;
-    private final List servers = new ArrayList();
+    private final List servers = Lists.newArrayList();
 
     public ServerList(MinecraftClient var1) {
         this.client = var1;
@@ -27,7 +27,7 @@ public class ServerList {
     public void loadFile() {
         try {
             this.servers.clear();
-            NbtCompound var1 = NbtIo.method_7365(new File(this.client.runDirectory, "servers.dat"));
+            NbtCompound var1 = NbtIo.read(new File(this.client.runDirectory, "servers.dat"));
             if (var1 == null) {
                 return;
             }

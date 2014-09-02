@@ -1,9 +1,9 @@
 package net.minecraft.client.render;
 
 import com.google.common.collect.Lists;
+import com.google.common.collect.Sets;
 import java.util.ArrayList;
 import java.util.Arrays;
-import java.util.HashSet;
 import java.util.List;
 import java.util.Set;
 import net.fabricmc.api.EnvType;
@@ -16,8 +16,8 @@ import net.minecraft.util.math.MathHelper;
 @Environment(EnvType.CLIENT)
 public class TextureStitcher {
     private final int mipLevel;
-    private final Set holders = new HashSet(256);
-    private final List slots = new ArrayList(256);
+    private final Set holders = Sets.newHashSetWithExpectedSize(256);
+    private final List slots = Lists.newArrayListWithCapacity(256);
     private int width;
     private int height;
     private final int maxWidth;

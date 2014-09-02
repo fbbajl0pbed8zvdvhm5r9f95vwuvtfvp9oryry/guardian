@@ -4,7 +4,8 @@ import net.fabricmc.api.EnvType;
 import net.fabricmc.api.Environment;
 import net.minecraft.client.particle.Particle;
 import net.minecraft.client.particle.ParticleManager;
-import net.minecraft.client.render.Tessellator;
+import net.minecraft.client.render.BufferBuilder;
+import net.minecraft.entity.Entity;
 import net.minecraft.util.math.Box;
 import net.minecraft.world.World;
 
@@ -64,9 +65,9 @@ public class class_1340 extends Particle {
     }
 
     @Override
-    public void method_1283(Tessellator var1, float var2, float var3, float var4, float var5, float var6, float var7) {
+    public void draw(BufferBuilder var1, Entity var2, float var3, float var4, float var5, float var6, float var7, float var8) {
         if (!this.field_5157 || this.age < this.maxAge / 3 || (this.age + this.maxAge) / 3 % 2 == 0) {
-            super.method_1283(var1, var2, var3, var4, var5, var6, var7);
+            super.draw(var1, var2, var3, var4, var5, var6, var7, var8);
         }
     }
 
@@ -101,6 +102,7 @@ public class class_1340 extends Particle {
 
         if (this.field_5156 && this.age < this.maxAge / 2 && (this.age + this.maxAge) % 2 == 0) {
             class_1340 var1 = new class_1340(this.world, this.x, this.y, this.z, 0.0, 0.0, 0.0, this.field_5158);
+            var1.setColorAlpha(0.99F);
             var1.setColor(this.red, this.green, this.blue);
             var1.age = var1.maxAge / 2;
             if (this.field_5154) {

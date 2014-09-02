@@ -1,12 +1,14 @@
 package net.minecraft.world.biome.layer;
 
-import net.minecraft.class_1786;
-import net.minecraft.class_1787;
+import net.minecraft.class_2254;
+import net.minecraft.class_4703;
+import net.minecraft.class_4704;
 import net.minecraft.util.crash.CrashException;
 import net.minecraft.util.crash.CrashReport;
 import net.minecraft.util.crash.CrashReportSection;
 import net.minecraft.world.biome.Biome;
 import net.minecraft.world.biome.class_1784;
+import net.minecraft.world.gen.CustomizedWorldProperties;
 import net.minecraft.world.level.LevelGeneratorType;
 
 public abstract class Layer {
@@ -15,8 +17,7 @@ public abstract class Layer {
     private long field_174;
     protected long field_175;
 
-    public static Layer[] method_146(long var0, LevelGeneratorType var2) {
-        boolean var3 = false;
+    public static Layer[] init(long var0, LevelGeneratorType var2, String var3) {
         Layer var4 = new class_74(1L);
         var4 = new class_71(2000L, var4);
         var4 = new class_67(1L, var4);
@@ -36,52 +37,53 @@ public abstract class Layer {
         var4 = new MushroomIslandLayer(5L, var4);
         var4 = new class_1781(4L, var4);
         var4 = class_84.method_148(1000L, var4, 0);
-        byte var5 = 4;
+        CustomizedWorldProperties var5 = null;
+        int var6 = 4;
+        int var7 = var6;
+        if (var2 == LevelGeneratorType.CUSTOMIZED && var3.length() > 0) {
+            var5 = class_2254.method_9186(var3).method_9187();
+            var6 = var5.biomeSize;
+            var7 = var5.riverSize;
+        }
+
         if (var2 == LevelGeneratorType.LARGE_BIOMES) {
-            var5 = 6;
+            var6 = 6;
         }
 
-        if (var3) {
-            var5 = 4;
-        }
-
-        Layer var6 = var4;
-        var6 = class_84.method_148(1000L, var6, 0);
-        var6 = new class_77(100L, var6);
-        class_79 var7 = var4;
-        var7 = new SetBaseBiomesLayer(200L, var7, var2);
-        if (!var3) {
-            var7 = class_84.method_148(1000L, var7, 2);
-            var7 = new XBiomeLayer(1000L, var7);
-        }
-
-        Layer var8 = var6;
+        Layer var8 = var4;
+        var8 = class_84.method_148(1000L, var8, 0);
+        var8 = new class_77(100L, var8);
+        class_79 var9 = var4;
+        var9 = new SetBaseBiomesLayer(200L, var9, var2, var3);
+        var9 = class_84.method_148(1000L, var9, 2);
+        var9 = new XBiomeLayer(1000L, var9);
+        Layer var10 = var8;
+        var10 = class_84.method_148(1000L, var10, 2);
+        var9 = new AddHillsLayer(1000L, var9, var10);
         var8 = class_84.method_148(1000L, var8, 2);
-        var7 = new AddHillsLayer(1000L, var7, var8);
-        var6 = class_84.method_148(1000L, var6, 2);
-        var6 = class_84.method_148(1000L, var6, var5);
-        var6 = new AddRiverLayer(1L, var6);
-        var6 = new class_81(1000L, var6);
-        var7 = new class_82(1001L, var7);
+        var8 = class_84.method_148(1000L, var8, var7);
+        var8 = new AddRiverLayer(1L, var8);
+        var8 = new class_81(1000L, var8);
+        var9 = new class_82(1001L, var9);
 
-        for (int var9 = 0; var9 < var5; var9++) {
-            var7 = new class_84(1000 + var9, var7);
-            if (var9 == 0) {
-                var7 = new class_67(3L, var7);
+        for (int var11 = 0; var11 < var6; var11++) {
+            var9 = new class_84(1000 + var11, var9);
+            if (var11 == 0) {
+                var9 = new class_67(3L, var9);
             }
 
-            if (var9 == 1) {
-                var7 = new class_80(1000L, var7);
+            if (var11 == 1 || var6 == 1) {
+                var9 = new class_80(1000L, var9);
             }
         }
 
-        var7 = new class_81(1000L, var7);
-        var7 = new class_79(100L, var7, var6);
-        class_79 var42 = var7;
-        class_83 var10 = new class_83(10L, var7);
-        var7.method_144(var0);
-        var10.method_144(var0);
-        return new Layer[]{var7, var10, var42};
+        var9 = new class_81(1000L, var9);
+        var9 = new class_79(100L, var9, var8);
+        class_79 var46 = var9;
+        class_83 var12 = new class_83(10L, var9);
+        var9.method_144(var0);
+        var12.method_144(var0);
+        return new Layer[]{var9, var12, var46};
     }
 
     public Layer(long var1) {
@@ -139,16 +141,19 @@ public abstract class Layer {
         }
 
         if (var0 != Biome.MESA_PLATEAU_F.id && var0 != Biome.MESA_PLATEAU.id) {
+            Biome var2 = Biome.byId(var0);
+            Biome var3 = Biome.byId(var1);
+
             try {
-                return Biome.byId(var0) != null && Biome.byId(var1) != null ? Biome.byId(var0).method_6421(Biome.byId(var1)) : false;
-            } catch (Throwable var5) {
-                CrashReport var3 = CrashReport.create(var5, "Comparing biomes");
-                CrashReportSection var4 = var3.addElement("Biomes being compared");
-                var4.add("Biome A ID", var0);
-                var4.add("Biome B ID", var1);
-                var4.add("Biome A", new class_1786(var0));
-                var4.add("Biome B", new class_1787(var1));
-                throw new CrashException(var3);
+                return var2 != null && var3 != null ? var2.method_6421(var3) : false;
+            } catch (Throwable var7) {
+                CrashReport var5 = CrashReport.create(var7, "Comparing biomes");
+                CrashReportSection var6 = var5.addElement("Biomes being compared");
+                var6.add("Biome A ID", var0);
+                var6.add("Biome B ID", var1);
+                var6.add("Biome A", new class_4703(var2));
+                var6.add("Biome B", new class_4704(var3));
+                throw new CrashException(var5);
             }
         } else {
             return var1 == Biome.MESA_PLATEAU_F.id || var1 == Biome.MESA_PLATEAU.id;

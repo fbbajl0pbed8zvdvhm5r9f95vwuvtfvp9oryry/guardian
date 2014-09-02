@@ -1,10 +1,12 @@
 package net.minecraft.entity.mob;
 
+import com.google.common.base.Predicate;
+import net.minecraft.class_4543;
+import net.minecraft.class_4544;
 import net.minecraft.entity.EntityCategoryProvider;
-import net.minecraft.entity.predicate.EntityPredicate;
-import net.minecraft.entity.predicate.MonsterEntityPredicate;
 
 public interface Monster extends EntityCategoryProvider {
-    EntityPredicate field_5388 = new MonsterEntityPredicate();
+    Predicate MONSTER_PREDICATE = new class_4543();
+    Predicate VISIBLE_MONSTER_PREDICATE = new class_4544();
 }
 

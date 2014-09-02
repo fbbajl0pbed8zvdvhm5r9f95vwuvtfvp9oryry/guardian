@@ -1,7 +1,9 @@
 package net.minecraft.client.render.entity;
 
+import com.mojang.blaze3d.platform.GlStateManager;
 import net.fabricmc.api.EnvType;
 import net.fabricmc.api.Environment;
+import net.minecraft.client.render.BufferBuilder;
 import net.minecraft.client.render.Tessellator;
 import net.minecraft.entity.projectile.AbstractArrowEntity;
 import net.minecraft.util.Identifier;
@@ -12,61 +14,68 @@ import org.lwjgl.opengl.GL11;
 public class BaseArrowEntityRenderer extends EntityRenderer {
     private static final Identifier TEXTURE = new Identifier("textures/entity/arrow.png");
 
+    public BaseArrowEntityRenderer(EntityRenderDispatcher var1) {
+        super(var1);
+    }
+
     public void render(AbstractArrowEntity var1, double var2, double var4, double var6, float var8, float var9) {
-        this.method_5746(var1);
-        GL11.glPushMatrix();
-        GL11.glTranslatef((float)var2, (float)var4, (float)var6);
-        GL11.glRotatef(var1.prevYaw + (var1.yaw - var1.prevYaw) * var9 - 90.0F, 0.0F, 1.0F, 0.0F);
-        GL11.glRotatef(var1.prevPitch + (var1.pitch - var1.prevPitch) * var9, 0.0F, 0.0F, 1.0F);
-        Tessellator var10 = Tessellator.INSTANCE;
-        byte var11 = 0;
-        float var12 = 0.0F;
-        float var13 = 0.5F;
-        float var14 = (0 + var11 * 10) / 32.0F;
-        float var15 = (5 + var11 * 10) / 32.0F;
-        float var16 = 0.0F;
-        float var17 = 0.15625F;
-        float var18 = (5 + var11 * 10) / 32.0F;
-        float var19 = (10 + var11 * 10) / 32.0F;
-        float var20 = 0.05625F;
-        GL11.glEnable(32826);
-        float var21 = var1.shake - var9;
-        if (var21 > 0.0F) {
-            float var22 = -MathHelper.sin(var21 * 3.0F) * var21;
-            GL11.glRotatef(var22, 0.0F, 0.0F, 1.0F);
+        this.bindTexture(var1);
+        GlStateManager.color(1.0F, 1.0F, 1.0F, 1.0F);
+        GlStateManager.pushMatrix();
+        GlStateManager.translate((float)var2, (float)var4, (float)var6);
+        GlStateManager.rotate(var1.prevYaw + (var1.yaw - var1.prevYaw) * var9 - 90.0F, 0.0F, 1.0F, 0.0F);
+        GlStateManager.rotate(var1.prevPitch + (var1.pitch - var1.prevPitch) * var9, 0.0F, 0.0F, 1.0F);
+        Tessellator var10 = Tessellator.getInstance();
+        BufferBuilder var11 = var10.getBuffer();
+        byte var12 = 0;
+        float var13 = 0.0F;
+        float var14 = 0.5F;
+        float var15 = (0 + var12 * 10) / 32.0F;
+        float var16 = (5 + var12 * 10) / 32.0F;
+        float var17 = 0.0F;
+        float var18 = 0.15625F;
+        float var19 = (5 + var12 * 10) / 32.0F;
+        float var20 = (10 + var12 * 10) / 32.0F;
+        float var21 = 0.05625F;
+        GlStateManager.enableRescaleNormal();
+        float var22 = var1.shake - var9;
+        if (var22 > 0.0F) {
+            float var23 = -MathHelper.sin(var22 * 3.0F) * var22;
+            GlStateManager.rotate(var23, 0.0F, 0.0F, 1.0F);
         }
 
-        GL11.glRotatef(45.0F, 1.0F, 0.0F, 0.0F);
-        GL11.glScalef(var20, var20, var20);
-        GL11.glTranslatef(-4.0F, 0.0F, 0.0F);
-        GL11.glNormal3f(var20, 0.0F, 0.0F);
-        var10.begin();
-        var10.vertex(-7.0, -2.0, -2.0, var16, var18);
-        var10.vertex(-7.0, -2.0, 2.0, var17, var18);
-        var10.vertex(-7.0, 2.0, 2.0, var17, var19);
-        var10.vertex(-7.0, 2.0, -2.0, var16, var19);
-        var10.end();
-        GL11.glNormal3f(-var20, 0.0F, 0.0F);
-        var10.begin();
-        var10.vertex(-7.0, 2.0, -2.0, var16, var18);
-        var10.vertex(-7.0, 2.0, 2.0, var17, var18);
-        var10.vertex(-7.0, -2.0, 2.0, var17, var19);
-        var10.vertex(-7.0, -2.0, -2.0, var16, var19);
-        var10.end();
+        GlStateManager.rotate(45.0F, 1.0F, 0.0F, 0.0F);
+        GlStateManager.scale(var21, var21, var21);
+        GlStateManager.translate(-4.0F, 0.0F, 0.0F);
+        GL11.glNormal3f(var21, 0.0F, 0.0F);
+        var11.method_21806();
+        var11.method_9728(-7.0, -2.0, -2.0, var17, var19);
+        var11.method_9728(-7.0, -2.0, 2.0, var18, var19);
+        var11.method_9728(-7.0, 2.0, 2.0, var18, var20);
+        var11.method_9728(-7.0, 2.0, -2.0, var17, var20);
+        var10.method_9927();
+        GL11.glNormal3f(-var21, 0.0F, 0.0F);
+        var11.method_21806();
+        var11.method_9728(-7.0, 2.0, -2.0, var17, var19);
+        var11.method_9728(-7.0, 2.0, 2.0, var18, var19);
+        var11.method_9728(-7.0, -2.0, 2.0, var18, var20);
+        var11.method_9728(-7.0, -2.0, -2.0, var17, var20);
+        var10.method_9927();
 
-        for (int var23 = 0; var23 < 4; var23++) {
-            GL11.glRotatef(90.0F, 1.0F, 0.0F, 0.0F);
-            GL11.glNormal3f(0.0F, 0.0F, var20);
-            var10.begin();
-            var10.vertex(-8.0, -2.0, 0.0, var12, var14);
-            var10.vertex(8.0, -2.0, 0.0, var13, var14);
-            var10.vertex(8.0, 2.0, 0.0, var13, var15);
-            var10.vertex(-8.0, 2.0, 0.0, var12, var15);
-            var10.end();
+        for (int var24 = 0; var24 < 4; var24++) {
+            GlStateManager.rotate(90.0F, 1.0F, 0.0F, 0.0F);
+            GL11.glNormal3f(0.0F, 0.0F, var21);
+            var11.method_21806();
+            var11.method_9728(-8.0, -2.0, 0.0, var13, var15);
+            var11.method_9728(8.0, -2.0, 0.0, var14, var15);
+            var11.method_9728(8.0, 2.0, 0.0, var14, var16);
+            var11.method_9728(-8.0, 2.0, 0.0, var13, var16);
+            var10.method_9927();
         }
 
-        GL11.glDisable(32826);
-        GL11.glPopMatrix();
+        GlStateManager.disableRescaleNormal();
+        GlStateManager.popMatrix();
+        super.render(var1, var2, var4, var6, var8, var9);
     }
 
     protected Identifier getTexture(AbstractArrowEntity var1) {

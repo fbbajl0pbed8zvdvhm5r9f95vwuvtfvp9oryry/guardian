@@ -6,9 +6,8 @@ import net.fabricmc.api.Environment;
 @Environment(EnvType.CLIENT)
 public enum class_1925 {
     UNINITIALIZED,
+    INITIALIZING,
     INITIALIZED,
-    CONNECTING,
-    CONNECTED,
-    DISCONNECTED;
+    SHUTTING_DOWN;
 }
 

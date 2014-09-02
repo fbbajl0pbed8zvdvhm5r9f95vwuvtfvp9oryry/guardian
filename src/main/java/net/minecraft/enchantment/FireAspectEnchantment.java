@@ -1,8 +1,10 @@
 package net.minecraft.enchantment;
 
+import net.minecraft.util.Identifier;
+
 public class FireAspectEnchantment extends Enchantment {
-    protected FireAspectEnchantment(int var1, int var2) {
-        super(var1, var2, EnchantmentTarget.WEAPON);
+    protected FireAspectEnchantment(int var1, Identifier var2, int var3) {
+        super(var1, var2, var3, EnchantmentTarget.WEAPON);
         this.setName("fire");
     }
 

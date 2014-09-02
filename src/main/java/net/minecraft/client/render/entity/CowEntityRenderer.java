@@ -10,8 +10,8 @@ import net.minecraft.util.Identifier;
 public class CowEntityRenderer extends MobEntityRenderer {
     private static final Identifier TEXTURE = new Identifier("textures/entity/cow/cow.png");
 
-    public CowEntityRenderer(EntityModel var1, float var2) {
-        super(var1, var2);
+    public CowEntityRenderer(EntityRenderDispatcher var1, EntityModel var2, float var3) {
+        super(var1, var2, var3);
     }
 
     protected Identifier getTexture(CowEntity var1) {

@@ -1,102 +1,80 @@
 package net.minecraft.entity.decoration;
 
-import net.minecraft.block.material.Material;
+import net.minecraft.class_2558;
+import net.minecraft.block.AbstractRedstoneGateBlock;
+import net.minecraft.block.Block;
 import net.minecraft.entity.Entity;
 import net.minecraft.entity.damage.DamageSource;
 import net.minecraft.entity.player.PlayerEntity;
 import net.minecraft.nbt.NbtCompound;
-import net.minecraft.util.math.Axis;
-import net.minecraft.util.math.MathHelper;
+import net.minecraft.util.math.BlockPos;
+import net.minecraft.util.math.Box;
+import net.minecraft.util.math.Direction;
 import net.minecraft.world.World;
+import org.apache.commons.lang3.Validate;
 
 public abstract class AbstractDecorationEntity extends Entity {
     private int obstructionCheckCounter;
-    public int field_5328;
-    public int field_5329;
-    public int field_5330;
-    public int field_5331;
+    protected BlockPos pos;
+    public Direction direction;
 
     public AbstractDecorationEntity(World var1) {
         super(var1);
-        this.heightOffset = 0.0F;
         this.setBounds(0.5F, 0.5F);
     }
 
-    public AbstractDecorationEntity(World var1, int var2, int var3, int var4, int var5) {
+    public AbstractDecorationEntity(World var1, BlockPos var2) {
         this(var1);
-        this.field_5329 = var2;
-        this.field_5330 = var3;
-        this.field_5331 = var4;
+        this.pos = var2;
     }
 
     @Override
     protected void initDataTracker() {
     }
 
-    public void method_4460(int var1) {
-        this.field_5328 = var1;
-        this.prevYaw = this.yaw = var1 * 90;
-        float var2 = this.getWidth();
-        float var3 = this.getHeight();
-        float var4 = this.getWidth();
-        if (var1 != 2 && var1 != 0) {
-            var2 = 0.5F;
-        } else {
-            var4 = 0.5F;
-            this.yaw = this.prevYaw = Axis.OPPOSITE[var1] * 90;
-        }
-
-        var2 /= 32.0F;
-        var3 /= 32.0F;
-        var4 /= 32.0F;
-        float var5 = this.field_5329 + 0.5F;
-        float var6 = this.field_5330 + 0.5F;
-        float var7 = this.field_5331 + 0.5F;
-        float var8 = 0.5625F;
-        if (var1 == 2) {
-            var7 -= var8;
-        }
-
-        if (var1 == 1) {
-            var5 -= var8;
-        }
-
-        if (var1 == 0) {
-            var7 += var8;
-        }
-
-        if (var1 == 3) {
-            var5 += var8;
-        }
-
-        if (var1 == 2) {
-            var5 -= this.method_4464(this.getWidth());
-        }
-
-        if (var1 == 1) {
-            var7 += this.method_4464(this.getWidth());
-        }
-
-        if (var1 == 0) {
-            var5 += this.method_4464(this.getWidth());
-        }
-
-        if (var1 == 3) {
-            var7 -= this.method_4464(this.getWidth());
-        }
-
-        var6 += this.method_4464(this.getHeight());
-        this.updatePosition(var5, var6, var7);
-        float var9 = -0.03125F;
-        this.boundingBox.set(var5 - var2 - var9, var6 - var3 - var9, var7 - var4 - var9, var5 + var2 + var9, var6 + var3 + var9, var7 + var4 + var9);
+    protected void setDirection(Direction var1) {
+        Validate.notNull(var1);
+        Validate.isTrue(var1.method_10538().method_10546());
+        this.direction = var1;
+        this.prevYaw = this.yaw = this.direction.getHorizontal() * 90;
+        this.updateAttachmentPosition();
     }
 
-    private float method_4464(int var1) {
-        if (var1 == 32) {
-            return 0.5F;
-        } else {
-            return var1 == 64 ? 0.5F : 0.0F;
+    private void updateAttachmentPosition() {
+        if (this.direction != null) {
+            double var1 = this.pos.getX() + 0.5;
+            double var3 = this.pos.getY() + 0.5;
+            double var5 = this.pos.getZ() + 0.5;
+            double var7 = 0.46875;
+            double var9 = this.method_11146(this.getWidth());
+            double var11 = this.method_11146(this.getHeight());
+            var1 -= this.direction.getOffsetX() * 0.46875;
+            var5 -= this.direction.getOffsetZ() * 0.46875;
+            var3 += var11;
+            Direction var13 = this.direction.rotateYCounterclockwise();
+            var1 += var9 * var13.getOffsetX();
+            var5 += var9 * var13.getOffsetZ();
+            this.x = var1;
+            this.y = var3;
+            this.z = var5;
+            double var14 = this.getWidth();
+            double var16 = this.getHeight();
+            double var18 = this.getWidth();
+            if (this.direction.method_10538() == class_2558.Z) {
+                var18 = 1.0;
+            } else {
+                var14 = 1.0;
+            }
+
+            var14 /= 32.0;
+            var16 /= 32.0;
+            var18 /= 32.0;
+            this.setBoundingBox(new Box(var1 - var14, var3 - var16, var5 - var18, var1 + var14, var3 + var16, var5 + var18));
         }
+    }
+
+    private double method_11146(int var1) {
+        return var1 % 32 == 0 ? 0.5 : 0.0;
     }
 
     @Override
@@ -114,50 +92,27 @@ public abstract class AbstractDecorationEntity extends Entity {
     }
 
     public boolean isPosValid() {
-        if (!this.world.doesBoxCollide(this, this.boundingBox).isEmpty()) {
+        if (!this.world.doesBoxCollide(this, this.getBoundingBox()).isEmpty()) {
             return false;
         }
 
         int var1 = Math.max(1, this.getWidth() / 16);
         int var2 = Math.max(1, this.getHeight() / 16);
-        int var3 = this.field_5329;
-        int var4 = this.field_5330;
-        int var5 = this.field_5331;
-        if (this.field_5328 == 2) {
-            var3 = MathHelper.floor(this.x - this.getWidth() / 32.0F);
-        }
+        BlockPos var3 = this.pos.offset(this.direction.getOpposite());
+        Direction var4 = this.direction.rotateYCounterclockwise();
 
-        if (this.field_5328 == 1) {
-            var5 = MathHelper.floor(this.z - this.getWidth() / 32.0F);
-        }
-
-        if (this.field_5328 == 0) {
-            var3 = MathHelper.floor(this.x - this.getWidth() / 32.0F);
-        }
-
-        if (this.field_5328 == 3) {
-            var5 = MathHelper.floor(this.z - this.getWidth() / 32.0F);
-        }
-
-        var4 = MathHelper.floor(this.y - this.getHeight() / 32.0F);
-
-        for (int var6 = 0; var6 < var1; var6++) {
-            for (int var7 = 0; var7 < var2; var7++) {
-                Material var8;
-                if (this.field_5328 != 2 && this.field_5328 != 0) {
-                    var8 = this.world.getBlock(this.field_5329, var4 + var7, var5 + var6).getMaterial();
-                } else {
-                    var8 = this.world.getBlock(var3 + var6, var4 + var7, this.field_5331).getMaterial();
-                }
-
-                if (!var8.isSolid()) {
+        for (int var5 = 0; var5 < var1; var5++) {
+            for (int var6 = 0; var6 < var2; var6++) {
+                BlockPos var7 = var3.offset(var4, var5).up(var6);
+                Block var8 = this.world.getBlockState(var7).getBlock();
+                if (!var8.getMaterial().isSolid() && !AbstractRedstoneGateBlock.isRedstoneGate(var8)) {
                     return false;
                 }
             }
         }
 
-        for (Entity var12 : this.world.getEntitiesIn(this, this.boundingBox)) {
-            if (var12 instanceof AbstractDecorationEntity) {
+        for (Entity var11 : this.world.getEntitiesIn(this, this.getBoundingBox())) {
+            if (var11 instanceof AbstractDecorationEntity) {
                 return false;
             }
         }
@@ -176,13 +131,13 @@ public abstract class AbstractDecorationEntity extends Entity {
     }
 
     @Override
-    public void method_8364(int var1) {
-        this.world.method_6406();
+    public Direction getHorizontalDirection() {
+        return this.direction;
     }
 
     @Override
     public boolean damage(DamageSource var1, float var2) {
-        if (this.method_4447()) {
+        if (this.isInvulnerableTo(var1)) {
             return false;
         }
 
@@ -213,49 +168,26 @@ public abstract class AbstractDecorationEntity extends Entity {
 
     @Override
     public void writeCustomDataToNbt(NbtCompound var1) {
-        var1.putByte("Direction", (byte)this.field_5328);
-        var1.putInt("TileX", this.field_5329);
-        var1.putInt("TileY", this.field_5330);
-        var1.putInt("TileZ", this.field_5331);
-        switch (this.field_5328) {
-            case 0:
-                var1.putByte("Dir", (byte)2);
-                break;
-            case 1:
-                var1.putByte("Dir", (byte)1);
-                break;
-            case 2:
-                var1.putByte("Dir", (byte)0);
-                break;
-            case 3:
-                var1.putByte("Dir", (byte)3);
-        }
+        var1.putByte("Facing", (byte)this.direction.getHorizontal());
+        var1.putInt("TileX", this.getTilePos().getX());
+        var1.putInt("TileY", this.getTilePos().getY());
+        var1.putInt("TileZ", this.getTilePos().getZ());
     }
 
     @Override
     public void readCustomDataFromNbt(NbtCompound var1) {
+        this.pos = new BlockPos(var1.getInt("TileX"), var1.getInt("TileY"), var1.getInt("TileZ"));
+        Direction var2;
         if (var1.contains("Direction", 99)) {
-            this.field_5328 = var1.getByte("Direction");
+            var2 = Direction.fromHorizontal(var1.getByte("Direction"));
+            this.pos = this.pos.offset(var2);
+        } else if (var1.contains("Facing", 99)) {
+            var2 = Direction.fromHorizontal(var1.getByte("Facing"));
         } else {
-            switch (var1.getByte("Dir")) {
-                case 0:
-                    this.field_5328 = 2;
-                    break;
-                case 1:
-                    this.field_5328 = 1;
-                    break;
-                case 2:
-                    this.field_5328 = 0;
-                    break;
-                case 3:
-                    this.field_5328 = 3;
-            }
+            var2 = Direction.fromHorizontal(var1.getByte("Dir"));
         }
 
-        this.field_5329 = var1.getInt("TileX");
-        this.field_5330 = var1.getInt("TileY");
-        this.field_5331 = var1.getInt("TileZ");
-        this.method_4460(this.field_5328);
+        this.setDirection(var2);
     }
 
     public abstract int getWidth();
@@ -267,6 +199,23 @@ public abstract class AbstractDecorationEntity extends Entity {
     @Override
     protected boolean shouldSetPositionOnLoad() {
         return false;
+    }
+
+    @Override
+    public void updatePosition(double var1, double var3, double var5) {
+        this.x = var1;
+        this.y = var3;
+        this.z = var5;
+        BlockPos var7 = this.pos;
+        this.pos = new BlockPos(var1, var3, var5);
+        if (!this.pos.equals(var7)) {
+            this.updateAttachmentPosition();
+            this.velocityDirty = true;
+        }
+    }
+
+    public BlockPos getTilePos() {
+        return this.pos;
     }
 }
 

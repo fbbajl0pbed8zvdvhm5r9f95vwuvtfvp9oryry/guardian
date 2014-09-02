@@ -1,14 +1,14 @@
 package net.minecraft.structure;
 
-import java.util.ArrayList;
+import com.google.common.collect.Lists;
 import java.util.List;
 import java.util.Random;
-import net.minecraft.util.math.Vec3i;
+import net.minecraft.util.math.BlockPos;
 
 public class class_27 extends class_26 {
     public class_20 field_51;
     public class_21 field_52;
-    public List field_6235 = new ArrayList();
+    public List field_6235 = Lists.newArrayList();
 
     public class_27() {
     }
@@ -18,8 +18,8 @@ public class class_27 extends class_26 {
     }
 
     @Override
-    public Vec3i method_51() {
-        return this.field_52 != null ? this.field_52.method_51() : super.method_51();
+    public BlockPos getCenterBlockPos() {
+        return this.field_52 != null ? this.field_52.getCenterBlockPos() : super.getCenterBlockPos();
     }
 }
 

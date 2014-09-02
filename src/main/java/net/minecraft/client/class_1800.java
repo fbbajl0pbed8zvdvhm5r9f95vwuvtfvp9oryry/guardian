@@ -1,16 +1,16 @@
 package net.minecraft.client;
 
-import com.mojang.blaze3d.platform.GLX;
+import com.mojang.blaze3d.platform.GlStateManager;
 import net.fabricmc.api.EnvType;
 import net.fabricmc.api.Environment;
 import net.minecraft.block.material.MaterialColor;
 import net.minecraft.client.gui.MapRenderer;
+import net.minecraft.client.render.BufferBuilder;
 import net.minecraft.client.render.Tessellator;
 import net.minecraft.client.texture.NativeImageBackedTexture;
+import net.minecraft.item.map.MapIcon;
 import net.minecraft.item.map.MapState;
-import net.minecraft.item.map.class_91;
 import net.minecraft.util.Identifier;
-import org.lwjgl.opengl.GL11;
 
 @Environment(EnvType.CLIENT)
 class class_1800 {
@@ -47,49 +47,51 @@ class class_1800 {
     private void method_6685(boolean var1) {
         byte var2 = 0;
         byte var3 = 0;
-        Tessellator var4 = Tessellator.INSTANCE;
-        float var5 = 0.0F;
+        Tessellator var4 = Tessellator.getInstance();
+        BufferBuilder var5 = var4.getBuffer();
+        float var6 = 0.0F;
         MapRenderer.method_6679(this.field_7709).bindTexture(this.field_7712);
-        GL11.glEnable(3042);
-        GLX.glBlendFuncSeparate(1, 771, 0, 1);
-        GL11.glDisable(3008);
-        var4.begin();
-        var4.vertex(var2 + 0 + var5, var3 + 128 - var5, -0.01F, 0.0, 1.0);
-        var4.vertex(var2 + 128 - var5, var3 + 128 - var5, -0.01F, 1.0, 1.0);
-        var4.vertex(var2 + 128 - var5, var3 + 0 + var5, -0.01F, 1.0, 0.0);
-        var4.vertex(var2 + 0 + var5, var3 + 0 + var5, -0.01F, 0.0, 0.0);
-        var4.end();
-        GL11.glEnable(3008);
-        GL11.glDisable(3042);
+        GlStateManager.enableBlend();
+        GlStateManager.blendFuncSeparate(1, 771, 0, 1);
+        GlStateManager.disableAlphaTest();
+        var5.method_21806();
+        var5.method_9728(var2 + 0 + var6, var3 + 128 - var6, -0.01F, 0.0, 1.0);
+        var5.method_9728(var2 + 128 - var6, var3 + 128 - var6, -0.01F, 1.0, 1.0);
+        var5.method_9728(var2 + 128 - var6, var3 + 0 + var6, -0.01F, 1.0, 0.0);
+        var5.method_9728(var2 + 0 + var6, var3 + 0 + var6, -0.01F, 0.0, 0.0);
+        var4.method_9927();
+        GlStateManager.enableAlphaTest();
+        GlStateManager.disableBlend();
         MapRenderer.method_6679(this.field_7709).bindTexture(MapRenderer.method_6680());
-        int var6 = 0;
+        int var7 = 0;
 
-        for (class_91 var8 : this.field_7710.icons.values()) {
-            if (!var1 || var8.field_217 == 1) {
-                GL11.glPushMatrix();
-                GL11.glTranslatef(var2 + var8.field_218 / 2.0F + 64.0F, var3 + var8.field_219 / 2.0F + 64.0F, -0.02F);
-                GL11.glRotatef(var8.field_220 * 360 / 16.0F, 0.0F, 0.0F, 1.0F);
-                GL11.glScalef(4.0F, 4.0F, 3.0F);
-                GL11.glTranslatef(-0.125F, 0.125F, 0.0F);
-                float var9 = (var8.field_217 % 4 + 0) / 4.0F;
-                float var10 = (var8.field_217 / 4 + 0) / 4.0F;
-                float var11 = (var8.field_217 % 4 + 1) / 4.0F;
-                float var12 = (var8.field_217 / 4 + 1) / 4.0F;
-                var4.begin();
-                var4.vertex(-1.0, 1.0, var6 * 0.001F, var9, var10);
-                var4.vertex(1.0, 1.0, var6 * 0.001F, var11, var10);
-                var4.vertex(1.0, -1.0, var6 * 0.001F, var11, var12);
-                var4.vertex(-1.0, -1.0, var6 * 0.001F, var9, var12);
-                var4.end();
-                GL11.glPopMatrix();
-                var6++;
+        for (MapIcon var9 : this.field_7710.icons.values()) {
+            if (!var1 || var9.getTypeId() == 1) {
+                GlStateManager.pushMatrix();
+                GlStateManager.translate(var2 + var9.getX() / 2.0F + 64.0F, var3 + var9.getY() / 2.0F + 64.0F, -0.02F);
+                GlStateManager.rotate(var9.getRotation() * 360 / 16.0F, 0.0F, 0.0F, 1.0F);
+                GlStateManager.scale(4.0F, 4.0F, 3.0F);
+                GlStateManager.translate(-0.125F, 0.125F, 0.0F);
+                byte var10 = var9.getTypeId();
+                float var11 = (var10 % 4 + 0) / 4.0F;
+                float var12 = (var10 / 4 + 0) / 4.0F;
+                float var13 = (var10 % 4 + 1) / 4.0F;
+                float var14 = (var10 / 4 + 1) / 4.0F;
+                var5.method_21806();
+                var5.method_9728(-1.0, 1.0, var7 * 0.001F, var11, var12);
+                var5.method_9728(1.0, 1.0, var7 * 0.001F, var13, var12);
+                var5.method_9728(1.0, -1.0, var7 * 0.001F, var13, var14);
+                var5.method_9728(-1.0, -1.0, var7 * 0.001F, var11, var14);
+                var4.method_9927();
+                GlStateManager.popMatrix();
+                var7++;
             }
         }
 
-        GL11.glPushMatrix();
-        GL11.glTranslatef(0.0F, 0.0F, -0.04F);
-        GL11.glScalef(1.0F, 1.0F, 1.0F);
-        GL11.glPopMatrix();
+        GlStateManager.pushMatrix();
+        GlStateManager.translate(0.0F, 0.0F, -0.04F);
+        GlStateManager.scale(1.0F, 1.0F, 1.0F);
+        GlStateManager.popMatrix();
     }
 }
 

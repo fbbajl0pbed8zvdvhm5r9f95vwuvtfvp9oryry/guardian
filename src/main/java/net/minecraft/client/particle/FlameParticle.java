@@ -2,14 +2,16 @@ package net.minecraft.client.particle;
 
 import net.fabricmc.api.EnvType;
 import net.fabricmc.api.Environment;
-import net.minecraft.client.render.Tessellator;
+import net.minecraft.client.render.BufferBuilder;
+import net.minecraft.entity.Entity;
+import net.minecraft.util.math.MathHelper;
 import net.minecraft.world.World;
 
 @Environment(EnvType.CLIENT)
 public class FlameParticle extends Particle {
     private float prevScale;
 
-    public FlameParticle(World var1, double var2, double var4, double var6, double var8, double var10, double var12) {
+    protected FlameParticle(World var1, double var2, double var4, double var6, double var8, double var10, double var12) {
         super(var1, var2, var4, var6, var8, var10, var12);
         this.velocityX = this.velocityX * 0.01F + var8;
         this.velocityY = this.velocityY * 0.01F + var10;
@@ -25,23 +27,16 @@ public class FlameParticle extends Particle {
     }
 
     @Override
-    public void method_1283(Tessellator var1, float var2, float var3, float var4, float var5, float var6, float var7) {
-        float var8 = (this.age + var2) / this.maxAge;
-        this.scale = this.prevScale * (1.0F - var8 * var8 * 0.5F);
-        super.method_1283(var1, var2, var3, var4, var5, var6, var7);
+    public void draw(BufferBuilder var1, Entity var2, float var3, float var4, float var5, float var6, float var7, float var8) {
+        float var9 = (this.age + var3) / this.maxAge;
+        this.scale = this.prevScale * (1.0F - var9 * var9 * 0.5F);
+        super.draw(var1, var2, var3, var4, var5, var6, var7, var8);
     }
 
     @Override
     public int getLightmapCoordinates(float var1) {
         float var2 = (this.age + var1) / this.maxAge;
-        if (var2 < 0.0F) {
-            var2 = 0.0F;
-        }
-
-        if (var2 > 1.0F) {
-            var2 = 1.0F;
-        }
-
+        var2 = MathHelper.clamp(var2, 0.0F, 1.0F);
         int var3 = super.getLightmapCoordinates(var1);
         int var4 = var3 & 0xFF;
         int var5 = var3 >> 16 & 0xFF;
@@ -56,14 +51,7 @@ public class FlameParticle extends Particle {
     @Override
     public float getBrightnessAtEyes(float var1) {
         float var2 = (this.age + var1) / this.maxAge;
-        if (var2 < 0.0F) {
-            var2 = 0.0F;
-        }
-
-        if (var2 > 1.0F) {
-            var2 = 1.0F;
-        }
-
+        var2 = MathHelper.clamp(var2, 0.0F, 1.0F);
         float var3 = super.getBrightnessAtEyes(var1);
         return var3 * var2 + (1.0F - var2);
     }

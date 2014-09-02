@@ -5,21 +5,24 @@ import net.fabricmc.api.Environment;
 import net.minecraft.block.entity.FurnaceBlockEntity;
 import net.minecraft.entity.player.PlayerEntity;
 import net.minecraft.entity.player.PlayerInventory;
+import net.minecraft.inventory.Inventory;
+import net.minecraft.inventory.slot.FurnaceFuelSlot;
 import net.minecraft.inventory.slot.FurnaceOutputSlot;
 import net.minecraft.inventory.slot.Slot;
 import net.minecraft.item.ItemStack;
 import net.minecraft.recipe.SmeltingRecipeRegistry;
 
 public class FurnaceScreenHandler extends ScreenHandler {
-    private FurnaceBlockEntity field_4122;
+    private final Inventory inventory;
     private int cookTime;
-    private int field_4124;
-    private int field_4125;
+    private int totalCookTime;
+    private int fuelTime;
+    private int totalFuelTime;
 
-    public FurnaceScreenHandler(PlayerInventory var1, FurnaceBlockEntity var2) {
-        this.field_4122 = var2;
+    public FurnaceScreenHandler(PlayerInventory var1, Inventory var2) {
+        this.inventory = var2;
         this.addSlot(new Slot(var2, 0, 56, 17));
-        this.addSlot(new Slot(var2, 1, 56, 53));
+        this.addSlot(new FurnaceFuelSlot(var2, 1, 56, 53));
         this.addSlot(new FurnaceOutputSlot(var1.player, var2, 2, 116, 35));
 
         for (int var3 = 0; var3 < 3; var3++) {
@@ -36,9 +39,7 @@ public class FurnaceScreenHandler extends ScreenHandler {
     @Override
     public void addListener(ScreenHandlerListener var1) {
         super.addListener(var1);
-        var1.onScreenHandlerPropertyUpdate(this, 0, this.field_4122.field_547);
-        var1.onScreenHandlerPropertyUpdate(this, 1, this.field_4122.fuelTime);
-        var1.onScreenHandlerPropertyUpdate(this, 2, this.field_4122.totalFuelTime);
+        var1.onScreenHandlerInventoryUpdate(this, this.inventory);
     }
 
     @Override
@@ -47,43 +48,38 @@ public class FurnaceScreenHandler extends ScreenHandler {
 
         for (int var1 = 0; var1 < this.listeners.size(); var1++) {
             ScreenHandlerListener var2 = (ScreenHandlerListener)this.listeners.get(var1);
-            if (this.cookTime != this.field_4122.field_547) {
-                var2.onScreenHandlerPropertyUpdate(this, 0, this.field_4122.field_547);
+            if (this.cookTime != this.inventory.getProperty(2)) {
+                var2.onScreenHandlerPropertyUpdate(this, 2, this.inventory.getProperty(2));
             }
 
-            if (this.field_4124 != this.field_4122.fuelTime) {
-                var2.onScreenHandlerPropertyUpdate(this, 1, this.field_4122.fuelTime);
+            if (this.fuelTime != this.inventory.getProperty(0)) {
+                var2.onScreenHandlerPropertyUpdate(this, 0, this.inventory.getProperty(0));
             }
 
-            if (this.field_4125 != this.field_4122.totalFuelTime) {
-                var2.onScreenHandlerPropertyUpdate(this, 2, this.field_4122.totalFuelTime);
+            if (this.totalFuelTime != this.inventory.getProperty(1)) {
+                var2.onScreenHandlerPropertyUpdate(this, 1, this.inventory.getProperty(1));
+            }
+
+            if (this.totalCookTime != this.inventory.getProperty(3)) {
+                var2.onScreenHandlerPropertyUpdate(this, 3, this.inventory.getProperty(3));
             }
         }
 
-        this.cookTime = this.field_4122.field_547;
-        this.field_4124 = this.field_4122.fuelTime;
-        this.field_4125 = this.field_4122.totalFuelTime;
+        this.cookTime = this.inventory.getProperty(2);
+        this.fuelTime = this.inventory.getProperty(0);
+        this.totalFuelTime = this.inventory.getProperty(1);
+        this.totalCookTime = this.inventory.getProperty(3);
     }
 
     @Environment(EnvType.CLIENT)
     @Override
     public void setProperty(int var1, int var2) {
-        if (var1 == 0) {
-            this.field_4122.field_547 = var2;
-        }
-
-        if (var1 == 1) {
-            this.field_4122.fuelTime = var2;
-        }
-
-        if (var1 == 2) {
-            this.field_4122.totalFuelTime = var2;
-        }
+        this.inventory.setProperty(var1, var2);
     }
 
     @Override
     public boolean canUse(PlayerEntity var1) {
-        return this.field_4122.canPlayerUseInv(var1);
+        return this.inventory.canPlayerUseInv(var1);
     }
 
     @Override

@@ -4,6 +4,9 @@ import net.minecraft.entity.data.Trader;
 import net.minecraft.entity.player.PlayerEntity;
 import net.minecraft.inventory.Inventory;
 import net.minecraft.item.ItemStack;
+import net.minecraft.text.LiteralText;
+import net.minecraft.text.Text;
+import net.minecraft.text.TranslatableText;
 
 public class TraderInventory implements Inventory {
     private final Trader trader;
@@ -89,13 +92,18 @@ public class TraderInventory implements Inventory {
     }
 
     @Override
-    public String getInvName() {
+    public String getTranslationKey() {
         return "mob.villager";
     }
 
     @Override
     public boolean hasCustomName() {
         return false;
+    }
+
+    @Override
+    public Text getName() {
+        return this.hasCustomName() ? new LiteralText(this.getTranslationKey()) : new TranslatableText(this.getTranslationKey());
     }
 
     @Override
@@ -109,11 +117,11 @@ public class TraderInventory implements Inventory {
     }
 
     @Override
-    public void method_2390() {
+    public void onInvOpen(PlayerEntity var1) {
     }
 
     @Override
-    public void method_2387() {
+    public void onInvClose(PlayerEntity var1) {
     }
 
     @Override
@@ -168,6 +176,27 @@ public class TraderInventory implements Inventory {
     public void setRecipeIndex(int var1) {
         this.field_4137 = var1;
         this.updateRecipes();
+    }
+
+    @Override
+    public int getProperty(int var1) {
+        return 0;
+    }
+
+    @Override
+    public void setProperty(int var1, int var2) {
+    }
+
+    @Override
+    public int getProperties() {
+        return 0;
+    }
+
+    @Override
+    public void clear() {
+        for (int var1 = 0; var1 < this.inventory.length; var1++) {
+            this.inventory[var1] = null;
+        }
     }
 }
 

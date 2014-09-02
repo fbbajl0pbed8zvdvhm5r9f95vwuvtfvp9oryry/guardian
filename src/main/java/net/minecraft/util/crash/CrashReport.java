@@ -1,23 +1,22 @@
 package net.minecraft.util.crash;
 
+import com.google.common.collect.Lists;
 import java.io.File;
 import java.io.FileWriter;
 import java.io.PrintWriter;
 import java.io.StringWriter;
 import java.text.SimpleDateFormat;
-import java.util.ArrayList;
 import java.util.Date;
 import java.util.List;
 import net.fabricmc.api.EnvType;
 import net.fabricmc.api.Environment;
-import net.minecraft.util.crash.provider.BoxPoolSizeProvider;
-import net.minecraft.util.crash.provider.IntCacheProvider;
-import net.minecraft.util.crash.provider.JVMFlagsProvider;
-import net.minecraft.util.crash.provider.JavaVMVersionProvider;
-import net.minecraft.util.crash.provider.JavaVersionProvider;
-import net.minecraft.util.crash.provider.MemoryProvider;
-import net.minecraft.util.crash.provider.MinecraftVersionProvider;
-import net.minecraft.util.crash.provider.OperatingSystemProvider;
+import net.minecraft.class_4748;
+import net.minecraft.class_4860;
+import net.minecraft.class_4874;
+import net.minecraft.class_4878;
+import net.minecraft.class_4882;
+import net.minecraft.class_4889;
+import net.minecraft.class_4897;
 import org.apache.commons.io.IOUtils;
 import org.apache.commons.lang3.ArrayUtils;
 import org.apache.logging.log4j.LogManager;
@@ -28,7 +27,7 @@ public class CrashReport {
     private final String message;
     private final Throwable cause;
     private final CrashReportSection systemDetailsSection = new CrashReportSection(this, "System Details");
-    private final List otherSections = new ArrayList();
+    private final List otherSections = Lists.newArrayList();
     private File file;
     private boolean hasStackTrace = true;
     private StackTraceElement[] stackTrace = new StackTraceElement[0];
@@ -40,14 +39,13 @@ public class CrashReport {
     }
 
     private void fillSystemDetails() {
-        this.systemDetailsSection.add("Minecraft Version", new MinecraftVersionProvider(this));
-        this.systemDetailsSection.add("Operating System", new OperatingSystemProvider(this));
-        this.systemDetailsSection.add("Java Version", new JavaVersionProvider(this));
-        this.systemDetailsSection.add("Java VM Version", new JavaVMVersionProvider(this));
-        this.systemDetailsSection.add("Memory", new MemoryProvider(this));
-        this.systemDetailsSection.add("JVM Flags", new JVMFlagsProvider(this));
-        this.systemDetailsSection.add("AABB Pool Size", new BoxPoolSizeProvider(this));
-        this.systemDetailsSection.add("IntCache", new IntCacheProvider(this));
+        this.systemDetailsSection.add("Minecraft Version", new class_4748(this));
+        this.systemDetailsSection.add("Operating System", new class_4860(this));
+        this.systemDetailsSection.add("Java Version", new class_4874(this));
+        this.systemDetailsSection.add("Java VM Version", new class_4878(this));
+        this.systemDetailsSection.add("Memory", new class_4882(this));
+        this.systemDetailsSection.add("JVM Flags", new class_4889(this));
+        this.systemDetailsSection.add("IntCache", new class_4897(this));
     }
 
     public String getMessage() {
@@ -179,8 +177,13 @@ public class CrashReport {
             StackTraceElement[] var5 = this.cause.getStackTrace();
             StackTraceElement var6 = null;
             StackTraceElement var7 = null;
-            if (var5 != null && var5.length - var4 < var5.length) {
-                var6 = var5[var5.length - var4];
+            int var8 = var5.length - var4;
+            if (var8 < 0) {
+                System.out.println("Negative index in crash report handler (" + var5.length + "/" + var4 + ")");
+            }
+
+            if (var5 != null && 0 <= var8 && var8 < var5.length) {
+                var6 = var5[var8];
                 if (var5.length + 1 - var4 < var5.length) {
                     var7 = var5[var5.length + 1 - var4];
                 }
@@ -188,10 +191,10 @@ public class CrashReport {
 
             this.hasStackTrace = var3.method_4426(var6, var7);
             if (var4 > 0 && !this.otherSections.isEmpty()) {
-                CrashReportSection var8 = (CrashReportSection)this.otherSections.get(this.otherSections.size() - 1);
-                var8.trimStackTraceEnd(var4);
-            } else if (var5 != null && var5.length >= var4) {
-                this.stackTrace = new StackTraceElement[var5.length - var4];
+                CrashReportSection var9 = (CrashReportSection)this.otherSections.get(this.otherSections.size() - 1);
+                var9.trimStackTraceEnd(var4);
+            } else if (var5 != null && var5.length >= var4 && 0 <= var8 && var8 < var5.length) {
+                this.stackTrace = new StackTraceElement[var8];
                 System.arraycopy(var5, 0, this.stackTrace, 0, this.stackTrace.length);
             } else {
                 this.hasStackTrace = false;
@@ -236,7 +239,8 @@ public class CrashReport {
             "Ouch. That hurt :(",
             "You're mean.",
             "This is a token for 1 free hug. Redeem at your nearest Mojangsta: [~~HUG~~]",
-            "There are four lights!"
+            "There are four lights!",
+            "But it works on my machine."
         };
 
         try {

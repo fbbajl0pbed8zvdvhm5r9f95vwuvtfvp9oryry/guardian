@@ -1,21 +1,27 @@
 package net.minecraft.entity.vehicle;
 
 import java.util.List;
-import net.minecraft.block.Block;
+import net.minecraft.class_2638;
+import net.minecraft.block.BlockState;
 import net.minecraft.block.Blocks;
 import net.minecraft.block.entity.HopperBlockEntity;
 import net.minecraft.entity.ItemEntity;
 import net.minecraft.entity.damage.DamageSource;
 import net.minecraft.entity.player.PlayerEntity;
+import net.minecraft.entity.player.PlayerInventory;
 import net.minecraft.entity.predicate.EntityPredicate;
 import net.minecraft.item.Item;
 import net.minecraft.nbt.NbtCompound;
+import net.minecraft.screen.HopperScreenHandler;
+import net.minecraft.screen.ScreenHandler;
 import net.minecraft.util.HopperProvider;
+import net.minecraft.util.math.BlockPos;
 import net.minecraft.world.World;
 
 public class HopperMinecartEntity extends StorageMinecartEntity implements HopperProvider {
     private boolean enabled = true;
     private int transferCooldown = -1;
+    private BlockPos currentBlockPos = BlockPos.ORIGIN;
 
     public HopperMinecartEntity(World var1) {
         super(var1);
@@ -26,13 +32,13 @@ public class HopperMinecartEntity extends StorageMinecartEntity implements Hoppe
     }
 
     @Override
-    public int method_5417() {
-        return 5;
+    public class_2638 method_11169() {
+        return class_2638.HOPPER;
     }
 
     @Override
-    public Block method_5421() {
-        return Blocks.HOPPER;
+    public BlockState getDefaultContainedBlock() {
+        return Blocks.HOPPER.getDefaultState();
     }
 
     @Override
@@ -48,7 +54,7 @@ public class HopperMinecartEntity extends StorageMinecartEntity implements Hoppe
     @Override
     public boolean openInventory(PlayerEntity var1) {
         if (!this.world.isClient) {
-            var1.method_5443(this);
+            var1.openInventory(this);
         }
 
         return true;
@@ -94,7 +100,13 @@ public class HopperMinecartEntity extends StorageMinecartEntity implements Hoppe
     public void tick() {
         super.tick();
         if (!this.world.isClient && this.isAlive() && this.isEnabled()) {
-            this.transferCooldown--;
+            BlockPos var1 = new BlockPos(this);
+            if (var1.equals(this.currentBlockPos)) {
+                this.transferCooldown--;
+            } else {
+                this.setTransferCooldown(0);
+            }
+
             if (!this.isCoolingDown()) {
                 this.setTransferCooldown(0);
                 if (this.canOperate()) {
@@ -110,7 +122,7 @@ public class HopperMinecartEntity extends StorageMinecartEntity implements Hoppe
             return true;
         }
 
-        List var1 = this.world.getEntitiesInBox(ItemEntity.class, this.boundingBox.expand(0.25, 0.0, 0.25), EntityPredicate.VALID_ENTITY);
+        List var1 = this.world.getEntitiesInBox(ItemEntity.class, this.getBoundingBox().expand(0.25, 0.0, 0.25), EntityPredicate.VALID_ENTITY);
         if (var1.size() > 0) {
             HopperBlockEntity.extract(this, (ItemEntity)var1.get(0));
         }
@@ -142,6 +154,16 @@ public class HopperMinecartEntity extends StorageMinecartEntity implements Hoppe
 
     public boolean isCoolingDown() {
         return this.transferCooldown > 0;
+    }
+
+    @Override
+    public String getId() {
+        return "minecraft:hopper";
+    }
+
+    @Override
+    public ScreenHandler createScreenHandler(PlayerInventory var1, PlayerEntity var2) {
+        return new HopperScreenHandler(var1, this, var2);
     }
 }
 

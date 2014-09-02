@@ -7,6 +7,7 @@ import net.minecraft.entity.effect.StatusEffect;
 import net.minecraft.entity.effect.StatusEffectInstance;
 import net.minecraft.item.AxeItem;
 import net.minecraft.item.ItemStack;
+import net.minecraft.util.Identifier;
 
 public class DamageEnchantment extends Enchantment {
     private static final String[] TYPE_NAMES = new String[]{"all", "undead", "arthropods"};
@@ -15,9 +16,9 @@ public class DamageEnchantment extends Enchantment {
     private static final int[] field_4451 = new int[]{20, 20, 20};
     public final int typeIndex;
 
-    public DamageEnchantment(int var1, int var2, int var3) {
-        super(var1, var2, EnchantmentTarget.WEAPON);
-        this.typeIndex = var3;
+    public DamageEnchantment(int var1, Identifier var2, int var3, int var4) {
+        super(var1, var2, var3, EnchantmentTarget.WEAPON);
+        this.typeIndex = var4;
     }
 
     @Override

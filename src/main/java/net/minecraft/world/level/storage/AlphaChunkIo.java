@@ -2,7 +2,9 @@ package net.minecraft.world.level.storage;
 
 import net.minecraft.nbt.NbtCompound;
 import net.minecraft.nbt.NbtList;
+import net.minecraft.util.math.BlockPos;
 import net.minecraft.world.LayeredBiomeSource;
+import net.minecraft.world.biome.Biome;
 import net.minecraft.world.chunk.ChunkNibbleArray;
 import net.minecraft.world.level.class_1201;
 
@@ -62,9 +64,9 @@ public class AlphaChunkIo {
 
             if (!var6) {
                 byte[] var19 = new byte[4096];
-                ChunkNibbleArray var21 = new ChunkNibbleArray(var19.length, 4);
-                ChunkNibbleArray var22 = new ChunkNibbleArray(var19.length, 4);
-                ChunkNibbleArray var23 = new ChunkNibbleArray(var19.length, 4);
+                ChunkNibbleArray var21 = new ChunkNibbleArray();
+                ChunkNibbleArray var22 = new ChunkNibbleArray();
+                ChunkNibbleArray var23 = new ChunkNibbleArray();
 
                 for (int var24 = 0; var24 < 16; var24++) {
                     for (int var12 = 0; var12 < 16; var12++) {
@@ -82,9 +84,9 @@ public class AlphaChunkIo {
                 NbtCompound var25 = new NbtCompound();
                 var25.putByte("Y", (byte)(var5 & 0xFF));
                 var25.putByteArray("Blocks", var19);
-                var25.putByteArray("Data", var21.bytes);
-                var25.putByteArray("SkyLight", var22.bytes);
-                var25.putByteArray("BlockLight", var23.bytes);
+                var25.putByteArray("Data", var21.getValue());
+                var25.putByteArray("SkyLight", var22.getValue());
+                var25.putByteArray("BlockLight", var23.getValue());
                 var16.add(var25);
             }
         }
@@ -94,7 +96,9 @@ public class AlphaChunkIo {
 
         for (int var18 = 0; var18 < 16; var18++) {
             for (int var20 = 0; var20 < 16; var20++) {
-                var17[var20 << 4 | var18] = (byte)(var2.method_3853(var0.field_4765 << 4 | var18, var0.field_4766 << 4 | var20).id & 0xFF);
+                var17[var20 << 4 | var18] = (byte)(
+                    var2.getBiomeAt(new BlockPos(var0.field_4765 << 4 | var18, 0, var0.field_4766 << 4 | var20), Biome.DEFAULT).id & 0xFF
+                );
             }
         }
 

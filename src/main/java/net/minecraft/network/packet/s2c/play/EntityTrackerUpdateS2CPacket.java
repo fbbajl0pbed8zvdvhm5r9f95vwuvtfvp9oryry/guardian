@@ -8,7 +8,7 @@ import net.minecraft.network.Packet;
 import net.minecraft.network.listener.ClientPlayPacketListener;
 import net.minecraft.util.PacketByteBuf;
 
-public class EntityTrackerUpdateS2CPacket extends Packet {
+public class EntityTrackerUpdateS2CPacket implements Packet {
     private int id;
     private List trackedValues;
 
@@ -26,13 +26,13 @@ public class EntityTrackerUpdateS2CPacket extends Packet {
 
     @Override
     public void read(PacketByteBuf var1) {
-        this.id = var1.readInt();
+        this.id = var1.readVarInt();
         this.trackedValues = DataTracker.deserializePacket(var1);
     }
 
     @Override
     public void write(PacketByteBuf var1) {
-        var1.writeInt(this.id);
+        var1.writeVarInt(this.id);
         DataTracker.writeData(this.trackedValues, var1);
     }
 

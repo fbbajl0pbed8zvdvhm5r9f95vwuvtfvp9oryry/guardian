@@ -2,15 +2,17 @@ package net.minecraft.client.particle;
 
 import net.fabricmc.api.EnvType;
 import net.fabricmc.api.Environment;
-import net.minecraft.client.render.Tessellator;
+import net.minecraft.client.render.BufferBuilder;
+import net.minecraft.entity.Entity;
 import net.minecraft.entity.player.PlayerEntity;
+import net.minecraft.util.math.MathHelper;
 import net.minecraft.world.World;
 
 @Environment(EnvType.CLIENT)
 public class CloudParticle extends Particle {
     float prevScale;
 
-    public CloudParticle(World var1, double var2, double var4, double var6, double var8, double var10, double var12) {
+    protected CloudParticle(World var1, double var2, double var4, double var6, double var8, double var10, double var12) {
         super(var1, var2, var4, var6, 0.0, 0.0, 0.0);
         float var14 = 2.5F;
         this.velocityX *= 0.1F;
@@ -29,18 +31,11 @@ public class CloudParticle extends Particle {
     }
 
     @Override
-    public void method_1283(Tessellator var1, float var2, float var3, float var4, float var5, float var6, float var7) {
-        float var8 = (this.age + var2) / this.maxAge * 32.0F;
-        if (var8 < 0.0F) {
-            var8 = 0.0F;
-        }
-
-        if (var8 > 1.0F) {
-            var8 = 1.0F;
-        }
-
-        this.scale = this.prevScale * var8;
-        super.method_1283(var1, var2, var3, var4, var5, var6, var7);
+    public void draw(BufferBuilder var1, Entity var2, float var3, float var4, float var5, float var6, float var7, float var8) {
+        float var9 = (this.age + var3) / this.maxAge * 32.0F;
+        var9 = MathHelper.clamp(var9, 0.0F, 1.0F);
+        this.scale = this.prevScale * var9;
+        super.draw(var1, var2, var3, var4, var5, var6, var7, var8);
     }
 
     @Override
@@ -58,8 +53,8 @@ public class CloudParticle extends Particle {
         this.velocityY *= 0.96F;
         this.velocityZ *= 0.96F;
         PlayerEntity var1 = this.world.getClosestPlayer(this, 2.0);
-        if (var1 != null && this.y > var1.boundingBox.minY) {
-            this.y = this.y + (var1.boundingBox.minY - this.y) * 0.2;
+        if (var1 != null && this.y > var1.getBoundingBox().minY) {
+            this.y = this.y + (var1.getBoundingBox().minY - this.y) * 0.2;
             this.velocityY = this.velocityY + (var1.velocityY - this.velocityY) * 0.2;
             this.updatePosition(this.x, this.y, this.z);
         }

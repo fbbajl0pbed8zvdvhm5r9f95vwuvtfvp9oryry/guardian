@@ -1,8 +1,9 @@
 package net.minecraft.client;
 
-import java.util.ArrayList;
+import com.google.common.collect.Lists;
 import net.fabricmc.api.EnvType;
 import net.fabricmc.api.Environment;
+import net.minecraft.class_4744;
 import net.minecraft.client.gui.screen.StatsScreen;
 import net.minecraft.client.render.Tessellator;
 import net.minecraft.item.Item;
@@ -11,33 +12,33 @@ import net.minecraft.stat.Stats;
 
 @Environment(EnvType.CLIENT)
 class class_403 extends class_408 {
-    public class_403(StatsScreen var1) {
-        super(var1);
+    public class_403(StatsScreen var1, MinecraftClient var2) {
+        super(var1, var2);
         this.field_1333 = var1;
-        this.field_1341 = new ArrayList();
+        this.field_1341 = Lists.newArrayList();
 
-        for (CraftingStat var3 : Stats.MINE) {
-            boolean var4 = false;
-            int var5 = Item.getRawId(var3.getItem());
-            if (StatsScreen.method_1106(var1).getStatLevel(var3) > 0) {
-                var4 = true;
-            } else if (Stats.USED[var5] != null && StatsScreen.method_1106(var1).getStatLevel(Stats.USED[var5]) > 0) {
-                var4 = true;
-            } else if (Stats.CRAFTING_STATS[var5] != null && StatsScreen.method_1106(var1).getStatLevel(Stats.CRAFTING_STATS[var5]) > 0) {
-                var4 = true;
+        for (CraftingStat var4 : Stats.MINE) {
+            boolean var5 = false;
+            int var6 = Item.getRawId(var4.getItem());
+            if (StatsScreen.method_1106(var1).getStatLevel(var4) > 0) {
+                var5 = true;
+            } else if (Stats.USED[var6] != null && StatsScreen.method_1106(var1).getStatLevel(Stats.USED[var6]) > 0) {
+                var5 = true;
+            } else if (Stats.CRAFTING_STATS[var6] != null && StatsScreen.method_1106(var1).getStatLevel(Stats.CRAFTING_STATS[var6]) > 0) {
+                var5 = true;
             }
 
-            if (var4) {
-                this.field_1341.add(var3);
+            if (var5) {
+                this.field_1341.add(var4);
             }
         }
 
-        this.field_1342 = new class_404(this, var1);
+        this.field_1342 = new class_4744(this, var1);
     }
 
     @Override
-    protected void method_21900(int var1, int var2, Tessellator var3) {
-        super.method_21900(var1, var2, var3);
+    protected void renderHeader(int var1, int var2, Tessellator var3) {
+        super.renderHeader(var1, var2, var3);
         if (this.field_1340 == 0) {
             StatsScreen.method_1099(this.field_1333, var1 + 115 - 18 + 1, var2 + 1 + 1, 18, 18);
         } else {
@@ -58,14 +59,14 @@ class class_403 extends class_408 {
     }
 
     @Override
-    protected void method_21899(int var1, int var2, int var3, int var4, Tessellator var5, int var6, int var7) {
-        CraftingStat var8 = this.method_1125(var1);
-        Item var9 = var8.getItem();
-        StatsScreen.method_1098(this.field_1333, var2 + 40, var3, var9);
-        int var10 = Item.getRawId(var9);
-        this.method_1123(Stats.CRAFTING_STATS[var10], var2 + 115, var3, var1 % 2 == 0);
-        this.method_1123(Stats.USED[var10], var2 + 165, var3, var1 % 2 == 0);
-        this.method_1123(var8, var2 + 215, var3, var1 % 2 == 0);
+    protected void renderEntry(int var1, int var2, int var3, int var4, int var5, int var6) {
+        CraftingStat var7 = this.method_1125(var1);
+        Item var8 = var7.getItem();
+        StatsScreen.method_1098(this.field_1333, var2 + 40, var3, var8);
+        int var9 = Item.getRawId(var8);
+        this.method_1123(Stats.CRAFTING_STATS[var9], var2 + 115, var3, var1 % 2 == 0);
+        this.method_1123(Stats.USED[var9], var2 + 165, var3, var1 % 2 == 0);
+        this.method_1123(var7, var2 + 215, var3, var1 % 2 == 0);
     }
 
     @Override

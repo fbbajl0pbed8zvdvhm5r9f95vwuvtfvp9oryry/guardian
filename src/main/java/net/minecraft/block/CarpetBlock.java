@@ -4,43 +4,27 @@ import java.util.List;
 import net.fabricmc.api.EnvType;
 import net.fabricmc.api.Environment;
 import net.minecraft.block.material.Material;
-import net.minecraft.client.Texture;
-import net.minecraft.client.TextureRegistry;
 import net.minecraft.item.Item;
 import net.minecraft.item.ItemStack;
 import net.minecraft.item.itemgroup.ItemGroup;
-import net.minecraft.util.math.Box;
+import net.minecraft.state.StateManager;
+import net.minecraft.state.property.EnumProperty;
+import net.minecraft.util.DyeColor;
+import net.minecraft.util.math.BlockPos;
+import net.minecraft.util.math.Direction;
 import net.minecraft.world.BlockView;
 import net.minecraft.world.World;
 
 public class CarpetBlock extends Block {
+    public static final EnumProperty COLOR = EnumProperty.of("color", DyeColor.class);
+
     protected CarpetBlock() {
         super(Material.CARPET);
+        this.setDefaultState(this.stateManager.getDefaultState().with(COLOR, DyeColor.WHITE));
         this.setBoundingBox(0.0F, 0.0F, 0.0F, 1.0F, 0.0625F, 1.0F);
         this.setTickRandomly(true);
         this.setItemGroup(ItemGroup.DECORATIONS);
         this.setBoundingBoxWithData(0);
-    }
-
-    @Environment(EnvType.CLIENT)
-    @Override
-    public Texture getTexture(int var1, int var2) {
-        return Blocks.WOOL.getTexture(var1, var2);
-    }
-
-    @Override
-    public Box getBoundingBox(World var1, int var2, int var3, int var4) {
-        byte var5 = 0;
-        float var6 = 0.0625F;
-        return Box.method_22400()
-            .method_22403(
-                var2 + this.boundingBoxMinX,
-                var3 + this.boundingBoxMinY,
-                var4 + this.boundingBoxMinZ,
-                var2 + this.boundingBoxMaxX,
-                var3 + var5 * var6,
-                var4 + this.boundingBoxMaxZ
-            );
     }
 
     @Override
@@ -59,8 +43,8 @@ public class CarpetBlock extends Block {
     }
 
     @Override
-    public void onRender(BlockView var1, int var2, int var3, int var4) {
-        this.setBoundingBoxWithData(var1.getBlockData(var2, var3, var4));
+    public void setBoundingBox(BlockView var1, BlockPos var2) {
+        this.setBoundingBoxWithData(0);
     }
 
     protected void setBoundingBoxWithData(int var1) {
@@ -70,39 +54,43 @@ public class CarpetBlock extends Block {
     }
 
     @Override
-    public boolean canPlaceBlockAt(World var1, int var2, int var3, int var4) {
-        return super.canPlaceBlockAt(var1, var2, var3, var4) && this.canStayPlaced(var1, var2, var3, var4);
+    public boolean canBePlacedAtPos(World var1, BlockPos var2) {
+        return super.canBePlacedAtPos(var1, var2) && this.isOnSolidBlock(var1, var2);
     }
 
     @Override
-    public void onNeighborUpdate(World var1, int var2, int var3, int var4, Block var5) {
-        this.method_5548(var1, var2, var3, var4);
+    public void neighborUpdate(World var1, BlockPos var2, BlockState var3, Block var4) {
+        this.continueToExist(var1, var2, var3);
     }
 
-    private boolean method_5548(World var1, int var2, int var3, int var4) {
-        if (!this.canStayPlaced(var1, var2, var3, var4)) {
-            this.canStayPlaced(var1, var2, var3, var4, var1.getBlockData(var2, var3, var4), 0);
-            var1.method_4722(var2, var3, var4);
+    private boolean continueToExist(World var1, BlockPos var2, BlockState var3) {
+        if (!this.isOnSolidBlock(var1, var2)) {
+            this.dropAsItem(var1, var2, var3, 0);
+            var1.setAir(var2);
             return false;
         } else {
             return true;
         }
     }
 
-    @Override
-    public boolean canStayPlaced(World var1, int var2, int var3, int var4) {
-        return !var1.isAir(var2, var3 - 1, var4);
+    private boolean isOnSolidBlock(World var1, BlockPos var2) {
+        return !var1.isAir(var2.down());
     }
 
     @Environment(EnvType.CLIENT)
     @Override
-    public boolean shouldRenderSide(BlockView var1, int var2, int var3, int var4, int var5) {
-        return var5 == 1 ? true : super.shouldRenderSide(var1, var2, var3, var4, var5);
+    public boolean isSideInvisible(BlockView var1, BlockPos var2, Direction var3) {
+        return var3 == Direction.UP ? true : super.isSideInvisible(var1, var2, var3);
     }
 
     @Override
-    public int method_431(int var1) {
-        return var1;
+    public int getMeta(BlockState var1) {
+        return ((DyeColor)var1.get(COLOR)).getId();
+    }
+
+    @Override
+    public BlockState stateFromData(int var1) {
+        return this.getDefaultState().with(COLOR, DyeColor.byId(var1));
     }
 
     @Environment(EnvType.CLIENT)
@@ -113,9 +101,14 @@ public class CarpetBlock extends Block {
         }
     }
 
-    @Environment(EnvType.CLIENT)
     @Override
-    public void registerTextures(TextureRegistry var1) {
+    public int getData(BlockState var1) {
+        return ((DyeColor)var1.get(COLOR)).getId();
+    }
+
+    @Override
+    protected StateManager appendProperties() {
+        return new StateManager(this, COLOR);
     }
 }
 

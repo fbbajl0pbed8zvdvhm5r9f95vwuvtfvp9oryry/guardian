@@ -20,5 +20,11 @@ public class SmoothUtil {
         this.smoothedSum += var1;
         return var1;
     }
+
+    public void clear() {
+        this.actualSum = 0.0F;
+        this.smoothedSum = 0.0F;
+        this.movementLatency = 0.0F;
+    }
 }
 

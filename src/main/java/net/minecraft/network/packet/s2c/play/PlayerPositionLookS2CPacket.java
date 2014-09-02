@@ -1,29 +1,31 @@
 package net.minecraft.network.packet.s2c.play;
 
+import java.util.Set;
 import net.fabricmc.api.EnvType;
 import net.fabricmc.api.Environment;
+import net.minecraft.class_2571;
 import net.minecraft.network.Packet;
 import net.minecraft.network.listener.ClientPlayPacketListener;
 import net.minecraft.util.PacketByteBuf;
 
-public class PlayerPositionLookS2CPacket extends Packet {
+public class PlayerPositionLookS2CPacket implements Packet {
     private double x;
     private double y;
     private double z;
     private float yaw;
     private float pitch;
-    private boolean field_8518;
+    private Set flags;
 
     public PlayerPositionLookS2CPacket() {
     }
 
-    public PlayerPositionLookS2CPacket(double var1, double var3, double var5, float var7, float var8, boolean var9) {
+    public PlayerPositionLookS2CPacket(double var1, double var3, double var5, float var7, float var8, Set var9) {
         this.x = var1;
         this.y = var3;
         this.z = var5;
         this.yaw = var7;
         this.pitch = var8;
-        this.field_8518 = var9;
+        this.flags = var9;
     }
 
     @Override
@@ -33,7 +35,7 @@ public class PlayerPositionLookS2CPacket extends Packet {
         this.z = var1.readDouble();
         this.yaw = var1.readFloat();
         this.pitch = var1.readFloat();
-        this.field_8518 = var1.readBoolean();
+        this.flags = class_2571.method_10627(var1.readUnsignedByte());
     }
 
     @Override
@@ -43,7 +45,7 @@ public class PlayerPositionLookS2CPacket extends Packet {
         var1.writeDouble(this.z);
         var1.writeFloat(this.yaw);
         var1.writeFloat(this.pitch);
-        var1.writeBoolean(this.field_8518);
+        var1.writeByte(class_2571.method_10628(this.flags));
     }
 
     public void apply(ClientPlayPacketListener var1) {
@@ -76,8 +78,8 @@ public class PlayerPositionLookS2CPacket extends Packet {
     }
 
     @Environment(EnvType.CLIENT)
-    public boolean method_7546() {
-        return this.field_8518;
+    public Set getFlags() {
+        return this.flags;
     }
 }
 

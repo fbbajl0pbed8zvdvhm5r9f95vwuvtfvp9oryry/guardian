@@ -1,14 +1,14 @@
 package net.minecraft.world.chunk;
 
-import java.util.ArrayList;
+import com.google.common.collect.Lists;
 import java.util.List;
 import net.fabricmc.api.EnvType;
 import net.fabricmc.api.Environment;
 import net.minecraft.entity.EntityCategory;
 import net.minecraft.util.ProgressListener;
 import net.minecraft.util.collection.LongObjectStorage;
+import net.minecraft.util.math.BlockPos;
 import net.minecraft.util.math.ChunkPos;
-import net.minecraft.util.math.Vec3i;
 import net.minecraft.world.World;
 import org.apache.logging.log4j.LogManager;
 import org.apache.logging.log4j.Logger;
@@ -18,7 +18,7 @@ public class ClientChunkProvider implements ChunkProvider {
     private static final Logger LOGGER = LogManager.getLogger();
     private Chunk emptyChunk;
     private LongObjectStorage chunkStorage = new LongObjectStorage();
-    private List chunks = new ArrayList();
+    private List chunks = Lists.newArrayList();
     private World world;
 
     public ClientChunkProvider(World var1) {
@@ -41,12 +41,11 @@ public class ClientChunkProvider implements ChunkProvider {
         this.chunks.remove(var3);
     }
 
-    @Override
     public Chunk getOrGenerateChunk(int var1, int var2) {
         Chunk var3 = new Chunk(this.world, var1, var2);
         this.chunkStorage.set(ChunkPos.getIdFromCoords(var1, var2), var3);
         this.chunks.add(var3);
-        var3.loaded = true;
+        var3.setChunkLoaded(true);
         return var3;
     }
 
@@ -90,17 +89,22 @@ public class ClientChunkProvider implements ChunkProvider {
     }
 
     @Override
+    public boolean isChunkModified(ChunkProvider var1, Chunk var2, int var3, int var4) {
+        return false;
+    }
+
+    @Override
     public String getChunkProviderName() {
         return "MultiplayerChunkCache: " + this.chunkStorage.getUsedEntriesCount() + ", " + this.chunks.size();
     }
 
     @Override
-    public List method_3865(EntityCategory var1, int var2, int var3, int var4) {
+    public List getSpawnEntries(EntityCategory var1, BlockPos var2) {
         return null;
     }
 
     @Override
-    public Vec3i getFeatureLocation(World var1, String var2, int var3, int var4, int var5) {
+    public BlockPos getNearestStructurePos(World var1, String var2, BlockPos var3) {
         return null;
     }
 
@@ -110,7 +114,12 @@ public class ClientChunkProvider implements ChunkProvider {
     }
 
     @Override
-    public void method_4702(int var1, int var2) {
+    public void handleInitialLoad(Chunk var1, int var2, int var3) {
+    }
+
+    @Override
+    public Chunk getChunk(BlockPos var1) {
+        return this.getChunk(var1.getX() >> 4, var1.getZ() >> 4);
     }
 }
 

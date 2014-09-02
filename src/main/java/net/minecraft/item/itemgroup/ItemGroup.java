@@ -3,6 +3,18 @@ package net.minecraft.item.itemgroup;
 import java.util.List;
 import net.fabricmc.api.EnvType;
 import net.fabricmc.api.Environment;
+import net.minecraft.class_4561;
+import net.minecraft.class_4562;
+import net.minecraft.class_4563;
+import net.minecraft.class_4564;
+import net.minecraft.class_4565;
+import net.minecraft.class_4566;
+import net.minecraft.class_4567;
+import net.minecraft.class_4568;
+import net.minecraft.class_4569;
+import net.minecraft.class_4570;
+import net.minecraft.class_4571;
+import net.minecraft.class_4572;
 import net.minecraft.enchantment.Enchantment;
 import net.minecraft.enchantment.EnchantmentLevelEntry;
 import net.minecraft.enchantment.EnchantmentTarget;
@@ -12,28 +24,28 @@ import net.minecraft.item.Items;
 
 public abstract class ItemGroup {
     public static final ItemGroup[] itemGroups = new ItemGroup[12];
-    public static final ItemGroup BUILDING_BLOCKS = new BuildingBlockItemGroup(0, "buildingBlocks");
-    public static final ItemGroup DECORATIONS = new DecorationItemGroup(1, "decorations");
-    public static final ItemGroup REDSTONE = new RedstoneItemGroup(2, "redstone");
-    public static final ItemGroup TRANSPORTATION = new TransportItemGroup(3, "transportation");
-    public static final ItemGroup MISC = new OtherItemGroup(4, "misc").setEnchantments(EnchantmentTarget.ALL);
-    public static final ItemGroup SEARCH = new FoodItemGroup(5, "search").setTexture("item_search.png");
-    public static final ItemGroup FOOD = new ToolsItemGroup(6, "food");
-    public static final ItemGroup TOOLS = new CombatItemGroup(7, "tools")
+    public static final ItemGroup BUILDING_BLOCKS = new class_4561(0, "buildingBlocks");
+    public static final ItemGroup DECORATIONS = new class_4565(1, "decorations");
+    public static final ItemGroup REDSTONE = new class_4566(2, "redstone");
+    public static final ItemGroup TRANSPORTATION = new class_4567(3, "transportation");
+    public static final ItemGroup MISC = new class_4568(4, "misc").setEnchantments(EnchantmentTarget.ALL);
+    public static final ItemGroup SEARCH = new class_4569(5, "search").setTexture("item_search.png");
+    public static final ItemGroup FOOD = new class_4570(6, "food");
+    public static final ItemGroup TOOLS = new class_4571(7, "tools")
         .setEnchantments(EnchantmentTarget.DIGGER, EnchantmentTarget.FISHING_ROD, EnchantmentTarget.BREAKABLE);
-    public static final ItemGroup COMBAT = new BuildingBlocksItemGroup(8, "combat")
+    public static final ItemGroup COMBAT = new class_4572(8, "combat")
         .setEnchantments(
-            EnchantmentTarget.ARMOR,
-            EnchantmentTarget.ARMOR_FEET,
-            EnchantmentTarget.ARMOR_HEAD,
-            EnchantmentTarget.ARMOR_LEGS,
-            EnchantmentTarget.ARMOR_TORSO,
+            EnchantmentTarget.ALL_ARMOR,
+            EnchantmentTarget.FEET,
+            EnchantmentTarget.HEAD,
+            EnchantmentTarget.LEGS,
+            EnchantmentTarget.TORSO,
             EnchantmentTarget.BOW,
             EnchantmentTarget.WEAPON
         );
-    public static final ItemGroup BREWING = new BrewingItemGroup(9, "brewing");
-    public static final ItemGroup MATERIALS = new MaterialsItemGroup(10, "materials");
-    public static final ItemGroup INVENTORY = new InventoryItemGroup(11, "inventory").setTexture("inventory.png").setNoScrollbar().setNoTooltip();
+    public static final ItemGroup BREWING = new class_4562(9, "brewing");
+    public static final ItemGroup MATERIALS = new class_4563(10, "materials");
+    public static final ItemGroup INVENTORY = new class_4564(11, "inventory").setTexture("inventory.png").setNoScrollbar().setNoTooltip();
     private final int index;
     private final String id;
     private String texture = "items.png";

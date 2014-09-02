@@ -10,6 +10,7 @@ import net.minecraft.item.ItemStack;
 import net.minecraft.item.Items;
 import net.minecraft.nbt.NbtCompound;
 import net.minecraft.util.hit.BlockHitResult;
+import net.minecraft.util.math.BlockPos;
 import net.minecraft.util.math.Box;
 import net.minecraft.world.World;
 
@@ -75,9 +76,9 @@ public class PotionEntity extends ThrowableEntity {
         if (!this.world.isClient) {
             List var2 = Items.POTION.getCustomPotionEffects(this.stack);
             if (var2 != null && !var2.isEmpty()) {
-                Box var3 = this.boundingBox.expand(4.0, 2.0, 4.0);
+                Box var3 = this.getBoundingBox().expand(4.0, 2.0, 4.0);
                 List var4 = this.world.getEntitiesInBox(LivingEntity.class, var3);
-                if (var4 != null && !var4.isEmpty()) {
+                if (!var4.isEmpty()) {
                     for (LivingEntity var6 : var4) {
                         double var7 = this.squaredDistanceTo(var6);
                         if (var7 < 16.0) {
@@ -89,7 +90,7 @@ public class PotionEntity extends ThrowableEntity {
                             for (StatusEffectInstance var12 : var2) {
                                 int var13 = var12.getEffectId();
                                 if (StatusEffect.STATUS_EFFECTS[var13].isInstant()) {
-                                    StatusEffect.STATUS_EFFECTS[var13].method_6088(this.getOwner(), var6, var12.getAmplifier(), var9);
+                                    StatusEffect.STATUS_EFFECTS[var13].method_6088(this, this.getOwner(), var6, var12.getAmplifier(), var9);
                                 } else {
                                     int var14 = (int)(var9 * var12.getDuration() + 0.5);
                                     if (var14 > 20) {
@@ -102,7 +103,7 @@ public class PotionEntity extends ThrowableEntity {
                 }
             }
 
-            this.world.dispatchEvent(2002, (int)Math.round(this.x), (int)Math.round(this.y), (int)Math.round(this.z), this.method_3237());
+            this.world.syncGlobalEvent(2002, new BlockPos(this), this.method_3237());
             this.remove();
         }
     }

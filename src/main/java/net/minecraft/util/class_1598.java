@@ -2,6 +2,7 @@ package net.minecraft.util;
 
 import java.util.Random;
 import net.minecraft.block.material.Material;
+import net.minecraft.util.math.BlockPos;
 import net.minecraft.util.math.MathHelper;
 import net.minecraft.world.World;
 
@@ -60,12 +61,12 @@ class class_1598 {
     }
 
     public int method_5559(World var1) {
-        int var2 = MathHelper.floor(this.field_6263);
-        int var3 = MathHelper.floor(this.field_6264);
+        BlockPos var2 = new BlockPos(this.field_6263, 256.0, this.field_6264);
 
-        for (int var4 = 256; var4 > 0; var4--) {
-            if (var1.getBlock(var2, var4, var3).getMaterial() != Material.AIR) {
-                return var4 + 1;
+        while (var2.getY() > 0) {
+            var2 = var2.down();
+            if (var1.getBlockState(var2).getBlock().getMaterial() != Material.AIR) {
+                return var2.getY() + 1;
             }
         }
 
@@ -73,15 +74,17 @@ class class_1598 {
     }
 
     public boolean method_5563(World var1) {
-        int var2 = MathHelper.floor(this.field_6263);
-        int var3 = MathHelper.floor(this.field_6264);
-        short var4 = 256;
-        if (var4 <= 0) {
-            return false;
+        BlockPos var2 = new BlockPos(this.field_6263, 256.0, this.field_6264);
+
+        while (var2.getY() > 0) {
+            var2 = var2.down();
+            Material var3 = var1.getBlockState(var2).getBlock().getMaterial();
+            if (var3 != Material.AIR) {
+                return !var3.isFluid() && var3 != Material.FIRE;
+            }
         }
 
-        Material var5 = var1.getBlock(var2, var4, var3).getMaterial();
-        return !var5.isFluid() && var5 != Material.FIRE;
+        return false;
     }
 
     public void method_5561(Random var1, double var2, double var4, double var6, double var8) {

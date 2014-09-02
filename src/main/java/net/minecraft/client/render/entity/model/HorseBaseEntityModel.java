@@ -1,5 +1,6 @@
 package net.minecraft.client.render.entity.model;
 
+import com.mojang.blaze3d.platform.GlStateManager;
 import net.fabricmc.api.EnvType;
 import net.fabricmc.api.Environment;
 import net.minecraft.client.render.model.ModelPart;
@@ -7,7 +8,6 @@ import net.minecraft.entity.Entity;
 import net.minecraft.entity.LivingEntity;
 import net.minecraft.entity.passive.HorseBaseEntity;
 import net.minecraft.util.math.MathHelper;
-import org.lwjgl.opengl.GL11;
 
 @Environment(EnvType.CLIENT)
 public class HorseBaseEntityModel extends EntityModel {
@@ -142,11 +142,11 @@ public class HorseBaseEntityModel extends EntityModel {
         this.field_6402 = new ModelPart(this, 0, 34);
         this.field_6402.addCuboid(-3.0F, 0.0F, 0.0F, 8, 8, 3);
         this.field_6402.setPivot(-7.5F, 3.0F, 10.0F);
-        this.method_5706(this.field_6402, 0.0F, 1.570796F, 0.0F);
+        this.method_5706(this.field_6402, 0.0F, (float) (Math.PI / 2), 0.0F);
         this.field_6403 = new ModelPart(this, 0, 47);
         this.field_6403.addCuboid(-3.0F, 0.0F, 0.0F, 8, 8, 3);
         this.field_6403.setPivot(4.5F, 3.0F, 10.0F);
-        this.method_5706(this.field_6403, 0.0F, 1.570796F, 0.0F);
+        this.method_5706(this.field_6403, 0.0F, (float) (Math.PI / 2), 0.0F);
         this.field_6404 = new ModelPart(this, 80, 0);
         this.field_6404.addCuboid(-5.0F, 0.0F, -3.0F, 10, 1, 8);
         this.field_6404.setPivot(0.0F, 2.0F, 2.0F);
@@ -221,9 +221,9 @@ public class HorseBaseEntityModel extends EntityModel {
         }
 
         if (!var11) {
-            GL11.glPushMatrix();
-            GL11.glScalef(var15, 0.5F + var15 * 0.5F, var15);
-            GL11.glTranslatef(0.0F, 0.95F * (1.0F - var15), 0.0F);
+            GlStateManager.pushMatrix();
+            GlStateManager.scale(var15, 0.5F + var15 * 0.5F, var15);
+            GlStateManager.translate(0.0F, 0.95F * (1.0F - var15), 0.0F);
         }
 
         this.field_6429.render(var7);
@@ -239,10 +239,10 @@ public class HorseBaseEntityModel extends EntityModel {
         this.field_6400.render(var7);
         this.field_6401.render(var7);
         if (!var11) {
-            GL11.glPopMatrix();
-            GL11.glPushMatrix();
-            GL11.glScalef(var15, var15, var15);
-            GL11.glTranslatef(0.0F, 1.35F * (1.0F - var15), 0.0F);
+            GlStateManager.popMatrix();
+            GlStateManager.pushMatrix();
+            GlStateManager.scale(var15, var15, var15);
+            GlStateManager.translate(0.0F, 1.35F * (1.0F - var15), 0.0F);
         }
 
         this.torso.render(var7);
@@ -252,14 +252,14 @@ public class HorseBaseEntityModel extends EntityModel {
         this.field_6422.render(var7);
         this.field_6424.render(var7);
         if (!var11) {
-            GL11.glPopMatrix();
-            GL11.glPushMatrix();
+            GlStateManager.popMatrix();
+            GlStateManager.pushMatrix();
             float var17 = 0.5F + var15 * var15 * 0.5F;
-            GL11.glScalef(var17, var17, var17);
+            GlStateManager.scale(var17, var17, var17);
             if (var10 <= 0.0F) {
-                GL11.glTranslatef(0.0F, 1.35F * (1.0F - var15), 0.0F);
+                GlStateManager.translate(0.0F, 1.35F * (1.0F - var15), 0.0F);
             } else {
-                GL11.glTranslatef(0.0F, 0.9F * (1.0F - var15) * var10 + 1.35F * (1.0F - var15) * (1.0F - var10), 0.15F * (1.0F - var15) * var10);
+                GlStateManager.translate(0.0F, 0.9F * (1.0F - var15) * var10 + 1.35F * (1.0F - var15) * (1.0F - var10), 0.15F * (1.0F - var15) * var10);
             }
         }
 
@@ -273,7 +273,7 @@ public class HorseBaseEntityModel extends EntityModel {
 
         this.field_6415.render(var7);
         if (!var11) {
-            GL11.glPopMatrix();
+            GlStateManager.popMatrix();
         }
 
         if (var13) {
@@ -309,7 +309,7 @@ public class HorseBaseEntityModel extends EntityModel {
         float var6 = this.method_5705(var1.prevHeadYaw, var1.headYaw, var4);
         float var7 = var1.prevPitch + (var1.pitch - var1.prevPitch) * var4;
         float var8 = var6 - var5;
-        float var9 = var7 / (float) (180.0 / Math.PI);
+        float var9 = var7 / (180.0F / (float)Math.PI);
         if (var8 > 20.0F) {
             var8 = 20.0F;
         }
@@ -331,7 +331,7 @@ public class HorseBaseEntityModel extends EntityModel {
         boolean var16 = var10.isSaddled();
         boolean var17 = var10.rider != null;
         float var18 = var1.ticksAlive + var4;
-        float var19 = MathHelper.cos(var2 * 0.6662F + 3.141593F);
+        float var19 = MathHelper.cos(var2 * 0.6662F + (float) Math.PI);
         float var20 = var19 * 0.8F * var3;
         this.field_6415.pivotY = 4.0F;
         this.field_6415.pivotZ = -10.0F;
@@ -341,16 +341,16 @@ public class HorseBaseEntityModel extends EntityModel {
         this.field_6403.pivotZ = 10.0F;
         this.torso.posX = 0.0F;
         this.field_6415.posX = (float) (Math.PI / 6) + var9;
-        this.field_6415.posY = var8 / (float) (180.0 / Math.PI);
+        this.field_6415.posY = var8 / (180.0F / (float)Math.PI);
         this.field_6415.posX = var12 * ((float) (Math.PI / 12) + var9) + var11 * 2.18166F + (1.0F - Math.max(var12, var11)) * this.field_6415.posX;
-        this.field_6415.posY = var12 * (var8 / (float) (180.0 / Math.PI)) + (1.0F - Math.max(var12, var11)) * this.field_6415.posY;
+        this.field_6415.posY = var12 * var8 / (180.0F / (float)Math.PI) + (1.0F - Math.max(var12, var11)) * this.field_6415.posY;
         this.field_6415.pivotY = var12 * -6.0F + var11 * 11.0F + (1.0F - Math.max(var12, var11)) * this.field_6415.pivotY;
         this.field_6415.pivotZ = var12 * -1.0F + var11 * -10.0F + (1.0F - Math.max(var12, var11)) * this.field_6415.pivotZ;
         this.head.pivotY = var12 * 9.0F + var13 * this.head.pivotY;
         this.field_6427.pivotZ = var12 * 18.0F + var13 * this.field_6427.pivotZ;
         this.field_6403.pivotY = var12 * 5.5F + var13 * this.field_6403.pivotY;
         this.field_6403.pivotZ = var12 * 15.0F + var13 * this.field_6403.pivotZ;
-        this.torso.posX = var12 * -0.7853981F + var13 * this.torso.posX;
+        this.torso.posX = var12 * -45.0F / (180.0F / (float)Math.PI) + var13 * this.torso.posX;
         this.field_6418.pivotY = this.field_6415.pivotY;
         this.field_6419.pivotY = this.field_6415.pivotY;
         this.field_6420.pivotY = this.field_6415.pivotY;
@@ -389,15 +389,15 @@ public class HorseBaseEntityModel extends EntityModel {
         float var22 = (float) (Math.PI * 3.0 / 2.0);
         float var23 = (float) (-Math.PI / 3);
         float var24 = (float) (Math.PI / 12) * var12;
-        float var25 = MathHelper.cos(var18 * 0.6F + 3.141593F);
+        float var25 = MathHelper.cos(var18 * 0.6F + (float) Math.PI);
         this.field_6396.pivotY = -2.0F * var12 + 9.0F * var13;
         this.field_6396.pivotZ = -2.0F * var12 + -8.0F * var13;
         this.field_6399.pivotY = this.field_6396.pivotY;
         this.field_6399.pivotZ = this.field_6396.pivotZ;
-        this.field_6430.pivotY = this.field_6429.pivotY + MathHelper.sin((float) (Math.PI / 2) + var24 + var13 * (-var19 * 0.5F * var3)) * 7.0F;
-        this.field_6430.pivotZ = this.field_6429.pivotZ + MathHelper.cos((float) (Math.PI * 3.0 / 2.0) + var24 + var13 * (-var19 * 0.5F * var3)) * 7.0F;
-        this.field_6433.pivotY = this.field_6432.pivotY + MathHelper.sin((float) (Math.PI / 2) + var24 + var13 * (var19 * 0.5F * var3)) * 7.0F;
-        this.field_6433.pivotZ = this.field_6432.pivotZ + MathHelper.cos((float) (Math.PI * 3.0 / 2.0) + var24 + var13 * (var19 * 0.5F * var3)) * 7.0F;
+        this.field_6430.pivotY = this.field_6429.pivotY + MathHelper.sin((float) (Math.PI / 2) + var24 + var13 * -var19 * 0.5F * var3) * 7.0F;
+        this.field_6430.pivotZ = this.field_6429.pivotZ + MathHelper.cos((float) (Math.PI * 3.0 / 2.0) + var24 + var13 * -var19 * 0.5F * var3) * 7.0F;
+        this.field_6433.pivotY = this.field_6432.pivotY + MathHelper.sin((float) (Math.PI / 2) + var24 + var13 * var19 * 0.5F * var3) * 7.0F;
+        this.field_6433.pivotZ = this.field_6432.pivotZ + MathHelper.cos((float) (Math.PI * 3.0 / 2.0) + var24 + var13 * var19 * 0.5F * var3) * 7.0F;
         float var26 = ((float) (-Math.PI / 3) + var25) * var12 + var20 * var13;
         float var27 = ((float) (-Math.PI / 3) + -var25) * var12 + -var20 * var13;
         this.field_6397.pivotY = this.field_6396.pivotY + MathHelper.sin((float) (Math.PI / 2) + var26) * 7.0F;

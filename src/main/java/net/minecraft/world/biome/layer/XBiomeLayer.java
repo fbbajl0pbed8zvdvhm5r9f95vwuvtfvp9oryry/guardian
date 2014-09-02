@@ -105,12 +105,16 @@ public class XBiomeLayer extends Layer {
     private boolean method_6593(int var1, int var2) {
         if (compareBiomes(var1, var2)) {
             return true;
-        } else if (Biome.byId(var1) != null && Biome.byId(var2) != null) {
-            class_1743 var3 = Biome.byId(var1).method_6432();
-            class_1743 var4 = Biome.byId(var2).method_6432();
-            return var3 == var4 || var3 == class_1743.MEDIUM || var4 == class_1743.MEDIUM;
         } else {
-            return false;
+            Biome var3 = Biome.byId(var1);
+            Biome var4 = Biome.byId(var2);
+            if (var3 != null && var4 != null) {
+                class_1743 var5 = var3.method_6432();
+                class_1743 var6 = var4.method_6432();
+                return var5 == var6 || var5 == class_1743.MEDIUM || var6 == class_1743.MEDIUM;
+            } else {
+                return false;
+            }
         }
     }
 }

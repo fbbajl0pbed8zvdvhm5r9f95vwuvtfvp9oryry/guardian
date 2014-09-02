@@ -13,6 +13,7 @@ public class DisconnectedScreen extends Screen {
     private Text reason;
     private List reasonFormatted;
     private final Screen parent;
+    private int reasonHeight;
 
     public DisconnectedScreen(Screen var1, String var2, Text var3) {
         this.parent = var1;
@@ -21,36 +22,42 @@ public class DisconnectedScreen extends Screen {
     }
 
     @Override
-    protected void method_21924(char var1, int var2) {
+    protected void keyPressed(char var1, int var2) {
     }
 
     @Override
-    public void method_21947() {
-        this.field_22537.clear();
-        this.field_22537.add(new ButtonWidget(0, this.field_22535 / 2 - 100, this.field_22536 / 4 + 120 + 12, I18n.translate("gui.toMenu")));
-        this.reasonFormatted = this.field_22540.wrapLines(this.reason.asFormattedString(), this.field_22535 - 50);
+    public void init() {
+        this.buttons.clear();
+        this.reasonFormatted = this.textRenderer.wrapLines(this.reason.asFormattedString(), this.width - 50);
+        this.reasonHeight = this.reasonFormatted.size() * this.textRenderer.fontHeight;
+        this.buttons
+            .add(
+                new ButtonWidget(0, this.width / 2 - 100, this.height / 2 + this.reasonHeight / 2 + this.textRenderer.fontHeight, I18n.translate("gui.toMenu"))
+            );
     }
 
     @Override
-    protected void method_21930(ButtonWidget var1) {
+    protected void buttonClicked(ButtonWidget var1) {
         if (var1.id == 0) {
-            this.field_22534.setScreen(this.parent);
+            this.client.setScreen(this.parent);
         }
     }
 
     @Override
-    public void method_21925(int var1, int var2, float var3) {
-        this.method_21946();
-        this.method_21881(this.field_22540, this.name, this.field_22535 / 2, this.field_22536 / 2 - 50, 11184810);
-        int var4 = this.field_22536 / 2 - 30;
+    public void render(int var1, int var2, float var3) {
+        this.renderBackground();
+        this.drawCenteredString(
+            this.textRenderer, this.name, this.width / 2, this.height / 2 - this.reasonHeight / 2 - this.textRenderer.fontHeight * 2, 11184810
+        );
+        int var4 = this.height / 2 - this.reasonHeight / 2;
         if (this.reasonFormatted != null) {
             for (String var6 : this.reasonFormatted) {
-                this.method_21881(this.field_22540, var6, this.field_22535 / 2, var4, 16777215);
-                var4 += this.field_22540.fontHeight;
+                this.drawCenteredString(this.textRenderer, var6, this.width / 2, var4, 16777215);
+                var4 += this.textRenderer.fontHeight;
             }
         }
 
-        super.method_21925(var1, var2, var3);
+        super.render(var1, var2, var3);
     }
 }
 

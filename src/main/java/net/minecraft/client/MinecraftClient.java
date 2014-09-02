@@ -2,8 +2,17 @@ package net.minecraft.client;
 
 import com.google.common.collect.Iterables;
 import com.google.common.collect.Lists;
-import com.google.common.collect.Multimap;
+import com.google.common.collect.Maps;
+import com.google.common.collect.Queues;
+import com.google.common.collect.Sets;
+import com.google.common.util.concurrent.Futures;
+import com.google.common.util.concurrent.ListenableFuture;
+import com.google.common.util.concurrent.ListenableFutureTask;
+import com.mojang.authlib.minecraft.MinecraftSessionService;
+import com.mojang.authlib.properties.PropertyMap;
+import com.mojang.authlib.yggdrasil.YggdrasilAuthenticationService;
 import com.mojang.blaze3d.platform.GLX;
+import com.mojang.blaze3d.platform.GlStateManager;
 import java.awt.image.BufferedImage;
 import java.io.File;
 import java.io.IOException;
@@ -12,20 +21,45 @@ import java.net.Proxy;
 import java.net.SocketAddress;
 import java.nio.Buffer;
 import java.nio.ByteBuffer;
+import java.nio.ByteOrder;
 import java.text.DecimalFormat;
 import java.text.SimpleDateFormat;
 import java.util.ArrayList;
 import java.util.Collections;
 import java.util.Date;
+import java.util.HashMap;
 import java.util.HashSet;
 import java.util.List;
+import java.util.Map;
+import java.util.Queue;
+import java.util.UUID;
+import java.util.concurrent.Callable;
+import java.util.concurrent.Executors;
+import java.util.concurrent.FutureTask;
 import javax.imageio.ImageIO;
 import net.fabricmc.api.EnvType;
 import net.fabricmc.api.Environment;
 import net.minecraft.Bootstrap;
 import net.minecraft.class_2055;
+import net.minecraft.class_4716;
+import net.minecraft.class_4717;
+import net.minecraft.class_4718;
+import net.minecraft.class_4719;
+import net.minecraft.class_4720;
+import net.minecraft.class_4721;
+import net.minecraft.class_4722;
+import net.minecraft.class_4723;
+import net.minecraft.class_4725;
+import net.minecraft.class_4726;
+import net.minecraft.class_4727;
+import net.minecraft.class_4728;
+import net.minecraft.class_4729;
+import net.minecraft.class_4730;
+import net.minecraft.class_4731;
+import net.minecraft.class_4732;
 import net.minecraft.advancement.AchievementsAndCriterions;
 import net.minecraft.block.Block;
+import net.minecraft.block.entity.BlockEntity;
 import net.minecraft.block.material.Material;
 import net.minecraft.client.font.TextRenderer;
 import net.minecraft.client.gl.Framebuffer;
@@ -33,6 +67,7 @@ import net.minecraft.client.gui.AchievementNotification;
 import net.minecraft.client.gui.hud.ChatVisibility;
 import net.minecraft.client.gui.hud.InGameHud;
 import net.minecraft.client.gui.screen.ChatScreen;
+import net.minecraft.client.gui.screen.ConfirmScreen;
 import net.minecraft.client.gui.screen.ConnectScreen;
 import net.minecraft.client.gui.screen.CreditsScreen;
 import net.minecraft.client.gui.screen.DeathScreen;
@@ -59,8 +94,11 @@ import net.minecraft.client.render.GameRenderer;
 import net.minecraft.client.render.LoadingScreenRenderer;
 import net.minecraft.client.render.Tessellator;
 import net.minecraft.client.render.WorldRenderer;
+import net.minecraft.client.render.block.BlockRenderManager;
 import net.minecraft.client.render.entity.EntityRenderDispatcher;
 import net.minecraft.client.render.item.HeldItemRenderer;
+import net.minecraft.client.render.item.ItemRenderer;
+import net.minecraft.client.render.model.BakedModelManager;
 import net.minecraft.client.resource.AnimationMetadata;
 import net.minecraft.client.resource.AnimationMetadataSerializer;
 import net.minecraft.client.resource.AssetsIndex;
@@ -79,32 +117,37 @@ import net.minecraft.client.sound.MusicTracker;
 import net.minecraft.client.sound.SoundManager;
 import net.minecraft.client.sound.class_1905;
 import net.minecraft.client.texture.NativeImageBackedTexture;
+import net.minecraft.client.texture.PlayerSkinProvider;
 import net.minecraft.client.texture.SpriteAtlasTexture;
 import net.minecraft.client.texture.TextureManager;
 import net.minecraft.client.twitch.TwitchAuth;
 import net.minecraft.client.util.AnError;
-import net.minecraft.client.util.GlAllocationUtils;
 import net.minecraft.client.util.NullTwitchStream;
 import net.minecraft.client.util.OperatingSystem;
 import net.minecraft.client.util.ScreenshotUtils;
 import net.minecraft.client.util.Session;
 import net.minecraft.client.util.TwitchStreamProvider;
 import net.minecraft.client.util.Window;
+import net.minecraft.client.world.BuiltChunk;
 import net.minecraft.client.world.ClientWorld;
 import net.minecraft.entity.Entity;
 import net.minecraft.entity.EntityType;
-import net.minecraft.entity.LivingEntity;
 import net.minecraft.entity.boss.BossBar;
+import net.minecraft.entity.decoration.ArmorStandEntity;
 import net.minecraft.entity.decoration.ItemFrameEntity;
 import net.minecraft.entity.decoration.LeashKnotEntity;
 import net.minecraft.entity.decoration.painting.PaintingEntity;
-import net.minecraft.entity.player.ControllablePlayerEntity;
+import net.minecraft.entity.player.ClientPlayerEntity;
+import net.minecraft.entity.player.PlayerInventory;
 import net.minecraft.entity.vehicle.AbstractMinecartEntity;
 import net.minecraft.entity.vehicle.BoatEntity;
 import net.minecraft.item.BlockItem;
 import net.minecraft.item.Item;
 import net.minecraft.item.ItemStack;
 import net.minecraft.item.Items;
+import net.minecraft.nbt.NbtCompound;
+import net.minecraft.nbt.NbtList;
+import net.minecraft.nbt.NbtString;
 import net.minecraft.network.ClientConnection;
 import net.minecraft.network.NetworkState;
 import net.minecraft.network.packet.c2s.handshake.HandshakeC2SPacket;
@@ -122,24 +165,14 @@ import net.minecraft.stat.StatHandler;
 import net.minecraft.text.LiteralText;
 import net.minecraft.util.Identifier;
 import net.minecraft.util.MetadataSerializer;
+import net.minecraft.util.ThreadExecutor;
 import net.minecraft.util.Util;
 import net.minecraft.util.crash.CrashException;
 import net.minecraft.util.crash.CrashReport;
 import net.minecraft.util.crash.CrashReportSection;
-import net.minecraft.util.crash.provider.client.ClientTypeProvider;
-import net.minecraft.util.crash.provider.client.ClientVec3dPoolSizeProvider;
-import net.minecraft.util.crash.provider.client.CurrentLanguageProvider;
-import net.minecraft.util.crash.provider.client.HandlingScreenNameProvider;
-import net.minecraft.util.crash.provider.client.IsClientModdedProvider;
-import net.minecraft.util.crash.provider.client.LWJGLProvider;
-import net.minecraft.util.crash.provider.client.LaunchedVersionProvider;
-import net.minecraft.util.crash.provider.client.OpenGLProvider;
-import net.minecraft.util.crash.provider.client.ProfilerPositionProvider;
-import net.minecraft.util.crash.provider.client.ResourcePackProvider;
-import net.minecraft.util.crash.provider.client.TickingScreenNameProvider;
 import net.minecraft.util.hit.BlockHitResult;
 import net.minecraft.util.hit.HitResultType;
-import net.minecraft.util.math.Box;
+import net.minecraft.util.math.BlockPos;
 import net.minecraft.util.math.MathHelper;
 import net.minecraft.util.profiler.Profiler;
 import net.minecraft.util.profiler.class_840;
@@ -153,6 +186,8 @@ import net.minecraft.world.level.LevelInfo;
 import net.minecraft.world.level.LevelProperties;
 import net.minecraft.world.level.storage.AnvilLevelStorage;
 import net.minecraft.world.level.storage.LevelStorageAccess;
+import org.apache.commons.io.IOUtils;
+import org.apache.commons.lang3.Validate;
 import org.apache.logging.log4j.LogManager;
 import org.apache.logging.log4j.Logger;
 import org.lwjgl.LWJGLException;
@@ -169,19 +204,20 @@ import org.lwjgl.opengl.PixelFormat;
 import org.lwjgl.util.glu.GLU;
 
 @Environment(EnvType.CLIENT)
-public class MinecraftClient implements Snoopable {
+public class MinecraftClient implements ThreadExecutor, Snoopable {
     private static final Logger LOGGER = LogManager.getLogger();
     private static final Identifier MOJANG_LOGO_TEXTURE = new Identifier("textures/gui/title/mojang.png");
     public static final boolean IS_MAC = Util.method_6318() == OperatingSystem.OSX;
     public static byte[] memoryReservedForCrash = new byte[10485760];
     private static final List DISPLAY_MODES = Lists.newArrayList(new DisplayMode(2560, 1600), new DisplayMode(2880, 1800));
     private final File resourcePackDir;
-    private final Multimap field_7618;
+    private final PropertyMap twitchPropertyMap;
     private ServerInfo currentServerEntry;
     private TextureManager textureManager;
     private static MinecraftClient instance;
     public ClientPlayerInteractionManager interactionManager;
     private boolean fullscreen;
+    private boolean glErrors = true;
     private boolean crashed;
     private CrashReport crashReport;
     public int width;
@@ -190,8 +226,11 @@ public class MinecraftClient implements Snoopable {
     private Snooper snooper = new Snooper("client", this, MinecraftServer.getTimeMillis());
     public ClientWorld world;
     public WorldRenderer worldRenderer;
-    public ControllablePlayerEntity field_3805;
-    public LivingEntity field_6279;
+    private EntityRenderDispatcher entityRenderDispatcher;
+    private ItemRenderer itemRenderer;
+    private HeldItemRenderer heldItemRenderer;
+    public ClientPlayerEntity player;
+    private Entity cameraEntity;
     public Entity targetedEntity;
     public ParticleManager particleManager;
     private final Session session;
@@ -218,7 +257,6 @@ public class MinecraftClient implements Snoopable {
     private LevelStorageAccess currentSave;
     private static int currentFps;
     private int blockPlaceDelay;
-    private boolean field_3789;
     private String serverAddress;
     private int serverPort;
     public boolean focused;
@@ -232,8 +270,8 @@ public class MinecraftClient implements Snoopable {
     private long f3CTime = -1L;
     private ReloadableResourceManager resourceManager;
     private final MetadataSerializer metadataSerializer = new MetadataSerializer();
-    private List resourcePacks = Lists.newArrayList();
-    private DefaultResourcePack defaultResourcePack;
+    private final List resourcePacks = Lists.newArrayList();
+    private final DefaultResourcePack defaultResourcePack;
     private ResourcePackLoader loader;
     private LanguageManager languageManager;
     private TwitchStreamProvider twitchStreamProvider;
@@ -242,443 +280,52 @@ public class MinecraftClient implements Snoopable {
     private SoundManager soundManager;
     private MusicTracker musicTracker;
     private Identifier mojang;
+    private final MinecraftSessionService sessionService;
+    private PlayerSkinProvider skinProvider;
+    private final Queue tasks = Queues.newArrayDeque();
+    private long frameTime = 0L;
+    private final Thread currentThread = Thread.currentThread();
+    private BakedModelManager modelManager;
+    private BlockRenderManager blockRenderManager;
     volatile boolean running = true;
     public String fpsDebugString = "";
+    public boolean wireFrame = false;
+    public boolean chunkPath = false;
+    public boolean chunkVisibility = false;
+    public boolean chunkCullingEnabled = true;
     long time = getTime();
     int fpsCounter;
     long debugTime = -1L;
     private String openProfilerSection = "root";
 
-    public MinecraftClient(
-        Session var1, int var2, int var3, boolean var4, boolean var5, File var6, File var7, File var8, Proxy var9, String var10, Multimap var11, String var12
-    ) {
+    public MinecraftClient(RunArgs var1) {
         instance = this;
-        this.runDirectory = var6;
-        this.assetDirectory = var7;
-        this.resourcePackDir = var8;
-        this.gameVersion = var10;
-        this.field_7618 = var11;
-        this.defaultResourcePack = new DefaultResourcePack(new AssetsIndex(var7, var12).getIndex());
-        this.method_5574();
-        this.networkProxy = var9 == null ? Proxy.NO_PROXY : var9;
-        this.initializeTimerHackThread();
-        this.session = var1;
-        LOGGER.info("Setting user: " + var1.getUsername());
-        LOGGER.info("(Session ID is " + var1.getSessionId() + ")");
-        this.isDemo = var5;
-        this.width = var2;
-        this.height = var3;
-        this.tempWidth = var2;
-        this.tempHeight = var3;
-        this.fullscreen = var4;
+        this.runDirectory = var1.field_10521.field_10528;
+        this.assetDirectory = var1.field_10521.field_10530;
+        this.resourcePackDir = var1.field_10521.field_10529;
+        this.gameVersion = var1.field_10522.field_10533;
+        this.twitchPropertyMap = var1.field_10519.field_10537;
+        this.defaultResourcePack = new DefaultResourcePack(new AssetsIndex(var1.field_10521.field_10530, var1.field_10521.field_10531).getIndex());
+        this.networkProxy = var1.field_10519.field_10539 == null ? Proxy.NO_PROXY : var1.field_10519.field_10539;
+        this.sessionService = new YggdrasilAuthenticationService(var1.field_10519.field_10539, UUID.randomUUID().toString()).createMinecraftSessionService();
+        this.session = var1.field_10519.field_10536;
+        LOGGER.info("Setting user: " + this.session.getUsername());
+        LOGGER.info("(Session ID is " + this.session.getSessionId() + ")");
+        this.isDemo = var1.field_10522.field_10532;
+        this.width = var1.field_10520.field_10524 > 0 ? var1.field_10520.field_10524 : 1;
+        this.height = var1.field_10520.field_10525 > 0 ? var1.field_10520.field_10525 : 1;
+        this.tempWidth = var1.field_10520.field_10524;
+        this.tempHeight = var1.field_10520.field_10525;
+        this.fullscreen = var1.field_10520.field_10526;
         this.is64Bit = checkIs64Bit();
+        this.server = new IntegratedServer(this);
+        if (var1.field_10523.field_10534 != null) {
+            this.serverAddress = var1.field_10523.field_10534;
+            this.serverPort = var1.field_10523.field_10535;
+        }
+
         ImageIO.setUseCache(false);
         Bootstrap.initialize();
-    }
-
-    private static boolean checkIs64Bit() {
-        String[] var0 = new String[]{"sun.arch.data.model", "com.ibm.vm.bitmode", "os.arch"};
-
-        for (String var4 : var0) {
-            String var5 = System.getProperty(var4);
-            if (var5 != null && var5.contains("64")) {
-                return true;
-            }
-        }
-
-        return false;
-    }
-
-    public Framebuffer getFramebuffer() {
-        return this.fbo;
-    }
-
-    private void initializeTimerHackThread() {
-        TimerHackThread var1 = new TimerHackThread(this, "Timer hack thread");
-        var1.setDaemon(true);
-        var1.start();
-    }
-
-    public void crash(CrashReport var1) {
-        this.crashed = true;
-        this.crashReport = var1;
-    }
-
-    public void printCrashReport(CrashReport var1) {
-        File var2 = new File(getInstance().runDirectory, "crash-reports");
-        File var3 = new File(var2, "crash-" + new SimpleDateFormat("yyyy-MM-dd_HH.mm.ss").format(new Date()) + "-client.txt");
-        System.out.println(var1.asString());
-        if (var1.getFile() != null) {
-            System.out.println("#@!@# Game crashed! Crash report saved to: #@!@# " + var1.getFile());
-            System.exit(-1);
-        } else if (var1.writeToFile(var3)) {
-            System.out.println("#@!@# Game crashed! Crash report saved to: #@!@# " + var3.getAbsolutePath());
-            System.exit(-1);
-        } else {
-            System.out.println("#@?@# Game crashed! Crash report could not be saved. #@?@#");
-            System.exit(-2);
-        }
-    }
-
-    public void method_2933(String var1, int var2) {
-        this.serverAddress = var1;
-        this.serverPort = var2;
-    }
-
-    private void initializeGame() {
-        this.options = new GameOptions(this, this.runDirectory);
-        if (this.options.overrideHeight > 0 && this.options.overrideWidth > 0) {
-            this.width = this.options.overrideWidth;
-            this.height = this.options.overrideHeight;
-        }
-
-        if (this.fullscreen) {
-            Display.setFullscreen(true);
-            this.width = Display.getDisplayMode().getWidth();
-            this.height = Display.getDisplayMode().getHeight();
-            if (this.width <= 0) {
-                this.width = 1;
-            }
-
-            if (this.height <= 0) {
-                this.height = 1;
-            }
-        } else {
-            Display.setDisplayMode(new DisplayMode(this.width, this.height));
-        }
-
-        Display.setResizable(true);
-        Display.setTitle("Minecraft 1.7.4");
-        LOGGER.info("LWJGL Version: " + Sys.getVersion());
-        OperatingSystem var1 = Util.method_6318();
-        if (var1 != OperatingSystem.OSX) {
-            try {
-                InputStream var2 = this.defaultResourcePack.openFile(new Identifier("icons/icon_16x16.png"));
-                InputStream var3 = this.defaultResourcePack.openFile(new Identifier("icons/icon_32x32.png"));
-                if (var2 != null && var3 != null) {
-                    Display.setIcon(new ByteBuffer[]{this.readInputStreamAsImage(var2), this.readInputStreamAsImage(var3)});
-                }
-            } catch (IOException var8) {
-                LOGGER.error("Couldn't set icon", var8);
-            }
-        }
-
-        try {
-            Display.create(new PixelFormat().withDepthBits(24));
-        } catch (LWJGLException var7) {
-            LOGGER.error("Couldn't set pixel format", var7);
-
-            try {
-                Thread.sleep(1000L);
-            } catch (InterruptedException var6) {
-            }
-
-            if (this.fullscreen) {
-                this.updateDisplayMode();
-            }
-
-            Display.create();
-        }
-
-        GLX.createContext();
-
-        try {
-            this.twitchStreamProvider = new TwitchAuth(this, Iterables.getFirst(this.field_7618.get("twitch_access_token"), null));
-        } catch (Throwable var5) {
-            this.twitchStreamProvider = new NullTwitchStream(var5);
-            LOGGER.error("Couldn't initialize twitch stream");
-        }
-
-        this.fbo = new Framebuffer(this.width, this.height, true);
-        this.fbo.setClearColor(0.0F, 0.0F, 0.0F, 0.0F);
-        this.notification = new AchievementNotification(this);
-        this.metadataSerializer.register(new TextureMetadataSerializer(), TextureResourceMetadata.class);
-        this.metadataSerializer.register(new FontMetadataSerializer(), FontMetadata.class);
-        this.metadataSerializer.register(new AnimationMetadataSerializer(), AnimationMetadata.class);
-        this.metadataSerializer.register(new PackFormatMetadataSerializer(), ResourcePackMetadata.class);
-        this.metadataSerializer.register(new LanguageMetadataSerializer(), LanguageResourceMetadata.class);
-        this.currentSave = new AnvilLevelStorage(new File(this.runDirectory, "saves"));
-        this.loader = new ResourcePackLoader(
-            this.resourcePackDir, new File(this.runDirectory, "server-resource-packs"), this.defaultResourcePack, this.metadataSerializer, this.options
-        );
-        this.resourceManager = new ReloadableResourceManagerImpl(this.metadataSerializer);
-        this.languageManager = new LanguageManager(this.metadataSerializer, this.options.language);
-        this.resourceManager.registerListener(this.languageManager);
-        this.reloadResources();
-        this.textureManager = new TextureManager(this.resourceManager);
-        this.resourceManager.registerListener(this.textureManager);
-        this.method_2915();
-        this.soundManager = new SoundManager(this.resourceManager, this.options);
-        this.resourceManager.registerListener(this.soundManager);
-        this.musicTracker = new MusicTracker(this);
-        this.textRenderer = new TextRenderer(this.options, new Identifier("textures/font/ascii.png"), this.textureManager, false);
-        if (this.options.language != null) {
-            this.textRenderer.setUnicode(this.forcesUnicodeFont());
-            this.textRenderer.setRightToLeft(this.languageManager.isRightToLeft());
-        }
-
-        this.shadowTextRenderer = new TextRenderer(this.options, new Identifier("textures/font/ascii_sga.png"), this.textureManager, false);
-        this.resourceManager.registerListener(this.textRenderer);
-        this.resourceManager.registerListener(this.shadowTextRenderer);
-        this.resourceManager.registerListener(new GrassColorResourceReloadListener());
-        this.resourceManager.registerListener(new FoliageColorResourceReloadListener());
-        EntityRenderDispatcher.INSTANCE.heldItemRenderer = new HeldItemRenderer(this);
-        this.gameRenderer = new GameRenderer(this, this.resourceManager);
-        this.resourceManager.registerListener(this.gameRenderer);
-        AchievementsAndCriterions.TAKING_INVENTORY.setStatFormatter(new class_334(this));
-        this.mouse = new MouseInput();
-        this.setGlErrorMessage("Pre startup");
-        GL11.glEnable(3553);
-        GL11.glShadeModel(7425);
-        GL11.glClearDepth(1.0);
-        GL11.glEnable(2929);
-        GL11.glDepthFunc(515);
-        GL11.glEnable(3008);
-        GL11.glAlphaFunc(516, 0.1F);
-        GL11.glCullFace(1029);
-        GL11.glMatrixMode(5889);
-        GL11.glLoadIdentity();
-        GL11.glMatrixMode(5888);
-        this.setGlErrorMessage("Startup");
-        this.worldRenderer = new WorldRenderer(this);
-        this.texture = new SpriteAtlasTexture(0, "textures/blocks");
-        this.texture.method_7004(this.options.field_7638);
-        this.texture.setMaxTextureSize(this.options.mipmapLevels);
-        this.textureManager.method_5848(SpriteAtlasTexture.BLOCK_ATLAS_TEX, this.texture);
-        this.textureManager.method_5848(SpriteAtlasTexture.field_6557, new SpriteAtlasTexture(1, "textures/items"));
-        GL11.glViewport(0, 0, this.width, this.height);
-        this.particleManager = new ParticleManager(this.world, this.textureManager);
-        this.setGlErrorMessage("Post startup");
-        this.inGameHud = new InGameHud(this);
-        if (this.serverAddress != null) {
-            this.setScreen(new ConnectScreen(new TitleScreen(), this, this.serverAddress, this.serverPort));
-        } else {
-            this.setScreen(new TitleScreen());
-        }
-
-        this.textureManager.close(this.mojang);
-        this.mojang = null;
-        this.loadingScreenRenderer = new LoadingScreenRenderer(this);
-        if (this.options.fullscreen && !this.fullscreen) {
-            this.toggleFullscreen();
-        }
-
-        try {
-            Display.setVSyncEnabled(this.options.vsync);
-        } catch (OpenGLException var4) {
-            this.options.vsync = false;
-            this.options.save();
-        }
-    }
-
-    public boolean forcesUnicodeFont() {
-        return this.languageManager.forcesUnicodeFont() || this.options.forcesUnicodeFont;
-    }
-
-    public void reloadResources() {
-        ArrayList var1 = Lists.newArrayList(this.resourcePacks);
-
-        for (class_1659 var3 : this.loader.getSelectedResourcePacks()) {
-            var1.add(var3.method_5913());
-        }
-
-        if (this.loader.getServerContainer() != null) {
-            var1.add(this.loader.getServerContainer());
-        }
-
-        try {
-            this.resourceManager.reload(var1);
-        } catch (RuntimeException var4) {
-            LOGGER.info("Caught error stitching, removing all assigned resourcepacks", var4);
-            var1.clear();
-            var1.addAll(this.resourcePacks);
-            this.loader.setSelectedResourcePacks(Collections.emptyList());
-            this.resourceManager.reload(var1);
-            this.options.resourcePacks.clear();
-            this.options.save();
-        }
-
-        this.languageManager.reloadResourceLanguages(var1);
-        if (this.worldRenderer != null) {
-            this.worldRenderer.reload();
-        }
-    }
-
-    private void method_5574() {
-        this.resourcePacks.add(this.defaultResourcePack);
-    }
-
-    private ByteBuffer readInputStreamAsImage(InputStream var1) {
-        BufferedImage var2 = ImageIO.read(var1);
-        int[] var3 = var2.getRGB(0, 0, var2.getWidth(), var2.getHeight(), null, 0, var2.getWidth());
-        ByteBuffer var4 = ByteBuffer.allocate(4 * var3.length);
-
-        for (int var8 : var3) {
-            var4.putInt(var8 << 8 | var8 >> 24 & 0xFF);
-        }
-
-        ((Buffer)var4).flip();
-        return var4;
-    }
-
-    private void updateDisplayMode() {
-        HashSet var1 = new HashSet();
-        Collections.addAll(var1, Display.getAvailableDisplayModes());
-        DisplayMode var2 = Display.getDesktopDisplayMode();
-        if (!var1.contains(var2) && Util.method_6318() == OperatingSystem.OSX) {
-            for (DisplayMode var4 : DISPLAY_MODES) {
-                boolean var5 = true;
-
-                for (DisplayMode var7 : var1) {
-                    if (var7.getBitsPerPixel() == 32 && var7.getWidth() == var4.getWidth() && var7.getHeight() == var4.getHeight()) {
-                        var5 = false;
-                        break;
-                    }
-                }
-
-                if (!var5) {
-                    for (DisplayMode var9 : var1) {
-                        if (var9.getBitsPerPixel() == 32 && var9.getWidth() == var4.getWidth() / 2 && var9.getHeight() == var4.getHeight() / 2) {
-                            var2 = var9;
-                            break;
-                        }
-                    }
-                }
-            }
-        }
-
-        Display.setDisplayMode(var2);
-        this.width = var2.getWidth();
-        this.height = var2.getHeight();
-    }
-
-    private void method_2915() {
-        Window var1 = new Window(this, this.width, this.height);
-        int var2 = var1.getScaleFactor();
-        Framebuffer var3 = new Framebuffer(var1.getWidth() * var2, var1.getHeight() * var2, true);
-        var3.bind(false);
-        GL11.glMatrixMode(5889);
-        GL11.glLoadIdentity();
-        GL11.glOrtho(0.0, var1.getWidth(), var1.getHeight(), 0.0, 1000.0, 3000.0);
-        GL11.glMatrixMode(5888);
-        GL11.glLoadIdentity();
-        GL11.glTranslatef(0.0F, 0.0F, -2000.0F);
-        GL11.glDisable(2896);
-        GL11.glDisable(2912);
-        GL11.glDisable(2929);
-        GL11.glEnable(3553);
-
-        try {
-            this.mojang = this.textureManager
-                .registerDynamicTexture("logo", new NativeImageBackedTexture(ImageIO.read(this.defaultResourcePack.open(MOJANG_LOGO_TEXTURE))));
-            this.textureManager.bindTexture(this.mojang);
-        } catch (IOException var7) {
-            LOGGER.error("Unable to load logo: " + MOJANG_LOGO_TEXTURE, var7);
-        }
-
-        Tessellator var4 = Tessellator.INSTANCE;
-        var4.begin();
-        var4.color(16777215);
-        var4.vertex(0.0, this.height, 0.0, 0.0, 0.0);
-        var4.vertex(this.width, this.height, 0.0, 0.0, 0.0);
-        var4.vertex(this.width, 0.0, 0.0, 0.0, 0.0);
-        var4.vertex(0.0, 0.0, 0.0, 0.0, 0.0);
-        var4.end();
-        GL11.glColor4f(1.0F, 1.0F, 1.0F, 1.0F);
-        var4.color(16777215);
-        short var5 = 256;
-        short var6 = 256;
-        this.method_2924((var1.getWidth() - var5) / 2, (var1.getHeight() - var6) / 2, 0, 0, var5, var6);
-        GL11.glDisable(2896);
-        GL11.glDisable(2912);
-        var3.unbind();
-        var3.draw(var1.getWidth() * var2, var1.getHeight() * var2);
-        GL11.glEnable(3008);
-        GL11.glAlphaFunc(516, 0.1F);
-        GL11.glFlush();
-        this.method_6648();
-    }
-
-    public void method_2924(int var1, int var2, int var3, int var4, int var5, int var6) {
-        float var7 = 0.00390625F;
-        float var8 = 0.00390625F;
-        Tessellator var9 = Tessellator.INSTANCE;
-        var9.begin();
-        var9.vertex(var1 + 0, var2 + var6, 0.0, (var3 + 0) * var7, (var4 + var6) * var8);
-        var9.vertex(var1 + var5, var2 + var6, 0.0, (var3 + var5) * var7, (var4 + var6) * var8);
-        var9.vertex(var1 + var5, var2 + 0, 0.0, (var3 + var5) * var7, (var4 + 0) * var8);
-        var9.vertex(var1 + 0, var2 + 0, 0.0, (var3 + 0) * var7, (var4 + 0) * var8);
-        var9.end();
-    }
-
-    public LevelStorageAccess getCurrentSave() {
-        return this.currentSave;
-    }
-
-    public void setScreen(Screen var1) {
-        if (this.currentScreen != null) {
-            this.currentScreen.method_21933();
-        }
-
-        if (var1 == null && this.world == null) {
-            var1 = new TitleScreen();
-        } else if (var1 == null && this.field_3805.getHealth() <= 0.0F) {
-            var1 = new DeathScreen();
-        }
-
-        if (var1 instanceof TitleScreen) {
-            this.options.debugEnabled = false;
-            this.inGameHud.getChatHud().clear();
-        }
-
-        this.currentScreen = var1;
-        if (var1 != null) {
-            this.grabMouse();
-            Window var2 = new Window(this, this.width, this.height);
-            int var3 = var2.getWidth();
-            int var4 = var2.getHeight();
-            var1.method_21929(this, var3, var4);
-            this.skipGameRender = false;
-        } else {
-            this.soundManager.resumeAll();
-            this.closeScreen();
-        }
-    }
-
-    private void setGlErrorMessage(String var1) {
-        int var2 = GL11.glGetError();
-        if (var2 != 0) {
-            String var3 = GLU.gluErrorString(var2);
-            LOGGER.error("########## GL ERROR ##########");
-            LOGGER.error("@ " + var1);
-            LOGGER.error(var2 + ": " + var3);
-        }
-    }
-
-    public void stop() {
-        try {
-            this.twitchStreamProvider.stop();
-            LOGGER.info("Stopping!");
-
-            try {
-                this.connect(null);
-            } catch (Throwable var7) {
-            }
-
-            try {
-                GlAllocationUtils.method_848();
-            } catch (Throwable var6) {
-            }
-
-            this.soundManager.close();
-        } finally {
-            Display.destroy();
-            if (!this.crashed) {
-                System.exit(0);
-            }
-        }
-
-        System.gc();
     }
 
     public void run() {
@@ -728,12 +375,436 @@ public class MinecraftClient implements Snoopable {
         }
     }
 
-    private void runGameLoop() {
-        Box.method_22400().method_22402();
-        if (this.world != null) {
-            this.world.method_22399().method_22407();
+    private void initializeGame() {
+        this.options = new GameOptions(this, this.runDirectory);
+        this.resourcePacks.add(this.defaultResourcePack);
+        this.initializeTimerHackThread();
+        if (this.options.overrideHeight > 0 && this.options.overrideWidth > 0) {
+            this.width = this.options.overrideWidth;
+            this.height = this.options.overrideHeight;
         }
 
+        LOGGER.info("LWJGL Version: " + Sys.getVersion());
+        this.setDefaultIcon();
+        this.setDisplayBounds();
+        this.setPixelFormat();
+        GLX.createContext();
+        this.fbo = new Framebuffer(this.width, this.height, true);
+        this.fbo.setClearColor(0.0F, 0.0F, 0.0F, 0.0F);
+        this.registerMetadataSerializers();
+        this.loader = new ResourcePackLoader(
+            this.resourcePackDir, new File(this.runDirectory, "server-resource-packs"), this.defaultResourcePack, this.metadataSerializer, this.options
+        );
+        this.resourceManager = new ReloadableResourceManagerImpl(this.metadataSerializer);
+        this.languageManager = new LanguageManager(this.metadataSerializer, this.options.language);
+        this.resourceManager.registerListener(this.languageManager);
+        this.reloadResources();
+        this.textureManager = new TextureManager(this.resourceManager);
+        this.resourceManager.registerListener(this.textureManager);
+        this.loadLogo(this.textureManager);
+        this.initializeStream();
+        this.skinProvider = new PlayerSkinProvider(this.textureManager, new File(this.assetDirectory, "skins"), this.sessionService);
+        this.currentSave = new AnvilLevelStorage(new File(this.runDirectory, "saves"));
+        this.soundManager = new SoundManager(this.resourceManager, this.options);
+        this.resourceManager.registerListener(this.soundManager);
+        this.musicTracker = new MusicTracker(this);
+        this.textRenderer = new TextRenderer(this.options, new Identifier("textures/font/ascii.png"), this.textureManager, false);
+        if (this.options.language != null) {
+            this.textRenderer.setUnicode(this.forcesUnicodeFont());
+            this.textRenderer.setRightToLeft(this.languageManager.isRightToLeft());
+        }
+
+        this.shadowTextRenderer = new TextRenderer(this.options, new Identifier("textures/font/ascii_sga.png"), this.textureManager, false);
+        this.resourceManager.registerListener(this.textRenderer);
+        this.resourceManager.registerListener(this.shadowTextRenderer);
+        this.resourceManager.registerListener(new GrassColorResourceReloadListener());
+        this.resourceManager.registerListener(new FoliageColorResourceReloadListener());
+        AchievementsAndCriterions.TAKING_INVENTORY.setStatFormatter(new class_4716(this));
+        this.mouse = new MouseInput();
+        this.setGlErrorMessage("Pre startup");
+        GlStateManager.enableTexture();
+        GlStateManager.shadeModel(7425);
+        GlStateManager.clearDepth(1.0);
+        GlStateManager.enableDepthTest();
+        GlStateManager.depthFunc(515);
+        GlStateManager.enableAlphaTest();
+        GlStateManager.alphaFunc(516, 0.1F);
+        GlStateManager.cullFace(1029);
+        GlStateManager.matrixMode(5889);
+        GlStateManager.loadIdentity();
+        GlStateManager.matrixMode(5888);
+        this.setGlErrorMessage("Startup");
+        this.texture = new SpriteAtlasTexture("textures");
+        this.texture.setMaxTextureSize(this.options.mipmapLevels);
+        this.textureManager.loadTickableTexture(SpriteAtlasTexture.BLOCK_ATLAS_TEX, this.texture);
+        this.textureManager.bindTexture(SpriteAtlasTexture.BLOCK_ATLAS_TEX);
+        this.texture.setFilter(false, this.options.mipmapLevels > 0);
+        this.modelManager = new BakedModelManager(this.texture);
+        this.resourceManager.registerListener(this.modelManager);
+        this.itemRenderer = new ItemRenderer(this.textureManager, this.modelManager);
+        this.entityRenderDispatcher = new EntityRenderDispatcher(this.textureManager, this.itemRenderer);
+        this.heldItemRenderer = new HeldItemRenderer(this);
+        this.resourceManager.registerListener(this.itemRenderer);
+        this.gameRenderer = new GameRenderer(this, this.resourceManager);
+        this.resourceManager.registerListener(this.gameRenderer);
+        this.blockRenderManager = new BlockRenderManager(this.modelManager.getModelShapes(), this.options);
+        this.resourceManager.registerListener(this.blockRenderManager);
+        this.worldRenderer = new WorldRenderer(this);
+        this.resourceManager.registerListener(this.worldRenderer);
+        this.notification = new AchievementNotification(this);
+        GlStateManager.viewport(0, 0, this.width, this.height);
+        this.particleManager = new ParticleManager(this.world, this.textureManager);
+        this.setGlErrorMessage("Post startup");
+        this.inGameHud = new InGameHud(this);
+        if (this.serverAddress != null) {
+            this.setScreen(new ConnectScreen(new TitleScreen(), this, this.serverAddress, this.serverPort));
+        } else {
+            this.setScreen(new TitleScreen());
+        }
+
+        this.textureManager.close(this.mojang);
+        this.mojang = null;
+        this.loadingScreenRenderer = new LoadingScreenRenderer(this);
+        if (this.options.fullscreen && !this.fullscreen) {
+            this.toggleFullscreen();
+        }
+
+        try {
+            Display.setVSyncEnabled(this.options.vsync);
+        } catch (OpenGLException var2) {
+            this.options.vsync = false;
+            this.options.save();
+        }
+
+        this.worldRenderer.setupEntityOutlineShader();
+    }
+
+    private void registerMetadataSerializers() {
+        this.metadataSerializer.register(new TextureMetadataSerializer(), TextureResourceMetadata.class);
+        this.metadataSerializer.register(new FontMetadataSerializer(), FontMetadata.class);
+        this.metadataSerializer.register(new AnimationMetadataSerializer(), AnimationMetadata.class);
+        this.metadataSerializer.register(new PackFormatMetadataSerializer(), ResourcePackMetadata.class);
+        this.metadataSerializer.register(new LanguageMetadataSerializer(), LanguageResourceMetadata.class);
+    }
+
+    private void initializeStream() {
+        try {
+            this.twitchStreamProvider = new TwitchAuth(this, Iterables.getFirst(this.twitchPropertyMap.get("twitch_access_token"), null));
+        } catch (Throwable var2) {
+            this.twitchStreamProvider = new NullTwitchStream(var2);
+            LOGGER.error("Couldn't initialize twitch stream");
+        }
+    }
+
+    private void setPixelFormat() {
+        Display.setResizable(true);
+        Display.setTitle("Minecraft 1.8");
+
+        try {
+            Display.create(new PixelFormat().withDepthBits(24));
+        } catch (LWJGLException var4) {
+            LOGGER.error("Couldn't set pixel format", var4);
+
+            try {
+                Thread.sleep(1000L);
+            } catch (InterruptedException var3) {
+            }
+
+            if (this.fullscreen) {
+                this.updateDisplayMode();
+            }
+
+            Display.create();
+        }
+    }
+
+    private void setDisplayBounds() {
+        if (this.fullscreen) {
+            Display.setFullscreen(true);
+            DisplayMode var1 = Display.getDisplayMode();
+            this.width = Math.max(1, var1.getWidth());
+            this.height = Math.max(1, var1.getHeight());
+        } else {
+            Display.setDisplayMode(new DisplayMode(this.width, this.height));
+        }
+    }
+
+    private void setDefaultIcon() {
+        OperatingSystem var1 = Util.method_6318();
+        if (var1 != OperatingSystem.OSX) {
+            InputStream var2 = null;
+            InputStream var3 = null;
+
+            try {
+                var2 = this.defaultResourcePack.openFile(new Identifier("icons/icon_16x16.png"));
+                var3 = this.defaultResourcePack.openFile(new Identifier("icons/icon_32x32.png"));
+                if (var2 != null && var3 != null) {
+                    Display.setIcon(new ByteBuffer[]{this.readInputStreamAsImage(var2), this.readInputStreamAsImage(var3)});
+                }
+            } catch (IOException var8) {
+                LOGGER.error("Couldn't set icon", var8);
+            } finally {
+                IOUtils.closeQuietly(var2);
+                IOUtils.closeQuietly(var3);
+            }
+        }
+    }
+
+    private static boolean checkIs64Bit() {
+        String[] var0 = new String[]{"sun.arch.data.model", "com.ibm.vm.bitmode", "os.arch"};
+
+        for (String var4 : var0) {
+            String var5 = System.getProperty(var4);
+            if (var5 != null && var5.contains("64")) {
+                return true;
+            }
+        }
+
+        return false;
+    }
+
+    public Framebuffer getFramebuffer() {
+        return this.fbo;
+    }
+
+    public String getGameVersion() {
+        return this.gameVersion;
+    }
+
+    private void initializeTimerHackThread() {
+        class_4725 var1 = new class_4725(this, "Timer hack thread");
+        var1.setDaemon(true);
+        var1.start();
+    }
+
+    public void crash(CrashReport var1) {
+        this.crashed = true;
+        this.crashReport = var1;
+    }
+
+    public void printCrashReport(CrashReport var1) {
+        File var2 = new File(getInstance().runDirectory, "crash-reports");
+        File var3 = new File(var2, "crash-" + new SimpleDateFormat("yyyy-MM-dd_HH.mm.ss").format(new Date()) + "-client.txt");
+        Bootstrap.println(var1.asString());
+        if (var1.getFile() != null) {
+            Bootstrap.println("#@!@# Game crashed! Crash report saved to: #@!@# " + var1.getFile());
+            System.exit(-1);
+        } else if (var1.writeToFile(var3)) {
+            Bootstrap.println("#@!@# Game crashed! Crash report saved to: #@!@# " + var3.getAbsolutePath());
+            System.exit(-1);
+        } else {
+            Bootstrap.println("#@?@# Game crashed! Crash report could not be saved. #@?@#");
+            System.exit(-2);
+        }
+    }
+
+    public boolean forcesUnicodeFont() {
+        return this.languageManager.forcesUnicodeFont() || this.options.forcesUnicodeFont;
+    }
+
+    public void reloadResources() {
+        ArrayList var1 = Lists.newArrayList(this.resourcePacks);
+
+        for (class_1659 var3 : this.loader.getSelectedResourcePacks()) {
+            var1.add(var3.method_5913());
+        }
+
+        if (this.loader.getServerContainer() != null) {
+            var1.add(this.loader.getServerContainer());
+        }
+
+        try {
+            this.resourceManager.reload(var1);
+        } catch (RuntimeException var4) {
+            LOGGER.info("Caught error stitching, removing all assigned resourcepacks", var4);
+            var1.clear();
+            var1.addAll(this.resourcePacks);
+            this.loader.setSelectedResourcePacks(Collections.emptyList());
+            this.resourceManager.reload(var1);
+            this.options.resourcePacks.clear();
+            this.options.save();
+        }
+
+        this.languageManager.reloadResourceLanguages(var1);
+        if (this.worldRenderer != null) {
+            this.worldRenderer.reload();
+        }
+    }
+
+    private ByteBuffer readInputStreamAsImage(InputStream var1) {
+        BufferedImage var2 = ImageIO.read(var1);
+        int[] var3 = var2.getRGB(0, 0, var2.getWidth(), var2.getHeight(), null, 0, var2.getWidth());
+        ByteBuffer var4 = ByteBuffer.allocate(4 * var3.length);
+
+        for (int var8 : var3) {
+            var4.putInt(var8 << 8 | var8 >> 24 & 0xFF);
+        }
+
+        ((Buffer)var4).flip();
+        return var4;
+    }
+
+    private void updateDisplayMode() {
+        HashSet var1 = Sets.newHashSet();
+        Collections.addAll(var1, Display.getAvailableDisplayModes());
+        DisplayMode var2 = Display.getDesktopDisplayMode();
+        if (!var1.contains(var2) && Util.method_6318() == OperatingSystem.OSX) {
+            for (DisplayMode var4 : DISPLAY_MODES) {
+                boolean var5 = true;
+
+                for (DisplayMode var7 : var1) {
+                    if (var7.getBitsPerPixel() == 32 && var7.getWidth() == var4.getWidth() && var7.getHeight() == var4.getHeight()) {
+                        var5 = false;
+                        break;
+                    }
+                }
+
+                if (!var5) {
+                    for (DisplayMode var9 : var1) {
+                        if (var9.getBitsPerPixel() == 32 && var9.getWidth() == var4.getWidth() / 2 && var9.getHeight() == var4.getHeight() / 2) {
+                            var2 = var9;
+                            break;
+                        }
+                    }
+                }
+            }
+        }
+
+        Display.setDisplayMode(var2);
+        this.width = var2.getWidth();
+        this.height = var2.getHeight();
+    }
+
+    private void loadLogo(TextureManager var1) {
+        Window var2 = new Window(this, this.width, this.height);
+        int var3 = var2.getScaleFactor();
+        Framebuffer var4 = new Framebuffer(var2.getWidth() * var3, var2.getHeight() * var3, true);
+        var4.bind(false);
+        GlStateManager.matrixMode(5889);
+        GlStateManager.loadIdentity();
+        GlStateManager.ortho(0.0, var2.getWidth(), var2.getHeight(), 0.0, 1000.0, 3000.0);
+        GlStateManager.matrixMode(5888);
+        GlStateManager.loadIdentity();
+        GlStateManager.translate(0.0F, 0.0F, -2000.0F);
+        GlStateManager.disableLighting();
+        GlStateManager.disableFog();
+        GlStateManager.disableDepthTest();
+        GlStateManager.enableTexture();
+        InputStream var5 = null;
+
+        try {
+            var5 = this.defaultResourcePack.open(MOJANG_LOGO_TEXTURE);
+            this.mojang = var1.registerDynamicTexture("logo", new NativeImageBackedTexture(ImageIO.read(var5)));
+            var1.bindTexture(this.mojang);
+        } catch (IOException var12) {
+            LOGGER.error("Unable to load logo: " + MOJANG_LOGO_TEXTURE, var12);
+        } finally {
+            IOUtils.closeQuietly(var5);
+        }
+
+        Tessellator var6 = Tessellator.getInstance();
+        BufferBuilder var7 = var6.getBuffer();
+        var7.method_21806();
+        var7.method_21807(16777215);
+        var7.method_9728(0.0, this.height, 0.0, 0.0, 0.0);
+        var7.method_9728(this.width, this.height, 0.0, 0.0, 0.0);
+        var7.method_9728(this.width, 0.0, 0.0, 0.0, 0.0);
+        var7.method_9728(0.0, 0.0, 0.0, 0.0, 0.0);
+        var6.method_9927();
+        GlStateManager.color(1.0F, 1.0F, 1.0F, 1.0F);
+        var7.method_21807(16777215);
+        short var8 = 256;
+        short var9 = 256;
+        this.method_9382((var2.getWidth() - var8) / 2, (var2.getHeight() - var9) / 2, 0, 0, var8, var9);
+        GlStateManager.disableLighting();
+        GlStateManager.disableFog();
+        var4.unbind();
+        var4.draw(var2.getWidth() * var3, var2.getHeight() * var3);
+        GlStateManager.enableAlphaTest();
+        GlStateManager.alphaFunc(516, 0.1F);
+        this.updateDisplay();
+    }
+
+    public void method_9382(int var1, int var2, int var3, int var4, int var5, int var6) {
+        float var7 = 0.00390625F;
+        float var8 = 0.00390625F;
+        BufferBuilder var9 = Tessellator.getInstance().getBuffer();
+        var9.method_21806();
+        var9.method_9728(var1 + 0, var2 + var6, 0.0, (var3 + 0) * var7, (var4 + var6) * var8);
+        var9.method_9728(var1 + var5, var2 + var6, 0.0, (var3 + var5) * var7, (var4 + var6) * var8);
+        var9.method_9728(var1 + var5, var2 + 0, 0.0, (var3 + var5) * var7, (var4 + 0) * var8);
+        var9.method_9728(var1 + 0, var2 + 0, 0.0, (var3 + 0) * var7, (var4 + 0) * var8);
+        Tessellator.getInstance().method_9927();
+    }
+
+    public LevelStorageAccess getCurrentSave() {
+        return this.currentSave;
+    }
+
+    public void setScreen(Screen var1) {
+        if (this.currentScreen != null) {
+            this.currentScreen.removed();
+        }
+
+        if (var1 == null && this.world == null) {
+            var1 = new TitleScreen();
+        } else if (var1 == null && this.player.getHealth() <= 0.0F) {
+            var1 = new DeathScreen();
+        }
+
+        if (var1 instanceof TitleScreen) {
+            this.options.debugEnabled = false;
+            this.inGameHud.getChatHud().clear();
+        }
+
+        this.currentScreen = var1;
+        if (var1 != null) {
+            this.grabMouse();
+            Window var2 = new Window(this, this.width, this.height);
+            int var3 = var2.getWidth();
+            int var4 = var2.getHeight();
+            var1.init(this, var3, var4);
+            this.skipGameRender = false;
+        } else {
+            this.soundManager.resumeAll();
+            this.closeScreen();
+        }
+    }
+
+    private void setGlErrorMessage(String var1) {
+        if (this.glErrors) {
+            int var2 = GL11.glGetError();
+            if (var2 != 0) {
+                String var3 = GLU.gluErrorString(var2);
+                LOGGER.error("########## GL ERROR ##########");
+                LOGGER.error("@ " + var1);
+                LOGGER.error(var2 + ": " + var3);
+            }
+        }
+    }
+
+    public void stop() {
+        try {
+            this.twitchStreamProvider.stop();
+            LOGGER.info("Stopping!");
+
+            try {
+                this.connect(null);
+            } catch (Throwable var5) {
+            }
+
+            this.soundManager.close();
+        } finally {
+            Display.destroy();
+            if (!this.crashed) {
+                System.exit(0);
+            }
+        }
+
+        System.gc();
+    }
+
+    private void runGameLoop() {
         this.profiler.push("root");
         if (Display.isCreated() && Display.isCloseRequested()) {
             this.scheduleStop();
@@ -747,12 +818,15 @@ public class MinecraftClient implements Snoopable {
             this.ticker.tick();
         }
 
-        if ((this.world == null || this.currentScreen == null) && this.field_3789) {
-            this.field_3789 = false;
-            this.reloadResources();
+        this.profiler.push("scheduledExecutables");
+        synchronized (this.tasks) {
+            while (!this.tasks.isEmpty()) {
+                ((FutureTask)this.tasks.poll()).run();
+            }
         }
 
-        long var5 = System.nanoTime();
+        this.profiler.pop();
+        long var7 = System.nanoTime();
         this.profiler.push("tick");
 
         for (int var3 = 0; var3 < this.ticker.ticksThisFrame; var3++) {
@@ -760,42 +834,36 @@ public class MinecraftClient implements Snoopable {
         }
 
         this.profiler.swap("preRenderErrors");
-        long var6 = System.nanoTime() - var5;
+        long var8 = System.nanoTime() - var7;
         this.setGlErrorMessage("Pre render");
-        BlockRenderer.field_2047 = this.options.fancyGraphics;
         this.profiler.swap("sound");
-        this.soundManager.updateListenerPosition(this.field_3805, this.ticker.tickDelta);
+        this.soundManager.updateListenerPosition(this.player, this.ticker.tickDelta);
         this.profiler.pop();
         this.profiler.push("render");
-        GL11.glPushMatrix();
-        GL11.glClear(16640);
+        GlStateManager.pushMatrix();
+        GlStateManager.clear(16640);
         this.fbo.bind(true);
         this.profiler.push("display");
-        GL11.glEnable(3553);
-        if (this.field_3805 != null && this.field_3805.isInsideWall()) {
+        GlStateManager.enableTexture();
+        if (this.player != null && this.player.isInsideWall()) {
             this.options.perspective = 0;
         }
 
         this.profiler.pop();
         if (!this.skipGameRender) {
             this.profiler.swap("gameRenderer");
-            this.gameRenderer.renderGui(this.ticker.tickDelta);
+            this.gameRenderer.method_9775(this.ticker.tickDelta);
             this.profiler.pop();
         }
 
-        GL11.glFlush();
         this.profiler.pop();
-        if (!Display.isActive() && this.fullscreen) {
-            this.toggleFullscreen();
-        }
-
-        if (this.options.debugEnabled && this.options.debugProfilerEnabled) {
+        if (this.options.debugEnabled && this.options.debugProfilerEnabled && !this.options.hudHidden) {
             if (!this.profiler.enabled) {
                 this.profiler.reset();
             }
 
             this.profiler.enabled = true;
-            this.drawProfilerResults(var6);
+            this.drawProfilerResults(var8);
         } else {
             this.profiler.enabled = false;
             this.debugTime = System.nanoTime();
@@ -803,15 +871,15 @@ public class MinecraftClient implements Snoopable {
 
         this.notification.tick();
         this.fbo.unbind();
-        GL11.glPopMatrix();
-        GL11.glPushMatrix();
+        GlStateManager.popMatrix();
+        GlStateManager.pushMatrix();
         this.fbo.draw(this.width, this.height);
-        GL11.glPopMatrix();
-        GL11.glPushMatrix();
+        GlStateManager.popMatrix();
+        GlStateManager.pushMatrix();
         this.gameRenderer.renderStreamIndicator(this.ticker.tickDelta);
-        GL11.glPopMatrix();
+        GlStateManager.popMatrix();
         this.profiler.push("root");
-        this.method_6648();
+        this.updateDisplay();
         Thread.yield();
         this.profiler.push("stream");
         this.profiler.push("update");
@@ -822,12 +890,22 @@ public class MinecraftClient implements Snoopable {
         this.profiler.pop();
         this.setGlErrorMessage("Post render");
         this.fpsCounter++;
-        this.paused = this.isInSingleplayer() && this.currentScreen != null && this.currentScreen.method_21940() && !this.server.isPublished();
+        this.paused = this.isInSingleplayer() && this.currentScreen != null && this.currentScreen.shouldPauseGame() && !this.server.isPublished();
 
         while (getTime() >= this.time + 1000L) {
             currentFps = this.fpsCounter;
-            this.fpsDebugString = currentFps + " fps, " + BufferBuilder.field_1780 + " chunk updates";
-            BufferBuilder.field_1780 = 0;
+            this.fpsDebugString = String.format(
+                "%d fps (%d chunk update%s) T: %s%s%s%s%s",
+                currentFps,
+                BuiltChunk.chunkUpdates,
+                BuiltChunk.chunkUpdates != 1 ? "s" : "",
+                this.options.maxFramerate == GameOption.FRAMERATE_LIMIT.method_6663() ? "inf" : this.options.maxFramerate,
+                this.options.vsync ? " vsync" : "",
+                this.options.fancyGraphics ? "" : " fast",
+                this.options.entityShadows ? " clouds" : "",
+                GLX.supportsVbo() ? " vbo" : ""
+            );
+            BuiltChunk.chunkUpdates = 0;
             this.time += 1000L;
             this.fpsCounter = 0;
             this.snooper.addCpuInfo();
@@ -836,14 +914,23 @@ public class MinecraftClient implements Snoopable {
             }
         }
 
-        this.profiler.pop();
         if (this.isFramerateValid()) {
+            this.profiler.push("fpslimit_wait");
             Display.sync(this.getMaxFramerate());
+            this.profiler.pop();
         }
+
+        this.profiler.pop();
     }
 
-    public void method_6648() {
+    public void updateDisplay() {
+        this.profiler.push("display_update");
         Display.update();
+        this.profiler.pop();
+        this.updateWindow();
+    }
+
+    protected void updateWindow() {
         if (!this.fullscreen && Display.wasResized()) {
             int var1 = this.width;
             int var2 = this.height;
@@ -875,13 +962,6 @@ public class MinecraftClient implements Snoopable {
         try {
             memoryReservedForCrash = new byte[0];
             this.worldRenderer.cleanUp();
-        } catch (Throwable var4) {
-        }
-
-        try {
-            System.gc();
-            Box.method_22400().method_22404();
-            this.world.method_22399().method_22409();
         } catch (Throwable var3) {
         }
 
@@ -919,103 +999,104 @@ public class MinecraftClient implements Snoopable {
         if (this.profiler.enabled) {
             List var3 = this.profiler.getData(this.openProfilerSection);
             class_840 var4 = (class_840)var3.remove(0);
-            GL11.glClear(256);
-            GL11.glMatrixMode(5889);
-            GL11.glEnable(2903);
-            GL11.glLoadIdentity();
-            GL11.glOrtho(0.0, this.width, this.height, 0.0, 1000.0, 3000.0);
-            GL11.glMatrixMode(5888);
-            GL11.glLoadIdentity();
-            GL11.glTranslatef(0.0F, 0.0F, -2000.0F);
+            GlStateManager.clear(256);
+            GlStateManager.matrixMode(5889);
+            GlStateManager.enableColorMaterial();
+            GlStateManager.loadIdentity();
+            GlStateManager.ortho(0.0, this.width, this.height, 0.0, 1000.0, 3000.0);
+            GlStateManager.matrixMode(5888);
+            GlStateManager.loadIdentity();
+            GlStateManager.translate(0.0F, 0.0F, -2000.0F);
             GL11.glLineWidth(1.0F);
-            GL11.glDisable(3553);
-            Tessellator var5 = Tessellator.INSTANCE;
-            short var6 = 160;
-            int var7 = this.width - var6 - 10;
-            int var8 = this.height - var6 * 2;
-            GL11.glEnable(3042);
-            var5.begin();
-            var5.color(0, 200);
-            var5.vertex(var7 - var6 * 1.1F, var8 - var6 * 0.6F - 16.0F, 0.0);
-            var5.vertex(var7 - var6 * 1.1F, var8 + var6 * 2, 0.0);
-            var5.vertex(var7 + var6 * 1.1F, var8 + var6 * 2, 0.0);
-            var5.vertex(var7 + var6 * 1.1F, var8 - var6 * 0.6F - 16.0F, 0.0);
-            var5.end();
-            GL11.glDisable(3042);
-            double var9 = 0.0;
+            GlStateManager.disableTexture();
+            Tessellator var5 = Tessellator.getInstance();
+            BufferBuilder var6 = var5.getBuffer();
+            short var7 = 160;
+            int var8 = this.width - var7 - 10;
+            int var9 = this.height - var7 * 2;
+            GlStateManager.enableBlend();
+            var6.method_21806();
+            var6.method_21800(0, 200);
+            var6.method_9742(var8 - var7 * 1.1F, var9 - var7 * 0.6F - 16.0F, 0.0);
+            var6.method_9742(var8 - var7 * 1.1F, var9 + var7 * 2, 0.0);
+            var6.method_9742(var8 + var7 * 1.1F, var9 + var7 * 2, 0.0);
+            var6.method_9742(var8 + var7 * 1.1F, var9 - var7 * 0.6F - 16.0F, 0.0);
+            var5.method_9927();
+            GlStateManager.disableBlend();
+            double var10 = 0.0;
 
-            for (int var11 = 0; var11 < var3.size(); var11++) {
-                class_840 var12 = (class_840)var3.get(var11);
-                int var13 = MathHelper.floor(var12.field_3095 / 4.0) + 1;
-                var5.begin(6);
-                var5.color(var12.method_2361());
-                var5.vertex(var7, var8, 0.0);
+            for (int var12 = 0; var12 < var3.size(); var12++) {
+                class_840 var13 = (class_840)var3.get(var12);
+                int var14 = MathHelper.floor(var13.field_3095 / 4.0) + 1;
+                var6.method_9737(6);
+                var6.method_21807(var13.method_2361());
+                var6.method_9742(var8, var9, 0.0);
 
-                for (int var14 = var13; var14 >= 0; var14--) {
-                    float var15 = (float)((var9 + var12.field_3095 * var14 / var13) * (float) Math.PI * 2.0 / 100.0);
-                    float var16 = MathHelper.sin(var15) * var6;
-                    float var17 = MathHelper.cos(var15) * var6 * 0.5F;
-                    var5.vertex(var7 + var16, var8 - var17, 0.0);
+                for (int var15 = var14; var15 >= 0; var15--) {
+                    float var16 = (float)((var10 + var13.field_3095 * var15 / var14) * (float) Math.PI * 2.0 / 100.0);
+                    float var17 = MathHelper.sin(var16) * var7;
+                    float var18 = MathHelper.cos(var16) * var7 * 0.5F;
+                    var6.method_9742(var8 + var17, var9 - var18, 0.0);
                 }
 
-                var5.end();
-                var5.begin(5);
-                var5.color((var12.method_2361() & 16711422) >> 1);
+                var5.method_9927();
+                var6.method_9737(5);
+                var6.method_21807((var13.method_2361() & 16711422) >> 1);
 
-                for (int var25 = var13; var25 >= 0; var25--) {
-                    float var31 = (float)((var9 + var12.field_3095 * var25 / var13) * (float) Math.PI * 2.0 / 100.0);
-                    float var32 = MathHelper.sin(var31) * var6;
-                    float var33 = MathHelper.cos(var31) * var6 * 0.5F;
-                    var5.vertex(var7 + var32, var8 - var33, 0.0);
-                    var5.vertex(var7 + var32, var8 - var33 + 10.0F, 0.0);
+                for (int var26 = var14; var26 >= 0; var26--) {
+                    float var32 = (float)((var10 + var13.field_3095 * var26 / var14) * (float) Math.PI * 2.0 / 100.0);
+                    float var33 = MathHelper.sin(var32) * var7;
+                    float var34 = MathHelper.cos(var32) * var7 * 0.5F;
+                    var6.method_9742(var8 + var33, var9 - var34, 0.0);
+                    var6.method_9742(var8 + var33, var9 - var34 + 10.0F, 0.0);
                 }
 
-                var5.end();
-                var9 += var12.field_3095;
+                var5.method_9927();
+                var10 += var13.field_3095;
             }
 
-            DecimalFormat var18 = new DecimalFormat("##0.00");
-            GL11.glEnable(3553);
-            String var19 = "";
+            DecimalFormat var19 = new DecimalFormat("##0.00");
+            GlStateManager.enableTexture();
+            String var20 = "";
             if (!var4.field_3097.equals("unspecified")) {
-                var19 = var19 + "[0] ";
+                var20 = var20 + "[0] ";
             }
 
             if (var4.field_3097.length() == 0) {
-                var19 = var19 + "ROOT ";
+                var20 = var20 + "ROOT ";
             } else {
-                var19 = var19 + var4.field_3097 + " ";
+                var20 = var20 + var4.field_3097 + " ";
             }
 
-            int var23 = 16777215;
-            this.textRenderer.method_956(var19, var7 - var6, var8 - var6 / 2 - 16, var23);
+            int var24 = 16777215;
+            this.textRenderer.drawWithShadow(var20, var8 - var7, var9 - var7 / 2 - 16, var24);
             this.textRenderer
-                .method_956(var19 = var18.format(var4.field_3096) + "%", var7 + var6 - this.textRenderer.getStringWidth(var19), var8 - var6 / 2 - 16, var23);
+                .drawWithShadow(var20 = var19.format(var4.field_3096) + "%", var8 + var7 - this.textRenderer.getStringWidth(var20), var9 - var7 / 2 - 16, var24);
 
-            for (int var22 = 0; var22 < var3.size(); var22++) {
-                class_840 var24 = (class_840)var3.get(var22);
-                String var26 = "";
-                if (var24.field_3097.equals("unspecified")) {
-                    var26 = var26 + "[?] ";
+            for (int var23 = 0; var23 < var3.size(); var23++) {
+                class_840 var25 = (class_840)var3.get(var23);
+                String var27 = "";
+                if (var25.field_3097.equals("unspecified")) {
+                    var27 = var27 + "[?] ";
                 } else {
-                    var26 = var26 + "[" + (var22 + 1) + "] ";
+                    var27 = var27 + "[" + (var23 + 1) + "] ";
                 }
 
-                var26 = var26 + var24.field_3097;
-                this.textRenderer.method_956(var26, var7 - var6, var8 + var6 / 2 + var22 * 8 + 20, var24.method_2361());
+                var27 = var27 + var25.field_3097;
+                this.textRenderer.drawWithShadow(var27, var8 - var7, var9 + var7 / 2 + var23 * 8 + 20, var25.method_2361());
                 this.textRenderer
-                    .method_956(
-                        var26 = var18.format(var24.field_3095) + "%",
-                        var7 + var6 - 50 - this.textRenderer.getStringWidth(var26),
-                        var8 + var6 / 2 + var22 * 8 + 20,
-                        var24.method_2361()
+                    .drawWithShadow(
+                        var27 = var19.format(var25.field_3095) + "%",
+                        var8 + var7 - 50 - this.textRenderer.getStringWidth(var27),
+                        var9 + var7 / 2 + var23 * 8 + 20,
+                        var25.method_2361()
                     );
                 this.textRenderer
-                    .method_956(
-                        var26 = var18.format(var24.field_3096) + "%",
-                        var7 + var6 - this.textRenderer.getStringWidth(var26),
-                        var8 + var6 / 2 + var22 * 8 + 20,
-                        var24.method_2361()
+                    .drawWithShadow(
+                        var27 = var19.format(var25.field_3096) + "%",
+                        var8 + var7 - this.textRenderer.getStringWidth(var27),
+                        var9 + var7 / 2 + var23 * 8 + 20,
+                        var25.method_2361()
                     );
             }
         }
@@ -1058,17 +1139,13 @@ public class MinecraftClient implements Snoopable {
             this.attackCooldown = 0;
         }
 
-        if (this.attackCooldown <= 0) {
+        if (this.attackCooldown <= 0 && !this.player.isUsingItem()) {
             if (var1 && this.result != null && this.result.hitResult == HitResultType.BLOCK) {
-                int var2 = this.result.x;
-                int var3 = this.result.y;
-                int var4 = this.result.z;
-                if (this.world.getBlock(var2, var3, var4).getMaterial() != Material.AIR) {
-                    this.interactionManager.method_1239(var2, var3, var4, this.result.side);
-                    if (this.field_3805.method_4579(var2, var3, var4)) {
-                        this.particleManager.method_1293(var2, var3, var4, this.result.side);
-                        this.field_3805.swingHand();
-                    }
+                BlockPos var2 = this.result.getBlockPos();
+                if (this.world.getBlockState(var2).getBlock().getMaterial() != Material.AIR
+                    && this.interactionManager.updateBlockBreakingProgress(var2, this.result.direction)) {
+                    this.particleManager.addBlockBreakingParticles(var2, this.result.direction);
+                    this.player.swingHand();
                 }
             } else {
                 this.interactionManager.cancelBlockBreaking();
@@ -1078,7 +1155,7 @@ public class MinecraftClient implements Snoopable {
 
     private void doAttack() {
         if (this.attackCooldown <= 0) {
-            this.field_3805.swingHand();
+            this.player.swingHand();
             if (this.result == null) {
                 LOGGER.error("Null returned as 'hitResult', this shouldn't happen!");
                 if (this.interactionManager.hasLimitedAttackSpeed()) {
@@ -1087,18 +1164,18 @@ public class MinecraftClient implements Snoopable {
             } else {
                 switch (this.result.hitResult) {
                     case ENTITY:
-                        this.interactionManager.attackEntity(this.field_3805, this.result.entity);
+                        this.interactionManager.attackEntity(this.player, this.result.entity);
                         break;
                     case BLOCK:
-                        int var1 = this.result.x;
-                        int var2 = this.result.y;
-                        int var3 = this.result.z;
-                        if (this.world.getBlock(var1, var2, var3).getMaterial() == Material.AIR) {
-                            if (this.interactionManager.hasLimitedAttackSpeed()) {
-                                this.attackCooldown = 10;
-                            }
-                        } else {
-                            this.interactionManager.method_1235(var1, var2, var3, this.result.side);
+                        BlockPos var1 = this.result.getBlockPos();
+                        if (this.world.getBlockState(var1).getBlock().getMaterial() != Material.AIR) {
+                            this.interactionManager.attackBlock(var1, this.result.direction);
+                            break;
+                        }
+                    case MISS:
+                    default:
+                        if (this.interactionManager.hasLimitedAttackSpeed()) {
+                            this.attackCooldown = 10;
                         }
                 }
             }
@@ -1108,25 +1185,25 @@ public class MinecraftClient implements Snoopable {
     private void doUse() {
         this.blockPlaceDelay = 4;
         boolean var1 = true;
-        ItemStack var2 = this.field_3805.inventory.getMainHandStack();
+        ItemStack var2 = this.player.inventory.getMainHandStack();
         if (this.result == null) {
             LOGGER.warn("Null returned as 'hitResult', this shouldn't happen!");
         } else {
             switch (this.result.hitResult) {
                 case ENTITY:
-                    if (this.interactionManager.interactEntity(this.field_3805, this.result.entity)) {
+                    if (this.interactionManager.interactEntityAtLocation(this.player, this.result.entity, this.result)) {
+                        var1 = false;
+                    } else if (this.interactionManager.interactEntity(this.player, this.result.entity)) {
                         var1 = false;
                     }
                     break;
                 case BLOCK:
-                    int var3 = this.result.x;
-                    int var4 = this.result.y;
-                    int var5 = this.result.z;
-                    if (this.world.getBlock(var3, var4, var5).getMaterial() != Material.AIR) {
-                        int var6 = var2 != null ? var2.count : 0;
-                        if (this.interactionManager.method_1229(this.field_3805, this.world, var2, var3, var4, var5, this.result.side, this.result.pos)) {
+                    BlockPos var3 = this.result.getBlockPos();
+                    if (this.world.getBlockState(var3).getBlock().getMaterial() != Material.AIR) {
+                        int var4 = var2 != null ? var2.count : 0;
+                        if (this.interactionManager.onRightClick(this.player, this.world, var2, var3, this.result.direction, this.result.pos)) {
                             var1 = false;
-                            this.field_3805.swingHand();
+                            this.player.swingHand();
                         }
 
                         if (var2 == null) {
@@ -1134,8 +1211,8 @@ public class MinecraftClient implements Snoopable {
                         }
 
                         if (var2.count == 0) {
-                            this.field_3805.inventory.main[this.field_3805.inventory.selectedSlot] = null;
-                        } else if (var2.count != var6 || this.interactionManager.hasCreativeInventory()) {
+                            this.player.inventory.main[this.player.inventory.selectedSlot] = null;
+                        } else if (var2.count != var4 || this.interactionManager.hasCreativeInventory()) {
                             this.gameRenderer.firstPersonRenderer.resetEquipProgress();
                         }
                     }
@@ -1143,8 +1220,8 @@ public class MinecraftClient implements Snoopable {
         }
 
         if (var1) {
-            ItemStack var7 = this.field_3805.inventory.getMainHandStack();
-            if (var7 != null && this.interactionManager.interactItem(this.field_3805, this.world, var7)) {
+            ItemStack var5 = this.player.inventory.getMainHandStack();
+            if (var5 != null && this.interactionManager.interactItem(this.player, this.world, var5)) {
                 this.gameRenderer.firstPersonRenderer.resetEquipProgress2();
             }
         }
@@ -1153,6 +1230,7 @@ public class MinecraftClient implements Snoopable {
     public void toggleFullscreen() {
         try {
             this.fullscreen = !this.fullscreen;
+            this.options.fullscreen = this.fullscreen;
             if (this.fullscreen) {
                 this.updateDisplayMode();
                 this.width = Display.getDisplayMode().getWidth();
@@ -1185,20 +1263,18 @@ public class MinecraftClient implements Snoopable {
 
             Display.setFullscreen(this.fullscreen);
             Display.setVSyncEnabled(this.options.vsync);
-            this.method_6648();
+            this.updateDisplay();
         } catch (Exception var2) {
             LOGGER.error("Couldn't toggle fullscreen", var2);
         }
     }
 
     private void onResolutionChanged(int var1, int var2) {
-        this.width = var1 <= 0 ? 1 : var1;
-        this.height = var2 <= 0 ? 1 : var2;
+        this.width = Math.max(1, var1);
+        this.height = Math.max(1, var2);
         if (this.currentScreen != null) {
             Window var3 = new Window(this, var1, var2);
-            int var4 = var3.getWidth();
-            int var5 = var3.getHeight();
-            this.currentScreen.method_21929(this, var4, var5);
+            this.currentScreen.resize(this, var3.getWidth(), var3.getHeight());
         }
 
         this.loadingScreenRenderer = new LoadingScreenRenderer(this);
@@ -1222,9 +1298,9 @@ public class MinecraftClient implements Snoopable {
             this.inGameHud.tick();
         }
 
-        this.profiler.swap("pick");
+        this.profiler.pop();
         this.gameRenderer.updateTargetedEntity(1.0F);
-        this.profiler.swap("gameMode");
+        this.profiler.push("gameMode");
         if (!this.paused && this.world != null) {
             this.interactionManager.tick();
         }
@@ -1234,13 +1310,13 @@ public class MinecraftClient implements Snoopable {
             this.textureManager.tick();
         }
 
-        if (this.currentScreen == null && this.field_3805 != null) {
-            if (this.field_3805.getHealth() <= 0.0F) {
+        if (this.currentScreen == null && this.player != null) {
+            if (this.player.getHealth() <= 0.0F) {
                 this.setScreen(null);
-            } else if (this.field_3805.isSleeping() && this.world != null) {
+            } else if (this.player.isSleeping() && this.world != null) {
                 this.setScreen(new SleepingChatScreen());
             }
-        } else if (this.currentScreen != null && this.currentScreen instanceof SleepingChatScreen && !this.field_3805.isSleeping()) {
+        } else if (this.currentScreen != null && this.currentScreen instanceof SleepingChatScreen && !this.player.isSleeping()) {
             this.setScreen(null);
         }
 
@@ -1250,51 +1326,54 @@ public class MinecraftClient implements Snoopable {
 
         if (this.currentScreen != null) {
             try {
-                this.currentScreen.method_21942();
-            } catch (Throwable var6) {
-                CrashReport var2 = CrashReport.create(var6, "Updating screen events");
+                this.currentScreen.handleInput();
+            } catch (Throwable var7) {
+                CrashReport var2 = CrashReport.create(var7, "Updating screen events");
                 CrashReportSection var3 = var2.addElement("Affected screen");
-                var3.add("Screen name", new HandlingScreenNameProvider(this));
+                var3.add("Screen name", new class_4726(this));
                 throw new CrashException(var2);
             }
 
             if (this.currentScreen != null) {
                 try {
-                    this.currentScreen.method_21936();
-                } catch (Throwable var5) {
-                    CrashReport var12 = CrashReport.create(var5, "Ticking screen");
-                    CrashReportSection var15 = var12.addElement("Affected screen");
-                    var15.add("Screen name", new TickingScreenNameProvider(this));
+                    this.currentScreen.tick();
+                } catch (Throwable var6) {
+                    CrashReport var12 = CrashReport.create(var6, "Ticking screen");
+                    CrashReportSection var17 = var12.addElement("Affected screen");
+                    var17.add("Screen name", new class_4727(this));
                     throw new CrashException(var12);
                 }
             }
         }
 
-        if (this.currentScreen == null || this.currentScreen.field_22539) {
+        if (this.currentScreen == null || this.currentScreen.passEvents) {
             this.profiler.swap("mouse");
 
             while (Mouse.next()) {
                 int var1 = Mouse.getEventButton();
                 KeyBinding.setKeyPressed(var1 - 100, Mouse.getEventButtonState());
                 if (Mouse.getEventButtonState()) {
-                    KeyBinding.onKeyPressed(var1 - 100);
+                    if (this.player.isSpectator() && var1 == 2) {
+                        this.inGameHud.getSpectatorHud().useSelectedCommand();
+                    } else {
+                        KeyBinding.onKeyPressed(var1 - 100);
+                    }
                 }
 
                 long var13 = getTime() - this.sysTime;
                 if (var13 <= 200L) {
                     int var4 = Mouse.getEventDWheel();
                     if (var4 != 0) {
-                        this.field_3805.inventory.scrollInHotbar(var4);
-                        if (this.options.field_953) {
-                            if (var4 > 0) {
-                                var4 = 1;
+                        if (this.player.isSpectator()) {
+                            var4 = var4 < 0 ? -1 : 1;
+                            if (this.inGameHud.getSpectatorHud().isOpen()) {
+                                this.inGameHud.getSpectatorHud().cycleSlot(-var4);
+                            } else {
+                                float var5 = MathHelper.clamp(this.player.abilities.getFlySpeed() + var4 * 0.005F, 0.0F, 0.2F);
+                                this.player.abilities.setFlySpeed(var5);
                             }
-
-                            if (var4 < 0) {
-                                var4 = -1;
-                            }
-
-                            this.options.field_956 += var4 * 0.25F;
+                        } else {
+                            this.player.inventory.scrollInHotbar(var4);
                         }
                     }
 
@@ -1303,7 +1382,7 @@ public class MinecraftClient implements Snoopable {
                             this.closeScreen();
                         }
                     } else if (this.currentScreen != null) {
-                        this.currentScreen.method_21938();
+                        this.currentScreen.handleMouse();
                     }
                 }
             }
@@ -1315,9 +1394,10 @@ public class MinecraftClient implements Snoopable {
             this.profiler.swap("keyboard");
 
             while (Keyboard.next()) {
-                KeyBinding.setKeyPressed(Keyboard.getEventKey(), Keyboard.getEventKeyState());
+                int var9 = Keyboard.getEventKey() == 0 ? Keyboard.getEventCharacter() + 256 : Keyboard.getEventKey();
+                KeyBinding.setKeyPressed(var9, Keyboard.getEventKeyState());
                 if (Keyboard.getEventKeyState()) {
-                    KeyBinding.onKeyPressed(Keyboard.getEventKey());
+                    KeyBinding.onKeyPressed(var9);
                 }
 
                 if (this.f3CTime > 0L) {
@@ -1334,61 +1414,86 @@ public class MinecraftClient implements Snoopable {
 
                 this.handleKeyInput();
                 if (Keyboard.getEventKeyState()) {
-                    if (Keyboard.getEventKey() == 62 && this.gameRenderer != null) {
-                        this.gameRenderer.disableShader();
+                    if (var9 == 62 && this.gameRenderer != null) {
+                        this.gameRenderer.toggleShadersEnabled();
                     }
 
                     if (this.currentScreen != null) {
-                        this.currentScreen.method_21943();
+                        this.currentScreen.handleKeyboard();
                     } else {
-                        if (Keyboard.getEventKey() == 1) {
+                        if (var9 == 1) {
                             this.openGameMenuScreen();
                         }
 
-                        if (Keyboard.getEventKey() == 31 && Keyboard.isKeyDown(61)) {
+                        if (var9 == 32 && Keyboard.isKeyDown(61) && this.inGameHud != null) {
+                            this.inGameHud.getChatHud().clear();
+                        }
+
+                        if (var9 == 31 && Keyboard.isKeyDown(61)) {
                             this.reloadResources();
                         }
 
-                        if (Keyboard.getEventKey() == 20 && Keyboard.isKeyDown(61)) {
+                        if (var9 == 17 && Keyboard.isKeyDown(61)) {
+                        }
+
+                        if (var9 == 18 && Keyboard.isKeyDown(61)) {
+                        }
+
+                        if (var9 == 47 && Keyboard.isKeyDown(61)) {
+                        }
+
+                        if (var9 == 38 && Keyboard.isKeyDown(61)) {
+                        }
+
+                        if (var9 == 22 && Keyboard.isKeyDown(61)) {
+                        }
+
+                        if (var9 == 20 && Keyboard.isKeyDown(61)) {
                             this.reloadResources();
                         }
 
-                        if (Keyboard.getEventKey() == 33 && Keyboard.isKeyDown(61)) {
-                            boolean var8 = Keyboard.isKeyDown(42) | Keyboard.isKeyDown(54);
-                            this.options.setOption(GameOption.RENDER_DISTANCE, var8 ? -1 : 1);
+                        if (var9 == 33 && Keyboard.isKeyDown(61)) {
+                            boolean var14 = Keyboard.isKeyDown(42) | Keyboard.isKeyDown(54);
+                            this.options.setOption(GameOption.RENDER_DISTANCE, var14 ? -1 : 1);
                         }
 
-                        if (Keyboard.getEventKey() == 30 && Keyboard.isKeyDown(61)) {
+                        if (var9 == 30 && Keyboard.isKeyDown(61)) {
                             this.worldRenderer.reload();
                         }
 
-                        if (Keyboard.getEventKey() == 35 && Keyboard.isKeyDown(61)) {
+                        if (var9 == 35 && Keyboard.isKeyDown(61)) {
                             this.options.advancedItemTooltips = !this.options.advancedItemTooltips;
                             this.options.save();
                         }
 
-                        if (Keyboard.getEventKey() == 48 && Keyboard.isKeyDown(61)) {
-                            EntityRenderDispatcher.renderHitboxes = !EntityRenderDispatcher.renderHitboxes;
+                        if (var9 == 48 && Keyboard.isKeyDown(61)) {
+                            this.entityRenderDispatcher.setRenderHitboxes(!this.entityRenderDispatcher.getRenderHitboxes());
                         }
 
-                        if (Keyboard.getEventKey() == 25 && Keyboard.isKeyDown(61)) {
+                        if (var9 == 25 && Keyboard.isKeyDown(61)) {
                             this.options.pauseOnLostFocus = !this.options.pauseOnLostFocus;
                             this.options.save();
                         }
 
-                        if (Keyboard.getEventKey() == 59) {
+                        if (var9 == 59) {
                             this.options.hudHidden = !this.options.hudHidden;
                         }
 
-                        if (Keyboard.getEventKey() == 61) {
+                        if (var9 == 61) {
                             this.options.debugEnabled = !this.options.debugEnabled;
-                            this.options.debugProfilerEnabled = Screen.method_21945();
+                            this.options.debugProfilerEnabled = Screen.hasShiftDown();
                         }
 
                         if (this.options.togglePerspectiveKey.wasPressed()) {
                             this.options.perspective++;
                             if (this.options.perspective > 2) {
                                 this.options.perspective = 0;
+                            }
+
+                            if (this.options.perspective == 0) {
+                                this.gameRenderer.onCameraEntitySet(this.getCameraEntity());
+                            } else if (this.options.perspective == 1) {
+                                this.gameRenderer.onCameraEntitySet(null);
                             }
                         }
 
@@ -1398,13 +1503,13 @@ public class MinecraftClient implements Snoopable {
                     }
 
                     if (this.options.debugEnabled && this.options.debugProfilerEnabled) {
-                        if (Keyboard.getEventKey() == 11) {
+                        if (var9 == 11) {
                             this.handleProfilerKeyPress(0);
                         }
 
-                        for (int var9 = 0; var9 < 9; var9++) {
-                            if (Keyboard.getEventKey() == 2 + var9) {
-                                this.handleProfilerKeyPress(var9 + 1);
+                        for (int var15 = 0; var15 < 9; var15++) {
+                            if (var9 == 2 + var15) {
+                                this.handleProfilerKeyPress(var15 + 1);
                             }
                         }
                     }
@@ -1413,7 +1518,11 @@ public class MinecraftClient implements Snoopable {
 
             for (int var10 = 0; var10 < 9; var10++) {
                 if (this.options.hotbarKeys[var10].wasPressed()) {
-                    this.field_3805.inventory.selectedSlot = var10;
+                    if (this.player.isSpectator()) {
+                        this.inGameHud.getSpectatorHud().selectSlot(var10);
+                    } else {
+                        this.player.inventory.selectedSlot = var10;
+                    }
                 }
             }
 
@@ -1421,15 +1530,17 @@ public class MinecraftClient implements Snoopable {
 
             while (this.options.inventoryKey.wasPressed()) {
                 if (this.interactionManager.hasRidingInventory()) {
-                    this.field_3805.method_5712();
+                    this.player.openRidingInventory();
                 } else {
                     this.getNetworkHandler().sendPacket(new ClientStatusC2SPacket(class_2055.OPEN_INVENTORY_ACHIEVEMENT));
-                    this.setScreen(new SurvivalInventoryScreen(this.field_3805));
+                    this.setScreen(new SurvivalInventoryScreen(this.player));
                 }
             }
 
             while (this.options.dropKey.wasPressed()) {
-                this.field_3805.dropSelectedItem(Screen.method_21944());
+                if (!this.player.isSpectator()) {
+                    this.player.dropSelectedItem(Screen.hasControlDown());
+                }
             }
 
             while (this.options.chatKey.wasPressed() && var11) {
@@ -1440,9 +1551,9 @@ public class MinecraftClient implements Snoopable {
                 this.setScreen(new ChatScreen("/"));
             }
 
-            if (this.field_3805.isUsingItem()) {
+            if (this.player.isUsingItem()) {
                 if (!this.options.useKey.isPressed()) {
-                    this.interactionManager.stopUsingItem(this.field_3805);
+                    this.interactionManager.stopUsingItem(this.player);
                 }
 
                 while (this.options.attackKey.wasPressed()) {
@@ -1467,7 +1578,7 @@ public class MinecraftClient implements Snoopable {
                 }
             }
 
-            if (this.options.useKey.isPressed() && this.blockPlaceDelay == 0 && !this.field_3805.isUsingItem()) {
+            if (this.options.useKey.isPressed() && this.blockPlaceDelay == 0 && !this.player.isUsingItem()) {
                 this.doUse();
             }
 
@@ -1475,11 +1586,11 @@ public class MinecraftClient implements Snoopable {
         }
 
         if (this.world != null) {
-            if (this.field_3805 != null) {
+            if (this.player != null) {
                 this.joinPlayerCounter++;
                 if (this.joinPlayerCounter == 30) {
                     this.joinPlayerCounter = 0;
-                    this.world.loadEntity(this.field_3805);
+                    this.world.loadEntity(this.player);
                 }
             }
 
@@ -1495,8 +1606,8 @@ public class MinecraftClient implements Snoopable {
 
             this.profiler.swap("level");
             if (!this.paused) {
-                if (this.world.field_4553 > 0) {
-                    this.world.field_4553--;
+                if (this.world.getLightningTicksLeft() > 0) {
+                    this.world.setLightningTicksLeft(this.world.getLightningTicksLeft() - 1);
                 }
 
                 this.world.tickEntities();
@@ -1510,26 +1621,26 @@ public class MinecraftClient implements Snoopable {
 
         if (this.world != null) {
             if (!this.paused) {
-                this.world.setMobSpawning(this.world.difficulty != Difficulty.PEACEFUL, true);
+                this.world.setMobSpawning(this.world.getGlobalDifficulty() != Difficulty.PEACEFUL, true);
 
                 try {
                     this.world.tick();
-                } catch (Throwable var7) {
-                    CrashReport var14 = CrashReport.create(var7, "Exception in world tick");
+                } catch (Throwable var8) {
+                    CrashReport var16 = CrashReport.create(var8, "Exception in world tick");
                     if (this.world == null) {
-                        CrashReportSection var16 = var14.addElement("Affected level");
-                        var16.add("Problem", "Level is null!");
+                        CrashReportSection var18 = var16.addElement("Affected level");
+                        var18.add("Problem", "Level is null!");
                     } else {
-                        this.world.addToCrashReport(var14);
+                        this.world.addToCrashReport(var16);
                     }
 
-                    throw new CrashException(var14);
+                    throw new CrashException(var16);
                 }
             }
 
             this.profiler.swap("animateTick");
             if (!this.paused && this.world != null) {
-                this.world.spawnRandomParticles(MathHelper.floor(this.field_3805.x), MathHelper.floor(this.field_3805.y), MathHelper.floor(this.field_3805.z));
+                this.world.spawnRandomParticles(MathHelper.floor(this.player.x), MathHelper.floor(this.player.y), MathHelper.floor(this.player.z));
             }
 
             this.profiler.swap("particles");
@@ -1591,7 +1702,7 @@ public class MinecraftClient implements Snoopable {
         SocketAddress var11 = this.server.getNetworkIo().bindLocal();
         ClientConnection var12 = ClientConnection.connectLocal(var11);
         var12.setPacketListener(new ClientLoginNetworkHandler(var12, this, null));
-        var12.send(new HandshakeC2SPacket(4, var11.toString(), 0, NetworkState.LOGIN));
+        var12.send(new HandshakeC2SPacket(47, var11.toString(), 0, NetworkState.LOGIN));
         var12.send(new LoginHelloC2SPacket(this.getSession().getProfile()));
         this.clientConnection = var12;
     }
@@ -1607,8 +1718,9 @@ public class MinecraftClient implements Snoopable {
                 var3.clearWorld();
             }
 
-            if (this.server != null) {
+            if (this.server != null && this.server.hasGameDir()) {
                 this.server.stopRunning();
+                this.server.setIntegratedInstance();
             }
 
             this.server = null;
@@ -1616,7 +1728,7 @@ public class MinecraftClient implements Snoopable {
             this.gameRenderer.getMapRenderer().clearStateTextures();
         }
 
-        this.field_6279 = null;
+        this.cameraEntity = null;
         this.clientConnection = null;
         if (this.loadingScreenRenderer != null) {
             this.loadingScreenRenderer.setTitleAndTask(var2);
@@ -1625,10 +1737,10 @@ public class MinecraftClient implements Snoopable {
 
         if (var1 == null && this.world != null) {
             if (this.loader.getServerContainer() != null) {
-                this.method_6624();
+                this.loader.clear();
+                this.reloadResourcesConcurrently();
             }
 
-            this.loader.clear();
             this.setCurrentServerEntry(null);
             this.isIntegratedServerRunning = false;
         }
@@ -1644,39 +1756,23 @@ public class MinecraftClient implements Snoopable {
                 this.particleManager.setWorld(var1);
             }
 
-            if (this.field_3805 == null) {
-                this.field_3805 = this.interactionManager.method_1232(var1, new StatHandler());
-                this.interactionManager.flipPlayer(this.field_3805);
+            if (this.player == null) {
+                this.player = this.interactionManager.createPlayer(var1, new StatHandler());
+                this.interactionManager.flipPlayer(this.player);
             }
 
-            this.field_3805.afterSpawn();
-            var1.spawnEntity(this.field_3805);
-            this.field_3805.input = new KeyboardInput(this.options);
-            this.interactionManager.copyAbilities(this.field_3805);
-            this.field_6279 = this.field_3805;
+            this.player.afterSpawn();
+            var1.spawnEntity(this.player);
+            this.player.input = new KeyboardInput(this.options);
+            this.interactionManager.copyAbilities(this.player);
+            this.cameraEntity = this.player;
         } else {
             this.currentSave.clearAll();
-            this.field_3805 = null;
+            this.player = null;
         }
 
         System.gc();
         this.sysTime = 0L;
-    }
-
-    public String method_2955() {
-        return this.worldRenderer.getChunksDebugString();
-    }
-
-    public String method_2956() {
-        return this.worldRenderer.getEntitiesDebugString();
-    }
-
-    public String method_2957() {
-        return this.world.getDebugString();
-    }
-
-    public String method_2958() {
-        return "P: " + this.particleManager.getDebugString() + ". T: " + this.world.addDetailsToCrashReport();
     }
 
     public void setDimensionAndSpawn(int var1) {
@@ -1684,23 +1780,26 @@ public class MinecraftClient implements Snoopable {
         this.world.clearEntities();
         int var2 = 0;
         String var3 = null;
-        if (this.field_3805 != null) {
-            var2 = this.field_3805.getEntityId();
-            this.world.removeEntity(this.field_3805);
-            var3 = this.field_3805.method_5713();
+        if (this.player != null) {
+            var2 = this.player.getEntityId();
+            this.world.removeEntity(this.player);
+            var3 = this.player.getServerBrand();
         }
 
-        this.field_6279 = null;
-        this.field_3805 = this.interactionManager.method_1232(this.world, this.field_3805 == null ? new StatHandler() : this.field_3805.method_6844());
-        this.field_3805.dimension = var1;
-        this.field_6279 = this.field_3805;
-        this.field_3805.afterSpawn();
-        this.field_3805.method_5711(var3);
-        this.world.spawnEntity(this.field_3805);
-        this.interactionManager.flipPlayer(this.field_3805);
-        this.field_3805.input = new KeyboardInput(this.options);
-        this.field_3805.setEntityId(var2);
-        this.interactionManager.copyAbilities(this.field_3805);
+        this.cameraEntity = null;
+        ClientPlayerEntity var4 = this.player;
+        this.player = this.interactionManager.createPlayer(this.world, this.player == null ? new StatHandler() : this.player.getStatHandler());
+        this.player.getDataTracker().writeUpdatedEntries(var4.getDataTracker().getEntries());
+        this.player.dimension = var1;
+        this.cameraEntity = this.player;
+        this.player.afterSpawn();
+        this.player.setServerBrand(var3);
+        this.world.spawnEntity(this.player);
+        this.interactionManager.flipPlayer(this.player);
+        this.player.input = new KeyboardInput(this.options);
+        this.player.setEntityId(var2);
+        this.interactionManager.copyAbilities(this.player);
+        this.player.setReducedDebugInfo(var4.getReducedDebugInfo());
         if (this.currentScreen instanceof DeathScreen) {
             this.setScreen(null);
         }
@@ -1711,7 +1810,7 @@ public class MinecraftClient implements Snoopable {
     }
 
     public ClientPlayNetworkHandler getNetworkHandler() {
-        return this.field_3805 != null ? this.field_3805.field_1667 : null;
+        return this.player != null ? this.player.networkHandler : null;
     }
 
     public static boolean isHudEnabled() {
@@ -1728,27 +1827,30 @@ public class MinecraftClient implements Snoopable {
 
     private void doPick() {
         if (this.result != null) {
-            boolean var1 = this.field_3805.abilities.creativeMode;
+            boolean var1 = this.player.abilities.creativeMode;
             int var3 = 0;
             boolean var4 = false;
+            BlockEntity var5 = null;
             Item var2;
             if (this.result.hitResult == HitResultType.BLOCK) {
-                int var5 = this.result.x;
-                int var6 = this.result.y;
-                int var7 = this.result.z;
-                Block var8 = this.world.getBlock(var5, var6, var7);
-                if (var8.getMaterial() == Material.AIR) {
+                BlockPos var6 = this.result.getBlockPos();
+                Block var7 = this.world.getBlockState(var6).getBlock();
+                if (var7.getMaterial() == Material.AIR) {
                     return;
                 }
 
-                var2 = var8.method_407(this.world, var5, var6, var7);
+                var2 = var7.getPickItem(this.world, var6);
                 if (var2 == null) {
                     return;
                 }
 
+                if (var1 && Screen.hasControlDown()) {
+                    var5 = this.world.getBlockEntity(var6);
+                }
+
+                Block var8 = var2 instanceof BlockItem && !var7.isFlowerPot() ? Block.getBlockFromItem(var2) : var7;
+                var3 = var8.getMeta(this.world, var6);
                 var4 = var2.isUnbreakable();
-                Block var9 = var2 instanceof BlockItem && !var8.isFlowerPot() ? Block.getBlockFromItem(var2) : var8;
-                var3 = var9.method_463(this.world, var5, var6, var7);
             } else {
                 if (this.result.hitResult != HitResultType.ENTITY || this.result.entity == null || !var1) {
                     return;
@@ -1759,62 +1861,84 @@ public class MinecraftClient implements Snoopable {
                 } else if (this.result.entity instanceof LeashKnotEntity) {
                     var2 = Items.LEAD;
                 } else if (this.result.entity instanceof ItemFrameEntity) {
-                    ItemFrameEntity var10 = (ItemFrameEntity)this.result.entity;
-                    ItemStack var13 = var10.getHeldItemStack();
-                    if (var13 == null) {
+                    ItemFrameEntity var11 = (ItemFrameEntity)this.result.entity;
+                    ItemStack var14 = var11.getHeldItemStack();
+                    if (var14 == null) {
                         var2 = Items.ITEM_FRAME;
                     } else {
-                        var2 = var13.getItem();
-                        var3 = var13.getData();
+                        var2 = var14.getItem();
+                        var3 = var14.getData();
                         var4 = true;
                     }
                 } else if (this.result.entity instanceof AbstractMinecartEntity) {
-                    AbstractMinecartEntity var11 = (AbstractMinecartEntity)this.result.entity;
-                    if (var11.method_5417() == 2) {
-                        var2 = Items.MINECART_WITH_FURNACE;
-                    } else if (var11.method_5417() == 1) {
-                        var2 = Items.MINECART_WITH_CHEST;
-                    } else if (var11.method_5417() == 3) {
-                        var2 = Items.MINECART_WITH_TNT;
-                    } else if (var11.method_5417() == 5) {
-                        var2 = Items.MINECART_WITH_HOPPER;
-                    } else if (var11.method_5417() == 6) {
-                        var2 = Items.MINECART_WITH_COMMAND_BLOCK;
-                    } else {
-                        var2 = Items.MINECART;
+                    AbstractMinecartEntity var12 = (AbstractMinecartEntity)this.result.entity;
+                    switch (var12.method_11169()) {
+                        case FURNACE:
+                            var2 = Items.MINECART_WITH_FURNACE;
+                            break;
+                        case CHEST:
+                            var2 = Items.MINECART_WITH_CHEST;
+                            break;
+                        case TNT:
+                            var2 = Items.MINECART_WITH_TNT;
+                            break;
+                        case HOPPER:
+                            var2 = Items.MINECART_WITH_HOPPER;
+                            break;
+                        case COMMAND_BLOCK:
+                            var2 = Items.MINECART_WITH_COMMAND_BLOCK;
+                            break;
+                        default:
+                            var2 = Items.MINECART;
                     }
                 } else if (this.result.entity instanceof BoatEntity) {
                     var2 = Items.BOAT;
+                } else if (this.result.entity instanceof ArmorStandEntity) {
+                    var2 = Items.ARMOR_STAND;
                 } else {
                     var2 = Items.SPAWN_EGG;
                     var3 = EntityType.getIdByEntity(this.result.entity);
                     var4 = true;
-                    if (var3 <= 0 || !EntityType.field_3267.containsKey(var3)) {
+                    if (!EntityType.SPAWN_EGGS.containsKey(var3)) {
                         return;
                     }
                 }
             }
 
-            this.field_3805.inventory.addPickBlock(var2, var3, var4, var1);
+            PlayerInventory var13 = this.player.inventory;
+            if (var5 == null) {
+                var13.addPickBlock(var2, var3, var4, var1);
+            } else {
+                NbtCompound var15 = new NbtCompound();
+                var5.toNbt(var15);
+                ItemStack var17 = new ItemStack(var2, 1, var3);
+                var17.putSubNbt("BlockEntityTag", var15);
+                NbtCompound var9 = new NbtCompound();
+                NbtList var10 = new NbtList();
+                var10.add(new NbtString("(+NBT)"));
+                var9.put("Lore", var10);
+                var17.putSubNbt("display", var9);
+                var13.setInvStack(var13.selectedSlot, var17);
+            }
+
             if (var1) {
-                int var12 = this.field_3805.playerScreenHandler.slots.size() - 9 + this.field_3805.inventory.selectedSlot;
-                this.interactionManager.clickCreativeStack(this.field_3805.inventory.getInvStack(this.field_3805.inventory.selectedSlot), var12);
+                int var16 = this.player.playerScreenHandler.slots.size() - 9 + var13.selectedSlot;
+                this.interactionManager.clickCreativeStack(var13.getInvStack(var13.selectedSlot), var16);
             }
         }
     }
 
     public CrashReport addSystemDetailsToCrashReport(CrashReport var1) {
-        var1.getSystemDetailsSection().add("Launched Version", new LaunchedVersionProvider(this));
-        var1.getSystemDetailsSection().add("LWJGL", new LWJGLProvider(this));
-        var1.getSystemDetailsSection().add("OpenGL", new OpenGLProvider(this));
-        var1.getSystemDetailsSection().add("GL Caps", new class_1795(this));
-        var1.getSystemDetailsSection().add("Is Modded", new IsClientModdedProvider(this));
-        var1.getSystemDetailsSection().add("Type", new ClientTypeProvider(this));
-        var1.getSystemDetailsSection().add("Resource Packs", new ResourcePackProvider(this));
-        var1.getSystemDetailsSection().add("Current Language", new CurrentLanguageProvider(this));
-        var1.getSystemDetailsSection().add("Profiler Position", new ProfilerPositionProvider(this));
-        var1.getSystemDetailsSection().add("Vec3 Pool Size", new ClientVec3dPoolSizeProvider(this));
-        var1.getSystemDetailsSection().add("Anisotropic Filtering", new class_1791(this));
+        var1.getSystemDetailsSection().add("Launched Version", new class_4728(this));
+        var1.getSystemDetailsSection().add("LWJGL", new class_4729(this));
+        var1.getSystemDetailsSection().add("OpenGL", new class_4730(this));
+        var1.getSystemDetailsSection().add("GL Caps", new class_4731(this));
+        var1.getSystemDetailsSection().add("Using VBOs", new class_4732(this));
+        var1.getSystemDetailsSection().add("Is Modded", new class_4717(this));
+        var1.getSystemDetailsSection().add("Type", new class_4718(this));
+        var1.getSystemDetailsSection().add("Resource Packs", new class_4719(this));
+        var1.getSystemDetailsSection().add("Current Language", new class_4720(this));
+        var1.getSystemDetailsSection().add("Profiler Position", new class_4721(this));
         if (this.world != null) {
             this.world.addToCrashReport(var1);
         }
@@ -1826,8 +1950,8 @@ public class MinecraftClient implements Snoopable {
         return instance;
     }
 
-    public void method_6624() {
-        this.field_3789 = true;
+    public ListenableFuture reloadResourcesConcurrently() {
+        return this.submit(new class_4722(this));
     }
 
     @Override
@@ -1837,11 +1961,13 @@ public class MinecraftClient implements Snoopable {
         var1.addGameInfo("display_frequency", Display.getDisplayMode().getFrequency());
         var1.addGameInfo("display_type", this.fullscreen ? "fullscreen" : "windowed");
         var1.addGameInfo("run_time", (MinecraftServer.getTimeMillis() - var1.getStartTime()) / 60L * 1000L);
+        String var2 = ByteOrder.nativeOrder() == ByteOrder.LITTLE_ENDIAN ? "little" : "big";
+        var1.addGameInfo("endianness", var2);
         var1.addGameInfo("resource_packs", this.loader.getSelectedResourcePacks().size());
-        int var2 = 0;
+        int var3 = 0;
 
-        for (class_1659 var4 : this.loader.getSelectedResourcePacks()) {
-            var1.addGameInfo("resource_pack[" + var2++ + "]", var4.method_5914());
+        for (class_1659 var5 : this.loader.getSelectedResourcePacks()) {
+            var1.addGameInfo("resource_pack[" + var3++ + "]", var5.method_5914());
         }
 
         if (this.server != null && this.server.getSnooper() != null) {
@@ -1942,7 +2068,6 @@ public class MinecraftClient implements Snoopable {
         var1.addSystemInfo("gl_caps[EXT_texture_3d]", var2.GL_EXT_texture_3d);
         var1.addSystemInfo("gl_caps[EXT_texture_array]", var2.GL_EXT_texture_array);
         var1.addSystemInfo("gl_caps[EXT_texture_buffer_object]", var2.GL_EXT_texture_buffer_object);
-        var1.addSystemInfo("gl_caps[EXT_texture_filter_anisotropic]", var2.GL_EXT_texture_filter_anisotropic);
         var1.addSystemInfo("gl_caps[EXT_texture_integer]", var2.GL_EXT_texture_integer);
         var1.addSystemInfo("gl_caps[EXT_texture_lod_bias]", var2.GL_EXT_texture_lod_bias);
         var1.addSystemInfo("gl_caps[EXT_texture_sRGB]", var2.GL_EXT_texture_sRGB);
@@ -2025,8 +2150,8 @@ public class MinecraftClient implements Snoopable {
         return this.session;
     }
 
-    public Multimap method_6626() {
-        return this.field_7618;
+    public PropertyMap getTwitchPropertyMap() {
+        return this.twitchPropertyMap;
     }
 
     public Proxy getNetworkProxy() {
@@ -2070,13 +2195,13 @@ public class MinecraftClient implements Snoopable {
             return class_1905.CREDITS;
         }
 
-        if (this.field_3805 != null) {
-            if (this.field_3805.world.dimension instanceof TheNetherDimension) {
+        if (this.player != null) {
+            if (this.player.world.dimension instanceof TheNetherDimension) {
                 return class_1905.NETHER;
-            } else if (this.field_3805.world.dimension instanceof TheEndDimension) {
+            } else if (this.player.world.dimension instanceof TheEndDimension) {
                 return BossBar.name != null && BossBar.framesToLive > 0 ? class_1905.END_BOSS : class_1905.END;
             } else {
-                return this.field_3805.abilities.creativeMode && this.field_3805.abilities.allowFlying ? class_1905.CREATIVE : class_1905.GAME;
+                return this.player.abilities.creativeMode && this.player.abilities.allowFlying ? class_1905.CREATIVE : class_1905.GAME;
             }
         } else {
             return class_1905.MENU;
@@ -2088,7 +2213,7 @@ public class MinecraftClient implements Snoopable {
     }
 
     public void handleKeyInput() {
-        int var1 = Keyboard.getEventKey();
+        int var1 = Keyboard.getEventKey() == 0 ? Keyboard.getEventCharacter() : Keyboard.getEventKey();
         if (var1 != 0 && !Keyboard.isRepeatEvent()) {
             if (!(this.currentScreen instanceof ControlsOptionsScreen) || ((ControlsOptionsScreen)this.currentScreen).time <= getTime() - 20L) {
                 if (Keyboard.getEventKeyState()) {
@@ -2096,7 +2221,7 @@ public class MinecraftClient implements Snoopable {
                         if (this.getTwitchStreamProvider().isLive()) {
                             this.getTwitchStreamProvider().stopStream();
                         } else if (this.getTwitchStreamProvider().isReady()) {
-                            this.getTwitchStreamProvider().initializeStreamProperties();
+                            this.setScreen(new ConfirmScreen(new class_4723(this), I18n.translate("stream.confirm_start"), "", 0));
                         } else if (!this.getTwitchStreamProvider().isRunning() || !this.getTwitchStreamProvider().isLoginSuccessful()) {
                             TwitchErrorScreen.openNew(this.currentScreen);
                         } else if (this.world != null) {
@@ -2126,6 +2251,79 @@ public class MinecraftClient implements Snoopable {
                 }
             }
         }
+    }
+
+    public MinecraftSessionService getSessionService() {
+        return this.sessionService;
+    }
+
+    public PlayerSkinProvider getSkinProvider() {
+        return this.skinProvider;
+    }
+
+    public Entity getCameraEntity() {
+        return this.cameraEntity;
+    }
+
+    public void setCameraEntity(Entity var1) {
+        this.cameraEntity = var1;
+        this.gameRenderer.onCameraEntitySet(var1);
+    }
+
+    public ListenableFuture execute(Callable var1) {
+        Validate.notNull(var1);
+        if (!this.isOnThread()) {
+            ListenableFutureTask var2 = ListenableFutureTask.create(var1);
+            synchronized (this.tasks) {
+                this.tasks.add(var2);
+                return var2;
+            }
+        } else {
+            try {
+                return Futures.immediateFuture(var1.call());
+            } catch (Exception var6) {
+                return Futures.immediateFailedCheckedFuture(var6);
+            }
+        }
+    }
+
+    @Override
+    public ListenableFuture submit(Runnable var1) {
+        Validate.notNull(var1);
+        return this.execute(Executors.callable(var1));
+    }
+
+    @Override
+    public boolean isOnThread() {
+        return Thread.currentThread() == this.currentThread;
+    }
+
+    public BlockRenderManager getBlockRenderManager() {
+        return this.blockRenderManager;
+    }
+
+    public EntityRenderDispatcher getEntityRenderManager() {
+        return this.entityRenderDispatcher;
+    }
+
+    public ItemRenderer getItemRenderer() {
+        return this.itemRenderer;
+    }
+
+    public HeldItemRenderer getHeldItemRenderer() {
+        return this.heldItemRenderer;
+    }
+
+    public static int getCurrentFps() {
+        return currentFps;
+    }
+
+    public static Map getSessionInfoMap() {
+        HashMap var0 = Maps.newHashMap();
+        var0.put("X-Minecraft-Username", getInstance().getSession().getUsername());
+        var0.put("X-Minecraft-UUID", getInstance().getSession().getUuid());
+        var0.put("X-Minecraft-Version", "1.8");
+        return var0;
     }
 }
 

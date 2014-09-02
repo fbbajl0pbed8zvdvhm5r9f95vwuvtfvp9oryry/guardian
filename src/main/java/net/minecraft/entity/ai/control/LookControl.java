@@ -23,7 +23,7 @@ public class LookControl {
         if (var1 instanceof LivingEntity) {
             this.lookY = var1.y + var1.getEyeHeight();
         } else {
-            this.lookY = (var1.boundingBox.minY + var1.boundingBox.maxY) / 2.0;
+            this.lookY = (var1.getBoundingBox().minY + var1.getBoundingBox().maxY) / 2.0;
         }
 
         this.lookZ = var1.z;
@@ -80,6 +80,22 @@ public class LookControl {
         }
 
         return var1 + var4;
+    }
+
+    public boolean isActive() {
+        return this.active;
+    }
+
+    public double getLookX() {
+        return this.lookX;
+    }
+
+    public double getLookY() {
+        return this.lookY;
+    }
+
+    public double getLookZ() {
+        return this.lookZ;
     }
 }
 

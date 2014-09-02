@@ -2,14 +2,15 @@ package net.minecraft.entity.ai.goal;
 
 import net.minecraft.block.Block;
 import net.minecraft.block.SlabBlock;
+import net.minecraft.block.StairsBlock;
 import net.minecraft.block.material.Material;
 import net.minecraft.entity.PathAwareEntity;
-import net.minecraft.entity.ai.pathing.PathNode;
-import net.minecraft.entity.ai.pathing.PathNodeNavigator;
+import net.minecraft.entity.ai.pathing.LandPathNodeMaker;
 import net.minecraft.entity.mob.MobEntity;
 import net.minecraft.entity.player.PlayerEntity;
 import net.minecraft.item.ItemStack;
 import net.minecraft.item.Items;
+import net.minecraft.util.math.BlockPos;
 import net.minecraft.util.math.MathHelper;
 
 public class PlayerControlGoal extends Goal {
@@ -78,7 +79,8 @@ public class PlayerControlGoal extends Goal {
 
         float var8 = 0.91F;
         if (this.mob.onGround) {
-            var8 = this.mob.world.getBlock(MathHelper.floor(var4), MathHelper.floor(var5) - 1, MathHelper.floor(var6)).slipperiness * 0.91F;
+            var8 = this.mob.world.getBlockState(new BlockPos(MathHelper.floor(var4), MathHelper.floor(var5) - 1, MathHelper.floor(var6))).getBlock().slipperiness
+                * 0.91F;
         }
 
         float var9 = 0.16277136F / (var8 * var8 * var8);
@@ -113,29 +115,29 @@ public class PlayerControlGoal extends Goal {
 
         int var17 = MathHelper.floor(this.mob.x + var15);
         int var18 = MathHelper.floor(this.mob.z + var16);
-        PathNode var19 = new PathNode(
-            MathHelper.floor(this.mob.width + 1.0F), MathHelper.floor(this.mob.height + var1.height + 1.0F), MathHelper.floor(this.mob.width + 1.0F)
-        );
+        int var19 = MathHelper.floor(this.mob.width + 1.0F);
+        int var20 = MathHelper.floor(this.mob.height + var1.height + 1.0F);
+        int var21 = MathHelper.floor(this.mob.width + 1.0F);
         if (var4 != var17 || var6 != var18) {
-            Block var20 = this.mob.world.getBlock(var4, var5, var6);
-            boolean var21 = !this.method_8381(var20)
-                && (var20.getMaterial() != Material.AIR || !this.method_8381(this.mob.world.getBlock(var4, var5 - 1, var6)));
-            if (var21
-                && PathNodeNavigator.method_4125(this.mob, var17, var5, var18, var19, false, false, true) == 0
-                && PathNodeNavigator.method_4125(this.mob, var4, var5 + 1, var6, var19, false, false, true) == 1
-                && PathNodeNavigator.method_4125(this.mob, var17, var5 + 1, var18, var19, false, false, true) == 1) {
+            Block var22 = this.mob.world.getBlockState(new BlockPos(var4, var5, var6)).getBlock();
+            boolean var23 = !this.method_8381(var22)
+                && (var22.getMaterial() != Material.AIR || !this.method_8381(this.mob.world.getBlockState(new BlockPos(var4, var5 - 1, var6)).getBlock()));
+            if (var23
+                && 0 == LandPathNodeMaker.getNodeType(this.mob.world, this.mob, var17, var5, var18, var19, var20, var21, false, false, true)
+                && 1 == LandPathNodeMaker.getNodeType(this.mob.world, this.mob, var4, var5 + 1, var6, var19, var20, var21, false, false, true)
+                && 1 == LandPathNodeMaker.getNodeType(this.mob.world, this.mob, var17, var5 + 1, var18, var19, var20, var21, false, false, true)) {
                 var2.getJumpControl().setActive();
             }
         }
 
         if (!var1.abilities.creativeMode && this.field_5351 >= this.speed * 0.5F && this.mob.getRandom().nextFloat() < 0.006F && !this.field_5352) {
-            ItemStack var23 = var1.getStackInHand();
-            if (var23 != null && var23.getItem() == Items.CARROT_ON_A_STICK) {
-                var23.damage(1, var1);
-                if (var23.count == 0) {
-                    ItemStack var24 = new ItemStack(Items.FISHING_ROD);
-                    var24.setNbt(var23.nbt);
-                    var1.inventory.main[var1.inventory.selectedSlot] = var24;
+            ItemStack var25 = var1.getStackInHand();
+            if (var25 != null && var25.getItem() == Items.CARROT_ON_A_STICK) {
+                var25.damage(1, var1);
+                if (var25.count == 0) {
+                    ItemStack var26 = new ItemStack(Items.FISHING_ROD);
+                    var26.setNbt(var25.getNbt());
+                    var1.inventory.main[var1.inventory.selectedSlot] = var26;
                 }
             }
         }
@@ -144,7 +146,7 @@ public class PlayerControlGoal extends Goal {
     }
 
     private boolean method_8381(Block var1) {
-        return var1.getBlockType() == 10 || var1 instanceof SlabBlock;
+        return var1 instanceof StairsBlock || var1 instanceof SlabBlock;
     }
 
     public boolean method_4493() {

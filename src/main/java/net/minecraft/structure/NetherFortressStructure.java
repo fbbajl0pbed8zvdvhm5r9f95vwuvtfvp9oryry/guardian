@@ -1,6 +1,6 @@
 package net.minecraft.structure;
 
-import java.util.ArrayList;
+import com.google.common.collect.Lists;
 import java.util.List;
 import net.minecraft.entity.SpawnEntry;
 import net.minecraft.entity.mob.BlazeEntity;
@@ -11,7 +11,7 @@ import net.minecraft.world.gen.GeneratorConfig;
 import net.minecraft.world.gen.class_1260;
 
 public class NetherFortressStructure extends StructureFeature {
-    private List monsterSpawns = new ArrayList();
+    private List monsterSpawns = Lists.newArrayList();
 
     public NetherFortressStructure() {
         this.monsterSpawns.add(new SpawnEntry(BlazeEntity.class, 10, 2, 3));

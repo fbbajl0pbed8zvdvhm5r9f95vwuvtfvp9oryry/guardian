@@ -1,53 +1,27 @@
 package net.minecraft.block.entity;
 
+import net.minecraft.class_2638;
 import net.minecraft.nbt.NbtCompound;
 import net.minecraft.util.collection.Weight;
 
 public class SpawnerBlockEntityBehaviorEntry extends Weight {
-    public final NbtCompound field_6224;
-    public final String field_6225;
+    private final NbtCompound field_6224;
+    private final String field_6225;
 
     public SpawnerBlockEntityBehaviorEntry(SpawnerBlockEntityBehavior var1, NbtCompound var2) {
-        super(var2.getInt("Weight"));
-        this.field_6226 = var1;
-        NbtCompound var3 = var2.getCompound("Properties");
-        String var4 = var2.getString("Type");
-        if (var4.equals("Minecart")) {
-            if (var3 != null) {
-                switch (var3.getInt("Type")) {
-                    case 0:
-                        var4 = "MinecartRideable";
-                        break;
-                    case 1:
-                        var4 = "MinecartChest";
-                        break;
-                    case 2:
-                        var4 = "MinecartFurnace";
-                }
-            } else {
-                var4 = "MinecartRideable";
-            }
-        }
-
-        this.field_6224 = var3;
-        this.field_6225 = var4;
+        this(var1, var2.getCompound("Properties"), var2.getString("Type"), var2.getInt("Weight"));
     }
 
     public SpawnerBlockEntityBehaviorEntry(SpawnerBlockEntityBehavior var1, NbtCompound var2, String var3) {
-        super(1);
+        this(var1, var2, var3, 1);
+    }
+
+    private SpawnerBlockEntityBehaviorEntry(SpawnerBlockEntityBehavior var1, NbtCompound var2, String var3, int var4) {
+        super(var4);
         this.field_6226 = var1;
         if (var3.equals("Minecart")) {
             if (var2 != null) {
-                switch (var2.getInt("Type")) {
-                    case 0:
-                        var3 = "MinecartRideable";
-                        break;
-                    case 1:
-                        var3 = "MinecartChest";
-                        break;
-                    case 2:
-                        var3 = "MinecartFurnace";
-                }
+                var3 = class_2638.method_11173(var2.getInt("Type")).method_11174();
             } else {
                 var3 = "MinecartRideable";
             }

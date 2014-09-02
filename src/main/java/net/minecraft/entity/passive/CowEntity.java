@@ -9,18 +9,20 @@ import net.minecraft.entity.ai.goal.LookAtEntityGoal;
 import net.minecraft.entity.ai.goal.SwimGoal;
 import net.minecraft.entity.ai.goal.TemptGoal;
 import net.minecraft.entity.ai.goal.WanderAroundGoal;
+import net.minecraft.entity.ai.pathing.MobNavigation;
 import net.minecraft.entity.attribute.EntityAttributes;
 import net.minecraft.entity.player.PlayerEntity;
 import net.minecraft.item.Item;
 import net.minecraft.item.ItemStack;
 import net.minecraft.item.Items;
+import net.minecraft.util.math.BlockPos;
 import net.minecraft.world.World;
 
 public class CowEntity extends AnimalEntity {
     public CowEntity(World var1) {
         super(var1);
         this.setBounds(0.9F, 1.3F);
-        this.getNavigation().method_2780(true);
+        ((MobNavigation)this.getNavigation()).method_11027(true);
         this.goals.add(0, new SwimGoal(this));
         this.goals.add(1, new EscapeDangerGoal(this, 2.0));
         this.goals.add(2, new BreedGoal(this, 1.0));
@@ -29,11 +31,6 @@ public class CowEntity extends AnimalEntity {
         this.goals.add(5, new WanderAroundGoal(this, 1.0));
         this.goals.add(6, new LookAtEntityGoal(this, PlayerEntity.class, 6.0F));
         this.goals.add(7, new LookAroundGoal(this));
-    }
-
-    @Override
-    public boolean method_2608() {
-        return true;
     }
 
     @Override
@@ -59,7 +56,7 @@ public class CowEntity extends AnimalEntity {
     }
 
     @Override
-    protected void method_2494(int var1, int var2, int var3, Block var4) {
+    protected void playStepSound(BlockPos var1, Block var2) {
         this.playSound("mob.cow.step", 0.15F, 1.0F);
     }
 
@@ -110,6 +107,11 @@ public class CowEntity extends AnimalEntity {
 
     public CowEntity breed(PassiveEntity var1) {
         return new CowEntity(this.world);
+    }
+
+    @Override
+    public float getEyeHeight() {
+        return this.height;
     }
 }
 

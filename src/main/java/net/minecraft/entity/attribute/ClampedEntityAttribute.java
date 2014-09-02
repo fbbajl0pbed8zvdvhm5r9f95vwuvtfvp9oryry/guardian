@@ -1,23 +1,25 @@
 package net.minecraft.entity.attribute;
 
+import net.minecraft.util.math.MathHelper;
+
 public class ClampedEntityAttribute extends AbstractEntityAttribute {
     private final double minValue;
     private final double maxValue;
     private String name;
 
-    public ClampedEntityAttribute(String var1, double var2, double var4, double var6) {
-        super(var1, var2);
-        this.minValue = var4;
-        this.maxValue = var6;
-        if (var4 > var6) {
+    public ClampedEntityAttribute(EntityAttribute var1, String var2, double var3, double var5, double var7) {
+        super(var1, var2, var3);
+        this.minValue = var5;
+        this.maxValue = var7;
+        if (var5 > var7) {
             throw new IllegalArgumentException("Minimum value cannot be bigger than maximum value!");
         }
 
-        if (var2 < var4) {
+        if (var3 < var5) {
             throw new IllegalArgumentException("Default value cannot be lower than minimum value!");
         }
 
-        if (var2 > var6) {
+        if (var3 > var7) {
             throw new IllegalArgumentException("Default value cannot be bigger than maximum value!");
         }
     }
@@ -33,15 +35,7 @@ public class ClampedEntityAttribute extends AbstractEntityAttribute {
 
     @Override
     public double clamp(double var1) {
-        if (var1 < this.minValue) {
-            var1 = this.minValue;
-        }
-
-        if (var1 > this.maxValue) {
-            var1 = this.maxValue;
-        }
-
-        return var1;
+        return MathHelper.clamp(var1, this.minValue, this.maxValue);
     }
 }
 

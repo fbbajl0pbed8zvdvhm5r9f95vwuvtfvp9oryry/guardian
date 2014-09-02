@@ -1,6 +1,6 @@
 package net.minecraft.client;
 
-import java.util.ArrayList;
+import com.google.common.collect.Lists;
 import java.util.List;
 import net.fabricmc.api.EnvType;
 import net.fabricmc.api.Environment;
@@ -13,7 +13,7 @@ import net.minecraft.screen.ScreenHandler;
 
 @Environment(EnvType.CLIENT)
 class class_416 extends ScreenHandler {
-    public List field_1384 = new ArrayList();
+    public List field_1384 = Lists.newArrayList();
 
     public class_416(PlayerEntity var1) {
         PlayerInventory var2 = var1.inventory;
@@ -37,7 +37,7 @@ class class_416 extends ScreenHandler {
     }
 
     public void method_1152(float var1) {
-        int var2 = this.field_1384.size() / 9 - 5 + 1;
+        int var2 = (this.field_1384.size() + 8) / 9 - 5;
         int var3 = (int)(var1 * var2 + 0.5);
         if (var3 < 0) {
             var3 = 0;

@@ -4,59 +4,97 @@ import java.util.List;
 import java.util.Random;
 import net.fabricmc.api.EnvType;
 import net.fabricmc.api.Environment;
+import net.minecraft.class_2192;
+import net.minecraft.class_2202;
 import net.minecraft.block.material.Material;
-import net.minecraft.client.Texture;
-import net.minecraft.client.TextureRegistry;
 import net.minecraft.item.Item;
 import net.minecraft.item.ItemStack;
 import net.minecraft.item.itemgroup.ItemGroup;
+import net.minecraft.state.StateManager;
+import net.minecraft.state.property.EnumProperty;
+import net.minecraft.state.property.Property;
+import net.minecraft.util.math.BlockPos;
+import net.minecraft.world.World;
 
-public class WoodSlabBlock extends SlabBlock {
-    public static final String[] field_511 = new String[]{"oak", "spruce", "birch", "jungle", "acacia", "big_oak"};
+public abstract class WoodSlabBlock extends SlabBlock {
+    public static final EnumProperty VARIANT = EnumProperty.of("variant", class_2202.class);
 
-    public WoodSlabBlock(boolean var1) {
-        super(var1, Material.WOOD);
+    public WoodSlabBlock() {
+        super(Material.WOOD);
+        BlockState var1 = this.stateManager.getDefaultState();
+        if (!this.isDoubleSlab()) {
+            var1 = var1.with(HALF, class_2192.BOTTOM);
+        }
+
+        this.setDefaultState(var1.with(VARIANT, class_2202.OAK));
         this.setItemGroup(ItemGroup.BUILDING_BLOCKS);
+    }
+
+    @Override
+    public Item getDropItem(BlockState var1, Random var2, int var3) {
+        return Item.fromBlock(Blocks.WOODEN_SLAB);
     }
 
     @Environment(EnvType.CLIENT)
     @Override
-    public Texture getTexture(int var1, int var2) {
-        return Blocks.PLANKS.getTexture(var1, var2 & 7);
-    }
-
-    @Override
-    public Item method_398(int var1, Random var2, int var3) {
+    public Item getPickItem(World var1, BlockPos var2) {
         return Item.fromBlock(Blocks.WOODEN_SLAB);
     }
 
     @Override
-    protected ItemStack method_448(int var1) {
-        return new ItemStack(Item.fromBlock(Blocks.WOODEN_SLAB), 2, var1 & 7);
+    public String getVariantTranslationKey(int var1) {
+        return super.getTranslationKey() + "." + class_2202.method_8843(var1).method_8845();
     }
 
     @Override
-    public String getVariantTranslationKey(int var1) {
-        if (var1 < 0 || var1 >= field_511.length) {
-            var1 = 0;
+    public Property getSlabProperty() {
+        return VARIANT;
+    }
+
+    @Override
+    public Object getSlabType(ItemStack var1) {
+        return class_2202.method_8843(var1.getData() & 7);
+    }
+
+    @Override
+    public BlockState stateFromData(int var1) {
+        BlockState var2 = this.getDefaultState().with(VARIANT, class_2202.method_8843(var1 & 7));
+        if (!this.isDoubleSlab()) {
+            var2 = var2.with(HALF, (var1 & 8) == 0 ? class_2192.BOTTOM : class_2192.TOP);
         }
 
-        return super.getTranslationKey() + "." + field_511[var1];
+        return var2;
     }
 
     @Environment(EnvType.CLIENT)
     @Override
     public void appendItemStacks(Item var1, ItemGroup var2, List var3) {
         if (var1 != Item.fromBlock(Blocks.DOUBLE_WOODEN_SLAB)) {
-            for (int var4 = 0; var4 < field_511.length; var4++) {
-                var3.add(new ItemStack(var1, 1, var4));
+            for (class_2202 var7 : class_2202.values()) {
+                var3.add(new ItemStack(var1, 1, var7.method_8842()));
             }
         }
     }
 
-    @Environment(EnvType.CLIENT)
     @Override
-    public void registerTextures(TextureRegistry var1) {
+    public int getData(BlockState var1) {
+        int var2 = 0;
+        var2 |= ((class_2202)var1.get(VARIANT)).method_8842();
+        if (!this.isDoubleSlab() && var1.get(HALF) == class_2192.TOP) {
+            var2 |= 8;
+        }
+
+        return var2;
+    }
+
+    @Override
+    protected StateManager appendProperties() {
+        return this.isDoubleSlab() ? new StateManager(this, VARIANT) : new StateManager(this, HALF, VARIANT);
+    }
+
+    @Override
+    public int getMeta(BlockState var1) {
+        return ((class_2202)var1.get(VARIANT)).method_8842();
     }
 }
 

@@ -1,5 +1,6 @@
 package net.minecraft.entity.vehicle;
 
+import net.minecraft.class_2638;
 import net.minecraft.entity.player.PlayerEntity;
 import net.minecraft.world.World;
 
@@ -30,8 +31,24 @@ public class MinecartEntity extends AbstractMinecartEntity {
     }
 
     @Override
-    public int method_5417() {
-        return 0;
+    public void onActivatorRail(int var1, int var2, int var3, boolean var4) {
+        if (var4) {
+            if (this.rider != null) {
+                this.rider.startRiding(null);
+            }
+
+            if (this.getDamageWobbleTicks() == 0) {
+                this.setDamageWobbleSide(-this.getDamageWobbleSide());
+                this.setDamageWobbleTicks(10);
+                this.setDamageWobbleStrength(50.0F);
+                this.scheduleVelocityUpdate();
+            }
+        }
+    }
+
+    @Override
+    public class_2638 method_11169() {
+        return class_2638.RIDEABLE;
     }
 }
 

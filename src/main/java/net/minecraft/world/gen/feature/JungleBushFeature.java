@@ -4,40 +4,45 @@ import java.util.Random;
 import net.minecraft.block.Block;
 import net.minecraft.block.Blocks;
 import net.minecraft.block.material.Material;
+import net.minecraft.util.math.BlockPos;
 import net.minecraft.world.World;
 
 public class JungleBushFeature extends JungleTreeFeature {
-    private int field_4884;
-    private int field_4885;
+    private int field_22396;
+    private int field_22397;
 
     public JungleBushFeature(int var1, int var2) {
         super(false);
-        this.field_4885 = var1;
-        this.field_4884 = var2;
+        this.field_22397 = var1;
+        this.field_22396 = var2;
     }
 
     @Override
-    public boolean method_4028(World var1, Random var2, int var3, int var4, int var5) {
-        Block var6;
-        while (((var6 = var1.getBlock(var3, var4, var5)).getMaterial() == Material.AIR || var6.getMaterial() == Material.FOLIAGE) && var4 > 0) {
-            var4--;
+    public boolean generate(World var1, Random var2, BlockPos var3) {
+        Block var4;
+        while (((var4 = var1.getBlockState(var3).getBlock()).getMaterial() == Material.AIR || var4.getMaterial() == Material.FOLIAGE) && var3.getY() > 0) {
+            var3 = var3.down();
         }
 
-        Block var7 = var1.getBlock(var3, var4, var5);
-        if (var7 == Blocks.DIRT || var7 == Blocks.GRASS) {
-            this.method_4027(var1, var3, ++var4, var5, Blocks.LOG, this.field_4885);
+        Block var5 = var1.getBlockState(var3).getBlock();
+        if (var5 == Blocks.DIRT || var5 == Blocks.GRASS) {
+            var3 = var3.up();
+            this.method_21822(var1, var3, Blocks.LOG, this.field_22397);
 
-            for (int var8 = var4; var8 <= var4 + 2; var8++) {
-                int var9 = var8 - var4;
-                int var10 = 2 - var9;
+            for (int var6 = var3.getY(); var6 <= var3.getY() + 2; var6++) {
+                int var7 = var6 - var3.getY();
+                int var8 = 2 - var7;
 
-                for (int var11 = var3 - var10; var11 <= var3 + var10; var11++) {
-                    int var12 = var11 - var3;
+                for (int var9 = var3.getX() - var8; var9 <= var3.getX() + var8; var9++) {
+                    int var10 = var9 - var3.getX();
 
-                    for (int var13 = var5 - var10; var13 <= var5 + var10; var13++) {
-                        int var14 = var13 - var5;
-                        if ((Math.abs(var12) != var10 || Math.abs(var14) != var10 || var2.nextInt(2) != 0) && !var1.getBlock(var11, var8, var13).isFullBlock()) {
-                            this.method_4027(var1, var11, var8, var13, Blocks.LEAVES, this.field_4884);
+                    for (int var11 = var3.getZ() - var8; var11 <= var3.getZ() + var8; var11++) {
+                        int var12 = var11 - var3.getZ();
+                        if (Math.abs(var10) != var8 || Math.abs(var12) != var8 || var2.nextInt(2) != 0) {
+                            BlockPos var13 = new BlockPos(var9, var6, var11);
+                            if (!var1.getBlockState(var13).getBlock().isFullBlock()) {
+                                this.method_21822(var1, var13, Blocks.LEAVES, this.field_22396);
+                            }
                         }
                     }
                 }

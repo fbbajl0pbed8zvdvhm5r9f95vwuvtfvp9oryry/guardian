@@ -29,9 +29,11 @@ public class FireballEntity extends ExplosiveProjectileEntity {
         if (!this.world.isClient) {
             if (var1.entity != null) {
                 var1.entity.damage(DamageSource.fire(this, this.target), 6.0F);
+                this.dealDamage(this.target, var1.entity);
             }
 
-            this.world.createExplosion(null, this.x, this.y, this.z, this.explosionPower, true, this.world.getGameRules().getBoolean("mobGriefing"));
+            boolean var2 = this.world.getGameRules().getBoolean("mobGriefing");
+            this.world.createExplosion(null, this.x, this.y, this.z, this.explosionPower, var2, var2);
             this.remove();
         }
     }

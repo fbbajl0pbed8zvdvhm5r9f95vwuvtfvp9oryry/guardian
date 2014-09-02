@@ -1,13 +1,14 @@
 package net.minecraft.structure;
 
+import com.google.common.collect.Lists;
 import java.util.ArrayList;
 import java.util.List;
 import java.util.Map;
 import java.util.Random;
 import java.util.Map.Entry;
+import net.minecraft.util.math.BlockPos;
 import net.minecraft.util.math.ChunkPos;
 import net.minecraft.util.math.MathHelper;
-import net.minecraft.util.math.Vec3i;
 import net.minecraft.world.biome.Biome;
 import net.minecraft.world.gen.GeneratorConfig;
 import net.minecraft.world.gen.class_10;
@@ -20,7 +21,7 @@ public class StrongholdStructure extends StructureFeature {
     private int spread = 3;
 
     public StrongholdStructure() {
-        this.biomes = new ArrayList();
+        this.biomes = Lists.newArrayList();
 
         for (Biome var4 : Biome.getBiomes()) {
             if (var4 != null && var4.depth > 0.0F) {
@@ -60,10 +61,10 @@ public class StrongholdStructure extends StructureFeature {
                 double var8 = (1.25 * var6 + var3.nextDouble()) * (this.distance * var6);
                 int var10 = (int)Math.round(Math.cos(var4) * var8);
                 int var11 = (int)Math.round(Math.sin(var4) * var8);
-                Vec3i var12 = this.world.getBiomeSource().method_3855((var10 << 4) + 8, (var11 << 4) + 8, 112, this.biomes, var3);
+                BlockPos var12 = this.world.getBiomeSource().method_3855((var10 << 4) + 8, (var11 << 4) + 8, 112, this.biomes, var3);
                 if (var12 != null) {
-                    var10 = var12.x >> 4;
-                    var11 = var12.z >> 4;
+                    var10 = var12.getX() >> 4;
+                    var11 = var12.getZ() >> 4;
                 }
 
                 this.count[var7] = new ChunkPos(var10, var11);
@@ -88,11 +89,11 @@ public class StrongholdStructure extends StructureFeature {
 
     @Override
     protected List method_50() {
-        ArrayList var1 = new ArrayList();
+        ArrayList var1 = Lists.newArrayList();
 
         for (ChunkPos var5 : this.count) {
             if (var5 != null) {
-                var1.add(var5.getCenter(64));
+                var1.add(var5.toBlockPos(64));
             }
         }
 

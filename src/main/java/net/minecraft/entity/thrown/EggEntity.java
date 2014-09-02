@@ -1,8 +1,11 @@
 package net.minecraft.entity.thrown;
 
+import net.minecraft.client.particle.ParticleType;
 import net.minecraft.entity.LivingEntity;
 import net.minecraft.entity.damage.DamageSource;
 import net.minecraft.entity.passive.ChickenEntity;
+import net.minecraft.item.Item;
+import net.minecraft.item.Items;
 import net.minecraft.util.hit.BlockHitResult;
 import net.minecraft.world.World;
 
@@ -39,8 +42,20 @@ public class EggEntity extends ThrowableEntity {
             }
         }
 
-        for (int var5 = 0; var5 < 8; var5++) {
-            this.world.spawnParticle("snowballpoof", this.x, this.y, this.z, 0.0, 0.0, 0.0);
+        double var5 = 0.08;
+
+        for (int var6 = 0; var6 < 8; var6++) {
+            this.world
+                .addParticle(
+                    ParticleType.ITEM_CRACK,
+                    this.x,
+                    this.y,
+                    this.z,
+                    (this.random.nextFloat() - 0.5) * 0.08,
+                    (this.random.nextFloat() - 0.5) * 0.08,
+                    (this.random.nextFloat() - 0.5) * 0.08,
+                    Item.getRawId(Items.EGG)
+                );
         }
 
         if (!this.world.isClient) {

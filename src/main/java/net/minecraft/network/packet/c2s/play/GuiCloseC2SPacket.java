@@ -6,7 +6,7 @@ import net.minecraft.network.Packet;
 import net.minecraft.network.listener.ServerPlayPacketListener;
 import net.minecraft.util.PacketByteBuf;
 
-public class GuiCloseC2SPacket extends Packet {
+public class GuiCloseC2SPacket implements Packet {
     private int id;
 
     public GuiCloseC2SPacket() {

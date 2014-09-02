@@ -1,12 +1,12 @@
 package net.minecraft.client.render.entity.model;
 
+import com.mojang.blaze3d.platform.GlStateManager;
 import java.util.Random;
 import net.fabricmc.api.EnvType;
 import net.fabricmc.api.Environment;
 import net.minecraft.client.render.model.ModelPart;
 import net.minecraft.entity.Entity;
 import net.minecraft.util.math.MathHelper;
-import org.lwjgl.opengl.GL11;
 
 @Environment(EnvType.CLIENT)
 public class GhastEntityModel extends EntityModel {
@@ -42,15 +42,15 @@ public class GhastEntityModel extends EntityModel {
     @Override
     public void render(Entity var1, float var2, float var3, float var4, float var5, float var6, float var7) {
         this.setAngles(var2, var3, var4, var5, var6, var7, var1);
-        GL11.glPushMatrix();
-        GL11.glTranslatef(0.0F, 0.6F, 0.0F);
+        GlStateManager.pushMatrix();
+        GlStateManager.translate(0.0F, 0.6F, 0.0F);
         this.body.render(var7);
 
         for (ModelPart var11 : this.tentacles) {
             var11.render(var7);
         }
 
-        GL11.glPopMatrix();
+        GlStateManager.popMatrix();
     }
 }
 

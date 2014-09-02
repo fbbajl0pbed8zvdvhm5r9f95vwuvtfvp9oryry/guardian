@@ -3,35 +3,44 @@ package net.minecraft.block;
 import java.util.Random;
 import net.fabricmc.api.EnvType;
 import net.fabricmc.api.Environment;
+import net.minecraft.class_2558;
 import net.minecraft.block.material.Material;
+import net.minecraft.client.particle.ParticleType;
+import net.minecraft.client.render.RenderLayer;
 import net.minecraft.entity.Entity;
 import net.minecraft.item.Item;
 import net.minecraft.item.SpawnEggItem;
+import net.minecraft.state.StateManager;
+import net.minecraft.state.property.EnumProperty;
 import net.minecraft.util.class_1763;
+import net.minecraft.util.math.BlockPos;
 import net.minecraft.util.math.Box;
+import net.minecraft.util.math.Direction;
 import net.minecraft.world.BlockView;
 import net.minecraft.world.World;
 
 public class NetherPortalBlock extends TransparentBlock {
-    public static final int[][] field_7472 = new int[][]{new int[0], {3, 1}, {2, 0}};
+    public static final EnumProperty AXIS = EnumProperty.of("axis", class_2558.class, class_2558.X, class_2558.Z);
 
     public NetherPortalBlock() {
-        super("portal", Material.PORTAL, false);
+        super(Material.PORTAL, false);
+        this.setDefaultState(this.stateManager.getDefaultState().with(AXIS, class_2558.X));
         this.setTickRandomly(true);
     }
 
     @Override
-    public void onTick(World var1, int var2, int var3, int var4, Random var5) {
-        super.onTick(var1, var2, var3, var4, var5);
-        if (var1.dimension.canPlayersSleep() && var1.getGameRules().getBoolean("doMobSpawning") && var5.nextInt(2000) < var1.difficulty.getId()) {
-            int var6 = var3;
+    public void onScheduledTick(World var1, BlockPos var2, BlockState var3, Random var4) {
+        super.onScheduledTick(var1, var2, var3, var4);
+        if (var1.dimension.canPlayersSleep() && var1.getGameRules().getBoolean("doMobSpawning") && var4.nextInt(2000) < var1.getGlobalDifficulty().getId()) {
+            int var5 = var2.getY();
+            BlockPos var6 = var2;
 
-            while (!World.canBuildOnTopOfBlock(var1, var2, var6, var4) && var6 > 0) {
-                var6--;
+            while (!World.isOpaque(var1, var6) && var6.getY() > 0) {
+                var6 = var6.down();
             }
 
-            if (var6 > 0 && !var1.getBlock(var2, var6 + 1, var4).isFullCube()) {
-                Entity var7 = SpawnEggItem.spawnEntity(var1, 57, var2 + 0.5, var6 + 1.1, var4 + 0.5);
+            if (var5 > 0 && !var1.getBlockState(var6.up()).getBlock().isFullCube()) {
+                Entity var7 = SpawnEggItem.spawnEntity(var1, 57, var6.getX() + 0.5, var6.getY() + 1.1, var6.getZ() + 0.5);
                 if (var7 != null) {
                     var7.netherPortalCooldown = var7.getDefaultNetherPortalCooldown();
                 }
@@ -40,36 +49,32 @@ public class NetherPortalBlock extends TransparentBlock {
     }
 
     @Override
-    public Box getBoundingBox(World var1, int var2, int var3, int var4) {
+    public Box getCollisionBox(World var1, BlockPos var2, BlockState var3) {
         return null;
     }
 
     @Override
-    public void onRender(BlockView var1, int var2, int var3, int var4) {
-        int var5 = method_6498(var1.getBlockData(var2, var3, var4));
-        if (var5 == 0) {
-            if (var1.getBlock(var2 - 1, var3, var4) != this && var1.getBlock(var2 + 1, var3, var4) != this) {
-                var5 = 2;
-            } else {
-                var5 = 1;
-            }
-
-            if (var1 instanceof World && !((World)var1).isClient) {
-                ((World)var1).method_4718(var2, var3, var4, var5, 2);
-            }
+    public void setBoundingBox(BlockView var1, BlockPos var2) {
+        class_2558 var3 = (class_2558)var1.getBlockState(var2).get(AXIS);
+        float var4 = 0.125F;
+        float var5 = 0.125F;
+        if (var3 == class_2558.X) {
+            var4 = 0.5F;
         }
 
-        float var6 = 0.125F;
-        float var7 = 0.125F;
-        if (var5 == 1) {
-            var6 = 0.5F;
+        if (var3 == class_2558.Z) {
+            var5 = 0.5F;
         }
 
-        if (var5 == 2) {
-            var7 = 0.5F;
-        }
+        this.setBoundingBox(0.5F - var4, 0.0F, 0.5F - var5, 0.5F + var4, 1.0F, 0.5F + var5);
+    }
 
-        this.setBoundingBox(0.5F - var6, 0.0F, 0.5F - var7, 0.5F + var6, 1.0F, 0.5F + var7);
+    public static int method_8846(class_2558 var0) {
+        if (var0 == class_2558.X) {
+            return 1;
+        } else {
+            return var0 == class_2558.Z ? 2 : 0;
+        }
     }
 
     @Override
@@ -77,69 +82,70 @@ public class NetherPortalBlock extends TransparentBlock {
         return false;
     }
 
-    public boolean method_6499(World var1, int var2, int var3, int var4) {
-        class_1763 var5 = new class_1763(var1, var2, var3, var4, 1);
-        class_1763 var6 = new class_1763(var1, var2, var3, var4, 2);
-        if (var5.method_6504() && class_1763.method_6503(var5) == 0) {
-            var5.method_6506();
-            return true;
-        } else if (var6.method_6504() && class_1763.method_6503(var6) == 0) {
-            var6.method_6506();
+    public boolean createPortalAt(World var1, BlockPos var2) {
+        class_1763 var3 = new class_1763(var1, var2, class_2558.X);
+        if (var3.method_6504() && class_1763.method_6503(var3) == 0) {
+            var3.method_6506();
             return true;
         } else {
-            return false;
+            class_1763 var4 = new class_1763(var1, var2, class_2558.Z);
+            if (var4.method_6504() && class_1763.method_6503(var4) == 0) {
+                var4.method_6506();
+                return true;
+            } else {
+                return false;
+            }
         }
     }
 
     @Override
-    public void onNeighborUpdate(World var1, int var2, int var3, int var4, Block var5) {
-        int var6 = method_6498(var1.getBlockData(var2, var3, var4));
-        class_1763 var7 = new class_1763(var1, var2, var3, var4, 1);
-        class_1763 var8 = new class_1763(var1, var2, var3, var4, 2);
-        if (var6 != 1 || var7.method_6504() && class_1763.method_6503(var7) >= class_1763.method_6505(var7) * class_1763.method_6507(var7)) {
-            if (var6 != 2 || var8.method_6504() && class_1763.method_6503(var8) >= class_1763.method_6505(var8) * class_1763.method_6507(var8)) {
-                if (var6 == 0 && !var7.method_6504() && !var8.method_6504()) {
-                    var1.method_4719(var2, var3, var4, Blocks.AIR);
-                }
-            } else {
-                var1.method_4719(var2, var3, var4, Blocks.AIR);
+    public void neighborUpdate(World var1, BlockPos var2, BlockState var3, Block var4) {
+        class_2558 var5 = (class_2558)var3.get(AXIS);
+        if (var5 == class_2558.X) {
+            class_1763 var6 = new class_1763(var1, var2, class_2558.X);
+            if (!var6.method_6504() || class_1763.method_6503(var6) < class_1763.method_6505(var6) * class_1763.method_6507(var6)) {
+                var1.setBlockState(var2, Blocks.AIR.getDefaultState());
             }
-        } else {
-            var1.method_4719(var2, var3, var4, Blocks.AIR);
+        } else if (var5 == class_2558.Z) {
+            class_1763 var7 = new class_1763(var1, var2, class_2558.Z);
+            if (!var7.method_6504() || class_1763.method_6503(var7) < class_1763.method_6505(var7) * class_1763.method_6507(var7)) {
+                var1.setBlockState(var2, Blocks.AIR.getDefaultState());
+            }
         }
     }
 
     @Environment(EnvType.CLIENT)
     @Override
-    public boolean shouldRenderSide(BlockView var1, int var2, int var3, int var4, int var5) {
-        int var6 = 0;
-        if (var1.getBlock(var2, var3, var4) == this) {
-            var6 = method_6498(var1.getBlockData(var2, var3, var4));
-            if (var6 == 0) {
+    public boolean isSideInvisible(BlockView var1, BlockPos var2, Direction var3) {
+        class_2558 var4 = null;
+        BlockState var5 = var1.getBlockState(var2);
+        if (var1.getBlockState(var2).getBlock() == this) {
+            var4 = (class_2558)var5.get(AXIS);
+            if (var4 == null) {
                 return false;
             }
 
-            if (var6 == 2 && var5 != 5 && var5 != 4) {
+            if (var4 == class_2558.Z && var3 != Direction.EAST && var3 != Direction.WEST) {
                 return false;
             }
 
-            if (var6 == 1 && var5 != 3 && var5 != 2) {
+            if (var4 == class_2558.X && var3 != Direction.SOUTH && var3 != Direction.NORTH) {
                 return false;
             }
         }
 
-        boolean var7 = var1.getBlock(var2 - 1, var3, var4) == this && var1.getBlock(var2 - 2, var3, var4) != this;
-        boolean var8 = var1.getBlock(var2 + 1, var3, var4) == this && var1.getBlock(var2 + 2, var3, var4) != this;
-        boolean var9 = var1.getBlock(var2, var3, var4 - 1) == this && var1.getBlock(var2, var3, var4 - 2) != this;
-        boolean var10 = var1.getBlock(var2, var3, var4 + 1) == this && var1.getBlock(var2, var3, var4 + 2) != this;
-        boolean var11 = var7 || var8 || var6 == 1;
-        boolean var12 = var9 || var10 || var6 == 2;
-        if (var11 && var5 == 4) {
+        boolean var6 = var1.getBlockState(var2.west()).getBlock() == this && var1.getBlockState(var2.west(2)).getBlock() != this;
+        boolean var7 = var1.getBlockState(var2.east()).getBlock() == this && var1.getBlockState(var2.east(2)).getBlock() != this;
+        boolean var8 = var1.getBlockState(var2.north()).getBlock() == this && var1.getBlockState(var2.north(2)).getBlock() != this;
+        boolean var9 = var1.getBlockState(var2.south()).getBlock() == this && var1.getBlockState(var2.south(2)).getBlock() != this;
+        boolean var10 = var6 || var7 || var4 == class_2558.X;
+        boolean var11 = var8 || var9 || var4 == class_2558.Z;
+        if (var10 && var3 == Direction.WEST) {
             return true;
-        } else if (var11 && var5 == 5) {
+        } else if (var10 && var3 == Direction.EAST) {
             return true;
         } else {
-            return var12 && var5 == 2 ? true : var12 && var5 == 3;
+            return var11 && var3 == Direction.NORTH ? true : var11 && var3 == Direction.SOUTH;
         }
     }
 
@@ -149,56 +155,64 @@ public class NetherPortalBlock extends TransparentBlock {
     }
 
     @Override
-    public void onEntityCollision(World var1, int var2, int var3, int var4, Entity var5) {
-        if (var5.vehicle == null && var5.rider == null) {
-            var5.enterNetherPortal();
+    public void onEntityCollision(World var1, BlockPos var2, BlockState var3, Entity var4) {
+        if (var4.vehicle == null && var4.rider == null) {
+            var4.method_10957();
         }
     }
 
     @Environment(EnvType.CLIENT)
     @Override
-    public int method_479() {
-        return 1;
+    public RenderLayer getRenderLayerType() {
+        return RenderLayer.TRANSLUCENT;
     }
 
     @Environment(EnvType.CLIENT)
     @Override
-    public void spawnParticles(World var1, int var2, int var3, int var4, Random var5) {
-        if (var5.nextInt(100) == 0) {
-            var1.playSound(var2 + 0.5, var3 + 0.5, var4 + 0.5, "portal.portal", 0.5F, var5.nextFloat() * 0.4F + 0.8F, false);
+    public void randomDisplayTick(World var1, BlockPos var2, BlockState var3, Random var4) {
+        if (var4.nextInt(100) == 0) {
+            var1.playSound(var2.getX() + 0.5, var2.getY() + 0.5, var2.getZ() + 0.5, "portal.portal", 0.5F, var4.nextFloat() * 0.4F + 0.8F, false);
         }
 
-        for (int var6 = 0; var6 < 4; var6++) {
-            double var7 = var2 + var5.nextFloat();
-            double var9 = var3 + var5.nextFloat();
-            double var11 = var4 + var5.nextFloat();
-            double var13 = 0.0;
-            double var15 = 0.0;
-            double var17 = 0.0;
-            int var19 = var5.nextInt(2) * 2 - 1;
-            var13 = (var5.nextFloat() - 0.5) * 0.5;
-            var15 = (var5.nextFloat() - 0.5) * 0.5;
-            var17 = (var5.nextFloat() - 0.5) * 0.5;
-            if (var1.getBlock(var2 - 1, var3, var4) != this && var1.getBlock(var2 + 1, var3, var4) != this) {
-                var7 = var2 + 0.5 + 0.25 * var19;
-                var13 = var5.nextFloat() * 2.0F * var19;
+        for (int var5 = 0; var5 < 4; var5++) {
+            double var6 = var2.getX() + var4.nextFloat();
+            double var8 = var2.getY() + var4.nextFloat();
+            double var10 = var2.getZ() + var4.nextFloat();
+            double var12 = (var4.nextFloat() - 0.5) * 0.5;
+            double var14 = (var4.nextFloat() - 0.5) * 0.5;
+            double var16 = (var4.nextFloat() - 0.5) * 0.5;
+            int var18 = var4.nextInt(2) * 2 - 1;
+            if (var1.getBlockState(var2.west()).getBlock() != this && var1.getBlockState(var2.east()).getBlock() != this) {
+                var6 = var2.getX() + 0.5 + 0.25 * var18;
+                var12 = var4.nextFloat() * 2.0F * var18;
             } else {
-                var11 = var4 + 0.5 + 0.25 * var19;
-                var17 = var5.nextFloat() * 2.0F * var19;
+                var10 = var2.getZ() + 0.5 + 0.25 * var18;
+                var16 = var4.nextFloat() * 2.0F * var18;
             }
 
-            var1.spawnParticle("portal", var7, var9, var11, var13, var15, var17);
+            var1.addParticle(ParticleType.NETHER_PORTAL, var6, var8, var10, var12, var14, var16);
         }
     }
 
     @Environment(EnvType.CLIENT)
     @Override
-    public Item method_407(World var1, int var2, int var3, int var4) {
-        return Item.byRawId(0);
+    public Item getPickItem(World var1, BlockPos var2) {
+        return null;
     }
 
-    public static int method_6498(int var0) {
-        return var0 & 3;
+    @Override
+    public BlockState stateFromData(int var1) {
+        return this.getDefaultState().with(AXIS, (var1 & 3) == 2 ? class_2558.Z : class_2558.X);
+    }
+
+    @Override
+    public int getData(BlockState var1) {
+        return method_8846((class_2558)var1.get(AXIS));
+    }
+
+    @Override
+    protected StateManager appendProperties() {
+        return new StateManager(this, AXIS);
     }
 }
 

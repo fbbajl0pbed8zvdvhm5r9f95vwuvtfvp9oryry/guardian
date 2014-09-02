@@ -2,13 +2,14 @@ package net.minecraft.entity.projectile;
 
 import net.fabricmc.api.EnvType;
 import net.fabricmc.api.Environment;
-import net.minecraft.block.Block;
+import net.minecraft.block.BlockState;
 import net.minecraft.block.Blocks;
 import net.minecraft.entity.LivingEntity;
 import net.minecraft.entity.damage.DamageSource;
 import net.minecraft.entity.effect.StatusEffect;
 import net.minecraft.entity.effect.StatusEffectInstance;
 import net.minecraft.util.hit.BlockHitResult;
+import net.minecraft.util.math.BlockPos;
 import net.minecraft.world.Difficulty;
 import net.minecraft.world.World;
 import net.minecraft.world.explosion.Explosion;
@@ -41,13 +42,17 @@ public class WitherSkullEntity extends ExplosiveProjectileEntity {
     }
 
     @Override
-    public float method_4444(Explosion var1, World var2, int var3, int var4, int var5, Block var6) {
-        float var7 = super.method_4444(var1, var2, var3, var4, var5, var6);
-        if (this.isCharged() && var6 != Blocks.BEDROCK && var6 != Blocks.END_PORTAL && var6 != Blocks.END_PORTAL_FRAME && var6 != Blocks.COMMAND_BLOCK) {
-            var7 = Math.min(0.8F, var7);
+    public float getBlastResistance(Explosion var1, World var2, BlockPos var3, BlockState var4) {
+        float var5 = super.getBlastResistance(var1, var2, var3, var4);
+        if (this.isCharged()
+            && var4.getBlock() != Blocks.BEDROCK
+            && var4.getBlock() != Blocks.END_PORTAL
+            && var4.getBlock() != Blocks.END_PORTAL_FRAME
+            && var4.getBlock() != Blocks.COMMAND_BLOCK) {
+            var5 = Math.min(0.8F, var5);
         }
 
-        return var7;
+        return var5;
     }
 
     @Override
@@ -55,8 +60,12 @@ public class WitherSkullEntity extends ExplosiveProjectileEntity {
         if (!this.world.isClient) {
             if (var1.entity != null) {
                 if (this.target != null) {
-                    if (var1.entity.damage(DamageSource.mob(this.target), 8.0F) && !var1.entity.isAlive()) {
-                        this.target.heal(5.0F);
+                    if (var1.entity.damage(DamageSource.mob(this.target), 8.0F)) {
+                        if (!var1.entity.isAlive()) {
+                            this.target.heal(5.0F);
+                        } else {
+                            this.dealDamage(this.target, var1.entity);
+                        }
                     }
                 } else {
                     var1.entity.damage(DamageSource.MAGIC, 5.0F);
@@ -64,9 +73,9 @@ public class WitherSkullEntity extends ExplosiveProjectileEntity {
 
                 if (var1.entity instanceof LivingEntity) {
                     byte var2 = 0;
-                    if (this.world.difficulty == Difficulty.NORMAL) {
+                    if (this.world.getGlobalDifficulty() == Difficulty.NORMAL) {
                         var2 = 10;
-                    } else if (this.world.difficulty == Difficulty.HARD) {
+                    } else if (this.world.getGlobalDifficulty() == Difficulty.HARD) {
                         var2 = 40;
                     }
 

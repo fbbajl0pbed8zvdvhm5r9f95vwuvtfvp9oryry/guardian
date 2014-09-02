@@ -2,9 +2,11 @@ package net.minecraft.world.dimension;
 
 import net.fabricmc.api.EnvType;
 import net.fabricmc.api.Environment;
+import net.minecraft.class_4685;
 import net.minecraft.util.math.Vec3d;
 import net.minecraft.world.biome.Biome;
 import net.minecraft.world.biome.SingletonBiomeSource;
+import net.minecraft.world.border.WorldBorder;
 import net.minecraft.world.chunk.ChunkProvider;
 import net.minecraft.world.chunk.NetherChunkGenerator;
 
@@ -20,7 +22,7 @@ public class TheNetherDimension extends Dimension {
     @Environment(EnvType.CLIENT)
     @Override
     public Vec3d getFogColor(float var1, float var2) {
-        return this.world.method_22399().method_22408(0.2F, 0.03F, 0.03F);
+        return new Vec3d(0.2F, 0.03F, 0.03F);
     }
 
     @Override
@@ -35,7 +37,7 @@ public class TheNetherDimension extends Dimension {
 
     @Override
     public ChunkProvider createChunkGenerator() {
-        return new NetherChunkGenerator(this.world, this.world.getSeed());
+        return new NetherChunkGenerator(this.world, this.world.getLevelProperties().hasStructures(), this.world.getSeed());
     }
 
     @Override
@@ -67,6 +69,16 @@ public class TheNetherDimension extends Dimension {
     @Override
     public String getName() {
         return "Nether";
+    }
+
+    @Override
+    public String getPersistentStateSuffix() {
+        return "_nether";
+    }
+
+    @Override
+    public WorldBorder createWorldBorder() {
+        return new class_4685(this);
     }
 }
 

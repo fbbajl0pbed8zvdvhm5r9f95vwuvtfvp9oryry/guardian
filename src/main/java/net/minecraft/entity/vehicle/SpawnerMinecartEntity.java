@@ -2,15 +2,16 @@ package net.minecraft.entity.vehicle;
 
 import net.fabricmc.api.EnvType;
 import net.fabricmc.api.Environment;
-import net.minecraft.block.Block;
+import net.minecraft.class_2638;
+import net.minecraft.class_4541;
+import net.minecraft.block.BlockState;
 import net.minecraft.block.Blocks;
 import net.minecraft.block.entity.SpawnerBlockEntityBehavior;
-import net.minecraft.block.entity.class_1579;
 import net.minecraft.nbt.NbtCompound;
 import net.minecraft.world.World;
 
 public class SpawnerMinecartEntity extends AbstractMinecartEntity {
-    private final SpawnerBlockEntityBehavior spawner = new class_1579(this);
+    private final SpawnerBlockEntityBehavior spawner = new class_4541(this);
 
     public SpawnerMinecartEntity(World var1) {
         super(var1);
@@ -21,13 +22,13 @@ public class SpawnerMinecartEntity extends AbstractMinecartEntity {
     }
 
     @Override
-    public int method_5417() {
-        return 4;
+    public class_2638 method_11169() {
+        return class_2638.SPAWNER;
     }
 
     @Override
-    public Block method_5421() {
-        return Blocks.SPAWNER;
+    public BlockState getDefaultContainedBlock() {
+        return Blocks.SPAWNER.getDefaultState();
     }
 
     @Override

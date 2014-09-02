@@ -1,72 +1,68 @@
 package net.minecraft.block;
 
-import net.fabricmc.api.EnvType;
-import net.fabricmc.api.Environment;
 import net.minecraft.block.entity.BlockEntity;
 import net.minecraft.block.entity.JukeboxBlockEntity;
 import net.minecraft.block.material.Material;
-import net.minecraft.client.Texture;
-import net.minecraft.client.TextureRegistry;
 import net.minecraft.entity.ItemEntity;
 import net.minecraft.entity.player.PlayerEntity;
 import net.minecraft.item.Item;
 import net.minecraft.item.ItemStack;
 import net.minecraft.item.Items;
 import net.minecraft.item.itemgroup.ItemGroup;
+import net.minecraft.state.StateManager;
+import net.minecraft.state.property.BooleanProperty;
+import net.minecraft.util.math.BlockPos;
+import net.minecraft.util.math.Direction;
 import net.minecraft.world.World;
 
 public class JukeboxBlock extends BlockWithEntity {
-    @Environment(EnvType.CLIENT)
-    private Texture field_5589;
+    public static final BooleanProperty HAS_RECORD = BooleanProperty.of("has_record");
 
     protected JukeboxBlock() {
         super(Material.WOOD);
+        this.setDefaultState(this.stateManager.getDefaultState().with(HAS_RECORD, false));
         this.setItemGroup(ItemGroup.DECORATIONS);
     }
 
-    @Environment(EnvType.CLIENT)
     @Override
-    public Texture getTexture(int var1, int var2) {
-        return var1 == 1 ? this.field_5589 : this.side;
-    }
-
-    @Override
-    public boolean onActivated(World var1, int var2, int var3, int var4, PlayerEntity var5, int var6, float var7, float var8, float var9) {
-        if (var1.getBlockData(var2, var3, var4) == 0) {
+    public boolean onUse(World var1, BlockPos var2, BlockState var3, PlayerEntity var4, Direction var5, float var6, float var7, float var8) {
+        if ((Boolean)var3.get(HAS_RECORD)) {
+            this.removeRecord(var1, var2, var3);
+            var3 = var3.with(HAS_RECORD, false);
+            var1.setBlockState(var2, var3, 2);
+            return true;
+        } else {
             return false;
         }
-
-        this.method_370(var1, var2, var3, var4);
-        return true;
     }
 
-    public void method_369(World var1, int var2, int var3, int var4, ItemStack var5) {
+    public void setRecord(World var1, BlockPos var2, BlockState var3, ItemStack var4) {
         if (!var1.isClient) {
-            JukeboxBlockEntity var6 = (JukeboxBlockEntity)var1.getBlockEntity(var2, var3, var4);
-            if (var6 != null) {
-                var6.method_4783(var5.copy());
-                var1.method_4718(var2, var3, var4, 1, 2);
+            BlockEntity var5 = var1.getBlockEntity(var2);
+            if (var5 instanceof JukeboxBlockEntity) {
+                ((JukeboxBlockEntity)var5).method_4783(new ItemStack(var4.getItem(), 1, var4.getData()));
+                var1.setBlockState(var2, var3.with(HAS_RECORD, true), 2);
             }
         }
     }
 
-    public void method_370(World var1, int var2, int var3, int var4) {
+    private void removeRecord(World var1, BlockPos var2, BlockState var3) {
         if (!var1.isClient) {
-            JukeboxBlockEntity var5 = (JukeboxBlockEntity)var1.getBlockEntity(var2, var3, var4);
-            if (var5 != null) {
+            BlockEntity var4 = var1.getBlockEntity(var2);
+            if (var4 instanceof JukeboxBlockEntity) {
+                JukeboxBlockEntity var5 = (JukeboxBlockEntity)var4;
                 ItemStack var6 = var5.method_4782();
                 if (var6 != null) {
-                    var1.dispatchEvent(1005, var2, var3, var4, 0);
-                    var1.playRecord(null, var2, var3, var4);
+                    var1.syncGlobalEvent(1005, var2, 0);
+                    var1.playMusicDisc(var2, null);
                     var5.method_4783(null);
-                    var1.method_4718(var2, var3, var4, 0, 2);
                     float var7 = 0.7F;
                     double var8 = var1.random.nextFloat() * var7 + (1.0F - var7) * 0.5;
                     double var10 = var1.random.nextFloat() * var7 + (1.0F - var7) * 0.2 + 0.6;
                     double var12 = var1.random.nextFloat() * var7 + (1.0F - var7) * 0.5;
                     ItemStack var14 = var6.copy();
-                    ItemEntity var15 = new ItemEntity(var1, var2 + var8, var3 + var10, var4 + var12, var14);
-                    var15.pickupDelay = 10;
+                    ItemEntity var15 = new ItemEntity(var1, var2.getX() + var8, var2.getY() + var10, var2.getZ() + var12, var14);
+                    var15.setToDefaultPickupDelay();
                     var1.spawnEntity(var15);
                 }
             }
@@ -74,15 +70,15 @@ public class JukeboxBlock extends BlockWithEntity {
     }
 
     @Override
-    public void method_411(World var1, int var2, int var3, int var4, Block var5, int var6) {
-        this.method_370(var1, var2, var3, var4);
-        super.method_411(var1, var2, var3, var4, var5, var6);
+    public void onBreaking(World var1, BlockPos var2, BlockState var3) {
+        this.removeRecord(var1, var2, var3);
+        super.onBreaking(var1, var2, var3);
     }
 
     @Override
-    public void method_410(World var1, int var2, int var3, int var4, int var5, float var6, int var7) {
+    public void randomDropAsItem(World var1, BlockPos var2, BlockState var3, float var4, int var5) {
         if (!var1.isClient) {
-            super.method_410(var1, var2, var3, var4, var5, var6, 0);
+            super.randomDropAsItem(var1, var2, var3, var4, 0);
         }
     }
 
@@ -91,22 +87,42 @@ public class JukeboxBlock extends BlockWithEntity {
         return new JukeboxBlockEntity();
     }
 
-    @Environment(EnvType.CLIENT)
-    @Override
-    public void registerTextures(TextureRegistry var1) {
-        this.side = var1.registerTexture(this.getTextureName() + "_side");
-        this.field_5589 = var1.registerTexture(this.getTextureName() + "_top");
-    }
-
     @Override
     public boolean hasComparatorOutput() {
         return true;
     }
 
     @Override
-    public int method_4793(World var1, int var2, int var3, int var4, int var5) {
-        ItemStack var6 = ((JukeboxBlockEntity)var1.getBlockEntity(var2, var3, var4)).method_4782();
-        return var6 == null ? 0 : Item.getRawId(var6.getItem()) + 1 - Item.getRawId(Items.RECORD_13);
+    public int getComparatorOutput(World var1, BlockPos var2) {
+        BlockEntity var3 = var1.getBlockEntity(var2);
+        if (var3 instanceof JukeboxBlockEntity) {
+            ItemStack var4 = ((JukeboxBlockEntity)var3).method_4782();
+            if (var4 != null) {
+                return Item.getRawId(var4.getItem()) + 1 - Item.getRawId(Items.RECORD_13);
+            }
+        }
+
+        return 0;
+    }
+
+    @Override
+    public int getBlockType() {
+        return 3;
+    }
+
+    @Override
+    public BlockState stateFromData(int var1) {
+        return this.getDefaultState().with(HAS_RECORD, var1 > 0);
+    }
+
+    @Override
+    public int getData(BlockState var1) {
+        return var1.get(HAS_RECORD) ? 1 : 0;
+    }
+
+    @Override
+    protected StateManager appendProperties() {
+        return new StateManager(this, HAS_RECORD);
     }
 }
 

@@ -20,7 +20,7 @@ public class ControlsListWidget extends EntryListWidget {
     private int maxKeyNameLength = 0;
 
     public ControlsListWidget(ControlsOptionsScreen var1, MinecraftClient var2) {
-        super(var2, var1.field_22535, var1.field_22536, 63, var1.field_22536 - 32, 20);
+        super(var2, var1.width, var1.height, 63, var1.height - 32, 20);
         this.parent = var1;
         this.mc = var2;
         KeyBinding[] var3 = ArrayUtils.clone(var2.options.allKeys);
@@ -46,7 +46,7 @@ public class ControlsListWidget extends EntryListWidget {
     }
 
     @Override
-    protected int method_21905() {
+    protected int getEntryCount() {
         return this.field_7800.length;
     }
 
@@ -56,13 +56,13 @@ public class ControlsListWidget extends EntryListWidget {
     }
 
     @Override
-    protected int method_21912() {
-        return super.method_21912() + 15;
+    protected int getScrollbarPosition() {
+        return super.getScrollbarPosition() + 15;
     }
 
     @Override
-    public int method_21909() {
-        return super.method_21909() + 32;
+    public int getRowWidth() {
+        return super.getRowWidth() + 32;
     }
 }
 

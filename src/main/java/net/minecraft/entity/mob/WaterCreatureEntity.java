@@ -1,12 +1,11 @@
 package net.minecraft.entity.mob;
 
 import net.minecraft.entity.EntityCategoryProvider;
-import net.minecraft.entity.PathAwareEntity;
 import net.minecraft.entity.damage.DamageSource;
 import net.minecraft.entity.player.PlayerEntity;
 import net.minecraft.world.World;
 
-public abstract class WaterCreatureEntity extends PathAwareEntity implements EntityCategoryProvider {
+public abstract class WaterCreatureEntity extends MobEntity implements EntityCategoryProvider {
     public WaterCreatureEntity(World var1) {
         super(var1);
     }
@@ -18,7 +17,12 @@ public abstract class WaterCreatureEntity extends PathAwareEntity implements Ent
 
     @Override
     public boolean canSpawn() {
-        return this.world.hasEntityIn(this.boundingBox);
+        return true;
+    }
+
+    @Override
+    public boolean hasNoSpawnCollisions() {
+        return this.world.hasEntityIn(this.getBoundingBox(), this);
     }
 
     @Override
@@ -49,6 +53,11 @@ public abstract class WaterCreatureEntity extends PathAwareEntity implements Ent
         } else {
             this.setAir(300);
         }
+    }
+
+    @Override
+    public boolean canFly() {
+        return false;
     }
 }
 

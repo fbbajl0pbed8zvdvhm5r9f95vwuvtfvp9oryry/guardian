@@ -1,18 +1,17 @@
 package net.minecraft.client.network;
 
+import com.mojang.authlib.GameProfile;
 import com.mojang.authlib.exceptions.AuthenticationException;
 import com.mojang.authlib.exceptions.AuthenticationUnavailableException;
 import com.mojang.authlib.exceptions.InvalidCredentialsException;
 import com.mojang.authlib.minecraft.MinecraftSessionService;
-import com.mojang.authlib.yggdrasil.YggdrasilAuthenticationService;
 import java.math.BigInteger;
 import java.security.PublicKey;
-import java.util.UUID;
 import javax.crypto.SecretKey;
 import net.fabricmc.api.EnvType;
 import net.fabricmc.api.Environment;
+import net.minecraft.class_4754;
 import net.minecraft.client.MinecraftClient;
-import net.minecraft.client.class_1844;
 import net.minecraft.client.gui.screen.DisconnectedScreen;
 import net.minecraft.client.gui.screen.Screen;
 import net.minecraft.network.ClientConnection;
@@ -20,6 +19,7 @@ import net.minecraft.network.NetworkEncryptionUtils;
 import net.minecraft.network.NetworkState;
 import net.minecraft.network.listener.ClientLoginPacketListener;
 import net.minecraft.network.packet.c2s.login.LoginKeyC2SPacket;
+import net.minecraft.network.packet.s2c.login.LoginCompressionS2CPacket;
 import net.minecraft.network.packet.s2c.login.LoginDisconnectS2CPacket;
 import net.minecraft.network.packet.s2c.login.LoginHelloS2CPacket;
 import net.minecraft.network.packet.s2c.login.LoginSuccessS2CPacket;
@@ -34,6 +34,7 @@ public class ClientLoginNetworkHandler implements ClientLoginPacketListener {
     private final MinecraftClient client;
     private final Screen parent;
     private final ClientConnection connection;
+    private GameProfile profile;
 
     public ClientLoginNetworkHandler(ClientConnection var1, MinecraftClient var2, Screen var3) {
         this.connection = var1;
@@ -62,16 +63,18 @@ public class ClientLoginNetworkHandler implements ClientLoginPacketListener {
             return;
         }
 
-        this.connection.send(new LoginKeyC2SPacket(var2, var4, var1.getNonce()), new class_1844(this, var2));
+        this.connection.send(new LoginKeyC2SPacket(var2, var4, var1.getNonce()), new class_4754(this, var2));
     }
 
     private MinecraftSessionService getSessionService() {
-        return new YggdrasilAuthenticationService(this.client.getNetworkProxy(), UUID.randomUUID().toString()).createMinecraftSessionService();
+        return this.client.getSessionService();
     }
 
     @Override
     public void onLoginSuccess(LoginSuccessS2CPacket var1) {
+        this.profile = var1.getProfile();
         this.connection.setState(NetworkState.PLAY);
+        this.connection.setPacketListener(new ClientPlayNetworkHandler(this.client, this.parent, this.connection, this.profile));
     }
 
     @Override
@@ -80,20 +83,15 @@ public class ClientLoginNetworkHandler implements ClientLoginPacketListener {
     }
 
     @Override
-    public void switchNetworkState(NetworkState var1, NetworkState var2) {
-        LOGGER.debug("Switching protocol from " + var1 + " to " + var2);
-        if (var2 == NetworkState.PLAY) {
-            this.connection.setPacketListener(new ClientPlayNetworkHandler(this.client, this.parent, this.connection));
-        }
-    }
-
-    @Override
-    public void tick() {
-    }
-
-    @Override
     public void onDisconnect(LoginDisconnectS2CPacket var1) {
         this.connection.disconnect(var1.getReason());
+    }
+
+    @Override
+    public void onCompression(LoginCompressionS2CPacket var1) {
+        if (!this.connection.isLocal()) {
+            this.connection.setCompressionThreshold(var1.getCompressionThreshold());
+        }
     }
 }
 

@@ -26,31 +26,25 @@ public class SpawnPointCommand extends AbstractCommand {
 
     @Override
     public void execute(CommandSource var1, String[] var2) {
-        ServerPlayerEntity var3 = var2.length == 0 ? getAsPlayer(var1) : getPlayer(var1, var2[0]);
-        if (var2.length == 4) {
-            if (var3.world != null) {
-                int var4 = 1;
-                int var5 = 30000000;
-                int var6 = getClampedInt(var1, var2[var4++], -var5, var5);
-                int var7 = getClampedInt(var1, var2[var4++], 0, 256);
-                int var8 = getClampedInt(var1, var2[var4++], -var5, var5);
-                var3.method_4573(new BlockPos(var6, var7, var8), true);
-                method_2890(var1, "commands.spawnpoint.success", var3.getTranslationKey(), var6, var7, var8);
-            }
-        } else {
-            if (var2.length > 1) {
-                throw new IncorrectUsageException("commands.spawnpoint.usage");
-            }
+        if (var2.length > 0 && var2.length < 4) {
+            throw new IncorrectUsageException("commands.spawnpoint.usage");
+        }
 
-            BlockPos var12 = var3.getPosition();
-            var3.method_4573(var12, true);
-            method_2890(var1, "commands.spawnpoint.success", var3.getTranslationKey(), var12.x, var12.y, var12.z);
+        ServerPlayerEntity var3 = var2.length > 0 ? getPlayer(var1, var2[0]) : getAsPlayer(var1);
+        BlockPos var4 = var2.length > 3 ? getBlockPos(var1, var2, 1, true) : var3.getBlockPos();
+        if (var3.world != null) {
+            var3.setPlayerSpawn(var4, true);
+            run(var1, this, "commands.spawnpoint.success", var3.getTranslationKey(), var4.getX(), var4.getY(), var4.getZ());
         }
     }
 
     @Override
-    public List method_3276(CommandSource var1, String[] var2) {
-        return var2.length != 1 && var2.length != 2 ? null : method_2894(var2, MinecraftServer.getServer().getPlayerNames());
+    public List getAutoCompleteHints(CommandSource var1, String[] var2, BlockPos var3) {
+        if (var2.length == 1) {
+            return method_2894(var2, MinecraftServer.getServer().getPlayerNames());
+        } else {
+            return var2.length > 1 && var2.length <= 4 ? method_10707(var2, 1, var3) : null;
+        }
     }
 
     @Override

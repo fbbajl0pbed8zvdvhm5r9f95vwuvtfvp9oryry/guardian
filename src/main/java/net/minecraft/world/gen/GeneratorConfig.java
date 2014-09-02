@@ -8,6 +8,7 @@ import net.minecraft.nbt.NbtList;
 import net.minecraft.structure.StructurePiece;
 import net.minecraft.structure.StructurePieceManager;
 import net.minecraft.util.math.BlockBox;
+import net.minecraft.util.math.ChunkPos;
 import net.minecraft.world.World;
 
 public abstract class GeneratorConfig {
@@ -124,6 +125,13 @@ public abstract class GeneratorConfig {
 
     public boolean isValid() {
         return true;
+    }
+
+    public boolean method_9277(ChunkPos var1) {
+        return true;
+    }
+
+    public void method_9278(ChunkPos var1) {
     }
 
     public int getChunkX() {

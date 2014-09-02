@@ -4,86 +4,109 @@ import java.util.List;
 import java.util.Random;
 import net.fabricmc.api.EnvType;
 import net.fabricmc.api.Environment;
+import net.minecraft.class_2192;
+import net.minecraft.class_2219;
 import net.minecraft.block.material.Material;
-import net.minecraft.client.Texture;
-import net.minecraft.client.TextureRegistry;
 import net.minecraft.item.Item;
 import net.minecraft.item.ItemStack;
 import net.minecraft.item.itemgroup.ItemGroup;
+import net.minecraft.state.StateManager;
+import net.minecraft.state.property.BooleanProperty;
+import net.minecraft.state.property.EnumProperty;
+import net.minecraft.state.property.Property;
+import net.minecraft.util.math.BlockPos;
+import net.minecraft.world.World;
 
-public class StoneSlabBlock extends SlabBlock {
-    public static final String[] field_330 = new String[]{"stone", "sand", "wood", "cobble", "brick", "smoothStoneBrick", "netherBrick", "quartz"};
-    @Environment(EnvType.CLIENT)
-    private Texture field_5603;
+public abstract class StoneSlabBlock extends SlabBlock {
+    public static final BooleanProperty SEAMLESS = BooleanProperty.of("seamless");
+    public static final EnumProperty VARIANT = EnumProperty.of("variant", class_2219.class);
 
-    public StoneSlabBlock(boolean var1) {
-        super(var1, Material.STONE);
+    public StoneSlabBlock() {
+        super(Material.STONE);
+        BlockState var1 = this.stateManager.getDefaultState();
+        if (this.isDoubleSlab()) {
+            var1 = var1.with(SEAMLESS, false);
+        } else {
+            var1 = var1.with(HALF, class_2192.BOTTOM);
+        }
+
+        this.setDefaultState(var1.with(VARIANT, class_2219.STONE));
         this.setItemGroup(ItemGroup.BUILDING_BLOCKS);
     }
 
-    @Environment(EnvType.CLIENT)
     @Override
-    public Texture getTexture(int var1, int var2) {
-        int var3 = var2 & 7;
-        if (this.field_283 && (var2 & 8) != 0) {
-            var1 = 1;
-        }
-
-        if (var3 == 0) {
-            return var1 != 1 && var1 != 0 ? this.field_5603 : this.side;
-        } else if (var3 == 1) {
-            return Blocks.SANDSTONE.getSideTexture(var1);
-        } else if (var3 == 2) {
-            return Blocks.PLANKS.getSideTexture(var1);
-        } else if (var3 == 3) {
-            return Blocks.COBBLESTONE.getSideTexture(var1);
-        } else if (var3 == 4) {
-            return Blocks.BRICKS.getSideTexture(var1);
-        } else if (var3 == 5) {
-            return Blocks.STONE_BRICKS.getTexture(var1, 0);
-        } else if (var3 == 6) {
-            return Blocks.NETHER_BRICKS.getSideTexture(1);
-        } else {
-            return var3 == 7 ? Blocks.QUARTZ_BLOCK.getSideTexture(var1) : this.side;
-        }
+    public Item getDropItem(BlockState var1, Random var2, int var3) {
+        return Item.fromBlock(Blocks.STONE_SLAB);
     }
 
     @Environment(EnvType.CLIENT)
     @Override
-    public void registerTextures(TextureRegistry var1) {
-        this.side = var1.registerTexture("stone_slab_top");
-        this.field_5603 = var1.registerTexture("stone_slab_side");
-    }
-
-    @Override
-    public Item method_398(int var1, Random var2, int var3) {
+    public Item getPickItem(World var1, BlockPos var2) {
         return Item.fromBlock(Blocks.STONE_SLAB);
     }
 
     @Override
-    protected ItemStack method_448(int var1) {
-        return new ItemStack(Item.fromBlock(Blocks.STONE_SLAB), 2, var1 & 7);
+    public String getVariantTranslationKey(int var1) {
+        return super.getTranslationKey() + "." + class_2219.method_8927(var1).method_8929();
     }
 
     @Override
-    public String getVariantTranslationKey(int var1) {
-        if (var1 < 0 || var1 >= field_330.length) {
-            var1 = 0;
+    public Property getSlabProperty() {
+        return VARIANT;
+    }
+
+    @Override
+    public Object getSlabType(ItemStack var1) {
+        return class_2219.method_8927(var1.getData() & 7);
+    }
+
+    @Override
+    public BlockState stateFromData(int var1) {
+        BlockState var2 = this.getDefaultState().with(VARIANT, class_2219.method_8927(var1 & 7));
+        if (this.isDoubleSlab()) {
+            var2 = var2.with(SEAMLESS, (var1 & 8) != 0);
+        } else {
+            var2 = var2.with(HALF, (var1 & 8) == 0 ? class_2192.BOTTOM : class_2192.TOP);
         }
 
-        return super.getTranslationKey() + "." + field_330[var1];
+        return var2;
     }
 
     @Environment(EnvType.CLIENT)
     @Override
     public void appendItemStacks(Item var1, ItemGroup var2, List var3) {
         if (var1 != Item.fromBlock(Blocks.DOUBLE_STONE_SLAB)) {
-            for (int var4 = 0; var4 <= 7; var4++) {
-                if (var4 != 2) {
-                    var3.add(new ItemStack(var1, 1, var4));
+            for (class_2219 var7 : class_2219.values()) {
+                if (var7 != class_2219.WOOD) {
+                    var3.add(new ItemStack(var1, 1, var7.method_8926()));
                 }
             }
         }
+    }
+
+    @Override
+    public int getData(BlockState var1) {
+        int var2 = 0;
+        var2 |= ((class_2219)var1.get(VARIANT)).method_8926();
+        if (this.isDoubleSlab()) {
+            if ((Boolean)var1.get(SEAMLESS)) {
+                var2 |= 8;
+            }
+        } else if (var1.get(HALF) == class_2192.TOP) {
+            var2 |= 8;
+        }
+
+        return var2;
+    }
+
+    @Override
+    protected StateManager appendProperties() {
+        return this.isDoubleSlab() ? new StateManager(this, SEAMLESS, VARIANT) : new StateManager(this, HALF, VARIANT);
+    }
+
+    @Override
+    public int getMeta(BlockState var1) {
+        return ((class_2219)var1.get(VARIANT)).method_8926();
     }
 }
 

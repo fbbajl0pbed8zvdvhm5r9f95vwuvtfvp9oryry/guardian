@@ -2,21 +2,21 @@ package net.minecraft.screen;
 
 import net.fabricmc.api.EnvType;
 import net.fabricmc.api.Environment;
-import net.minecraft.block.entity.BrewingStandBlockEntity;
 import net.minecraft.entity.player.PlayerEntity;
 import net.minecraft.entity.player.PlayerInventory;
+import net.minecraft.inventory.Inventory;
 import net.minecraft.inventory.slot.Slot;
 import net.minecraft.inventory.slot.class_1004;
 import net.minecraft.inventory.slot.class_1005;
 import net.minecraft.item.ItemStack;
 
 public class BrewingScreenHandler extends ScreenHandler {
-    private BrewingStandBlockEntity field_4092;
+    private Inventory inventory;
     private final Slot ingredientSlot;
     private int field_4094;
 
-    public BrewingScreenHandler(PlayerInventory var1, BrewingStandBlockEntity var2) {
-        this.field_4092 = var2;
+    public BrewingScreenHandler(PlayerInventory var1, Inventory var2) {
+        this.inventory = var2;
         this.addSlot(new class_1005(var1.player, var2, 0, 56, 46));
         this.addSlot(new class_1005(var1.player, var2, 1, 79, 53));
         this.addSlot(new class_1005(var1.player, var2, 2, 102, 46));
@@ -36,7 +36,7 @@ public class BrewingScreenHandler extends ScreenHandler {
     @Override
     public void addListener(ScreenHandlerListener var1) {
         super.addListener(var1);
-        var1.onScreenHandlerPropertyUpdate(this, 0, this.field_4092.getBrewTime());
+        var1.onScreenHandlerInventoryUpdate(this, this.inventory);
     }
 
     @Override
@@ -45,25 +45,23 @@ public class BrewingScreenHandler extends ScreenHandler {
 
         for (int var1 = 0; var1 < this.listeners.size(); var1++) {
             ScreenHandlerListener var2 = (ScreenHandlerListener)this.listeners.get(var1);
-            if (this.field_4094 != this.field_4092.getBrewTime()) {
-                var2.onScreenHandlerPropertyUpdate(this, 0, this.field_4092.getBrewTime());
+            if (this.field_4094 != this.inventory.getProperty(0)) {
+                var2.onScreenHandlerPropertyUpdate(this, 0, this.inventory.getProperty(0));
             }
         }
 
-        this.field_4094 = this.field_4092.getBrewTime();
+        this.field_4094 = this.inventory.getProperty(0);
     }
 
     @Environment(EnvType.CLIENT)
     @Override
     public void setProperty(int var1, int var2) {
-        if (var1 == 0) {
-            this.field_4092.method_506(var2);
-        }
+        this.inventory.setProperty(var1, var2);
     }
 
     @Override
     public boolean canUse(PlayerEntity var1) {
-        return this.field_4092.canPlayerUseInv(var1);
+        return this.inventory.canPlayerUseInv(var1);
     }
 
     @Override

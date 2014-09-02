@@ -7,7 +7,7 @@ import net.minecraft.network.listener.ClientPlayPacketListener;
 import net.minecraft.scoreboard.ScoreboardObjective;
 import net.minecraft.util.PacketByteBuf;
 
-public class ScoreboardDisplayS2CPacket extends Packet {
+public class ScoreboardDisplayS2CPacket implements Packet {
     private int slot;
     private String name;
 
@@ -32,7 +32,7 @@ public class ScoreboardDisplayS2CPacket extends Packet {
     @Override
     public void write(PacketByteBuf var1) {
         var1.writeByte(this.slot);
-        var1.method_7423(this.name);
+        var1.writeString(this.name);
     }
 
     public void apply(ClientPlayPacketListener var1) {

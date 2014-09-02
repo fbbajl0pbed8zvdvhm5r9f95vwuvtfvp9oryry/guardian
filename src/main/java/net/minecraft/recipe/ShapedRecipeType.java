@@ -6,10 +6,10 @@ import net.minecraft.nbt.NbtCompound;
 import net.minecraft.world.World;
 
 public class ShapedRecipeType implements RecipeType {
-    private int width;
-    private int height;
-    private ItemStack[] ingredients;
-    private ItemStack result;
+    private final int width;
+    private final int height;
+    private final ItemStack[] ingredients;
+    private final ItemStack result;
     private boolean copyIngredientsNbt;
 
     public ShapedRecipeType(int var1, int var2, ItemStack[] var3, ItemStack var4) {
@@ -22,6 +22,20 @@ public class ShapedRecipeType implements RecipeType {
     @Override
     public ItemStack getOutput() {
         return this.result;
+    }
+
+    @Override
+    public ItemStack[] getRemainders(CraftingInventory var1) {
+        ItemStack[] var2 = new ItemStack[var1.getInvSize()];
+
+        for (int var3 = 0; var3 < var2.length; var3++) {
+            ItemStack var4 = var1.getInvStack(var3);
+            if (var4 != null && var4.getItem().isFood()) {
+                var2[var3] = new ItemStack(var4.getItem().getRecipeRemainder());
+            }
+        }
+
+        return var2;
     }
 
     @Override
@@ -82,7 +96,7 @@ public class ShapedRecipeType implements RecipeType {
             for (int var3 = 0; var3 < var1.getInvSize(); var3++) {
                 ItemStack var4 = var1.getInvStack(var3);
                 if (var4 != null && var4.hasNbt()) {
-                    var2.setNbt((NbtCompound)var4.nbt.copy());
+                    var2.setNbt((NbtCompound)var4.getNbt().copy());
                 }
             }
         }
@@ -95,7 +109,7 @@ public class ShapedRecipeType implements RecipeType {
         return this.width * this.height;
     }
 
-    public ShapedRecipeType method_4641() {
+    public ShapedRecipeType method_21798() {
         this.copyIngredientsNbt = true;
         return this;
     }

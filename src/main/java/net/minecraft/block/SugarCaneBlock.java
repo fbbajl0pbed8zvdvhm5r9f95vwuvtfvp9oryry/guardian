@@ -3,38 +3,47 @@ package net.minecraft.block;
 import java.util.Random;
 import net.fabricmc.api.EnvType;
 import net.fabricmc.api.Environment;
+import net.minecraft.class_2560;
 import net.minecraft.block.material.Material;
+import net.minecraft.client.render.RenderLayer;
 import net.minecraft.item.Item;
 import net.minecraft.item.Items;
+import net.minecraft.state.StateManager;
+import net.minecraft.state.property.IntProperty;
+import net.minecraft.util.math.BlockPos;
 import net.minecraft.util.math.Box;
+import net.minecraft.util.math.Direction;
 import net.minecraft.world.BlockView;
 import net.minecraft.world.World;
 
 public class SugarCaneBlock extends Block {
+    public static final IntProperty AGE = IntProperty.of("age", 0, 15);
+
     protected SugarCaneBlock() {
         super(Material.PLANT);
+        this.setDefaultState(this.stateManager.getDefaultState().with(AGE, 0));
         float var1 = 0.375F;
         this.setBoundingBox(0.5F - var1, 0.0F, 0.5F - var1, 0.5F + var1, 1.0F, 0.5F + var1);
         this.setTickRandomly(true);
     }
 
     @Override
-    public void onTick(World var1, int var2, int var3, int var4, Random var5) {
-        if (var1.getBlock(var2, var3 - 1, var4) == Blocks.SUGARCANE || this.method_379(var1, var2, var3, var4)) {
-            if (var1.isAir(var2, var3 + 1, var4)) {
-                int var6 = 1;
+    public void onScheduledTick(World var1, BlockPos var2, BlockState var3, Random var4) {
+        if (var1.getBlockState(var2.down()).getBlock() == Blocks.SUGARCANE || this.placeSugarCaneBlock(var1, var2, var3)) {
+            if (var1.isAir(var2.up())) {
+                int var5 = 1;
 
-                while (var1.getBlock(var2, var3 - var6, var4) == this) {
-                    var6++;
+                while (var1.getBlockState(var2.down(var5)).getBlock() == this) {
+                    var5++;
                 }
 
-                if (var6 < 3) {
-                    int var7 = var1.getBlockData(var2, var3, var4);
-                    if (var7 == 15) {
-                        var1.method_4719(var2, var3 + 1, var4, this);
-                        var1.method_4718(var2, var3, var4, 0, 4);
+                if (var5 < 3) {
+                    int var6 = (Integer)var3.get(AGE);
+                    if (var6 == 15) {
+                        var1.setBlockState(var2.up(), this.getDefaultState());
+                        var1.setBlockState(var2, var3.with(AGE, 0), 4);
                     } else {
-                        var1.method_4718(var2, var3, var4, var7 + 1, 4);
+                        var1.setBlockState(var2, var3.with(AGE, var6 + 1), 4);
                     }
                 }
             }
@@ -42,50 +51,51 @@ public class SugarCaneBlock extends Block {
     }
 
     @Override
-    public boolean canPlaceBlockAt(World var1, int var2, int var3, int var4) {
-        Block var5 = var1.getBlock(var2, var3 - 1, var4);
-        if (var5 == this) {
-            return true;
-        } else if (var5 != Blocks.GRASS && var5 != Blocks.DIRT && var5 != Blocks.SAND) {
-            return false;
-        } else if (var1.getBlock(var2 - 1, var3 - 1, var4).getMaterial() == Material.WATER) {
-            return true;
-        } else if (var1.getBlock(var2 + 1, var3 - 1, var4).getMaterial() == Material.WATER) {
-            return true;
-        } else {
-            return var1.getBlock(var2, var3 - 1, var4 - 1).getMaterial() == Material.WATER
-                ? true
-                : var1.getBlock(var2, var3 - 1, var4 + 1).getMaterial() == Material.WATER;
-        }
-    }
-
-    @Override
-    public void onNeighborUpdate(World var1, int var2, int var3, int var4, Block var5) {
-        this.method_379(var1, var2, var3, var4);
-    }
-
-    protected final boolean method_379(World var1, int var2, int var3, int var4) {
-        if (!this.canStayPlaced(var1, var2, var3, var4)) {
-            this.canStayPlaced(var1, var2, var3, var4, var1.getBlockData(var2, var3, var4), 0);
-            var1.method_4722(var2, var3, var4);
-            return false;
-        } else {
+    public boolean canBePlacedAtPos(World var1, BlockPos var2) {
+        Block var3 = var1.getBlockState(var2.down()).getBlock();
+        if (var3 == this) {
             return true;
         }
+
+        if (var3 != Blocks.GRASS && var3 != Blocks.DIRT && var3 != Blocks.SAND) {
+            return false;
+        }
+
+        for (Direction var5 : class_2560.HORIZONTAL) {
+            if (var1.getBlockState(var2.offset(var5).down()).getBlock().getMaterial() == Material.WATER) {
+                return true;
+            }
+        }
+
+        return false;
     }
 
     @Override
-    public boolean canStayPlaced(World var1, int var2, int var3, int var4) {
-        return this.canPlaceBlockAt(var1, var2, var3, var4);
+    public void neighborUpdate(World var1, BlockPos var2, BlockState var3, Block var4) {
+        this.placeSugarCaneBlock(var1, var2, var3);
+    }
+
+    protected final boolean placeSugarCaneBlock(World var1, BlockPos var2, BlockState var3) {
+        if (this.canPlaceAt(var1, var2)) {
+            return true;
+        }
+
+        this.dropAsItem(var1, var2, var3, 0);
+        var1.setAir(var2);
+        return false;
+    }
+
+    public boolean canPlaceAt(World var1, BlockPos var2) {
+        return this.canBePlacedAtPos(var1, var2);
     }
 
     @Override
-    public Box getBoundingBox(World var1, int var2, int var3, int var4) {
+    public Box getCollisionBox(World var1, BlockPos var2, BlockState var3) {
         return null;
     }
 
     @Override
-    public Item method_398(int var1, Random var2, int var3) {
+    public Item getDropItem(BlockState var1, Random var2, int var3) {
         return Items.SUGARCANE;
     }
 
@@ -99,21 +109,37 @@ public class SugarCaneBlock extends Block {
         return false;
     }
 
-    @Override
-    public int getBlockType() {
-        return 1;
-    }
-
     @Environment(EnvType.CLIENT)
     @Override
-    public Item method_407(World var1, int var2, int var3, int var4) {
+    public Item getPickItem(World var1, BlockPos var2) {
         return Items.SUGARCANE;
     }
 
     @Environment(EnvType.CLIENT)
     @Override
-    public int getTint(BlockView var1, int var2, int var3, int var4) {
-        return var1.getBiome(var2, var4).method_6425(var2, var3, var4);
+    public int getBlockColor(BlockView var1, BlockPos var2, int var3) {
+        return var1.getBiome(var2).getGrassColor(var2);
+    }
+
+    @Environment(EnvType.CLIENT)
+    @Override
+    public RenderLayer getRenderLayerType() {
+        return RenderLayer.CUTOUT;
+    }
+
+    @Override
+    public BlockState stateFromData(int var1) {
+        return this.getDefaultState().with(AGE, var1);
+    }
+
+    @Override
+    public int getData(BlockState var1) {
+        return (Integer)var1.get(AGE);
+    }
+
+    @Override
+    protected StateManager appendProperties() {
+        return new StateManager(this, AGE);
     }
 }
 

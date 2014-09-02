@@ -7,13 +7,13 @@ import net.minecraft.entity.decoration.painting.PaintingEntity;
 import net.minecraft.network.Packet;
 import net.minecraft.network.listener.ClientPlayPacketListener;
 import net.minecraft.util.PacketByteBuf;
+import net.minecraft.util.math.BlockPos;
+import net.minecraft.util.math.Direction;
 
-public class PaintingSpawnS2CPacket extends Packet {
+public class PaintingSpawnS2CPacket implements Packet {
     private int id;
-    private int field_8554;
-    private int field_8555;
-    private int field_8556;
-    private int field_8557;
+    private BlockPos pos;
+    private Direction direction;
     private String name;
 
     public PaintingSpawnS2CPacket() {
@@ -21,10 +21,8 @@ public class PaintingSpawnS2CPacket extends Packet {
 
     public PaintingSpawnS2CPacket(PaintingEntity var1) {
         this.id = var1.getEntityId();
-        this.field_8554 = var1.field_5329;
-        this.field_8555 = var1.field_5330;
-        this.field_8556 = var1.field_5331;
-        this.field_8557 = var1.field_5328;
+        this.pos = var1.getTilePos();
+        this.direction = var1.direction;
         this.name = var1.field_3380.motive;
     }
 
@@ -32,29 +30,20 @@ public class PaintingSpawnS2CPacket extends Packet {
     public void read(PacketByteBuf var1) {
         this.id = var1.readVarInt();
         this.name = var1.readString(Painting.MAX_MOTIVE_LENGTH);
-        this.field_8554 = var1.readInt();
-        this.field_8555 = var1.readInt();
-        this.field_8556 = var1.readInt();
-        this.field_8557 = var1.readInt();
+        this.pos = var1.readBlockPos();
+        this.direction = Direction.fromHorizontal(var1.readUnsignedByte());
     }
 
     @Override
     public void write(PacketByteBuf var1) {
         var1.writeVarInt(this.id);
-        var1.method_7423(this.name);
-        var1.writeInt(this.field_8554);
-        var1.writeInt(this.field_8555);
-        var1.writeInt(this.field_8556);
-        var1.writeInt(this.field_8557);
+        var1.writeString(this.name);
+        var1.writeBlockPos(this.pos);
+        var1.writeByte(this.direction.getHorizontal());
     }
 
     public void apply(ClientPlayPacketListener var1) {
         var1.onPaintingSpawn(this);
-    }
-
-    @Override
-    public String dataToString() {
-        return String.format("id=%d, type=%s, x=%d, y=%d, z=%d", this.id, this.name, this.field_8554, this.field_8555, this.field_8556);
     }
 
     @Environment(EnvType.CLIENT)
@@ -63,23 +52,13 @@ public class PaintingSpawnS2CPacket extends Packet {
     }
 
     @Environment(EnvType.CLIENT)
-    public int method_7655() {
-        return this.field_8554;
+    public BlockPos getPos() {
+        return this.pos;
     }
 
     @Environment(EnvType.CLIENT)
-    public int method_7656() {
-        return this.field_8555;
-    }
-
-    @Environment(EnvType.CLIENT)
-    public int method_7657() {
-        return this.field_8556;
-    }
-
-    @Environment(EnvType.CLIENT)
-    public int method_7658() {
-        return this.field_8557;
+    public Direction getFacing() {
+        return this.direction;
     }
 
     @Environment(EnvType.CLIENT)

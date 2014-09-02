@@ -1,21 +1,27 @@
 package net.minecraft.world.gen.carver;
 
+import com.google.common.base.Objects;
 import java.util.Random;
-import net.minecraft.block.Block;
+import net.minecraft.class_2210;
+import net.minecraft.block.BlockState;
 import net.minecraft.block.Blocks;
+import net.minecraft.block.SandBlock;
+import net.minecraft.block.material.Material;
+import net.minecraft.util.math.BlockPos;
 import net.minecraft.util.math.MathHelper;
 import net.minecraft.world.World;
+import net.minecraft.world.chunk.ChunkBlockStateStorage;
 
 public class CaveCarver extends Carver {
-    protected void method_4001(long var1, int var3, int var4, Block[] var5, double var6, double var8, double var10) {
-        this.method_4002(var1, var3, var4, var5, var6, var8, var10, 1.0F + this.random.nextFloat() * 6.0F, 0.0F, 0.0F, -1, -1, 0.5);
+    protected void carveCave(long var1, int var3, int var4, ChunkBlockStateStorage var5, double var6, double var8, double var10) {
+        this.carveCave(var1, var3, var4, var5, var6, var8, var10, 1.0F + this.random.nextFloat() * 6.0F, 0.0F, 0.0F, -1, -1, 0.5);
     }
 
-    protected void method_4002(
+    protected void carveCave(
         long var1,
         int var3,
         int var4,
-        Block[] var5,
+        ChunkBlockStateStorage var5,
         double var6,
         double var8,
         double var10,
@@ -66,7 +72,7 @@ public class CaveCarver extends Carver {
             var24 += (var25.nextFloat() - var25.nextFloat()) * var25.nextFloat() * 2.0F;
             var23 += (var25.nextFloat() - var25.nextFloat()) * var25.nextFloat() * 4.0F;
             if (!var57 && var15 == var27 && var12 > 1.0F && var16 > 0) {
-                this.method_4002(
+                this.carveCave(
                     var25.nextLong(),
                     var3,
                     var4,
@@ -81,7 +87,7 @@ public class CaveCarver extends Carver {
                     var16,
                     1.0
                 );
-                this.method_4002(
+                this.carveCave(
                     var25.nextLong(),
                     var3,
                     var4,
@@ -147,10 +153,9 @@ public class CaveCarver extends Carver {
                     for (int var42 = var58; !var61 && var42 < var36; var42++) {
                         for (int var43 = var60; !var61 && var43 < var40; var43++) {
                             for (int var44 = var38 + 1; !var61 && var44 >= var59 - 1; var44--) {
-                                int var45 = (var42 * 16 + var43) * 256 + var44;
                                 if (var44 >= 0 && var44 < 256) {
-                                    Block var46 = var5[var45];
-                                    if (var46 == Blocks.FLOWING_WATER || var46 == Blocks.WATER) {
+                                    BlockState var45 = var5.get(var42, var44, var43);
+                                    if (var45.getBlock() == Blocks.FLOWING_WATER || var45.getBlock() == Blocks.WATER) {
                                         var61 = true;
                                     }
 
@@ -167,31 +172,49 @@ public class CaveCarver extends Carver {
                             double var63 = (var62 + var3 * 16 + 0.5 - var6) / var29;
 
                             for (int var64 = var60; var64 < var40; var64++) {
-                                double var65 = (var64 + var4 * 16 + 0.5 - var10) / var29;
-                                int var48 = (var62 * 16 + var64) * 256 + var38;
-                                boolean var49 = false;
-                                if (var63 * var63 + var65 * var65 < 1.0) {
-                                    for (int var50 = var38 - 1; var50 >= var59; var50--) {
-                                        double var51 = (var50 + 0.5 - var8) / var31;
-                                        if (var51 > -0.7 && var63 * var63 + var51 * var51 + var65 * var65 < 1.0) {
-                                            Block var53 = var5[var48];
-                                            if (var53 == Blocks.GRASS) {
-                                                var49 = true;
+                                double var46 = (var64 + var4 * 16 + 0.5 - var10) / var29;
+                                boolean var48 = false;
+                                if (var63 * var63 + var46 * var46 < 1.0) {
+                                    for (int var49 = var38; var49 > var59; var49--) {
+                                        double var50 = (var49 - 1 + 0.5 - var8) / var31;
+                                        if (var50 > -0.7 && var63 * var63 + var50 * var50 + var46 * var46 < 1.0) {
+                                            BlockState var52 = var5.get(var62, var49, var64);
+                                            BlockState var53 = (BlockState)Objects.firstNonNull(var5.get(var62, var49 + 1, var64), Blocks.AIR.getDefaultState());
+                                            if (var52.getBlock() == Blocks.GRASS || var52.getBlock() == Blocks.MYCELIUM) {
+                                                var48 = true;
                                             }
 
-                                            if (var53 == Blocks.STONE || var53 == Blocks.DIRT || var53 == Blocks.GRASS) {
-                                                if (var50 < 10) {
-                                                    var5[var48] = Blocks.LAVA;
+                                            if (this.canCarveBlock(var52, var53)) {
+                                                if (var49 - 1 < 10) {
+                                                    var5.set(var62, var49, var64, Blocks.LAVA.getDefaultState());
                                                 } else {
-                                                    var5[var48] = null;
-                                                    if (var49 && var5[var48 - 1] == Blocks.DIRT) {
-                                                        var5[var48 - 1] = this.world.getBiome(var62 + var3 * 16, var64 + var4 * 16).field_7204;
+                                                    var5.set(var62, var49, var64, Blocks.AIR.getDefaultState());
+                                                    if (var53.getBlock() == Blocks.SAND) {
+                                                        var5.set(
+                                                            var62,
+                                                            var49 + 1,
+                                                            var64,
+                                                            var53.get(SandBlock.sandType) == class_2210.RED_SAND
+                                                                ? Blocks.RED_SANDSTONE.getDefaultState()
+                                                                : Blocks.SANDSTONE.getDefaultState()
+                                                        );
+                                                    }
+
+                                                    if (var48 && var5.get(var62, var49 - 1, var64).getBlock() == Blocks.DIRT) {
+                                                        var5.set(
+                                                            var62,
+                                                            var49 - 1,
+                                                            var64,
+                                                            this.world
+                                                                .getBiome(new BlockPos(var62 + var3 * 16, 0, var64 + var4 * 16))
+                                                                .topBlock
+                                                                .getBlock()
+                                                                .getDefaultState()
+                                                        );
                                                     }
                                                 }
                                             }
                                         }
-
-                                        var48--;
                                     }
                                 }
                             }
@@ -208,8 +231,32 @@ public class CaveCarver extends Carver {
         }
     }
 
+    protected boolean canCarveBlock(BlockState var1, BlockState var2) {
+        if (var1.getBlock() == Blocks.STONE) {
+            return true;
+        } else if (var1.getBlock() == Blocks.DIRT) {
+            return true;
+        } else if (var1.getBlock() == Blocks.GRASS) {
+            return true;
+        } else if (var1.getBlock() == Blocks.TERRACOTTA) {
+            return true;
+        } else if (var1.getBlock() == Blocks.STAINED_TERRACOTTA) {
+            return true;
+        } else if (var1.getBlock() == Blocks.SANDSTONE) {
+            return true;
+        } else if (var1.getBlock() == Blocks.RED_SANDSTONE) {
+            return true;
+        } else if (var1.getBlock() == Blocks.MYCELIUM) {
+            return true;
+        } else {
+            return var1.getBlock() == Blocks.SNOW_LAYER
+                ? true
+                : (var1.getBlock() == Blocks.SAND || var1.getBlock() == Blocks.GRAVEL) && var2.getBlock().getMaterial() != Material.WATER;
+        }
+    }
+
     @Override
-    protected void method_4003(World var1, int var2, int var3, int var4, int var5, Block[] var6) {
+    protected void carve(World var1, int var2, int var3, int var4, int var5, ChunkBlockStateStorage var6) {
         int var7 = this.random.nextInt(this.random.nextInt(this.random.nextInt(15) + 1) + 1);
         if (this.random.nextInt(7) != 0) {
             var7 = 0;
@@ -221,7 +268,7 @@ public class CaveCarver extends Carver {
             double var13 = var3 * 16 + this.random.nextInt(16);
             int var15 = 1;
             if (this.random.nextInt(4) == 0) {
-                this.method_4001(this.random.nextLong(), var4, var5, var6, var9, var11, var13);
+                this.carveCave(this.random.nextLong(), var4, var5, var6, var9, var11, var13);
                 var15 += this.random.nextInt(4);
             }
 
@@ -233,7 +280,7 @@ public class CaveCarver extends Carver {
                     var19 *= this.random.nextFloat() * this.random.nextFloat() * 3.0F + 1.0F;
                 }
 
-                this.method_4002(this.random.nextLong(), var4, var5, var6, var9, var11, var13, var19, var17, var18, 0, 0, 1.0);
+                this.carveCave(this.random.nextLong(), var4, var5, var6, var9, var11, var13, var19, var17, var18, 0, 0, 1.0);
             }
         }
     }

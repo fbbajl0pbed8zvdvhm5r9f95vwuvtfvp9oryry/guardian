@@ -14,12 +14,14 @@ public class AnimationMetadata implements ResourceMetadataProvider {
     private final int width;
     private final int height;
     private final int time;
+    private final boolean interpolate;
 
-    public AnimationMetadata(List var1, int var2, int var3, int var4) {
+    public AnimationMetadata(List var1, int var2, int var3, int var4, boolean var5) {
         this.metadataList = var1;
         this.width = var2;
         this.height = var3;
         this.time = var4;
+        this.interpolate = var5;
     }
 
     public int getHeight() {
@@ -36,6 +38,10 @@ public class AnimationMetadata implements ResourceMetadataProvider {
 
     public int getTime() {
         return this.time;
+    }
+
+    public boolean shouldInterpolate() {
+        return this.interpolate;
     }
 
     private AnimationFrameResourceMetadata get(int var1) {

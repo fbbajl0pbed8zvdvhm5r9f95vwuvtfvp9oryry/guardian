@@ -1,13 +1,14 @@
 package net.minecraft.client.particle;
 
 import com.mojang.blaze3d.platform.GLX;
+import com.mojang.blaze3d.platform.GlStateManager;
 import net.fabricmc.api.EnvType;
 import net.fabricmc.api.Environment;
-import net.minecraft.client.render.Tessellator;
+import net.minecraft.client.MinecraftClient;
+import net.minecraft.client.render.BufferBuilder;
 import net.minecraft.client.render.entity.EntityRenderDispatcher;
 import net.minecraft.entity.Entity;
 import net.minecraft.world.World;
-import org.lwjgl.opengl.GL11;
 
 @Environment(EnvType.CLIENT)
 public class ItemPickupParticle extends Particle {
@@ -16,6 +17,7 @@ public class ItemPickupParticle extends Particle {
     private int pickupAge;
     private int pickupMaxAge;
     private float field_1751;
+    private EntityRenderDispatcher entityRenderManager = MinecraftClient.getInstance().getEntityRenderManager();
 
     public ItemPickupParticle(World var1, Entity var2, Entity var3, float var4) {
         super(var1, var2.x, var2.y, var2.z, var2.velocityX, var2.velocityY, var2.velocityZ);
@@ -26,27 +28,27 @@ public class ItemPickupParticle extends Particle {
     }
 
     @Override
-    public void method_1283(Tessellator var1, float var2, float var3, float var4, float var5, float var6, float var7) {
-        float var8 = (this.pickupAge + var2) / this.pickupMaxAge;
-        var8 *= var8;
-        double var9 = this.itemEntity.x;
-        double var11 = this.itemEntity.y;
-        double var13 = this.itemEntity.z;
-        double var15 = this.interactingEntity.prevTickX + (this.interactingEntity.x - this.interactingEntity.prevTickX) * var2;
-        double var17 = this.interactingEntity.prevTickY + (this.interactingEntity.y - this.interactingEntity.prevTickY) * var2 + this.field_1751;
-        double var19 = this.interactingEntity.prevTickZ + (this.interactingEntity.z - this.interactingEntity.prevTickZ) * var2;
-        double var21 = var9 + (var15 - var9) * var8;
-        double var23 = var11 + (var17 - var11) * var8;
-        double var25 = var13 + (var19 - var13) * var8;
-        int var27 = this.getLightmapCoordinates(var2);
-        int var28 = var27 % 65536;
-        int var29 = var27 / 65536;
-        GLX.gl13MultiTexCoord2f(GLX.lightmapTextureUnit, var28 / 1.0F, var29 / 1.0F);
-        GL11.glColor4f(1.0F, 1.0F, 1.0F, 1.0F);
-        var21 -= field_1722;
-        var23 -= field_1723;
-        var25 -= field_1724;
-        EntityRenderDispatcher.INSTANCE.render(this.itemEntity, (float)var21, (float)var23, (float)var25, this.itemEntity.yaw, var2);
+    public void draw(BufferBuilder var1, Entity var2, float var3, float var4, float var5, float var6, float var7, float var8) {
+        float var9 = (this.pickupAge + var3) / this.pickupMaxAge;
+        var9 *= var9;
+        double var10 = this.itemEntity.x;
+        double var12 = this.itemEntity.y;
+        double var14 = this.itemEntity.z;
+        double var16 = this.interactingEntity.prevTickX + (this.interactingEntity.x - this.interactingEntity.prevTickX) * var3;
+        double var18 = this.interactingEntity.prevTickY + (this.interactingEntity.y - this.interactingEntity.prevTickY) * var3 + this.field_1751;
+        double var20 = this.interactingEntity.prevTickZ + (this.interactingEntity.z - this.interactingEntity.prevTickZ) * var3;
+        double var22 = var10 + (var16 - var10) * var9;
+        double var24 = var12 + (var18 - var12) * var9;
+        double var26 = var14 + (var20 - var14) * var9;
+        int var28 = this.getLightmapCoordinates(var3);
+        int var29 = var28 % 65536;
+        int var30 = var28 / 65536;
+        GLX.gl13MultiTexCoord2f(GLX.lightmapTextureUnit, var29 / 1.0F, var30 / 1.0F);
+        GlStateManager.color(1.0F, 1.0F, 1.0F, 1.0F);
+        var22 -= field_1722;
+        var24 -= field_1723;
+        var26 -= field_1724;
+        this.entityRenderManager.render(this.itemEntity, (float)var22, (float)var24, (float)var26, this.itemEntity.yaw, var3);
     }
 
     @Override

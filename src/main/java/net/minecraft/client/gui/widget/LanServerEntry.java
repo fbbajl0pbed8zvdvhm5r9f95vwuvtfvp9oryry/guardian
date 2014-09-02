@@ -5,7 +5,6 @@ import net.fabricmc.api.Environment;
 import net.minecraft.client.MinecraftClient;
 import net.minecraft.client.class_1803;
 import net.minecraft.client.gui.screen.multiplayer.MultiplayerScreen;
-import net.minecraft.client.render.Tessellator;
 import net.minecraft.client.resource.language.I18n;
 
 @Environment(EnvType.CLIENT)
@@ -22,7 +21,7 @@ public class LanServerEntry implements class_1803 {
     }
 
     @Override
-    public void method_6700(int var1, int var2, int var3, int var4, int var5, Tessellator var6, int var7, int var8, boolean var9) {
+    public void method_6700(int var1, int var2, int var3, int var4, int var5, int var6, int var7, boolean var8) {
         this.client.textRenderer.draw(I18n.translate("lanServer.title"), var2 + 32 + 3, var3 + 1, 16777215);
         this.client.textRenderer.draw(this.field_7827.getName(), var2 + 32 + 3, var3 + 12, 8421504);
         if (this.client.options.hideServerAddress) {
@@ -41,6 +40,10 @@ public class LanServerEntry implements class_1803 {
 
         this.time = MinecraftClient.getTime();
         return false;
+    }
+
+    @Override
+    public void method_9473(int var1, int var2, int var3) {
     }
 
     @Override

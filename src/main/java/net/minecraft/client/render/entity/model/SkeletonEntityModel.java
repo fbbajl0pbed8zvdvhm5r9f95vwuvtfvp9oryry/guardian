@@ -10,25 +10,27 @@ import net.minecraft.entity.mob.SkeletonEntity;
 @Environment(EnvType.CLIENT)
 public class SkeletonEntityModel extends AbstractZombieModel {
     public SkeletonEntityModel() {
-        this(0.0F);
+        this(0.0F, false);
     }
 
-    public SkeletonEntityModel(float var1) {
+    public SkeletonEntityModel(float var1, boolean var2) {
         super(var1, 0.0F, 64, 32);
-        this.field_1476 = new ModelPart(this, 40, 16);
-        this.field_1476.addCuboid(-1.0F, -2.0F, -1.0F, 2, 12, 2, var1);
-        this.field_1476.setPivot(-5.0F, 2.0F, 0.0F);
-        this.field_1477 = new ModelPart(this, 40, 16);
-        this.field_1477.mirror = true;
-        this.field_1477.addCuboid(-1.0F, -2.0F, -1.0F, 2, 12, 2, var1);
-        this.field_1477.setPivot(5.0F, 2.0F, 0.0F);
-        this.field_1478 = new ModelPart(this, 0, 16);
-        this.field_1478.addCuboid(-1.0F, 0.0F, -1.0F, 2, 12, 2, var1);
-        this.field_1478.setPivot(-2.0F, 12.0F, 0.0F);
-        this.field_1479 = new ModelPart(this, 0, 16);
-        this.field_1479.mirror = true;
-        this.field_1479.addCuboid(-1.0F, 0.0F, -1.0F, 2, 12, 2, var1);
-        this.field_1479.setPivot(2.0F, 12.0F, 0.0F);
+        if (!var2) {
+            this.rightArm = new ModelPart(this, 40, 16);
+            this.rightArm.addCuboid(-1.0F, -2.0F, -1.0F, 2, 12, 2, var1);
+            this.rightArm.setPivot(-5.0F, 2.0F, 0.0F);
+            this.leftArm = new ModelPart(this, 40, 16);
+            this.leftArm.mirror = true;
+            this.leftArm.addCuboid(-1.0F, -2.0F, -1.0F, 2, 12, 2, var1);
+            this.leftArm.setPivot(5.0F, 2.0F, 0.0F);
+            this.rightLeg = new ModelPart(this, 0, 16);
+            this.rightLeg.addCuboid(-1.0F, 0.0F, -1.0F, 2, 12, 2, var1);
+            this.rightLeg.setPivot(-2.0F, 12.0F, 0.0F);
+            this.leftLeg = new ModelPart(this, 0, 16);
+            this.leftLeg.mirror = true;
+            this.leftLeg.addCuboid(-1.0F, 0.0F, -1.0F, 2, 12, 2, var1);
+            this.leftLeg.setPivot(2.0F, 12.0F, 0.0F);
+        }
     }
 
     @Override

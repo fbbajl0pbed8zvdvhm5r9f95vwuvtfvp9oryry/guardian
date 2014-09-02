@@ -24,7 +24,7 @@ public abstract class ProjectileDispenserBehavior extends ItemDispenserBehavior 
 
     @Override
     protected void playSound(BlockPointer var1) {
-        var1.getWorld().dispatchEvent(1002, var1.getBlockX(), var1.getBlockY(), var1.getBlockZ(), 0);
+        var1.getWorld().syncGlobalEvent(1002, var1.getBlockPos(), 0);
     }
 
     protected abstract Projectile getProjectile(World world, Position pos);

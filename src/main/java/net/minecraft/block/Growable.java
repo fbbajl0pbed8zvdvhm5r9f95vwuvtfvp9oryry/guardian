@@ -1,13 +1,14 @@
 package net.minecraft.block;
 
 import java.util.Random;
+import net.minecraft.util.math.BlockPos;
 import net.minecraft.world.World;
 
 public interface Growable {
-    boolean method_6460(World world, int i, int j, int k, boolean bl);
+    boolean canGrow(World world, BlockPos pos, BlockState state, boolean bl);
 
-    boolean method_6461(World world, Random random, int i, int j, int k);
+    boolean canBeFertilized(World world, Random random, BlockPos pos, BlockState state);
 
-    void method_6462(World world, Random random, int i, int j, int k);
+    void grow(World world, Random random, BlockPos pos, BlockState state);
 }
 

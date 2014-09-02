@@ -3,6 +3,7 @@ package net.minecraft.util;
 import java.util.regex.Pattern;
 import net.fabricmc.api.EnvType;
 import net.fabricmc.api.Environment;
+import org.apache.commons.lang3.StringUtils;
 
 public class ChatUtil {
     private static final Pattern FORMATTING_PATTERN = Pattern.compile("(?i)\\u00A7[0-9A-FK-OR]");
@@ -21,7 +22,7 @@ public class ChatUtil {
     }
 
     public static boolean isEmpty(String var0) {
-        return var0 == null || "".equals(var0);
+        return StringUtils.isEmpty(var0);
     }
 }
 

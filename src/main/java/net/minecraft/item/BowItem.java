@@ -1,22 +1,17 @@
 package net.minecraft.item;
 
-import net.fabricmc.api.EnvType;
-import net.fabricmc.api.Environment;
-import net.minecraft.client.Texture;
-import net.minecraft.client.TextureRegistry;
 import net.minecraft.enchantment.Enchantment;
 import net.minecraft.enchantment.EnchantmentHelper;
 import net.minecraft.entity.Entity;
 import net.minecraft.entity.player.PlayerEntity;
 import net.minecraft.entity.projectile.AbstractArrowEntity;
 import net.minecraft.item.itemgroup.ItemGroup;
+import net.minecraft.stat.Stats;
 import net.minecraft.util.UseAction;
 import net.minecraft.world.World;
 
 public class BowItem extends Item {
     public static final String[] animationFrames = new String[]{"pulling_0", "pulling_1", "pulling_2"};
-    @Environment(EnvType.CLIENT)
-    private Texture[] field_6170;
 
     public BowItem() {
         this.maxCount = 1;
@@ -66,6 +61,7 @@ public class BowItem extends Item {
                 var3.inventory.useItem(Items.ARROW);
             }
 
+            var3.incrementStat(Stats.USED[Item.getRawId(this)]);
             if (!var2.isClient) {
                 var2.spawnEntity(var8);
             }
@@ -99,22 +95,6 @@ public class BowItem extends Item {
     @Override
     public int getEnchantability() {
         return 1;
-    }
-
-    @Environment(EnvType.CLIENT)
-    @Override
-    public void registerTextures(TextureRegistry var1) {
-        this.texture = var1.registerTexture(this.getTextureName() + "_standby");
-        this.field_6170 = new Texture[animationFrames.length];
-
-        for (int var2 = 0; var2 < this.field_6170.length; var2++) {
-            this.field_6170[var2] = var1.registerTexture(this.getTextureName() + "_" + animationFrames[var2]);
-        }
-    }
-
-    @Environment(EnvType.CLIENT)
-    public Texture method_5458(int var1) {
-        return this.field_6170[var1];
     }
 }
 

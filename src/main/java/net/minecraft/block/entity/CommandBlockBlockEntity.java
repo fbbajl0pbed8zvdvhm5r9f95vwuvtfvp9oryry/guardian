@@ -1,13 +1,14 @@
 package net.minecraft.block.entity;
 
-import net.minecraft.class_1766;
+import net.minecraft.class_4671;
+import net.minecraft.command.CommandStats;
 import net.minecraft.nbt.NbtCompound;
 import net.minecraft.network.Packet;
 import net.minecraft.network.packet.s2c.play.BlockEntityUpdateS2CPacket;
 import net.minecraft.world.CommandBlockExecutor;
 
 public class CommandBlockBlockEntity extends BlockEntity {
-    private final CommandBlockExecutor executor = new class_1766(this);
+    private final CommandBlockExecutor executor = new class_4671(this);
 
     @Override
     public void toNbt(NbtCompound var1) {
@@ -25,11 +26,15 @@ public class CommandBlockBlockEntity extends BlockEntity {
     public Packet getPacket() {
         NbtCompound var1 = new NbtCompound();
         this.toNbt(var1);
-        return new BlockEntityUpdateS2CPacket(this.x, this.y, this.z, 2, var1);
+        return new BlockEntityUpdateS2CPacket(this.pos, 2, var1);
     }
 
     public CommandBlockExecutor getCommandExecutor() {
         return this.executor;
+    }
+
+    public CommandStats getCommandStats() {
+        return this.executor.getCommandStats();
     }
 }
 

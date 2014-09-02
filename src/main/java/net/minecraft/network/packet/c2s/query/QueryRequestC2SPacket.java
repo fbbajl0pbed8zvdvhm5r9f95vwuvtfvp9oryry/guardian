@@ -4,7 +4,7 @@ import net.minecraft.network.Packet;
 import net.minecraft.network.listener.ServerQueryPacketListener;
 import net.minecraft.util.PacketByteBuf;
 
-public class QueryRequestC2SPacket extends Packet {
+public class QueryRequestC2SPacket implements Packet {
     @Override
     public void read(PacketByteBuf var1) {
     }
@@ -15,11 +15,6 @@ public class QueryRequestC2SPacket extends Packet {
 
     public void apply(ServerQueryPacketListener var1) {
         var1.onRequest(this);
-    }
-
-    @Override
-    public boolean method_7533() {
-        return true;
     }
 }
 

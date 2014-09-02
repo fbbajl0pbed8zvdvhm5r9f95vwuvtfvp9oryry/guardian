@@ -1,38 +1,55 @@
 package net.minecraft.world.chunk;
 
 public class ChunkNibbleArray {
-    public final byte[] bytes;
-    private final int shiftZ;
-    private final int shiftY;
+    private final byte[] bytes;
 
-    public ChunkNibbleArray(int var1, int var2) {
-        this.bytes = new byte[var1 >> 1];
-        this.shiftZ = var2;
-        this.shiftY = var2 + 4;
+    public ChunkNibbleArray() {
+        this.bytes = new byte[2048];
     }
 
-    public ChunkNibbleArray(byte[] var1, int var2) {
+    public ChunkNibbleArray(byte[] var1) {
         this.bytes = var1;
-        this.shiftZ = var2;
-        this.shiftY = var2 + 4;
+        if (var1.length != 2048) {
+            throw new IllegalArgumentException("ChunkNibbleArrays should be 2048 bytes not: " + var1.length);
+        }
     }
 
     public int get(int var1, int var2, int var3) {
-        int var4 = var2 << this.shiftY | var3 << this.shiftZ | var1;
-        int var5 = var4 >> 1;
-        int var6 = var4 & 1;
-        return var6 == 0 ? this.bytes[var5] & 15 : this.bytes[var5] >> 4 & 15;
+        return this.get(this.getIndex(var1, var2, var3));
     }
 
     public void set(int var1, int var2, int var3, int var4) {
-        int var5 = var2 << this.shiftY | var3 << this.shiftZ | var1;
-        int var6 = var5 >> 1;
-        int var7 = var5 & 1;
-        if (var7 == 0) {
-            this.bytes[var6] = (byte)(this.bytes[var6] & 240 | var4 & 15);
+        this.set(this.getIndex(var1, var2, var3), var4);
+    }
+
+    private int getIndex(int var1, int var2, int var3) {
+        return var2 << 8 | var3 << 4 | var1;
+    }
+
+    public int get(int var1) {
+        int var2 = this.getMetaIndex(var1);
+        return this.isLowerMetaIndex(var1) ? this.bytes[var2] & 15 : this.bytes[var2] >> 4 & 15;
+    }
+
+    public void set(int var1, int var2) {
+        int var3 = this.getMetaIndex(var1);
+        if (this.isLowerMetaIndex(var1)) {
+            this.bytes[var3] = (byte)(this.bytes[var3] & 240 | var2 & 15);
         } else {
-            this.bytes[var6] = (byte)(this.bytes[var6] & 15 | (var4 & 15) << 4);
+            this.bytes[var3] = (byte)(this.bytes[var3] & 15 | (var2 & 15) << 4);
         }
+    }
+
+    private boolean isLowerMetaIndex(int var1) {
+        return (var1 & 1) == 0;
+    }
+
+    private int getMetaIndex(int var1) {
+        return var1 >> 1;
+    }
+
+    public byte[] getValue() {
+        return this.bytes;
     }
 }
 

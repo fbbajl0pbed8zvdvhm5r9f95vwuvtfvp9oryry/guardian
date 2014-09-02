@@ -1,27 +1,33 @@
 package net.minecraft.block;
 
+import com.google.common.base.Predicate;
 import java.util.List;
 import java.util.Random;
-import net.fabricmc.api.EnvType;
-import net.fabricmc.api.Environment;
-import net.minecraft.client.Texture;
-import net.minecraft.client.TextureRegistry;
+import net.minecraft.class_4628;
+import net.minecraft.block.enums.RailShape;
 import net.minecraft.entity.Entity;
 import net.minecraft.entity.predicate.EntityPredicate;
 import net.minecraft.entity.vehicle.AbstractMinecartEntity;
 import net.minecraft.entity.vehicle.CommandBlockMinecartEntity;
 import net.minecraft.inventory.Inventory;
 import net.minecraft.screen.ScreenHandler;
+import net.minecraft.state.StateManager;
+import net.minecraft.state.property.BooleanProperty;
+import net.minecraft.state.property.EnumProperty;
+import net.minecraft.state.property.Property;
+import net.minecraft.util.math.BlockPos;
 import net.minecraft.util.math.Box;
+import net.minecraft.util.math.Direction;
 import net.minecraft.world.BlockView;
 import net.minecraft.world.World;
 
 public class DetectorRailBlock extends AbstractRailBlock {
-    @Environment(EnvType.CLIENT)
-    private Texture[] field_5538;
+    public static final EnumProperty SHAPE = EnumProperty.of("shape", RailShape.class, new class_4628());
+    public static final BooleanProperty POWERED = BooleanProperty.of("powered");
 
     public DetectorRailBlock() {
         super(true);
+        this.setDefaultState(this.stateManager.getDefaultState().with(POWERED, false).with(SHAPE, RailShape.NORTH_SOUTH));
         this.setTickRandomly(true);
     }
 
@@ -36,75 +42,77 @@ public class DetectorRailBlock extends AbstractRailBlock {
     }
 
     @Override
-    public void onEntityCollision(World var1, int var2, int var3, int var4, Entity var5) {
+    public void onEntityCollision(World var1, BlockPos var2, BlockState var3, Entity var4) {
         if (!var1.isClient) {
-            int var6 = var1.getBlockData(var2, var3, var4);
-            if ((var6 & 8) == 0) {
-                this.method_295(var1, var2, var3, var4, var6);
+            if (!(Boolean)var3.get(POWERED)) {
+                this.updatePoweredStatus(var1, var2, var3);
             }
         }
     }
 
     @Override
-    public void onTick(World var1, int var2, int var3, int var4, Random var5) {
-        if (!var1.isClient) {
-            int var6 = var1.getBlockData(var2, var3, var4);
-            if ((var6 & 8) != 0) {
-                this.method_295(var1, var2, var3, var4, var6);
-            }
+    public void onRandomTick(World var1, BlockPos var2, BlockState var3, Random var4) {
+    }
+
+    @Override
+    public void onScheduledTick(World var1, BlockPos var2, BlockState var3, Random var4) {
+        if (!var1.isClient && (Boolean)var3.get(POWERED)) {
+            this.updatePoweredStatus(var1, var2, var3);
         }
     }
 
     @Override
-    public int getWeakRedstonePower(BlockView var1, int var2, int var3, int var4, int var5) {
-        return (var1.getBlockData(var2, var3, var4) & 8) != 0 ? 15 : 0;
+    public int getWeakRedstonePower(BlockView var1, BlockPos var2, BlockState var3, Direction var4) {
+        return var3.get(POWERED) ? 15 : 0;
     }
 
     @Override
-    public int getStrongRedstonePower(BlockView var1, int var2, int var3, int var4, int var5) {
-        if ((var1.getBlockData(var2, var3, var4) & 8) == 0) {
+    public int getStrongRedstonePower(BlockView var1, BlockPos var2, BlockState var3, Direction var4) {
+        if (!(Boolean)var3.get(POWERED)) {
             return 0;
         } else {
-            return var5 == 1 ? 15 : 0;
+            return var4 == Direction.UP ? 15 : 0;
         }
     }
 
-    private void method_295(World var1, int var2, int var3, int var4, int var5) {
-        boolean var6 = (var5 & 8) != 0;
-        boolean var7 = false;
-        float var8 = 0.125F;
-        List var9 = var1.getEntitiesInBox(
-            AbstractMinecartEntity.class, Box.method_22400().method_22403(var2 + var8, var3, var4 + var8, var2 + 1 - var8, var3 + 1 - var8, var4 + 1 - var8)
-        );
-        if (!var9.isEmpty()) {
-            var7 = true;
+    private void updatePoweredStatus(World var1, BlockPos var2, BlockState var3) {
+        boolean var4 = (Boolean)var3.get(POWERED);
+        boolean var5 = false;
+        List var6 = this.getDetectedMinecarts(var1, var2, AbstractMinecartEntity.class);
+        if (!var6.isEmpty()) {
+            var5 = true;
         }
 
-        if (var7 && !var6) {
-            var1.method_4718(var2, var3, var4, var5 | 8, 3);
-            var1.notifyOfNeighborChange(var2, var3, var4, this);
-            var1.notifyOfNeighborChange(var2, var3 - 1, var4, this);
-            var1.onRenderRegionUpdate(var2, var3, var4, var2, var3, var4);
+        if (var5 && !var4) {
+            var1.setBlockState(var2, var3.with(POWERED, true), 3);
+            var1.updateNeighborsAlways(var2, this);
+            var1.updateNeighborsAlways(var2.down(), this);
+            var1.onRenderRegionUpdate(var2, var2);
         }
 
-        if (!var7 && var6) {
-            var1.method_4718(var2, var3, var4, var5 & 7, 3);
-            var1.notifyOfNeighborChange(var2, var3, var4, this);
-            var1.notifyOfNeighborChange(var2, var3 - 1, var4, this);
-            var1.onRenderRegionUpdate(var2, var3, var4, var2, var3, var4);
+        if (!var5 && var4) {
+            var1.setBlockState(var2, var3.with(POWERED, false), 3);
+            var1.updateNeighborsAlways(var2, this);
+            var1.updateNeighborsAlways(var2.down(), this);
+            var1.onRenderRegionUpdate(var2, var2);
         }
 
-        if (var7) {
-            var1.method_3599(var2, var3, var4, this, this.getTickRate(var1));
+        if (var5) {
+            var1.createAndScheduleBlockTick(var2, this, this.getTickRate(var1));
         }
 
-        var1.method_4725(var2, var3, var4, this);
+        var1.updateHorizontalAdjacent(var2, this);
     }
 
     @Override
-    public void breakNaturally(World var1, int var2, int var3, int var4) {
-        super.breakNaturally(var1, var2, var3, var4);
-        this.method_295(var1, var2, var3, var4, var1.getBlockData(var2, var3, var4));
+    public void onCreation(World var1, BlockPos var2, BlockState var3) {
+        super.onCreation(var1, var2, var3);
+        this.updatePoweredStatus(var1, var2, var3);
+    }
+
+    @Override
+    public Property getShapeProperty() {
+        return SHAPE;
     }
 
     @Override
@@ -113,42 +121,51 @@ public class DetectorRailBlock extends AbstractRailBlock {
     }
 
     @Override
-    public int method_4793(World var1, int var2, int var3, int var4, int var5) {
-        if ((var1.getBlockData(var2, var3, var4) & 8) > 0) {
-            float var6 = 0.125F;
-            List var7 = var1.getEntitiesInBox(
-                CommandBlockMinecartEntity.class,
-                Box.method_22400().method_22403(var2 + var6, var3, var4 + var6, var2 + 1 - var6, var3 + 1 - var6, var4 + 1 - var6)
-            );
-            if (var7.size() > 0) {
-                return ((CommandBlockMinecartEntity)var7.get(0)).getCommandExecutor().getSuccessCount();
+    public int getComparatorOutput(World var1, BlockPos var2) {
+        if ((Boolean)var1.getBlockState(var2).get(POWERED)) {
+            List var3 = this.getDetectedMinecarts(var1, var2, CommandBlockMinecartEntity.class);
+            if (!var3.isEmpty()) {
+                return ((CommandBlockMinecartEntity)var3.get(0)).getCommandExecutor().getSuccessCount();
             }
 
-            List var8 = var1.getEntitiesInBox(
-                AbstractMinecartEntity.class,
-                Box.method_22400().method_22403(var2 + var6, var3, var4 + var6, var2 + 1 - var6, var3 + 1 - var6, var4 + 1 - var6),
-                EntityPredicate.VALID_INVENTORIES
-            );
-            if (var8.size() > 0) {
-                return ScreenHandler.calculateComparatorOutput((Inventory)var8.get(0));
+            List var4 = this.getDetectedMinecarts(var1, var2, AbstractMinecartEntity.class, EntityPredicate.VALID_INVENTORY);
+            if (!var4.isEmpty()) {
+                return ScreenHandler.calculateComparatorOutput((Inventory)var4.get(0));
             }
         }
 
         return 0;
     }
 
-    @Environment(EnvType.CLIENT)
-    @Override
-    public void registerTextures(TextureRegistry var1) {
-        this.field_5538 = new Texture[2];
-        this.field_5538[0] = var1.registerTexture(this.getTextureName());
-        this.field_5538[1] = var1.registerTexture(this.getTextureName() + "_powered");
+    protected List getDetectedMinecarts(World var1, BlockPos var2, Class var3, Predicate... var4) {
+        Box var5 = this.getCartDetectionBox(var2);
+        return var4.length != 1 ? var1.getEntitiesInBox(var3, var5) : var1.getEntitiesInBox(var3, var5, var4[0]);
     }
 
-    @Environment(EnvType.CLIENT)
+    private Box getCartDetectionBox(BlockPos var1) {
+        float var2 = 0.2F;
+        return new Box(var1.getX() + 0.2F, var1.getY(), var1.getZ() + 0.2F, var1.getX() + 1 - 0.2F, var1.getY() + 1 - 0.2F, var1.getZ() + 1 - 0.2F);
+    }
+
     @Override
-    public Texture getTexture(int var1, int var2) {
-        return (var2 & 8) != 0 ? this.field_5538[1] : this.field_5538[0];
+    public BlockState stateFromData(int var1) {
+        return this.getDefaultState().with(SHAPE, RailShape.method_8626(var1 & 7)).with(POWERED, (var1 & 8) > 0);
+    }
+
+    @Override
+    public int getData(BlockState var1) {
+        int var2 = 0;
+        var2 |= ((RailShape)var1.get(SHAPE)).getId();
+        if ((Boolean)var1.get(POWERED)) {
+            var2 |= 8;
+        }
+
+        return var2;
+    }
+
+    @Override
+    protected StateManager appendProperties() {
+        return new StateManager(this, SHAPE, POWERED);
     }
 }
 

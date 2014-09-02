@@ -1,5 +1,6 @@
 package net.minecraft.client.render.entity.model;
 
+import com.mojang.blaze3d.platform.GlStateManager;
 import net.fabricmc.api.EnvType;
 import net.fabricmc.api.Environment;
 import net.minecraft.client.render.model.ModelPart;
@@ -7,7 +8,6 @@ import net.minecraft.entity.Entity;
 import net.minecraft.entity.LivingEntity;
 import net.minecraft.entity.passive.OcelotEntity;
 import net.minecraft.util.math.MathHelper;
-import org.lwjgl.opengl.GL11;
 
 @Environment(EnvType.CLIENT)
 public class OcelotEntityModel extends EntityModel {
@@ -61,14 +61,14 @@ public class OcelotEntityModel extends EntityModel {
         this.setAngles(var2, var3, var4, var5, var6, var7, var1);
         if (this.child) {
             float var8 = 2.0F;
-            GL11.glPushMatrix();
-            GL11.glScalef(1.5F / var8, 1.5F / var8, 1.5F / var8);
-            GL11.glTranslatef(0.0F, 10.0F * var7, 4.0F * var7);
+            GlStateManager.pushMatrix();
+            GlStateManager.scale(1.5F / var8, 1.5F / var8, 1.5F / var8);
+            GlStateManager.translate(0.0F, 10.0F * var7, 4.0F * var7);
             this.field_1502.render(var7);
-            GL11.glPopMatrix();
-            GL11.glPushMatrix();
-            GL11.glScalef(1.0F / var8, 1.0F / var8, 1.0F / var8);
-            GL11.glTranslatef(0.0F, 24.0F * var7, 0.0F);
+            GlStateManager.popMatrix();
+            GlStateManager.pushMatrix();
+            GlStateManager.scale(1.0F / var8, 1.0F / var8, 1.0F / var8);
+            GlStateManager.translate(0.0F, 24.0F * var7, 0.0F);
             this.field_1503.render(var7);
             this.field_1496.render(var7);
             this.field_1497.render(var7);
@@ -76,7 +76,7 @@ public class OcelotEntityModel extends EntityModel {
             this.field_1499.render(var7);
             this.field_1500.render(var7);
             this.field_1501.render(var7);
-            GL11.glPopMatrix();
+            GlStateManager.popMatrix();
         } else {
             this.field_1502.render(var7);
             this.field_1503.render(var7);

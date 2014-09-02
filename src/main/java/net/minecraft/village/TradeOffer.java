@@ -12,16 +12,23 @@ public class TradeOffer {
     private ItemStack result;
     private int uses;
     private int maxUses;
+    private boolean rewardingPlayerExperience;
 
     public TradeOffer(NbtCompound var1) {
         this.readNbt(var1);
     }
 
     public TradeOffer(ItemStack var1, ItemStack var2, ItemStack var3) {
+        this(var1, var2, var3, 0, 7);
+    }
+
+    public TradeOffer(ItemStack var1, ItemStack var2, ItemStack var3, int var4, int var5) {
         this.stack1 = var1;
         this.stack2 = var2;
         this.result = var3;
-        this.maxUses = 7;
+        this.uses = var4;
+        this.maxUses = var5;
+        this.rewardingPlayerExperience = true;
     }
 
     public TradeOffer(ItemStack var1, ItemStack var2) {
@@ -48,14 +55,12 @@ public class TradeOffer {
         return this.result;
     }
 
-    public boolean method_6391(TradeOffer var1) {
-        return this.stack1.getItem() == var1.stack1.getItem() && this.result.getItem() == var1.result.getItem()
-            ? this.stack2 == null && var1.stack2 == null || this.stack2 != null && var1.stack2 != null && this.stack2.getItem() == var1.stack2.getItem()
-            : false;
+    public int getUses() {
+        return this.uses;
     }
 
-    public boolean method_3551(TradeOffer var1) {
-        return this.method_6391(var1) && (this.stack1.count < var1.stack1.count || this.stack2 != null && this.stack2.count < var1.stack2.count);
+    public int getMaxUses() {
+        return this.maxUses;
     }
 
     public void use() {
@@ -73,6 +78,10 @@ public class TradeOffer {
     @Environment(EnvType.CLIENT)
     public void clearUses() {
         this.uses = this.maxUses;
+    }
+
+    public boolean shouldRewardPlayerExperience() {
+        return this.rewardingPlayerExperience;
     }
 
     public void readNbt(NbtCompound var1) {
@@ -93,6 +102,12 @@ public class TradeOffer {
         } else {
             this.maxUses = 7;
         }
+
+        if (var1.contains("rewardExp", 1)) {
+            this.rewardingPlayerExperience = var1.getBoolean("rewardExp");
+        } else {
+            this.rewardingPlayerExperience = true;
+        }
     }
 
     public NbtCompound toNbt() {
@@ -105,6 +120,7 @@ public class TradeOffer {
 
         var1.putInt("uses", this.uses);
         var1.putInt("maxUses", this.maxUses);
+        var1.putBoolean("rewardExp", this.rewardingPlayerExperience);
         return var1;
     }
 }

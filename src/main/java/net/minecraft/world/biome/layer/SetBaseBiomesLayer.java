@@ -1,7 +1,9 @@
 package net.minecraft.world.biome.layer;
 
+import net.minecraft.class_2254;
 import net.minecraft.util.collection.IntArrayCache;
 import net.minecraft.world.biome.Biome;
+import net.minecraft.world.gen.CustomizedWorldProperties;
 import net.minecraft.world.level.LevelGeneratorType;
 
 public class SetBaseBiomesLayer extends Layer {
@@ -9,12 +11,18 @@ public class SetBaseBiomesLayer extends Layer {
     private Biome[] field_7598 = new Biome[]{Biome.FOREST, Biome.ROOFED_FOREST, Biome.EXTREME_HILLS, Biome.PLAINS, Biome.BIRCH_FOREST, Biome.SWAMPLAND};
     private Biome[] field_7599 = new Biome[]{Biome.FOREST, Biome.EXTREME_HILLS, Biome.TAIGA, Biome.PLAINS};
     private Biome[] coolBiomes = new Biome[]{Biome.ICE_PLAINS, Biome.ICE_PLAINS, Biome.ICE_PLAINS, Biome.COLD_TAIGA};
+    private final CustomizedWorldProperties properties;
 
-    public SetBaseBiomesLayer(long var1, Layer var3, LevelGeneratorType var4) {
+    public SetBaseBiomesLayer(long var1, Layer var3, LevelGeneratorType var4, String var5) {
         super(var1);
         this.field_172 = var3;
         if (var4 == LevelGeneratorType.DEFAULT_1_1) {
             this.warmBiomes = new Biome[]{Biome.DESERT, Biome.FOREST, Biome.EXTREME_HILLS, Biome.SWAMPLAND, Biome.PLAINS, Biome.TAIGA};
+            this.properties = null;
+        } else if (var4 == LevelGeneratorType.CUSTOMIZED) {
+            this.properties = class_2254.method_9186(var5).method_9187();
+        } else {
+            this.properties = null;
         }
     }
 
@@ -29,7 +37,9 @@ public class SetBaseBiomesLayer extends Layer {
                 int var9 = var5[var8 + var7 * var3];
                 int var10 = (var9 & 3840) >> 8;
                 var9 &= -3841;
-                if (isOcean(var9)) {
+                if (this.properties != null && this.properties.fixedBiome >= 0) {
+                    var6[var8 + var7 * var3] = this.properties.fixedBiome;
+                } else if (isOcean(var9)) {
                     var6[var8 + var7 * var3] = var9;
                 } else if (var9 == Biome.MUSHROOM_ISLAND.id) {
                     var6[var8 + var7 * var3] = var9;

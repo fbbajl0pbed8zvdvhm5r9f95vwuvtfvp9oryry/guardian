@@ -4,8 +4,8 @@ import java.util.List;
 import net.minecraft.block.Blocks;
 import net.minecraft.block.material.Material;
 import net.minecraft.nbt.NbtCompound;
+import net.minecraft.util.math.BlockPos;
 import net.minecraft.util.math.Box;
-import net.minecraft.util.math.MathHelper;
 import net.minecraft.world.Difficulty;
 import net.minecraft.world.World;
 
@@ -22,21 +22,17 @@ public class LightningBoltEntity extends WeatherEntity {
         this.remainingActions = this.random.nextInt(3) + 1;
         if (!var1.isClient
             && var1.getGameRules().getBoolean("doFireTick")
-            && (var1.difficulty == Difficulty.NORMAL || var1.difficulty == Difficulty.HARD)
-            && var1.isRegionAroundLoaded(MathHelper.floor(var2), MathHelper.floor(var4), MathHelper.floor(var6), 10)) {
-            int var8 = MathHelper.floor(var2);
-            int var9 = MathHelper.floor(var4);
-            int var10 = MathHelper.floor(var6);
-            if (var1.getBlock(var8, var9, var10).getMaterial() == Material.AIR && Blocks.FIRE.canPlaceBlockAt(var1, var8, var9, var10)) {
-                var1.method_4719(var8, var9, var10, Blocks.FIRE);
+            && (var1.getGlobalDifficulty() == Difficulty.NORMAL || var1.getGlobalDifficulty() == Difficulty.HARD)
+            && var1.isRegionLoaded(new BlockPos(this), 10)) {
+            BlockPos var8 = new BlockPos(this);
+            if (var1.getBlockState(var8).getBlock().getMaterial() == Material.AIR && Blocks.FIRE.canBePlacedAtPos(var1, var8)) {
+                var1.setBlockState(var8, Blocks.FIRE.getDefaultState());
             }
 
-            for (int var12 = 0; var12 < 4; var12++) {
-                var9 = MathHelper.floor(var2) + this.random.nextInt(3) - 1;
-                var10 = MathHelper.floor(var4) + this.random.nextInt(3) - 1;
-                int var11 = MathHelper.floor(var6) + this.random.nextInt(3) - 1;
-                if (var1.getBlock(var9, var10, var11).getMaterial() == Material.AIR && Blocks.FIRE.canPlaceBlockAt(var1, var9, var10, var11)) {
-                    var1.method_4719(var9, var10, var11, Blocks.FIRE);
+            for (int var9 = 0; var9 < 4; var9++) {
+                BlockPos var10 = var8.add(this.random.nextInt(3) - 1, this.random.nextInt(3) - 1, this.random.nextInt(3) - 1);
+                if (var1.getBlockState(var10).getBlock().getMaterial() == Material.AIR && Blocks.FIRE.canBePlacedAtPos(var1, var10)) {
+                    var1.setBlockState(var10, Blocks.FIRE.getDefaultState());
                 }
             }
         }
@@ -58,31 +54,27 @@ public class LightningBoltEntity extends WeatherEntity {
                 this.remainingActions--;
                 this.ambientTick = 1;
                 this.seed = this.random.nextLong();
+                BlockPos var1 = new BlockPos(this);
                 if (!this.world.isClient
                     && this.world.getGameRules().getBoolean("doFireTick")
-                    && this.world.isRegionAroundLoaded(MathHelper.floor(this.x), MathHelper.floor(this.y), MathHelper.floor(this.z), 10)) {
-                    int var1 = MathHelper.floor(this.x);
-                    int var2 = MathHelper.floor(this.y);
-                    int var3 = MathHelper.floor(this.z);
-                    if (this.world.getBlock(var1, var2, var3).getMaterial() == Material.AIR && Blocks.FIRE.canPlaceBlockAt(this.world, var1, var2, var3)) {
-                        this.world.method_4719(var1, var2, var3, Blocks.FIRE);
-                    }
+                    && this.world.isRegionLoaded(var1, 10)
+                    && this.world.getBlockState(var1).getBlock().getMaterial() == Material.AIR
+                    && Blocks.FIRE.canBePlacedAtPos(this.world, var1)) {
+                    this.world.setBlockState(var1, Blocks.FIRE.getDefaultState());
                 }
             }
         }
 
         if (this.ambientTick >= 0) {
             if (this.world.isClient) {
-                this.world.field_4553 = 2;
+                this.world.setLightningTicksLeft(2);
             } else {
                 double var6 = 3.0;
-                List var7 = this.world
-                    .getEntitiesIn(
-                        this, Box.method_22400().method_22403(this.x - var6, this.y - var6, this.z - var6, this.x + var6, this.y + 6.0 + var6, this.z + var6)
-                    );
+                List var3 = this.world
+                    .getEntitiesIn(this, new Box(this.x - var6, this.y - var6, this.z - var6, this.x + var6, this.y + 6.0 + var6, this.z + var6));
 
-                for (int var4 = 0; var4 < var7.size(); var4++) {
-                    Entity var5 = (Entity)var7.get(var4);
+                for (int var4 = 0; var4 < var3.size(); var4++) {
+                    Entity var5 = (Entity)var3.get(var4);
                     var5.onLightningStrike(this);
                 }
             }

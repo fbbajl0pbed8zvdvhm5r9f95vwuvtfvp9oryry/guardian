@@ -1,57 +1,72 @@
 package net.minecraft.client.render.block.entity;
 
+import com.mojang.blaze3d.platform.GlStateManager;
 import net.fabricmc.api.EnvType;
 import net.fabricmc.api.Environment;
 import net.minecraft.block.entity.EnderChestBlockEntity;
 import net.minecraft.client.render.entity.model.ChestBlockEntityModel;
 import net.minecraft.util.Identifier;
-import org.lwjgl.opengl.GL11;
 
 @Environment(EnvType.CLIENT)
 public class EnderChestBlockEntityRenderer extends BlockEntityRenderer {
     private static final Identifier TEXTURE = new Identifier("textures/entity/chest/ender.png");
     private ChestBlockEntityModel model = new ChestBlockEntityModel();
 
-    public void render(EnderChestBlockEntity var1, double var2, double var4, double var6, float var8) {
-        int var9 = 0;
+    public void render(EnderChestBlockEntity var1, double var2, double var4, double var6, float var8, int var9) {
+        int var10 = 0;
         if (var1.hasWorld()) {
-            var9 = var1.getDataValue();
+            var10 = var1.getDataValue();
         }
 
-        this.bindTexture(TEXTURE);
-        GL11.glPushMatrix();
-        GL11.glEnable(32826);
-        GL11.glColor4f(1.0F, 1.0F, 1.0F, 1.0F);
-        GL11.glTranslatef((float)var2, (float)var4 + 1.0F, (float)var6 + 1.0F);
-        GL11.glScalef(1.0F, -1.0F, -1.0F);
-        GL11.glTranslatef(0.5F, 0.5F, 0.5F);
-        short var10 = 0;
-        if (var9 == 2) {
-            var10 = 180;
+        if (var9 >= 0) {
+            this.bindTexture(DESTROY_STAGE_TEXTURE[var9]);
+            GlStateManager.matrixMode(5890);
+            GlStateManager.pushMatrix();
+            GlStateManager.scale(4.0F, 4.0F, 1.0F);
+            GlStateManager.translate(0.0625F, 0.0625F, 0.0625F);
+            GlStateManager.matrixMode(5888);
+        } else {
+            this.bindTexture(TEXTURE);
         }
 
-        if (var9 == 3) {
-            var10 = 0;
+        GlStateManager.pushMatrix();
+        GlStateManager.enableRescaleNormal();
+        GlStateManager.color(1.0F, 1.0F, 1.0F, 1.0F);
+        GlStateManager.translate((float)var2, (float)var4 + 1.0F, (float)var6 + 1.0F);
+        GlStateManager.scale(1.0F, -1.0F, -1.0F);
+        GlStateManager.translate(0.5F, 0.5F, 0.5F);
+        short var11 = 0;
+        if (var10 == 2) {
+            var11 = 180;
         }
 
-        if (var9 == 4) {
-            var10 = 90;
+        if (var10 == 3) {
+            var11 = 0;
         }
 
-        if (var9 == 5) {
-            var10 = -90;
+        if (var10 == 4) {
+            var11 = 90;
         }
 
-        GL11.glRotatef(var10, 0.0F, 1.0F, 0.0F);
-        GL11.glTranslatef(-0.5F, -0.5F, -0.5F);
-        float var11 = var1.lastAnimationProgress + (var1.animationProgress - var1.lastAnimationProgress) * var8;
-        var11 = 1.0F - var11;
-        var11 = 1.0F - var11 * var11 * var11;
-        this.model.lid.posX = -(var11 * (float) Math.PI / 2.0F);
+        if (var10 == 5) {
+            var11 = -90;
+        }
+
+        GlStateManager.rotate(var11, 0.0F, 1.0F, 0.0F);
+        GlStateManager.translate(-0.5F, -0.5F, -0.5F);
+        float var12 = var1.lastAnimationProgress + (var1.animationProgress - var1.lastAnimationProgress) * var8;
+        var12 = 1.0F - var12;
+        var12 = 1.0F - var12 * var12 * var12;
+        this.model.lid.posX = -(var12 * (float) Math.PI / 2.0F);
         this.model.renderParts();
-        GL11.glDisable(32826);
-        GL11.glPopMatrix();
-        GL11.glColor4f(1.0F, 1.0F, 1.0F, 1.0F);
+        GlStateManager.disableRescaleNormal();
+        GlStateManager.popMatrix();
+        GlStateManager.color(1.0F, 1.0F, 1.0F, 1.0F);
+        if (var9 >= 0) {
+            GlStateManager.matrixMode(5890);
+            GlStateManager.popMatrix();
+            GlStateManager.matrixMode(5888);
+        }
     }
 }
 

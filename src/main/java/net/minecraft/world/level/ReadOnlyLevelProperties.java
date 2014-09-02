@@ -3,6 +3,8 @@ package net.minecraft.world.level;
 import net.fabricmc.api.EnvType;
 import net.fabricmc.api.Environment;
 import net.minecraft.nbt.NbtCompound;
+import net.minecraft.util.math.BlockPos;
+import net.minecraft.world.Difficulty;
 import net.minecraft.world.GameMode;
 import net.minecraft.world.GameRuleManager;
 
@@ -65,11 +67,6 @@ public class ReadOnlyLevelProperties extends LevelProperties {
     }
 
     @Override
-    public int method_225() {
-        return this.levelProperties.method_225();
-    }
-
-    @Override
     public String getLevelName() {
         return this.levelProperties.getLevelName();
     }
@@ -79,15 +76,15 @@ public class ReadOnlyLevelProperties extends LevelProperties {
         return this.levelProperties.getVersion();
     }
 
+    @Override
+    public boolean isThundering() {
+        return this.levelProperties.isThundering();
+    }
+
     @Environment(EnvType.CLIENT)
     @Override
     public long getLastPlayed() {
         return this.levelProperties.getLastPlayed();
-    }
-
-    @Override
-    public boolean isThundering() {
-        return this.levelProperties.isThundering();
     }
 
     @Override
@@ -110,10 +107,6 @@ public class ReadOnlyLevelProperties extends LevelProperties {
         return this.levelProperties.getGamemode();
     }
 
-    @Override
-    public void setTime(long var1) {
-    }
-
     @Environment(EnvType.CLIENT)
     @Override
     public void setSpawnX(int var1) {
@@ -130,11 +123,15 @@ public class ReadOnlyLevelProperties extends LevelProperties {
     }
 
     @Override
+    public void setTime(long var1) {
+    }
+
+    @Override
     public void setDayTime(long var1) {
     }
 
     @Override
-    public void setSpawnPos(int var1, int var2, int var3) {
+    public void setSpawnPos(BlockPos var1) {
     }
 
     @Override
@@ -186,6 +183,10 @@ public class ReadOnlyLevelProperties extends LevelProperties {
     }
 
     @Override
+    public void setCheats(boolean var1) {
+    }
+
+    @Override
     public boolean isInitialized() {
         return this.levelProperties.isInitialized();
     }
@@ -197,6 +198,24 @@ public class ReadOnlyLevelProperties extends LevelProperties {
     @Override
     public GameRuleManager getGamerules() {
         return this.levelProperties.getGamerules();
+    }
+
+    @Override
+    public Difficulty getDifficulty() {
+        return this.levelProperties.getDifficulty();
+    }
+
+    @Override
+    public void setDifficulty(Difficulty var1) {
+    }
+
+    @Override
+    public boolean isDifficultyLocked() {
+        return this.levelProperties.isDifficultyLocked();
+    }
+
+    @Override
+    public void setDifficultyLocked(boolean var1) {
     }
 }
 

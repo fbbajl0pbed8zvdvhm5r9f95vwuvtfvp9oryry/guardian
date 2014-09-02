@@ -14,56 +14,28 @@ public class Weighting {
         return var1;
     }
 
-    public static Weight getRandom(Random var0, Collection var1, int var2) {
+    public static Weight method_10888(Random var0, Collection var1, int var2) {
         if (var2 <= 0) {
             throw new IllegalArgumentException();
         }
 
         int var3 = var0.nextInt(var2);
+        return method_10886(var1, var3);
+    }
 
-        for (Weight var5 : var1) {
-            var3 -= var5.weight;
-            if (var3 < 0) {
-                return var5;
+    public static Weight method_10886(Collection var0, int var1) {
+        for (Weight var3 : var0) {
+            var1 -= var3.weight;
+            if (var1 < 0) {
+                return var3;
             }
         }
 
         return null;
     }
 
-    public static Weight getRandom(Random var0, Collection var1) {
-        return getRandom(var0, var1, getRate(var1));
-    }
-
-    public static int getWeightSum(Weight[] var0) {
-        int var1 = 0;
-
-        for (Weight var5 : var0) {
-            var1 += var5.weight;
-        }
-
-        return var1;
-    }
-
-    public static Weight getRandom(Random var0, Weight[] var1, int var2) {
-        if (var2 <= 0) {
-            throw new IllegalArgumentException();
-        }
-
-        int var3 = var0.nextInt(var2);
-
-        for (Weight var7 : var1) {
-            var3 -= var7.weight;
-            if (var3 < 0) {
-                return var7;
-            }
-        }
-
-        return null;
-    }
-
-    public static Weight getRandom(Random var0, Weight[] var1) {
-        return getRandom(var0, var1, getWeightSum(var1));
+    public static Weight method_10887(Random var0, Collection var1) {
+        return method_10888(var0, var1, getRate(var1));
     }
 }
 

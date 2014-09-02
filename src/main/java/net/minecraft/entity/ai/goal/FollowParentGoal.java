@@ -20,7 +20,7 @@ public class FollowParentGoal extends Goal {
             return false;
         }
 
-        List var1 = this.animal.world.getEntitiesInBox(this.animal.getClass(), this.animal.boundingBox.expand(8.0, 4.0, 8.0));
+        List var1 = this.animal.world.getEntitiesInBox(this.animal.getClass(), this.animal.getBoundingBox().expand(8.0, 4.0, 8.0));
         AnimalEntity var2 = null;
         double var3 = Double.MAX_VALUE;
 
@@ -48,6 +48,10 @@ public class FollowParentGoal extends Goal {
 
     @Override
     public boolean shouldContinue() {
+        if (this.animal.age() >= 0) {
+            return false;
+        }
+
         if (!this.parent.isAlive()) {
             return false;
         }

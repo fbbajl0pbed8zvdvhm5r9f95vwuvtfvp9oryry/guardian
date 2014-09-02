@@ -125,27 +125,27 @@ public class StreamUtilitiesScreen extends Screen {
     }
 
     @Override
-    public void method_21947() {
-        int var1 = this.field_22535 / 3;
+    public void init() {
+        int var1 = this.width / 3;
         int var2 = var1 - 130;
-        this.field_22537.add(new ButtonWidget(1, var1 * 0 + var2 / 2, this.field_22536 - 70, 130, 20, I18n.translate("stream.userinfo.timeout")));
-        this.field_22537.add(new ButtonWidget(0, var1 * 1 + var2 / 2, this.field_22536 - 70, 130, 20, I18n.translate("stream.userinfo.ban")));
-        this.field_22537.add(new ButtonWidget(2, var1 * 2 + var2 / 2, this.field_22536 - 70, 130, 20, I18n.translate("stream.userinfo.mod")));
-        this.field_22537.add(new ButtonWidget(5, var1 * 0 + var2 / 2, this.field_22536 - 45, 130, 20, I18n.translate("gui.cancel")));
-        this.field_22537.add(new ButtonWidget(3, var1 * 1 + var2 / 2, this.field_22536 - 45, 130, 20, I18n.translate("stream.userinfo.unban")));
-        this.field_22537.add(new ButtonWidget(4, var1 * 2 + var2 / 2, this.field_22536 - 45, 130, 20, I18n.translate("stream.userinfo.unmod")));
+        this.buttons.add(new ButtonWidget(1, var1 * 0 + var2 / 2, this.height - 70, 130, 20, I18n.translate("stream.userinfo.timeout")));
+        this.buttons.add(new ButtonWidget(0, var1 * 1 + var2 / 2, this.height - 70, 130, 20, I18n.translate("stream.userinfo.ban")));
+        this.buttons.add(new ButtonWidget(2, var1 * 2 + var2 / 2, this.height - 70, 130, 20, I18n.translate("stream.userinfo.mod")));
+        this.buttons.add(new ButtonWidget(5, var1 * 0 + var2 / 2, this.height - 45, 130, 20, I18n.translate("gui.cancel")));
+        this.buttons.add(new ButtonWidget(3, var1 * 1 + var2 / 2, this.height - 45, 130, 20, I18n.translate("stream.userinfo.unban")));
+        this.buttons.add(new ButtonWidget(4, var1 * 2 + var2 / 2, this.height - 45, 130, 20, I18n.translate("stream.userinfo.unmod")));
         int var3 = 0;
 
         for (Text var5 : this.displayTexts) {
-            var3 = Math.max(var3, this.field_22540.getStringWidth(var5.asFormattedString()));
+            var3 = Math.max(var3, this.textRenderer.getStringWidth(var5.asFormattedString()));
         }
 
-        this.textX = this.field_22535 / 2 - var3 / 2;
+        this.textX = this.width / 2 - var3 / 2;
     }
 
     @Override
-    protected void method_21930(ButtonWidget var1) {
-        if (var1.field_22511) {
+    protected void buttonClicked(ButtonWidget var1) {
+        if (var1.active) {
             if (var1.id == 0) {
                 this.twitchStreamProvider.sendChatMessage("/ban " + this.chatUserInfo.displayName);
             } else if (var1.id == 3) {
@@ -158,22 +158,22 @@ public class StreamUtilitiesScreen extends Screen {
                 this.twitchStreamProvider.sendChatMessage("/timeout " + this.chatUserInfo.displayName);
             }
 
-            this.field_22534.setScreen(null);
+            this.client.setScreen(null);
         }
     }
 
     @Override
-    public void method_21925(int var1, int var2, float var3) {
-        this.method_21946();
-        this.method_21881(this.field_22540, this.chatUserName.asUnformattedString(), this.field_22535 / 2, 70, 16777215);
+    public void render(int var1, int var2, float var3) {
+        this.renderBackground();
+        this.drawCenteredString(this.textRenderer, this.chatUserName.asUnformattedString(), this.width / 2, 70, 16777215);
         int var4 = 80;
 
         for (Text var6 : this.displayTexts) {
-            this.method_21884(this.field_22540, var6.asFormattedString(), this.textX, var4, 16777215);
-            var4 += this.field_22540.fontHeight;
+            this.drawWithShadow(this.textRenderer, var6.asFormattedString(), this.textX, var4, 16777215);
+            var4 += this.textRenderer.fontHeight;
         }
 
-        super.method_21925(var1, var2, var3);
+        super.render(var1, var2, var3);
     }
 }
 

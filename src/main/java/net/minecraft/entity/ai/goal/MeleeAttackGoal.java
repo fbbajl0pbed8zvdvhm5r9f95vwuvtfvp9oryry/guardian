@@ -3,12 +3,12 @@ package net.minecraft.entity.ai.goal;
 import net.minecraft.entity.LivingEntity;
 import net.minecraft.entity.PathAwareEntity;
 import net.minecraft.entity.ai.pathing.Path;
-import net.minecraft.util.math.MathHelper;
+import net.minecraft.util.math.BlockPos;
 import net.minecraft.world.World;
 
 public class MeleeAttackGoal extends Goal {
     World world;
-    PathAwareEntity mob;
+    protected PathAwareEntity mob;
     int field_3534;
     double speed;
     boolean pauseWhenMobIdle;
@@ -59,9 +59,7 @@ public class MeleeAttackGoal extends Goal {
         } else if (!var1.isAlive()) {
             return false;
         } else {
-            return !this.pauseWhenMobIdle
-                ? !this.mob.getNavigation().isIdle()
-                : this.mob.method_6168(MathHelper.floor(var1.x), MathHelper.floor(var1.y), MathHelper.floor(var1.z));
+            return !this.pauseWhenMobIdle ? !this.mob.getNavigation().isIdle() : this.mob.isInWalkTargetRange(new BlockPos(var1));
         }
     }
 
@@ -80,8 +78,8 @@ public class MeleeAttackGoal extends Goal {
     public void tick() {
         LivingEntity var1 = this.mob.getTarget();
         this.mob.getLookControl().lookAt(var1, 30.0F, 30.0F);
-        double var2 = this.mob.squaredDistanceTo(var1.x, var1.boundingBox.minY, var1.z);
-        double var4 = this.mob.width * 2.0F * (this.mob.width * 2.0F) + var1.width;
+        double var2 = this.mob.squaredDistanceTo(var1.x, var1.getBoundingBox().minY, var1.z);
+        double var4 = this.getSquaredMaxAttackDistance(var1);
         this.updateCountdownTicks--;
         if ((this.pauseWhenMobIdle || this.mob.getVisibilityCache().canSee(var1))
             && this.updateCountdownTicks <= 0
@@ -91,7 +89,7 @@ public class MeleeAttackGoal extends Goal {
                     || this.mob.getRandom().nextFloat() < 0.05F
             )) {
             this.targetX = var1.x;
-            this.targetY = var1.boundingBox.minY;
+            this.targetY = var1.getBoundingBox().minY;
             this.targetZ = var1.z;
             this.updateCountdownTicks = 4 + this.mob.getRandom().nextInt(7);
             if (var2 > 1024.0) {
@@ -106,7 +104,7 @@ public class MeleeAttackGoal extends Goal {
         }
 
         this.field_3534 = Math.max(this.field_3534 - 1, 0);
-        if (var2 <= var4 && this.field_3534 <= 20) {
+        if (var2 <= var4 && this.field_3534 <= 0) {
             this.field_3534 = 20;
             if (this.mob.getStackInHand() != null) {
                 this.mob.swingHand();
@@ -114,6 +112,10 @@ public class MeleeAttackGoal extends Goal {
 
             this.mob.tryAttack(var1);
         }
+    }
+
+    protected double getSquaredMaxAttackDistance(LivingEntity var1) {
+        return this.mob.width * 2.0F * (this.mob.width * 2.0F) + var1.width;
     }
 }
 

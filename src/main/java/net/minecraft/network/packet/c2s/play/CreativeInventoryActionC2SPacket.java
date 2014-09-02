@@ -7,7 +7,7 @@ import net.minecraft.network.Packet;
 import net.minecraft.network.listener.ServerPlayPacketListener;
 import net.minecraft.util.PacketByteBuf;
 
-public class CreativeInventoryActionC2SPacket extends Packet {
+public class CreativeInventoryActionC2SPacket implements Packet {
     private int slot;
     private ItemStack stack;
 

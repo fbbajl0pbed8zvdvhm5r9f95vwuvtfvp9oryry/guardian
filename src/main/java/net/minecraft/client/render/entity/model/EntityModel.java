@@ -1,7 +1,7 @@
 package net.minecraft.client.render.entity.model;
 
-import java.util.ArrayList;
-import java.util.HashMap;
+import com.google.common.collect.Lists;
+import com.google.common.collect.Maps;
 import java.util.List;
 import java.util.Map;
 import java.util.Random;
@@ -16,9 +16,9 @@ import net.minecraft.entity.LivingEntity;
 public abstract class EntityModel {
     public float handSwingProgress;
     public boolean riding;
-    public List parts = new ArrayList();
     public boolean child = true;
-    private Map textureMap = new HashMap();
+    public List parts = Lists.newArrayList();
+    private Map textureMap = Maps.newHashMap();
     public int textureWidth = 64;
     public int textureHeight = 32;
 
@@ -41,6 +41,21 @@ public abstract class EntityModel {
 
     public TextureOffset getTexture(String var1) {
         return (TextureOffset)this.textureMap.get(var1);
+    }
+
+    public static void copyModelPart(ModelPart var0, ModelPart var1) {
+        var1.posX = var0.posX;
+        var1.posY = var0.posY;
+        var1.posZ = var0.posZ;
+        var1.pivotX = var0.pivotX;
+        var1.pivotY = var0.pivotY;
+        var1.pivotZ = var0.pivotZ;
+    }
+
+    public void copy(EntityModel var1) {
+        this.handSwingProgress = var1.handSwingProgress;
+        this.riding = var1.riding;
+        this.child = var1.child;
     }
 }
 

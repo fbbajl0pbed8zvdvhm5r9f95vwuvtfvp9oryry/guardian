@@ -8,6 +8,7 @@ import java.util.Map;
 import java.util.Map.Entry;
 import net.fabricmc.api.EnvType;
 import net.fabricmc.api.Environment;
+import net.minecraft.class_4834;
 import net.minecraft.client.ClientTickable;
 import net.minecraft.resource.ResourceManager;
 import net.minecraft.resource.ResourceReloadListener;
@@ -15,7 +16,6 @@ import net.minecraft.util.Identifier;
 import net.minecraft.util.crash.CrashException;
 import net.minecraft.util.crash.CrashReport;
 import net.minecraft.util.crash.CrashReportSection;
-import net.minecraft.util.crash.provider.client.TextureObjectClassProvider;
 import org.apache.logging.log4j.LogManager;
 import org.apache.logging.log4j.Logger;
 
@@ -23,7 +23,6 @@ import org.apache.logging.log4j.Logger;
 public class TextureManager implements ClientTickable, ResourceReloadListener {
     private static final Logger LOGGER = LogManager.getLogger();
     private final Map textures = Maps.newHashMap();
-    private final Map field_6576 = Maps.newHashMap();
     private final List tickables = Lists.newArrayList();
     private final Map dynamicIdCounter = Maps.newHashMap();
     private ResourceManager resourceManager;
@@ -40,19 +39,6 @@ public class TextureManager implements ClientTickable, ResourceReloadListener {
         }
 
         TextureUtil.bindTexture(var2.getGlId());
-    }
-
-    public Identifier method_5846(int var1) {
-        return (Identifier)this.field_6576.get(var1);
-    }
-
-    public boolean method_5848(Identifier var1, SpriteAtlasTexture var2) {
-        if (this.loadTickableTexture(var1, var2)) {
-            this.field_6576.put(var2.method_5826(), var1);
-            return true;
-        } else {
-            return false;
-        }
     }
 
     public boolean loadTickableTexture(Identifier var1, TickableTexture var2) {
@@ -79,7 +65,7 @@ public class TextureManager implements ClientTickable, ResourceReloadListener {
             CrashReportSection var6 = var5.addElement("Resource location being registered");
             Texture var7 = var2;
             var6.add("Resource location", var1);
-            var6.add("Texture object class", new TextureObjectClassProvider(this, var7));
+            var6.add("Texture object class", new class_4834(this, var7));
             throw new CrashException(var5);
         }
 

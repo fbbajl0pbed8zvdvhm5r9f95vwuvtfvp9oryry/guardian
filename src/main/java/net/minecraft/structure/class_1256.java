@@ -1,16 +1,17 @@
 package net.minecraft.structure;
 
-import java.util.LinkedList;
+import com.google.common.collect.Lists;
 import java.util.List;
 import java.util.Random;
 import net.minecraft.block.Blocks;
 import net.minecraft.nbt.NbtCompound;
 import net.minecraft.nbt.NbtList;
 import net.minecraft.util.math.BlockBox;
+import net.minecraft.util.math.Direction;
 import net.minecraft.world.World;
 
 public class class_1256 extends StructurePiece {
-    private List field_4917 = new LinkedList();
+    private List field_4917 = Lists.newLinkedList();
 
     public class_1256() {
     }
@@ -37,7 +38,14 @@ public class class_1256 extends StructurePiece {
             }
 
             StructurePiece var7 = MineshaftPieces.method_4048(
-                var1, var2, var3, this.boundingBox.minX + var5, this.boundingBox.minY + var3.nextInt(var6) + 1, this.boundingBox.minZ - 1, 2, var4
+                var1,
+                var2,
+                var3,
+                this.boundingBox.minX + var5,
+                this.boundingBox.minY + var3.nextInt(var6) + 1,
+                this.boundingBox.minZ - 1,
+                Direction.NORTH,
+                var4
             );
             if (var7 != null) {
                 BlockBox var8 = var7.getBoundingBox();
@@ -56,7 +64,14 @@ public class class_1256 extends StructurePiece {
             }
 
             StructurePiece var16 = MineshaftPieces.method_4048(
-                var1, var2, var3, this.boundingBox.minX + var5, this.boundingBox.minY + var3.nextInt(var6) + 1, this.boundingBox.maxZ + 1, 0, var4
+                var1,
+                var2,
+                var3,
+                this.boundingBox.minX + var5,
+                this.boundingBox.minY + var3.nextInt(var6) + 1,
+                this.boundingBox.maxZ + 1,
+                Direction.SOUTH,
+                var4
             );
             if (var16 != null) {
                 BlockBox var19 = var16.getBoundingBox();
@@ -75,7 +90,7 @@ public class class_1256 extends StructurePiece {
             }
 
             StructurePiece var17 = MineshaftPieces.method_4048(
-                var1, var2, var3, this.boundingBox.minX - 1, this.boundingBox.minY + var3.nextInt(var6) + 1, this.boundingBox.minZ + var5, 1, var4
+                var1, var2, var3, this.boundingBox.minX - 1, this.boundingBox.minY + var3.nextInt(var6) + 1, this.boundingBox.minZ + var5, Direction.WEST, var4
             );
             if (var17 != null) {
                 BlockBox var20 = var17.getBoundingBox();
@@ -94,7 +109,7 @@ public class class_1256 extends StructurePiece {
             }
 
             StructurePiece var18 = MineshaftPieces.method_4048(
-                var1, var2, var3, this.boundingBox.maxX + 1, this.boundingBox.minY + var3.nextInt(var6) + 1, this.boundingBox.minZ + var5, 3, var4
+                var1, var2, var3, this.boundingBox.maxX + 1, this.boundingBox.minY + var3.nextInt(var6) + 1, this.boundingBox.minZ + var5, Direction.EAST, var4
             );
             if (var18 != null) {
                 BlockBox var21 = var18.getBoundingBox();
@@ -111,7 +126,7 @@ public class class_1256 extends StructurePiece {
             return false;
         }
 
-        this.method_62(
+        this.fillWithOutline(
             var1,
             var3,
             this.boundingBox.minX,
@@ -120,11 +135,11 @@ public class class_1256 extends StructurePiece {
             this.boundingBox.maxX,
             this.boundingBox.minY,
             this.boundingBox.maxZ,
-            Blocks.DIRT,
-            Blocks.AIR,
+            Blocks.DIRT.getDefaultState(),
+            Blocks.AIR.getDefaultState(),
             true
         );
-        this.method_62(
+        this.fillWithOutline(
             var1,
             var3,
             this.boundingBox.minX,
@@ -133,16 +148,28 @@ public class class_1256 extends StructurePiece {
             this.boundingBox.maxX,
             Math.min(this.boundingBox.minY + 3, this.boundingBox.maxY),
             this.boundingBox.maxZ,
-            Blocks.AIR,
-            Blocks.AIR,
+            Blocks.AIR.getDefaultState(),
+            Blocks.AIR.getDefaultState(),
             false
         );
 
         for (BlockBox var5 : this.field_4917) {
-            this.method_62(var1, var3, var5.minX, var5.maxY - 2, var5.minZ, var5.maxX, var5.maxY, var5.maxZ, Blocks.AIR, Blocks.AIR, false);
+            this.fillWithOutline(
+                var1,
+                var3,
+                var5.minX,
+                var5.maxY - 2,
+                var5.minZ,
+                var5.maxX,
+                var5.maxY,
+                var5.maxZ,
+                Blocks.AIR.getDefaultState(),
+                Blocks.AIR.getDefaultState(),
+                false
+            );
         }
 
-        this.method_63(
+        this.fillHalfEllipsoid(
             var1,
             var3,
             this.boundingBox.minX,
@@ -151,7 +178,7 @@ public class class_1256 extends StructurePiece {
             this.boundingBox.maxX,
             this.boundingBox.maxY,
             this.boundingBox.maxZ,
-            Blocks.AIR,
+            Blocks.AIR.getDefaultState(),
             false
         );
         return true;

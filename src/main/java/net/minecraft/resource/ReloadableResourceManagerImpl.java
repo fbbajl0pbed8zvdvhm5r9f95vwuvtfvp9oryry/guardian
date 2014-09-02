@@ -11,7 +11,7 @@ import java.util.Map;
 import java.util.Set;
 import net.fabricmc.api.EnvType;
 import net.fabricmc.api.Environment;
-import net.minecraft.client.class_1661;
+import net.minecraft.class_4839;
 import net.minecraft.client.resource.FallbackResourceManager;
 import net.minecraft.util.Identifier;
 import net.minecraft.util.MetadataSerializer;
@@ -77,7 +77,7 @@ public class ReloadableResourceManagerImpl implements ReloadableResourceManager 
     @Override
     public void reload(List var1) {
         this.clear();
-        LOGGER.info("Reloading ResourceManager: " + JOINER.join(Iterables.transform(var1, new class_1661(this))));
+        LOGGER.info("Reloading ResourceManager: " + JOINER.join(Iterables.transform(var1, new class_4839(this))));
 
         for (ResourcePack var3 : var1) {
             this.add(var3);

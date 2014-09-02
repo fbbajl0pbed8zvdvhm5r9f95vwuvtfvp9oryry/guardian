@@ -1,10 +1,10 @@
 package net.minecraft.client.gl;
 
 import com.google.gson.JsonObject;
+import com.mojang.blaze3d.platform.GlStateManager;
 import net.fabricmc.api.EnvType;
 import net.fabricmc.api.Environment;
 import net.minecraft.util.JsonHelper;
-import org.lwjgl.opengl.GL11;
 import org.lwjgl.opengl.GL14;
 
 @Environment(EnvType.CLIENT)
@@ -45,18 +45,18 @@ public class GlBlendState {
             if (activeBlendState == null || this.blendDisabled != activeBlendState.isBlendDisabled()) {
                 activeBlendState = this;
                 if (this.blendDisabled) {
-                    GL11.glDisable(3042);
+                    GlStateManager.disableBlend();
                     return;
                 }
 
-                GL11.glEnable(3042);
+                GlStateManager.enableBlend();
             }
 
             GL14.glBlendEquation(this.func);
             if (this.separateBlend) {
-                GL14.glBlendFuncSeparate(this.srcRgb, this.dstRgb, this.srcAlpha, this.dstAlpha);
+                GlStateManager.blendFuncSeparate(this.srcRgb, this.dstRgb, this.srcAlpha, this.dstAlpha);
             } else {
-                GL11.glBlendFunc(this.srcRgb, this.dstRgb);
+                GlStateManager.blendFunc(this.srcRgb, this.dstRgb);
             }
         }
     }

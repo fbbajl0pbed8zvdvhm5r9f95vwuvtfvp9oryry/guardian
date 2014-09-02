@@ -6,7 +6,7 @@ import net.minecraft.network.Packet;
 import net.minecraft.network.listener.ServerQueryPacketListener;
 import net.minecraft.util.PacketByteBuf;
 
-public class QueryPingC2SPacket extends Packet {
+public class QueryPingC2SPacket implements Packet {
     private long startTime;
 
     public QueryPingC2SPacket() {
@@ -29,11 +29,6 @@ public class QueryPingC2SPacket extends Packet {
 
     public void apply(ServerQueryPacketListener var1) {
         var1.onPing(this);
-    }
-
-    @Override
-    public boolean method_7533() {
-        return true;
     }
 
     public long getStartTime() {

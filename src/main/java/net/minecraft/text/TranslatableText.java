@@ -82,7 +82,9 @@ public class TranslatableText extends BaseText {
 
                     String var10 = var3.group(1);
                     int var11 = var10 != null ? Integer.parseInt(var10) - 1 : var4++;
-                    this.translations.add(this.getArg(var11));
+                    if (var11 < this.args.length) {
+                        this.translations.add(this.getArg(var11));
+                    }
                 }
 
                 var5 = var7;

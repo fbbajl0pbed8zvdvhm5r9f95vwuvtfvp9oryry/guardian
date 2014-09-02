@@ -4,36 +4,34 @@ import java.nio.ByteBuffer;
 import java.nio.ByteOrder;
 import java.nio.FloatBuffer;
 import java.nio.IntBuffer;
-import java.util.ArrayList;
-import java.util.HashMap;
-import java.util.List;
-import java.util.Map;
-import java.util.Map.Entry;
 import net.fabricmc.api.EnvType;
 import net.fabricmc.api.Environment;
 import org.lwjgl.opengl.GL11;
+import org.lwjgl.util.glu.GLU;
 
 @Environment(EnvType.CLIENT)
 public class GlAllocationUtils {
-    private static final Map field_911 = new HashMap();
-    private static final List field_912 = new ArrayList();
-
     public static synchronized int genLists(int var0) {
         int var1 = GL11.glGenLists(var0);
-        field_911.put(var1, var0);
-        return var1;
+        if (var1 == 0) {
+            int var2 = GL11.glGetError();
+            String var3 = "No error code reported";
+            if (var2 != 0) {
+                var3 = GLU.gluErrorString(var2);
+            }
+
+            throw new IllegalStateException("glGenLists returned an ID of 0 for a count of " + var0 + ", GL error (" + var2 + "): " + var3);
+        } else {
+            return var1;
+        }
+    }
+
+    public static synchronized void deleteLists(int var0, int var1) {
+        GL11.glDeleteLists(var0, var1);
     }
 
     public static synchronized void deleteSingletonList(int var0) {
-        GL11.glDeleteLists(var0, (Integer)field_911.remove(var0));
-    }
-
-    public static synchronized void method_848() {
-        for (Entry var1 : field_911.entrySet()) {
-            GL11.glDeleteLists((Integer)var1.getKey(), (Integer)var1.getValue());
-        }
-
-        field_911.clear();
+        GL11.glDeleteLists(var0, 1);
     }
 
     public static synchronized ByteBuffer allocateByteBuffer(int var0) {

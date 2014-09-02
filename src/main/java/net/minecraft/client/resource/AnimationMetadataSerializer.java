@@ -24,7 +24,7 @@ public class AnimationMetadataSerializer extends ResourceMetadataSerializer impl
         JsonObject var5 = JsonHelper.asObject(var1, "metadata section");
         int var6 = JsonHelper.getInt(var5, "frametime", 1);
         if (var6 != 1) {
-            Validate.inclusiveBetween(1, Integer.MAX_VALUE, var6, "Invalid default frame time");
+            Validate.inclusiveBetween(1L, 2147483647L, var6, "Invalid default frame time");
         }
 
         if (var5.has("frames")) {
@@ -46,14 +46,15 @@ public class AnimationMetadataSerializer extends ResourceMetadataSerializer impl
         int var12 = JsonHelper.getInt(var5, "width", -1);
         int var13 = JsonHelper.getInt(var5, "height", -1);
         if (var12 != -1) {
-            Validate.inclusiveBetween(1, Integer.MAX_VALUE, var12, "Invalid width");
+            Validate.inclusiveBetween(1L, 2147483647L, var12, "Invalid width");
         }
 
         if (var13 != -1) {
-            Validate.inclusiveBetween(1, Integer.MAX_VALUE, var13, "Invalid height");
+            Validate.inclusiveBetween(1L, 2147483647L, var13, "Invalid height");
         }
 
-        return new AnimationMetadata(var4, var12, var13, var6);
+        boolean var14 = JsonHelper.getBoolean(var5, "interpolate", false);
+        return new AnimationMetadata(var4, var12, var13, var6, var14);
     }
 
     private AnimationFrameResourceMetadata method_7048(int var1, JsonElement var2) {
@@ -65,11 +66,11 @@ public class AnimationMetadataSerializer extends ResourceMetadataSerializer impl
             JsonObject var3 = JsonHelper.asObject(var2, "frames[" + var1 + "]");
             int var4 = JsonHelper.getInt(var3, "time", -1);
             if (var3.has("time")) {
-                Validate.inclusiveBetween(1, Integer.MAX_VALUE, var4, "Invalid frame time");
+                Validate.inclusiveBetween(1L, 2147483647L, var4, "Invalid frame time");
             }
 
             int var5 = JsonHelper.getInt(var3, "index");
-            Validate.inclusiveBetween(0, Integer.MAX_VALUE, var5, "Invalid frame index");
+            Validate.inclusiveBetween(0L, 2147483647L, var5, "Invalid frame index");
             return new AnimationFrameResourceMetadata(var5, var4);
         } else {
             return null;

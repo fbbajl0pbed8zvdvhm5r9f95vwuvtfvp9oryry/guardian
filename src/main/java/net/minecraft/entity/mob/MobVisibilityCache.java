@@ -1,13 +1,13 @@
 package net.minecraft.entity.mob;
 
-import java.util.ArrayList;
+import com.google.common.collect.Lists;
 import java.util.List;
 import net.minecraft.entity.Entity;
 
 public class MobVisibilityCache {
     MobEntity owner;
-    List visibleEntities = new ArrayList();
-    List invisibleEntities = new ArrayList();
+    List visibleEntities = Lists.newArrayList();
+    List invisibleEntities = Lists.newArrayList();
 
     public MobVisibilityCache(MobEntity var1) {
         this.owner = var1;

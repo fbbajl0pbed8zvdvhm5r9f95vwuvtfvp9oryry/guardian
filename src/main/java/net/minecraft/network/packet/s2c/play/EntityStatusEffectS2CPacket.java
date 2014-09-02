@@ -7,11 +7,12 @@ import net.minecraft.network.Packet;
 import net.minecraft.network.listener.ClientPlayPacketListener;
 import net.minecraft.util.PacketByteBuf;
 
-public class EntityStatusEffectS2CPacket extends Packet {
+public class EntityStatusEffectS2CPacket implements Packet {
     private int entityId;
     private byte effectId;
     private byte amplifier;
-    private short duration;
+    private int duration;
+    private byte flags;
 
     public EntityStatusEffectS2CPacket() {
     }
@@ -23,24 +24,28 @@ public class EntityStatusEffectS2CPacket extends Packet {
         if (var2.getDuration() > 32767) {
             this.duration = 32767;
         } else {
-            this.duration = (short)var2.getDuration();
+            this.duration = var2.getDuration();
         }
+
+        this.flags = (byte)(var2.shouldShowParticles() ? 1 : 0);
     }
 
     @Override
     public void read(PacketByteBuf var1) {
-        this.entityId = var1.readInt();
+        this.entityId = var1.readVarInt();
         this.effectId = var1.readByte();
         this.amplifier = var1.readByte();
-        this.duration = var1.readShort();
+        this.duration = var1.readVarInt();
+        this.flags = var1.readByte();
     }
 
     @Override
     public void write(PacketByteBuf var1) {
-        var1.writeInt(this.entityId);
+        var1.writeVarInt(this.entityId);
         var1.writeByte(this.effectId);
         var1.writeByte(this.amplifier);
-        var1.writeShort(this.duration);
+        var1.writeVarInt(this.duration);
+        var1.writeByte(this.flags);
     }
 
     @Environment(EnvType.CLIENT)
@@ -68,8 +73,13 @@ public class EntityStatusEffectS2CPacket extends Packet {
     }
 
     @Environment(EnvType.CLIENT)
-    public short getDuration() {
+    public int getDuration() {
         return this.duration;
+    }
+
+    @Environment(EnvType.CLIENT)
+    public boolean shouldShowParticles() {
+        return this.flags != 0;
     }
 }
 

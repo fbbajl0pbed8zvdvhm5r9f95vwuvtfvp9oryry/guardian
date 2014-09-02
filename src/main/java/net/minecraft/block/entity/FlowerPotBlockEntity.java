@@ -4,6 +4,7 @@ import net.minecraft.item.Item;
 import net.minecraft.nbt.NbtCompound;
 import net.minecraft.network.Packet;
 import net.minecraft.network.packet.s2c.play.BlockEntityUpdateS2CPacket;
+import net.minecraft.util.Identifier;
 
 public class FlowerPotBlockEntity extends BlockEntity {
     private Item item;
@@ -20,14 +21,20 @@ public class FlowerPotBlockEntity extends BlockEntity {
     @Override
     public void toNbt(NbtCompound var1) {
         super.toNbt(var1);
-        var1.putInt("Item", Item.getRawId(this.item));
+        Identifier var2 = (Identifier)Item.REGISTRY.getIdentifier(this.item);
+        var1.putString("Item", var2 == null ? "" : var2.toString());
         var1.putInt("Data", this.data);
     }
 
     @Override
     public void fromNbt(NbtCompound var1) {
         super.fromNbt(var1);
-        this.item = Item.byRawId(var1.getInt("Item"));
+        if (var1.contains("Item", 8)) {
+            this.item = Item.getFromId(var1.getString("Item"));
+        } else {
+            this.item = Item.byRawId(var1.getInt("Item"));
+        }
+
         this.data = var1.getInt("Data");
     }
 
@@ -35,7 +42,9 @@ public class FlowerPotBlockEntity extends BlockEntity {
     public Packet getPacket() {
         NbtCompound var1 = new NbtCompound();
         this.toNbt(var1);
-        return new BlockEntityUpdateS2CPacket(this.x, this.y, this.z, 5, var1);
+        var1.remove("Item");
+        var1.putInt("Item", Item.getRawId(this.item));
+        return new BlockEntityUpdateS2CPacket(this.pos, 5, var1);
     }
 
     public void setFlower(Item var1, int var2) {

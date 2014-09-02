@@ -1,5 +1,7 @@
 package net.minecraft.client.render.block.entity;
 
+import com.mojang.blaze3d.platform.GlStateManager;
+import java.util.List;
 import net.fabricmc.api.EnvType;
 import net.fabricmc.api.Environment;
 import net.minecraft.block.Block;
@@ -7,6 +9,8 @@ import net.minecraft.block.Blocks;
 import net.minecraft.block.entity.SignBlockEntity;
 import net.minecraft.client.font.TextRenderer;
 import net.minecraft.client.render.entity.model.SignBlockEntityModel;
+import net.minecraft.client.util.Texts;
+import net.minecraft.text.Text;
 import net.minecraft.util.Identifier;
 import org.lwjgl.opengl.GL11;
 
@@ -15,62 +19,83 @@ public class SignBlockEntityRenderer extends BlockEntityRenderer {
     private static final Identifier TEXTURE = new Identifier("textures/entity/sign.png");
     private final SignBlockEntityModel model = new SignBlockEntityModel();
 
-    public void render(SignBlockEntity var1, double var2, double var4, double var6, float var8) {
-        Block var9 = var1.getBlock();
-        GL11.glPushMatrix();
-        float var10 = 0.6666667F;
-        if (var9 == Blocks.STANDING_SIGN) {
-            GL11.glTranslatef((float)var2 + 0.5F, (float)var4 + 0.75F * var10, (float)var6 + 0.5F);
-            float var11 = var1.getDataValue() * 360 / 16.0F;
-            GL11.glRotatef(-var11, 0.0F, 1.0F, 0.0F);
+    public void render(SignBlockEntity var1, double var2, double var4, double var6, float var8, int var9) {
+        Block var10 = var1.getBlock();
+        GlStateManager.pushMatrix();
+        float var11 = 0.6666667F;
+        if (var10 == Blocks.STANDING_SIGN) {
+            GlStateManager.translate((float)var2 + 0.5F, (float)var4 + 0.75F * var11, (float)var6 + 0.5F);
+            float var12 = var1.getDataValue() * 360 / 16.0F;
+            GlStateManager.rotate(-var12, 0.0F, 1.0F, 0.0F);
             this.model.stick.visible = true;
         } else {
-            int var16 = var1.getDataValue();
-            float var12 = 0.0F;
-            if (var16 == 2) {
-                var12 = 180.0F;
+            int var19 = var1.getDataValue();
+            float var13 = 0.0F;
+            if (var19 == 2) {
+                var13 = 180.0F;
             }
 
-            if (var16 == 4) {
-                var12 = 90.0F;
+            if (var19 == 4) {
+                var13 = 90.0F;
             }
 
-            if (var16 == 5) {
-                var12 = -90.0F;
+            if (var19 == 5) {
+                var13 = -90.0F;
             }
 
-            GL11.glTranslatef((float)var2 + 0.5F, (float)var4 + 0.75F * var10, (float)var6 + 0.5F);
-            GL11.glRotatef(-var12, 0.0F, 1.0F, 0.0F);
-            GL11.glTranslatef(0.0F, -0.3125F, -0.4375F);
+            GlStateManager.translate((float)var2 + 0.5F, (float)var4 + 0.75F * var11, (float)var6 + 0.5F);
+            GlStateManager.rotate(-var13, 0.0F, 1.0F, 0.0F);
+            GlStateManager.translate(0.0F, -0.3125F, -0.4375F);
             this.model.stick.visible = false;
         }
 
-        this.bindTexture(TEXTURE);
-        GL11.glPushMatrix();
-        GL11.glScalef(var10, -var10, -var10);
-        this.model.render();
-        GL11.glPopMatrix();
-        TextRenderer var17 = this.getTextRenderer();
-        float var18 = 0.016666668F * var10;
-        GL11.glTranslatef(0.0F, 0.5F * var10, 0.07F * var10);
-        GL11.glScalef(var18, -var18, var18);
-        GL11.glNormal3f(0.0F, 0.0F, -1.0F * var18);
-        GL11.glDepthMask(false);
-        byte var13 = 0;
+        if (var9 >= 0) {
+            this.bindTexture(DESTROY_STAGE_TEXTURE[var9]);
+            GlStateManager.matrixMode(5890);
+            GlStateManager.pushMatrix();
+            GlStateManager.scale(4.0F, 2.0F, 1.0F);
+            GlStateManager.translate(0.0625F, 0.0625F, 0.0625F);
+            GlStateManager.matrixMode(5888);
+        } else {
+            this.bindTexture(TEXTURE);
+        }
 
-        for (int var14 = 0; var14 < var1.field_560.length; var14++) {
-            String var15 = var1.field_560[var14];
-            if (var14 == var1.lineBeingEdited) {
-                var15 = "> " + var15 + " <";
-                var17.draw(var15, -var17.getStringWidth(var15) / 2, var14 * 10 - var1.field_560.length * 5, var13);
-            } else {
-                var17.draw(var15, -var17.getStringWidth(var15) / 2, var14 * 10 - var1.field_560.length * 5, var13);
+        GlStateManager.enableRescaleNormal();
+        GlStateManager.pushMatrix();
+        GlStateManager.scale(var11, -var11, -var11);
+        this.model.render();
+        GlStateManager.popMatrix();
+        TextRenderer var20 = this.getTextRenderer();
+        float var21 = 0.015625F * var11;
+        GlStateManager.translate(0.0F, 0.5F * var11, 0.07F * var11);
+        GlStateManager.scale(var21, -var21, var21);
+        GL11.glNormal3f(0.0F, 0.0F, -1.0F * var21);
+        GlStateManager.depthMask(false);
+        byte var14 = 0;
+        if (var9 < 0) {
+            for (int var15 = 0; var15 < var1.text.length; var15++) {
+                if (var1.text[var15] != null) {
+                    Text var16 = var1.text[var15];
+                    List var17 = Texts.wrapLines(var16, 90, var20, false, true);
+                    String var18 = var17 != null && var17.size() > 0 ? ((Text)var17.get(0)).asFormattedString() : "";
+                    if (var15 == var1.lineBeingEdited) {
+                        var18 = "> " + var18 + " <";
+                        var20.draw(var18, -var20.getStringWidth(var18) / 2, var15 * 10 - var1.text.length * 5, var14);
+                    } else {
+                        var20.draw(var18, -var20.getStringWidth(var18) / 2, var15 * 10 - var1.text.length * 5, var14);
+                    }
+                }
             }
         }
 
-        GL11.glDepthMask(true);
-        GL11.glColor4f(1.0F, 1.0F, 1.0F, 1.0F);
-        GL11.glPopMatrix();
+        GlStateManager.depthMask(true);
+        GlStateManager.color(1.0F, 1.0F, 1.0F, 1.0F);
+        GlStateManager.popMatrix();
+        if (var9 >= 0) {
+            GlStateManager.matrixMode(5890);
+            GlStateManager.popMatrix();
+            GlStateManager.matrixMode(5888);
+        }
     }
 }
 

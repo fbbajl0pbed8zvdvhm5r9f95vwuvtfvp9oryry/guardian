@@ -1,9 +1,10 @@
 package net.minecraft.world.gen.feature;
 
 import java.util.Random;
-import net.minecraft.block.Block;
 import net.minecraft.block.Blocks;
+import net.minecraft.block.VineBlock;
 import net.minecraft.block.material.Material;
+import net.minecraft.util.math.BlockPos;
 import net.minecraft.util.math.MathHelper;
 import net.minecraft.world.World;
 
@@ -13,89 +14,69 @@ public class GiantJungleTreeFeature extends AbstractGiantTreeFeature {
     }
 
     @Override
-    public boolean method_4028(World var1, Random var2, int var3, int var4, int var5) {
-        int var6 = this.calculateMaxHeight(var2);
-        if (!this.method_6557(var1, var2, var3, var4, var5, var6)) {
+    public boolean generate(World var1, Random var2, BlockPos var3) {
+        int var4 = this.calculateMaxHeight(var2);
+        if (!this.canGenerate(var1, var2, var3, var4)) {
             return false;
         }
 
-        this.method_6552(var1, var3, var5, var4 + var6, 2, var2);
+        this.generateJungleLeaves(var1, var3.up(var4), 2);
 
-        for (int var7 = var4 + var6 - 2 - var2.nextInt(4); var7 > var4 + var6 / 2; var7 -= 2 + var2.nextInt(4)) {
-            float var8 = var2.nextFloat() * (float) Math.PI * 2.0F;
-            int var9 = var3 + (int)(0.5F + MathHelper.cos(var8) * 4.0F);
-            int var10 = var5 + (int)(0.5F + MathHelper.sin(var8) * 4.0F);
+        for (int var5 = var3.getY() + var4 - 2 - var2.nextInt(4); var5 > var3.getY() + var4 / 2; var5 -= 2 + var2.nextInt(4)) {
+            float var6 = var2.nextFloat() * (float) Math.PI * 2.0F;
+            int var7 = var3.getX() + (int)(0.5F + MathHelper.cos(var6) * 4.0F);
+            int var8 = var3.getZ() + (int)(0.5F + MathHelper.sin(var6) * 4.0F);
 
-            for (int var11 = 0; var11 < 5; var11++) {
-                var9 = var3 + (int)(1.5F + MathHelper.cos(var8) * var11);
-                var10 = var5 + (int)(1.5F + MathHelper.sin(var8) * var11);
-                this.method_4027(var1, var9, var7 - 3 + var11 / 2, var10, Blocks.LOG, this.field_4890);
+            for (int var9 = 0; var9 < 5; var9++) {
+                var7 = var3.getX() + (int)(1.5F + MathHelper.cos(var6) * var9);
+                var8 = var3.getZ() + (int)(1.5F + MathHelper.sin(var6) * var9);
+                this.method_21822(var1, new BlockPos(var7, var5 - 3 + var9 / 2, var8), Blocks.LOG, this.field_22399);
             }
 
-            int var20 = 1 + var2.nextInt(2);
-            int var12 = var7;
+            int var16 = 1 + var2.nextInt(2);
+            int var10 = var5;
 
-            for (int var13 = var12 - var20; var13 <= var12; var13++) {
-                int var14 = var13 - var12;
-                this.method_6559(var1, var9, var13, var10, 1 - var14, var2);
+            for (int var11 = var10 - var16; var11 <= var10; var11++) {
+                int var12 = var11 - var10;
+                this.generateLeaves(var1, new BlockPos(var7, var11, var8), 1 - var12);
             }
         }
 
-        for (int var15 = 0; var15 < var6; var15++) {
-            Block var16 = var1.getBlock(var3, var4 + var15, var5);
-            if (var16.getMaterial() == Material.AIR || var16.getMaterial() == Material.FOLIAGE) {
-                this.method_4027(var1, var3, var4 + var15, var5, Blocks.LOG, this.field_4890);
-                if (var15 > 0) {
-                    if (var2.nextInt(3) > 0 && var1.isAir(var3 - 1, var4 + var15, var5)) {
-                        this.method_4027(var1, var3 - 1, var4 + var15, var5, Blocks.VINE, 8);
-                    }
-
-                    if (var2.nextInt(3) > 0 && var1.isAir(var3, var4 + var15, var5 - 1)) {
-                        this.method_4027(var1, var3, var4 + var15, var5 - 1, Blocks.VINE, 1);
-                    }
+        for (int var13 = 0; var13 < var4; var13++) {
+            BlockPos var14 = var3.up(var13);
+            if (this.method_21823(var1.getBlockState(var14).getBlock().getMaterial())) {
+                this.method_21822(var1, var14, Blocks.LOG, this.field_22399);
+                if (var13 > 0) {
+                    this.method_9211(var1, var2, var14.west(), VineBlock.field_22394);
+                    this.method_9211(var1, var2, var14.north(), VineBlock.field_22392);
                 }
             }
 
-            if (var15 < var6 - 1) {
-                var16 = var1.getBlock(var3 + 1, var4 + var15, var5);
-                if (var16.getMaterial() == Material.AIR || var16.getMaterial() == Material.FOLIAGE) {
-                    this.method_4027(var1, var3 + 1, var4 + var15, var5, Blocks.LOG, this.field_4890);
-                    if (var15 > 0) {
-                        if (var2.nextInt(3) > 0 && var1.isAir(var3 + 2, var4 + var15, var5)) {
-                            this.method_4027(var1, var3 + 2, var4 + var15, var5, Blocks.VINE, 2);
-                        }
-
-                        if (var2.nextInt(3) > 0 && var1.isAir(var3 + 1, var4 + var15, var5 - 1)) {
-                            this.method_4027(var1, var3 + 1, var4 + var15, var5 - 1, Blocks.VINE, 1);
-                        }
+            if (var13 < var4 - 1) {
+                BlockPos var15 = var14.east();
+                if (this.method_21823(var1.getBlockState(var15).getBlock().getMaterial())) {
+                    this.method_21822(var1, var15, Blocks.LOG, this.field_22399);
+                    if (var13 > 0) {
+                        this.method_9211(var1, var2, var15.east(), VineBlock.field_22395);
+                        this.method_9211(var1, var2, var15.north(), VineBlock.field_22392);
                     }
                 }
 
-                var16 = var1.getBlock(var3 + 1, var4 + var15, var5 + 1);
-                if (var16.getMaterial() == Material.AIR || var16.getMaterial() == Material.FOLIAGE) {
-                    this.method_4027(var1, var3 + 1, var4 + var15, var5 + 1, Blocks.LOG, this.field_4890);
-                    if (var15 > 0) {
-                        if (var2.nextInt(3) > 0 && var1.isAir(var3 + 2, var4 + var15, var5 + 1)) {
-                            this.method_4027(var1, var3 + 2, var4 + var15, var5 + 1, Blocks.VINE, 2);
-                        }
-
-                        if (var2.nextInt(3) > 0 && var1.isAir(var3 + 1, var4 + var15, var5 + 2)) {
-                            this.method_4027(var1, var3 + 1, var4 + var15, var5 + 2, Blocks.VINE, 4);
-                        }
+                BlockPos var17 = var14.south().east();
+                if (this.method_21823(var1.getBlockState(var17).getBlock().getMaterial())) {
+                    this.method_21822(var1, var17, Blocks.LOG, this.field_22399);
+                    if (var13 > 0) {
+                        this.method_9211(var1, var2, var17.east(), VineBlock.field_22395);
+                        this.method_9211(var1, var2, var17.south(), VineBlock.field_22393);
                     }
                 }
 
-                var16 = var1.getBlock(var3, var4 + var15, var5 + 1);
-                if (var16.getMaterial() == Material.AIR || var16.getMaterial() == Material.FOLIAGE) {
-                    this.method_4027(var1, var3, var4 + var15, var5 + 1, Blocks.LOG, this.field_4890);
-                    if (var15 > 0) {
-                        if (var2.nextInt(3) > 0 && var1.isAir(var3 - 1, var4 + var15, var5 + 1)) {
-                            this.method_4027(var1, var3 - 1, var4 + var15, var5 + 1, Blocks.VINE, 8);
-                        }
-
-                        if (var2.nextInt(3) > 0 && var1.isAir(var3, var4 + var15, var5 + 2)) {
-                            this.method_4027(var1, var3, var4 + var15, var5 + 2, Blocks.VINE, 4);
-                        }
+                BlockPos var18 = var14.south();
+                if (this.method_21823(var1.getBlockState(var18).getBlock().getMaterial())) {
+                    this.method_21822(var1, var18, Blocks.LOG, this.field_22399);
+                    if (var13 > 0) {
+                        this.method_9211(var1, var2, var18.west(), VineBlock.field_22394);
+                        this.method_9211(var1, var2, var18.south(), VineBlock.field_22393);
                     }
                 }
             }
@@ -104,12 +85,21 @@ public class GiantJungleTreeFeature extends AbstractGiantTreeFeature {
         return true;
     }
 
-    private void method_6552(World var1, int var2, int var3, int var4, int var5, Random var6) {
-        byte var7 = 2;
+    private boolean method_21823(Material var1) {
+        return var1 == Material.AIR || var1 == Material.FOLIAGE;
+    }
 
-        for (int var8 = var4 - var7; var8 <= var4; var8++) {
-            int var9 = var8 - var4;
-            this.method_6556(var1, var2, var8, var3, var5 + 1 - var9, var6);
+    private void method_9211(World var1, Random var2, BlockPos var3, int var4) {
+        if (var2.nextInt(3) > 0 && var1.isAir(var3)) {
+            this.method_21822(var1, var3, Blocks.VINE, var4);
+        }
+    }
+
+    private void generateJungleLeaves(World var1, BlockPos var2, int var3) {
+        byte var4 = 2;
+
+        for (int var5 = -var4; var5 <= 0; var5++) {
+            this.generateLeavesLimited(var1, var2.up(var5), var3 + 1 - var5);
         }
     }
 }

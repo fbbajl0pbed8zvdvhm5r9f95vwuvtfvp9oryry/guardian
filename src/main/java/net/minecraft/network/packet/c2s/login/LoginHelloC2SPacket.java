@@ -5,7 +5,7 @@ import net.minecraft.network.Packet;
 import net.minecraft.network.listener.ServerLoginPacketListener;
 import net.minecraft.util.PacketByteBuf;
 
-public class LoginHelloC2SPacket extends Packet {
+public class LoginHelloC2SPacket implements Packet {
     private GameProfile profile;
 
     public LoginHelloC2SPacket() {
@@ -22,7 +22,7 @@ public class LoginHelloC2SPacket extends Packet {
 
     @Override
     public void write(PacketByteBuf var1) {
-        var1.method_7423(this.profile.getName());
+        var1.writeString(this.profile.getName());
     }
 
     public void apply(ServerLoginPacketListener var1) {

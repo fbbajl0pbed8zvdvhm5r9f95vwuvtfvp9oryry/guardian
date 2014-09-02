@@ -2,12 +2,13 @@ package net.minecraft.network.packet.s2c.play;
 
 import net.fabricmc.api.EnvType;
 import net.fabricmc.api.Environment;
+import net.minecraft.client.particle.ParticleType;
 import net.minecraft.network.Packet;
 import net.minecraft.network.listener.ClientPlayPacketListener;
 import net.minecraft.util.PacketByteBuf;
 
-public class ParticleS2CPacket extends Packet {
-    private String field_8657;
+public class ParticleS2CPacket implements Packet {
+    private ParticleType particleType;
     private float x;
     private float y;
     private float z;
@@ -16,25 +17,36 @@ public class ParticleS2CPacket extends Packet {
     private float offsetZ;
     private float speed;
     private int count;
+    private boolean longDistance;
+    private int[] args;
 
     public ParticleS2CPacket() {
     }
 
-    public ParticleS2CPacket(String var1, float var2, float var3, float var4, float var5, float var6, float var7, float var8, int var9) {
-        this.field_8657 = var1;
-        this.x = var2;
-        this.y = var3;
-        this.z = var4;
-        this.offsetX = var5;
-        this.offsetY = var6;
-        this.offsetZ = var7;
-        this.speed = var8;
-        this.count = var9;
+    public ParticleS2CPacket(
+        ParticleType var1, boolean var2, float var3, float var4, float var5, float var6, float var7, float var8, float var9, int var10, int... var11
+    ) {
+        this.particleType = var1;
+        this.longDistance = var2;
+        this.x = var3;
+        this.y = var4;
+        this.z = var5;
+        this.offsetX = var6;
+        this.offsetY = var7;
+        this.offsetZ = var8;
+        this.speed = var9;
+        this.count = var10;
+        this.args = var11;
     }
 
     @Override
     public void read(PacketByteBuf var1) {
-        this.field_8657 = var1.readString(64);
+        this.particleType = ParticleType.getById(var1.readInt());
+        if (this.particleType == null) {
+            this.particleType = ParticleType.BARRIER;
+        }
+
+        this.longDistance = var1.readBoolean();
         this.x = var1.readFloat();
         this.y = var1.readFloat();
         this.z = var1.readFloat();
@@ -43,11 +55,18 @@ public class ParticleS2CPacket extends Packet {
         this.offsetZ = var1.readFloat();
         this.speed = var1.readFloat();
         this.count = var1.readInt();
+        int var2 = this.particleType.getArgs();
+        this.args = new int[var2];
+
+        for (int var3 = 0; var3 < var2; var3++) {
+            this.args[var3] = var1.readVarInt();
+        }
     }
 
     @Override
     public void write(PacketByteBuf var1) {
-        var1.method_7423(this.field_8657);
+        var1.writeInt(this.particleType.getId());
+        var1.writeBoolean(this.longDistance);
         var1.writeFloat(this.x);
         var1.writeFloat(this.y);
         var1.writeFloat(this.z);
@@ -56,11 +75,21 @@ public class ParticleS2CPacket extends Packet {
         var1.writeFloat(this.offsetZ);
         var1.writeFloat(this.speed);
         var1.writeInt(this.count);
+        int var2 = this.particleType.getArgs();
+
+        for (int var3 = 0; var3 < var2; var3++) {
+            var1.writeVarInt(this.args[var3]);
+        }
     }
 
     @Environment(EnvType.CLIENT)
-    public String method_7779() {
-        return this.field_8657;
+    public ParticleType getParameters() {
+        return this.particleType;
+    }
+
+    @Environment(EnvType.CLIENT)
+    public boolean isLongDistance() {
+        return this.longDistance;
     }
 
     @Environment(EnvType.CLIENT)
@@ -101,6 +130,11 @@ public class ParticleS2CPacket extends Packet {
     @Environment(EnvType.CLIENT)
     public int getCount() {
         return this.count;
+    }
+
+    @Environment(EnvType.CLIENT)
+    public int[] getArgs() {
+        return this.args;
     }
 
     public void apply(ClientPlayPacketListener var1) {

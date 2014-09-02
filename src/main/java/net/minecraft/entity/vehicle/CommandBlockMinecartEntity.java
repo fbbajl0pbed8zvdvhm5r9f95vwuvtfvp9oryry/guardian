@@ -1,8 +1,9 @@
 package net.minecraft.entity.vehicle;
 
 import net.minecraft.class_1983;
-import net.minecraft.class_2156;
-import net.minecraft.block.Block;
+import net.minecraft.class_2638;
+import net.minecraft.class_4540;
+import net.minecraft.block.BlockState;
 import net.minecraft.block.Blocks;
 import net.minecraft.entity.player.PlayerEntity;
 import net.minecraft.nbt.NbtCompound;
@@ -10,7 +11,7 @@ import net.minecraft.world.CommandBlockExecutor;
 import net.minecraft.world.World;
 
 public class CommandBlockMinecartEntity extends AbstractMinecartEntity {
-    private final CommandBlockExecutor executor = new class_2156(this);
+    private final CommandBlockExecutor executor = new class_4540(this);
     private int lastExecuted = 0;
 
     public CommandBlockMinecartEntity(World var1) {
@@ -43,13 +44,13 @@ public class CommandBlockMinecartEntity extends AbstractMinecartEntity {
     }
 
     @Override
-    public int method_5417() {
-        return 6;
+    public class_2638 method_11169() {
+        return class_2638.COMMAND_BLOCK;
     }
 
     @Override
-    public Block method_5421() {
-        return Blocks.COMMAND_BLOCK;
+    public BlockState getDefaultContainedBlock() {
+        return Blocks.COMMAND_BLOCK.getDefaultState();
     }
 
     public CommandBlockExecutor getCommandExecutor() {
@@ -66,11 +67,8 @@ public class CommandBlockMinecartEntity extends AbstractMinecartEntity {
 
     @Override
     public boolean openInventory(PlayerEntity var1) {
-        if (this.world.isClient) {
-            var1.openCommandBlockScreen(this.getCommandExecutor());
-        }
-
-        return super.openInventory(var1);
+        this.executor.interact(var1);
+        return false;
     }
 
     @Override

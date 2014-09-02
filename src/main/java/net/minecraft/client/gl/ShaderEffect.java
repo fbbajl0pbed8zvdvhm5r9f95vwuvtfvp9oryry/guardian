@@ -25,13 +25,13 @@ import org.lwjgl.opengl.GL11;
 
 @Environment(EnvType.CLIENT)
 public class ShaderEffect {
-    private final Framebuffer frameBuffer;
-    private final ResourceManager resourceManager;
-    private final String name;
+    private Framebuffer frameBuffer;
+    private ResourceManager resourceManager;
+    private String name;
     private final List passes = Lists.newArrayList();
     private final Map targetsByName = Maps.newHashMap();
     private final List defaultSizedTargets = Lists.newArrayList();
-    private Matrix4f field_8044;
+    private Matrix4f field_11186;
     private int width;
     private int height;
     private float time;
@@ -236,6 +236,10 @@ public class ShaderEffect {
         }
     }
 
+    public Framebuffer getSecondaryTarget(String var1) {
+        return (Framebuffer)this.targetsByName.get(var1);
+    }
+
     public void addTarget(String var1, int var2, int var3) {
         Framebuffer var4 = new Framebuffer(var2, var3, true);
         var4.setClearColor(0.0F, 0.0F, 0.0F, 0.0F);
@@ -264,15 +268,15 @@ public class ShaderEffect {
     }
 
     private void setupProjectionMatrix() {
-        this.field_8044 = new Matrix4f();
-        this.field_8044.setIdentity();
-        this.field_8044.m00 = 2.0F / this.frameBuffer.textureWidth;
-        this.field_8044.m11 = 2.0F / -this.frameBuffer.textureHeight;
-        this.field_8044.m22 = -0.0020001999F;
-        this.field_8044.m33 = 1.0F;
-        this.field_8044.m03 = -1.0F;
-        this.field_8044.m13 = 1.0F;
-        this.field_8044.m23 = -1.0001999F;
+        this.field_11186 = new Matrix4f();
+        this.field_11186.setIdentity();
+        this.field_11186.m00 = 2.0F / this.frameBuffer.textureWidth;
+        this.field_11186.m11 = 2.0F / -this.frameBuffer.textureHeight;
+        this.field_11186.m22 = -0.0020001999F;
+        this.field_11186.m33 = 1.0F;
+        this.field_11186.m03 = -1.0F;
+        this.field_11186.m13 = 1.0F;
+        this.field_11186.m23 = -1.0001999F;
     }
 
     public void setupDimensions(int var1, int var2) {
@@ -281,7 +285,7 @@ public class ShaderEffect {
         this.setupProjectionMatrix();
 
         for (PostProcessShader var4 : this.passes) {
-            var4.method_6958(this.field_8044);
+            var4.method_10310(this.field_11186);
         }
 
         for (Framebuffer var6 : this.defaultSizedTargets) {

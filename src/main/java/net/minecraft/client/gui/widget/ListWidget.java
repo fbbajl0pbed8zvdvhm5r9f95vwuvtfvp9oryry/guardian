@@ -1,396 +1,389 @@
 package net.minecraft.client.gui.widget;
 
-import com.mojang.blaze3d.platform.GLX;
+import com.mojang.blaze3d.platform.GlStateManager;
 import net.fabricmc.api.EnvType;
 import net.fabricmc.api.Environment;
 import net.minecraft.client.MinecraftClient;
 import net.minecraft.client.gui.DrawableHelper;
+import net.minecraft.client.render.BufferBuilder;
 import net.minecraft.client.render.Tessellator;
+import net.minecraft.util.math.MathHelper;
 import org.lwjgl.input.Mouse;
-import org.lwjgl.opengl.GL11;
 
 @Environment(EnvType.CLIENT)
 public abstract class ListWidget {
-    private final MinecraftClient field_22518;
-    protected int field_22514;
-    private int field_22519;
+    protected final MinecraftClient client;
+    protected int width;
+    protected int height;
     protected int yStart;
     protected int yEnd;
     protected int xEnd;
     protected int xStart;
-    protected final int field_22515;
-    private int field_22520;
-    private int field_22521;
+    protected final int entryHeight;
+    private int homeButtonId;
+    private int endButtonId;
     protected int lastMouseX;
     protected int lastMouseY;
-    protected boolean field_22516 = true;
-    private float field_22522 = -2.0F;
-    private float field_22523;
-    private float scrollAmount;
-    private int field_22524 = -1;
-    private long field_22525;
-    private boolean field_22526 = true;
-    private boolean field_22527;
-    protected int field_22517;
-    private boolean field_22528 = true;
+    protected boolean centerListVertically = true;
+    protected float field_10407 = -2.0F;
+    protected float scrollSpeed;
+    protected float scrollAmount;
+    protected int selectedEntry = -1;
+    protected long time;
+    protected boolean visible = true;
+    protected boolean renderSelection = true;
+    protected boolean renderHeader;
+    protected int headerHeight;
+    private boolean dragging = true;
 
     public ListWidget(MinecraftClient var1, int var2, int var3, int var4, int var5, int var6) {
-        this.field_22518 = var1;
-        this.field_22514 = var2;
-        this.field_22519 = var3;
+        this.client = var1;
+        this.width = var2;
+        this.height = var3;
         this.yStart = var4;
         this.yEnd = var5;
-        this.field_22515 = var6;
+        this.entryHeight = var6;
         this.xStart = 0;
         this.xEnd = var2;
     }
 
-    public void method_21898(int var1, int var2, int var3, int var4) {
-        this.field_22514 = var1;
-        this.field_22519 = var2;
+    public void updateBounds(int var1, int var2, int var3, int var4) {
+        this.width = var1;
+        this.height = var2;
         this.yStart = var3;
         this.yEnd = var4;
         this.xStart = 0;
         this.xEnd = var1;
     }
 
-    public void method_21903(boolean var1) {
-        this.field_22526 = var1;
+    public void setRenderSelection(boolean var1) {
+        this.renderSelection = var1;
     }
 
-    protected void method_21904(boolean var1, int var2) {
-        this.field_22527 = var1;
-        this.field_22517 = var2;
+    protected void setHeader(boolean var1, int var2) {
+        this.renderHeader = var1;
+        this.headerHeight = var2;
         if (!var1) {
-            this.field_22517 = 0;
+            this.headerHeight = 0;
         }
     }
 
-    protected abstract int method_21905();
+    protected abstract int getEntryCount();
 
-    protected abstract void method_21901(int i, boolean bl, int j, int k);
+    protected abstract void selectEntry(int index, boolean doubleClick, int lastMouseX, int lastMouseY);
 
-    protected abstract boolean method_21895(int i);
+    protected abstract boolean isEntrySelected(int index);
 
-    protected int method_21914() {
-        return this.method_21905() * this.field_22515 + this.field_22517;
+    protected int getMaxPosition() {
+        return this.getEntryCount() * this.entryHeight + this.headerHeight;
     }
 
-    protected abstract void method_21894();
+    protected abstract void renderBackground();
 
-    protected abstract void method_21899(int i, int j, int k, int l, Tessellator tessellator, int m, int n);
-
-    protected void method_21900(int var1, int var2, Tessellator var3) {
+    protected void updateItemPosition(int var1, int var2, int var3) {
     }
 
-    protected void method_21896(int var1, int var2) {
+    protected abstract void renderEntry(int index, int x, int y, int rowHeight, int mouseX, int mouseY);
+
+    protected void renderHeader(int var1, int var2, Tessellator var3) {
     }
 
-    protected void method_21906(int var1, int var2) {
+    protected void clickedHeader(int var1, int var2) {
     }
 
-    public int method_21910(int var1, int var2) {
-        int var3 = this.xStart + this.field_22514 / 2 - this.method_21909() / 2;
-        int var4 = this.xStart + this.field_22514 / 2 + this.method_21909() / 2;
-        int var5 = var2 - this.yStart - this.field_22517 + (int)this.scrollAmount - 4;
-        int var6 = var5 / this.field_22515;
-        return var1 < this.method_21912() && var1 >= var3 && var1 <= var4 && var6 >= 0 && var5 >= 0 && var6 < this.method_21905() ? var6 : -1;
+    protected void renderDecorations(int var1, int var2) {
     }
 
-    public void method_21913(int var1, int var2) {
-        this.field_22520 = var1;
-        this.field_22521 = var2;
+    public int getEntryAt(int var1, int var2) {
+        int var3 = this.xStart + this.width / 2 - this.getRowWidth() / 2;
+        int var4 = this.xStart + this.width / 2 + this.getRowWidth() / 2;
+        int var5 = var2 - this.yStart - this.headerHeight + (int)this.scrollAmount - 4;
+        int var6 = var5 / this.entryHeight;
+        return var1 < this.getScrollbarPosition() && var1 >= var3 && var1 <= var4 && var6 >= 0 && var5 >= 0 && var6 < this.getEntryCount() ? var6 : -1;
     }
 
-    private void method_21922() {
-        int var1 = this.method_21916();
+    public void setButtonIds(int var1, int var2) {
+        this.homeButtonId = var1;
+        this.endButtonId = var2;
+    }
+
+    protected void capYPosition() {
+        int var1 = this.getMaxScroll();
         if (var1 < 0) {
             var1 /= 2;
         }
 
-        if (!this.field_22516 && var1 < 0) {
+        if (!this.centerListVertically && var1 < 0) {
             var1 = 0;
         }
 
-        if (this.scrollAmount < 0.0F) {
-            this.scrollAmount = 0.0F;
-        }
-
-        if (this.scrollAmount > var1) {
-            this.scrollAmount = var1;
-        }
+        this.scrollAmount = MathHelper.clamp(this.scrollAmount, 0.0F, var1);
     }
 
-    public int method_21916() {
-        return this.method_21914() - (this.yEnd - this.yStart - 4);
+    public int getMaxScroll() {
+        return Math.max(0, this.getMaxPosition() - (this.yEnd - this.yStart - 4));
     }
 
-    public int method_21918() {
+    public int getScrollAmount() {
         return (int)this.scrollAmount;
     }
 
-    public boolean method_21915(int var1) {
-        return var1 >= this.yStart && var1 <= this.yEnd;
+    public boolean isMouseInList(int var1) {
+        return var1 >= this.yStart && var1 <= this.yEnd && this.lastMouseX >= this.xStart && this.lastMouseX <= this.xEnd;
     }
 
-    public void method_21917(int var1) {
+    public void scroll(int var1) {
         this.scrollAmount += var1;
-        this.method_21922();
-        this.field_22522 = -2.0F;
+        this.capYPosition();
+        this.field_10407 = -2.0F;
     }
 
-    public void method_21902(ButtonWidget var1) {
-        if (var1.field_22511) {
-            if (var1.id == this.field_22520) {
-                this.scrollAmount = this.scrollAmount - this.field_22515 * 2 / 3;
-                this.field_22522 = -2.0F;
-                this.method_21922();
-            } else if (var1.id == this.field_22521) {
-                this.scrollAmount = this.scrollAmount + this.field_22515 * 2 / 3;
-                this.field_22522 = -2.0F;
-                this.method_21922();
+    public void buttonClicked(ButtonWidget var1) {
+        if (var1.active) {
+            if (var1.id == this.homeButtonId) {
+                this.scrollAmount = this.scrollAmount - this.entryHeight * 2 / 3;
+                this.field_10407 = -2.0F;
+                this.capYPosition();
+            } else if (var1.id == this.endButtonId) {
+                this.scrollAmount = this.scrollAmount + this.entryHeight * 2 / 3;
+                this.field_10407 = -2.0F;
+                this.capYPosition();
             }
         }
     }
 
-    public void method_21897(int var1, int var2, float var3) {
-        this.lastMouseX = var1;
-        this.lastMouseY = var2;
-        this.method_21894();
-        int var4 = this.method_21905();
-        int var5 = this.method_21912();
-        int var6 = var5 + 6;
-        if (var1 > this.xStart && var1 < this.xEnd && var2 > this.yStart && var2 < this.yEnd) {
-            if (!Mouse.isButtonDown(0) || !this.method_21920()) {
-                for (; !this.field_22518.options.touchscreen && Mouse.next(); this.field_22518.currentScreen.method_21938()) {
-                    int var15 = Mouse.getEventDWheel();
-                    if (var15 != 0) {
-                        if (var15 > 0) {
-                            var15 = -1;
-                        } else if (var15 < 0) {
-                            var15 = 1;
-                        }
+    public void render(int var1, int var2, float var3) {
+        if (this.visible) {
+            this.lastMouseX = var1;
+            this.lastMouseY = var2;
+            this.renderBackground();
+            int var4 = this.getScrollbarPosition();
+            int var5 = var4 + 6;
+            this.capYPosition();
+            GlStateManager.disableLighting();
+            GlStateManager.disableFog();
+            Tessellator var6 = Tessellator.getInstance();
+            BufferBuilder var7 = var6.getBuffer();
+            this.client.getTextureManager().bindTexture(DrawableHelper.OPTIONS_BACKGROUND_TEXTURE);
+            GlStateManager.color(1.0F, 1.0F, 1.0F, 1.0F);
+            float var8 = 32.0F;
+            var7.method_21806();
+            var7.method_21807(2105376);
+            var7.method_9728(this.xStart, this.yEnd, 0.0, this.xStart / var8, (this.yEnd + (int)this.scrollAmount) / var8);
+            var7.method_9728(this.xEnd, this.yEnd, 0.0, this.xEnd / var8, (this.yEnd + (int)this.scrollAmount) / var8);
+            var7.method_9728(this.xEnd, this.yStart, 0.0, this.xEnd / var8, (this.yStart + (int)this.scrollAmount) / var8);
+            var7.method_9728(this.xStart, this.yStart, 0.0, this.xStart / var8, (this.yStart + (int)this.scrollAmount) / var8);
+            var6.method_9927();
+            int var9 = this.xStart + this.width / 2 - this.getRowWidth() / 2 + 2;
+            int var10 = this.yStart + 4 - (int)this.scrollAmount;
+            if (this.renderHeader) {
+                this.renderHeader(var9, var10, var6);
+            }
 
-                        this.scrollAmount = this.scrollAmount + var15 * this.field_22515 / 2;
-                    }
+            this.renderList(var9, var10, var1, var2);
+            GlStateManager.disableDepthTest();
+            byte var11 = 4;
+            this.renderHoleBackground(0, this.yStart, 255, 255);
+            this.renderHoleBackground(this.yEnd, this.height, 255, 255);
+            GlStateManager.enableBlend();
+            GlStateManager.blendFuncSeparate(770, 771, 0, 1);
+            GlStateManager.disableAlphaTest();
+            GlStateManager.shadeModel(7425);
+            GlStateManager.disableTexture();
+            var7.method_21806();
+            var7.method_21800(0, 0);
+            var7.method_9728(this.xStart, this.yStart + var11, 0.0, 0.0, 1.0);
+            var7.method_9728(this.xEnd, this.yStart + var11, 0.0, 1.0, 1.0);
+            var7.method_21800(0, 255);
+            var7.method_9728(this.xEnd, this.yStart, 0.0, 1.0, 0.0);
+            var7.method_9728(this.xStart, this.yStart, 0.0, 0.0, 0.0);
+            var6.method_9927();
+            var7.method_21806();
+            var7.method_21800(0, 255);
+            var7.method_9728(this.xStart, this.yEnd, 0.0, 0.0, 1.0);
+            var7.method_9728(this.xEnd, this.yEnd, 0.0, 1.0, 1.0);
+            var7.method_21800(0, 0);
+            var7.method_9728(this.xEnd, this.yEnd - var11, 0.0, 1.0, 0.0);
+            var7.method_9728(this.xStart, this.yEnd - var11, 0.0, 0.0, 0.0);
+            var6.method_9927();
+            int var12 = this.getMaxScroll();
+            if (var12 > 0) {
+                int var13 = (this.yEnd - this.yStart) * (this.yEnd - this.yStart) / this.getMaxPosition();
+                var13 = MathHelper.clamp(var13, 32, this.yEnd - this.yStart - 8);
+                int var14 = (int)this.scrollAmount * (this.yEnd - this.yStart - var13) / var12 + this.yStart;
+                if (var14 < this.yStart) {
+                    var14 = this.yStart;
                 }
 
-                this.field_22522 = -1.0F;
-            } else if (this.field_22522 == -1.0F) {
-                boolean var7 = true;
-                if (var2 >= this.yStart && var2 <= this.yEnd) {
-                    int var8 = this.field_22514 / 2 - this.method_21909() / 2;
-                    int var9 = this.field_22514 / 2 + this.method_21909() / 2;
-                    int var10 = var2 - this.yStart - this.field_22517 + (int)this.scrollAmount - 4;
-                    int var11 = var10 / this.field_22515;
-                    if (var1 >= var8 && var1 <= var9 && var11 >= 0 && var10 >= 0 && var11 < var4) {
-                        boolean var12 = var11 == this.field_22524 && MinecraftClient.getTime() - this.field_22525 < 250L;
-                        this.method_21901(var11, var12, var1, var2);
-                        this.field_22524 = var11;
-                        this.field_22525 = MinecraftClient.getTime();
-                    } else if (var1 >= var8 && var1 <= var9 && var10 < 0) {
-                        this.method_21896(var1 - var8, var2 - this.yStart + (int)this.scrollAmount - 4);
-                        var7 = false;
+                var7.method_21806();
+                var7.method_21800(0, 255);
+                var7.method_9728(var4, this.yEnd, 0.0, 0.0, 1.0);
+                var7.method_9728(var5, this.yEnd, 0.0, 1.0, 1.0);
+                var7.method_9728(var5, this.yStart, 0.0, 1.0, 0.0);
+                var7.method_9728(var4, this.yStart, 0.0, 0.0, 0.0);
+                var6.method_9927();
+                var7.method_21806();
+                var7.method_21800(8421504, 255);
+                var7.method_9728(var4, var14 + var13, 0.0, 0.0, 1.0);
+                var7.method_9728(var5, var14 + var13, 0.0, 1.0, 1.0);
+                var7.method_9728(var5, var14, 0.0, 1.0, 0.0);
+                var7.method_9728(var4, var14, 0.0, 0.0, 0.0);
+                var6.method_9927();
+                var7.method_21806();
+                var7.method_21800(12632256, 255);
+                var7.method_9728(var4, var14 + var13 - 1, 0.0, 0.0, 1.0);
+                var7.method_9728(var5 - 1, var14 + var13 - 1, 0.0, 1.0, 1.0);
+                var7.method_9728(var5 - 1, var14, 0.0, 1.0, 0.0);
+                var7.method_9728(var4, var14, 0.0, 0.0, 0.0);
+                var6.method_9927();
+            }
+
+            this.renderDecorations(var1, var2);
+            GlStateManager.enableTexture();
+            GlStateManager.shadeModel(7424);
+            GlStateManager.enableAlphaTest();
+            GlStateManager.disableBlend();
+        }
+    }
+
+    public void handleMouse() {
+        if (this.isMouseInList(this.lastMouseY)) {
+            if (!Mouse.isButtonDown(0) || !this.isDragging()) {
+                this.field_10407 = -1.0F;
+            } else if (this.field_10407 == -1.0F) {
+                boolean var1 = true;
+                if (this.lastMouseY >= this.yStart && this.lastMouseY <= this.yEnd) {
+                    int var2 = this.width / 2 - this.getRowWidth() / 2;
+                    int var3 = this.width / 2 + this.getRowWidth() / 2;
+                    int var4 = this.lastMouseY - this.yStart - this.headerHeight + (int)this.scrollAmount - 4;
+                    int var5 = var4 / this.entryHeight;
+                    if (this.lastMouseX >= var2 && this.lastMouseX <= var3 && var5 >= 0 && var4 >= 0 && var5 < this.getEntryCount()) {
+                        boolean var6 = var5 == this.selectedEntry && MinecraftClient.getTime() - this.time < 250L;
+                        this.selectEntry(var5, var6, this.lastMouseX, this.lastMouseY);
+                        this.selectedEntry = var5;
+                        this.time = MinecraftClient.getTime();
+                    } else if (this.lastMouseX >= var2 && this.lastMouseX <= var3 && var4 < 0) {
+                        this.clickedHeader(this.lastMouseX - var2, this.lastMouseY - this.yStart + (int)this.scrollAmount - 4);
+                        var1 = false;
                     }
 
-                    if (var1 >= var5 && var1 <= var6) {
-                        this.field_22523 = -1.0F;
-                        int var21 = this.method_21916();
-                        if (var21 < 1) {
-                            var21 = 1;
+                    int var11 = this.getScrollbarPosition();
+                    int var7 = var11 + 6;
+                    if (this.lastMouseX >= var11 && this.lastMouseX <= var7) {
+                        this.scrollSpeed = -1.0F;
+                        int var8 = this.getMaxScroll();
+                        if (var8 < 1) {
+                            var8 = 1;
                         }
 
-                        int var13 = (int)((float)((this.yEnd - this.yStart) * (this.yEnd - this.yStart)) / this.method_21914());
-                        if (var13 < 32) {
-                            var13 = 32;
-                        }
-
-                        if (var13 > this.yEnd - this.yStart - 8) {
-                            var13 = this.yEnd - this.yStart - 8;
-                        }
-
-                        this.field_22523 = this.field_22523 / ((float)(this.yEnd - this.yStart - var13) / var21);
+                        int var9 = (int)((float)((this.yEnd - this.yStart) * (this.yEnd - this.yStart)) / this.getMaxPosition());
+                        var9 = MathHelper.clamp(var9, 32, this.yEnd - this.yStart - 8);
+                        this.scrollSpeed = this.scrollSpeed / ((float)(this.yEnd - this.yStart - var9) / var8);
                     } else {
-                        this.field_22523 = 1.0F;
+                        this.scrollSpeed = 1.0F;
                     }
 
-                    if (var7) {
-                        this.field_22522 = var2;
+                    if (var1) {
+                        this.field_10407 = this.lastMouseY;
                     } else {
-                        this.field_22522 = -2.0F;
+                        this.field_10407 = -2.0F;
                     }
                 } else {
-                    this.field_22522 = -2.0F;
+                    this.field_10407 = -2.0F;
                 }
-            } else if (this.field_22522 >= 0.0F) {
-                this.scrollAmount = this.scrollAmount - (var2 - this.field_22522) * this.field_22523;
-                this.field_22522 = var2;
+            } else if (this.field_10407 >= 0.0F) {
+                this.scrollAmount = this.scrollAmount - (this.lastMouseY - this.field_10407) * this.scrollSpeed;
+                this.field_10407 = this.lastMouseY;
+            }
+
+            int var10 = Mouse.getEventDWheel();
+            if (var10 != 0) {
+                if (var10 > 0) {
+                    var10 = -1;
+                } else if (var10 < 0) {
+                    var10 = 1;
+                }
+
+                this.scrollAmount = this.scrollAmount + var10 * this.entryHeight / 2;
             }
         }
-
-        this.method_21922();
-        GL11.glDisable(2896);
-        GL11.glDisable(2912);
-        Tessellator var16 = Tessellator.INSTANCE;
-        this.field_22518.getTextureManager().bindTexture(DrawableHelper.field_22503);
-        GL11.glColor4f(1.0F, 1.0F, 1.0F, 1.0F);
-        float var17 = 32.0F;
-        var16.begin();
-        var16.color(2105376);
-        var16.vertex(this.xStart, this.yEnd, 0.0, this.xStart / var17, (this.yEnd + (int)this.scrollAmount) / var17);
-        var16.vertex(this.xEnd, this.yEnd, 0.0, this.xEnd / var17, (this.yEnd + (int)this.scrollAmount) / var17);
-        var16.vertex(this.xEnd, this.yStart, 0.0, this.xEnd / var17, (this.yStart + (int)this.scrollAmount) / var17);
-        var16.vertex(this.xStart, this.yStart, 0.0, this.xStart / var17, (this.yStart + (int)this.scrollAmount) / var17);
-        var16.end();
-        int var18 = this.xStart + this.field_22514 / 2 - this.method_21909() / 2 + 2;
-        int var19 = this.yStart + 4 - (int)this.scrollAmount;
-        if (this.field_22527) {
-            this.method_21900(var18, var19, var16);
-        }
-
-        this.method_21907(var18, var19, var1, var2);
-        GL11.glDisable(2929);
-        byte var20 = 4;
-        this.method_21911(0, this.yStart, 255, 255);
-        this.method_21911(this.yEnd, this.field_22519, 255, 255);
-        GL11.glEnable(3042);
-        GLX.glBlendFuncSeparate(770, 771, 0, 1);
-        GL11.glDisable(3008);
-        GL11.glShadeModel(7425);
-        GL11.glDisable(3553);
-        var16.begin();
-        var16.color(0, 0);
-        var16.vertex(this.xStart, this.yStart + var20, 0.0, 0.0, 1.0);
-        var16.vertex(this.xEnd, this.yStart + var20, 0.0, 1.0, 1.0);
-        var16.color(0, 255);
-        var16.vertex(this.xEnd, this.yStart, 0.0, 1.0, 0.0);
-        var16.vertex(this.xStart, this.yStart, 0.0, 0.0, 0.0);
-        var16.end();
-        var16.begin();
-        var16.color(0, 255);
-        var16.vertex(this.xStart, this.yEnd, 0.0, 0.0, 1.0);
-        var16.vertex(this.xEnd, this.yEnd, 0.0, 1.0, 1.0);
-        var16.color(0, 0);
-        var16.vertex(this.xEnd, this.yEnd - var20, 0.0, 1.0, 0.0);
-        var16.vertex(this.xStart, this.yEnd - var20, 0.0, 0.0, 0.0);
-        var16.end();
-        int var22 = this.method_21916();
-        if (var22 > 0) {
-            int var23 = (this.yEnd - this.yStart) * (this.yEnd - this.yStart) / this.method_21914();
-            if (var23 < 32) {
-                var23 = 32;
-            }
-
-            if (var23 > this.yEnd - this.yStart - 8) {
-                var23 = this.yEnd - this.yStart - 8;
-            }
-
-            int var14 = (int)this.scrollAmount * (this.yEnd - this.yStart - var23) / var22 + this.yStart;
-            if (var14 < this.yStart) {
-                var14 = this.yStart;
-            }
-
-            var16.begin();
-            var16.color(0, 255);
-            var16.vertex(var5, this.yEnd, 0.0, 0.0, 1.0);
-            var16.vertex(var6, this.yEnd, 0.0, 1.0, 1.0);
-            var16.vertex(var6, this.yStart, 0.0, 1.0, 0.0);
-            var16.vertex(var5, this.yStart, 0.0, 0.0, 0.0);
-            var16.end();
-            var16.begin();
-            var16.color(8421504, 255);
-            var16.vertex(var5, var14 + var23, 0.0, 0.0, 1.0);
-            var16.vertex(var6, var14 + var23, 0.0, 1.0, 1.0);
-            var16.vertex(var6, var14, 0.0, 1.0, 0.0);
-            var16.vertex(var5, var14, 0.0, 0.0, 0.0);
-            var16.end();
-            var16.begin();
-            var16.color(12632256, 255);
-            var16.vertex(var5, var14 + var23 - 1, 0.0, 0.0, 1.0);
-            var16.vertex(var6 - 1, var14 + var23 - 1, 0.0, 1.0, 1.0);
-            var16.vertex(var6 - 1, var14, 0.0, 1.0, 0.0);
-            var16.vertex(var5, var14, 0.0, 0.0, 0.0);
-            var16.end();
-        }
-
-        this.method_21906(var1, var2);
-        GL11.glEnable(3553);
-        GL11.glShadeModel(7424);
-        GL11.glEnable(3008);
-        GL11.glDisable(3042);
     }
 
-    public void method_21908(boolean var1) {
-        this.field_22528 = var1;
+    public void setDragging(boolean var1) {
+        this.dragging = var1;
     }
 
-    public boolean method_21920() {
-        return this.field_22528;
+    public boolean isDragging() {
+        return this.dragging;
     }
 
-    public int method_21909() {
+    public int getRowWidth() {
         return 220;
     }
 
-    protected void method_21907(int var1, int var2, int var3, int var4) {
-        int var5 = this.method_21905();
-        Tessellator var6 = Tessellator.INSTANCE;
+    protected void renderList(int var1, int var2, int var3, int var4) {
+        int var5 = this.getEntryCount();
+        Tessellator var6 = Tessellator.getInstance();
+        BufferBuilder var7 = var6.getBuffer();
 
-        for (int var7 = 0; var7 < var5; var7++) {
-            int var8 = var2 + var7 * this.field_22515 + this.field_22517;
-            int var9 = this.field_22515 - 4;
-            if (var8 <= this.yEnd && var8 + var9 >= this.yStart) {
-                if (this.field_22526 && this.method_21895(var7)) {
-                    int var10 = this.xStart + (this.field_22514 / 2 - this.method_21909() / 2);
-                    int var11 = this.xStart + this.field_22514 / 2 + this.method_21909() / 2;
-                    GL11.glColor4f(1.0F, 1.0F, 1.0F, 1.0F);
-                    GL11.glDisable(3553);
-                    var6.begin();
-                    var6.color(8421504);
-                    var6.vertex(var10, var8 + var9 + 2, 0.0, 0.0, 1.0);
-                    var6.vertex(var11, var8 + var9 + 2, 0.0, 1.0, 1.0);
-                    var6.vertex(var11, var8 - 2, 0.0, 1.0, 0.0);
-                    var6.vertex(var10, var8 - 2, 0.0, 0.0, 0.0);
-                    var6.color(0);
-                    var6.vertex(var10 + 1, var8 + var9 + 1, 0.0, 0.0, 1.0);
-                    var6.vertex(var11 - 1, var8 + var9 + 1, 0.0, 1.0, 1.0);
-                    var6.vertex(var11 - 1, var8 - 1, 0.0, 1.0, 0.0);
-                    var6.vertex(var10 + 1, var8 - 1, 0.0, 0.0, 0.0);
-                    var6.end();
-                    GL11.glEnable(3553);
-                }
-
-                this.method_21899(var7, var1, var8, var9, var6, var3, var4);
+        for (int var8 = 0; var8 < var5; var8++) {
+            int var9 = var2 + var8 * this.entryHeight + this.headerHeight;
+            int var10 = this.entryHeight - 4;
+            if (var9 > this.yEnd || var9 + var10 < this.yStart) {
+                this.updateItemPosition(var8, var1, var9);
             }
+
+            if (this.renderSelection && this.isEntrySelected(var8)) {
+                int var11 = this.xStart + (this.width / 2 - this.getRowWidth() / 2);
+                int var12 = this.xStart + this.width / 2 + this.getRowWidth() / 2;
+                GlStateManager.color(1.0F, 1.0F, 1.0F, 1.0F);
+                GlStateManager.disableTexture();
+                var7.method_21806();
+                var7.method_21807(8421504);
+                var7.method_9728(var11, var9 + var10 + 2, 0.0, 0.0, 1.0);
+                var7.method_9728(var12, var9 + var10 + 2, 0.0, 1.0, 1.0);
+                var7.method_9728(var12, var9 - 2, 0.0, 1.0, 0.0);
+                var7.method_9728(var11, var9 - 2, 0.0, 0.0, 0.0);
+                var7.method_21807(0);
+                var7.method_9728(var11 + 1, var9 + var10 + 1, 0.0, 0.0, 1.0);
+                var7.method_9728(var12 - 1, var9 + var10 + 1, 0.0, 1.0, 1.0);
+                var7.method_9728(var12 - 1, var9 - 1, 0.0, 1.0, 0.0);
+                var7.method_9728(var11 + 1, var9 - 1, 0.0, 0.0, 0.0);
+                var6.method_9927();
+                GlStateManager.enableTexture();
+            }
+
+            this.renderEntry(var8, var1, var9, var10, var3, var4);
         }
     }
 
-    protected int method_21912() {
-        return this.field_22514 / 2 + 124;
+    protected int getScrollbarPosition() {
+        return this.width / 2 + 124;
     }
 
-    private void method_21911(int var1, int var2, int var3, int var4) {
-        Tessellator var5 = Tessellator.INSTANCE;
-        this.field_22518.getTextureManager().bindTexture(DrawableHelper.field_22503);
-        GL11.glColor4f(1.0F, 1.0F, 1.0F, 1.0F);
-        float var6 = 32.0F;
-        var5.begin();
-        var5.color(4210752, var4);
-        var5.vertex(this.xStart, var2, 0.0, 0.0, var2 / var6);
-        var5.vertex(this.xStart + this.field_22514, var2, 0.0, this.field_22514 / var6, var2 / var6);
-        var5.color(4210752, var3);
-        var5.vertex(this.xStart + this.field_22514, var1, 0.0, this.field_22514 / var6, var1 / var6);
-        var5.vertex(this.xStart, var1, 0.0, 0.0, var1 / var6);
-        var5.end();
+    protected void renderHoleBackground(int var1, int var2, int var3, int var4) {
+        Tessellator var5 = Tessellator.getInstance();
+        BufferBuilder var6 = var5.getBuffer();
+        this.client.getTextureManager().bindTexture(DrawableHelper.OPTIONS_BACKGROUND_TEXTURE);
+        GlStateManager.color(1.0F, 1.0F, 1.0F, 1.0F);
+        float var7 = 32.0F;
+        var6.method_21806();
+        var6.method_21800(4210752, var4);
+        var6.method_9728(this.xStart, var2, 0.0, 0.0, var2 / var7);
+        var6.method_9728(this.xStart + this.width, var2, 0.0, this.width / var7, var2 / var7);
+        var6.method_21800(4210752, var3);
+        var6.method_9728(this.xStart + this.width, var1, 0.0, this.width / var7, var1 / var7);
+        var6.method_9728(this.xStart, var1, 0.0, 0.0, var1 / var7);
+        var5.method_9927();
     }
 
-    public void method_21919(int var1) {
+    public void setXPos(int var1) {
         this.xStart = var1;
-        this.xEnd = var1 + this.field_22514;
+        this.xEnd = var1 + this.width;
     }
 
-    public int method_21921() {
-        return this.field_22515;
+    public int getItemHeight() {
+        return this.entryHeight;
     }
 }
 

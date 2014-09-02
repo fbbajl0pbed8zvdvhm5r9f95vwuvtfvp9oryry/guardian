@@ -61,7 +61,7 @@ public class ProjectileAttackGoal extends Goal {
 
     @Override
     public void tick() {
-        double var1 = this.entity.squaredDistanceTo(this.target.x, this.target.boundingBox.minY, this.target.z);
+        double var1 = this.entity.squaredDistanceTo(this.target.x, this.target.getBoundingBox().minY, this.target.z);
         boolean var3 = this.entity.getVisibilityCache().canSee(this.target);
         if (var3) {
             this.seenTargetTicks++;
@@ -83,14 +83,7 @@ public class ProjectileAttackGoal extends Goal {
 
             float var4 = MathHelper.sqrt(var1) / this.maxShootRange;
             float var5 = var4;
-            if (var5 < 0.1F) {
-                var5 = 0.1F;
-            }
-
-            if (var5 > 1.0F) {
-                var5 = 1.0F;
-            }
-
+            var5 = MathHelper.clamp(var5, 0.1F, 1.0F);
             this.rangedAttackMob.rangedAttack(this.target, var5);
             this.updateCountdownTicks = MathHelper.floor(var4 * (this.maxIntervalTicks - this.minIntervalTicks) + this.minIntervalTicks);
         } else if (this.updateCountdownTicks < 0) {

@@ -1,16 +1,21 @@
 package net.minecraft.entity.boss;
 
+import com.google.common.base.Predicate;
+import com.google.common.base.Predicates;
 import java.util.List;
 import net.fabricmc.api.EnvType;
 import net.fabricmc.api.Environment;
 import net.fabricmc.api.EnvironmentInterface;
 import net.fabricmc.api.EnvironmentInterfaces;
+import net.minecraft.class_4538;
 import net.minecraft.advancement.AchievementsAndCriterions;
 import net.minecraft.block.Block;
 import net.minecraft.block.Blocks;
 import net.minecraft.block.material.Material;
+import net.minecraft.client.particle.ParticleType;
 import net.minecraft.entity.Entity;
 import net.minecraft.entity.EntityGroup;
+import net.minecraft.entity.ItemEntity;
 import net.minecraft.entity.LivingEntity;
 import net.minecraft.entity.ai.RangedAttackMob;
 import net.minecraft.entity.ai.goal.FollowTargetGoal;
@@ -20,6 +25,7 @@ import net.minecraft.entity.ai.goal.ProjectileAttackGoal;
 import net.minecraft.entity.ai.goal.RevengeGoal;
 import net.minecraft.entity.ai.goal.SwimGoal;
 import net.minecraft.entity.ai.goal.WanderAroundGoal;
+import net.minecraft.entity.ai.pathing.MobNavigation;
 import net.minecraft.entity.attribute.EntityAttributes;
 import net.minecraft.entity.damage.DamageSource;
 import net.minecraft.entity.effect.StatusEffectInstance;
@@ -27,11 +33,11 @@ import net.minecraft.entity.mob.HostileEntity;
 import net.minecraft.entity.mob.MobEntity;
 import net.minecraft.entity.player.PlayerEntity;
 import net.minecraft.entity.predicate.EntityPredicate;
-import net.minecraft.entity.predicate.UndeadEntityPredicate;
 import net.minecraft.entity.projectile.AbstractArrowEntity;
 import net.minecraft.entity.projectile.WitherSkullEntity;
 import net.minecraft.item.Items;
 import net.minecraft.nbt.NbtCompound;
+import net.minecraft.util.math.BlockPos;
 import net.minecraft.util.math.MathHelper;
 import net.minecraft.world.Difficulty;
 import net.minecraft.world.World;
@@ -45,21 +51,21 @@ public class WitherEntity extends HostileEntity implements BossBarProvider, Rang
     private int[] field_5376 = new int[2];
     private int[] field_5377 = new int[2];
     private int field_5378;
-    private static final EntityPredicate field_5371 = new UndeadEntityPredicate();
+    private static final Predicate CAN_ATTACK_PREDICATE = new class_4538();
 
     public WitherEntity(World var1) {
         super(var1);
         this.setHealth(this.getMaxHealth());
-        this.setBounds(0.9F, 4.0F);
+        this.setBounds(0.9F, 3.5F);
         this.isFireImmune = true;
-        this.getNavigation().method_2788(true);
+        ((MobNavigation)this.getNavigation()).setCanSwim(true);
         this.goals.add(0, new SwimGoal(this));
         this.goals.add(2, new ProjectileAttackGoal(this, 1.0, 40, 20.0F));
         this.goals.add(5, new WanderAroundGoal(this, 1.0));
         this.goals.add(6, new LookAtEntityGoal(this, PlayerEntity.class, 8.0F));
         this.goals.add(7, new LookAroundGoal(this));
         this.attackGoals.add(1, new RevengeGoal(this, false));
-        this.attackGoals.add(2, new FollowTargetGoal(this, MobEntity.class, 0, false, false, field_5371));
+        this.attackGoals.add(2, new FollowTargetGoal(this, MobEntity.class, 0, false, false, CAN_ATTACK_PREDICATE));
         this.experiencePoints = 50;
     }
 
@@ -82,12 +88,6 @@ public class WitherEntity extends HostileEntity implements BossBarProvider, Rang
     public void readCustomDataFromNbt(NbtCompound var1) {
         super.readCustomDataFromNbt(var1);
         this.setInvulnerabilityTime(var1.getInt("Invul"));
-    }
-
-    @Environment(EnvType.CLIENT)
-    @Override
-    public float method_2475() {
-        return this.height / 8.0F;
     }
 
     @Override
@@ -172,8 +172,8 @@ public class WitherEntity extends HostileEntity implements BossBarProvider, Rang
             double var5 = this.getHeadY(var24);
             double var7 = this.getHeadZ(var24);
             this.world
-                .spawnParticle(
-                    "smoke",
+                .addParticle(
+                    ParticleType.SMOKE,
                     var26 + this.random.nextGaussian() * 0.3F,
                     var5 + this.random.nextGaussian() * 0.3F,
                     var7 + this.random.nextGaussian() * 0.3F,
@@ -183,8 +183,8 @@ public class WitherEntity extends HostileEntity implements BossBarProvider, Rang
                 );
             if (var22 && this.world.random.nextInt(4) == 0) {
                 this.world
-                    .spawnParticle(
-                        "mobSpell",
+                    .addParticle(
+                        ParticleType.MOB_SPELL,
                         var26 + this.random.nextGaussian() * 0.3F,
                         var5 + this.random.nextGaussian() * 0.3F,
                         var7 + this.random.nextGaussian() * 0.3F,
@@ -198,8 +198,8 @@ public class WitherEntity extends HostileEntity implements BossBarProvider, Rang
         if (this.getInvulnerabilityTime() > 0) {
             for (int var25 = 0; var25 < 3; var25++) {
                 this.world
-                    .spawnParticle(
-                        "mobSpell",
+                    .addParticle(
+                        ParticleType.MOB_SPELL,
                         this.x + this.random.nextGaussian() * 1.0,
                         this.y + this.random.nextFloat() * 3.3F,
                         this.z + this.random.nextGaussian() * 1.0,
@@ -218,7 +218,7 @@ public class WitherEntity extends HostileEntity implements BossBarProvider, Rang
             if (var13 <= 0) {
                 this.world
                     .createExplosion(this, this.x, this.y + this.getEyeHeight(), this.z, 7.0F, false, this.world.getGameRules().getBoolean("mobGriefing"));
-                this.world.dispatchWorldEvent(1013, (int)this.x, (int)this.y, (int)this.z, 0);
+                this.world.method_4689(1013, new BlockPos(this), 0);
             }
 
             this.setInvulnerabilityTime(var13);
@@ -231,7 +231,8 @@ public class WitherEntity extends HostileEntity implements BossBarProvider, Rang
             for (int var1 = 1; var1 < 3; var1++) {
                 if (this.ticksAlive >= this.field_5376[var1 - 1]) {
                     this.field_5376[var1 - 1] = this.ticksAlive + 10 + this.random.nextInt(10);
-                    if ((this.world.difficulty == Difficulty.NORMAL || this.world.difficulty == Difficulty.HARD) && this.field_5377[var1 - 1]++ > 15) {
+                    if ((this.world.getGlobalDifficulty() == Difficulty.NORMAL || this.world.getGlobalDifficulty() == Difficulty.HARD)
+                        && this.field_5377[var1 - 1]++ > 15) {
                         float var2 = 10.0F;
                         float var3 = 5.0F;
                         double var4 = MathHelper.nextDouble(this.random, this.x - var2, this.x + var2);
@@ -252,7 +253,12 @@ public class WitherEntity extends HostileEntity implements BossBarProvider, Rang
                             this.setTrackedEntityId(var1, 0);
                         }
                     } else {
-                        List var16 = this.world.getEntitiesInBox(LivingEntity.class, this.boundingBox.expand(20.0, 8.0, 20.0), field_5371);
+                        List var16 = this.world
+                            .getEntitiesInBox(
+                                LivingEntity.class,
+                                this.getBoundingBox().expand(20.0, 8.0, 20.0),
+                                Predicates.and(CAN_ATTACK_PREDICATE, EntityPredicate.EXCEPT_SPECTATOR)
+                            );
 
                         for (int var19 = 0; var19 < 10 && !var16.isEmpty(); var19++) {
                             LivingEntity var5 = (LivingEntity)var16.get(this.random.nextInt(var16.size()));
@@ -293,20 +299,21 @@ public class WitherEntity extends HostileEntity implements BossBarProvider, Rang
                                 int var23 = var15 + var21;
                                 int var9 = var12 + var7;
                                 int var10 = var18 + var22;
-                                Block var11 = this.world.getBlock(var23, var9, var10);
+                                Block var11 = this.world.getBlockState(new BlockPos(var23, var9, var10)).getBlock();
                                 if (var11.getMaterial() != Material.AIR
                                     && var11 != Blocks.BEDROCK
                                     && var11 != Blocks.END_PORTAL
                                     && var11 != Blocks.END_PORTAL_FRAME
-                                    && var11 != Blocks.COMMAND_BLOCK) {
-                                    var20 = this.world.method_4715(var23, var9, var10, true) || var20;
+                                    && var11 != Blocks.COMMAND_BLOCK
+                                    && var11 != Blocks.BARRIER) {
+                                    var20 = this.world.removeBlock(new BlockPos(var23, var9, var10), true) || var20;
                                 }
                             }
                         }
                     }
 
                     if (var20) {
-                        this.world.dispatchEvent(null, 1012, (int)this.x, (int)this.y, (int)this.z, 0);
+                        this.world.syncWorldEvent(null, 1012, new BlockPos(this), 0);
                     }
                 }
             }
@@ -373,7 +380,7 @@ public class WitherEntity extends HostileEntity implements BossBarProvider, Rang
     }
 
     private void shootSkullAt(int var1, double var2, double var4, double var6, boolean var8) {
-        this.world.dispatchEvent(null, 1014, (int)this.x, (int)this.y, (int)this.z, 0);
+        this.world.syncWorldEvent(null, 1014, new BlockPos(this), 0);
         double var9 = this.getHeadX(var1);
         double var11 = this.getHeadY(var1);
         double var13 = this.getHeadZ(var1);
@@ -398,15 +405,15 @@ public class WitherEntity extends HostileEntity implements BossBarProvider, Rang
 
     @Override
     public boolean damage(DamageSource var1, float var2) {
-        if (this.method_4447()) {
+        if (this.isInvulnerableTo(var1)) {
             return false;
         }
 
-        if (var1 == DamageSource.DROWN) {
+        if (var1 == DamageSource.DROWN || var1.getAttacker() instanceof WitherEntity) {
             return false;
         }
 
-        if (this.getInvulnerabilityTime() > 0) {
+        if (this.getInvulnerabilityTime() > 0 && var1 != DamageSource.OUT_OF_WORLD) {
             return false;
         }
 
@@ -435,10 +442,14 @@ public class WitherEntity extends HostileEntity implements BossBarProvider, Rang
 
     @Override
     protected void dropLoot(boolean var1, int var2) {
-        this.dropItem(Items.NETHER_STAR, 1);
+        ItemEntity var3 = this.dropItem(Items.NETHER_STAR, 1);
+        if (var3 != null) {
+            var3.setCovetedItem();
+        }
+
         if (!this.world.isClient) {
-            for (PlayerEntity var4 : this.world.getEntitiesInBox(PlayerEntity.class, this.boundingBox.expand(50.0, 100.0, 50.0))) {
-                var4.incrementStat(AchievementsAndCriterions.KILL_WITHER);
+            for (PlayerEntity var5 : this.world.getEntitiesInBox(PlayerEntity.class, this.getBoundingBox().expand(50.0, 100.0, 50.0))) {
+                var5.incrementStat(AchievementsAndCriterions.KILL_WITHER);
             }
         }
     }
@@ -455,16 +466,11 @@ public class WitherEntity extends HostileEntity implements BossBarProvider, Rang
     }
 
     @Override
-    protected void method_2490(float var1) {
+    public void handleFallDamage(float var1, float var2) {
     }
 
     @Override
     public void addStatusEffect(StatusEffectInstance var1) {
-    }
-
-    @Override
-    protected boolean method_2608() {
-        return true;
     }
 
     @Override
@@ -475,6 +481,10 @@ public class WitherEntity extends HostileEntity implements BossBarProvider, Rang
         this.initializeAttribute(EntityAttributes.GENERIC_FOLLOW_RANGE).setBaseValue(40.0);
     }
 
+    public int getInvulnerabilityTime() {
+        return this.dataTracker.getInt(20);
+    }
+
     @Environment(EnvType.CLIENT)
     public float getHeadYaw(int var1) {
         return this.sideHeadYaws[var1];
@@ -483,10 +493,6 @@ public class WitherEntity extends HostileEntity implements BossBarProvider, Rang
     @Environment(EnvType.CLIENT)
     public float getHeadPitch(int var1) {
         return this.sideHeadPitches[var1];
-    }
-
-    public int getInvulnerabilityTime() {
-        return this.dataTracker.getInt(20);
     }
 
     public void setInvulnerabilityTime(int var1) {

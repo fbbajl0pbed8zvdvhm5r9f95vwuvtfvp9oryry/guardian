@@ -1,10 +1,13 @@
 package net.minecraft.entity.passive;
 
+import com.google.common.base.Predicate;
 import net.fabricmc.api.EnvType;
 import net.fabricmc.api.Environment;
+import net.minecraft.class_4534;
 import net.minecraft.block.Block;
 import net.minecraft.block.Blocks;
 import net.minecraft.block.material.Material;
+import net.minecraft.client.particle.ParticleType;
 import net.minecraft.entity.Entity;
 import net.minecraft.entity.EntityData;
 import net.minecraft.entity.LivingEntity;
@@ -17,7 +20,7 @@ import net.minecraft.entity.ai.goal.LookAroundGoal;
 import net.minecraft.entity.ai.goal.LookAtEntityGoal;
 import net.minecraft.entity.ai.goal.SwimGoal;
 import net.minecraft.entity.ai.goal.WanderAroundGoal;
-import net.minecraft.entity.ai.pathing.Path;
+import net.minecraft.entity.ai.pathing.MobNavigation;
 import net.minecraft.entity.attribute.ClampedEntityAttribute;
 import net.minecraft.entity.attribute.EntityAttribute;
 import net.minecraft.entity.attribute.EntityAttributeInstance;
@@ -25,8 +28,6 @@ import net.minecraft.entity.attribute.EntityAttributes;
 import net.minecraft.entity.damage.DamageSource;
 import net.minecraft.entity.effect.StatusEffect;
 import net.minecraft.entity.player.PlayerEntity;
-import net.minecraft.entity.predicate.EntityPredicate;
-import net.minecraft.entity.predicate.HorseReadyToBreedEntityPredicate;
 import net.minecraft.inventory.AnimalInventory;
 import net.minecraft.inventory.SimpleInventory;
 import net.minecraft.inventory.SimpleInventoryListener;
@@ -35,14 +36,17 @@ import net.minecraft.item.ItemStack;
 import net.minecraft.item.Items;
 import net.minecraft.nbt.NbtCompound;
 import net.minecraft.nbt.NbtList;
+import net.minecraft.server.ServerConfigHandler;
 import net.minecraft.sound.BlockSoundGroup;
 import net.minecraft.util.CommonI18n;
+import net.minecraft.util.math.BlockPos;
 import net.minecraft.util.math.MathHelper;
+import net.minecraft.world.LocalDifficulty;
 import net.minecraft.world.World;
 
 public class HorseBaseEntity extends AnimalEntity implements SimpleInventoryListener {
-    private static final EntityPredicate field_6902 = new HorseReadyToBreedEntityPredicate();
-    private static final EntityAttribute JUMP_STRENGTH_ATTRIBUTE = new ClampedEntityAttribute("horse.jumpStrength", 0.7, 0.0, 2.0)
+    private static final Predicate EATING_GRASS_ENTITY_PREDICATE = new class_4534();
+    private static final EntityAttribute JUMP_STRENGTH_ATTRIBUTE = new ClampedEntityAttribute(null, "horse.jumpStrength", 0.7, 0.0, 2.0)
         .setName("Jump Strength")
         .setTracked(true);
     private static final String[] HORSE_ARMOR_TEXTURES = new String[]{
@@ -91,13 +95,14 @@ public class HorseBaseEntity extends AnimalEntity implements SimpleInventoryList
     private int soundTicks;
     private String field_6895;
     private String[] field_6896 = new String[3];
+    private boolean field_11974 = false;
 
     public HorseBaseEntity(World var1) {
         super(var1);
         this.setBounds(1.4F, 1.6F);
         this.isFireImmune = false;
         this.setHasChest(false);
-        this.getNavigation().method_2780(true);
+        ((MobNavigation)this.getNavigation()).method_11027(true);
         this.goals.add(0, new SwimGoal(this));
         this.goals.add(1, new EscapeDangerGoal(this, 1.2));
         this.goals.add(1, new HorseBondWithPlayerGoal(this, 1.2));
@@ -139,8 +144,8 @@ public class HorseBaseEntity extends AnimalEntity implements SimpleInventoryList
 
     @Override
     public String getTranslationKey() {
-        if (this.method_5392()) {
-            return this.method_5391();
+        if (this.hasCustomName()) {
+            return this.getCustomName();
         }
 
         int var1 = this.getType();
@@ -323,7 +328,7 @@ public class HorseBaseEntity extends AnimalEntity implements SimpleInventoryList
     public boolean method_6265() {
         int var1 = MathHelper.floor(this.x);
         int var2 = MathHelper.floor(this.z);
-        this.world.getBiome(var1, var2);
+        this.world.getBiome(new BlockPos(var1, 0, var2));
         return true;
     }
 
@@ -336,26 +341,28 @@ public class HorseBaseEntity extends AnimalEntity implements SimpleInventoryList
 
     private void playEatingAnimation() {
         this.setEating();
-        this.world.playSound(this, "eating", 1.0F, 1.0F + (this.random.nextFloat() - this.random.nextFloat()) * 0.2F);
+        if (!this.isSilent()) {
+            this.world.playSound(this, "eating", 1.0F, 1.0F + (this.random.nextFloat() - this.random.nextFloat()) * 0.2F);
+        }
     }
 
     @Override
-    protected void method_2490(float var1) {
+    public void handleFallDamage(float var1, float var2) {
         if (var1 > 1.0F) {
             this.playSound("mob.horse.land", 0.4F, 1.0F);
         }
 
-        int var2 = MathHelper.ceil(var1 * 0.5F - 3.0F);
-        if (var2 > 0) {
-            this.damage(DamageSource.FALL, var2);
+        int var3 = MathHelper.ceil((var1 * 0.5F - 3.0F) * var2);
+        if (var3 > 0) {
+            this.damage(DamageSource.FALL, var3);
             if (this.rider != null) {
-                this.rider.damage(DamageSource.FALL, var2);
+                this.rider.damage(DamageSource.FALL, var3);
             }
 
-            Block var3 = this.world.getBlock(MathHelper.floor(this.x), MathHelper.floor(this.y - 0.2 - this.prevYaw), MathHelper.floor(this.z));
-            if (var3.getMaterial() != Material.AIR) {
-                BlockSoundGroup var4 = var3.soundGroup;
-                this.world.playSound(this, var4.getStepId(), var4.getVolume() * 0.5F, var4.getPitch() * 0.75F);
+            Block var4 = this.world.getBlockState(new BlockPos(this.x, this.y - 0.2 - this.prevYaw, this.z)).getBlock();
+            if (var4.getMaterial() != Material.AIR && !this.isSilent()) {
+                BlockSoundGroup var5 = var4.soundGroup;
+                this.world.playSound(this, var5.getStepId(), var5.getVolume() * 0.5F, var5.getPitch() * 0.75F);
             }
         }
     }
@@ -379,8 +386,6 @@ public class HorseBaseEntity extends AnimalEntity implements SimpleInventoryList
                     this.inventory.setInvStack(var3, var4.copy());
                 }
             }
-
-            Object var5 = null;
         }
 
         this.inventory.addListener(this);
@@ -424,7 +429,7 @@ public class HorseBaseEntity extends AnimalEntity implements SimpleInventoryList
         double var4 = Double.MAX_VALUE;
         Entity var6 = null;
 
-        for (Entity var9 : this.world.getEntitiesIn(var1, var1.boundingBox.stretch(var2, var2, var2), field_6902)) {
+        for (Entity var9 : this.world.getEntitiesIn(var1, var1.getBoundingBox().stretch(var2, var2, var2), EATING_GRASS_ENTITY_PREDICATE)) {
             double var10 = var9.squaredDistanceTo(var1.x, var1.y, var1.z);
             if (var10 < var4) {
                 var6 = var9;
@@ -459,7 +464,7 @@ public class HorseBaseEntity extends AnimalEntity implements SimpleInventoryList
         if (var2 == 4) {
             return Items.BONE;
         } else if (var2 == 3) {
-            return var1 ? Item.byRawId(0) : Items.ROTTEN_FLESH;
+            return var1 ? null : Items.ROTTEN_FLESH;
         } else {
             return Items.LEATHER;
         }
@@ -515,28 +520,28 @@ public class HorseBaseEntity extends AnimalEntity implements SimpleInventoryList
     }
 
     @Override
-    protected void method_2494(int var1, int var2, int var3, Block var4) {
-        BlockSoundGroup var5 = var4.soundGroup;
-        if (this.world.getBlock(var1, var2 + 1, var3) == Blocks.SNOW_LAYER) {
-            var5 = Blocks.SNOW_LAYER.soundGroup;
+    protected void playStepSound(BlockPos var1, Block var2) {
+        BlockSoundGroup var3 = var2.soundGroup;
+        if (this.world.getBlockState(var1.up()).getBlock() == Blocks.SNOW_LAYER) {
+            var3 = Blocks.SNOW_LAYER.soundGroup;
         }
 
-        if (!var4.getMaterial().isFluid()) {
-            int var6 = this.getType();
-            if (this.rider != null && var6 != 1 && var6 != 2) {
+        if (!var2.getMaterial().isFluid()) {
+            int var4 = this.getType();
+            if (this.rider != null && var4 != 1 && var4 != 2) {
                 this.soundTicks++;
                 if (this.soundTicks > 5 && this.soundTicks % 3 == 0) {
-                    this.playSound("mob.horse.gallop", var5.getVolume() * 0.15F, var5.getPitch());
-                    if (var6 == 0 && this.random.nextInt(10) == 0) {
-                        this.playSound("mob.horse.breathe", var5.getVolume() * 0.6F, var5.getPitch());
+                    this.playSound("mob.horse.gallop", var3.getVolume() * 0.15F, var3.getPitch());
+                    if (var4 == 0 && this.random.nextInt(10) == 0) {
+                        this.playSound("mob.horse.breathe", var3.getVolume() * 0.6F, var3.getPitch());
                     }
                 } else if (this.soundTicks <= 5) {
-                    this.playSound("mob.horse.wood", var5.getVolume() * 0.15F, var5.getPitch());
+                    this.playSound("mob.horse.wood", var3.getVolume() * 0.15F, var3.getPitch());
                 }
-            } else if (var5 == Block.WOOD_SOUND_GROUP) {
-                this.playSound("mob.horse.wood", var5.getVolume() * 0.15F, var5.getPitch());
+            } else if (var3 == Block.WOOD_SOUND_GROUP) {
+                this.playSound("mob.horse.wood", var3.getVolume() * 0.15F, var3.getPitch());
             } else {
-                this.playSound("mob.horse.soft", var5.getVolume() * 0.15F, var5.getPitch());
+                this.playSound("mob.horse.soft", var3.getVolume() * 0.15F, var3.getPitch());
             }
         }
     }
@@ -585,6 +590,11 @@ public class HorseBaseEntity extends AnimalEntity implements SimpleInventoryList
     }
 
     @Environment(EnvType.CLIENT)
+    public boolean method_11071() {
+        return this.field_11974;
+    }
+
+    @Environment(EnvType.CLIENT)
     private void method_6246() {
         this.field_6895 = "horse/";
         this.field_6896[0] = null;
@@ -595,8 +605,18 @@ public class HorseBaseEntity extends AnimalEntity implements SimpleInventoryList
         if (var1 == 0) {
             int var3 = var2 & 0xFF;
             int var4 = (var2 & 0xFF00) >> 8;
+            if (var3 >= HORSE_TEXTURES.length) {
+                this.field_11974 = false;
+                return;
+            }
+
             this.field_6896[0] = HORSE_TEXTURES[var3];
             this.field_6895 = this.field_6895 + field_6879[var3];
+            if (var4 >= HORSE_MARKINGS_TEXTURES.length) {
+                this.field_11974 = false;
+                return;
+            }
+
             this.field_6896[1] = HORSE_MARKINGS_TEXTURES[var4];
             this.field_6895 = this.field_6895 + field_6881[var4];
         } else {
@@ -605,8 +625,13 @@ public class HorseBaseEntity extends AnimalEntity implements SimpleInventoryList
         }
 
         int var5 = this.method_6259();
-        this.field_6896[2] = HORSE_ARMOR_TEXTURES[var5];
-        this.field_6895 = this.field_6895 + field_6905[var5];
+        if (var5 >= HORSE_ARMOR_TEXTURES.length) {
+            this.field_11974 = false;
+        } else {
+            this.field_6896[2] = HORSE_ARMOR_TEXTURES[var5];
+            this.field_6895 = this.field_6895 + field_6905[var5];
+            this.field_11974 = true;
+        }
     }
 
     @Environment(EnvType.CLIENT)
@@ -676,15 +701,11 @@ public class HorseBaseEntity extends AnimalEntity implements SimpleInventoryList
                 byte var6 = 0;
                 if (var2.getItem() == Items.WHEAT) {
                     var7 = 2.0F;
-                    var5 = 60;
+                    var5 = 20;
                     var6 = 3;
                 } else if (var2.getItem() == Items.SUGAR) {
                     var7 = 1.0F;
                     var5 = 30;
-                    var6 = 3;
-                } else if (var2.getItem() == Items.BREAD) {
-                    var7 = 7.0F;
-                    var5 = 180;
                     var6 = 3;
                 } else if (Block.getBlockFromItem(var2.getItem()) == Blocks.HAY_BALE) {
                     var7 = 20.0F;
@@ -838,7 +859,8 @@ public class HorseBaseEntity extends AnimalEntity implements SimpleInventoryList
             if (!this.isEating()
                 && this.rider == null
                 && this.random.nextInt(300) == 0
-                && this.world.getBlock(MathHelper.floor(this.x), MathHelper.floor(this.y) - 1, MathHelper.floor(this.z)) == Blocks.GRASS) {
+                && this.world.getBlockState(new BlockPos(MathHelper.floor(this.x), MathHelper.floor(this.y) - 1, MathHelper.floor(this.z))).getBlock()
+                    == Blocks.GRASS) {
                 this.setEatingGrass(true);
             }
 
@@ -850,8 +872,7 @@ public class HorseBaseEntity extends AnimalEntity implements SimpleInventoryList
             if (this.isReadyToBreed() && !this.method_6237() && !this.isEating()) {
                 HorseBaseEntity var1 = this.method_6231(this, 16.0);
                 if (var1 != null && this.squaredDistanceTo(var1) > 4.0) {
-                    Path var2 = this.world.method_3635(this, var1, 16.0F, true, false, false, true);
-                    this.method_2684(var2);
+                    this.navigation.findPathTo(var1);
                 }
             }
         }
@@ -945,7 +966,8 @@ public class HorseBaseEntity extends AnimalEntity implements SimpleInventoryList
             && this.isTame()
             && this.method_6237()
             && !this.method_6277()
-            && this.getHealth() >= this.getMaxHealth();
+            && this.getHealth() >= this.getMaxHealth()
+            && this.isInLove();
     }
 
     @Override
@@ -997,14 +1019,14 @@ public class HorseBaseEntity extends AnimalEntity implements SimpleInventoryList
     }
 
     public boolean bondWithPlayer(PlayerEntity var1) {
-        this.method_6234(var1.getTranslationKey());
+        this.method_6234(var1.getUuid().toString());
         this.setTame(true);
         return true;
     }
 
     @Override
     public void travel(float var1, float var2) {
-        if (this.rider != null && this.isSaddled()) {
+        if (this.rider != null && this.rider instanceof LivingEntity && this.isSaddled()) {
             this.prevYaw = this.yaw = this.rider.yaw;
             this.pitch = this.rider.pitch * 0.5F;
             this.setRotation(this.yaw, this.pitch);
@@ -1080,7 +1102,7 @@ public class HorseBaseEntity extends AnimalEntity implements SimpleInventoryList
         var1.putInt("Variant", this.getVariant());
         var1.putInt("Temper", this.getTemper());
         var1.putBoolean("Tame", this.isTame());
-        var1.putString("OwnerName", this.getOwnerUuid());
+        var1.putString("OwnerUUID", this.getOwnerUuid());
         if (this.hasChest()) {
             NbtList var2 = new NbtList();
 
@@ -1117,39 +1139,47 @@ public class HorseBaseEntity extends AnimalEntity implements SimpleInventoryList
         this.setVariant(var1.getInt("Variant"));
         this.setTemper(var1.getInt("Temper"));
         this.setTame(var1.getBoolean("Tame"));
-        if (var1.contains("OwnerName", 8)) {
-            this.method_6234(var1.getString("OwnerName"));
+        String var2 = "";
+        if (var1.contains("OwnerUUID", 8)) {
+            var2 = var1.getString("OwnerUUID");
+        } else {
+            String var3 = var1.getString("Owner");
+            var2 = ServerConfigHandler.getPlayerUuidByName(var3);
         }
 
-        EntityAttributeInstance var2 = this.getAttributeContainer().get("Speed");
-        if (var2 != null) {
-            this.initializeAttribute(EntityAttributes.GENERIC_MOVEMENT_SPEED).setBaseValue(var2.getBaseValue() * 0.25);
+        if (var2.length() > 0) {
+            this.method_6234(var2);
+        }
+
+        EntityAttributeInstance var9 = this.getAttributeContainer().get("Speed");
+        if (var9 != null) {
+            this.initializeAttribute(EntityAttributes.GENERIC_MOVEMENT_SPEED).setBaseValue(var9.getBaseValue() * 0.25);
         }
 
         if (this.hasChest()) {
-            NbtList var3 = var1.getList("Items", 10);
+            NbtList var4 = var1.getList("Items", 10);
             this.method_6243();
 
-            for (int var4 = 0; var4 < var3.size(); var4++) {
-                NbtCompound var5 = var3.getCompound(var4);
-                int var6 = var5.getByte("Slot") & 255;
-                if (var6 >= 2 && var6 < this.inventory.getInvSize()) {
-                    this.inventory.setInvStack(var6, ItemStack.fromNbt(var5));
+            for (int var5 = 0; var5 < var4.size(); var5++) {
+                NbtCompound var6 = var4.getCompound(var5);
+                int var7 = var6.getByte("Slot") & 255;
+                if (var7 >= 2 && var7 < this.inventory.getInvSize()) {
+                    this.inventory.setInvStack(var7, ItemStack.fromNbt(var6));
                 }
             }
         }
 
         if (var1.contains("ArmorItem", 10)) {
-            ItemStack var7 = ItemStack.fromNbt(var1.getCompound("ArmorItem"));
-            if (var7 != null && isHorseArmor(var7.getItem())) {
-                this.inventory.setInvStack(1, var7);
+            ItemStack var10 = ItemStack.fromNbt(var1.getCompound("ArmorItem"));
+            if (var10 != null && isHorseArmor(var10.getItem())) {
+                this.inventory.setInvStack(1, var10);
             }
         }
 
         if (var1.contains("SaddleItem", 10)) {
-            ItemStack var8 = ItemStack.fromNbt(var1.getCompound("SaddleItem"));
-            if (var8 != null && var8.getItem() == Items.SADDLE) {
-                this.inventory.setInvStack(0, var8);
+            ItemStack var11 = ItemStack.fromNbt(var1.getCompound("SaddleItem"));
+            if (var11 != null && var11.getItem() == Items.SADDLE) {
+                this.inventory.setInvStack(0, var11);
             }
         } else if (var1.getBoolean("Saddle")) {
             this.inventory.setInvStack(0, new ItemStack(Items.SADDLE));
@@ -1229,35 +1259,35 @@ public class HorseBaseEntity extends AnimalEntity implements SimpleInventoryList
     }
 
     @Override
-    public EntityData method_6156(EntityData var1) {
-        var1 = super.method_6156(var1);
-        int var2 = 0;
+    public EntityData initialize(LocalDifficulty var1, EntityData var2) {
+        var2 = super.initialize(var1, var2);
         int var3 = 0;
-        if (var1 instanceof class_1714) {
-            var2 = ((class_1714)var1).field_6908;
-            var3 = ((class_1714)var1).field_6909 & 0xFF | this.random.nextInt(5) << 8;
+        int var4 = 0;
+        if (var2 instanceof class_1714) {
+            var3 = ((class_1714)var2).field_6908;
+            var4 = ((class_1714)var2).field_6909 & 0xFF | this.random.nextInt(5) << 8;
         } else {
             if (this.random.nextInt(10) == 0) {
-                var2 = 1;
+                var3 = 1;
             } else {
-                int var4 = this.random.nextInt(7);
-                int var5 = this.random.nextInt(5);
-                var2 = 0;
-                var3 = var4 | var5 << 8;
+                int var5 = this.random.nextInt(7);
+                int var6 = this.random.nextInt(5);
+                var3 = 0;
+                var4 = var5 | var6 << 8;
             }
 
-            var1 = new class_1714(var2, var3);
+            var2 = new class_1714(var3, var4);
         }
 
-        this.setType(var2);
-        this.setVariant(var3);
+        this.setType(var3);
+        this.setVariant(var4);
         if (this.random.nextInt(5) == 0) {
             this.setAge(-24000);
         }
 
-        if (var2 != 4 && var2 != 3) {
+        if (var3 != 4 && var3 != 3) {
             this.initializeAttribute(EntityAttributes.GENERIC_MAX_HEALTH).setBaseValue(this.getChildHealthBonus());
-            if (var2 == 0) {
+            if (var3 == 0) {
                 this.initializeAttribute(EntityAttributes.GENERIC_MOVEMENT_SPEED).setBaseValue(this.method_6253());
             } else {
                 this.initializeAttribute(EntityAttributes.GENERIC_MOVEMENT_SPEED).setBaseValue(0.175F);
@@ -1267,14 +1297,14 @@ public class HorseBaseEntity extends AnimalEntity implements SimpleInventoryList
             this.initializeAttribute(EntityAttributes.GENERIC_MOVEMENT_SPEED).setBaseValue(0.2F);
         }
 
-        if (var2 != 2 && var2 != 1) {
+        if (var3 != 2 && var3 != 1) {
             this.initializeAttribute(JUMP_STRENGTH_ATTRIBUTE).setBaseValue(this.getChildJumpStrengthBonus());
         } else {
             this.initializeAttribute(JUMP_STRENGTH_ATTRIBUTE).setBaseValue(0.5);
         }
 
         this.setHealth(this.getMaxHealth());
-        return var1;
+        return var2;
     }
 
     @Environment(EnvType.CLIENT)
@@ -1290,11 +1320,6 @@ public class HorseBaseEntity extends AnimalEntity implements SimpleInventoryList
     @Environment(EnvType.CLIENT)
     public float getEatingAnimationProgress(float var1) {
         return this.lastEatingAnimationProgress + (this.eatingAnimationProgress - this.lastEatingAnimationProgress) * var1;
-    }
-
-    @Override
-    protected boolean method_2608() {
-        return true;
     }
 
     public void method_6299(int var1) {
@@ -1314,16 +1339,31 @@ public class HorseBaseEntity extends AnimalEntity implements SimpleInventoryList
         }
     }
 
+    @Override
+    public void updatePassengerPosition() {
+        super.updatePassengerPosition();
+        if (this.lastAngryAnimationProgress > 0.0F) {
+            float var1 = MathHelper.sin(this.bodyYaw * (float) Math.PI / 180.0F);
+            float var2 = MathHelper.cos(this.bodyYaw * (float) Math.PI / 180.0F);
+            float var3 = 0.7F * this.lastAngryAnimationProgress;
+            float var4 = 0.15F * this.lastAngryAnimationProgress;
+            this.rider.updatePosition(this.x + var3 * var1, this.y + this.getMountedHeightOffset() + this.rider.getHeightOffset() + var4, this.z - var3 * var2);
+            if (this.rider instanceof LivingEntity) {
+                ((LivingEntity)this.rider).bodyYaw = this.bodyYaw;
+            }
+        }
+    }
+
     @Environment(EnvType.CLIENT)
     protected void spawnPlayerReactionParticles(boolean var1) {
-        String var2 = var1 ? "heart" : "smoke";
+        ParticleType var2 = var1 ? ParticleType.HEART : ParticleType.SMOKE;
 
         for (int var3 = 0; var3 < 7; var3++) {
             double var4 = this.random.nextGaussian() * 0.02;
             double var6 = this.random.nextGaussian() * 0.02;
             double var8 = this.random.nextGaussian() * 0.02;
             this.world
-                .spawnParticle(
+                .addParticle(
                     var2,
                     this.x + this.random.nextFloat() * this.width * 2.0F - this.width,
                     this.y + 0.5 + this.random.nextFloat() * this.height,
@@ -1347,21 +1387,6 @@ public class HorseBaseEntity extends AnimalEntity implements SimpleInventoryList
         }
     }
 
-    @Override
-    public void updatePassengerPosition() {
-        super.updatePassengerPosition();
-        if (this.lastAngryAnimationProgress > 0.0F) {
-            float var1 = MathHelper.sin(this.bodyYaw * (float) Math.PI / 180.0F);
-            float var2 = MathHelper.cos(this.bodyYaw * (float) Math.PI / 180.0F);
-            float var3 = 0.7F * this.lastAngryAnimationProgress;
-            float var4 = 0.15F * this.lastAngryAnimationProgress;
-            this.rider.updatePosition(this.x + var3 * var1, this.y + this.getMountedHeightOffset() + this.rider.getHeightOffset() + var4, this.z - var3 * var2);
-            if (this.rider instanceof LivingEntity) {
-                ((LivingEntity)this.rider).bodyYaw = this.bodyYaw;
-            }
-        }
-    }
-
     private float getChildHealthBonus() {
         return 15.0F + this.random.nextInt(8) + this.random.nextInt(9);
     }
@@ -1381,6 +1406,49 @@ public class HorseBaseEntity extends AnimalEntity implements SimpleInventoryList
     @Override
     public boolean isClimbing() {
         return false;
+    }
+
+    @Override
+    public float getEyeHeight() {
+        return this.height;
+    }
+
+    @Override
+    public boolean equip(int var1, ItemStack var2) {
+        if (var1 == 499 && this.method_6275()) {
+            if (var2 == null && this.hasChest()) {
+                this.setHasChest(false);
+                this.method_6243();
+                return true;
+            }
+
+            if (var2 != null && var2.getItem() == Item.fromBlock(Blocks.CHEST) && !this.hasChest()) {
+                this.setHasChest(true);
+                this.method_6243();
+                return true;
+            }
+        }
+
+        int var3 = var1 - 400;
+        if (var3 >= 0 && var3 < 2 && var3 < this.inventory.getInvSize()) {
+            if (var3 == 0 && var2 != null && var2.getItem() != Items.SADDLE) {
+                return false;
+            } else if (var3 != 1 || (var2 == null || isHorseArmor(var2.getItem())) && this.drawHoverEffect()) {
+                this.inventory.setInvStack(var3, var2);
+                this.updateSaddle();
+                return true;
+            } else {
+                return false;
+            }
+        } else {
+            int var4 = var1 - 500 + 2;
+            if (var4 >= 2 && var4 < this.inventory.getInvSize()) {
+                this.inventory.setInvStack(var4, var2);
+                return true;
+            } else {
+                return false;
+            }
+        }
     }
 }
 

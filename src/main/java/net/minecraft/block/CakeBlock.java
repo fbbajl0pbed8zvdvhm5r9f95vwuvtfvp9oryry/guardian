@@ -4,35 +4,33 @@ import java.util.Random;
 import net.fabricmc.api.EnvType;
 import net.fabricmc.api.Environment;
 import net.minecraft.block.material.Material;
-import net.minecraft.client.Texture;
-import net.minecraft.client.TextureRegistry;
+import net.minecraft.client.render.RenderLayer;
 import net.minecraft.entity.player.PlayerEntity;
 import net.minecraft.item.Item;
 import net.minecraft.item.Items;
+import net.minecraft.state.StateManager;
+import net.minecraft.state.property.IntProperty;
+import net.minecraft.util.math.BlockPos;
 import net.minecraft.util.math.Box;
+import net.minecraft.util.math.Direction;
 import net.minecraft.world.BlockView;
 import net.minecraft.world.World;
 
 public class CakeBlock extends Block {
-    @Environment(EnvType.CLIENT)
-    private Texture field_5525;
-    @Environment(EnvType.CLIENT)
-    private Texture field_5526;
-    @Environment(EnvType.CLIENT)
-    private Texture field_5527;
+    public static final IntProperty BITES = IntProperty.of("bites", 0, 6);
 
     protected CakeBlock() {
         super(Material.CAKE);
+        this.setDefaultState(this.stateManager.getDefaultState().with(BITES, 0));
         this.setTickRandomly(true);
     }
 
     @Override
-    public void onRender(BlockView var1, int var2, int var3, int var4) {
-        int var5 = var1.getBlockData(var2, var3, var4);
-        float var6 = 0.0625F;
-        float var7 = (1 + var5 * 2) / 16.0F;
-        float var8 = 0.5F;
-        this.setBoundingBox(var7, 0.0F, var6, 1.0F - var6, var8, 1.0F - var6);
+    public void setBoundingBox(BlockView var1, BlockPos var2) {
+        float var3 = 0.0625F;
+        float var4 = (1 + (Integer)var1.getBlockState(var2).get(BITES) * 2) / 16.0F;
+        float var5 = 0.5F;
+        this.setBoundingBox(var4, 0.0F, var3, 1.0F - var3, var5, 1.0F - var3);
     }
 
     @Override
@@ -43,43 +41,17 @@ public class CakeBlock extends Block {
     }
 
     @Override
-    public Box getBoundingBox(World var1, int var2, int var3, int var4) {
-        int var5 = var1.getBlockData(var2, var3, var4);
-        float var6 = 0.0625F;
-        float var7 = (1 + var5 * 2) / 16.0F;
-        float var8 = 0.5F;
-        return Box.method_22400().method_22403(var2 + var7, var3, var4 + var6, var2 + 1 - var6, var3 + var8 - var6, var4 + 1 - var6);
+    public Box getCollisionBox(World var1, BlockPos var2, BlockState var3) {
+        float var4 = 0.0625F;
+        float var5 = (1 + (Integer)var3.get(BITES) * 2) / 16.0F;
+        float var6 = 0.5F;
+        return new Box(var2.getX() + var5, var2.getY(), var2.getZ() + var4, var2.getX() + 1 - var4, var2.getY() + var6, var2.getZ() + 1 - var4);
     }
 
     @Environment(EnvType.CLIENT)
     @Override
-    public Box getRenderBoundingBox(World var1, int var2, int var3, int var4) {
-        int var5 = var1.getBlockData(var2, var3, var4);
-        float var6 = 0.0625F;
-        float var7 = (1 + var5 * 2) / 16.0F;
-        float var8 = 0.5F;
-        return Box.method_22400().method_22403(var2 + var7, var3, var4 + var6, var2 + 1 - var6, var3 + var8, var4 + 1 - var6);
-    }
-
-    @Environment(EnvType.CLIENT)
-    @Override
-    public Texture getTexture(int var1, int var2) {
-        if (var1 == 1) {
-            return this.field_5525;
-        } else if (var1 == 0) {
-            return this.field_5526;
-        } else {
-            return var2 > 0 && var1 == 4 ? this.field_5527 : this.side;
-        }
-    }
-
-    @Environment(EnvType.CLIENT)
-    @Override
-    public void registerTextures(TextureRegistry var1) {
-        this.side = var1.registerTexture(this.getTextureName() + "_side");
-        this.field_5527 = var1.registerTexture(this.getTextureName() + "_inner");
-        this.field_5525 = var1.registerTexture(this.getTextureName() + "_top");
-        this.field_5526 = var1.registerTexture(this.getTextureName() + "_bottom");
+    public Box getSelectionBox(World var1, BlockPos var2) {
+        return this.getCollisionBox(var1, var2, var1.getBlockState(var2));
     }
 
     @Override
@@ -93,43 +65,42 @@ public class CakeBlock extends Block {
     }
 
     @Override
-    public boolean onActivated(World var1, int var2, int var3, int var4, PlayerEntity var5, int var6, float var7, float var8, float var9) {
-        this.method_286(var1, var2, var3, var4, var5);
+    public boolean onUse(World var1, BlockPos var2, BlockState var3, PlayerEntity var4, Direction var5, float var6, float var7, float var8) {
+        this.onCakeConsuming(var1, var2, var3, var4);
         return true;
     }
 
     @Override
-    public void onBlockBreakStart(World var1, int var2, int var3, int var4, PlayerEntity var5) {
-        this.method_286(var1, var2, var3, var4, var5);
+    public void onBlockBreakStart(World var1, BlockPos var2, PlayerEntity var3) {
+        this.onCakeConsuming(var1, var2, var1.getBlockState(var2), var3);
     }
 
-    private void method_286(World var1, int var2, int var3, int var4, PlayerEntity var5) {
-        if (var5.canConsume(false)) {
-            var5.getHungerManager().add(2, 0.1F);
-            int var6 = var1.getBlockData(var2, var3, var4) + 1;
-            if (var6 >= 6) {
-                var1.method_4722(var2, var3, var4);
+    private void onCakeConsuming(World var1, BlockPos var2, BlockState var3, PlayerEntity var4) {
+        if (var4.canConsume(false)) {
+            var4.getHungerManager().add(2, 0.1F);
+            int var5 = (Integer)var3.get(BITES);
+            if (var5 < 6) {
+                var1.setBlockState(var2, var3.with(BITES, var5 + 1), 3);
             } else {
-                var1.method_4718(var2, var3, var4, var6, 2);
+                var1.setAir(var2);
             }
         }
     }
 
     @Override
-    public boolean canPlaceBlockAt(World var1, int var2, int var3, int var4) {
-        return !super.canPlaceBlockAt(var1, var2, var3, var4) ? false : this.canStayPlaced(var1, var2, var3, var4);
+    public boolean canBePlacedAtPos(World var1, BlockPos var2) {
+        return super.canBePlacedAtPos(var1, var2) ? this.isOnSolidBlock(var1, var2) : false;
     }
 
     @Override
-    public void onNeighborUpdate(World var1, int var2, int var3, int var4, Block var5) {
-        if (!this.canStayPlaced(var1, var2, var3, var4)) {
-            var1.method_4722(var2, var3, var4);
+    public void neighborUpdate(World var1, BlockPos var2, BlockState var3, Block var4) {
+        if (!this.isOnSolidBlock(var1, var2)) {
+            var1.setAir(var2);
         }
     }
 
-    @Override
-    public boolean canStayPlaced(World var1, int var2, int var3, int var4) {
-        return var1.getBlock(var2, var3 - 1, var4).getMaterial().isSolid();
+    private boolean isOnSolidBlock(World var1, BlockPos var2) {
+        return var1.getBlockState(var2.down()).getBlock().getMaterial().isSolid();
     }
 
     @Override
@@ -138,14 +109,45 @@ public class CakeBlock extends Block {
     }
 
     @Override
-    public Item method_398(int var1, Random var2, int var3) {
+    public Item getDropItem(BlockState var1, Random var2, int var3) {
         return null;
     }
 
     @Environment(EnvType.CLIENT)
     @Override
-    public Item method_407(World var1, int var2, int var3, int var4) {
+    public Item getPickItem(World var1, BlockPos var2) {
         return Items.CAKE;
+    }
+
+    @Environment(EnvType.CLIENT)
+    @Override
+    public RenderLayer getRenderLayerType() {
+        return RenderLayer.CUTOUT;
+    }
+
+    @Override
+    public BlockState stateFromData(int var1) {
+        return this.getDefaultState().with(BITES, var1);
+    }
+
+    @Override
+    public int getData(BlockState var1) {
+        return (Integer)var1.get(BITES);
+    }
+
+    @Override
+    protected StateManager appendProperties() {
+        return new StateManager(this, BITES);
+    }
+
+    @Override
+    public int getComparatorOutput(World var1, BlockPos var2) {
+        return (7 - (Integer)var1.getBlockState(var2).get(BITES)) * 2;
+    }
+
+    @Override
+    public boolean hasComparatorOutput() {
+        return true;
     }
 }
 

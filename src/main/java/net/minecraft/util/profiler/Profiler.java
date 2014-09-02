@@ -1,8 +1,9 @@
 package net.minecraft.util.profiler;
 
+import com.google.common.collect.Lists;
+import com.google.common.collect.Maps;
 import java.util.ArrayList;
 import java.util.Collections;
-import java.util.HashMap;
 import java.util.List;
 import java.util.Map;
 import org.apache.logging.log4j.LogManager;
@@ -10,11 +11,11 @@ import org.apache.logging.log4j.Logger;
 
 public class Profiler {
     private static final Logger LOGGER = LogManager.getLogger();
-    private final List path = new ArrayList();
-    private final List timeList = new ArrayList();
+    private final List path = Lists.newArrayList();
+    private final List timeList = Lists.newArrayList();
     public boolean enabled;
     private String fullLocation = "";
-    private final Map profilingLocationTimes = new HashMap();
+    private final Map profilingLocationTimes = Maps.newHashMap();
 
     public void reset() {
         this.profilingLocationTimes.clear();
@@ -62,7 +63,7 @@ public class Profiler {
         String var2 = var1;
         long var3 = this.profilingLocationTimes.containsKey("root") ? (Long)this.profilingLocationTimes.get("root") : 0L;
         long var5 = this.profilingLocationTimes.containsKey(var1) ? (Long)this.profilingLocationTimes.get(var1) : -1L;
-        ArrayList var7 = new ArrayList();
+        ArrayList var7 = Lists.newArrayList();
         if (var1.length() > 0) {
             var1 = var1 + ".";
         }

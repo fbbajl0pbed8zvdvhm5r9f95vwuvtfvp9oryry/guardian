@@ -1,146 +1,159 @@
 package net.minecraft.block;
 
-import net.fabricmc.api.EnvType;
-import net.fabricmc.api.Environment;
-import net.minecraft.client.Texture;
-import net.minecraft.client.TextureRegistry;
+import net.minecraft.class_4652;
+import net.minecraft.block.enums.RailShape;
+import net.minecraft.state.StateManager;
+import net.minecraft.state.property.BooleanProperty;
+import net.minecraft.state.property.EnumProperty;
+import net.minecraft.state.property.Property;
+import net.minecraft.util.math.BlockPos;
 import net.minecraft.world.World;
 
 public class PoweredRailBlock extends AbstractRailBlock {
-    @Environment(EnvType.CLIENT)
-    protected Texture field_5578;
+    public static final EnumProperty SHAPE = EnumProperty.of("shape", RailShape.class, new class_4652());
+    public static final BooleanProperty POWERED = BooleanProperty.of("powered");
 
     protected PoweredRailBlock() {
         super(true);
+        this.setDefaultState(this.stateManager.getDefaultState().with(SHAPE, RailShape.NORTH_SOUTH).with(POWERED, false));
     }
 
-    @Environment(EnvType.CLIENT)
-    @Override
-    public Texture getTexture(int var1, int var2) {
-        return (var2 & 8) == 0 ? this.side : this.field_5578;
-    }
-
-    @Environment(EnvType.CLIENT)
-    @Override
-    public void registerTextures(TextureRegistry var1) {
-        super.registerTextures(var1);
-        this.field_5578 = var1.registerTexture(this.getTextureName() + "_powered");
-    }
-
-    protected boolean method_4780(World var1, int var2, int var3, int var4, int var5, boolean var6, int var7) {
-        if (var7 >= 8) {
+    protected boolean isPoweredByOtherRails(World var1, BlockPos var2, BlockState var3, boolean var4, int var5) {
+        if (var5 >= 8) {
             return false;
         }
 
-        int var8 = var5 & 7;
+        int var6 = var2.getX();
+        int var7 = var2.getY();
+        int var8 = var2.getZ();
         boolean var9 = true;
-        switch (var8) {
-            case 0:
-                if (var6) {
-                    var4++;
+        RailShape var10 = (RailShape)var3.get(SHAPE);
+        switch (var10) {
+            case NORTH_SOUTH:
+                if (var4) {
+                    var8++;
                 } else {
-                    var4--;
+                    var8--;
                 }
                 break;
-            case 1:
-                if (var6) {
-                    var2--;
+            case EAST_WEST:
+                if (var4) {
+                    var6--;
                 } else {
-                    var2++;
+                    var6++;
                 }
                 break;
-            case 2:
-                if (var6) {
-                    var2--;
+            case ASCENDING_EAST:
+                if (var4) {
+                    var6--;
                 } else {
-                    var2++;
-                    var3++;
+                    var6++;
+                    var7++;
                     var9 = false;
                 }
 
-                var8 = 1;
+                var10 = RailShape.EAST_WEST;
                 break;
-            case 3:
-                if (var6) {
-                    var2--;
-                    var3++;
+            case ASCENDING_WEST:
+                if (var4) {
+                    var6--;
+                    var7++;
                     var9 = false;
                 } else {
-                    var2++;
+                    var6++;
                 }
 
-                var8 = 1;
+                var10 = RailShape.EAST_WEST;
                 break;
-            case 4:
-                if (var6) {
-                    var4++;
+            case ASCENDING_NORTH:
+                if (var4) {
+                    var8++;
                 } else {
-                    var4--;
-                    var3++;
+                    var8--;
+                    var7++;
                     var9 = false;
                 }
 
-                var8 = 0;
+                var10 = RailShape.NORTH_SOUTH;
                 break;
-            case 5:
-                if (var6) {
-                    var4++;
-                    var3++;
+            case ASCENDING_SOUTH:
+                if (var4) {
+                    var8++;
+                    var7++;
                     var9 = false;
                 } else {
-                    var4--;
+                    var8--;
                 }
 
-                var8 = 0;
+                var10 = RailShape.NORTH_SOUTH;
         }
 
-        return this.method_4781(var1, var2, var3, var4, var6, var7, var8) ? true : var9 && this.method_4781(var1, var2, var3 - 1, var4, var6, var7, var8);
+        return this.method_8855(var1, new BlockPos(var6, var7, var8), var4, var5, var10)
+            ? true
+            : var9 && this.method_8855(var1, new BlockPos(var6, var7 - 1, var8), var4, var5, var10);
     }
 
-    protected boolean method_4781(World var1, int var2, int var3, int var4, boolean var5, int var6, int var7) {
-        Block var8 = var1.getBlock(var2, var3, var4);
-        if (var8 == this) {
-            int var9 = var1.getBlockData(var2, var3, var4);
-            int var10 = var9 & 7;
-            if (var7 == 1 && (var10 == 0 || var10 == 4 || var10 == 5)) {
-                return false;
-            }
-
-            if (var7 == 0 && (var10 == 1 || var10 == 2 || var10 == 3)) {
-                return false;
-            }
-
-            if ((var9 & 8) != 0) {
-                if (var1.isAnyFacePowered(var2, var3, var4)) {
-                    return true;
-                }
-
-                return this.method_4780(var1, var2, var3, var4, var9, var5, var6 + 1);
-            }
+    protected boolean method_8855(World var1, BlockPos var2, boolean var3, int var4, RailShape var5) {
+        BlockState var6 = var1.getBlockState(var2);
+        if (var6.getBlock() != this) {
+            return false;
         }
 
-        return false;
+        RailShape var7 = (RailShape)var6.get(SHAPE);
+        if (var5 != RailShape.EAST_WEST || var7 != RailShape.NORTH_SOUTH && var7 != RailShape.ASCENDING_NORTH && var7 != RailShape.ASCENDING_SOUTH) {
+            if (var5 != RailShape.NORTH_SOUTH || var7 != RailShape.EAST_WEST && var7 != RailShape.ASCENDING_EAST && var7 != RailShape.ASCENDING_WEST) {
+                if (!(Boolean)var6.get(POWERED)) {
+                    return false;
+                } else {
+                    return var1.isReceivingRedstonePower(var2) ? true : this.isPoweredByOtherRails(var1, var2, var6, var3, var4 + 1);
+                }
+            } else {
+                return false;
+            }
+        } else {
+            return false;
+        }
     }
 
     @Override
-    protected void method_4737(World var1, int var2, int var3, int var4, int var5, int var6, Block var7) {
-        boolean var8 = var1.isAnyFacePowered(var2, var3, var4);
-        var8 = var8 || this.method_4780(var1, var2, var3, var4, var5, true, 0) || this.method_4780(var1, var2, var3, var4, var5, false, 0);
-        boolean var9 = false;
-        if (var8 && (var5 & 8) == 0) {
-            var1.method_4718(var2, var3, var4, var6 | 8, 3);
-            var9 = true;
-        } else if (!var8 && (var5 & 8) != 0) {
-            var1.method_4718(var2, var3, var4, var6, 3);
-            var9 = true;
-        }
-
-        if (var9) {
-            var1.notifyOfNeighborChange(var2, var3 - 1, var4, this);
-            if (var6 == 2 || var6 == 3 || var6 == 4 || var6 == 5) {
-                var1.notifyOfNeighborChange(var2, var3 + 1, var4, this);
+    protected void updateBlockState(World var1, BlockPos var2, BlockState var3, Block var4) {
+        boolean var5 = (Boolean)var3.get(POWERED);
+        boolean var6 = var1.isReceivingRedstonePower(var2)
+            || this.isPoweredByOtherRails(var1, var2, var3, true, 0)
+            || this.isPoweredByOtherRails(var1, var2, var3, false, 0);
+        if (var6 != var5) {
+            var1.setBlockState(var2, var3.with(POWERED, var6), 3);
+            var1.updateNeighborsAlways(var2.down(), this);
+            if (((RailShape)var3.get(SHAPE)).isAscending()) {
+                var1.updateNeighborsAlways(var2.up(), this);
             }
         }
+    }
+
+    @Override
+    public Property getShapeProperty() {
+        return SHAPE;
+    }
+
+    @Override
+    public BlockState stateFromData(int var1) {
+        return this.getDefaultState().with(SHAPE, RailShape.method_8626(var1 & 7)).with(POWERED, (var1 & 8) > 0);
+    }
+
+    @Override
+    public int getData(BlockState var1) {
+        int var2 = 0;
+        var2 |= ((RailShape)var1.get(SHAPE)).getId();
+        if ((Boolean)var1.get(POWERED)) {
+            var2 |= 8;
+        }
+
+        return var2;
+    }
+
+    @Override
+    protected StateManager appendProperties() {
+        return new StateManager(this, SHAPE, POWERED);
     }
 }
 

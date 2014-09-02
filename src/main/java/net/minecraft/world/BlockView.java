@@ -2,35 +2,32 @@ package net.minecraft.world;
 
 import net.fabricmc.api.EnvType;
 import net.fabricmc.api.Environment;
-import net.minecraft.class_5093;
-import net.minecraft.block.Block;
+import net.minecraft.block.BlockState;
 import net.minecraft.block.entity.BlockEntity;
+import net.minecraft.util.math.BlockPos;
+import net.minecraft.util.math.Direction;
 import net.minecraft.world.biome.Biome;
+import net.minecraft.world.level.LevelGeneratorType;
 
 public interface BlockView {
-    Block getBlock(int x, int y, int z);
-
-    BlockEntity getBlockEntity(int x, int y, int z);
+    BlockEntity getBlockEntity(BlockPos pos);
 
     @Environment(EnvType.CLIENT)
-    int getLightmapCoordinates(int x, int y, int z, int min);
+    int getLight(BlockPos pos, int minBlockLight);
 
-    int getBlockData(int x, int y, int z);
+    BlockState getBlockState(BlockPos pos);
 
-    class_5093 method_22399();
-
-    @Environment(EnvType.CLIENT)
-    boolean isAir(int x, int y, int z);
+    boolean isAir(BlockPos pos);
 
     @Environment(EnvType.CLIENT)
-    Biome getBiome(int x, int z);
-
-    @Environment(EnvType.CLIENT)
-    int getMaxBuildHeight();
+    Biome getBiome(BlockPos pos);
 
     @Environment(EnvType.CLIENT)
     boolean isEmpty();
 
-    int getStrongRedstonePower(int x, int y, int z, int direction);
+    int getStrongRedstonePower(BlockPos pos, Direction direction);
+
+    @Environment(EnvType.CLIENT)
+    LevelGeneratorType getGeneratorType();
 }
 

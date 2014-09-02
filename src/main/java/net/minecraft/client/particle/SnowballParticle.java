@@ -3,25 +3,19 @@ package net.minecraft.client.particle;
 import net.fabricmc.api.EnvType;
 import net.fabricmc.api.Environment;
 import net.minecraft.block.Blocks;
-import net.minecraft.client.render.Tessellator;
+import net.minecraft.client.MinecraftClient;
+import net.minecraft.client.render.BufferBuilder;
+import net.minecraft.entity.Entity;
 import net.minecraft.item.Item;
 import net.minecraft.world.World;
 
 @Environment(EnvType.CLIENT)
 public class SnowballParticle extends Particle {
-    public SnowballParticle(World var1, double var2, double var4, double var6, Item var8) {
+    protected SnowballParticle(World var1, double var2, double var4, double var6, Item var8) {
         this(var1, var2, var4, var6, var8, 0);
     }
 
-    public SnowballParticle(World var1, double var2, double var4, double var6, Item var8, int var9) {
-        super(var1, var2, var4, var6, 0.0, 0.0, 0.0);
-        this.method_5132(var8.getTexture(var9));
-        this.red = this.green = this.blue = 1.0F;
-        this.gravityStrength = Blocks.SNOW.particleGravity;
-        this.scale /= 2.0F;
-    }
-
-    public SnowballParticle(World var1, double var2, double var4, double var6, double var8, double var10, double var12, Item var14, int var15) {
+    protected SnowballParticle(World var1, double var2, double var4, double var6, double var8, double var10, double var12, Item var14, int var15) {
         this(var1, var2, var4, var6, var14, var15);
         this.velocityX *= 0.1F;
         this.velocityY *= 0.1F;
@@ -31,33 +25,41 @@ public class SnowballParticle extends Particle {
         this.velocityZ += var12;
     }
 
-    @Override
-    public int getLayer() {
-        return 2;
+    protected SnowballParticle(World var1, double var2, double var4, double var6, Item var8, int var9) {
+        super(var1, var2, var4, var6, 0.0, 0.0, 0.0);
+        this.setTexture(MinecraftClient.getInstance().getItemRenderer().getModels().getSprite(var8, var9));
+        this.red = this.green = this.blue = 1.0F;
+        this.gravityStrength = Blocks.SNOW.particleGravity;
+        this.scale /= 2.0F;
     }
 
     @Override
-    public void method_1283(Tessellator var1, float var2, float var3, float var4, float var5, float var6, float var7) {
-        float var8 = (this.field_5935 + this.field_1725 / 4.0F) / 16.0F;
-        float var9 = var8 + 0.015609375F;
-        float var10 = (this.field_5936 + this.field_1726 / 4.0F) / 16.0F;
-        float var11 = var10 + 0.015609375F;
-        float var12 = 0.1F * this.scale;
-        if (this.field_5934 != null) {
-            var8 = this.field_5934.getFrameU(this.field_1725 / 4.0F * 16.0F);
-            var9 = this.field_5934.getFrameU((this.field_1725 + 1.0F) / 4.0F * 16.0F);
-            var10 = this.field_5934.getFrameV(this.field_1726 / 4.0F * 16.0F);
-            var11 = this.field_5934.getFrameV((this.field_1726 + 1.0F) / 4.0F * 16.0F);
+    public int getLayer() {
+        return 1;
+    }
+
+    @Override
+    public void draw(BufferBuilder var1, Entity var2, float var3, float var4, float var5, float var6, float var7, float var8) {
+        float var9 = (this.field_5935 + this.field_1725 / 4.0F) / 16.0F;
+        float var10 = var9 + 0.015609375F;
+        float var11 = (this.field_5936 + this.field_1726 / 4.0F) / 16.0F;
+        float var12 = var11 + 0.015609375F;
+        float var13 = 0.1F * this.scale;
+        if (this.sprite != null) {
+            var9 = this.sprite.getFrameU(this.field_1725 / 4.0F * 16.0F);
+            var10 = this.sprite.getFrameU((this.field_1725 + 1.0F) / 4.0F * 16.0F);
+            var11 = this.sprite.getFrameV(this.field_1726 / 4.0F * 16.0F);
+            var12 = this.sprite.getFrameV((this.field_1726 + 1.0F) / 4.0F * 16.0F);
         }
 
-        float var13 = (float)(this.prevX + (this.x - this.prevX) * var2 - field_1722);
-        float var14 = (float)(this.prevY + (this.y - this.prevY) * var2 - field_1723);
-        float var15 = (float)(this.prevZ + (this.z - this.prevZ) * var2 - field_1724);
-        var1.color(this.red, this.green, this.blue);
-        var1.vertex(var13 - var3 * var12 - var6 * var12, var14 - var4 * var12, var15 - var5 * var12 - var7 * var12, var8, var11);
-        var1.vertex(var13 - var3 * var12 + var6 * var12, var14 + var4 * var12, var15 - var5 * var12 + var7 * var12, var8, var10);
-        var1.vertex(var13 + var3 * var12 + var6 * var12, var14 + var4 * var12, var15 + var5 * var12 + var7 * var12, var9, var10);
-        var1.vertex(var13 + var3 * var12 - var6 * var12, var14 - var4 * var12, var15 + var5 * var12 - var7 * var12, var9, var11);
+        float var14 = (float)(this.prevX + (this.x - this.prevX) * var3 - field_1722);
+        float var15 = (float)(this.prevY + (this.y - this.prevY) * var3 - field_1723);
+        float var16 = (float)(this.prevZ + (this.z - this.prevZ) * var3 - field_1724);
+        var1.method_21803(this.red, this.green, this.blue);
+        var1.method_9728(var14 - var4 * var13 - var7 * var13, var15 - var5 * var13, var16 - var6 * var13 - var8 * var13, var9, var12);
+        var1.method_9728(var14 - var4 * var13 + var7 * var13, var15 + var5 * var13, var16 - var6 * var13 + var8 * var13, var9, var11);
+        var1.method_9728(var14 + var4 * var13 + var7 * var13, var15 + var5 * var13, var16 + var6 * var13 + var8 * var13, var10, var11);
+        var1.method_9728(var14 + var4 * var13 - var7 * var13, var15 - var5 * var13, var16 + var6 * var13 - var8 * var13, var10, var12);
     }
 }
 

@@ -1,7 +1,8 @@
 package net.minecraft.entity.ai.goal;
 
 import net.minecraft.entity.PathAwareEntity;
-import net.minecraft.util.math.MathHelper;
+import net.minecraft.entity.ai.pathing.MobNavigation;
+import net.minecraft.util.math.BlockPos;
 import net.minecraft.village.Village;
 import net.minecraft.village.VillageDoor;
 
@@ -11,6 +12,9 @@ public class RestrictOpenDoorGoal extends Goal {
 
     public RestrictOpenDoorGoal(PathAwareEntity var1) {
         this.entity = var1;
+        if (!(var1.getNavigation() instanceof MobNavigation)) {
+            throw new IllegalArgumentException("Unsupported mob type for RestrictOpenDoorGoal");
+        }
     }
 
     @Override
@@ -19,37 +23,31 @@ public class RestrictOpenDoorGoal extends Goal {
             return false;
         }
 
-        Village var1 = this.entity
-            .world
-            .villageState
-            .method_2841(MathHelper.floor(this.entity.x), MathHelper.floor(this.entity.y), MathHelper.floor(this.entity.z), 16);
-        if (var1 == null) {
+        BlockPos var1 = new BlockPos(this.entity);
+        Village var2 = this.entity.world.getVillageState().method_11062(var1, 16);
+        if (var2 == null) {
             return false;
         }
 
-        this.door = var1.method_2819(MathHelper.floor(this.entity.x), MathHelper.floor(this.entity.y), MathHelper.floor(this.entity.z));
-        return this.door == null
-            ? false
-            : this.door.method_2808(MathHelper.floor(this.entity.x), MathHelper.floor(this.entity.y), MathHelper.floor(this.entity.z)) < 2.25;
+        this.door = var2.method_11055(var1);
+        return this.door == null ? false : this.door.method_11045(var1) < 2.25;
     }
 
     @Override
     public boolean shouldContinue() {
-        return this.entity.world.isDay()
-            ? false
-            : !this.door.field_3667 && this.door.method_2804(MathHelper.floor(this.entity.x), MathHelper.floor(this.entity.z));
+        return this.entity.world.isDay() ? false : !this.door.method_11051() && this.door.method_11046(new BlockPos(this.entity));
     }
 
     @Override
     public void start() {
-        this.entity.getNavigation().method_2782(false);
-        this.entity.getNavigation().method_2784(false);
+        ((MobNavigation)this.entity.getNavigation()).setCanPathThroughDoors(false);
+        ((MobNavigation)this.entity.getNavigation()).setCanEnterOpenDoors(false);
     }
 
     @Override
     public void stop() {
-        this.entity.getNavigation().method_2782(true);
-        this.entity.getNavigation().method_2784(true);
+        ((MobNavigation)this.entity.getNavigation()).setCanPathThroughDoors(true);
+        ((MobNavigation)this.entity.getNavigation()).setCanEnterOpenDoors(true);
         this.door = null;
     }
 

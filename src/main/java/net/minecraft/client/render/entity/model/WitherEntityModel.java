@@ -13,35 +13,31 @@ public class WitherEntityModel extends EntityModel {
     private ModelPart[] field_5136;
     private ModelPart[] field_5137;
 
-    public WitherEntityModel() {
+    public WitherEntityModel(float var1) {
         this.textureWidth = 64;
         this.textureHeight = 64;
         this.field_5136 = new ModelPart[3];
         this.field_5136[0] = new ModelPart(this, 0, 16);
-        this.field_5136[0].addCuboid(-10.0F, 3.9F, -0.5F, 20, 3, 3);
+        this.field_5136[0].addCuboid(-10.0F, 3.9F, -0.5F, 20, 3, 3, var1);
         this.field_5136[1] = new ModelPart(this).setTextureSize(this.textureWidth, this.textureHeight);
         this.field_5136[1].setPivot(-2.0F, 6.9F, -0.5F);
-        this.field_5136[1].setTextureOffset(0, 22).addCuboid(0.0F, 0.0F, 0.0F, 3, 10, 3);
-        this.field_5136[1].setTextureOffset(24, 22).addCuboid(-4.0F, 1.5F, 0.5F, 11, 2, 2);
-        this.field_5136[1].setTextureOffset(24, 22).addCuboid(-4.0F, 4.0F, 0.5F, 11, 2, 2);
-        this.field_5136[1].setTextureOffset(24, 22).addCuboid(-4.0F, 6.5F, 0.5F, 11, 2, 2);
+        this.field_5136[1].setTextureOffset(0, 22).addCuboid(0.0F, 0.0F, 0.0F, 3, 10, 3, var1);
+        this.field_5136[1].setTextureOffset(24, 22).addCuboid(-4.0F, 1.5F, 0.5F, 11, 2, 2, var1);
+        this.field_5136[1].setTextureOffset(24, 22).addCuboid(-4.0F, 4.0F, 0.5F, 11, 2, 2, var1);
+        this.field_5136[1].setTextureOffset(24, 22).addCuboid(-4.0F, 6.5F, 0.5F, 11, 2, 2, var1);
         this.field_5136[2] = new ModelPart(this, 12, 22);
-        this.field_5136[2].addCuboid(0.0F, 0.0F, 0.0F, 3, 6, 3);
+        this.field_5136[2].addCuboid(0.0F, 0.0F, 0.0F, 3, 6, 3, var1);
         this.field_5137 = new ModelPart[3];
         this.field_5137[0] = new ModelPart(this, 0, 0);
-        this.field_5137[0].addCuboid(-4.0F, -4.0F, -4.0F, 8, 8, 8);
+        this.field_5137[0].addCuboid(-4.0F, -4.0F, -4.0F, 8, 8, 8, var1);
         this.field_5137[1] = new ModelPart(this, 32, 0);
-        this.field_5137[1].addCuboid(-4.0F, -4.0F, -4.0F, 6, 6, 6);
+        this.field_5137[1].addCuboid(-4.0F, -4.0F, -4.0F, 6, 6, 6, var1);
         this.field_5137[1].pivotX = -8.0F;
         this.field_5137[1].pivotY = 4.0F;
         this.field_5137[2] = new ModelPart(this, 32, 0);
-        this.field_5137[2].addCuboid(-4.0F, -4.0F, -4.0F, 6, 6, 6);
+        this.field_5137[2].addCuboid(-4.0F, -4.0F, -4.0F, 6, 6, 6, var1);
         this.field_5137[2].pivotX = 10.0F;
         this.field_5137[2].pivotY = 4.0F;
-    }
-
-    public int method_4276() {
-        return 32;
     }
 
     @Override

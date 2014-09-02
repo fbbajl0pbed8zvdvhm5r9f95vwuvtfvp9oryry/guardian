@@ -3,8 +3,6 @@ package net.minecraft.item;
 import java.util.List;
 import net.fabricmc.api.EnvType;
 import net.fabricmc.api.Environment;
-import net.minecraft.client.Texture;
-import net.minecraft.client.TextureRegistry;
 import net.minecraft.entity.effect.StatusEffect;
 import net.minecraft.entity.effect.StatusEffectInstance;
 import net.minecraft.entity.effect.StatusEffectStrings;
@@ -38,14 +36,6 @@ public class FishItem extends FoodItem {
         return FishType.get(var1) == FishType.PUFFERFISH ? StatusEffectStrings.WATER_BREATHING : null;
     }
 
-    @Environment(EnvType.CLIENT)
-    @Override
-    public void registerTextures(TextureRegistry var1) {
-        for (FishType var5 : FishType.values()) {
-            var5.method_6351(var1);
-        }
-    }
-
     @Override
     protected void eat(ItemStack var1, World var2, PlayerEntity var3) {
         FishType var4 = FishType.get(var1);
@@ -58,19 +48,6 @@ public class FishItem extends FoodItem {
         super.eat(var1, var2, var3);
     }
 
-    @Override
-    public String getTranslationKey(ItemStack var1) {
-        FishType var2 = FishType.get(var1);
-        return this.getTranslationKey() + "." + var2.getName() + "." + (this.cooked && var2.method_6359() ? "cooked" : "raw");
-    }
-
-    @Environment(EnvType.CLIENT)
-    @Override
-    public Texture getTexture(int var1) {
-        FishType var2 = FishType.get(var1);
-        return this.cooked && var2.method_6359() ? var2.method_6358() : var2.method_6357();
-    }
-
     @Environment(EnvType.CLIENT)
     @Override
     public void appendItemStacks(Item var1, ItemGroup var2, List var3) {
@@ -79,6 +56,12 @@ public class FishItem extends FoodItem {
                 var3.add(new ItemStack(this, 1, var7.getMeta()));
             }
         }
+    }
+
+    @Override
+    public String getTranslationKey(ItemStack var1) {
+        FishType var2 = FishType.get(var1);
+        return this.getTranslationKey() + "." + var2.getName() + "." + (this.cooked && var2.method_6359() ? "cooked" : "raw");
     }
 }
 

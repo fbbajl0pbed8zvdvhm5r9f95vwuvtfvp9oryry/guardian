@@ -1,16 +1,17 @@
 package net.minecraft.entity.vehicle;
 
-import net.minecraft.entity.ItemEntity;
+import net.minecraft.block.entity.LockableScreenHandlerFactory;
 import net.minecraft.entity.damage.DamageSource;
 import net.minecraft.entity.player.PlayerEntity;
-import net.minecraft.inventory.Inventory;
+import net.minecraft.inventory.ScreenHandlerLock;
 import net.minecraft.item.ItemStack;
 import net.minecraft.nbt.NbtCompound;
 import net.minecraft.nbt.NbtList;
 import net.minecraft.screen.ScreenHandler;
+import net.minecraft.util.ItemScatterer;
 import net.minecraft.world.World;
 
-public abstract class StorageMinecartEntity extends AbstractMinecartEntity implements Inventory {
+public abstract class StorageMinecartEntity extends AbstractMinecartEntity implements LockableScreenHandlerFactory {
     private ItemStack[] stacks = new ItemStack[36];
     private boolean field_6145 = true;
 
@@ -25,32 +26,7 @@ public abstract class StorageMinecartEntity extends AbstractMinecartEntity imple
     @Override
     public void dropItems(DamageSource var1) {
         super.dropItems(var1);
-
-        for (int var2 = 0; var2 < this.getInvSize(); var2++) {
-            ItemStack var3 = this.getInvStack(var2);
-            if (var3 != null) {
-                float var4 = this.random.nextFloat() * 0.8F + 0.1F;
-                float var5 = this.random.nextFloat() * 0.8F + 0.1F;
-                float var6 = this.random.nextFloat() * 0.8F + 0.1F;
-
-                while (var3.count > 0) {
-                    int var7 = this.random.nextInt(21) + 10;
-                    if (var7 > var3.count) {
-                        var7 = var3.count;
-                    }
-
-                    var3.count -= var7;
-                    ItemEntity var8 = new ItemEntity(
-                        this.world, this.x + var4, this.y + var5, this.z + var6, new ItemStack(var3.getItem(), var7, var3.getData())
-                    );
-                    float var9 = 0.05F;
-                    var8.velocityX = (float)this.random.nextGaussian() * var9;
-                    var8.velocityY = (float)this.random.nextGaussian() * var9 + 0.2F;
-                    var8.velocityZ = (float)this.random.nextGaussian() * var9;
-                    this.world.spawnEntity(var8);
-                }
-            }
-        }
+        ItemScatterer.spawn(this.world, this, this);
     }
 
     @Override
@@ -107,11 +83,11 @@ public abstract class StorageMinecartEntity extends AbstractMinecartEntity imple
     }
 
     @Override
-    public void method_2390() {
+    public void onInvOpen(PlayerEntity var1) {
     }
 
     @Override
-    public void method_2387() {
+    public void onInvClose(PlayerEntity var1) {
     }
 
     @Override
@@ -120,8 +96,8 @@ public abstract class StorageMinecartEntity extends AbstractMinecartEntity imple
     }
 
     @Override
-    public String getInvName() {
-        return this.hasCustomName() ? this.method_5427() : "container.minecart";
+    public String getTranslationKey() {
+        return this.hasCustomName() ? this.getCustomName() : "container.minecart";
     }
 
     @Override
@@ -138,35 +114,7 @@ public abstract class StorageMinecartEntity extends AbstractMinecartEntity imple
     @Override
     public void remove() {
         if (this.field_6145) {
-            for (int var1 = 0; var1 < this.getInvSize(); var1++) {
-                ItemStack var2 = this.getInvStack(var1);
-                if (var2 != null) {
-                    float var3 = this.random.nextFloat() * 0.8F + 0.1F;
-                    float var4 = this.random.nextFloat() * 0.8F + 0.1F;
-                    float var5 = this.random.nextFloat() * 0.8F + 0.1F;
-
-                    while (var2.count > 0) {
-                        int var6 = this.random.nextInt(21) + 10;
-                        if (var6 > var2.count) {
-                            var6 = var2.count;
-                        }
-
-                        var2.count -= var6;
-                        ItemEntity var7 = new ItemEntity(
-                            this.world, this.x + var3, this.y + var4, this.z + var5, new ItemStack(var2.getItem(), var6, var2.getData())
-                        );
-                        if (var2.hasNbt()) {
-                            var7.getItemStack().setNbt((NbtCompound)var2.getNbt().copy());
-                        }
-
-                        float var8 = 0.05F;
-                        var7.velocityX = (float)this.random.nextGaussian() * var8;
-                        var7.velocityY = (float)this.random.nextGaussian() * var8 + 0.2F;
-                        var7.velocityZ = (float)this.random.nextGaussian() * var8;
-                        this.world.spawnEntity(var7);
-                    }
-                }
-            }
+            ItemScatterer.spawn(this.world, this, this);
         }
 
         super.remove();
@@ -220,6 +168,41 @@ public abstract class StorageMinecartEntity extends AbstractMinecartEntity imple
         this.velocityX *= var2;
         this.velocityY *= 0.0;
         this.velocityZ *= var2;
+    }
+
+    @Override
+    public int getProperty(int var1) {
+        return 0;
+    }
+
+    @Override
+    public void setProperty(int var1, int var2) {
+    }
+
+    @Override
+    public int getProperties() {
+        return 0;
+    }
+
+    @Override
+    public boolean hasLock() {
+        return false;
+    }
+
+    @Override
+    public void setLock(ScreenHandlerLock var1) {
+    }
+
+    @Override
+    public ScreenHandlerLock getLock() {
+        return ScreenHandlerLock.NONE;
+    }
+
+    @Override
+    public void clear() {
+        for (int var1 = 0; var1 < this.stacks.length; var1++) {
+            this.stacks[var1] = null;
+        }
     }
 }
 

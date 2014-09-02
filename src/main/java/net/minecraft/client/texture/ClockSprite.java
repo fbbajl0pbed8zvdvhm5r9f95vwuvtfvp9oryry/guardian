@@ -3,6 +3,7 @@ package net.minecraft.client.texture;
 import net.fabricmc.api.EnvType;
 import net.fabricmc.api.Environment;
 import net.minecraft.client.MinecraftClient;
+import net.minecraft.util.math.MathHelper;
 
 @Environment(EnvType.CLIENT)
 public class ClockSprite extends Sprite {
@@ -18,7 +19,7 @@ public class ClockSprite extends Sprite {
         if (!this.frames.isEmpty()) {
             MinecraftClient var1 = MinecraftClient.getInstance();
             double var2 = 0.0;
-            if (var1.world != null && var1.field_3805 != null) {
+            if (var1.world != null && var1.player != null) {
                 float var4 = var1.world.getSkyAngle(1.0F);
                 var2 = var4;
                 if (!var1.world.dimension.canPlayersSleep()) {
@@ -36,14 +37,7 @@ public class ClockSprite extends Sprite {
                 var7--;
             }
 
-            if (var7 < -1.0) {
-                var7 = -1.0;
-            }
-
-            if (var7 > 1.0) {
-                var7 = 1.0;
-            }
-
+            var7 = MathHelper.clamp(var7, -1.0, 1.0);
             this.field_2147 += var7 * 0.1;
             this.field_2147 *= 0.8;
             this.field_2146 = this.field_2146 + this.field_2147;

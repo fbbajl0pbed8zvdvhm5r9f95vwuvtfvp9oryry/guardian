@@ -1,7 +1,7 @@
 package net.minecraft.client;
 
+import com.google.common.collect.Lists;
 import java.net.InetAddress;
-import java.util.ArrayList;
 import java.util.Collections;
 import java.util.List;
 import net.fabricmc.api.EnvType;
@@ -11,7 +11,7 @@ import net.minecraft.server.LanServerPinger;
 
 @Environment(EnvType.CLIENT)
 public class class_608 {
-    private ArrayList field_2225 = new ArrayList();
+    private List field_11344 = Lists.newArrayList();
     boolean field_2224;
 
     public synchronized boolean method_1658() {
@@ -23,7 +23,7 @@ public class class_608 {
     }
 
     public synchronized List method_1661() {
-        return Collections.unmodifiableList(this.field_2225);
+        return Collections.unmodifiableList(this.field_11344);
     }
 
     public synchronized void method_1659(String var1, InetAddress var2) {
@@ -33,7 +33,7 @@ public class class_608 {
             var4 = var2.getHostAddress() + ":" + var4;
             boolean var5 = false;
 
-            for (ServerEntry var7 : this.field_2225) {
+            for (ServerEntry var7 : this.field_11344) {
                 if (var7.getAddress().equals(var4)) {
                     var7.updateTime();
                     var5 = true;
@@ -42,7 +42,7 @@ public class class_608 {
             }
 
             if (!var5) {
-                this.field_2225.add(new ServerEntry(var3, var4));
+                this.field_11344.add(new ServerEntry(var3, var4));
                 this.field_2224 = true;
             }
         }

@@ -3,81 +3,60 @@ package net.minecraft.block;
 import java.util.Random;
 import net.fabricmc.api.EnvType;
 import net.fabricmc.api.Environment;
+import net.minecraft.class_2195;
 import net.minecraft.block.material.Material;
-import net.minecraft.client.Texture;
-import net.minecraft.client.TextureRegistry;
+import net.minecraft.entity.LivingEntity;
 import net.minecraft.item.Item;
+import net.minecraft.state.StateManager;
+import net.minecraft.state.property.EnumProperty;
+import net.minecraft.util.math.BlockPos;
+import net.minecraft.util.math.Direction;
 import net.minecraft.world.World;
 
 public class MushroomBlock extends Block {
-    private static final String[] field_5563 = new String[]{"skin_brown", "skin_red"};
-    private final int field_285;
-    @Environment(EnvType.CLIENT)
-    private Texture[] field_5564;
-    @Environment(EnvType.CLIENT)
-    private Texture field_5565;
-    @Environment(EnvType.CLIENT)
-    private Texture field_5566;
+    public static final EnumProperty VARIANT = EnumProperty.of("variant", class_2195.class);
+    private final Block block;
 
-    public MushroomBlock(Material var1, int var2) {
+    public MushroomBlock(Material var1, Block var2) {
         super(var1);
-        this.field_285 = var2;
-    }
-
-    @Environment(EnvType.CLIENT)
-    @Override
-    public Texture getTexture(int var1, int var2) {
-        if (var2 == 10 && var1 > 1) {
-            return this.field_5565;
-        } else if (var2 >= 1 && var2 <= 9 && var1 == 1) {
-            return this.field_5564[this.field_285];
-        } else if (var2 >= 1 && var2 <= 3 && var1 == 2) {
-            return this.field_5564[this.field_285];
-        } else if (var2 >= 7 && var2 <= 9 && var1 == 3) {
-            return this.field_5564[this.field_285];
-        } else if ((var2 == 1 || var2 == 4 || var2 == 7) && var1 == 4) {
-            return this.field_5564[this.field_285];
-        } else if ((var2 == 3 || var2 == 6 || var2 == 9) && var1 == 5) {
-            return this.field_5564[this.field_285];
-        } else if (var2 == 14) {
-            return this.field_5564[this.field_285];
-        } else {
-            return var2 == 15 ? this.field_5565 : this.field_5566;
-        }
+        this.setDefaultState(this.stateManager.getDefaultState().with(VARIANT, class_2195.ALL_OUTSIDE));
+        this.block = var2;
     }
 
     @Override
     public int getDropCount(Random var1) {
-        int var2 = var1.nextInt(10) - 7;
-        if (var2 < 0) {
-            var2 = 0;
-        }
-
-        return var2;
+        return Math.max(0, var1.nextInt(10) - 7);
     }
 
     @Override
-    public Item method_398(int var1, Random var2, int var3) {
-        return Item.byRawId(Block.getIdByBlock(Blocks.BROWN_MUSHROOM) + this.field_285);
+    public Item getDropItem(BlockState var1, Random var2, int var3) {
+        return Item.fromBlock(this.block);
     }
 
     @Environment(EnvType.CLIENT)
     @Override
-    public Item method_407(World var1, int var2, int var3, int var4) {
-        return Item.byRawId(Block.getIdByBlock(Blocks.BROWN_MUSHROOM) + this.field_285);
+    public Item getPickItem(World var1, BlockPos var2) {
+        return Item.fromBlock(this.block);
     }
 
-    @Environment(EnvType.CLIENT)
     @Override
-    public void registerTextures(TextureRegistry var1) {
-        this.field_5564 = new Texture[field_5563.length];
+    public BlockState getStateFromData(World var1, BlockPos var2, Direction var3, float var4, float var5, float var6, int var7, LivingEntity var8) {
+        return this.getDefaultState();
+    }
 
-        for (int var2 = 0; var2 < this.field_5564.length; var2++) {
-            this.field_5564[var2] = var1.registerTexture(this.getTextureName() + "_" + field_5563[var2]);
-        }
+    @Override
+    public BlockState stateFromData(int var1) {
+        return this.getDefaultState().with(VARIANT, class_2195.method_8800(var1));
+    }
 
-        this.field_5566 = var1.registerTexture(this.getTextureName() + "_" + "inside");
-        this.field_5565 = var1.registerTexture(this.getTextureName() + "_" + "skin_stem");
+    @Override
+    public int getData(BlockState var1) {
+        return ((class_2195)var1.get(VARIANT)).method_8799();
+    }
+
+    @Override
+    protected StateManager appendProperties() {
+        return new StateManager(this, VARIANT);
     }
 }
 

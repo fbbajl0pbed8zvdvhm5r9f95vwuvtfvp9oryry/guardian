@@ -7,6 +7,7 @@ import net.minecraft.entity.attribute.EntityAttributes;
 import net.minecraft.entity.effect.StatusEffect;
 import net.minecraft.entity.effect.StatusEffectInstance;
 import net.minecraft.world.Difficulty;
+import net.minecraft.world.LocalDifficulty;
 import net.minecraft.world.World;
 
 public class CaveSpiderEntity extends SpiderEntity {
@@ -26,9 +27,9 @@ public class CaveSpiderEntity extends SpiderEntity {
         if (super.tryAttack(var1)) {
             if (var1 instanceof LivingEntity) {
                 byte var2 = 0;
-                if (this.world.difficulty == Difficulty.NORMAL) {
+                if (this.world.getGlobalDifficulty() == Difficulty.NORMAL) {
                     var2 = 7;
-                } else if (this.world.difficulty == Difficulty.HARD) {
+                } else if (this.world.getGlobalDifficulty() == Difficulty.HARD) {
                     var2 = 15;
                 }
 
@@ -44,8 +45,13 @@ public class CaveSpiderEntity extends SpiderEntity {
     }
 
     @Override
-    public EntityData method_6156(EntityData var1) {
-        return var1;
+    public EntityData initialize(LocalDifficulty var1, EntityData var2) {
+        return var2;
+    }
+
+    @Override
+    public float getEyeHeight() {
+        return 0.45F;
     }
 }
 

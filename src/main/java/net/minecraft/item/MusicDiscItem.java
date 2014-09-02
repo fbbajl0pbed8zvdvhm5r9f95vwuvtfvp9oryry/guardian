@@ -1,39 +1,36 @@
 package net.minecraft.item;
 
-import java.util.HashMap;
+import com.google.common.collect.Maps;
 import java.util.List;
 import java.util.Map;
 import net.fabricmc.api.EnvType;
 import net.fabricmc.api.Environment;
+import net.minecraft.block.BlockState;
 import net.minecraft.block.Blocks;
 import net.minecraft.block.JukeboxBlock;
-import net.minecraft.client.Texture;
 import net.minecraft.entity.player.PlayerEntity;
 import net.minecraft.item.itemgroup.ItemGroup;
 import net.minecraft.util.CommonI18n;
 import net.minecraft.util.Rarity;
+import net.minecraft.util.math.BlockPos;
+import net.minecraft.util.math.Direction;
 import net.minecraft.world.World;
 
 public class MusicDiscItem extends Item {
-    private static final Map records = new HashMap();
+    private static final Map records = Maps.newHashMap();
     public final String recordType;
 
     protected MusicDiscItem(String var1) {
         this.recordType = var1;
         this.maxCount = 1;
         this.setItemGroup(ItemGroup.MISC);
-        records.put(var1, this);
-    }
-
-    @Environment(EnvType.CLIENT)
-    @Override
-    public Texture getTexture(int var1) {
-        return this.texture;
+        records.put("records." + var1, this);
     }
 
     @Override
-    public boolean method_3355(ItemStack var1, PlayerEntity var2, World var3, int var4, int var5, int var6, int var7, float var8, float var9, float var10) {
-        if (var3.getBlock(var4, var5, var6) != Blocks.JUKEBOX || var3.getBlockData(var4, var5, var6) != 0) {
+    public boolean use(ItemStack var1, PlayerEntity var2, World var3, BlockPos var4, Direction var5, float var6, float var7, float var8) {
+        BlockState var9 = var3.getBlockState(var4);
+        if (var9.getBlock() != Blocks.JUKEBOX || (Boolean)var9.get(JukeboxBlock.HAS_RECORD)) {
             return false;
         }
 
@@ -41,15 +38,10 @@ public class MusicDiscItem extends Item {
             return true;
         }
 
-        ((JukeboxBlock)Blocks.JUKEBOX).method_369(var3, var4, var5, var6, var1);
-        var3.dispatchEvent(null, 1005, var4, var5, var6, Item.getRawId(this));
+        ((JukeboxBlock)Blocks.JUKEBOX).setRecord(var3, var4, var9, var1);
+        var3.syncWorldEvent(null, 1005, var4, Item.getRawId(this));
         var1.count--;
         return true;
-    }
-
-    @Override
-    public Rarity getRarity(ItemStack var1) {
-        return Rarity.RARE;
     }
 
     @Environment(EnvType.CLIENT)
@@ -61,6 +53,11 @@ public class MusicDiscItem extends Item {
     @Environment(EnvType.CLIENT)
     public String getDescription() {
         return CommonI18n.translate("item.record." + this.recordType + ".desc");
+    }
+
+    @Override
+    public Rarity getRarity(ItemStack var1) {
+        return Rarity.RARE;
     }
 
     @Environment(EnvType.CLIENT)

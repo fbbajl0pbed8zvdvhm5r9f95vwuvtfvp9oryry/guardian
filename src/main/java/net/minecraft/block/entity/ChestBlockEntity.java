@@ -5,16 +5,21 @@ import net.fabricmc.api.Environment;
 import net.minecraft.block.Block;
 import net.minecraft.block.ChestBlock;
 import net.minecraft.entity.player.PlayerEntity;
+import net.minecraft.entity.player.PlayerInventory;
 import net.minecraft.inventory.DoubleInventory;
 import net.minecraft.inventory.Inventory;
 import net.minecraft.item.ItemStack;
 import net.minecraft.nbt.NbtCompound;
 import net.minecraft.nbt.NbtList;
 import net.minecraft.screen.ChestScreenHandler;
+import net.minecraft.screen.ScreenHandler;
+import net.minecraft.util.Tickable;
+import net.minecraft.util.math.BlockPos;
 import net.minecraft.util.math.Box;
+import net.minecraft.util.math.Direction;
 
-public class ChestBlockEntity extends BlockEntity implements Inventory {
-    private ItemStack[] inventoryStacks = new ItemStack[36];
+public class ChestBlockEntity extends LockableContainerBlockEntity implements Tickable, Inventory {
+    private ItemStack[] inventoryStacks = new ItemStack[27];
     public boolean neighborChestsChecked;
     public ChestBlockEntity neighborChestNorth;
     public ChestBlockEntity neighborChestEast;
@@ -90,7 +95,7 @@ public class ChestBlockEntity extends BlockEntity implements Inventory {
     }
 
     @Override
-    public String getInvName() {
+    public String getTranslationKey() {
         return this.hasCustomName() ? this.translationKey : "container.chest";
     }
 
@@ -148,7 +153,9 @@ public class ChestBlockEntity extends BlockEntity implements Inventory {
 
     @Override
     public boolean canPlayerUseInv(PlayerEntity var1) {
-        return this.world.getBlockEntity(this.x, this.y, this.z) != this ? false : !(var1.squaredDistanceTo(this.x + 0.5, this.y + 0.5, this.z + 0.5) > 64.0);
+        return this.world.getBlockEntity(this.pos) != this
+            ? false
+            : !(var1.squaredDistanceTo(this.pos.getX() + 0.5, this.pos.getY() + 0.5, this.pos.getZ() + 0.5) > 64.0);
     }
 
     @Override
@@ -157,28 +164,28 @@ public class ChestBlockEntity extends BlockEntity implements Inventory {
         this.neighborChestsChecked = false;
     }
 
-    private void method_4205(ChestBlockEntity var1, int var2) {
+    private void neighborChestSanityCheck(ChestBlockEntity var1, Direction var2) {
         if (var1.isRemoved()) {
             this.neighborChestsChecked = false;
         } else if (this.neighborChestsChecked) {
             switch (var2) {
-                case 0:
-                    if (this.neighborChestSouth != var1) {
-                        this.neighborChestsChecked = false;
-                    }
-                    break;
-                case 1:
-                    if (this.neighborChestWest != var1) {
-                        this.neighborChestsChecked = false;
-                    }
-                    break;
-                case 2:
+                case NORTH:
                     if (this.neighborChestNorth != var1) {
                         this.neighborChestsChecked = false;
                     }
                     break;
-                case 3:
+                case SOUTH:
+                    if (this.neighborChestSouth != var1) {
+                        this.neighborChestsChecked = false;
+                    }
+                    break;
+                case EAST:
                     if (this.neighborChestEast != var1) {
+                        this.neighborChestsChecked = false;
+                    }
+                    break;
+                case WEST:
+                    if (this.neighborChestWest != var1) {
                         this.neighborChestsChecked = false;
                     }
             }
@@ -188,66 +195,52 @@ public class ChestBlockEntity extends BlockEntity implements Inventory {
     public void checkNeighborChests() {
         if (!this.neighborChestsChecked) {
             this.neighborChestsChecked = true;
-            this.neighborChestNorth = null;
-            this.neighborChestEast = null;
-            this.neighborChestWest = null;
-            this.neighborChestSouth = null;
-            if (this.method_4804(this.x - 1, this.y, this.z)) {
-                this.neighborChestWest = (ChestBlockEntity)this.world.getBlockEntity(this.x - 1, this.y, this.z);
-            }
-
-            if (this.method_4804(this.x + 1, this.y, this.z)) {
-                this.neighborChestEast = (ChestBlockEntity)this.world.getBlockEntity(this.x + 1, this.y, this.z);
-            }
-
-            if (this.method_4804(this.x, this.y, this.z - 1)) {
-                this.neighborChestNorth = (ChestBlockEntity)this.world.getBlockEntity(this.x, this.y, this.z - 1);
-            }
-
-            if (this.method_4804(this.x, this.y, this.z + 1)) {
-                this.neighborChestSouth = (ChestBlockEntity)this.world.getBlockEntity(this.x, this.y, this.z + 1);
-            }
-
-            if (this.neighborChestNorth != null) {
-                this.neighborChestNorth.method_4205(this, 0);
-            }
-
-            if (this.neighborChestSouth != null) {
-                this.neighborChestSouth.method_4205(this, 2);
-            }
-
-            if (this.neighborChestEast != null) {
-                this.neighborChestEast.method_4205(this, 1);
-            }
-
-            if (this.neighborChestWest != null) {
-                this.neighborChestWest.method_4205(this, 3);
-            }
+            this.neighborChestWest = this.getNeighborChest(Direction.WEST);
+            this.neighborChestEast = this.getNeighborChest(Direction.EAST);
+            this.neighborChestNorth = this.getNeighborChest(Direction.NORTH);
+            this.neighborChestSouth = this.getNeighborChest(Direction.SOUTH);
         }
     }
 
-    private boolean method_4804(int var1, int var2, int var3) {
-        Block var4 = this.world.getBlock(var1, var2, var3);
-        return var4 instanceof ChestBlock && ((ChestBlock)var4).type == this.getChestType();
+    protected ChestBlockEntity getNeighborChest(Direction var1) {
+        BlockPos var2 = this.pos.offset(var1);
+        if (this.isChest(var2)) {
+            BlockEntity var3 = this.world.getBlockEntity(var2);
+            if (var3 instanceof ChestBlockEntity) {
+                ChestBlockEntity var4 = (ChestBlockEntity)var3;
+                var4.neighborChestSanityCheck(this, var1.getOpposite());
+                return var4;
+            }
+        }
+
+        return null;
+    }
+
+    private boolean isChest(BlockPos var1) {
+        if (this.world == null) {
+            return false;
+        }
+
+        Block var2 = this.world.getBlockState(var1).getBlock();
+        return var2 instanceof ChestBlock && ((ChestBlock)var2).type == this.getChestType();
     }
 
     @Override
-    public void method_545() {
-        super.method_545();
+    public void tick() {
         this.checkNeighborChests();
+        int var1 = this.pos.getX();
+        int var2 = this.pos.getY();
+        int var3 = this.pos.getZ();
         this.ticksOpen++;
-        if (!this.world.isClient && this.viewerCount != 0 && (this.ticksOpen + this.x + this.y + this.z) % 200 == 0) {
+        if (!this.world.isClient && this.viewerCount != 0 && (this.ticksOpen + var1 + var2 + var3) % 200 == 0) {
             this.viewerCount = 0;
-            float var1 = 5.0F;
+            float var4 = 5.0F;
 
-            for (PlayerEntity var4 : this.world
-                .getEntitiesInBox(
-                    PlayerEntity.class,
-                    Box.method_22400().method_22403(this.x - var1, this.y - var1, this.z - var1, this.x + 1 + var1, this.y + 1 + var1, this.z + 1 + var1)
-                )) {
-                if (var4.openScreenHandler instanceof ChestScreenHandler) {
-                    Inventory var5 = ((ChestScreenHandler)var4.openScreenHandler).getInventory();
-                    if (var5 == this || var5 instanceof DoubleInventory && ((DoubleInventory)var5).isPart(this)) {
+            for (PlayerEntity var7 : this.world
+                .getEntitiesInBox(PlayerEntity.class, new Box(var1 - var4, var2 - var4, var3 - var4, var1 + 1 + var4, var2 + 1 + var4, var3 + 1 + var4))) {
+                if (var7.openScreenHandler instanceof ChestScreenHandler) {
+                    Inventory var8 = ((ChestScreenHandler)var7.openScreenHandler).getInventory();
+                    if (var8 == this || var8 instanceof DoubleInventory && ((DoubleInventory)var8).isPart(this)) {
                         this.viewerCount++;
                     }
                 }
@@ -255,46 +248,46 @@ public class ChestBlockEntity extends BlockEntity implements Inventory {
         }
 
         this.animationAnglePrev = this.animationAngle;
-        float var8 = 0.1F;
+        float var11 = 0.1F;
         if (this.viewerCount > 0 && this.animationAngle == 0.0F && this.neighborChestNorth == null && this.neighborChestWest == null) {
-            double var9 = this.x + 0.5;
-            double var12 = this.z + 0.5;
+            double var12 = var1 + 0.5;
+            double var15 = var3 + 0.5;
             if (this.neighborChestSouth != null) {
-                var12 += 0.5;
+                var15 += 0.5;
             }
 
             if (this.neighborChestEast != null) {
-                var9 += 0.5;
+                var12 += 0.5;
             }
 
-            this.world.playSound(var9, this.y + 0.5, var12, "random.chestopen", 0.5F, this.world.random.nextFloat() * 0.1F + 0.9F);
+            this.world.playSound(var12, var2 + 0.5, var15, "random.chestopen", 0.5F, this.world.random.nextFloat() * 0.1F + 0.9F);
         }
 
         if (this.viewerCount == 0 && this.animationAngle > 0.0F || this.viewerCount > 0 && this.animationAngle < 1.0F) {
-            float var10 = this.animationAngle;
+            float var13 = this.animationAngle;
             if (this.viewerCount > 0) {
-                this.animationAngle += var8;
+                this.animationAngle += var11;
             } else {
-                this.animationAngle -= var8;
+                this.animationAngle -= var11;
             }
 
             if (this.animationAngle > 1.0F) {
                 this.animationAngle = 1.0F;
             }
 
-            float var11 = 0.5F;
-            if (this.animationAngle < var11 && var10 >= var11 && this.neighborChestNorth == null && this.neighborChestWest == null) {
-                double var13 = this.x + 0.5;
-                double var6 = this.z + 0.5;
+            float var14 = 0.5F;
+            if (this.animationAngle < var14 && var13 >= var14 && this.neighborChestNorth == null && this.neighborChestWest == null) {
+                double var16 = var1 + 0.5;
+                double var9 = var3 + 0.5;
                 if (this.neighborChestSouth != null) {
-                    var6 += 0.5;
+                    var9 += 0.5;
                 }
 
                 if (this.neighborChestEast != null) {
-                    var13 += 0.5;
+                    var16 += 0.5;
                 }
 
-                this.world.playSound(var13, this.y + 0.5, var6, "random.chestclosed", 0.5F, this.world.random.nextFloat() * 0.1F + 0.9F);
+                this.world.playSound(var16, var2 + 0.5, var9, "random.chestclosed", 0.5F, this.world.random.nextFloat() * 0.1F + 0.9F);
             }
 
             if (this.animationAngle < 0.0F) {
@@ -314,24 +307,26 @@ public class ChestBlockEntity extends BlockEntity implements Inventory {
     }
 
     @Override
-    public void method_2390() {
-        if (this.viewerCount < 0) {
-            this.viewerCount = 0;
-        }
+    public void onInvOpen(PlayerEntity var1) {
+        if (!var1.isSpectator()) {
+            if (this.viewerCount < 0) {
+                this.viewerCount = 0;
+            }
 
-        this.viewerCount++;
-        this.world.method_3654(this.x, this.y, this.z, this.getBlock(), 1, this.viewerCount);
-        this.world.notifyOfNeighborChange(this.x, this.y, this.z, this.getBlock());
-        this.world.notifyOfNeighborChange(this.x, this.y - 1, this.z, this.getBlock());
+            this.viewerCount++;
+            this.world.addBlockAction(this.pos, this.getBlock(), 1, this.viewerCount);
+            this.world.updateNeighborsAlways(this.pos, this.getBlock());
+            this.world.updateNeighborsAlways(this.pos.down(), this.getBlock());
+        }
     }
 
     @Override
-    public void method_2387() {
-        if (this.getBlock() instanceof ChestBlock) {
+    public void onInvClose(PlayerEntity var1) {
+        if (!var1.isSpectator() && this.getBlock() instanceof ChestBlock) {
             this.viewerCount--;
-            this.world.method_3654(this.x, this.y, this.z, this.getBlock(), 1, this.viewerCount);
-            this.world.notifyOfNeighborChange(this.x, this.y, this.z, this.getBlock());
-            this.world.notifyOfNeighborChange(this.x, this.y - 1, this.z, this.getBlock());
+            this.world.addBlockAction(this.pos, this.getBlock(), 1, this.viewerCount);
+            this.world.updateNeighborsAlways(this.pos, this.getBlock());
+            this.world.updateNeighborsAlways(this.pos.down(), this.getBlock());
         }
     }
 
@@ -357,6 +352,37 @@ public class ChestBlockEntity extends BlockEntity implements Inventory {
         }
 
         return this.type;
+    }
+
+    @Override
+    public String getId() {
+        return "minecraft:chest";
+    }
+
+    @Override
+    public ScreenHandler createScreenHandler(PlayerInventory var1, PlayerEntity var2) {
+        return new ChestScreenHandler(var1, this, var2);
+    }
+
+    @Override
+    public int getProperty(int var1) {
+        return 0;
+    }
+
+    @Override
+    public void setProperty(int var1, int var2) {
+    }
+
+    @Override
+    public int getProperties() {
+        return 0;
+    }
+
+    @Override
+    public void clear() {
+        for (int var1 = 0; var1 < this.inventoryStacks.length; var1++) {
+            this.inventoryStacks[var1] = null;
+        }
     }
 }
 

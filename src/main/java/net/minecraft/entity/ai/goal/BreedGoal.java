@@ -3,6 +3,7 @@ package net.minecraft.entity.ai.goal;
 import java.util.List;
 import java.util.Random;
 import net.minecraft.advancement.AchievementsAndCriterions;
+import net.minecraft.client.particle.ParticleType;
 import net.minecraft.entity.ExperienceOrbEntity;
 import net.minecraft.entity.passive.AnimalEntity;
 import net.minecraft.entity.passive.CowEntity;
@@ -58,7 +59,7 @@ public class BreedGoal extends Goal {
 
     private AnimalEntity findMate() {
         float var1 = 8.0F;
-        List var2 = this.world.getEntitiesInBox(this.animal.getClass(), this.animal.boundingBox.expand(var1, var1, var1));
+        List var2 = this.world.getEntitiesInBox(this.animal.getClass(), this.animal.getBoundingBox().expand(var1, var1, var1));
         double var3 = Double.MAX_VALUE;
         AnimalEntity var5 = null;
 
@@ -101,8 +102,8 @@ public class BreedGoal extends Goal {
                 double var7 = var3.nextGaussian() * 0.02;
                 double var9 = var3.nextGaussian() * 0.02;
                 this.world
-                    .spawnParticle(
-                        "heart",
+                    .addParticle(
+                        ParticleType.HEART,
                         this.animal.x + var3.nextFloat() * this.animal.width * 2.0F - this.animal.width,
                         this.animal.y + 0.5 + var3.nextFloat() * this.animal.height,
                         this.animal.z + var3.nextFloat() * this.animal.width * 2.0F - this.animal.width,

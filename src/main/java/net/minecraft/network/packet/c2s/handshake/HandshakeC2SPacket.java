@@ -7,7 +7,7 @@ import net.minecraft.network.Packet;
 import net.minecraft.network.listener.ServerHandshakePacketListener;
 import net.minecraft.util.PacketByteBuf;
 
-public class HandshakeC2SPacket extends Packet {
+public class HandshakeC2SPacket implements Packet {
     private int protocolVersion;
     private String address;
     private int port;
@@ -35,18 +35,13 @@ public class HandshakeC2SPacket extends Packet {
     @Override
     public void write(PacketByteBuf var1) {
         var1.writeVarInt(this.protocolVersion);
-        var1.method_7423(this.address);
+        var1.writeString(this.address);
         var1.writeShort(this.port);
         var1.writeVarInt(this.state.getId());
     }
 
     public void apply(ServerHandshakePacketListener var1) {
         var1.onHandshake(this);
-    }
-
-    @Override
-    public boolean method_7533() {
-        return true;
     }
 
     public NetworkState getIntendedState() {

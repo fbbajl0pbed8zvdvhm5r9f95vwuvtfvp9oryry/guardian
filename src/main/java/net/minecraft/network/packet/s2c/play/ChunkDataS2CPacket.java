@@ -1,9 +1,7 @@
 package net.minecraft.network.packet.s2c.play;
 
-import java.io.IOException;
-import java.util.zip.DataFormatException;
-import java.util.zip.Deflater;
-import java.util.zip.Inflater;
+import com.google.common.collect.Lists;
+import java.util.ArrayList;
 import net.fabricmc.api.EnvType;
 import net.fabricmc.api.Environment;
 import net.minecraft.network.Packet;
@@ -11,19 +9,13 @@ import net.minecraft.network.class_673;
 import net.minecraft.network.listener.ClientPlayPacketListener;
 import net.minecraft.util.PacketByteBuf;
 import net.minecraft.world.chunk.Chunk;
-import net.minecraft.world.chunk.ChunkNibbleArray;
 import net.minecraft.world.chunk.ChunkSection;
 
-public class ChunkDataS2CPacket extends Packet {
+public class ChunkDataS2CPacket implements Packet {
     private int chunkX;
     private int chunkZ;
-    private int sections;
-    private int field_8636;
-    private byte[] field_8637;
-    private byte[] field_8638;
+    private class_673 field_11610;
     private boolean isFullChunk;
-    private int field_8640;
-    private static byte[] field_8641 = new byte[196864];
 
     public ChunkDataS2CPacket() {
     }
@@ -32,24 +24,7 @@ public class ChunkDataS2CPacket extends Packet {
         this.chunkX = var1.chunkX;
         this.chunkZ = var1.chunkZ;
         this.isFullChunk = var2;
-        class_673 var4 = method_7754(var1, var2, var3);
-        Deflater var5 = new Deflater(-1);
-        this.field_8636 = var4.field_2490;
-        this.sections = var4.field_2489;
-
-        try {
-            this.field_8638 = var4.field_2488;
-            var5.setInput(var4.field_2488, 0, var4.field_2488.length);
-            var5.finish();
-            this.field_8637 = new byte[var4.field_2488.length];
-            this.field_8640 = var5.deflate(this.field_8637);
-        } finally {
-            var5.end();
-        }
-    }
-
-    public static int method_7756() {
-        return 196864;
+        this.field_11610 = method_10660(var1, var2, !var1.getWorld().dimension.hasNoSkylight(), var3);
     }
 
     @Override
@@ -57,36 +32,9 @@ public class ChunkDataS2CPacket extends Packet {
         this.chunkX = var1.readInt();
         this.chunkZ = var1.readInt();
         this.isFullChunk = var1.readBoolean();
-        this.sections = var1.readShort();
-        this.field_8636 = var1.readShort();
-        this.field_8640 = var1.readInt();
-        if (field_8641.length < this.field_8640) {
-            field_8641 = new byte[this.field_8640];
-        }
-
-        var1.readBytes(field_8641, 0, this.field_8640);
-        int var2 = 0;
-
-        for (int var3 = 0; var3 < 16; var3++) {
-            var2 += this.sections >> var3 & 1;
-        }
-
-        int var11 = 12288 * var2;
-        if (this.isFullChunk) {
-            var11 += 256;
-        }
-
-        this.field_8638 = new byte[var11];
-        Inflater var4 = new Inflater();
-        var4.setInput(field_8641, 0, this.field_8640);
-
-        try {
-            var4.inflate(this.field_8638);
-        } catch (DataFormatException var9) {
-            throw new IOException("Bad compressed data format");
-        } finally {
-            var4.end();
-        }
+        this.field_11610 = new class_673();
+        this.field_11610.field_2489 = var1.readShort();
+        this.field_11610.field_2488 = var1.readByteArray();
     }
 
     @Override
@@ -94,101 +42,72 @@ public class ChunkDataS2CPacket extends Packet {
         var1.writeInt(this.chunkX);
         var1.writeInt(this.chunkZ);
         var1.writeBoolean(this.isFullChunk);
-        var1.writeShort((short)(this.sections & 65535));
-        var1.writeShort((short)(this.field_8636 & 65535));
-        var1.writeInt(this.field_8640);
-        var1.writeBytes(this.field_8637, 0, this.field_8640);
+        var1.writeShort((short)(this.field_11610.field_2489 & 65535));
+        var1.writeByteArray(this.field_11610.field_2488);
     }
 
     public void apply(ClientPlayPacketListener var1) {
         var1.onChunkData(this);
     }
 
-    @Override
-    public String dataToString() {
-        return String.format(
-            "x=%d, z=%d, full=%b, sects=%d, add=%d, size=%d", this.chunkX, this.chunkZ, this.isFullChunk, this.sections, this.field_8636, this.field_8640
-        );
-    }
-
     @Environment(EnvType.CLIENT)
     public byte[] method_7757() {
-        return this.field_8638;
+        return this.field_11610.field_2488;
     }
 
-    public static class_673 method_7754(Chunk var0, boolean var1, int var2) {
-        int var3 = 0;
+    protected static int method_10659(int var0, boolean var1, boolean var2) {
+        int var3 = var0 * 2 * 16 * 16 * 16;
+        int var4 = var0 * 16 * 16 * 16 / 2;
+        int var5 = var1 ? var0 * 16 * 16 * 16 / 2 : 0;
+        int var6 = var2 ? 256 : 0;
+        return var3 + var4 + var5 + var6;
+    }
+
+    public static class_673 method_10660(Chunk var0, boolean var1, boolean var2, int var3) {
         ChunkSection[] var4 = var0.getBlockStorage();
-        int var5 = 0;
-        class_673 var6 = new class_673();
-        byte[] var7 = field_8641;
-        if (var1) {
-            var0.field_4738 = true;
-        }
+        class_673 var5 = new class_673();
+        ArrayList var6 = Lists.newArrayList();
 
-        for (int var8 = 0; var8 < var4.length; var8++) {
-            if (var4[var8] != null && (!var1 || !var4[var8].isEmpty()) && (var2 & 1 << var8) != 0) {
-                var6.field_2489 |= 1 << var8;
-                if (var4[var8].method_3944() != null) {
-                    var6.field_2490 |= 1 << var8;
-                    var5++;
-                }
+        for (int var7 = 0; var7 < var4.length; var7++) {
+            ChunkSection var8 = var4[var7];
+            if (var8 != null && (!var1 || !var8.isEmpty()) && (var3 & 1 << var7) != 0) {
+                var5.field_2489 |= 1 << var7;
+                var6.add(var8);
             }
         }
 
-        for (int var10 = 0; var10 < var4.length; var10++) {
-            if (var4[var10] != null && (!var1 || !var4[var10].isEmpty()) && (var2 & 1 << var10) != 0) {
-                byte[] var9 = var4[var10].getBlocks();
-                System.arraycopy(var9, 0, var7, var3, var9.length);
-                var3 += var9.length;
+        var5.field_2488 = new byte[method_10659(Integer.bitCount(var5.field_2489), var2, var1)];
+        int var15 = 0;
+
+        for (ChunkSection var9 : var6) {
+            char[] var10 = var9.getBlockStates();
+
+            for (char var14 : var10) {
+                var5.field_2488[var15++] = (byte)(var14 & 0xFF);
+                var5.field_2488[var15++] = (byte)(var14 >> '\b' & 0xFF);
             }
         }
 
-        for (int var11 = 0; var11 < var4.length; var11++) {
-            if (var4[var11] != null && (!var1 || !var4[var11].isEmpty()) && (var2 & 1 << var11) != 0) {
-                ChunkNibbleArray var16 = var4[var11].getBlockData();
-                System.arraycopy(var16.bytes, 0, var7, var3, var16.bytes.length);
-                var3 += var16.bytes.length;
-            }
+        for (ChunkSection var20 : var6) {
+            var15 = method_10661(var20.getBlockLight().getValue(), var5.field_2488, var15);
         }
 
-        for (int var12 = 0; var12 < var4.length; var12++) {
-            if (var4[var12] != null && (!var1 || !var4[var12].isEmpty()) && (var2 & 1 << var12) != 0) {
-                ChunkNibbleArray var17 = var4[var12].getBlockLight();
-                System.arraycopy(var17.bytes, 0, var7, var3, var17.bytes.length);
-                var3 += var17.bytes.length;
-            }
-        }
-
-        if (!var0.world.dimension.hasNoSkylight) {
-            for (int var13 = 0; var13 < var4.length; var13++) {
-                if (var4[var13] != null && (!var1 || !var4[var13].isEmpty()) && (var2 & 1 << var13) != 0) {
-                    ChunkNibbleArray var18 = var4[var13].getSkyLight();
-                    System.arraycopy(var18.bytes, 0, var7, var3, var18.bytes.length);
-                    var3 += var18.bytes.length;
-                }
-            }
-        }
-
-        if (var5 > 0) {
-            for (int var14 = 0; var14 < var4.length; var14++) {
-                if (var4[var14] != null && (!var1 || !var4[var14].isEmpty()) && var4[var14].method_3944() != null && (var2 & 1 << var14) != 0) {
-                    ChunkNibbleArray var19 = var4[var14].method_3944();
-                    System.arraycopy(var19.bytes, 0, var7, var3, var19.bytes.length);
-                    var3 += var19.bytes.length;
-                }
+        if (var2) {
+            for (ChunkSection var21 : var6) {
+                var15 = method_10661(var21.getSkyLight().getValue(), var5.field_2488, var15);
             }
         }
 
         if (var1) {
-            byte[] var15 = var0.getBiomeArray();
-            System.arraycopy(var15, 0, var7, var3, var15.length);
-            var3 += var15.length;
+            method_10661(var0.getBiomeArray(), var5.field_2488, var15);
         }
 
-        var6.field_2488 = new byte[var3];
-        System.arraycopy(var7, 0, var6.field_2488, 0, var3);
-        return var6;
+        return var5;
+    }
+
+    private static int method_10661(byte[] var0, byte[] var1, int var2) {
+        System.arraycopy(var0, 0, var1, var2, var0.length);
+        return var2 + var0.length;
     }
 
     @Environment(EnvType.CLIENT)
@@ -203,12 +122,7 @@ public class ChunkDataS2CPacket extends Packet {
 
     @Environment(EnvType.CLIENT)
     public int method_7760() {
-        return this.sections;
-    }
-
-    @Environment(EnvType.CLIENT)
-    public int method_7761() {
-        return this.field_8636;
+        return this.field_11610.field_2489;
     }
 
     @Environment(EnvType.CLIENT)

@@ -89,6 +89,16 @@ public class AbstractPropertiesHandler {
         }
     }
 
+    public long getLongOrDefault(String var1, long var2) {
+        try {
+            return Long.parseLong(this.getOrDefault(var1, "" + var2));
+        } catch (Exception var5) {
+            this.properties.setProperty(var1, "" + var2);
+            this.save();
+            return var2;
+        }
+    }
+
     public boolean getBooleanOrDefault(String var1, boolean var2) {
         try {
             return Boolean.parseBoolean(this.getOrDefault(var1, "" + var2));

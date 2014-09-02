@@ -67,7 +67,13 @@ public class TranslationStorage {
 
     private void load(List var1) {
         for (Resource var3 : var1) {
-            this.load(var3.getInputStream());
+            InputStream var4 = var3.getInputStream();
+
+            try {
+                this.load(var4);
+            } finally {
+                IOUtils.closeQuietly(var4);
+            }
         }
     }
 

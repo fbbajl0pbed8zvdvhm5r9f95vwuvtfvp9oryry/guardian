@@ -1,8 +1,12 @@
 package net.minecraft.block;
 
 import java.util.Random;
+import net.fabricmc.api.EnvType;
+import net.fabricmc.api.Environment;
 import net.minecraft.block.material.Material;
+import net.minecraft.client.render.RenderLayer;
 import net.minecraft.item.itemgroup.ItemGroup;
+import net.minecraft.util.math.BlockPos;
 import net.minecraft.util.math.Box;
 import net.minecraft.world.World;
 
@@ -20,8 +24,8 @@ public class PlantBlock extends Block {
     }
 
     @Override
-    public boolean canPlaceBlockAt(World var1, int var2, int var3, int var4) {
-        return super.canPlaceBlockAt(var1, var2, var3, var4) && this.canPlantOnTop(var1.getBlock(var2, var3 - 1, var4));
+    public boolean canBePlacedAtPos(World var1, BlockPos var2) {
+        return super.canBePlacedAtPos(var1, var2) && this.canPlantOnTop(var1.getBlockState(var2.down()).getBlock());
     }
 
     protected boolean canPlantOnTop(Block var1) {
@@ -29,30 +33,29 @@ public class PlantBlock extends Block {
     }
 
     @Override
-    public void onNeighborUpdate(World var1, int var2, int var3, int var4, Block var5) {
-        super.onNeighborUpdate(var1, var2, var3, var4, var5);
-        this.method_6464(var1, var2, var3, var4);
+    public void neighborUpdate(World var1, BlockPos var2, BlockState var3, Block var4) {
+        super.neighborUpdate(var1, var2, var3, var4);
+        this.plantAt(var1, var2, var3);
     }
 
     @Override
-    public void onTick(World var1, int var2, int var3, int var4, Random var5) {
-        this.method_6464(var1, var2, var3, var4);
+    public void onScheduledTick(World var1, BlockPos var2, BlockState var3, Random var4) {
+        this.plantAt(var1, var2, var3);
     }
 
-    protected void method_6464(World var1, int var2, int var3, int var4) {
-        if (!this.canStayPlaced(var1, var2, var3, var4)) {
-            this.canStayPlaced(var1, var2, var3, var4, var1.getBlockData(var2, var3, var4), 0);
-            var1.setBlock(var2, var3, var4, getById(0), 0, 2);
+    protected void plantAt(World var1, BlockPos var2, BlockState var3) {
+        if (!this.canPlantAt(var1, var2, var3)) {
+            this.dropAsItem(var1, var2, var3, 0);
+            var1.setBlockState(var2, Blocks.AIR.getDefaultState(), 3);
         }
     }
 
-    @Override
-    public boolean canStayPlaced(World var1, int var2, int var3, int var4) {
-        return this.canPlantOnTop(var1.getBlock(var2, var3 - 1, var4));
+    public boolean canPlantAt(World var1, BlockPos var2, BlockState var3) {
+        return this.canPlantOnTop(var1.getBlockState(var2.down()).getBlock());
     }
 
     @Override
-    public Box getBoundingBox(World var1, int var2, int var3, int var4) {
+    public Box getCollisionBox(World var1, BlockPos var2, BlockState var3) {
         return null;
     }
 
@@ -66,9 +69,10 @@ public class PlantBlock extends Block {
         return false;
     }
 
+    @Environment(EnvType.CLIENT)
     @Override
-    public int getBlockType() {
-        return 1;
+    public RenderLayer getRenderLayerType() {
+        return RenderLayer.CUTOUT;
     }
 }
 

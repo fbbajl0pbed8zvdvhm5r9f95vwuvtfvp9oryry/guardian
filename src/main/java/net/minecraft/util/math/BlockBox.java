@@ -1,5 +1,6 @@
 package net.minecraft.util.math;
 
+import com.google.common.base.Objects;
 import net.minecraft.nbt.NbtIntArray;
 
 public class BlockBox {
@@ -28,19 +29,23 @@ public class BlockBox {
         return new BlockBox(Integer.MAX_VALUE, Integer.MAX_VALUE, Integer.MAX_VALUE, Integer.MIN_VALUE, Integer.MIN_VALUE, Integer.MIN_VALUE);
     }
 
-    public static BlockBox rotated(int var0, int var1, int var2, int var3, int var4, int var5, int var6, int var7, int var8, int var9) {
+    public static BlockBox rotated(int var0, int var1, int var2, int var3, int var4, int var5, int var6, int var7, int var8, Direction var9) {
         switch (var9) {
-            case 0:
-                return new BlockBox(var0 + var3, var1 + var4, var2 + var5, var0 + var6 - 1 + var3, var1 + var7 - 1 + var4, var2 + var8 - 1 + var5);
-            case 1:
-                return new BlockBox(var0 - var8 + 1 + var5, var1 + var4, var2 + var3, var0 + var5, var1 + var7 - 1 + var4, var2 + var6 - 1 + var3);
-            case 2:
+            case NORTH:
                 return new BlockBox(var0 + var3, var1 + var4, var2 - var8 + 1 + var5, var0 + var6 - 1 + var3, var1 + var7 - 1 + var4, var2 + var5);
-            case 3:
+            case SOUTH:
+                return new BlockBox(var0 + var3, var1 + var4, var2 + var5, var0 + var6 - 1 + var3, var1 + var7 - 1 + var4, var2 + var8 - 1 + var5);
+            case WEST:
+                return new BlockBox(var0 - var8 + 1 + var5, var1 + var4, var2 + var3, var0 + var5, var1 + var7 - 1 + var4, var2 + var6 - 1 + var3);
+            case EAST:
                 return new BlockBox(var0 + var5, var1 + var4, var2 + var3, var0 + var8 - 1 + var5, var1 + var7 - 1 + var4, var2 + var6 - 1 + var3);
             default:
                 return new BlockBox(var0 + var3, var1 + var4, var2 + var5, var0 + var6 - 1 + var3, var1 + var7 - 1 + var4, var2 + var8 - 1 + var5);
         }
+    }
+
+    public static BlockBox create(int var0, int var1, int var2, int var3, int var4, int var5) {
+        return new BlockBox(Math.min(var0, var3), Math.min(var1, var4), Math.min(var2, var5), Math.max(var0, var3), Math.max(var1, var4), Math.max(var2, var5));
     }
 
     public BlockBox(BlockBox var1) {
@@ -59,6 +64,15 @@ public class BlockBox {
         this.maxX = var4;
         this.maxY = var5;
         this.maxZ = var6;
+    }
+
+    public BlockBox(Vec3i var1, Vec3i var2) {
+        this.minX = Math.min(var1.getX(), var2.getX());
+        this.minY = Math.min(var1.getY(), var2.getY());
+        this.minZ = Math.min(var1.getZ(), var2.getZ());
+        this.maxX = Math.max(var1.getX(), var2.getX());
+        this.maxY = Math.max(var1.getY(), var2.getY());
+        this.maxZ = Math.max(var1.getZ(), var2.getZ());
     }
 
     public BlockBox(int var1, int var2, int var3, int var4) {
@@ -101,8 +115,17 @@ public class BlockBox {
         this.maxZ += var3;
     }
 
-    public boolean intersects(int var1, int var2, int var3) {
-        return var1 >= this.minX && var1 <= this.maxX && var3 >= this.minZ && var3 <= this.maxZ && var2 >= this.minY && var2 <= this.maxY;
+    public boolean contains(Vec3i var1) {
+        return var1.getX() >= this.minX
+            && var1.getX() <= this.maxX
+            && var1.getZ() >= this.minZ
+            && var1.getZ() <= this.maxZ
+            && var1.getY() >= this.minY
+            && var1.getY() <= this.maxY;
+    }
+
+    public Vec3i getDimensions() {
+        return new Vec3i(this.maxX - this.minX, this.maxY - this.minY, this.maxZ - this.minZ);
     }
 
     public int getBlockCountX() {
@@ -117,21 +140,25 @@ public class BlockBox {
         return this.maxZ - this.minZ + 1;
     }
 
-    public int getCenterX() {
-        return this.minX + (this.maxX - this.minX + 1) / 2;
-    }
-
-    public int getCenterY() {
-        return this.minY + (this.maxY - this.minY + 1) / 2;
-    }
-
-    public int getCenterZ() {
-        return this.minZ + (this.maxZ - this.minZ + 1) / 2;
+    /**
+     * @implNote Biased towards the minimum bound corner of the box.
+     */
+    public Vec3i getCenter() {
+        return new BlockPos(
+            this.minX + (this.maxX - this.minX + 1) / 2, this.minY + (this.maxY - this.minY + 1) / 2, this.minZ + (this.maxZ - this.minZ + 1) / 2
+        );
     }
 
     @Override
     public String toString() {
-        return "(" + this.minX + ", " + this.minY + ", " + this.minZ + "; " + this.maxX + ", " + this.maxY + ", " + this.maxZ + ")";
+        return Objects.toStringHelper(this)
+            .add("x0", this.minX)
+            .add("y0", this.minY)
+            .add("z0", this.minZ)
+            .add("x1", this.maxX)
+            .add("y1", this.maxY)
+            .add("z1", this.maxZ)
+            .toString();
     }
 
     public NbtIntArray toNbt() {

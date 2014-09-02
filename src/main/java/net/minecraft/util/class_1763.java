@@ -1,38 +1,45 @@
 package net.minecraft.util;
 
+import net.minecraft.class_2558;
 import net.minecraft.block.Block;
 import net.minecraft.block.Blocks;
 import net.minecraft.block.NetherPortalBlock;
 import net.minecraft.block.material.Material;
-import net.minecraft.util.math.Axis;
 import net.minecraft.util.math.BlockPos;
+import net.minecraft.util.math.Direction;
 import net.minecraft.world.World;
 
 public class class_1763 {
     private final World field_7473;
-    private final int field_7474;
-    private final int field_7475;
-    private final int field_7476;
+    private final class_2558 field_9578;
+    private final Direction field_9579;
+    private final Direction field_9580;
     private int field_7477 = 0;
     private BlockPos field_7478;
     private int field_7479;
     private int field_7480;
 
-    public class_1763(World var1, int var2, int var3, int var4, int var5) {
+    public class_1763(World var1, BlockPos var2, class_2558 var3) {
         this.field_7473 = var1;
-        this.field_7474 = var5;
-        this.field_7476 = NetherPortalBlock.field_7472[var5][0];
-        this.field_7475 = NetherPortalBlock.field_7472[var5][1];
-        int var6 = var3;
-
-        while (var3 > var6 - 21 && var3 > 0 && this.method_6502(var1.getBlock(var2, var3 - 1, var4))) {
-            var3--;
+        this.field_9578 = var3;
+        if (var3 == class_2558.X) {
+            this.field_9580 = Direction.EAST;
+            this.field_9579 = Direction.WEST;
+        } else {
+            this.field_9580 = Direction.NORTH;
+            this.field_9579 = Direction.SOUTH;
         }
 
-        int var7 = this.method_6501(var2, var3, var4, this.field_7476) - 1;
-        if (var7 >= 0) {
-            this.field_7478 = new BlockPos(var2 + var7 * Axis.OFFSET_X[this.field_7476], var3, var4 + var7 * Axis.OFFSET_Z[this.field_7476]);
-            this.field_7480 = this.method_6501(this.field_7478.x, this.field_7478.y, this.field_7478.z, this.field_7475);
+        BlockPos var4 = var2;
+
+        while (var2.getY() > var4.getY() - 21 && var2.getY() > 0 && this.method_6502(var1.getBlockState(var2.down()).getBlock())) {
+            var2 = var2.down();
+        }
+
+        int var5 = this.method_8850(var2, this.field_9580) - 1;
+        if (var5 >= 0) {
+            this.field_7478 = var2.offset(this.field_9580, var5);
+            this.field_7480 = this.method_8850(this.field_7478, this.field_9579);
             if (this.field_7480 < 2 || this.field_7480 > 21) {
                 this.field_7478 = null;
                 this.field_7480 = 0;
@@ -44,73 +51,49 @@ public class class_1763 {
         }
     }
 
-    protected int method_6501(int var1, int var2, int var3, int var4) {
-        int var6 = Axis.OFFSET_X[var4];
-        int var7 = Axis.OFFSET_Z[var4];
-
-        int var5;
-        for (var5 = 0; var5 < 22; var5++) {
-            Block var8 = this.field_7473.getBlock(var1 + var6 * var5, var2, var3 + var7 * var5);
-            if (!this.method_6502(var8)) {
-                break;
-            }
-
-            Block var9 = this.field_7473.getBlock(var1 + var6 * var5, var2 - 1, var3 + var7 * var5);
-            if (var9 != Blocks.OBSIDIAN) {
+    protected int method_8850(BlockPos var1, Direction var2) {
+        int var3;
+        for (var3 = 0; var3 < 22; var3++) {
+            BlockPos var4 = var1.offset(var2, var3);
+            if (!this.method_6502(this.field_7473.getBlockState(var4).getBlock()) || this.field_7473.getBlockState(var4.down()).getBlock() != Blocks.OBSIDIAN) {
                 break;
             }
         }
 
-        Block var10 = this.field_7473.getBlock(var1 + var6 * var5, var2, var3 + var7 * var5);
-        return var10 == Blocks.OBSIDIAN ? var5 : 0;
+        Block var5 = this.field_7473.getBlockState(var1.offset(var2, var3)).getBlock();
+        return var5 == Blocks.OBSIDIAN ? var3 : 0;
     }
 
     protected int method_6500() {
         label56:
         for (this.field_7479 = 0; this.field_7479 < 21; this.field_7479++) {
-            int var1 = this.field_7478.y + this.field_7479;
-
-            for (int var2 = 0; var2 < this.field_7480; var2++) {
-                int var3 = this.field_7478.x + var2 * Axis.OFFSET_X[NetherPortalBlock.field_7472[this.field_7474][1]];
-                int var4 = this.field_7478.z + var2 * Axis.OFFSET_Z[NetherPortalBlock.field_7472[this.field_7474][1]];
-                Block var5 = this.field_7473.getBlock(var3, var1, var4);
-                if (!this.method_6502(var5)) {
+            for (int var1 = 0; var1 < this.field_7480; var1++) {
+                BlockPos var2 = this.field_7478.offset(this.field_9579, var1).up(this.field_7479);
+                Block var3 = this.field_7473.getBlockState(var2).getBlock();
+                if (!this.method_6502(var3)) {
                     break label56;
                 }
 
-                if (var5 == Blocks.NETHER_PORTAL) {
+                if (var3 == Blocks.NETHER_PORTAL) {
                     this.field_7477++;
                 }
 
-                if (var2 == 0) {
-                    var5 = this.field_7473
-                        .getBlock(
-                            var3 + Axis.OFFSET_X[NetherPortalBlock.field_7472[this.field_7474][0]],
-                            var1,
-                            var4 + Axis.OFFSET_Z[NetherPortalBlock.field_7472[this.field_7474][0]]
-                        );
-                    if (var5 != Blocks.OBSIDIAN) {
+                if (var1 == 0) {
+                    var3 = this.field_7473.getBlockState(var2.offset(this.field_9580)).getBlock();
+                    if (var3 != Blocks.OBSIDIAN) {
                         break label56;
                     }
-                } else if (var2 == this.field_7480 - 1) {
-                    var5 = this.field_7473
-                        .getBlock(
-                            var3 + Axis.OFFSET_X[NetherPortalBlock.field_7472[this.field_7474][1]],
-                            var1,
-                            var4 + Axis.OFFSET_Z[NetherPortalBlock.field_7472[this.field_7474][1]]
-                        );
-                    if (var5 != Blocks.OBSIDIAN) {
+                } else if (var1 == this.field_7480 - 1) {
+                    var3 = this.field_7473.getBlockState(var2.offset(this.field_9579)).getBlock();
+                    if (var3 != Blocks.OBSIDIAN) {
                         break label56;
                     }
                 }
             }
         }
 
-        for (int var6 = 0; var6 < this.field_7480; var6++) {
-            int var7 = this.field_7478.x + var6 * Axis.OFFSET_X[NetherPortalBlock.field_7472[this.field_7474][1]];
-            int var8 = this.field_7478.y + this.field_7479;
-            int var9 = this.field_7478.z + var6 * Axis.OFFSET_Z[NetherPortalBlock.field_7472[this.field_7474][1]];
-            if (this.field_7473.getBlock(var7, var8, var9) != Blocks.OBSIDIAN) {
+        for (int var4 = 0; var4 < this.field_7480; var4++) {
+            if (this.field_7473.getBlockState(this.field_7478.offset(this.field_9579, var4).up(this.field_7479)).getBlock() != Blocks.OBSIDIAN) {
                 this.field_7479 = 0;
                 break;
             }
@@ -136,12 +119,10 @@ public class class_1763 {
 
     public void method_6506() {
         for (int var1 = 0; var1 < this.field_7480; var1++) {
-            int var2 = this.field_7478.x + Axis.OFFSET_X[this.field_7475] * var1;
-            int var3 = this.field_7478.z + Axis.OFFSET_Z[this.field_7475] * var1;
+            BlockPos var2 = this.field_7478.offset(this.field_9579, var1);
 
-            for (int var4 = 0; var4 < this.field_7479; var4++) {
-                int var5 = this.field_7478.y + var4;
-                this.field_7473.setBlock(var2, var5, var3, Blocks.NETHER_PORTAL, this.field_7474, 2);
+            for (int var3 = 0; var3 < this.field_7479; var3++) {
+                this.field_7473.setBlockState(var2.up(var3), Blocks.NETHER_PORTAL.getDefaultState().with(NetherPortalBlock.AXIS, this.field_9578), 2);
             }
         }
     }

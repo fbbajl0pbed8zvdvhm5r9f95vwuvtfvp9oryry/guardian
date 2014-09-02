@@ -1,6 +1,7 @@
 package net.minecraft.client.util;
 
 import com.mojang.blaze3d.platform.GLX;
+import com.mojang.blaze3d.platform.GlStateManager;
 import java.awt.image.BufferedImage;
 import java.io.File;
 import java.nio.Buffer;
@@ -53,7 +54,7 @@ public class ScreenshotUtils {
             GL11.glPixelStorei(3317, 1);
             ((Buffer)intBuffer).clear();
             if (GLX.supportsFbo()) {
-                GL11.glBindTexture(3553, var4.colorAttachment);
+                GlStateManager.bindTexture(var4.colorAttachment);
                 GL11.glGetTexImage(3553, 0, 32993, 33639, intBuffer);
             } else {
                 GL11.glReadPixels(0, 0, var2, var3, 32993, 33639, intBuffer);

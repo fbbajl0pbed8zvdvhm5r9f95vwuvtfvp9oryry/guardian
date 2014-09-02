@@ -7,7 +7,7 @@ import net.minecraft.network.Packet;
 import net.minecraft.network.listener.ClientPlayPacketListener;
 import net.minecraft.util.PacketByteBuf;
 
-public class EntityAnimationS2CPacket extends Packet {
+public class EntityAnimationS2CPacket implements Packet {
     private int id;
     private int animationId;
 
@@ -33,11 +33,6 @@ public class EntityAnimationS2CPacket extends Packet {
 
     public void apply(ClientPlayPacketListener var1) {
         var1.onEntityAnimation(this);
-    }
-
-    @Override
-    public String dataToString() {
-        return String.format("id=%d, type=%d", this.id, this.animationId);
     }
 
     @Environment(EnvType.CLIENT)

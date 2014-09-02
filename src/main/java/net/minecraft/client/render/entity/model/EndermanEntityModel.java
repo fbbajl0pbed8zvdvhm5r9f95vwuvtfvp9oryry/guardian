@@ -10,30 +10,29 @@ public class EndermanEntityModel extends BiPedModel {
     public boolean carryingBlock;
     public boolean angry;
 
-    public EndermanEntityModel() {
+    public EndermanEntityModel(float var1) {
         super(0.0F, -14.0F, 64, 32);
-        float var1 = -14.0F;
-        float var2 = 0.0F;
+        float var2 = -14.0F;
         this.hat = new ModelPart(this, 0, 16);
-        this.hat.addCuboid(-4.0F, -8.0F, -4.0F, 8, 8, 8, var2 - 0.5F);
-        this.hat.setPivot(0.0F, 0.0F + var1, 0.0F);
+        this.hat.addCuboid(-4.0F, -8.0F, -4.0F, 8, 8, 8, var1 - 0.5F);
+        this.hat.setPivot(0.0F, 0.0F + var2, 0.0F);
         this.body = new ModelPart(this, 32, 16);
-        this.body.addCuboid(-4.0F, 0.0F, -2.0F, 8, 12, 4, var2);
-        this.body.setPivot(0.0F, 0.0F + var1, 0.0F);
-        this.field_1476 = new ModelPart(this, 56, 0);
-        this.field_1476.addCuboid(-1.0F, -2.0F, -1.0F, 2, 30, 2, var2);
-        this.field_1476.setPivot(-3.0F, 2.0F + var1, 0.0F);
-        this.field_1477 = new ModelPart(this, 56, 0);
-        this.field_1477.mirror = true;
-        this.field_1477.addCuboid(-1.0F, -2.0F, -1.0F, 2, 30, 2, var2);
-        this.field_1477.setPivot(5.0F, 2.0F + var1, 0.0F);
-        this.field_1478 = new ModelPart(this, 56, 0);
-        this.field_1478.addCuboid(-1.0F, 0.0F, -1.0F, 2, 30, 2, var2);
-        this.field_1478.setPivot(-2.0F, 12.0F + var1, 0.0F);
-        this.field_1479 = new ModelPart(this, 56, 0);
-        this.field_1479.mirror = true;
-        this.field_1479.addCuboid(-1.0F, 0.0F, -1.0F, 2, 30, 2, var2);
-        this.field_1479.setPivot(2.0F, 12.0F + var1, 0.0F);
+        this.body.addCuboid(-4.0F, 0.0F, -2.0F, 8, 12, 4, var1);
+        this.body.setPivot(0.0F, 0.0F + var2, 0.0F);
+        this.rightArm = new ModelPart(this, 56, 0);
+        this.rightArm.addCuboid(-1.0F, -2.0F, -1.0F, 2, 30, 2, var1);
+        this.rightArm.setPivot(-3.0F, 2.0F + var2, 0.0F);
+        this.leftArm = new ModelPart(this, 56, 0);
+        this.leftArm.mirror = true;
+        this.leftArm.addCuboid(-1.0F, -2.0F, -1.0F, 2, 30, 2, var1);
+        this.leftArm.setPivot(5.0F, 2.0F + var2, 0.0F);
+        this.rightLeg = new ModelPart(this, 56, 0);
+        this.rightLeg.addCuboid(-1.0F, 0.0F, -1.0F, 2, 30, 2, var1);
+        this.rightLeg.setPivot(-2.0F, 12.0F + var2, 0.0F);
+        this.leftLeg = new ModelPart(this, 56, 0);
+        this.leftLeg.mirror = true;
+        this.leftLeg.addCuboid(-1.0F, 0.0F, -1.0F, 2, 30, 2, var1);
+        this.leftLeg.setPivot(2.0F, 12.0F + var2, 0.0F);
     }
 
     @Override
@@ -44,58 +43,58 @@ public class EndermanEntityModel extends BiPedModel {
         this.body.posX = 0.0F;
         this.body.pivotY = var8;
         this.body.pivotZ = -0.0F;
-        this.field_1478.posX -= 0.0F;
-        this.field_1479.posX -= 0.0F;
-        this.field_1476.posX = (float)(this.field_1476.posX * 0.5);
-        this.field_1477.posX = (float)(this.field_1477.posX * 0.5);
-        this.field_1478.posX = (float)(this.field_1478.posX * 0.5);
-        this.field_1479.posX = (float)(this.field_1479.posX * 0.5);
+        this.rightLeg.posX -= 0.0F;
+        this.leftLeg.posX -= 0.0F;
+        this.rightArm.posX = (float)(this.rightArm.posX * 0.5);
+        this.leftArm.posX = (float)(this.leftArm.posX * 0.5);
+        this.rightLeg.posX = (float)(this.rightLeg.posX * 0.5);
+        this.leftLeg.posX = (float)(this.leftLeg.posX * 0.5);
         float var9 = 0.4F;
-        if (this.field_1476.posX > var9) {
-            this.field_1476.posX = var9;
+        if (this.rightArm.posX > var9) {
+            this.rightArm.posX = var9;
         }
 
-        if (this.field_1477.posX > var9) {
-            this.field_1477.posX = var9;
+        if (this.leftArm.posX > var9) {
+            this.leftArm.posX = var9;
         }
 
-        if (this.field_1476.posX < -var9) {
-            this.field_1476.posX = -var9;
+        if (this.rightArm.posX < -var9) {
+            this.rightArm.posX = -var9;
         }
 
-        if (this.field_1477.posX < -var9) {
-            this.field_1477.posX = -var9;
+        if (this.leftArm.posX < -var9) {
+            this.leftArm.posX = -var9;
         }
 
-        if (this.field_1478.posX > var9) {
-            this.field_1478.posX = var9;
+        if (this.rightLeg.posX > var9) {
+            this.rightLeg.posX = var9;
         }
 
-        if (this.field_1479.posX > var9) {
-            this.field_1479.posX = var9;
+        if (this.leftLeg.posX > var9) {
+            this.leftLeg.posX = var9;
         }
 
-        if (this.field_1478.posX < -var9) {
-            this.field_1478.posX = -var9;
+        if (this.rightLeg.posX < -var9) {
+            this.rightLeg.posX = -var9;
         }
 
-        if (this.field_1479.posX < -var9) {
-            this.field_1479.posX = -var9;
+        if (this.leftLeg.posX < -var9) {
+            this.leftLeg.posX = -var9;
         }
 
         if (this.carryingBlock) {
-            this.field_1476.posX = -0.5F;
-            this.field_1477.posX = -0.5F;
-            this.field_1476.posZ = 0.05F;
-            this.field_1477.posZ = -0.05F;
+            this.rightArm.posX = -0.5F;
+            this.leftArm.posX = -0.5F;
+            this.rightArm.posZ = 0.05F;
+            this.leftArm.posZ = -0.05F;
         }
 
-        this.field_1476.pivotZ = 0.0F;
-        this.field_1477.pivotZ = 0.0F;
-        this.field_1478.pivotZ = 0.0F;
-        this.field_1479.pivotZ = 0.0F;
-        this.field_1478.pivotY = 9.0F + var8;
-        this.field_1479.pivotY = 9.0F + var8;
+        this.rightArm.pivotZ = 0.0F;
+        this.leftArm.pivotZ = 0.0F;
+        this.rightLeg.pivotZ = 0.0F;
+        this.leftLeg.pivotZ = 0.0F;
+        this.rightLeg.pivotY = 9.0F + var8;
+        this.leftLeg.pivotY = 9.0F + var8;
         this.head.pivotZ = -0.0F;
         this.head.pivotY = var8 + 1.0F;
         this.hat.pivotX = this.head.pivotX;

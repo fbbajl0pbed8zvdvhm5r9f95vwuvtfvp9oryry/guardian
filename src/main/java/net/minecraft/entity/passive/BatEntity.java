@@ -1,6 +1,7 @@
 package net.minecraft.entity.passive;
 
 import java.util.Calendar;
+import net.minecraft.block.Block;
 import net.minecraft.entity.Entity;
 import net.minecraft.entity.attribute.EntityAttributes;
 import net.minecraft.entity.damage.DamageSource;
@@ -83,11 +84,6 @@ public class BatEntity extends AmbientEntity {
     }
 
     @Override
-    protected boolean method_2608() {
-        return true;
-    }
-
-    @Override
     public void tick() {
         super.tick();
         if (this.isRoosting()) {
@@ -101,10 +97,12 @@ public class BatEntity extends AmbientEntity {
     @Override
     protected void creatureTick() {
         super.creatureTick();
+        BlockPos var1 = new BlockPos(this);
+        BlockPos var2 = var1.up();
         if (this.isRoosting()) {
-            if (!this.world.getBlock(MathHelper.floor(this.x), (int)this.y + 1, MathHelper.floor(this.z)).isFullCube()) {
+            if (!this.world.getBlockState(var2).getBlock().isFullCube()) {
                 this.setRoosting(false);
-                this.world.dispatchEvent(null, 1015, (int)this.x, (int)this.y, (int)this.z, 0);
+                this.world.syncWorldEvent(null, 1015, var1, 0);
             } else {
                 if (this.random.nextInt(200) == 0) {
                     this.headYaw = this.random.nextInt(360);
@@ -112,15 +110,15 @@ public class BatEntity extends AmbientEntity {
 
                 if (this.world.getClosestPlayer(this, 4.0) != null) {
                     this.setRoosting(false);
-                    this.world.dispatchEvent(null, 1015, (int)this.x, (int)this.y, (int)this.z, 0);
+                    this.world.syncWorldEvent(null, 1015, var1, 0);
                 }
             }
         } else {
-            if (this.field_5365 != null && (!this.world.isAir(this.field_5365.x, this.field_5365.y, this.field_5365.z) || this.field_5365.y < 1)) {
+            if (this.field_5365 != null && (!this.world.isAir(this.field_5365) || this.field_5365.getY() < 1)) {
                 this.field_5365 = null;
             }
 
-            if (this.field_5365 == null || this.random.nextInt(30) == 0 || this.field_5365.squaredDistanceTo((int)this.x, (int)this.y, (int)this.z) < 4.0F) {
+            if (this.field_5365 == null || this.random.nextInt(30) == 0 || this.field_5365.squaredDistanceTo((int)this.x, (int)this.y, (int)this.z) < 4.0) {
                 this.field_5365 = new BlockPos(
                     (int)this.x + this.random.nextInt(7) - this.random.nextInt(7),
                     (int)this.y + this.random.nextInt(6) - 2,
@@ -128,17 +126,17 @@ public class BatEntity extends AmbientEntity {
                 );
             }
 
-            double var1 = this.field_5365.x + 0.5 - this.x;
-            double var3 = this.field_5365.y + 0.1 - this.y;
-            double var5 = this.field_5365.z + 0.5 - this.z;
-            this.velocityX = this.velocityX + (Math.signum(var1) * 0.5 - this.velocityX) * 0.1F;
-            this.velocityY = this.velocityY + (Math.signum(var3) * 0.7F - this.velocityY) * 0.1F;
-            this.velocityZ = this.velocityZ + (Math.signum(var5) * 0.5 - this.velocityZ) * 0.1F;
-            float var7 = (float)(Math.atan2(this.velocityZ, this.velocityX) * 180.0 / (float) Math.PI) - 90.0F;
-            float var8 = MathHelper.wrapDegrees(var7 - this.yaw);
+            double var3 = this.field_5365.getX() + 0.5 - this.x;
+            double var5 = this.field_5365.getY() + 0.1 - this.y;
+            double var7 = this.field_5365.getZ() + 0.5 - this.z;
+            this.velocityX = this.velocityX + (Math.signum(var3) * 0.5 - this.velocityX) * 0.1F;
+            this.velocityY = this.velocityY + (Math.signum(var5) * 0.7F - this.velocityY) * 0.1F;
+            this.velocityZ = this.velocityZ + (Math.signum(var7) * 0.5 - this.velocityZ) * 0.1F;
+            float var9 = (float)(Math.atan2(this.velocityZ, this.velocityX) * 180.0 / (float) Math.PI) - 90.0F;
+            float var10 = MathHelper.wrapDegrees(var9 - this.yaw);
             this.forwardSpeed = 0.5F;
-            this.yaw += var8;
-            if (this.random.nextInt(100) == 0 && this.world.getBlock(MathHelper.floor(this.x), (int)this.y + 1, MathHelper.floor(this.z)).isFullCube()) {
+            this.yaw += var10;
+            if (this.random.nextInt(100) == 0 && this.world.getBlockState(var2).getBlock().isFullCube()) {
                 this.setRoosting(true);
             }
         }
@@ -150,11 +148,11 @@ public class BatEntity extends AmbientEntity {
     }
 
     @Override
-    protected void method_2490(float var1) {
+    public void handleFallDamage(float var1, float var2) {
     }
 
     @Override
-    protected void method_2489(double var1, boolean var3) {
+    protected void fall(double var1, boolean var3, Block var4, BlockPos var5) {
     }
 
     @Override
@@ -164,7 +162,7 @@ public class BatEntity extends AmbientEntity {
 
     @Override
     public boolean damage(DamageSource var1, float var2) {
-        if (this.method_4447()) {
+        if (this.isInvulnerableTo(var1)) {
             return false;
         }
 
@@ -189,25 +187,29 @@ public class BatEntity extends AmbientEntity {
 
     @Override
     public boolean canSpawn() {
-        int var1 = MathHelper.floor(this.boundingBox.minY);
-        if (var1 >= 63) {
+        BlockPos var1 = new BlockPos(this.x, this.getBoundingBox().minY, this.z);
+        if (var1.getY() >= 63) {
             return false;
         }
 
-        int var2 = MathHelper.floor(this.x);
-        int var3 = MathHelper.floor(this.z);
-        int var4 = this.world.method_3720(var2, var1, var3);
-        byte var5 = 4;
-        Calendar var6 = this.world.getCalenderInstance();
-        if ((var6.get(2) + 1 != 10 || var6.get(5) < 20) && (var6.get(2) + 1 != 11 || var6.get(5) > 3)) {
-            if (this.random.nextBoolean()) {
-                return false;
-            }
-        } else {
-            var5 = 7;
+        int var2 = this.world.getLightLevelWithNeighbours(var1);
+        byte var3 = 4;
+        if (this.method_11069(this.world.getCalenderInstance())) {
+            var3 = 7;
+        } else if (this.random.nextBoolean()) {
+            return false;
         }
 
-        return var4 > this.random.nextInt(var5) ? false : super.canSpawn();
+        return var2 > this.random.nextInt(var3) ? false : super.canSpawn();
+    }
+
+    private boolean method_11069(Calendar var1) {
+        return var1.get(2) + 1 == 10 && var1.get(5) >= 20 || var1.get(2) + 1 == 11 && var1.get(5) <= 3;
+    }
+
+    @Override
+    public float getEyeHeight() {
+        return this.height / 2.0F;
     }
 }
 

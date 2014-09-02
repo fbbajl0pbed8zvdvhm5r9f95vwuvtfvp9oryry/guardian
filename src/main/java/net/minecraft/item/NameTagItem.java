@@ -16,7 +16,7 @@ public class NameTagItem extends Item {
             return false;
         } else if (var3 instanceof MobEntity) {
             MobEntity var4 = (MobEntity)var3;
-            var4.method_5397(var1.getCustomName());
+            var4.setCustomName(var1.getCustomName());
             var4.setPersistent();
             var1.count--;
             return true;

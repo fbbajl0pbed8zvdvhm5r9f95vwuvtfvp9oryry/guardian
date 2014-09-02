@@ -27,16 +27,10 @@ public class OtherClientPlayerEntity extends AbstractClientPlayerEntity {
 
     public OtherClientPlayerEntity(World var1, GameProfile var2) {
         super(var1, var2);
-        this.heightOffset = 0.0F;
         this.stepHeight = 0.0F;
         this.noClip = true;
         this.field_4009 = 0.25F;
         this.renderDistanceMultiplier = 10.0;
-    }
-
-    @Override
-    protected void method_3203() {
-        this.heightOffset = 0.0F;
     }
 
     @Override
@@ -45,7 +39,7 @@ public class OtherClientPlayerEntity extends AbstractClientPlayerEntity {
     }
 
     @Override
-    public void method_2488(double var1, double var3, double var5, float var7, float var8, int var9) {
+    public void updateTrackedPositionAndAngles(double var1, double var3, double var5, float var7, float var8, int var9, boolean var10) {
         this.field_1771 = var1;
         this.field_1772 = var3;
         this.field_1773 = var5;
@@ -79,13 +73,7 @@ public class OtherClientPlayerEntity extends AbstractClientPlayerEntity {
     }
 
     @Override
-    public float method_2475() {
-        return 0.0F;
-    }
-
-    @Override
     public void tickMovement() {
-        super.tickNewAi();
         if (this.field_1770 > 0) {
             double var1 = this.x + (this.field_1771 - this.x) / this.field_1770;
             double var3 = this.y + (this.field_1772 - this.y) / this.field_1770;
@@ -108,6 +96,7 @@ public class OtherClientPlayerEntity extends AbstractClientPlayerEntity {
         }
 
         this.prevStrideDistance = this.strideDistance;
+        this.tickHandSwing();
         float var9 = MathHelper.sqrt(this.velocityX * this.velocityX + this.velocityZ * this.velocityZ);
         float var2 = (float)Math.atan(-this.velocityY * 0.2F) * 15.0F;
         if (var9 > 0.1F) {
@@ -136,11 +125,6 @@ public class OtherClientPlayerEntity extends AbstractClientPlayerEntity {
     }
 
     @Override
-    public float getEyeHeight() {
-        return 1.82F;
-    }
-
-    @Override
     public void sendMessage(Text var1) {
         MinecraftClient.getInstance().inGameHud.getChatHud().addMessage(var1);
     }
@@ -151,8 +135,8 @@ public class OtherClientPlayerEntity extends AbstractClientPlayerEntity {
     }
 
     @Override
-    public BlockPos getPosition() {
-        return new BlockPos(MathHelper.floor(this.x + 0.5), MathHelper.floor(this.y + 0.5), MathHelper.floor(this.z + 0.5));
+    public BlockPos getBlockPos() {
+        return new BlockPos(this.x + 0.5, this.y + 0.5, this.z + 0.5);
     }
 }
 

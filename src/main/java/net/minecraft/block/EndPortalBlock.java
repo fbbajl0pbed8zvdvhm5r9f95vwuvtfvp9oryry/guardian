@@ -8,16 +8,16 @@ import net.minecraft.block.entity.BlockEntity;
 import net.minecraft.block.entity.EndPortalBlockEntity;
 import net.minecraft.block.material.Material;
 import net.minecraft.block.material.MaterialColor;
-import net.minecraft.client.TextureRegistry;
+import net.minecraft.client.particle.ParticleType;
 import net.minecraft.entity.Entity;
 import net.minecraft.item.Item;
+import net.minecraft.util.math.BlockPos;
 import net.minecraft.util.math.Box;
+import net.minecraft.util.math.Direction;
 import net.minecraft.world.BlockView;
 import net.minecraft.world.World;
 
 public class EndPortalBlock extends BlockWithEntity {
-    public static boolean field_331;
-
     protected EndPortalBlock(Material var1) {
         super(var1);
         this.setLightLevel(1.0F);
@@ -29,19 +29,19 @@ public class EndPortalBlock extends BlockWithEntity {
     }
 
     @Override
-    public void onRender(BlockView var1, int var2, int var3, int var4) {
-        float var5 = 0.0625F;
-        this.setBoundingBox(0.0F, 0.0F, 0.0F, 1.0F, var5, 1.0F);
+    public void setBoundingBox(BlockView var1, BlockPos var2) {
+        float var3 = 0.0625F;
+        this.setBoundingBox(0.0F, 0.0F, 0.0F, 1.0F, var3, 1.0F);
     }
 
     @Environment(EnvType.CLIENT)
     @Override
-    public boolean shouldRenderSide(BlockView var1, int var2, int var3, int var4, int var5) {
-        return var5 != 0 ? false : super.shouldRenderSide(var1, var2, var3, var4, var5);
+    public boolean isSideInvisible(BlockView var1, BlockPos var2, Direction var3) {
+        return var3 == Direction.DOWN ? super.isSideInvisible(var1, var2, var3) : false;
     }
 
     @Override
-    public void appendCollisionBoxes(World var1, int var2, int var3, int var4, Box var5, List var6, Entity var7) {
+    public void appendCollisionBoxes(World var1, BlockPos var2, BlockState var3, Box var4, List var5, Entity var6) {
     }
 
     @Override
@@ -60,53 +60,33 @@ public class EndPortalBlock extends BlockWithEntity {
     }
 
     @Override
-    public void onEntityCollision(World var1, int var2, int var3, int var4, Entity var5) {
-        if (var5.vehicle == null && var5.rider == null && !var1.isClient) {
-            var5.teleportToDimension(1);
+    public void onEntityCollision(World var1, BlockPos var2, BlockState var3, Entity var4) {
+        if (var4.vehicle == null && var4.rider == null && !var1.isClient) {
+            var4.teleportToDimension(1);
         }
     }
 
     @Override
-    public int getBlockType() {
-        return -1;
-    }
-
-    @Environment(EnvType.CLIENT)
-    @Override
-    public void spawnParticles(World var1, int var2, int var3, int var4, Random var5) {
-        double var6 = var2 + var5.nextFloat();
-        double var8 = var3 + 0.8F;
-        double var10 = var4 + var5.nextFloat();
-        double var12 = 0.0;
-        double var14 = 0.0;
-        double var16 = 0.0;
-        var1.spawnParticle("smoke", var6, var8, var10, var12, var14, var16);
-    }
-
-    @Override
-    public void breakNaturally(World var1, int var2, int var3, int var4) {
-        if (!field_331) {
-            if (var1.dimension.dimensionType != 0) {
-                var1.method_4722(var2, var3, var4);
-            }
-        }
-    }
-
-    @Override
-    public MaterialColor getMapColor(int var1) {
+    public MaterialColor getMaterialColor(BlockState var1) {
         return MaterialColor.SPRUCE;
     }
 
     @Environment(EnvType.CLIENT)
     @Override
-    public Item method_407(World var1, int var2, int var3, int var4) {
-        return Item.byRawId(0);
+    public void randomDisplayTick(World var1, BlockPos var2, BlockState var3, Random var4) {
+        double var5 = var2.getX() + var4.nextFloat();
+        double var7 = var2.getY() + 0.8F;
+        double var9 = var2.getZ() + var4.nextFloat();
+        double var11 = 0.0;
+        double var13 = 0.0;
+        double var15 = 0.0;
+        var1.addParticle(ParticleType.SMOKE, var5, var7, var9, var11, var13, var15);
     }
 
     @Environment(EnvType.CLIENT)
     @Override
-    public void registerTextures(TextureRegistry var1) {
-        this.side = var1.registerTexture("portal");
+    public Item getPickItem(World var1, BlockPos var2) {
+        return null;
     }
 }
 

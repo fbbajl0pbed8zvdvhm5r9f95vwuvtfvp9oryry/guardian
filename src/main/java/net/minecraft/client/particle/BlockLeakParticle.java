@@ -3,7 +3,9 @@ package net.minecraft.client.particle;
 import net.fabricmc.api.EnvType;
 import net.fabricmc.api.Environment;
 import net.minecraft.block.AbstractFluidBlock;
+import net.minecraft.block.BlockState;
 import net.minecraft.block.material.Material;
+import net.minecraft.util.math.BlockPos;
 import net.minecraft.util.math.MathHelper;
 import net.minecraft.world.World;
 
@@ -12,7 +14,7 @@ public class BlockLeakParticle extends Particle {
     private Material material;
     private int ticks;
 
-    public BlockLeakParticle(World var1, double var2, double var4, double var6, Material var8) {
+    protected BlockLeakParticle(World var1, double var2, double var4, double var6, Material var8) {
         super(var1, var2, var4, var6, 0.0, 0.0, 0.0);
         this.velocityX = this.velocityY = this.velocityZ = 0.0;
         if (var8 == Material.WATER) {
@@ -80,7 +82,7 @@ public class BlockLeakParticle extends Particle {
         if (this.onGround) {
             if (this.material == Material.WATER) {
                 this.remove();
-                this.world.spawnParticle("splash", this.x, this.y, this.z, 0.0, 0.0, 0.0);
+                this.world.addParticle(ParticleType.WATER, this.x, this.y, this.z, 0.0, 0.0, 0.0);
             } else {
                 this.setMiscTexture(114);
             }
@@ -89,11 +91,17 @@ public class BlockLeakParticle extends Particle {
             this.velocityZ *= 0.7F;
         }
 
-        Material var1 = this.world.getBlock(MathHelper.floor(this.x), MathHelper.floor(this.y), MathHelper.floor(this.z)).getMaterial();
-        if (var1.isFluid() || var1.isSolid()) {
-            double var2 = MathHelper.floor(this.y) + 1
-                - AbstractFluidBlock.getHeightPercent(this.world.getBlockData(MathHelper.floor(this.x), MathHelper.floor(this.y), MathHelper.floor(this.z)));
-            if (this.y < var2) {
+        BlockPos var1 = new BlockPos(this);
+        BlockState var2 = this.world.getBlockState(var1);
+        Material var3 = var2.getBlock().getMaterial();
+        if (var3.isFluid() || var3.isSolid()) {
+            double var4 = 0.0;
+            if (var2.getBlock() instanceof AbstractFluidBlock) {
+                var4 = AbstractFluidBlock.getHeightPercent((Integer)var2.get(AbstractFluidBlock.LEVEL));
+            }
+
+            double var6 = MathHelper.floor(this.y) + 1 - var4;
+            if (this.y < var6) {
                 this.remove();
             }
         }

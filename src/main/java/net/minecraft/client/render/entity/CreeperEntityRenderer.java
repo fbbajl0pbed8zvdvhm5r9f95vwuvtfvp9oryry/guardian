@@ -1,40 +1,32 @@
 package net.minecraft.client.render.entity;
 
+import com.mojang.blaze3d.platform.GlStateManager;
 import net.fabricmc.api.EnvType;
 import net.fabricmc.api.Environment;
+import net.minecraft.client.render.entity.feature.CreeperLightningFeatureRenderer;
 import net.minecraft.client.render.entity.model.CreeperEntityModel;
-import net.minecraft.client.render.entity.model.EntityModel;
 import net.minecraft.entity.mob.CreeperEntity;
 import net.minecraft.util.Identifier;
 import net.minecraft.util.math.MathHelper;
-import org.lwjgl.opengl.GL11;
 
 @Environment(EnvType.CLIENT)
 public class CreeperEntityRenderer extends MobEntityRenderer {
-    private static final Identifier field_6472 = new Identifier("textures/entity/creeper/creeper_armor.png");
     private static final Identifier TEXTURE = new Identifier("textures/entity/creeper/creeper.png");
-    private EntityModel field_2086 = new CreeperEntityModel(2.0F);
 
-    public CreeperEntityRenderer() {
-        super(new CreeperEntityModel(), 0.5F);
+    public CreeperEntityRenderer(EntityRenderDispatcher var1) {
+        super(var1, new CreeperEntityModel(), 0.5F);
+        this.addFeature(new CreeperLightningFeatureRenderer(this));
     }
 
     protected void scale(CreeperEntity var1, float var2) {
         float var3 = var1.getClientFuseTime(var2);
         float var4 = 1.0F + MathHelper.sin(var3 * 100.0F) * var3 * 0.01F;
-        if (var3 < 0.0F) {
-            var3 = 0.0F;
-        }
-
-        if (var3 > 1.0F) {
-            var3 = 1.0F;
-        }
-
+        var3 = MathHelper.clamp(var3, 0.0F, 1.0F);
         var3 *= var3;
         var3 *= var3;
         float var5 = (1.0F + var3 * 0.4F) * var4;
         float var6 = (1.0F + var3 * 0.1F) / var4;
-        GL11.glScalef(var5, var6, var5);
+        GlStateManager.scale(var5, var6, var5);
     }
 
     protected int method_1504(CreeperEntity var1, float var2, float var3) {
@@ -44,60 +36,8 @@ public class CreeperEntityRenderer extends MobEntityRenderer {
         }
 
         int var5 = (int)(var4 * 0.2F * 255.0F);
-        if (var5 < 0) {
-            var5 = 0;
-        }
-
-        if (var5 > 255) {
-            var5 = 255;
-        }
-
-        short var6 = 255;
-        short var7 = 255;
-        short var8 = 255;
-        return var5 << 24 | var6 << 16 | var7 << 8 | var8;
-    }
-
-    protected int method_1505(CreeperEntity var1, int var2, float var3) {
-        if (var1.method_3074()) {
-            if (var1.isInvisible()) {
-                GL11.glDepthMask(false);
-            } else {
-                GL11.glDepthMask(true);
-            }
-
-            if (var2 == 1) {
-                float var4 = var1.ticksAlive + var3;
-                this.bindTexture(field_6472);
-                GL11.glMatrixMode(5890);
-                GL11.glLoadIdentity();
-                float var5 = var4 * 0.01F;
-                float var6 = var4 * 0.01F;
-                GL11.glTranslatef(var5, var6, 0.0F);
-                this.method_5770(this.field_2086);
-                GL11.glMatrixMode(5888);
-                GL11.glEnable(3042);
-                float var7 = 0.5F;
-                GL11.glColor4f(var7, var7, var7, 1.0F);
-                GL11.glDisable(2896);
-                GL11.glBlendFunc(1, 1);
-                return 1;
-            }
-
-            if (var2 == 2) {
-                GL11.glMatrixMode(5890);
-                GL11.glLoadIdentity();
-                GL11.glMatrixMode(5888);
-                GL11.glEnable(2896);
-                GL11.glDisable(3042);
-            }
-        }
-
-        return -1;
-    }
-
-    protected int method_1506(CreeperEntity var1, int var2, float var3) {
-        return -1;
+        var5 = MathHelper.clamp(var5, 0, 255);
+        return var5 << 24 | 16777215;
     }
 
     protected Identifier getTexture(CreeperEntity var1) {

@@ -1,9 +1,11 @@
 package net.minecraft.entity.effect;
 
+import com.google.common.collect.Lists;
+import com.google.common.collect.Maps;
 import java.util.ArrayList;
 import java.util.Collection;
-import java.util.HashMap;
 import java.util.List;
+import java.util.Map;
 import net.fabricmc.api.EnvType;
 import net.fabricmc.api.Environment;
 
@@ -21,9 +23,10 @@ public class StatusEffectStrings {
     public static final String GUNPOWDER = "+14&13-13";
     public static final String GOLDEN_CARROT = "-0+1+2-3+13&4-4";
     public static final String WATER_BREATHING = "+0-1+2+3+13&4-4";
-    private static final HashMap field_4424 = new HashMap();
-    private static final HashMap field_4425 = new HashMap();
-    private static final HashMap field_4426 = new HashMap();
+    public static final String RABBIT_FOOT = "+0+1-2+3&4-4+13";
+    private static final Map field_9162 = Maps.newHashMap();
+    private static final Map field_9163 = Maps.newHashMap();
+    private static final Map field_9164 = Maps.newHashMap();
     private static final String[] field_4427 = new String[]{
         "potion.prefix.mundane",
         "potion.prefix.uninteresting",
@@ -84,14 +87,20 @@ public class StatusEffectStrings {
             float var5 = 0.0F;
 
             for (StatusEffectInstance var7 : var0) {
-                int var8 = StatusEffect.STATUS_EFFECTS[var7.getEffectId()].getColor();
+                if (var7.shouldShowParticles()) {
+                    int var8 = StatusEffect.STATUS_EFFECTS[var7.getEffectId()].getColor();
 
-                for (int var9 = 0; var9 <= var7.getAmplifier(); var9++) {
-                    var2 += (var8 >> 16 & 0xFF) / 255.0F;
-                    var3 += (var8 >> 8 & 0xFF) / 255.0F;
-                    var4 += (var8 >> 0 & 0xFF) / 255.0F;
-                    var5++;
+                    for (int var9 = 0; var9 <= var7.getAmplifier(); var9++) {
+                        var2 += (var8 >> 16 & 0xFF) / 255.0F;
+                        var3 += (var8 >> 8 & 0xFF) / 255.0F;
+                        var4 += (var8 >> 0 & 0xFF) / 255.0F;
+                        var5++;
+                    }
                 }
+            }
+
+            if (var5 == 0.0F) {
+                return 0;
             }
 
             var2 = var2 / var5 * 255.0F;
@@ -116,15 +125,15 @@ public class StatusEffectStrings {
     @Environment(EnvType.CLIENT)
     public static int getColor(int var0, boolean var1) {
         if (!var1) {
-            if (field_4426.containsKey(var0)) {
-                return (Integer)field_4426.get(var0);
+            if (field_9164.containsKey(var0)) {
+                return (Integer)field_9164.get(var0);
             }
 
             int var2 = method_3475(getPotionEffects(var0, false));
-            field_4426.put(var0, var2);
+            field_9164.put(var0, var2);
             return var2;
         } else {
-            return method_3475(getPotionEffects(var0, var1));
+            return method_3475(getPotionEffects(var0, true));
         }
     }
 
@@ -298,12 +307,12 @@ public class StatusEffectStrings {
 
         for (StatusEffect var6 : StatusEffect.STATUS_EFFECTS) {
             if (var6 != null && (!var6.method_2448() || var1)) {
-                String var7 = (String)field_4424.get(var6.getId());
+                String var7 = (String)field_9162.get(var6.getId());
                 if (var7 != null) {
                     int var8 = method_3474(var7, 0, var7.length(), var0);
                     if (var8 > 0) {
                         int var9 = 0;
-                        String var10 = (String)field_4425.get(var6.getId());
+                        String var10 = (String)field_9163.get(var6.getId());
                         if (var10 != null) {
                             var9 = method_3474(var10, 0, var10.length(), var0);
                             if (var9 < 0) {
@@ -323,7 +332,7 @@ public class StatusEffectStrings {
                         }
 
                         if (var2 == null) {
-                            var2 = new ArrayList();
+                            var2 = Lists.newArrayList();
                         }
 
                         StatusEffectInstance var11 = new StatusEffectInstance(var6.getId(), var8, var9);
@@ -436,26 +445,28 @@ public class StatusEffectStrings {
     }
 
     static {
-        field_4424.put(StatusEffect.REGENERATION.getId(), "0 & !1 & !2 & !3 & 0+6");
-        field_4424.put(StatusEffect.SPEED.getId(), "!0 & 1 & !2 & !3 & 1+6");
-        field_4424.put(StatusEffect.FIRE_RESISTANCE.getId(), "0 & 1 & !2 & !3 & 0+6");
-        field_4424.put(StatusEffect.INSTANT_HEALTH.getId(), "0 & !1 & 2 & !3");
-        field_4424.put(StatusEffect.POISON.getId(), "!0 & !1 & 2 & !3 & 2+6");
-        field_4424.put(StatusEffect.WEAKNESS.getId(), "!0 & !1 & !2 & 3 & 3+6");
-        field_4424.put(StatusEffect.INSTANT_DAMAGE.getId(), "!0 & !1 & 2 & 3");
-        field_4424.put(StatusEffect.SLOWNESS.getId(), "!0 & 1 & !2 & 3 & 3+6");
-        field_4424.put(StatusEffect.STRENGTH.getId(), "0 & !1 & !2 & 3 & 3+6");
-        field_4424.put(StatusEffect.NIGHTVISION.getId(), "!0 & 1 & 2 & !3 & 2+6");
-        field_4424.put(StatusEffect.INVISIBILITY.getId(), "!0 & 1 & 2 & 3 & 2+6");
-        field_4424.put(StatusEffect.WATER_BREATHING.getId(), "0 & !1 & 2 & 3 & 2+6");
-        field_4425.put(StatusEffect.SPEED.getId(), "5");
-        field_4425.put(StatusEffect.HASTE.getId(), "5");
-        field_4425.put(StatusEffect.STRENGTH.getId(), "5");
-        field_4425.put(StatusEffect.REGENERATION.getId(), "5");
-        field_4425.put(StatusEffect.INSTANT_DAMAGE.getId(), "5");
-        field_4425.put(StatusEffect.INSTANT_HEALTH.getId(), "5");
-        field_4425.put(StatusEffect.RESISTANCE.getId(), "5");
-        field_4425.put(StatusEffect.POISON.getId(), "5");
+        field_9162.put(StatusEffect.REGENERATION.getId(), "0 & !1 & !2 & !3 & 0+6");
+        field_9162.put(StatusEffect.SPEED.getId(), "!0 & 1 & !2 & !3 & 1+6");
+        field_9162.put(StatusEffect.FIRE_RESISTANCE.getId(), "0 & 1 & !2 & !3 & 0+6");
+        field_9162.put(StatusEffect.INSTANT_HEALTH.getId(), "0 & !1 & 2 & !3");
+        field_9162.put(StatusEffect.POISON.getId(), "!0 & !1 & 2 & !3 & 2+6");
+        field_9162.put(StatusEffect.WEAKNESS.getId(), "!0 & !1 & !2 & 3 & 3+6");
+        field_9162.put(StatusEffect.INSTANT_DAMAGE.getId(), "!0 & !1 & 2 & 3");
+        field_9162.put(StatusEffect.SLOWNESS.getId(), "!0 & 1 & !2 & 3 & 3+6");
+        field_9162.put(StatusEffect.STRENGTH.getId(), "0 & !1 & !2 & 3 & 3+6");
+        field_9162.put(StatusEffect.NIGHTVISION.getId(), "!0 & 1 & 2 & !3 & 2+6");
+        field_9162.put(StatusEffect.INVISIBILITY.getId(), "!0 & 1 & 2 & 3 & 2+6");
+        field_9162.put(StatusEffect.WATER_BREATHING.getId(), "0 & !1 & 2 & 3 & 2+6");
+        field_9162.put(StatusEffect.JUMP_BOOST.getId(), "0 & 1 & !2 & 3");
+        field_9163.put(StatusEffect.SPEED.getId(), "5");
+        field_9163.put(StatusEffect.HASTE.getId(), "5");
+        field_9163.put(StatusEffect.STRENGTH.getId(), "5");
+        field_9163.put(StatusEffect.REGENERATION.getId(), "5");
+        field_9163.put(StatusEffect.INSTANT_DAMAGE.getId(), "5");
+        field_9163.put(StatusEffect.INSTANT_HEALTH.getId(), "5");
+        field_9163.put(StatusEffect.RESISTANCE.getId(), "5");
+        field_9163.put(StatusEffect.POISON.getId(), "5");
+        field_9163.put(StatusEffect.JUMP_BOOST.getId(), "5");
     }
 }
 

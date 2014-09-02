@@ -196,7 +196,7 @@ public class GlUniform {
         this.markStateDirty();
     }
 
-    public void method_6983(Matrix4f var1) {
+    public void method_10312(Matrix4f var1) {
         this.set(
             var1.m00,
             var1.m01,

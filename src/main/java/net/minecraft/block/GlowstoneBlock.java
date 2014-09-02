@@ -25,12 +25,12 @@ public class GlowstoneBlock extends Block {
     }
 
     @Override
-    public Item method_398(int var1, Random var2, int var3) {
+    public Item getDropItem(BlockState var1, Random var2, int var3) {
         return Items.GLOWSTONE_DUST;
     }
 
     @Override
-    public MaterialColor getMapColor(int var1) {
+    public MaterialColor getMaterialColor(BlockState var1) {
         return MaterialColor.SAND;
     }
 }

@@ -8,24 +8,26 @@ import java.util.Random;
 import java.util.UUID;
 import java.util.concurrent.atomic.AtomicInteger;
 import javax.crypto.SecretKey;
-import net.minecraft.class_2113;
 import net.minecraft.class_2114;
+import net.minecraft.class_4956;
+import net.minecraft.class_4957;
 import net.minecraft.network.ClientConnection;
-import net.minecraft.network.NetworkState;
 import net.minecraft.network.listener.ServerLoginPacketListener;
 import net.minecraft.network.packet.c2s.login.LoginHelloC2SPacket;
 import net.minecraft.network.packet.c2s.login.LoginKeyC2SPacket;
+import net.minecraft.network.packet.s2c.login.LoginCompressionS2CPacket;
 import net.minecraft.network.packet.s2c.login.LoginDisconnectS2CPacket;
 import net.minecraft.network.packet.s2c.login.LoginHelloS2CPacket;
 import net.minecraft.network.packet.s2c.login.LoginSuccessS2CPacket;
 import net.minecraft.server.MinecraftServer;
 import net.minecraft.text.LiteralText;
 import net.minecraft.text.Text;
+import net.minecraft.util.Tickable;
 import org.apache.commons.lang3.Validate;
 import org.apache.logging.log4j.LogManager;
 import org.apache.logging.log4j.Logger;
 
-public class ServerLoginNetworkHandler implements ServerLoginPacketListener {
+public class ServerLoginNetworkHandler implements ServerLoginPacketListener, Tickable {
     private static final AtomicInteger authenticatorThreadId = new AtomicInteger(0);
     private static final Logger LOGGER = LogManager.getLogger();
     private static final Random RANDOM = new Random();
@@ -68,15 +70,18 @@ public class ServerLoginNetworkHandler implements ServerLoginPacketListener {
 
     public void acceptPlayer() {
         if (!this.profile.isComplete()) {
-            UUID var1 = UUID.nameUUIDFromBytes(("OfflinePlayer:" + this.profile.getName()).getBytes(Charsets.UTF_8));
-            this.profile = new GameProfile(var1.toString().replaceAll("-", ""), this.profile.getName());
+            this.profile = this.toOfflineProfile(this.profile);
         }
 
-        String var2 = this.server.getPlayerManager().checkCanJoin(this.connection.getAddress(), this.profile);
-        if (var2 != null) {
-            this.disconnect(var2);
+        String var1 = this.server.getPlayerManager().checkCanJoin(this.connection.getAddress(), this.profile);
+        if (var1 != null) {
+            this.disconnect(var1);
         } else {
             this.field_8957 = class_2114.ACCEPTED;
+            if (this.server.getNetworkCompressionThreshold() >= 0 && !this.connection.isLocal()) {
+                this.connection.send(new LoginCompressionS2CPacket(this.server.getNetworkCompressionThreshold()), new class_4956(this));
+            }
+
             this.connection.send(new LoginSuccessS2CPacket(this.profile));
             this.server.getPlayerManager().onPlayerConnect(this.connection, this.server.getPlayerManager().createPlayer(this.profile));
         }
@@ -91,12 +96,6 @@ public class ServerLoginNetworkHandler implements ServerLoginPacketListener {
         return this.profile != null
             ? this.profile.toString() + " (" + this.connection.getAddress().toString() + ")"
             : String.valueOf(this.connection.getAddress());
-    }
-
-    @Override
-    public void switchNetworkState(NetworkState var1, NetworkState var2) {
-        Validate.validState(this.field_8957 == class_2114.ACCEPTED || this.field_8957 == class_2114.HELLO, "Unexpected change in protocol");
-        Validate.validState(var2 == NetworkState.PLAY || var2 == NetworkState.LOGIN, "Unexpected protocol " + var2);
     }
 
     @Override
@@ -122,7 +121,12 @@ public class ServerLoginNetworkHandler implements ServerLoginPacketListener {
         this.secretKey = var1.decryptSecretKey(var2);
         this.field_8957 = class_2114.AUTHENTICATING;
         this.connection.setupEncryption(this.secretKey);
-        new class_2113(this, "User Authenticator #" + authenticatorThreadId.incrementAndGet()).start();
+        new class_4957(this, "User Authenticator #" + authenticatorThreadId.incrementAndGet()).start();
+    }
+
+    protected GameProfile toOfflineProfile(GameProfile var1) {
+        UUID var2 = UUID.nameUUIDFromBytes(("OfflinePlayer:" + var1.getName()).getBytes(Charsets.UTF_8));
+        return new GameProfile(var2, var1.getName());
     }
 }
 

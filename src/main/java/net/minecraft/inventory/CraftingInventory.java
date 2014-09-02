@@ -3,17 +3,22 @@ package net.minecraft.inventory;
 import net.minecraft.entity.player.PlayerEntity;
 import net.minecraft.item.ItemStack;
 import net.minecraft.screen.ScreenHandler;
+import net.minecraft.text.LiteralText;
+import net.minecraft.text.Text;
+import net.minecraft.text.TranslatableText;
 
 public class CraftingInventory implements Inventory {
-    private ItemStack[] stacks;
-    private int width;
-    private ScreenHandler screenHandler;
+    private final ItemStack[] stacks;
+    private final int width;
+    private final int height;
+    private final ScreenHandler screenHandler;
 
     public CraftingInventory(ScreenHandler var1, int var2, int var3) {
         int var4 = var2 * var3;
         this.stacks = new ItemStack[var4];
         this.screenHandler = var1;
         this.width = var2;
+        this.height = var3;
     }
 
     @Override
@@ -27,22 +32,22 @@ public class CraftingInventory implements Inventory {
     }
 
     public ItemStack getStackAt(int var1, int var2) {
-        if (var1 >= 0 && var1 < this.width) {
-            int var3 = var1 + var2 * this.width;
-            return this.getInvStack(var3);
-        } else {
-            return null;
-        }
+        return var1 >= 0 && var1 < this.width && var2 >= 0 && var2 <= this.height ? this.getInvStack(var1 + var2 * this.width) : null;
     }
 
     @Override
-    public String getInvName() {
+    public String getTranslationKey() {
         return "container.crafting";
     }
 
     @Override
     public boolean hasCustomName() {
         return false;
+    }
+
+    @Override
+    public Text getName() {
+        return this.hasCustomName() ? new LiteralText(this.getTranslationKey()) : new TranslatableText(this.getTranslationKey());
     }
 
     @Override
@@ -99,16 +104,45 @@ public class CraftingInventory implements Inventory {
     }
 
     @Override
-    public void method_2390() {
+    public void onInvOpen(PlayerEntity var1) {
     }
 
     @Override
-    public void method_2387() {
+    public void onInvClose(PlayerEntity var1) {
     }
 
     @Override
     public boolean isValidInvStack(int var1, ItemStack var2) {
         return true;
+    }
+
+    @Override
+    public int getProperty(int var1) {
+        return 0;
+    }
+
+    @Override
+    public void setProperty(int var1, int var2) {
+    }
+
+    @Override
+    public int getProperties() {
+        return 0;
+    }
+
+    @Override
+    public void clear() {
+        for (int var1 = 0; var1 < this.stacks.length; var1++) {
+            this.stacks[var1] = null;
+        }
+    }
+
+    public int getHeight() {
+        return this.height;
+    }
+
+    public int getWidth() {
+        return this.width;
     }
 }
 

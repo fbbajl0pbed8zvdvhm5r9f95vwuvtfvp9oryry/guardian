@@ -4,6 +4,8 @@ import net.minecraft.entity.player.PlayerEntity;
 import net.minecraft.item.ItemStack;
 import net.minecraft.network.packet.s2c.play.GameStateChangeS2CPacket;
 import net.minecraft.text.TranslatableText;
+import net.minecraft.util.math.BlockPos;
+import net.minecraft.util.math.Direction;
 import net.minecraft.world.World;
 
 public class DemoServerPlayerInteractionManager extends ServerPlayerInteractionManager {
@@ -57,24 +59,24 @@ public class DemoServerPlayerInteractionManager extends ServerPlayerInteractionM
     }
 
     @Override
-    public void method_2167(int var1, int var2, int var3, int var4) {
+    public void processBlockBreakingAction(BlockPos var1, Direction var2) {
         if (this.demoEnded) {
             this.sendDemoReminder();
         } else {
-            super.method_2167(var1, var2, var3, var4);
+            super.processBlockBreakingAction(var1, var2);
         }
     }
 
     @Override
-    public void method_2166(int var1, int var2, int var3) {
+    public void method_10764(BlockPos var1) {
         if (!this.demoEnded) {
-            super.method_2166(var1, var2, var3);
+            super.method_10764(var1);
         }
     }
 
     @Override
-    public boolean method_2173(int var1, int var2, int var3) {
-        return this.demoEnded ? false : super.method_2173(var1, var2, var3);
+    public boolean method_10766(BlockPos var1) {
+        return this.demoEnded ? false : super.method_10766(var1);
     }
 
     @Override
@@ -88,12 +90,12 @@ public class DemoServerPlayerInteractionManager extends ServerPlayerInteractionM
     }
 
     @Override
-    public boolean method_2170(PlayerEntity var1, World var2, ItemStack var3, int var4, int var5, int var6, int var7, float var8, float var9, float var10) {
+    public boolean interactBlock(PlayerEntity var1, World var2, ItemStack var3, BlockPos var4, Direction var5, float var6, float var7, float var8) {
         if (this.demoEnded) {
             this.sendDemoReminder();
             return false;
         } else {
-            return super.method_2170(var1, var2, var3, var4, var5, var6, var7, var8, var9, var10);
+            return super.interactBlock(var1, var2, var3, var4, var5, var6, var7, var8);
         }
     }
 }

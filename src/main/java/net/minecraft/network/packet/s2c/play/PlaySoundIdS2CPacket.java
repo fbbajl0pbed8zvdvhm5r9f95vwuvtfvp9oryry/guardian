@@ -5,9 +5,10 @@ import net.fabricmc.api.Environment;
 import net.minecraft.network.Packet;
 import net.minecraft.network.listener.ClientPlayPacketListener;
 import net.minecraft.util.PacketByteBuf;
+import net.minecraft.util.math.MathHelper;
 import org.apache.commons.lang3.Validate;
 
-public class PlaySoundIdS2CPacket extends Packet {
+public class PlaySoundIdS2CPacket implements Packet {
     private String name;
     private int fixedX;
     private int fixedY = Integer.MAX_VALUE;
@@ -26,13 +27,7 @@ public class PlaySoundIdS2CPacket extends Packet {
         this.fixedZ = (int)(var6 * 8.0);
         this.volume = var8;
         this.pitch = (int)(var9 * 63.0F);
-        if (this.pitch < 0) {
-            this.pitch = 0;
-        }
-
-        if (this.pitch > 255) {
-            this.pitch = 255;
-        }
+        var9 = MathHelper.clamp(var9, 0.0F, 255.0F);
     }
 
     @Override
@@ -47,7 +42,7 @@ public class PlaySoundIdS2CPacket extends Packet {
 
     @Override
     public void write(PacketByteBuf var1) {
-        var1.method_7423(this.name);
+        var1.writeString(this.name);
         var1.writeInt(this.fixedX);
         var1.writeInt(this.fixedY);
         var1.writeInt(this.fixedZ);

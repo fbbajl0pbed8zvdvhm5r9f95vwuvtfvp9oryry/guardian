@@ -3,57 +3,49 @@ package net.minecraft.block;
 import java.util.List;
 import net.fabricmc.api.EnvType;
 import net.fabricmc.api.Environment;
+import net.minecraft.class_2202;
 import net.minecraft.block.material.Material;
-import net.minecraft.client.Texture;
-import net.minecraft.client.TextureRegistry;
 import net.minecraft.item.Item;
 import net.minecraft.item.ItemStack;
 import net.minecraft.item.itemgroup.ItemGroup;
+import net.minecraft.state.StateManager;
+import net.minecraft.state.property.EnumProperty;
 
 public class PlanksBlock extends Block {
-    public static final String[] field_7493 = new String[]{"oak", "spruce", "birch", "jungle", "acacia", "big_oak"};
-    @Environment(EnvType.CLIENT)
-    private Texture[] field_5642;
+    public static final EnumProperty VARIANT = EnumProperty.of("variant", class_2202.class);
 
     public PlanksBlock() {
         super(Material.WOOD);
+        this.setDefaultState(this.stateManager.getDefaultState().with(VARIANT, class_2202.OAK));
         this.setItemGroup(ItemGroup.BUILDING_BLOCKS);
     }
 
-    @Environment(EnvType.CLIENT)
     @Override
-    public Texture getTexture(int var1, int var2) {
-        if (var2 < 0 || var2 >= this.field_5642.length) {
-            var2 = 0;
-        }
-
-        return this.field_5642[var2];
-    }
-
-    @Override
-    public int method_431(int var1) {
-        return var1;
+    public int getMeta(BlockState var1) {
+        return ((class_2202)var1.get(VARIANT)).method_8842();
     }
 
     @Environment(EnvType.CLIENT)
     @Override
     public void appendItemStacks(Item var1, ItemGroup var2, List var3) {
-        var3.add(new ItemStack(var1, 1, 0));
-        var3.add(new ItemStack(var1, 1, 1));
-        var3.add(new ItemStack(var1, 1, 2));
-        var3.add(new ItemStack(var1, 1, 3));
-        var3.add(new ItemStack(var1, 1, 4));
-        var3.add(new ItemStack(var1, 1, 5));
+        for (class_2202 var7 : class_2202.values()) {
+            var3.add(new ItemStack(var1, 1, var7.method_8842()));
+        }
     }
 
-    @Environment(EnvType.CLIENT)
     @Override
-    public void registerTextures(TextureRegistry var1) {
-        this.field_5642 = new Texture[field_7493.length];
+    public BlockState stateFromData(int var1) {
+        return this.getDefaultState().with(VARIANT, class_2202.method_8843(var1));
+    }
 
-        for (int var2 = 0; var2 < this.field_5642.length; var2++) {
-            this.field_5642[var2] = var1.registerTexture(this.getTextureName() + "_" + field_7493[var2]);
-        }
+    @Override
+    public int getData(BlockState var1) {
+        return ((class_2202)var1.get(VARIANT)).method_8842();
+    }
+
+    @Override
+    protected StateManager appendProperties() {
+        return new StateManager(this, VARIANT);
     }
 }
 

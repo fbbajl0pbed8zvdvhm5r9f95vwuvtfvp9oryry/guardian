@@ -6,6 +6,7 @@ import net.minecraft.block.material.Material;
 import net.minecraft.entity.damage.DamageSource;
 import net.minecraft.entity.player.PlayerEntity;
 import net.minecraft.nbt.NbtCompound;
+import net.minecraft.util.math.BlockPos;
 import net.minecraft.util.math.MathHelper;
 import net.minecraft.world.World;
 
@@ -21,7 +22,6 @@ public class ExperienceOrbEntity extends Entity {
     public ExperienceOrbEntity(World var1, double var2, double var4, double var6, int var8) {
         super(var1);
         this.setBounds(0.5F, 0.5F);
-        this.heightOffset = this.height / 2.0F;
         this.updatePosition(var2, var4, var6);
         this.yaw = (float)(Math.random() * 360.0);
         this.velocityX = (float)(Math.random() * 0.2F - 0.1F) * 2.0F;
@@ -38,7 +38,6 @@ public class ExperienceOrbEntity extends Entity {
     public ExperienceOrbEntity(World var1) {
         super(var1);
         this.setBounds(0.25F, 0.25F);
-        this.heightOffset = this.height / 2.0F;
     }
 
     @Override
@@ -49,14 +48,7 @@ public class ExperienceOrbEntity extends Entity {
     @Override
     public int getLightmapCoordinates(float var1) {
         float var2 = 0.5F;
-        if (var2 < 0.0F) {
-            var2 = 0.0F;
-        }
-
-        if (var2 > 1.0F) {
-            var2 = 1.0F;
-        }
-
+        var2 = MathHelper.clamp(var2, 0.0F, 1.0F);
         int var3 = super.getLightmapCoordinates(var1);
         int var4 = var3 & 0xFF;
         int var5 = var3 >> 16 & 0xFF;
@@ -79,14 +71,14 @@ public class ExperienceOrbEntity extends Entity {
         this.prevY = this.y;
         this.prevZ = this.z;
         this.velocityY -= 0.03F;
-        if (this.world.getBlock(MathHelper.floor(this.x), MathHelper.floor(this.y), MathHelper.floor(this.z)).getMaterial() == Material.LAVA) {
+        if (this.world.getBlockState(new BlockPos(this)).getBlock().getMaterial() == Material.LAVA) {
             this.velocityY = 0.2F;
             this.velocityX = (this.random.nextFloat() - this.random.nextFloat()) * 0.2F;
             this.velocityZ = (this.random.nextFloat() - this.random.nextFloat()) * 0.2F;
             this.playSound("random.fizz", 0.4F, 2.0F + this.random.nextFloat() * 0.4F);
         }
 
-        this.pushOutOfBlocks(this.x, (this.boundingBox.minY + this.boundingBox.maxY) / 2.0, this.z);
+        this.pushOutOfBlocks(this.x, (this.getBoundingBox().minY + this.getBoundingBox().maxY) / 2.0, this.z);
         double var1 = 8.0;
         if (this.lastTargetUpdateTick < this.renderTicks - 20 + this.getEntityId() % 100) {
             if (this.target == null || this.target.squaredDistanceTo(this) > var1 * var1) {
@@ -94,6 +86,10 @@ public class ExperienceOrbEntity extends Entity {
             }
 
             this.lastTargetUpdateTick = this.renderTicks;
+        }
+
+        if (this.target != null && this.target.isSpectator()) {
+            this.target = null;
         }
 
         if (this.target != null) {
@@ -113,7 +109,11 @@ public class ExperienceOrbEntity extends Entity {
         this.move(this.velocityX, this.velocityY, this.velocityZ);
         float var13 = 0.98F;
         if (this.onGround) {
-            var13 = this.world.getBlock(MathHelper.floor(this.x), MathHelper.floor(this.boundingBox.minY) - 1, MathHelper.floor(this.z)).slipperiness * 0.98F;
+            var13 = this.world
+                    .getBlockState(new BlockPos(MathHelper.floor(this.x), MathHelper.floor(this.getBoundingBox().minY) - 1, MathHelper.floor(this.z)))
+                    .getBlock()
+                    .slipperiness
+                * 0.98F;
         }
 
         this.velocityX *= var13;
@@ -132,7 +132,7 @@ public class ExperienceOrbEntity extends Entity {
 
     @Override
     public boolean updateWaterState() {
-        return this.world.method_3610(this.boundingBox, Material.WATER, this);
+        return this.world.method_3610(this.getBoundingBox(), Material.WATER, this);
     }
 
     @Override
@@ -142,7 +142,7 @@ public class ExperienceOrbEntity extends Entity {
 
     @Override
     public boolean damage(DamageSource var1, float var2) {
-        if (this.method_4447()) {
+        if (this.isInvulnerableTo(var1)) {
             return false;
         }
 

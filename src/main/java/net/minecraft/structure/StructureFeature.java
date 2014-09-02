@@ -1,34 +1,34 @@
 package net.minecraft.structure;
 
-import java.util.HashMap;
+import com.google.common.collect.Maps;
 import java.util.List;
 import java.util.Map;
 import java.util.Random;
-import net.minecraft.block.Block;
+import net.minecraft.class_4696;
+import net.minecraft.class_4697;
+import net.minecraft.class_4698;
 import net.minecraft.nbt.NbtCompound;
 import net.minecraft.nbt.NbtElement;
 import net.minecraft.util.crash.CrashException;
 import net.minecraft.util.crash.CrashReport;
 import net.minecraft.util.crash.CrashReportSection;
-import net.minecraft.util.crash.provider.ChunkPosHashProvider;
-import net.minecraft.util.crash.provider.world.IsFeatureChunkProvider;
-import net.minecraft.util.crash.provider.world.StructureTypeProvider;
 import net.minecraft.util.math.BlockBox;
+import net.minecraft.util.math.BlockPos;
 import net.minecraft.util.math.ChunkPos;
-import net.minecraft.util.math.Vec3i;
 import net.minecraft.world.World;
+import net.minecraft.world.chunk.ChunkBlockStateStorage;
 import net.minecraft.world.gen.GeneratorConfig;
 import net.minecraft.world.gen.carver.Carver;
 import net.minecraft.world.gen.feature.FeatureState;
 
 public abstract class StructureFeature extends Carver {
     private FeatureState field_6237;
-    protected Map config = new HashMap();
+    protected Map config = Maps.newHashMap();
 
     public abstract String getName();
 
     @Override
-    protected final void method_4003(World var1, int var2, int var3, int var4, int var5, Block[] var6) {
+    protected final void carve(World var1, int var2, int var3, int var4, int var5, ChunkBlockStateStorage var6) {
         this.method_5515(var1);
         if (!this.config.containsKey(ChunkPos.getIdFromCoords(var2, var3))) {
             this.random.nextInt();
@@ -42,43 +42,44 @@ public abstract class StructureFeature extends Carver {
             } catch (Throwable var10) {
                 CrashReport var8 = CrashReport.create(var10, "Exception preparing structure feature");
                 CrashReportSection var9 = var8.addElement("Feature being prepared");
-                var9.add("Is feature chunk", new IsFeatureChunkProvider(this, var2, var3));
+                var9.add("Is feature chunk", new class_4696(this, var2, var3));
                 var9.add("Chunk location", String.format("%d,%d", var2, var3));
-                var9.add("Chunk pos hash", new ChunkPosHashProvider(this, var2, var3));
-                var9.add("Structure type", new StructureTypeProvider(this));
+                var9.add("Chunk pos hash", new class_4697(this, var2, var3));
+                var9.add("Structure type", new class_4698(this));
                 throw new CrashException(var8);
             }
         }
     }
 
-    public boolean method_48(World var1, Random var2, int var3, int var4) {
+    public boolean populate(World var1, Random var2, ChunkPos var3) {
         this.method_5515(var1);
-        int var5 = (var3 << 4) + 8;
-        int var6 = (var4 << 4) + 8;
-        boolean var7 = false;
+        int var4 = (var3.x << 4) + 8;
+        int var5 = (var3.z << 4) + 8;
+        boolean var6 = false;
 
-        for (GeneratorConfig var9 : this.config.values()) {
-            if (var9.isValid() && var9.getBoundingBox().intersectsXZ(var5, var6, var5 + 15, var6 + 15)) {
-                var9.generateStructure(var1, var2, new BlockBox(var5, var6, var5 + 15, var6 + 15));
-                var7 = true;
-                this.method_5514(var9.getChunkX(), var9.getChunkZ(), var9);
+        for (GeneratorConfig var8 : this.config.values()) {
+            if (var8.isValid() && var8.method_9277(var3) && var8.getBoundingBox().intersectsXZ(var4, var5, var4 + 15, var5 + 15)) {
+                var8.generateStructure(var1, var2, new BlockBox(var4, var5, var4 + 15, var5 + 15));
+                var8.method_9278(var3);
+                var6 = true;
+                this.method_5514(var8.getChunkX(), var8.getChunkZ(), var8);
             }
         }
 
-        return var7;
+        return var6;
     }
 
-    public boolean method_46(int var1, int var2, int var3) {
+    public boolean method_9270(BlockPos var1) {
         this.method_5515(this.world);
-        return this.method_5516(var1, var2, var3) != null;
+        return this.getGeneratorConfigAtPos(var1) != null;
     }
 
-    protected GeneratorConfig method_5516(int var1, int var2, int var3) {
-        for (GeneratorConfig var5 : this.config.values()) {
-            if (var5.isValid() && var5.getBoundingBox().intersectsXZ(var1, var3, var1, var3)) {
-                for (StructurePiece var7 : var5.getChildren()) {
-                    if (var7.getBoundingBox().intersects(var1, var2, var3)) {
-                        return var5;
+    protected GeneratorConfig getGeneratorConfigAtPos(BlockPos var1) {
+        for (GeneratorConfig var3 : this.config.values()) {
+            if (var3.isValid() && var3.getBoundingBox().contains(var1)) {
+                for (StructurePiece var5 : var3.getChildren()) {
+                    if (var5.getBoundingBox().contains(var1)) {
+                        return var3;
                     }
                 }
             }
@@ -87,66 +88,60 @@ public abstract class StructureFeature extends Carver {
         return null;
     }
 
-    public boolean method_5517(int var1, int var2, int var3) {
-        this.method_5515(this.world);
+    public boolean method_9267(World var1, BlockPos var2) {
+        this.method_5515(var1);
 
-        for (GeneratorConfig var5 : this.config.values()) {
-            if (var5.isValid()) {
-                return var5.getBoundingBox().intersectsXZ(var1, var3, var1, var3);
+        for (GeneratorConfig var4 : this.config.values()) {
+            if (var4.isValid() && var4.getBoundingBox().contains(var2)) {
+                return true;
             }
         }
 
         return false;
     }
 
-    public Vec3i method_47(World var1, int var2, int var3, int var4) {
+    public BlockPos method_9269(World var1, BlockPos var2) {
         this.world = var1;
         this.method_5515(var1);
         this.random.setSeed(var1.getSeed());
+        long var3 = this.random.nextLong();
         long var5 = this.random.nextLong();
-        long var7 = this.random.nextLong();
-        long var9 = (var2 >> 4) * var5;
-        long var11 = (var4 >> 4) * var7;
-        this.random.setSeed(var9 ^ var11 ^ var1.getSeed());
-        this.method_4003(var1, var2 >> 4, var4 >> 4, 0, 0, null);
-        double var13 = Double.MAX_VALUE;
-        Vec3i var15 = null;
+        long var7 = (var2.getX() >> 4) * var3;
+        long var9 = (var2.getZ() >> 4) * var5;
+        this.random.setSeed(var7 ^ var9 ^ var1.getSeed());
+        this.carve(var1, var2.getX() >> 4, var2.getZ() >> 4, 0, 0, null);
+        double var11 = Double.MAX_VALUE;
+        BlockPos var13 = null;
 
-        for (GeneratorConfig var17 : this.config.values()) {
-            if (var17.isValid()) {
-                StructurePiece var18 = (StructurePiece)var17.getChildren().get(0);
-                Vec3i var19 = var18.method_51();
-                int var20 = var19.x - var2;
-                int var21 = var19.y - var3;
-                int var22 = var19.z - var4;
-                double var23 = var20 * var20 + var21 * var21 + var22 * var22;
-                if (var23 < var13) {
-                    var13 = var23;
-                    var15 = var19;
+        for (GeneratorConfig var15 : this.config.values()) {
+            if (var15.isValid()) {
+                StructurePiece var16 = (StructurePiece)var15.getChildren().get(0);
+                BlockPos var17 = var16.getCenterBlockPos();
+                double var18 = var17.getSquaredDistance(var2);
+                if (var18 < var11) {
+                    var11 = var18;
+                    var13 = var17;
                 }
             }
         }
 
-        if (var15 != null) {
-            return var15;
+        if (var13 != null) {
+            return var13;
         }
 
-        List var25 = this.method_50();
-        if (var25 != null) {
-            Vec3i var26 = null;
+        List var20 = this.method_50();
+        if (var20 != null) {
+            BlockPos var21 = null;
 
-            for (Vec3i var28 : var25) {
-                int var29 = var28.x - var2;
-                int var30 = var28.y - var3;
-                int var31 = var28.z - var4;
-                double var32 = var29 * var29 + var30 * var30 + var31 * var31;
-                if (var32 < var13) {
-                    var13 = var32;
-                    var26 = var28;
+            for (BlockPos var23 : var20) {
+                double var24 = var23.getSquaredDistance(var2);
+                if (var24 < var11) {
+                    var11 = var24;
+                    var21 = var23;
                 }
             }
 
-            return var26;
+            return var21;
         } else {
             return null;
         }
@@ -173,7 +168,9 @@ public abstract class StructureFeature extends Carver {
                             int var7 = var6.getInt("ChunkX");
                             int var8 = var6.getInt("ChunkZ");
                             GeneratorConfig var9 = StructurePieceManager.getGeneratorConfigFromNbt(var6, var1);
-                            this.config.put(ChunkPos.getIdFromCoords(var7, var8), var9);
+                            if (var9 != null) {
+                                this.config.put(ChunkPos.getIdFromCoords(var7, var8), var9);
+                            }
                         }
                     }
                 }

@@ -1,9 +1,10 @@
 package net.minecraft.server.command;
 
 import net.minecraft.command.AbstractCommand;
+import net.minecraft.command.Command;
 import net.minecraft.command.CommandProvider;
 import net.minecraft.command.CommandSource;
-import net.minecraft.entity.player.ServerPlayerEntity;
+import net.minecraft.entity.player.PlayerEntity;
 import net.minecraft.server.MinecraftServer;
 import net.minecraft.server.dedicated.command.BanCommand;
 import net.minecraft.server.dedicated.command.BanIpCommand;
@@ -34,8 +35,11 @@ public class CommandManager extends CommandRegistry implements CommandProvider {
         this.registerCommand(new ExperienceCommand());
         this.registerCommand(new TeleportCommand());
         this.registerCommand(new GiveCommand());
+        this.registerCommand(new ReplaceItemCommand());
+        this.registerCommand(new StatsCommand());
         this.registerCommand(new EffectCommand());
         this.registerCommand(new EnchantCommand());
+        this.registerCommand(new ParticleCommand());
         this.registerCommand(new MeCommand());
         this.registerCommand(new SeedCommand());
         this.registerCommand(new HelpCommand());
@@ -50,11 +54,20 @@ public class CommandManager extends CommandRegistry implements CommandProvider {
         this.registerCommand(new SpreadPlayersCommand());
         this.registerCommand(new PlaySoundCommand());
         this.registerCommand(new ScoreboardCommand());
+        this.registerCommand(new ExecuteCommand());
+        this.registerCommand(new TriggerCommand());
         this.registerCommand(new AchievementCommand());
         this.registerCommand(new SummonCommand());
         this.registerCommand(new SetBlockCommand());
+        this.registerCommand(new FillCommand());
+        this.registerCommand(new CloneCommand());
+        this.registerCommand(new TestForBlocksCommand());
+        this.registerCommand(new BlockDataCommand());
         this.registerCommand(new TestForBlockCommand());
         this.registerCommand(new TellRawCommand());
+        this.registerCommand(new WorldBorderCommand());
+        this.registerCommand(new TitleCommand());
+        this.registerCommand(new EntityDataCommand());
         if (MinecraftServer.getServer().isDedicated()) {
             this.registerCommand(new OpCommand());
             this.registerCommand(new DeOpCommand());
@@ -79,29 +92,35 @@ public class CommandManager extends CommandRegistry implements CommandProvider {
     }
 
     @Override
-    public void method_2767(CommandSource var1, int var2, String var3, Object... var4) {
-        boolean var5 = true;
-        if (var1 instanceof CommandBlockExecutor && !MinecraftServer.getServer().worlds[0].getGameRules().getBoolean("commandBlockOutput")) {
-            var5 = false;
+    public void run(CommandSource var1, Command var2, int var3, String var4, Object... var5) {
+        boolean var6 = true;
+        MinecraftServer var7 = MinecraftServer.getServer();
+        if (!var1.sendCommandFeedback()) {
+            var6 = false;
         }
 
-        TranslatableText var6 = new TranslatableText("chat.type.admin", var1.getTranslationKey(), new TranslatableText(var3, var4));
-        var6.getStyle().setFormatting(Formatting.GRAY);
-        var6.getStyle().setItalic(true);
-        if (var5) {
-            for (ServerPlayerEntity var8 : MinecraftServer.getServer().getPlayerManager().players) {
-                if (var8 != var1 && MinecraftServer.getServer().getPlayerManager().method_8232(var8.getTranslationKey())) {
-                    var8.sendMessage(var6);
+        TranslatableText var8 = new TranslatableText("chat.type.admin", var1.getTranslationKey(), new TranslatableText(var4, var5));
+        var8.getStyle().setFormatting(Formatting.GRAY);
+        var8.getStyle().setItalic(true);
+        if (var6) {
+            for (PlayerEntity var10 : var7.getPlayerManager().players) {
+                if (var10 != var1 && var7.getPlayerManager().isOperator(var10.getGameProfile()) && var2.isAccessible(var1)) {
+                    var10.sendMessage(var8);
                 }
             }
         }
 
-        if (var1 != MinecraftServer.getServer()) {
-            MinecraftServer.getServer().sendMessage(var6);
+        if (var1 != var7 && var7.worlds[0].getGameRules().getBoolean("logAdminCommands")) {
+            var7.sendMessage(var8);
         }
 
-        if ((var2 & 1) != 1) {
-            var1.sendMessage(new TranslatableText(var3, var4));
+        boolean var11 = var7.worlds[0].getGameRules().getBoolean("sendCommandFeedback");
+        if (var1 instanceof CommandBlockExecutor) {
+            var11 = ((CommandBlockExecutor)var1).isTrackingOutput();
+        }
+
+        if ((var3 & 1) != 1 && var11) {
+            var1.sendMessage(new TranslatableText(var4, var5));
         }
     }
 }

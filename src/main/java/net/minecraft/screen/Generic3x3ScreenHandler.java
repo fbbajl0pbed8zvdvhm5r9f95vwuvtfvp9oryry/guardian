@@ -1,16 +1,15 @@
 package net.minecraft.screen;
 
-import net.minecraft.block.entity.DispenserBlockEntity;
 import net.minecraft.entity.player.PlayerEntity;
 import net.minecraft.inventory.Inventory;
 import net.minecraft.inventory.slot.Slot;
 import net.minecraft.item.ItemStack;
 
 public class Generic3x3ScreenHandler extends ScreenHandler {
-    private DispenserBlockEntity field_4155;
+    private Inventory inventory;
 
-    public Generic3x3ScreenHandler(Inventory var1, DispenserBlockEntity var2) {
-        this.field_4155 = var2;
+    public Generic3x3ScreenHandler(Inventory var1, Inventory var2) {
+        this.inventory = var2;
 
         for (int var3 = 0; var3 < 3; var3++) {
             for (int var4 = 0; var4 < 3; var4++) {
@@ -31,7 +30,7 @@ public class Generic3x3ScreenHandler extends ScreenHandler {
 
     @Override
     public boolean canUse(PlayerEntity var1) {
-        return this.field_4155.canPlayerUseInv(var1);
+        return this.inventory.canPlayerUseInv(var1);
     }
 
     @Override

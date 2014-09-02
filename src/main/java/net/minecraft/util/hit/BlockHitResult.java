@@ -1,32 +1,34 @@
 package net.minecraft.util.hit;
 
 import net.minecraft.entity.Entity;
+import net.minecraft.util.math.BlockPos;
+import net.minecraft.util.math.Direction;
 import net.minecraft.util.math.Vec3d;
 
 public class BlockHitResult {
+    private BlockPos blockPos;
     public HitResultType hitResult;
-    public int x;
-    public int y;
-    public int z;
-    public int side;
+    public Direction direction;
     public Vec3d pos;
     public Entity entity;
 
-    public BlockHitResult(int var1, int var2, int var3, int var4, Vec3d var5) {
-        this(var1, var2, var3, var4, var5, true);
+    public BlockHitResult(Vec3d var1, Direction var2, BlockPos var3) {
+        this(HitResultType.BLOCK, var1, var2, var3);
     }
 
-    public BlockHitResult(int var1, int var2, int var3, int var4, Vec3d var5, boolean var6) {
-        this.hitResult = var6 ? HitResultType.BLOCK : HitResultType.MISS;
-        this.x = var1;
-        this.y = var2;
-        this.z = var3;
-        this.side = var4;
-        this.pos = var5.field_22943.method_22408(var5.x, var5.y, var5.z);
+    public BlockHitResult(Vec3d var1, Direction var2) {
+        this(HitResultType.BLOCK, var1, var2, BlockPos.ORIGIN);
     }
 
     public BlockHitResult(Entity var1) {
-        this(var1, var1.world.method_22399().method_22408(var1.x, var1.y, var1.z));
+        this(var1, new Vec3d(var1.x, var1.y, var1.z));
+    }
+
+    public BlockHitResult(HitResultType var1, Vec3d var2, Direction var3, BlockPos var4) {
+        this.hitResult = var1;
+        this.blockPos = var4;
+        this.direction = var3;
+        this.pos = new Vec3d(var2.x, var2.y, var2.z);
     }
 
     public BlockHitResult(Entity var1, Vec3d var2) {
@@ -35,18 +37,18 @@ public class BlockHitResult {
         this.pos = var2;
     }
 
+    public BlockPos getBlockPos() {
+        return this.blockPos;
+    }
+
     @Override
     public String toString() {
         return "HitResult{type="
             + this.hitResult
-            + ", x="
-            + this.x
-            + ", y="
-            + this.y
-            + ", z="
-            + this.z
+            + ", blockpos="
+            + this.blockPos
             + ", f="
-            + this.side
+            + this.direction
             + ", pos="
             + this.pos
             + ", entity="

@@ -6,7 +6,7 @@ import net.minecraft.network.Packet;
 import net.minecraft.network.listener.ClientPlayPacketListener;
 import net.minecraft.util.PacketByteBuf;
 
-public class ScreenHandlerPropertyUpdateS2CPacket extends Packet {
+public class ScreenHandlerPropertyUpdateS2CPacket implements Packet {
     private int syncId;
     private int propertyId;
     private int value;

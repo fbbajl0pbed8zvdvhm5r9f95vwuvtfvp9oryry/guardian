@@ -1,74 +1,98 @@
 package net.minecraft.block;
 
+import java.util.List;
 import java.util.Random;
 import net.fabricmc.api.EnvType;
 import net.fabricmc.api.Environment;
 import net.minecraft.block.entity.BlockEntity;
 import net.minecraft.block.entity.DaylightDetectorBlockEntity;
 import net.minecraft.block.material.Material;
-import net.minecraft.client.Texture;
-import net.minecraft.client.TextureRegistry;
+import net.minecraft.entity.player.PlayerEntity;
+import net.minecraft.item.Item;
 import net.minecraft.item.itemgroup.ItemGroup;
+import net.minecraft.state.StateManager;
+import net.minecraft.state.property.IntProperty;
+import net.minecraft.util.math.BlockPos;
+import net.minecraft.util.math.Direction;
 import net.minecraft.util.math.MathHelper;
 import net.minecraft.world.BlockView;
 import net.minecraft.world.LightType;
 import net.minecraft.world.World;
 
 public class DaylightDetectorBlock extends BlockWithEntity {
-    private Texture[] field_5537 = new Texture[2];
+    public static final IntProperty POWER = IntProperty.of("power", 0, 15);
+    private final boolean inverted;
 
-    public DaylightDetectorBlock() {
+    public DaylightDetectorBlock(boolean var1) {
         super(Material.WOOD);
+        this.inverted = var1;
+        this.setDefaultState(this.stateManager.getDefaultState().with(POWER, 0));
         this.setBoundingBox(0.0F, 0.0F, 0.0F, 1.0F, 0.375F, 1.0F);
         this.setItemGroup(ItemGroup.REDSTONE);
+        this.setStrength(0.2F);
+        this.setBlockSoundGroup(WOOD_SOUND_GROUP);
+        this.setTranslationKey("daylightDetector");
     }
 
     @Override
-    public void onRender(BlockView var1, int var2, int var3, int var4) {
+    public void setBoundingBox(BlockView var1, BlockPos var2) {
         this.setBoundingBox(0.0F, 0.0F, 0.0F, 1.0F, 0.375F, 1.0F);
     }
 
     @Override
-    public int getWeakRedstonePower(BlockView var1, int var2, int var3, int var4, int var5) {
-        return var1.getBlockData(var2, var3, var4);
+    public int getWeakRedstonePower(BlockView var1, BlockPos var2, BlockState var3, Direction var4) {
+        return (Integer)var3.get(POWER);
     }
 
-    @Override
-    public void onTick(World var1, int var2, int var3, int var4, Random var5) {
-    }
-
-    @Override
-    public void onNeighborUpdate(World var1, int var2, int var3, int var4, Block var5) {
-    }
-
-    @Override
-    public void breakNaturally(World var1, int var2, int var3, int var4) {
-    }
-
-    public void method_4752(World var1, int var2, int var3, int var4) {
-        if (!var1.dimension.hasNoSkylight) {
-            int var5 = var1.getBlockData(var2, var3, var4);
-            int var6 = var1.method_3667(LightType.SKY, var2, var3, var4) - var1.ambientDarkness;
-            float var7 = var1.getSkyAngleRadians(1.0F);
-            if (var7 < (float) Math.PI) {
-                var7 += (0.0F - var7) * 0.2F;
-            } else {
-                var7 += ((float) (Math.PI * 2) - var7) * 0.2F;
+    public void updateState(World var1, BlockPos var2) {
+        if (!var1.dimension.hasNoSkylight()) {
+            BlockState var3 = var1.getBlockState(var2);
+            int var4 = var1.getLightAtPos(LightType.SKY, var2) - var1.getAmbientDarkness();
+            float var5 = var1.getSkyAngleRadians(1.0F);
+            float var6 = var5 < (float) Math.PI ? 0.0F : (float) (Math.PI * 2);
+            var5 += (var6 - var5) * 0.2F;
+            var4 = Math.round(var4 * MathHelper.cos(var5));
+            var4 = MathHelper.clamp(var4, 0, 15);
+            if (this.inverted) {
+                var4 = 15 - var4;
             }
 
-            var6 = Math.round(var6 * MathHelper.cos(var7));
-            if (var6 < 0) {
-                var6 = 0;
-            }
-
-            if (var6 > 15) {
-                var6 = 15;
-            }
-
-            if (var5 != var6) {
-                var1.method_4718(var2, var3, var4, var6, 3);
+            if ((Integer)var3.get(POWER) != var4) {
+                var1.setBlockState(var2, var3.with(POWER, var4), 3);
             }
         }
+    }
+
+    @Override
+    public boolean onUse(World var1, BlockPos var2, BlockState var3, PlayerEntity var4, Direction var5, float var6, float var7, float var8) {
+        if (var4.canModifyWorld()) {
+            if (var1.isClient) {
+                return true;
+            }
+
+            if (this.inverted) {
+                var1.setBlockState(var2, Blocks.DAYLIGHT_DETECTOR.getDefaultState().with(POWER, var3.get(POWER)), 4);
+                Blocks.DAYLIGHT_DETECTOR.updateState(var1, var2);
+            } else {
+                var1.setBlockState(var2, Blocks.DAYLIGHT_DETECTOR_INVERTED.getDefaultState().with(POWER, var3.get(POWER)), 4);
+                Blocks.DAYLIGHT_DETECTOR_INVERTED.updateState(var1, var2);
+            }
+
+            return true;
+        } else {
+            return super.onUse(var1, var2, var3, var4, var5, var6, var7, var8);
+        }
+    }
+
+    @Override
+    public Item getDropItem(BlockState var1, Random var2, int var3) {
+        return Item.fromBlock(Blocks.DAYLIGHT_DETECTOR);
+    }
+
+    @Environment(EnvType.CLIENT)
+    @Override
+    public Item getPickItem(World var1, BlockPos var2) {
+        return Item.fromBlock(Blocks.DAYLIGHT_DETECTOR);
     }
 
     @Override
@@ -82,6 +106,11 @@ public class DaylightDetectorBlock extends BlockWithEntity {
     }
 
     @Override
+    public int getBlockType() {
+        return 3;
+    }
+
+    @Override
     public boolean emitsRedstonePower() {
         return true;
     }
@@ -91,17 +120,27 @@ public class DaylightDetectorBlock extends BlockWithEntity {
         return new DaylightDetectorBlockEntity();
     }
 
-    @Environment(EnvType.CLIENT)
     @Override
-    public Texture getTexture(int var1, int var2) {
-        return var1 == 1 ? this.field_5537[0] : this.field_5537[1];
+    public BlockState stateFromData(int var1) {
+        return this.getDefaultState().with(POWER, var1);
+    }
+
+    @Override
+    public int getData(BlockState var1) {
+        return (Integer)var1.get(POWER);
+    }
+
+    @Override
+    protected StateManager appendProperties() {
+        return new StateManager(this, POWER);
     }
 
     @Environment(EnvType.CLIENT)
     @Override
-    public void registerTextures(TextureRegistry var1) {
-        this.field_5537[0] = var1.registerTexture(this.getTextureName() + "_top");
-        this.field_5537[1] = var1.registerTexture(this.getTextureName() + "_side");
+    public void appendItemStacks(Item var1, ItemGroup var2, List var3) {
+        if (!this.inverted) {
+            super.appendItemStacks(var1, var2, var3);
+        }
     }
 }
 

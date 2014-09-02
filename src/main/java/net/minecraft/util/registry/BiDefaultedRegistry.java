@@ -1,24 +1,30 @@
 package net.minecraft.util.registry;
 
+import org.apache.commons.lang3.Validate;
+
 public class BiDefaultedRegistry extends SimpleRegistry {
-    private final String field_8395;
+    private final Object defaultKey;
     private Object defaultValue;
 
-    public BiDefaultedRegistry(String var1) {
-        this.field_8395 = var1;
+    public BiDefaultedRegistry(Object var1) {
+        this.defaultKey = var1;
     }
 
     @Override
-    public void add(int var1, String var2, Object var3) {
-        if (this.field_8395.equals(var2)) {
+    public void add(int var1, Object var2, Object var3) {
+        if (this.defaultKey.equals(var2)) {
             this.defaultValue = var3;
         }
 
         super.add(var1, var2, var3);
     }
 
+    public void validateDefaultKey() {
+        Validate.notNull(this.defaultKey);
+    }
+
     @Override
-    public Object get(String var1) {
+    public Object get(Object var1) {
         Object var2 = super.get(var1);
         return var2 == null ? this.defaultValue : var2;
     }

@@ -1,6 +1,7 @@
 package net.minecraft.entity.passive;
 
 import net.minecraft.block.Blocks;
+import net.minecraft.client.particle.ParticleType;
 import net.minecraft.entity.ItemEntity;
 import net.minecraft.entity.player.PlayerEntity;
 import net.minecraft.item.ItemStack;
@@ -11,6 +12,7 @@ public class MooshroomEntity extends CowEntity {
     public MooshroomEntity(World var1) {
         super(var1);
         this.setBounds(0.9F, 1.3F);
+        this.field_11973 = Blocks.MYCELIUM;
     }
 
     @Override
@@ -30,12 +32,16 @@ public class MooshroomEntity extends CowEntity {
 
         if (var2 != null && var2.getItem() == Items.SHEARS && this.age() >= 0) {
             this.remove();
-            this.world.spawnParticle("largeexplode", this.x, this.y + this.height / 2.0F, this.z, 0.0, 0.0, 0.0);
+            this.world.addParticle(ParticleType.LARGE_EXPLOSION, this.x, this.y + this.height / 2.0F, this.z, 0.0, 0.0, 0.0);
             if (!this.world.isClient) {
                 CowEntity var3 = new CowEntity(this.world);
                 var3.refreshPositionAndAngles(this.x, this.y, this.z, this.yaw, this.pitch);
                 var3.setHealth(this.getHealth());
                 var3.bodyYaw = this.bodyYaw;
+                if (this.hasCustomName()) {
+                    var3.setCustomName(this.getCustomName());
+                }
+
                 this.world.spawnEntity(var3);
 
                 for (int var4 = 0; var4 < 5; var4++) {

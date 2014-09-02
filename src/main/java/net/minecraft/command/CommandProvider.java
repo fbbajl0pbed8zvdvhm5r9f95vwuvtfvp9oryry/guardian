@@ -1,6 +1,6 @@
 package net.minecraft.command;
 
 public interface CommandProvider {
-    void method_2767(CommandSource commandSource, int i, String string, Object... objects);
+    void run(CommandSource sender, Command command, int permissionLevel, String label, Object... args);
 }
 

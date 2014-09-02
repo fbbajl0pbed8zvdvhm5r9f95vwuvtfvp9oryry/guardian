@@ -1,19 +1,25 @@
 package net.minecraft.client.gui.widget;
 
+import com.google.common.base.Predicate;
+import com.google.common.base.Predicates;
+import com.mojang.blaze3d.platform.GlStateManager;
 import net.fabricmc.api.EnvType;
 import net.fabricmc.api.Environment;
+import net.minecraft.class_2302;
 import net.minecraft.client.font.TextRenderer;
 import net.minecraft.client.gui.DrawableHelper;
 import net.minecraft.client.gui.screen.Screen;
+import net.minecraft.client.render.BufferBuilder;
 import net.minecraft.client.render.Tessellator;
 import net.minecraft.util.SharedConstants;
-import org.lwjgl.opengl.GL11;
+import net.minecraft.util.math.MathHelper;
 
 @Environment(EnvType.CLIENT)
 public class TextFieldWidget extends DrawableHelper {
+    private final int id;
     private final TextRenderer textRenderer;
-    private final int x;
-    private final int y;
+    public int x;
+    public int y;
     private final int width;
     private final int height;
     private String text = "";
@@ -29,13 +35,20 @@ public class TextFieldWidget extends DrawableHelper {
     private int editableColor = 14737632;
     private int uneditableColor = 7368816;
     private boolean visible = true;
+    private class_2302 field_10356;
+    private Predicate textPredicate = Predicates.alwaysTrue();
 
-    public TextFieldWidget(TextRenderer var1, int var2, int var3, int var4, int var5) {
-        this.textRenderer = var1;
-        this.x = var2;
-        this.y = var3;
-        this.width = var4;
-        this.height = var5;
+    public TextFieldWidget(int var1, TextRenderer var2, int var3, int var4, int var5, int var6) {
+        this.id = var1;
+        this.textRenderer = var2;
+        this.x = var3;
+        this.y = var4;
+        this.width = var5;
+        this.height = var6;
+    }
+
+    public void method_9456(class_2302 var1) {
+        this.field_10356 = var1;
     }
 
     public void tick() {
@@ -43,13 +56,15 @@ public class TextFieldWidget extends DrawableHelper {
     }
 
     public void setText(String var1) {
-        if (var1.length() > this.maxLength) {
-            this.text = var1.substring(0, this.maxLength);
-        } else {
-            this.text = var1;
-        }
+        if (this.textPredicate.apply(var1)) {
+            if (var1.length() > this.maxLength) {
+                this.text = var1.substring(0, this.maxLength);
+            } else {
+                this.text = var1;
+            }
 
-        this.setCursorToEnd();
+            this.setCursorToEnd();
+        }
     }
 
     public String getText() {
@@ -62,12 +77,16 @@ public class TextFieldWidget extends DrawableHelper {
         return this.text.substring(var1, var2);
     }
 
+    public void setTextPredicate(Predicate var1) {
+        this.textPredicate = var1;
+    }
+
     public void write(String var1) {
         String var2 = "";
         String var3 = SharedConstants.stripInvalidChars(var1);
         int var4 = this.selectionStart < this.selectionEnd ? this.selectionStart : this.selectionEnd;
         int var5 = this.selectionStart < this.selectionEnd ? this.selectionEnd : this.selectionStart;
-        int var6 = this.maxLength - this.text.length() - (var4 - this.selectionEnd);
+        int var6 = this.maxLength - this.text.length() - (var4 - var5);
         int var7 = 0;
         if (this.text.length() > 0) {
             var2 = var2 + this.text.substring(0, var4);
@@ -85,8 +104,13 @@ public class TextFieldWidget extends DrawableHelper {
             var2 = var2 + this.text.substring(var5);
         }
 
-        this.text = var2;
-        this.moveCursor(var4 - this.selectionEnd + var7);
+        if (this.textPredicate.apply(var2)) {
+            this.text = var2;
+            this.moveCursor(var4 - this.selectionEnd + var7);
+            if (this.field_10356 != null) {
+                this.field_10356.method_9495(this.id, this.text);
+            }
+        }
     }
 
     public void eraseWords(int var1) {
@@ -120,8 +144,16 @@ public class TextFieldWidget extends DrawableHelper {
                 if (var2) {
                     this.moveCursor(var1);
                 }
+
+                if (this.field_10356 != null) {
+                    this.field_10356.method_9495(this.id, this.text);
+                }
             }
         }
+    }
+
+    public int getId() {
+        return this.id;
     }
 
     public int getWordSkipPosition(int var1) {
@@ -129,7 +161,7 @@ public class TextFieldWidget extends DrawableHelper {
     }
 
     public int getWordSkipPosition(int var1, int var2) {
-        return this.getWordSkipPosition(var1, this.getCursor(), true);
+        return this.getWordSkipPosition(var1, var2, true);
     }
 
     public int getWordSkipPosition(int var1, int var2, boolean var3) {
@@ -169,14 +201,7 @@ public class TextFieldWidget extends DrawableHelper {
     public void setCursor(int var1) {
         this.selectionStart = var1;
         int var2 = this.text.length();
-        if (this.selectionStart < 0) {
-            this.selectionStart = 0;
-        }
-
-        if (this.selectionStart > var2) {
-            this.selectionStart = var2;
-        }
-
+        this.selectionStart = MathHelper.clamp(this.selectionStart, 0, var2);
         this.setSelectionEnd(this.selectionStart);
     }
 
@@ -193,104 +218,107 @@ public class TextFieldWidget extends DrawableHelper {
             return false;
         }
 
-        switch (var1) {
-            case '\u0001':
-                this.setCursorToEnd();
-                this.setSelectionEnd(0);
-                return true;
-            case '\u0003':
-                Screen.method_21939(this.getSelectedText());
-                return true;
-            case '\u0016':
-                if (this.editable) {
-                    this.write(Screen.method_21941());
-                }
+        if (Screen.isSelectAll(var2)) {
+            this.setCursorToEnd();
+            this.setSelectionEnd(0);
+            return true;
+        }
 
-                return true;
-            case '\u0018':
-                Screen.method_21939(this.getSelectedText());
-                if (this.editable) {
-                    this.write("");
-                }
+        if (Screen.isCopy(var2)) {
+            Screen.setClipboard(this.getSelectedText());
+            return true;
+        }
 
-                return true;
-            default:
-                switch (var2) {
-                    case 14:
-                        if (Screen.method_21944()) {
-                            if (this.editable) {
-                                this.eraseWords(-1);
-                            }
-                        } else if (this.editable) {
-                            this.eraseCharacters(-1);
+        if (Screen.isPaste(var2)) {
+            if (this.editable) {
+                this.write(Screen.getClipboard());
+            }
+
+            return true;
+        } else if (Screen.isCut(var2)) {
+            Screen.setClipboard(this.getSelectedText());
+            if (this.editable) {
+                this.write("");
+            }
+
+            return true;
+        } else {
+            switch (var2) {
+                case 14:
+                    if (Screen.hasControlDown()) {
+                        if (this.editable) {
+                            this.eraseWords(-1);
                         }
+                    } else if (this.editable) {
+                        this.eraseCharacters(-1);
+                    }
 
-                        return true;
-                    case 199:
-                        if (Screen.method_21945()) {
-                            this.setSelectionEnd(0);
+                    return true;
+                case 199:
+                    if (Screen.hasShiftDown()) {
+                        this.setSelectionEnd(0);
+                    } else {
+                        this.setCursorToStart();
+                    }
+
+                    return true;
+                case 203:
+                    if (Screen.hasShiftDown()) {
+                        if (Screen.hasControlDown()) {
+                            this.setSelectionEnd(this.getWordSkipPosition(-1, this.getSelectionEnd()));
                         } else {
-                            this.setCursorToStart();
+                            this.setSelectionEnd(this.getSelectionEnd() - 1);
                         }
+                    } else if (Screen.hasControlDown()) {
+                        this.setCursor(this.getWordSkipPosition(-1));
+                    } else {
+                        this.moveCursor(-1);
+                    }
 
-                        return true;
-                    case 203:
-                        if (Screen.method_21945()) {
-                            if (Screen.method_21944()) {
-                                this.setSelectionEnd(this.getWordSkipPosition(-1, this.getSelectionEnd()));
-                            } else {
-                                this.setSelectionEnd(this.getSelectionEnd() - 1);
-                            }
-                        } else if (Screen.method_21944()) {
-                            this.setCursor(this.getWordSkipPosition(-1));
+                    return true;
+                case 205:
+                    if (Screen.hasShiftDown()) {
+                        if (Screen.hasControlDown()) {
+                            this.setSelectionEnd(this.getWordSkipPosition(1, this.getSelectionEnd()));
                         } else {
-                            this.moveCursor(-1);
+                            this.setSelectionEnd(this.getSelectionEnd() + 1);
+                        }
+                    } else if (Screen.hasControlDown()) {
+                        this.setCursor(this.getWordSkipPosition(1));
+                    } else {
+                        this.moveCursor(1);
+                    }
+
+                    return true;
+                case 207:
+                    if (Screen.hasShiftDown()) {
+                        this.setSelectionEnd(this.text.length());
+                    } else {
+                        this.setCursorToEnd();
+                    }
+
+                    return true;
+                case 211:
+                    if (Screen.hasControlDown()) {
+                        if (this.editable) {
+                            this.eraseWords(1);
+                        }
+                    } else if (this.editable) {
+                        this.eraseCharacters(1);
+                    }
+
+                    return true;
+                default:
+                    if (SharedConstants.isValidChar(var1)) {
+                        if (this.editable) {
+                            this.write(Character.toString(var1));
                         }
 
                         return true;
-                    case 205:
-                        if (Screen.method_21945()) {
-                            if (Screen.method_21944()) {
-                                this.setSelectionEnd(this.getWordSkipPosition(1, this.getSelectionEnd()));
-                            } else {
-                                this.setSelectionEnd(this.getSelectionEnd() + 1);
-                            }
-                        } else if (Screen.method_21944()) {
-                            this.setCursor(this.getWordSkipPosition(1));
-                        } else {
-                            this.moveCursor(1);
-                        }
-
-                        return true;
-                    case 207:
-                        if (Screen.method_21945()) {
-                            this.setSelectionEnd(this.text.length());
-                        } else {
-                            this.setCursorToEnd();
-                        }
-
-                        return true;
-                    case 211:
-                        if (Screen.method_21944()) {
-                            if (this.editable) {
-                                this.eraseWords(1);
-                            }
-                        } else if (this.editable) {
-                            this.eraseCharacters(1);
-                        }
-
-                        return true;
-                    default:
-                        if (SharedConstants.isValidChar(var1)) {
-                            if (this.editable) {
-                                this.write(Character.toString(var1));
-                            }
-
-                            return true;
-                        } else {
-                            return false;
-                        }
-                }
+                    } else {
+                        return false;
+                    }
+            }
         }
     }
 
@@ -300,7 +328,7 @@ public class TextFieldWidget extends DrawableHelper {
             this.setFocused(var4);
         }
 
-        if (this.focused && var3 == 0) {
+        if (this.focused && var4 && var3 == 0) {
             int var5 = var1 - this.x;
             if (this.hasBorder) {
                 var5 -= 4;
@@ -314,8 +342,8 @@ public class TextFieldWidget extends DrawableHelper {
     public void render() {
         if (this.isVisible()) {
             if (this.hasBorder()) {
-                method_21878(this.x - 1, this.y - 1, this.x + this.width + 1, this.y + this.height + 1, -6250336);
-                method_21878(this.x, this.y, this.x + this.width, this.y + this.height, -16777216);
+                fill(this.x - 1, this.y - 1, this.x + this.width + 1, this.y + this.height + 1, -6250336);
+                fill(this.x, this.y, this.x + this.width, this.y + this.height, -16777216);
             }
 
             int var1 = this.editable ? this.editableColor : this.uneditableColor;
@@ -333,7 +361,7 @@ public class TextFieldWidget extends DrawableHelper {
 
             if (var4.length() > 0) {
                 String var10 = var5 ? var4.substring(0, var2) : var4;
-                var9 = this.textRenderer.method_956(var10, var9, var8, var1);
+                var9 = this.textRenderer.drawWithShadow(var10, var9, var8, var1);
             }
 
             boolean var14 = this.selectionStart < this.text.length() || this.text.length() >= this.getMaxLength();
@@ -346,14 +374,14 @@ public class TextFieldWidget extends DrawableHelper {
             }
 
             if (var4.length() > 0 && var5 && var2 < var4.length()) {
-                var9 = this.textRenderer.method_956(var4.substring(var2), var9, var8, var1);
+                var9 = this.textRenderer.drawWithShadow(var4.substring(var2), var9, var8, var1);
             }
 
             if (var6) {
                 if (var14) {
-                    DrawableHelper.method_21878(var11, var8 - 1, var11 + 1, var8 + 1 + this.textRenderer.fontHeight, -3092272);
+                    DrawableHelper.fill(var11, var8 - 1, var11 + 1, var8 + 1 + this.textRenderer.fontHeight, -3092272);
                 } else {
-                    this.textRenderer.method_956("_", var11, var8, var1);
+                    this.textRenderer.drawWithShadow("_", var11, var8, var1);
                 }
             }
 
@@ -372,9 +400,9 @@ public class TextFieldWidget extends DrawableHelper {
         }
 
         if (var2 < var4) {
-            int var6 = var2;
+            int var7 = var2;
             var2 = var4;
-            var4 = var6;
+            var4 = var7;
         }
 
         if (var3 > this.x + this.width) {
@@ -385,19 +413,20 @@ public class TextFieldWidget extends DrawableHelper {
             var1 = this.x + this.width;
         }
 
-        Tessellator var7 = Tessellator.INSTANCE;
-        GL11.glColor4f(0.0F, 0.0F, 255.0F, 255.0F);
-        GL11.glDisable(3553);
-        GL11.glEnable(3058);
-        GL11.glLogicOp(5387);
-        var7.begin();
-        var7.vertex(var1, var4, 0.0);
-        var7.vertex(var3, var4, 0.0);
-        var7.vertex(var3, var2, 0.0);
-        var7.vertex(var1, var2, 0.0);
-        var7.end();
-        GL11.glDisable(3058);
-        GL11.glEnable(3553);
+        Tessellator var8 = Tessellator.getInstance();
+        BufferBuilder var6 = var8.getBuffer();
+        GlStateManager.color(0.0F, 0.0F, 255.0F, 255.0F);
+        GlStateManager.disableTexture();
+        GlStateManager.enableColorLogic();
+        GlStateManager.logicOp(5387);
+        var6.method_21806();
+        var6.method_9742(var1, var4, 0.0);
+        var6.method_9742(var3, var4, 0.0);
+        var6.method_9742(var3, var2, 0.0);
+        var6.method_9742(var1, var2, 0.0);
+        var8.method_9927();
+        GlStateManager.disableColorLogic();
+        GlStateManager.enableTexture();
     }
 
     public void setMaxLength(int var1) {
@@ -484,13 +513,7 @@ public class TextFieldWidget extends DrawableHelper {
                 this.firstCharacterIndex = this.firstCharacterIndex - (this.firstCharacterIndex - var1);
             }
 
-            if (this.firstCharacterIndex < 0) {
-                this.firstCharacterIndex = 0;
-            }
-
-            if (this.firstCharacterIndex > var2) {
-                this.firstCharacterIndex = var2;
-            }
+            this.firstCharacterIndex = MathHelper.clamp(this.firstCharacterIndex, 0, var2);
         }
     }
 

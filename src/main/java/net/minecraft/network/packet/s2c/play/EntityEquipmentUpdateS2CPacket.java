@@ -7,7 +7,7 @@ import net.minecraft.network.Packet;
 import net.minecraft.network.listener.ClientPlayPacketListener;
 import net.minecraft.util.PacketByteBuf;
 
-public class EntityEquipmentUpdateS2CPacket extends Packet {
+public class EntityEquipmentUpdateS2CPacket implements Packet {
     private int id;
     private int slot;
     private ItemStack stack;
@@ -23,14 +23,14 @@ public class EntityEquipmentUpdateS2CPacket extends Packet {
 
     @Override
     public void read(PacketByteBuf var1) {
-        this.id = var1.readInt();
+        this.id = var1.readVarInt();
         this.slot = var1.readShort();
         this.stack = var1.readItemStack();
     }
 
     @Override
     public void write(PacketByteBuf var1) {
-        var1.writeInt(this.id);
+        var1.writeVarInt(this.id);
         var1.writeShort(this.slot);
         var1.writeItemStack(this.stack);
     }
@@ -42,11 +42,6 @@ public class EntityEquipmentUpdateS2CPacket extends Packet {
     @Environment(EnvType.CLIENT)
     public ItemStack getStack() {
         return this.stack;
-    }
-
-    @Override
-    public String dataToString() {
-        return String.format("entity=%d, slot=%d, item=%s", this.id, this.slot, this.stack);
     }
 
     @Environment(EnvType.CLIENT)

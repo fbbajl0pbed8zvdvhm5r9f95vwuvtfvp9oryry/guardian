@@ -72,6 +72,13 @@ public class ServerStatHandler extends StatHandler {
                 this.server.getPlayerManager().sendToAll(new TranslatableText("chat.type.achievement", var1.getName(), var2.method_8281()));
             }
         }
+
+        if (var2.isAchievement() && var4 > 0 && var3 == 0) {
+            this.field_9036 = true;
+            if (this.server.shouldAnnouncePlayerAchievements()) {
+                this.server.getPlayerManager().sendToAll(new TranslatableText("chat.type.achievement.taken", var1.getName(), var2.method_8281()));
+            }
+        }
     }
 
     public Set takePendingStats() {

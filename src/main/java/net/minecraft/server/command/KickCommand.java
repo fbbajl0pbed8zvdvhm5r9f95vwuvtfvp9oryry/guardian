@@ -7,6 +7,7 @@ import net.minecraft.command.IncorrectUsageException;
 import net.minecraft.command.PlayerNotFoundException;
 import net.minecraft.entity.player.ServerPlayerEntity;
 import net.minecraft.server.MinecraftServer;
+import net.minecraft.util.math.BlockPos;
 
 public class KickCommand extends AbstractCommand {
     @Override
@@ -41,9 +42,9 @@ public class KickCommand extends AbstractCommand {
 
             var3.networkHandler.disconnect(var4);
             if (var5) {
-                method_2890(var1, "commands.kick.success.reason", var3.getTranslationKey(), var4);
+                run(var1, this, "commands.kick.success.reason", var3.getTranslationKey(), var4);
             } else {
-                method_2890(var1, "commands.kick.success", var3.getTranslationKey());
+                run(var1, this, "commands.kick.success", var3.getTranslationKey());
             }
         } else {
             throw new IncorrectUsageException("commands.kick.usage");
@@ -51,7 +52,7 @@ public class KickCommand extends AbstractCommand {
     }
 
     @Override
-    public List method_3276(CommandSource var1, String[] var2) {
+    public List getAutoCompleteHints(CommandSource var1, String[] var2, BlockPos var3) {
         return var2.length >= 1 ? method_2894(var2, MinecraftServer.getServer().getPlayerNames()) : null;
     }
 }

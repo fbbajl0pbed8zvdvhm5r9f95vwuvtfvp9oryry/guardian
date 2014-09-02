@@ -1,5 +1,6 @@
 package net.minecraft.screen;
 
+import net.minecraft.class_4558;
 import net.minecraft.entity.player.PlayerEntity;
 import net.minecraft.entity.player.PlayerInventory;
 import net.minecraft.inventory.CraftingInventory;
@@ -7,7 +8,6 @@ import net.minecraft.inventory.CraftingResultInventory;
 import net.minecraft.inventory.Inventory;
 import net.minecraft.inventory.slot.CraftingResultSlot;
 import net.minecraft.inventory.slot.Slot;
-import net.minecraft.inventory.slot.class_1019;
 import net.minecraft.item.ArmorItem;
 import net.minecraft.item.ItemStack;
 import net.minecraft.recipe.RecipeDispatcher;
@@ -31,7 +31,7 @@ public class PlayerScreenHandler extends ScreenHandler {
 
         for (int var6 = 0; var6 < 4; var6++) {
             int var9 = var6;
-            this.addSlot(new class_1019(this, var1, var1.getInvSize() - 1 - var6, 8, 8 + var6 * 18, var9));
+            this.addSlot(new class_4558(this, var1, var1.getInvSize() - 1 - var6, 8, 8 + var6 * 18, var9));
         }
 
         for (int var7 = 0; var7 < 3; var7++) {

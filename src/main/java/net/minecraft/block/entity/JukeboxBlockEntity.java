@@ -22,7 +22,6 @@ public class JukeboxBlockEntity extends BlockEntity {
         super.toNbt(var1);
         if (this.method_4782() != null) {
             var1.put("RecordItem", this.method_4782().toNbt(new NbtCompound()));
-            var1.putInt("Record", Item.getRawId(this.method_4782().getItem()));
         }
     }
 

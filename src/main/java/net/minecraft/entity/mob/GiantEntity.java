@@ -1,13 +1,18 @@
 package net.minecraft.entity.mob;
 
 import net.minecraft.entity.attribute.EntityAttributes;
+import net.minecraft.util.math.BlockPos;
 import net.minecraft.world.World;
 
 public class GiantEntity extends HostileEntity {
     public GiantEntity(World var1) {
         super(var1);
-        this.heightOffset *= 6.0F;
         this.setBounds(this.width * 6.0F, this.height * 6.0F);
+    }
+
+    @Override
+    public float getEyeHeight() {
+        return 10.440001F;
     }
 
     @Override
@@ -19,8 +24,8 @@ public class GiantEntity extends HostileEntity {
     }
 
     @Override
-    public float method_2683(int var1, int var2, int var3) {
-        return this.world.method_3780(var1, var2, var3) - 0.5F;
+    public float getPathfindingFavor(BlockPos var1) {
+        return this.world.getBrightness(var1) - 0.5F;
     }
 }
 

@@ -2,6 +2,7 @@ package net.minecraft.block;
 
 import net.minecraft.block.entity.BlockEntity;
 import net.minecraft.block.material.Material;
+import net.minecraft.util.math.BlockPos;
 import net.minecraft.world.World;
 
 public abstract class BlockWithEntity extends Block implements BlockEntityProvider {
@@ -11,21 +12,21 @@ public abstract class BlockWithEntity extends Block implements BlockEntityProvid
     }
 
     @Override
-    public void breakNaturally(World var1, int var2, int var3, int var4) {
-        super.breakNaturally(var1, var2, var3, var4);
+    public int getBlockType() {
+        return -1;
     }
 
     @Override
-    public void method_411(World var1, int var2, int var3, int var4, Block var5, int var6) {
-        super.method_411(var1, var2, var3, var4, var5, var6);
-        var1.method_3725(var2, var3, var4);
+    public void onBreaking(World var1, BlockPos var2, BlockState var3) {
+        super.onBreaking(var1, var2, var3);
+        var1.removeBlockEntity(var2);
     }
 
     @Override
-    public boolean method_435(World var1, int var2, int var3, int var4, int var5, int var6) {
-        super.method_435(var1, var2, var3, var4, var5, var6);
-        BlockEntity var7 = var1.getBlockEntity(var2, var3, var4);
-        return var7 != null ? var7.onBlockAction(var5, var6) : false;
+    public boolean onEvent(World var1, BlockPos var2, BlockState var3, int var4, int var5) {
+        super.onEvent(var1, var2, var3, var4, var5);
+        BlockEntity var6 = var1.getBlockEntity(var2);
+        return var6 == null ? false : var6.onBlockAction(var4, var5);
     }
 }
 

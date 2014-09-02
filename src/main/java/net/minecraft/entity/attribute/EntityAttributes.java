@@ -9,16 +9,17 @@ import org.apache.logging.log4j.Logger;
 
 public class EntityAttributes {
     private static final Logger LOGGER = LogManager.getLogger();
-    public static final EntityAttribute GENERIC_MAX_HEALTH = new ClampedEntityAttribute("generic.maxHealth", 20.0, 0.0, Double.MAX_VALUE)
+    public static final EntityAttribute GENERIC_MAX_HEALTH = new ClampedEntityAttribute(null, "generic.maxHealth", 20.0, 0.0, Double.MAX_VALUE)
         .setName("Max Health")
         .setTracked(true);
-    public static final EntityAttribute GENERIC_FOLLOW_RANGE = new ClampedEntityAttribute("generic.followRange", 32.0, 0.0, 2048.0).setName("Follow Range");
-    public static final EntityAttribute GENERIC_KNOCKBACK_RESISTANCE = new ClampedEntityAttribute("generic.knockbackResistance", 0.0, 0.0, 1.0)
+    public static final EntityAttribute GENERIC_FOLLOW_RANGE = new ClampedEntityAttribute(null, "generic.followRange", 32.0, 0.0, 2048.0)
+        .setName("Follow Range");
+    public static final EntityAttribute GENERIC_KNOCKBACK_RESISTANCE = new ClampedEntityAttribute(null, "generic.knockbackResistance", 0.0, 0.0, 1.0)
         .setName("Knockback Resistance");
-    public static final EntityAttribute GENERIC_MOVEMENT_SPEED = new ClampedEntityAttribute("generic.movementSpeed", 0.7F, 0.0, Double.MAX_VALUE)
+    public static final EntityAttribute GENERIC_MOVEMENT_SPEED = new ClampedEntityAttribute(null, "generic.movementSpeed", 0.7F, 0.0, Double.MAX_VALUE)
         .setName("Movement Speed")
         .setTracked(true);
-    public static final EntityAttribute GENERIC_ATTACK_DAMAGE = new ClampedEntityAttribute("generic.attackDamage", 2.0, 0.0, Double.MAX_VALUE);
+    public static final EntityAttribute GENERIC_ATTACK_DAMAGE = new ClampedEntityAttribute(null, "generic.attackDamage", 2.0, 0.0, Double.MAX_VALUE);
 
     public static NbtList toNbt(AbstractEntityAttributeContainer var0) {
         NbtList var1 = new NbtList();
@@ -80,19 +81,27 @@ public class EntityAttributes {
 
             for (int var3 = 0; var3 < var2.size(); var3++) {
                 AttributeModifier var4 = fromNbt(var2.getCompound(var3));
-                AttributeModifier var5 = var0.getByUuid(var4.getId());
-                if (var5 != null) {
-                    var0.method_6193(var5);
-                }
+                if (var4 != null) {
+                    AttributeModifier var5 = var0.getByUuid(var4.getId());
+                    if (var5 != null) {
+                        var0.method_6193(var5);
+                    }
 
-                var0.addModifier(var4);
+                    var0.addModifier(var4);
+                }
             }
         }
     }
 
     public static AttributeModifier fromNbt(NbtCompound var0) {
         UUID var1 = new UUID(var0.getLong("UUIDMost"), var0.getLong("UUIDLeast"));
-        return new AttributeModifier(var1, var0.getString("Name"), var0.getDouble("Amount"), var0.getInt("Operation"));
+
+        try {
+            return new AttributeModifier(var1, var0.getString("Name"), var0.getDouble("Amount"), var0.getInt("Operation"));
+        } catch (Exception var3) {
+            LOGGER.warn("Unable to create attribute: " + var3.getMessage());
+            return null;
+        }
     }
 }
 

@@ -1,14 +1,15 @@
 package net.minecraft.nbt;
 
+import com.google.common.collect.Lists;
 import java.io.DataInput;
 import java.io.DataOutput;
-import java.util.ArrayList;
 import java.util.List;
-import net.fabricmc.api.EnvType;
-import net.fabricmc.api.Environment;
+import org.apache.logging.log4j.LogManager;
+import org.apache.logging.log4j.Logger;
 
 public class NbtList extends NbtElement {
-    private List value = new ArrayList();
+    private static final Logger LOGGER = LogManager.getLogger();
+    private List value = Lists.newArrayList();
     private byte type = 0;
 
     @Override
@@ -28,19 +29,20 @@ public class NbtList extends NbtElement {
     }
 
     @Override
-    void read(DataInput var1, int var2) {
+    void read(DataInput var1, int var2, PositionTracker var3) {
         if (var2 > 512) {
             throw new RuntimeException("Tried to read NBT tag with too high complexity, depth > 512");
         }
 
+        var3.add(8L);
         this.type = var1.readByte();
-        int var3 = var1.readInt();
-        this.value = new ArrayList();
+        int var4 = var1.readInt();
+        this.value = Lists.newArrayList();
 
-        for (int var4 = 0; var4 < var3; var4++) {
-            NbtElement var5 = NbtElement.createFromType(this.type);
-            var5.read(var1, var2 + 1);
-            this.value.add(var5);
+        for (int var5 = 0; var5 < var4; var5++) {
+            NbtElement var6 = NbtElement.createFromType(this.type);
+            var6.read(var1, var2 + 1, var3);
+            this.value.add(var6);
         }
     }
 
@@ -66,32 +68,35 @@ public class NbtList extends NbtElement {
         if (this.type == 0) {
             this.type = var1.getType();
         } else if (this.type != var1.getType()) {
-            System.err.println("WARNING: Adding mismatching tag types to tag list");
+            LOGGER.warn("Adding mismatching tag types to tag list");
             return;
         }
 
         this.value.add(var1);
     }
 
-    @Environment(EnvType.CLIENT)
     public void set(int var1, NbtElement var2) {
         if (var1 >= 0 && var1 < this.value.size()) {
             if (this.type == 0) {
                 this.type = var2.getType();
             } else if (this.type != var2.getType()) {
-                System.err.println("WARNING: Adding mismatching tag types to tag list");
+                LOGGER.warn("Adding mismatching tag types to tag list");
                 return;
             }
 
             this.value.set(var1, var2);
         } else {
-            System.err.println("WARNING: index out of bounds to set tag in tag list");
+            LOGGER.warn("index out of bounds to set tag in tag list");
         }
     }
 
-    @Environment(EnvType.CLIENT)
     public NbtElement remove(int var1) {
         return (NbtElement)this.value.remove(var1);
+    }
+
+    @Override
+    public boolean isEmpty() {
+        return this.value.isEmpty();
     }
 
     public NbtCompound getCompound(int var1) {
@@ -137,6 +142,10 @@ public class NbtList extends NbtElement {
         } else {
             return "";
         }
+    }
+
+    public NbtElement get(int var1) {
+        return var1 >= 0 && var1 < this.value.size() ? (NbtElement)this.value.get(var1) : new NbtEnd();
     }
 
     public int size() {

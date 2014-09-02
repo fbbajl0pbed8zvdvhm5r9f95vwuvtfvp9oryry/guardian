@@ -1,6 +1,7 @@
 package net.minecraft.command;
 
 import java.util.List;
+import net.minecraft.util.math.BlockPos;
 
 public interface Command extends Comparable {
     String getCommandName();
@@ -13,7 +14,7 @@ public interface Command extends Comparable {
 
     boolean isAccessible(CommandSource source);
 
-    List method_3276(CommandSource source, String[] strings);
+    List getAutoCompleteHints(CommandSource source, String[] args, BlockPos pos);
 
     boolean isUsernameAtIndex(String[] args, int index);
 }

@@ -1,10 +1,12 @@
 package net.minecraft.client.twitch;
 
-import java.util.ArrayList;
+import com.google.common.collect.Lists;
 import java.util.Arrays;
 import java.util.List;
 import net.fabricmc.api.EnvType;
 import net.fabricmc.api.Environment;
+import net.minecraft.class_4857;
+import net.minecraft.class_4858;
 import net.minecraft.client.class_1921;
 import net.minecraft.client.class_1922;
 import net.minecraft.util.ThreadSafeBound;
@@ -18,7 +20,6 @@ import tv.twitch.Core;
 import tv.twitch.ErrorCode;
 import tv.twitch.MessageLevel;
 import tv.twitch.StandardCoreAPI;
-import tv.twitch.VideoEncoder;
 import tv.twitch.broadcast.ArchivingState;
 import tv.twitch.broadcast.AudioDeviceType;
 import tv.twitch.broadcast.AudioParams;
@@ -26,15 +27,12 @@ import tv.twitch.broadcast.ChannelInfo;
 import tv.twitch.broadcast.DesktopStreamAPI;
 import tv.twitch.broadcast.EncodingCpuUsage;
 import tv.twitch.broadcast.FrameBuffer;
-import tv.twitch.broadcast.GameInfo;
-import tv.twitch.broadcast.GameInfoList;
 import tv.twitch.broadcast.IStatCallbacks;
 import tv.twitch.broadcast.IStreamCallbacks;
 import tv.twitch.broadcast.IngestList;
 import tv.twitch.broadcast.IngestServer;
 import tv.twitch.broadcast.PixelFormat;
 import tv.twitch.broadcast.StartFlags;
-import tv.twitch.broadcast.StatType;
 import tv.twitch.broadcast.Stream;
 import tv.twitch.broadcast.StreamInfo;
 import tv.twitch.broadcast.StreamInfoForSetting;
@@ -42,7 +40,7 @@ import tv.twitch.broadcast.UserInfo;
 import tv.twitch.broadcast.VideoParams;
 
 @Environment(EnvType.CLIENT)
-public class StreamController implements IStatCallbacks, IStreamCallbacks {
+public class StreamController {
     private static final Logger LOGGER = LogManager.getLogger();
     protected final int field_8236 = 30;
     protected final int field_8237 = 3;
@@ -55,8 +53,8 @@ public class StreamController implements IStatCallbacks, IStreamCallbacks {
     protected boolean field_8242 = true;
     protected Core core = null;
     protected Stream stream = null;
-    protected List field_8245 = new ArrayList();
-    protected List field_8246 = new ArrayList();
+    protected List field_8245 = Lists.newArrayList();
+    protected List field_8246 = Lists.newArrayList();
     protected boolean running = false;
     protected boolean loginSuccessful = false;
     protected boolean shuttingDown = false;
@@ -74,216 +72,8 @@ public class StreamController implements IStatCallbacks, IStreamCallbacks {
     protected long field_8261 = 0L;
     protected TwitchStream twitchStream = null;
     private ErrorCode errorCode;
-
-    @Override
-    public void requestAuthTokenCallback(ErrorCode var1, AuthToken var2) {
-        if (ErrorCode.succeeded(var1)) {
-            this.authToken = var2;
-            this.method_7161(class_1921.AUTHENTICATED);
-        } else {
-            this.authToken.data = "";
-            this.method_7161(class_1921.INITIALIZED);
-            String var3 = ErrorCode.getString(var1);
-            this.sendErrorMessage(String.format("RequestAuthTokenDoneCallback got failure: %s", var3));
-        }
-
-        try {
-            if (this.field_8238 != null) {
-                this.field_8238.method_7192(var1, var2);
-            }
-        } catch (Exception var4) {
-            this.sendErrorMessage(var4.toString());
-        }
-    }
-
-    @Override
-    public void loginCallback(ErrorCode var1, ChannelInfo var2) {
-        if (ErrorCode.succeeded(var1)) {
-            this.channelInfo = var2;
-            this.method_7161(class_1921.LOGGED_IN);
-            this.loginSuccessful = true;
-        } else {
-            this.method_7161(class_1921.INITIALIZED);
-            this.loginSuccessful = false;
-            String var3 = ErrorCode.getString(var1);
-            this.sendErrorMessage(String.format("LoginCallback got failure: %s", var3));
-        }
-
-        try {
-            if (this.field_8238 != null) {
-                this.field_8238.method_7191(var1);
-            }
-        } catch (Exception var4) {
-            this.sendErrorMessage(var4.toString());
-        }
-    }
-
-    @Override
-    public void getIngestServersCallback(ErrorCode var1, IngestList var2) {
-        if (ErrorCode.succeeded(var1)) {
-            this.ingestList = var2;
-            this.ingestServer = this.ingestList.getDefaultServer();
-            this.method_7161(class_1921.RECEIVED_INGEST_SERVERS);
-
-            try {
-                if (this.field_8238 != null) {
-                    this.field_8238.method_7194(var2);
-                }
-            } catch (Exception var4) {
-                this.sendErrorMessage(var4.toString());
-            }
-        } else {
-            String var3 = ErrorCode.getString(var1);
-            this.sendErrorMessage(String.format("IngestListCallback got failure: %s", var3));
-            this.method_7161(class_1921.LOGGING_IN);
-        }
-    }
-
-    @Override
-    public void getUserInfoCallback(ErrorCode var1, UserInfo var2) {
-        this.userInfo = var2;
-        if (ErrorCode.failed(var1)) {
-            String var3 = ErrorCode.getString(var1);
-            this.sendErrorMessage(String.format("UserInfoDoneCallback got failure: %s", var3));
-        }
-    }
-
-    @Override
-    public void getStreamInfoCallback(ErrorCode var1, StreamInfo var2) {
-        if (ErrorCode.succeeded(var1)) {
-            this.streamInfo = var2;
-
-            try {
-                if (this.field_8238 != null) {
-                    this.field_8238.method_7195(var2);
-                }
-            } catch (Exception var4) {
-                this.sendErrorMessage(var4.toString());
-            }
-        } else {
-            String var3 = ErrorCode.getString(var1);
-            this.sendWarnMessage(String.format("StreamInfoDoneCallback got failure: %s", var3));
-        }
-    }
-
-    @Override
-    public void getArchivingStateCallback(ErrorCode var1, ArchivingState var2) {
-        this.archivingState = var2;
-        if (ErrorCode.failed(var1)) {
-        }
-    }
-
-    @Override
-    public void runCommercialCallback(ErrorCode var1) {
-        if (ErrorCode.failed(var1)) {
-            String var2 = ErrorCode.getString(var1);
-            this.sendWarnMessage(String.format("RunCommercialCallback got failure: %s", var2));
-        }
-    }
-
-    @Override
-    public void setStreamInfoCallback(ErrorCode var1) {
-        if (ErrorCode.failed(var1)) {
-            String var2 = ErrorCode.getString(var1);
-            this.sendWarnMessage(String.format("SetStreamInfoCallback got failure: %s", var2));
-        }
-    }
-
-    @Override
-    public void getGameNameListCallback(ErrorCode var1, GameInfoList var2) {
-        if (ErrorCode.failed(var1)) {
-            String var3 = ErrorCode.getString(var1);
-            this.sendErrorMessage(String.format("GameNameListCallback got failure: %s", var3));
-        }
-
-        try {
-            if (this.field_8238 != null) {
-                this.field_8238.method_7193(var1, var2 == null ? new GameInfo[0] : var2.list);
-            }
-        } catch (Exception var4) {
-            this.sendErrorMessage(var4.toString());
-        }
-    }
-
-    @Override
-    public void bufferUnlockCallback(long var1) {
-        FrameBuffer var3 = FrameBuffer.lookupBuffer(var1);
-        this.field_8246.add(var3);
-    }
-
-    @Override
-    public void startCallback(ErrorCode var1) {
-        if (ErrorCode.succeeded(var1)) {
-            try {
-                if (this.field_8238 != null) {
-                    this.field_8238.method_7196();
-                }
-            } catch (Exception var3) {
-                this.sendErrorMessage(var3.toString());
-            }
-
-            this.method_7161(class_1921.BROADCASTING);
-        } else {
-            this.videoParams = null;
-            this.audioParams = null;
-            this.method_7161(class_1921.READY_TO_BROADCAST);
-            String var2 = ErrorCode.getString(var1);
-            this.field_8238.method_7199(var1);
-            this.sendErrorMessage(String.format("startCallback got failure: %s", var2));
-        }
-    }
-
-    @Override
-    public void stopCallback(ErrorCode var1) {
-        if (ErrorCode.succeeded(var1)) {
-            this.videoParams = null;
-            this.audioParams = null;
-            this.method_7156();
-
-            try {
-                if (this.field_8238 != null) {
-                    this.field_8238.method_7198();
-                }
-            } catch (Exception var3) {
-                this.sendErrorMessage(var3.toString());
-            }
-
-            if (this.loginSuccessful) {
-                this.method_7161(class_1921.READY_TO_BROADCAST);
-            } else {
-                this.method_7161(class_1921.INITIALIZED);
-            }
-        } else {
-            this.method_7161(class_1921.READY_TO_BROADCAST);
-            String var2 = ErrorCode.getString(var1);
-            this.sendErrorMessage(String.format("stopCallback got failure: %s", var2));
-        }
-    }
-
-    @Override
-    public void sendActionMetaDataCallback(ErrorCode var1) {
-        if (ErrorCode.failed(var1)) {
-            this.sendWarnMessage("Failed sending action metadata: " + ErrorCode.getString(var1));
-        }
-    }
-
-    @Override
-    public void sendStartSpanMetaDataCallback(ErrorCode var1) {
-        if (ErrorCode.failed(var1)) {
-            this.sendWarnMessage("Failed sending span metadata start: " + ErrorCode.getString(var1));
-        }
-    }
-
-    @Override
-    public void sendEndSpanMetaDataCallback(ErrorCode var1) {
-        if (ErrorCode.failed(var1)) {
-            this.sendWarnMessage("Failed sending span metadata end: " + ErrorCode.getString(var1));
-        }
-    }
-
-    @Override
-    public void statCallback(StatType var1, long var2) {
-    }
+    protected IStreamCallbacks streamCallbacks = new class_4857(this);
+    protected IStatCallbacks statCallbacks = new class_4858(this);
 
     public void method_7162(class_1922 var1) {
         this.field_8238 = var1;
@@ -357,8 +147,16 @@ public class StreamController implements IStatCallbacks, IStreamCallbacks {
         return true;
     }
 
+    public ErrorCode getErrorCode() {
+        return this.errorCode;
+    }
+
     public StreamController() {
-        this.core = new Core(new StandardCoreAPI());
+        this.core = Core.getInstance();
+        if (Core.getInstance() == null) {
+            this.core = new Core(new StandardCoreAPI());
+        }
+
         this.stream = new Stream(new DesktopStreamAPI());
     }
 
@@ -370,30 +168,27 @@ public class StreamController implements IStatCallbacks, IStreamCallbacks {
         if (this.running) {
             return false;
         } else {
-            ErrorCode var1 = this.core.initialize(this.clientId, VideoEncoder.TTV_VID_ENC_DEFAULT, System.getProperty("java.library.path"));
+            this.stream.setStreamCallbacks(this.streamCallbacks);
+            ErrorCode var1 = this.core.initialize(this.clientId, System.getProperty("java.library.path"));
             if (!this.wasSuccessful(var1)) {
+                this.stream.setStreamCallbacks(null);
                 this.errorCode = var1;
                 return false;
             } else {
-                this.stream.setStreamCallbacks(this);
+                var1 = this.core.setTraceLevel(MessageLevel.TTV_ML_ERROR);
                 if (!this.wasSuccessful(var1)) {
                     this.stream.setStreamCallbacks(null);
+                    this.core.shutdown();
                     this.errorCode = var1;
                     return false;
+                } else if (ErrorCode.succeeded(var1)) {
+                    this.running = true;
+                    this.method_7161(class_1921.INITIALIZED);
+                    return true;
                 } else {
-                    var1 = this.core.setTraceLevel(MessageLevel.TTV_ML_ERROR);
-                    if (!this.wasSuccessful(var1)) {
-                        this.stream.setStreamCallbacks(null);
-                        this.errorCode = var1;
-                        return false;
-                    } else if (ErrorCode.succeeded(var1)) {
-                        this.running = true;
-                        this.method_7161(class_1921.INITIALIZED);
-                        return true;
-                    } else {
-                        this.errorCode = var1;
-                        return false;
-                    }
+                    this.errorCode = var1;
+                    this.core.shutdown();
+                    return false;
                 }
             }
         }
@@ -418,6 +213,24 @@ public class StreamController implements IStatCallbacks, IStreamCallbacks {
         this.shuttingDown = false;
         this.method_7161(class_1921.UNINITIALIZED);
         return true;
+    }
+
+    public void method_10435() {
+        if (this.field_8250 != class_1921.UNINITIALIZED) {
+            if (this.twitchStream != null) {
+                this.twitchStream.shutdown();
+            }
+
+            for (; this.twitchStream != null; this.method_7152()) {
+                try {
+                    Thread.sleep(200L);
+                } catch (Exception var2) {
+                    this.sendErrorMessage(var2.toString());
+                }
+            }
+
+            this.shutdown();
+        }
     }
 
     public boolean setAuthentication(String var1, AuthToken var2) {
@@ -529,6 +342,9 @@ public class StreamController implements IStatCallbacks, IStreamCallbacks {
             this.videoParams = var1.clone();
             this.audioParams = new AudioParams();
             this.audioParams.audioEnabled = this.field_8242 && this.method_7187();
+            this.audioParams.enableMicCapture = this.audioParams.audioEnabled;
+            this.audioParams.enablePlaybackCapture = this.audioParams.audioEnabled;
+            this.audioParams.enablePassthroughAudio = false;
             if (!this.method_7155()) {
                 this.videoParams = null;
                 this.audioParams = null;
@@ -602,6 +418,31 @@ public class StreamController implements IStatCallbacks, IStreamCallbacks {
             return false;
         } else {
             return true;
+        }
+    }
+
+    public long method_10437(String var1, long var2, String var4, String var5) {
+        long var6 = this.stream.sendStartSpanMetaData(this.authToken, var1, var2, var4, var5);
+        if (var6 == -1L) {
+            this.sendErrorMessage(String.format("Error in SendStartSpanMetaData\n"));
+        }
+
+        return var6;
+    }
+
+    public boolean method_10436(String var1, long var2, long var4, String var6, String var7) {
+        if (var4 == -1L) {
+            this.sendErrorMessage(String.format("Invalid sequence id: %d\n", var4));
+            return false;
+        } else {
+            ErrorCode var8 = this.stream.sendEndSpanMetaData(this.authToken, var1, var2, var4, var6, var7);
+            if (ErrorCode.failed(var8)) {
+                String var9 = ErrorCode.getString(var8);
+                this.sendErrorMessage(String.format("Error in SendStopSpanMetaData: %s\n", var9));
+                return false;
+            } else {
+                return true;
+            }
         }
     }
 
@@ -800,10 +641,6 @@ public class StreamController implements IStatCallbacks, IStreamCallbacks {
     protected void sendWarnMessage(String var1) {
         THREAD_SAFE_BOUND.add("<Warning> " + var1);
         LOGGER.warn(TwitchAuth.streamMarker, "[Broadcast controller] {}", var1);
-    }
-
-    public ErrorCode getErrorCode() {
-        return this.errorCode;
     }
 }
 

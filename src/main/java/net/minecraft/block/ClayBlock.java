@@ -13,7 +13,7 @@ public class ClayBlock extends Block {
     }
 
     @Override
-    public Item method_398(int var1, Random var2, int var3) {
+    public Item getDropItem(BlockState var1, Random var2, int var3) {
         return Items.CLAY_BALL;
     }
 

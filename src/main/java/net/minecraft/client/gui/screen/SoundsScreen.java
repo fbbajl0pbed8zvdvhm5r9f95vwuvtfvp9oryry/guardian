@@ -21,17 +21,17 @@ public class SoundsScreen extends Screen {
     }
 
     @Override
-    public void method_21947() {
+    public void init() {
         int var1 = 0;
         this.name = I18n.translate("options.sounds.title");
         this.off = I18n.translate("options.off");
-        this.field_22537
+        this.buttons
             .add(
                 new class_1816(
                     this,
                     SoundCategory.MASTER.getId(),
-                    this.field_22535 / 2 - 155 + var1 % 2 * 160,
-                    this.field_22536 / 6 - 12 + 24 * (var1 >> 1),
+                    this.width / 2 - 155 + var1 % 2 * 160,
+                    this.height / 6 - 12 + 24 * (var1 >> 1),
                     SoundCategory.MASTER,
                     true
                 )
@@ -40,34 +40,30 @@ public class SoundsScreen extends Screen {
 
         for (SoundCategory var5 : SoundCategory.values()) {
             if (var5 != SoundCategory.MASTER) {
-                this.field_22537
-                    .add(
-                        new class_1816(
-                            this, var5.getId(), this.field_22535 / 2 - 155 + var1 % 2 * 160, this.field_22536 / 6 - 12 + 24 * (var1 >> 1), var5, false
-                        )
-                    );
+                this.buttons
+                    .add(new class_1816(this, var5.getId(), this.width / 2 - 155 + var1 % 2 * 160, this.height / 6 - 12 + 24 * (var1 >> 1), var5, false));
                 var1++;
             }
         }
 
-        this.field_22537.add(new ButtonWidget(200, this.field_22535 / 2 - 100, this.field_22536 / 6 + 168, I18n.translate("gui.done")));
+        this.buttons.add(new ButtonWidget(200, this.width / 2 - 100, this.height / 6 + 168, I18n.translate("gui.done")));
     }
 
     @Override
-    protected void method_21930(ButtonWidget var1) {
-        if (var1.field_22511) {
+    protected void buttonClicked(ButtonWidget var1) {
+        if (var1.active) {
             if (var1.id == 200) {
-                this.field_22534.options.save();
-                this.field_22534.setScreen(this.parent);
+                this.client.options.save();
+                this.client.setScreen(this.parent);
             }
         }
     }
 
     @Override
-    public void method_21925(int var1, int var2, float var3) {
-        this.method_21946();
-        this.method_21881(this.field_22540, this.name, this.field_22535 / 2, 15, 16777215);
-        super.method_21925(var1, var2, var3);
+    public void render(int var1, int var2, float var3) {
+        this.renderBackground();
+        this.drawCenteredString(this.textRenderer, this.name, this.width / 2, 15, 16777215);
+        super.render(var1, var2, var3);
     }
 
     protected String getVolume(SoundCategory var1) {

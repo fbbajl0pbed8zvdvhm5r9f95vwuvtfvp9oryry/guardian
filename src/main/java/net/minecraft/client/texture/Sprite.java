@@ -6,20 +6,21 @@ import java.util.ArrayList;
 import java.util.List;
 import net.fabricmc.api.EnvType;
 import net.fabricmc.api.Environment;
-import net.minecraft.client.class_1882;
+import net.minecraft.class_4833;
 import net.minecraft.client.resource.AnimationMetadata;
 import net.minecraft.client.resource.metadata.AnimationFrameResourceMetadata;
+import net.minecraft.util.Identifier;
 import net.minecraft.util.crash.CrashException;
 import net.minecraft.util.crash.CrashReport;
 import net.minecraft.util.crash.CrashReportSection;
 
 @Environment(EnvType.CLIENT)
-public class Sprite implements net.minecraft.client.Texture {
+public class Sprite {
     private final String name;
     protected List frames = Lists.newArrayList();
+    protected int[][] field_11198;
     private AnimationMetadata meta;
     protected boolean rotation;
-    private boolean field_8096;
     protected int x;
     protected int y;
     protected int width;
@@ -30,9 +31,28 @@ public class Sprite implements net.minecraft.client.Texture {
     private float vMax;
     protected int frameIndex;
     protected int frameTicks;
+    private static String clockTexture = "builtin/clock";
+    private static String compassTexture = "builtin/compass";
 
     protected Sprite(String var1) {
         this.name = var1;
+    }
+
+    protected static Sprite get(Identifier var0) {
+        String var1 = var0.toString();
+        if (clockTexture.equals(var1)) {
+            return new ClockSprite(var1);
+        } else {
+            return compassTexture.equals(var1) ? new CompassSprite(var1) : new Sprite(var1);
+        }
+    }
+
+    public static void setClockTex(String var0) {
+        clockTexture = var0;
+    }
+
+    public static void setCompassTex(String var0) {
+        compassTexture = var0;
     }
 
     public void reInitialize(int var1, int var2, int var3, int var4, boolean var5) {
@@ -45,14 +65,6 @@ public class Sprite implements net.minecraft.client.Texture {
         this.uMax = (var3 + this.width) / (float)var1 - var6;
         this.vMin = (float)var4 / var2 + var7;
         this.vMax = (float)(var4 + this.height) / var2 - var7;
-        if (this.field_8096) {
-            float var8 = 8.0F / var1;
-            float var9 = 8.0F / var2;
-            this.uMin += var8;
-            this.uMax -= var8;
-            this.vMin += var9;
-            this.vMax -= var9;
-        }
     }
 
     public void copyData(Sprite var1) {
@@ -75,49 +87,40 @@ public class Sprite implements net.minecraft.client.Texture {
         return this.y;
     }
 
-    @Override
     public int getWidth() {
         return this.width;
     }
 
-    @Override
     public int getHeight() {
         return this.height;
     }
 
-    @Override
     public float getMinU() {
         return this.uMin;
     }
 
-    @Override
     public float getMaxU() {
         return this.uMax;
     }
 
-    @Override
     public float getFrameU(double var1) {
         float var3 = this.uMax - this.uMin;
         return this.uMin + var3 * (float)var1 / 16.0F;
     }
 
-    @Override
     public float getMinV() {
         return this.vMin;
     }
 
-    @Override
     public float getMaxV() {
         return this.vMax;
     }
 
-    @Override
     public float getFrameV(double var1) {
         float var3 = this.vMax - this.vMin;
         return this.vMin + var3 * ((float)var1 / 16.0F);
     }
 
-    @Override
     public String getName() {
         return this.name;
     }
@@ -133,6 +136,41 @@ public class Sprite implements net.minecraft.client.Texture {
             if (var1 != var3 && var3 >= 0 && var3 < this.frames.size()) {
                 TextureUtil.method_7027((int[][])this.frames.get(var3), this.width, this.height, this.x, this.y, false, false);
             }
+        } else if (this.meta.shouldInterpolate()) {
+            this.method_10321();
+        }
+    }
+
+    private void method_10321() {
+        double var1 = 1.0 - (double)this.frameTicks / this.meta.getTime(this.frameIndex);
+        int var3 = this.meta.getIndex(this.frameIndex);
+        int var4 = this.meta.getMetadataListSize() == 0 ? this.frames.size() : this.meta.getMetadataListSize();
+        int var5 = this.meta.getIndex((this.frameIndex + 1) % var4);
+        if (var3 != var5 && var5 >= 0 && var5 < this.frames.size()) {
+            int[][] var6 = (int[][])this.frames.get(var3);
+            int[][] var7 = (int[][])this.frames.get(var5);
+            if (this.field_11198 == null || this.field_11198.length != var6.length) {
+                this.field_11198 = new int[var6.length][];
+            }
+
+            for (int var8 = 0; var8 < var6.length; var8++) {
+                if (this.field_11198[var8] == null) {
+                    this.field_11198[var8] = new int[var6[var8].length];
+                }
+
+                if (var8 < var7.length && var7[var8].length == var6[var8].length) {
+                    for (int var9 = 0; var9 < var6[var8].length; var9++) {
+                        int var10 = var6[var8][var9];
+                        int var11 = var7[var8][var9];
+                        int var12 = (int)(((var10 & 0xFF0000) >> 16) * var1 + ((var11 & 0xFF0000) >> 16) * (1.0 - var1));
+                        int var13 = (int)(((var10 & 0xFF00) >> 8) * var1 + ((var11 & 0xFF00) >> 8) * (1.0 - var1));
+                        int var14 = (int)((var10 & 0xFF) * var1 + (var11 & 0xFF) * (1.0 - var1));
+                        this.field_11198[var8][var9] = var10 & 0xFF000000 | var12 << 16 | var13 << 8 | var14;
+                    }
+                }
+            }
+
+            TextureUtil.method_7027(this.field_11198, this.width, this.height, this.x, this.y, false, false);
         }
     }
 
@@ -152,73 +190,66 @@ public class Sprite implements net.minecraft.client.Texture {
         this.height = var1;
     }
 
-    public void method_7009(BufferedImage[] var1, AnimationMetadata var2, boolean var3) {
+    public void method_7009(BufferedImage[] var1, AnimationMetadata var2) {
         this.nullify();
-        this.field_8096 = var3;
-        int var4 = var1[0].getWidth();
-        int var5 = var1[0].getHeight();
-        this.width = var4;
-        this.height = var5;
-        if (var3) {
-            this.width += 16;
-            this.height += 16;
-        }
+        int var3 = var1[0].getWidth();
+        int var4 = var1[0].getHeight();
+        this.width = var3;
+        this.height = var4;
+        int[][] var5 = new int[var1.length][];
 
-        int[][] var6 = new int[var1.length][];
-
-        for (int var7 = 0; var7 < var1.length; var7++) {
-            BufferedImage var8 = var1[var7];
-            if (var8 != null) {
-                if (var7 > 0 && (var8.getWidth() != var4 >> var7 || var8.getHeight() != var5 >> var7)) {
+        for (int var6 = 0; var6 < var1.length; var6++) {
+            BufferedImage var7 = var1[var6];
+            if (var7 != null) {
+                if (var6 > 0 && (var7.getWidth() != var3 >> var6 || var7.getHeight() != var4 >> var6)) {
                     throw new RuntimeException(
                         String.format(
                             "Unable to load miplevel: %d, image is size: %dx%d, expected %dx%d",
-                            var7,
-                            var8.getWidth(),
-                            var8.getHeight(),
-                            var4 >> var7,
-                            var5 >> var7
+                            var6,
+                            var7.getWidth(),
+                            var7.getHeight(),
+                            var3 >> var6,
+                            var4 >> var6
                         )
                     );
                 }
 
-                var6[var7] = new int[var8.getWidth() * var8.getHeight()];
-                var8.getRGB(0, 0, var8.getWidth(), var8.getHeight(), var6[var7], 0, var8.getWidth());
+                var5[var6] = new int[var7.getWidth() * var7.getHeight()];
+                var7.getRGB(0, 0, var7.getWidth(), var7.getHeight(), var5[var6], 0, var7.getWidth());
             }
         }
 
         if (var2 == null) {
-            if (var5 != var4) {
+            if (var4 != var3) {
                 throw new RuntimeException("broken aspect ratio and not an animation");
             }
 
-            this.method_7010(var6);
-            this.frames.add(this.method_7011(var6, var4, var5));
+            this.frames.add(var5);
         } else {
-            int var12 = var5 / var4;
-            int var13 = var4;
-            int var9 = var4;
+            int var11 = var4 / var3;
+            int var12 = var3;
+            int var8 = var3;
             this.height = this.width;
             if (var2.getMetadataListSize() > 0) {
-                for (int var11 : var2.getIndices()) {
-                    if (var11 >= var12) {
-                        throw new RuntimeException("invalid frameindex " + var11);
+                for (int var10 : var2.getIndices()) {
+                    if (var10 >= var11) {
+                        throw new RuntimeException("invalid frameindex " + var10);
                     }
 
-                    this.method_5839(var11);
-                    this.frames.set(var11, this.method_7011(method_7012(var6, var13, var9, var11), var13, var9));
+                    this.method_5839(var10);
+                    this.frames.set(var10, method_7012(var5, var12, var8, var10));
                 }
 
                 this.meta = var2;
             } else {
-                ArrayList var14 = Lists.newArrayList();
+                ArrayList var13 = Lists.newArrayList();
 
-                for (int var15 = 0; var15 < var12; var15++) {
-                    this.frames.add(this.method_7011(method_7012(var6, var13, var9, var15), var13, var9));
-                    var14.add(new AnimationFrameResourceMetadata(var15, -1));
+                for (int var14 = 0; var14 < var11; var14++) {
+                    this.frames.add(method_7012(var5, var12, var8, var14));
+                    var13.add(new AnimationFrameResourceMetadata(var14, -1));
                 }
 
-                this.meta = new AnimationMetadata(var14, this.width, this.height, var2.getTime());
+                this.meta = new AnimationMetadata(var13, this.width, this.height, var2.getTime(), var2.shouldInterpolate());
             }
         }
     }
@@ -235,61 +266,13 @@ public class Sprite implements net.minecraft.client.Texture {
                     CrashReport var6 = CrashReport.create(var8, "Generating mipmaps for frame");
                     CrashReportSection var7 = var6.addElement("Frame being iterated");
                     var7.add("Frame index", var3);
-                    var7.add("Frame sizes", new class_1882(this, var4));
+                    var7.add("Frame sizes", new class_4833(this, var4));
                     throw new CrashException(var6);
                 }
             }
         }
 
         this.setFrames(var2);
-    }
-
-    private void method_7010(int[][] var1) {
-        int[] var2 = var1[0];
-        int var3 = 0;
-        int var4 = 0;
-        int var5 = 0;
-        int var6 = 0;
-
-        for (int var7 = 0; var7 < var2.length; var7++) {
-            if ((var2[var7] & 0xFF000000) != 0) {
-                var4 += var2[var7] >> 16 & 0xFF;
-                var5 += var2[var7] >> 8 & 0xFF;
-                var6 += var2[var7] >> 0 & 0xFF;
-                var3++;
-            }
-        }
-
-        if (var3 != 0) {
-            var4 /= var3;
-            var5 /= var3;
-            var6 /= var3;
-
-            for (int var11 = 0; var11 < var2.length; var11++) {
-                if ((var2[var11] & 0xFF000000) == 0) {
-                    var2[var11] = var4 << 16 | var5 << 8 | var6;
-                }
-            }
-        }
-    }
-
-    private int[][] method_7011(int[][] var1, int var2, int var3) {
-        if (!this.field_8096) {
-            return var1;
-        }
-
-        int[][] var4 = new int[var1.length][];
-
-        for (int var5 = 0; var5 < var1.length; var5++) {
-            int[] var6 = var1[var5];
-            if (var6 != null) {
-                int[] var7 = new int[(var2 + 16 >> var5) * (var3 + 16 >> var5)];
-                System.arraycopy(var6, 0, var7, 0, var6.length);
-                var4[var5] = TextureUtil.method_7026(var7, var2 >> var5, var3 >> var5, 8 >> var5);
-            }
-        }
-
-        return var4;
     }
 
     private void method_5839(int var1) {

@@ -3,105 +3,75 @@ package net.minecraft.block;
 import java.util.List;
 import net.fabricmc.api.EnvType;
 import net.fabricmc.api.Environment;
+import net.minecraft.class_2180;
 import net.minecraft.block.material.Material;
-import net.minecraft.client.Texture;
-import net.minecraft.client.TextureRegistry;
 import net.minecraft.item.Item;
 import net.minecraft.item.ItemStack;
 import net.minecraft.item.itemgroup.ItemGroup;
+import net.minecraft.state.StateManager;
+import net.minecraft.state.property.BooleanProperty;
+import net.minecraft.state.property.EnumProperty;
+import net.minecraft.util.math.BlockPos;
 import net.minecraft.world.BlockView;
 import net.minecraft.world.World;
 
 public class DirtBlock extends Block {
-    public static final String[] field_7447 = new String[]{"default", "default", "podzol"};
-    @Environment(EnvType.CLIENT)
-    private Texture field_7448;
-    @Environment(EnvType.CLIENT)
-    private Texture field_7446;
+    public static final EnumProperty VARIANT = EnumProperty.of("variant", class_2180.class);
+    public static final BooleanProperty SNOWY = BooleanProperty.of("snowy");
 
     protected DirtBlock() {
         super(Material.DIRT);
+        this.setDefaultState(this.stateManager.getDefaultState().with(VARIANT, class_2180.DIRT).with(SNOWY, false));
         this.setItemGroup(ItemGroup.BUILDING_BLOCKS);
     }
 
-    @Environment(EnvType.CLIENT)
     @Override
-    public Texture getTexture(int var1, int var2) {
-        if (var2 == 2) {
-            if (var1 == 1) {
-                return this.field_7448;
-            }
-
-            if (var1 != 0) {
-                return this.field_7446;
-            }
+    public BlockState getBlockState(BlockState var1, BlockView var2, BlockPos var3) {
+        if (var1.get(VARIANT) == class_2180.PODZOL) {
+            Block var4 = var2.getBlockState(var3.up()).getBlock();
+            var1 = var1.with(SNOWY, var4 == Blocks.SNOW || var4 == Blocks.SNOW_LAYER);
         }
 
-        return this.side;
-    }
-
-    @Environment(EnvType.CLIENT)
-    @Override
-    public Texture method_4794(BlockView var1, int var2, int var3, int var4, int var5) {
-        int var6 = var1.getBlockData(var2, var3, var4);
-        if (var6 == 2) {
-            if (var5 == 1) {
-                return this.field_7448;
-            }
-
-            if (var5 != 0) {
-                Material var7 = var1.getBlock(var2, var3 + 1, var4).getMaterial();
-                if (var7 == Material.SNOW_LAYER || var7 == Material.SNOW) {
-                    return Blocks.GRASS.method_4794(var1, var2, var3, var4, var5);
-                }
-
-                Block var8 = var1.getBlock(var2, var3 + 1, var4);
-                if (var8 != Blocks.DIRT && var8 != Blocks.GRASS) {
-                    return this.field_7446;
-                }
-            }
-        }
-
-        return this.side;
-    }
-
-    @Override
-    public int method_431(int var1) {
-        return 0;
-    }
-
-    @Override
-    protected ItemStack method_448(int var1) {
-        if (var1 == 1) {
-            var1 = 0;
-        }
-
-        return super.method_448(var1);
+        return var1;
     }
 
     @Environment(EnvType.CLIENT)
     @Override
     public void appendItemStacks(Item var1, ItemGroup var2, List var3) {
-        var3.add(new ItemStack(this, 1, 0));
-        var3.add(new ItemStack(this, 1, 2));
-    }
-
-    @Environment(EnvType.CLIENT)
-    @Override
-    public void registerTextures(TextureRegistry var1) {
-        super.registerTextures(var1);
-        this.field_7448 = var1.registerTexture(this.getTextureName() + "_" + "podzol_top");
-        this.field_7446 = var1.registerTexture(this.getTextureName() + "_" + "podzol_side");
+        var3.add(new ItemStack(this, 1, class_2180.DIRT.method_8736()));
+        var3.add(new ItemStack(this, 1, class_2180.COARSE_DIRT.method_8736()));
+        var3.add(new ItemStack(this, 1, class_2180.PODZOL.method_8736()));
     }
 
     @Override
-    public int method_463(World var1, int var2, int var3, int var4) {
-        int var5 = var1.getBlockData(var2, var3, var4);
-        if (var5 == 1) {
-            var5 = 0;
+    public int getMeta(World var1, BlockPos var2) {
+        BlockState var3 = var1.getBlockState(var2);
+        return var3.getBlock() != this ? 0 : ((class_2180)var3.get(VARIANT)).method_8736();
+    }
+
+    @Override
+    public BlockState stateFromData(int var1) {
+        return this.getDefaultState().with(VARIANT, class_2180.method_8737(var1));
+    }
+
+    @Override
+    public int getData(BlockState var1) {
+        return ((class_2180)var1.get(VARIANT)).method_8736();
+    }
+
+    @Override
+    protected StateManager appendProperties() {
+        return new StateManager(this, VARIANT, SNOWY);
+    }
+
+    @Override
+    public int getMeta(BlockState var1) {
+        class_2180 var2 = (class_2180)var1.get(VARIANT);
+        if (var2 == class_2180.PODZOL) {
+            var2 = class_2180.DIRT;
         }
 
-        return var5;
+        return var2.method_8736();
     }
 }
 

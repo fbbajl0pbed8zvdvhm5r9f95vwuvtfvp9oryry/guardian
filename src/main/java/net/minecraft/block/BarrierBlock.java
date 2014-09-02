@@ -1,0 +1,38 @@
+package net.minecraft.block;
+
+import net.fabricmc.api.EnvType;
+import net.fabricmc.api.Environment;
+import net.minecraft.block.material.Material;
+import net.minecraft.util.math.BlockPos;
+import net.minecraft.world.World;
+
+public class BarrierBlock extends Block {
+    protected BarrierBlock() {
+        super(Material.BARRIER);
+        this.setUnbreakable();
+        this.setResistance(6000001.0F);
+        this.disableStats();
+        this.translucent = true;
+    }
+
+    @Override
+    public int getBlockType() {
+        return -1;
+    }
+
+    @Override
+    public boolean hasTransparency() {
+        return false;
+    }
+
+    @Environment(EnvType.CLIENT)
+    @Override
+    public float getAmbientOcclusionLightLevel() {
+        return 1.0F;
+    }
+
+    @Override
+    public void randomDropAsItem(World var1, BlockPos var2, BlockState var3, float var4, int var5) {
+    }
+}
+

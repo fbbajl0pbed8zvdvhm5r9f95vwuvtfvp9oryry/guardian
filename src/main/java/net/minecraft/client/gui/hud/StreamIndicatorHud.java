@@ -1,11 +1,12 @@
 package net.minecraft.client.gui.hud;
 
+import com.mojang.blaze3d.platform.GlStateManager;
 import net.fabricmc.api.EnvType;
 import net.fabricmc.api.Environment;
 import net.minecraft.client.MinecraftClient;
+import net.minecraft.client.render.BufferBuilder;
 import net.minecraft.client.render.Tessellator;
 import net.minecraft.util.Identifier;
-import org.lwjgl.opengl.GL11;
 
 @Environment(EnvType.CLIENT)
 public class StreamIndicatorHud {
@@ -20,7 +21,7 @@ public class StreamIndicatorHud {
 
     public void render(int var1, int var2) {
         if (this.client.getTwitchStreamProvider().isLive()) {
-            GL11.glEnable(3042);
+            GlStateManager.enableBlend();
             int var3 = this.client.getTwitchStreamProvider().getViewerCount();
             if (var3 > 0) {
                 String var4 = "" + var3;
@@ -30,16 +31,17 @@ public class StreamIndicatorHud {
                 int var8 = var2 + 20 - 1;
                 int var9 = var1;
                 int var10 = var2 + 20 + this.client.textRenderer.fontHeight - 1;
-                GL11.glDisable(3553);
-                Tessellator var11 = Tessellator.INSTANCE;
-                GL11.glColor4f(0.0F, 0.0F, 0.0F, (0.65F + 0.35000002F * this.streamIndicatorAlpha) / 2.0F);
-                var11.begin();
-                var11.vertex(var7, var10, 0.0);
-                var11.vertex(var9, var10, 0.0);
-                var11.vertex(var9, var8, 0.0);
-                var11.vertex(var7, var8, 0.0);
-                var11.end();
-                GL11.glEnable(3553);
+                GlStateManager.disableTexture();
+                Tessellator var11 = Tessellator.getInstance();
+                BufferBuilder var12 = var11.getBuffer();
+                GlStateManager.color(0.0F, 0.0F, 0.0F, (0.65F + 0.35000002F * this.streamIndicatorAlpha) / 2.0F);
+                var12.method_21806();
+                var12.method_9742(var7, var10, 0.0);
+                var12.method_9742(var9, var10, 0.0);
+                var12.method_9742(var9, var8, 0.0);
+                var12.method_9742(var7, var8, 0.0);
+                var11.method_9927();
+                GlStateManager.enableTexture();
                 this.client.textRenderer.draw(var4, var1 - var5, var2 + 20, 16777215);
             }
 
@@ -49,21 +51,22 @@ public class StreamIndicatorHud {
     }
 
     private void render(int var1, int var2, int var3, int var4) {
-        GL11.glColor4f(1.0F, 1.0F, 1.0F, 0.65F + 0.35000002F * this.streamIndicatorAlpha);
+        GlStateManager.color(1.0F, 1.0F, 1.0F, 0.65F + 0.35000002F * this.streamIndicatorAlpha);
         this.client.getTextureManager().bindTexture(STREAM_INDICATOR);
         float var5 = 150.0F;
         float var6 = 0.0F;
         float var7 = var3 * 0.015625F;
         float var8 = 1.0F;
         float var9 = (var3 + 16) * 0.015625F;
-        Tessellator var10 = Tessellator.INSTANCE;
-        var10.begin();
-        var10.vertex(var1 - 16 - var4, var2 + 16, var5, var6, var9);
-        var10.vertex(var1 - var4, var2 + 16, var5, var8, var9);
-        var10.vertex(var1 - var4, var2 + 0, var5, var8, var7);
-        var10.vertex(var1 - 16 - var4, var2 + 0, var5, var6, var7);
-        var10.end();
-        GL11.glColor4f(1.0F, 1.0F, 1.0F, 1.0F);
+        Tessellator var10 = Tessellator.getInstance();
+        BufferBuilder var11 = var10.getBuffer();
+        var11.method_21806();
+        var11.method_9728(var1 - 16 - var4, var2 + 16, var5, var6, var9);
+        var11.method_9728(var1 - var4, var2 + 16, var5, var8, var9);
+        var11.method_9728(var1 - var4, var2 + 0, var5, var8, var7);
+        var11.method_9728(var1 - 16 - var4, var2 + 0, var5, var6, var7);
+        var10.method_9927();
+        GlStateManager.color(1.0F, 1.0F, 1.0F, 1.0F);
     }
 
     private int getPauseTextureStart() {

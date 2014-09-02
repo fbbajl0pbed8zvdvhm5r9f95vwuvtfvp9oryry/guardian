@@ -3,70 +3,49 @@ package net.minecraft.block;
 import java.util.List;
 import net.fabricmc.api.EnvType;
 import net.fabricmc.api.Environment;
+import net.minecraft.class_2211;
 import net.minecraft.block.material.Material;
-import net.minecraft.client.Texture;
-import net.minecraft.client.TextureRegistry;
 import net.minecraft.item.Item;
 import net.minecraft.item.ItemStack;
 import net.minecraft.item.itemgroup.ItemGroup;
+import net.minecraft.state.StateManager;
+import net.minecraft.state.property.EnumProperty;
 
 public class SandstoneBlock extends Block {
-    public static final String[] VARIANTS = new String[]{"default", "chiseled", "smooth"};
-    private static final String[] TEXTURE_NAMES = new String[]{"normal", "carved", "smooth"};
-    @Environment(EnvType.CLIENT)
-    private Texture[] sides;
-    @Environment(EnvType.CLIENT)
-    private Texture top;
-    @Environment(EnvType.CLIENT)
-    private Texture bottom;
+    public static final EnumProperty VARIANT = EnumProperty.of("type", class_2211.class);
 
     public SandstoneBlock() {
         super(Material.STONE);
+        this.setDefaultState(this.stateManager.getDefaultState().with(VARIANT, class_2211.DEFAULT));
         this.setItemGroup(ItemGroup.BUILDING_BLOCKS);
     }
 
-    @Environment(EnvType.CLIENT)
     @Override
-    public Texture getTexture(int var1, int var2) {
-        if (var1 != 1 && (var1 != 0 || var2 != 1 && var2 != 2)) {
-            if (var1 == 0) {
-                return this.bottom;
-            }
-
-            if (var2 < 0 || var2 >= this.sides.length) {
-                var2 = 0;
-            }
-
-            return this.sides[var2];
-        } else {
-            return this.top;
-        }
-    }
-
-    @Override
-    public int method_431(int var1) {
-        return var1;
+    public int getMeta(BlockState var1) {
+        return ((class_2211)var1.get(VARIANT)).method_8892();
     }
 
     @Environment(EnvType.CLIENT)
     @Override
     public void appendItemStacks(Item var1, ItemGroup var2, List var3) {
-        var3.add(new ItemStack(var1, 1, 0));
-        var3.add(new ItemStack(var1, 1, 1));
-        var3.add(new ItemStack(var1, 1, 2));
+        for (class_2211 var7 : class_2211.values()) {
+            var3.add(new ItemStack(var1, 1, var7.method_8892()));
+        }
     }
 
-    @Environment(EnvType.CLIENT)
     @Override
-    public void registerTextures(TextureRegistry var1) {
-        this.sides = new Texture[TEXTURE_NAMES.length];
+    public BlockState stateFromData(int var1) {
+        return this.getDefaultState().with(VARIANT, class_2211.method_8893(var1));
+    }
 
-        for (int var2 = 0; var2 < this.sides.length; var2++) {
-            this.sides[var2] = var1.registerTexture(this.getTextureName() + "_" + TEXTURE_NAMES[var2]);
-        }
+    @Override
+    public int getData(BlockState var1) {
+        return ((class_2211)var1.get(VARIANT)).method_8892();
+    }
 
-        this.top = var1.registerTexture(this.getTextureName() + "_top");
-        this.bottom = var1.registerTexture(this.getTextureName() + "_bottom");
+    @Override
+    protected StateManager appendProperties() {
+        return new StateManager(this, VARIANT);
     }
 }
 

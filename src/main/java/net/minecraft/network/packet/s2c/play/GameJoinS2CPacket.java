@@ -9,7 +9,7 @@ import net.minecraft.world.Difficulty;
 import net.minecraft.world.GameMode;
 import net.minecraft.world.level.LevelGeneratorType;
 
-public class GameJoinS2CPacket extends Packet {
+public class GameJoinS2CPacket implements Packet {
     private int playerEntityId;
     private boolean hardcore;
     private GameMode gameMode;
@@ -17,11 +17,12 @@ public class GameJoinS2CPacket extends Packet {
     private Difficulty difficulty;
     private int maxPlayers;
     private LevelGeneratorType levelGeneratorType;
+    private boolean reducedDebugInfo;
 
     public GameJoinS2CPacket() {
     }
 
-    public GameJoinS2CPacket(int var1, GameMode var2, boolean var3, int var4, Difficulty var5, int var6, LevelGeneratorType var7) {
+    public GameJoinS2CPacket(int var1, GameMode var2, boolean var3, int var4, Difficulty var5, int var6, LevelGeneratorType var7, boolean var8) {
         this.playerEntityId = var1;
         this.viewDistance = var4;
         this.difficulty = var5;
@@ -29,6 +30,7 @@ public class GameJoinS2CPacket extends Packet {
         this.maxPlayers = var6;
         this.hardcore = var3;
         this.levelGeneratorType = var7;
+        this.reducedDebugInfo = var8;
     }
 
     @Override
@@ -45,6 +47,8 @@ public class GameJoinS2CPacket extends Packet {
         if (this.levelGeneratorType == null) {
             this.levelGeneratorType = LevelGeneratorType.DEFAULT;
         }
+
+        this.reducedDebugInfo = var1.readBoolean();
     }
 
     @Override
@@ -59,24 +63,12 @@ public class GameJoinS2CPacket extends Packet {
         var1.writeByte(this.viewDistance);
         var1.writeByte(this.difficulty.getId());
         var1.writeByte(this.maxPlayers);
-        var1.method_7423(this.levelGeneratorType.getName());
+        var1.writeString(this.levelGeneratorType.getName());
+        var1.writeBoolean(this.reducedDebugInfo);
     }
 
     public void apply(ClientPlayPacketListener var1) {
         var1.onGameJoin(this);
-    }
-
-    @Override
-    public String dataToString() {
-        return String.format(
-            "eid=%d, gameType=%d, hardcore=%b, dimension=%d, difficulty=%s, maxplayers=%d",
-            this.playerEntityId,
-            this.gameMode.getGameModeId(),
-            this.hardcore,
-            this.viewDistance,
-            this.difficulty,
-            this.maxPlayers
-        );
     }
 
     @Environment(EnvType.CLIENT)
@@ -112,6 +104,11 @@ public class GameJoinS2CPacket extends Packet {
     @Environment(EnvType.CLIENT)
     public LevelGeneratorType getGeneratorType() {
         return this.levelGeneratorType;
+    }
+
+    @Environment(EnvType.CLIENT)
+    public boolean hasReducedDebugInfo() {
+        return this.reducedDebugInfo;
     }
 }
 

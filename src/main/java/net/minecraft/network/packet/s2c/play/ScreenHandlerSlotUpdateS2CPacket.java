@@ -7,7 +7,7 @@ import net.minecraft.network.Packet;
 import net.minecraft.network.listener.ClientPlayPacketListener;
 import net.minecraft.util.PacketByteBuf;
 
-public class ScreenHandlerSlotUpdateS2CPacket extends Packet {
+public class ScreenHandlerSlotUpdateS2CPacket implements Packet {
     private int syncId;
     private int slot;
     private ItemStack stack;

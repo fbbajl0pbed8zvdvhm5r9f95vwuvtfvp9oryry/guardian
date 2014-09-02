@@ -3,128 +3,87 @@ package net.minecraft.block;
 import java.util.List;
 import net.fabricmc.api.EnvType;
 import net.fabricmc.api.Environment;
+import net.minecraft.class_2205;
 import net.minecraft.block.material.Material;
 import net.minecraft.block.material.MaterialColor;
-import net.minecraft.client.Texture;
-import net.minecraft.client.TextureRegistry;
+import net.minecraft.entity.LivingEntity;
 import net.minecraft.item.Item;
 import net.minecraft.item.ItemStack;
 import net.minecraft.item.itemgroup.ItemGroup;
+import net.minecraft.state.StateManager;
+import net.minecraft.state.property.EnumProperty;
+import net.minecraft.util.math.BlockPos;
+import net.minecraft.util.math.Direction;
 import net.minecraft.world.World;
 
 public class QuartzBlock extends Block {
-    public static final String[] field_7481 = new String[]{"default", "chiseled", "lines"};
-    private static final String[] field_5582 = new String[]{"side", "chiseled", "lines", null, null};
-    @Environment(EnvType.CLIENT)
-    private Texture[] field_5585;
-    @Environment(EnvType.CLIENT)
-    private Texture field_5586;
-    @Environment(EnvType.CLIENT)
-    private Texture field_5587;
-    @Environment(EnvType.CLIENT)
-    private Texture field_5583;
-    @Environment(EnvType.CLIENT)
-    private Texture field_5584;
+    public static final EnumProperty VARIANT = EnumProperty.of("variant", class_2205.class);
 
     public QuartzBlock() {
         super(Material.STONE);
+        this.setDefaultState(this.stateManager.getDefaultState().with(VARIANT, class_2205.DEFAULT));
         this.setItemGroup(ItemGroup.BUILDING_BLOCKS);
     }
 
-    @Environment(EnvType.CLIENT)
     @Override
-    public Texture getTexture(int var1, int var2) {
-        if (var2 != 2 && var2 != 3 && var2 != 4) {
-            if (var1 != 1 && (var1 != 0 || var2 != 1)) {
-                if (var1 == 0) {
-                    return this.field_5584;
-                }
-
-                if (var2 < 0 || var2 >= this.field_5585.length) {
-                    var2 = 0;
-                }
-
-                return this.field_5585[var2];
-            } else {
-                return var2 == 1 ? this.field_5586 : this.field_5583;
-            }
-        } else if (var2 != 2 || var1 != 1 && var1 != 0) {
-            if (var2 != 3 || var1 != 5 && var1 != 4) {
-                return var2 != 4 || var1 != 2 && var1 != 3 ? this.field_5585[var2] : this.field_5587;
-            } else {
-                return this.field_5587;
+    public BlockState getStateFromData(World var1, BlockPos var2, Direction var3, float var4, float var5, float var6, int var7, LivingEntity var8) {
+        if (var7 == class_2205.LINES_Y.method_8867()) {
+            switch (var3.method_10538()) {
+                case Z:
+                    return this.getDefaultState().with(VARIANT, class_2205.LINES_Z);
+                case X:
+                    return this.getDefaultState().with(VARIANT, class_2205.LINES_X);
+                case Y:
+                default:
+                    return this.getDefaultState().with(VARIANT, class_2205.LINES_Y);
             }
         } else {
-            return this.field_5587;
+            return var7 == class_2205.CHISELED.method_8867()
+                ? this.getDefaultState().with(VARIANT, class_2205.CHISELED)
+                : this.getDefaultState().with(VARIANT, class_2205.DEFAULT);
         }
     }
 
     @Override
-    public int method_4185(World var1, int var2, int var3, int var4, int var5, float var6, float var7, float var8, int var9) {
-        if (var9 == 2) {
-            switch (var5) {
-                case 0:
-                case 1:
-                    var9 = 2;
-                    break;
-                case 2:
-                case 3:
-                    var9 = 4;
-                    break;
-                case 4:
-                case 5:
-                    var9 = 3;
-            }
-        }
-
-        return var9;
+    public int getMeta(BlockState var1) {
+        class_2205 var2 = (class_2205)var1.get(VARIANT);
+        return var2 != class_2205.LINES_X && var2 != class_2205.LINES_Z ? var2.method_8867() : class_2205.LINES_Y.method_8867();
     }
 
     @Override
-    public int method_431(int var1) {
-        return var1 != 3 && var1 != 4 ? var1 : 2;
-    }
-
-    @Override
-    protected ItemStack method_448(int var1) {
-        return var1 != 3 && var1 != 4 ? super.method_448(var1) : new ItemStack(Item.fromBlock(this), 1, 2);
-    }
-
-    @Override
-    public int getBlockType() {
-        return 39;
+    protected ItemStack createStackFromBlock(BlockState var1) {
+        class_2205 var2 = (class_2205)var1.get(VARIANT);
+        return var2 != class_2205.LINES_X && var2 != class_2205.LINES_Z
+            ? super.createStackFromBlock(var1)
+            : new ItemStack(Item.fromBlock(this), 1, class_2205.LINES_Y.method_8867());
     }
 
     @Environment(EnvType.CLIENT)
     @Override
     public void appendItemStacks(Item var1, ItemGroup var2, List var3) {
-        var3.add(new ItemStack(var1, 1, 0));
-        var3.add(new ItemStack(var1, 1, 1));
-        var3.add(new ItemStack(var1, 1, 2));
-    }
-
-    @Environment(EnvType.CLIENT)
-    @Override
-    public void registerTextures(TextureRegistry var1) {
-        this.field_5585 = new Texture[field_5582.length];
-
-        for (int var2 = 0; var2 < this.field_5585.length; var2++) {
-            if (field_5582[var2] == null) {
-                this.field_5585[var2] = this.field_5585[var2 - 1];
-            } else {
-                this.field_5585[var2] = var1.registerTexture(this.getTextureName() + "_" + field_5582[var2]);
-            }
-        }
-
-        this.field_5583 = var1.registerTexture(this.getTextureName() + "_" + "top");
-        this.field_5586 = var1.registerTexture(this.getTextureName() + "_" + "chiseled_top");
-        this.field_5587 = var1.registerTexture(this.getTextureName() + "_" + "lines_top");
-        this.field_5584 = var1.registerTexture(this.getTextureName() + "_" + "bottom");
+        var3.add(new ItemStack(var1, 1, class_2205.DEFAULT.method_8867()));
+        var3.add(new ItemStack(var1, 1, class_2205.CHISELED.method_8867()));
+        var3.add(new ItemStack(var1, 1, class_2205.LINES_Y.method_8867()));
     }
 
     @Override
-    public MaterialColor getMapColor(int var1) {
+    public MaterialColor getMaterialColor(BlockState var1) {
         return MaterialColor.QUARTZ;
+    }
+
+    @Override
+    public BlockState stateFromData(int var1) {
+        return this.getDefaultState().with(VARIANT, class_2205.method_8868(var1));
+    }
+
+    @Override
+    public int getData(BlockState var1) {
+        return ((class_2205)var1.get(VARIANT)).method_8867();
+    }
+
+    @Override
+    protected StateManager appendProperties() {
+        return new StateManager(this, VARIANT);
     }
 }
 

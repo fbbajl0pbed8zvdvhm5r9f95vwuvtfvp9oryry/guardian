@@ -20,13 +20,13 @@ public class LongDoorInteractGoal extends DoorInteractGoal {
     @Override
     public void start() {
         this.ticksLeft = 20;
-        this.doorBlock.method_302(this.mob.world, this.field_3475, this.field_3476, this.field_3477, true);
+        this.doorBlock.activateDoor(this.mob.world, this.pos, true);
     }
 
     @Override
     public void stop() {
         if (this.delayedClose) {
-            this.doorBlock.method_302(this.mob.world, this.field_3475, this.field_3476, this.field_3477, false);
+            this.doorBlock.activateDoor(this.mob.world, this.pos, false);
         }
     }
 

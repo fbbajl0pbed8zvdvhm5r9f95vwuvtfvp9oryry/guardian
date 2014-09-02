@@ -1,134 +1,178 @@
 package net.minecraft.block;
 
-import net.fabricmc.api.EnvType;
-import net.fabricmc.api.Environment;
+import net.minecraft.class_2238;
 import net.minecraft.block.material.Material;
-import net.minecraft.client.Texture;
-import net.minecraft.client.TextureRegistry;
+import net.minecraft.block.pattern.BlockPattern;
+import net.minecraft.block.pattern.BlockPatternBuilder;
+import net.minecraft.block.pattern.CachedBlockPosition;
+import net.minecraft.client.particle.ParticleType;
 import net.minecraft.entity.LivingEntity;
 import net.minecraft.entity.passive.IronGolemEntity;
 import net.minecraft.entity.passive.SnowGolemEntity;
-import net.minecraft.item.ItemStack;
 import net.minecraft.item.itemgroup.ItemGroup;
-import net.minecraft.util.math.MathHelper;
+import net.minecraft.predicate.block.BlockStatePredicate;
+import net.minecraft.state.StateManager;
+import net.minecraft.util.math.BlockPos;
+import net.minecraft.util.math.Direction;
 import net.minecraft.world.World;
 
 public class PumpkinBlock extends FacingBlock {
-    private boolean field_303;
-    @Environment(EnvType.CLIENT)
-    private Texture field_5579;
-    @Environment(EnvType.CLIENT)
-    private Texture field_5580;
+    private BlockPattern snowGolemDispenserPattern;
+    private BlockPattern snowGolemPattern;
+    private BlockPattern ironGolemDispenserPattern;
+    private BlockPattern ironGolemPattern;
 
-    protected PumpkinBlock(boolean var1) {
+    protected PumpkinBlock() {
         super(Material.PUMPKIN);
+        this.setDefaultState(this.stateManager.getDefaultState().with(FACING, Direction.NORTH));
         this.setTickRandomly(true);
-        this.field_303 = var1;
         this.setItemGroup(ItemGroup.BUILDING_BLOCKS);
     }
 
-    @Environment(EnvType.CLIENT)
     @Override
-    public Texture getTexture(int var1, int var2) {
-        if (var1 == 1) {
-            return this.field_5579;
-        } else if (var1 == 0) {
-            return this.field_5579;
-        } else if (var2 == 2 && var1 == 2) {
-            return this.field_5580;
-        } else if (var2 == 3 && var1 == 5) {
-            return this.field_5580;
-        } else if (var2 == 0 && var1 == 3) {
-            return this.field_5580;
-        } else {
-            return var2 == 1 && var1 == 4 ? this.field_5580 : this.side;
-        }
+    public void onCreation(World var1, BlockPos var2, BlockState var3) {
+        super.onCreation(var1, var2, var3);
+        this.trySpawnEntity(var1, var2);
     }
 
-    @Override
-    public void breakNaturally(World var1, int var2, int var3, int var4) {
-        super.breakNaturally(var1, var2, var3, var4);
-        if (var1.getBlock(var2, var3 - 1, var4) == Blocks.SNOW && var1.getBlock(var2, var3 - 2, var4) == Blocks.SNOW) {
-            if (!var1.isClient) {
-                var1.setBlock(var2, var3, var4, getById(0), 0, 2);
-                var1.setBlock(var2, var3 - 1, var4, getById(0), 0, 2);
-                var1.setBlock(var2, var3 - 2, var4, getById(0), 0, 2);
-                SnowGolemEntity var9 = new SnowGolemEntity(var1);
-                var9.refreshPositionAndAngles(var2 + 0.5, var3 - 1.95, var4 + 0.5, 0.0F, 0.0F);
-                var1.spawnEntity(var9);
-                var1.method_3697(var2, var3, var4, getById(0));
-                var1.method_3697(var2, var3 - 1, var4, getById(0));
-                var1.method_3697(var2, var3 - 2, var4, getById(0));
+    public boolean canDispense(World var1, BlockPos var2) {
+        return this.getSnowGolemDispenserPattern().method_9043(var1, var2) != null || this.getIronGolemDispenserPattern().method_9043(var1, var2) != null;
+    }
+
+    private void trySpawnEntity(World var1, BlockPos var2) {
+        class_2238 var3;
+        if ((var3 = this.getSnowGolemPattern().method_9043(var1, var2)) != null) {
+            for (int var4 = 0; var4 < this.getSnowGolemPattern().getHeight(); var4++) {
+                CachedBlockPosition var5 = var3.method_9051(0, var4, 0);
+                var1.setBlockState(var5.getPos(), Blocks.AIR.getDefaultState(), 2);
             }
 
-            for (int var10 = 0; var10 < 120; var10++) {
-                var1.spawnParticle(
-                    "snowshovel", var2 + var1.random.nextDouble(), var3 - 2 + var1.random.nextDouble() * 2.5, var4 + var1.random.nextDouble(), 0.0, 0.0, 0.0
+            SnowGolemEntity var10 = new SnowGolemEntity(var1);
+            BlockPos var13 = var3.method_9051(0, 2, 0).getPos();
+            var10.refreshPositionAndAngles(var13.getX() + 0.5, var13.getY() + 0.05, var13.getZ() + 0.5, 0.0F, 0.0F);
+            var1.spawnEntity(var10);
+
+            for (int var6 = 0; var6 < 120; var6++) {
+                var1.addParticle(
+                    ParticleType.SNOW_SHOVEL,
+                    var13.getX() + var1.random.nextDouble(),
+                    var13.getY() + var1.random.nextDouble() * 2.5,
+                    var13.getZ() + var1.random.nextDouble(),
+                    0.0,
+                    0.0,
+                    0.0
                 );
             }
-        } else if (var1.getBlock(var2, var3 - 1, var4) == Blocks.IRON_BLOCK && var1.getBlock(var2, var3 - 2, var4) == Blocks.IRON_BLOCK) {
-            boolean var5 = var1.getBlock(var2 - 1, var3 - 1, var4) == Blocks.IRON_BLOCK && var1.getBlock(var2 + 1, var3 - 1, var4) == Blocks.IRON_BLOCK;
-            boolean var6 = var1.getBlock(var2, var3 - 1, var4 - 1) == Blocks.IRON_BLOCK && var1.getBlock(var2, var3 - 1, var4 + 1) == Blocks.IRON_BLOCK;
-            if (var5 || var6) {
-                var1.setBlock(var2, var3, var4, getById(0), 0, 2);
-                var1.setBlock(var2, var3 - 1, var4, getById(0), 0, 2);
-                var1.setBlock(var2, var3 - 2, var4, getById(0), 0, 2);
-                if (var5) {
-                    var1.setBlock(var2 - 1, var3 - 1, var4, getById(0), 0, 2);
-                    var1.setBlock(var2 + 1, var3 - 1, var4, getById(0), 0, 2);
-                } else {
-                    var1.setBlock(var2, var3 - 1, var4 - 1, getById(0), 0, 2);
-                    var1.setBlock(var2, var3 - 1, var4 + 1, getById(0), 0, 2);
+
+            for (int var16 = 0; var16 < this.getSnowGolemPattern().getHeight(); var16++) {
+                CachedBlockPosition var7 = var3.method_9051(0, var16, 0);
+                var1.updateNeighbors(var7.getPos(), Blocks.AIR);
+            }
+        } else if ((var3 = this.getIronGolemPattern().method_9043(var1, var2)) != null) {
+            for (int var11 = 0; var11 < this.getIronGolemPattern().getWidth(); var11++) {
+                for (int var14 = 0; var14 < this.getIronGolemPattern().getHeight(); var14++) {
+                    var1.setBlockState(var3.method_9051(var11, var14, 0).getPos(), Blocks.AIR.getDefaultState(), 2);
                 }
+            }
 
-                IronGolemEntity var7 = new IronGolemEntity(var1);
-                var7.setPlayerCreated(true);
-                var7.refreshPositionAndAngles(var2 + 0.5, var3 - 1.95, var4 + 0.5, 0.0F, 0.0F);
-                var1.spawnEntity(var7);
+            BlockPos var12 = var3.method_9051(1, 2, 0).getPos();
+            IronGolemEntity var15 = new IronGolemEntity(var1);
+            var15.setPlayerCreated(true);
+            var15.refreshPositionAndAngles(var12.getX() + 0.5, var12.getY() + 0.05, var12.getZ() + 0.5, 0.0F, 0.0F);
+            var1.spawnEntity(var15);
 
-                for (int var8 = 0; var8 < 120; var8++) {
-                    var1.spawnParticle(
-                        "snowballpoof",
-                        var2 + var1.random.nextDouble(),
-                        var3 - 2 + var1.random.nextDouble() * 3.9,
-                        var4 + var1.random.nextDouble(),
-                        0.0,
-                        0.0,
-                        0.0
-                    );
-                }
+            for (int var17 = 0; var17 < 120; var17++) {
+                var1.addParticle(
+                    ParticleType.SNOWBALL,
+                    var12.getX() + var1.random.nextDouble(),
+                    var12.getY() + var1.random.nextDouble() * 3.9,
+                    var12.getZ() + var1.random.nextDouble(),
+                    0.0,
+                    0.0,
+                    0.0
+                );
+            }
 
-                var1.method_3697(var2, var3, var4, getById(0));
-                var1.method_3697(var2, var3 - 1, var4, getById(0));
-                var1.method_3697(var2, var3 - 2, var4, getById(0));
-                if (var5) {
-                    var1.method_3697(var2 - 1, var3 - 1, var4, getById(0));
-                    var1.method_3697(var2 + 1, var3 - 1, var4, getById(0));
-                } else {
-                    var1.method_3697(var2, var3 - 1, var4 - 1, getById(0));
-                    var1.method_3697(var2, var3 - 1, var4 + 1, getById(0));
+            for (int var18 = 0; var18 < this.getIronGolemPattern().getWidth(); var18++) {
+                for (int var19 = 0; var19 < this.getIronGolemPattern().getHeight(); var19++) {
+                    CachedBlockPosition var8 = var3.method_9051(var18, var19, 0);
+                    var1.updateNeighbors(var8.getPos(), Blocks.AIR);
                 }
             }
         }
     }
 
     @Override
-    public boolean canPlaceBlockAt(World var1, int var2, int var3, int var4) {
-        return var1.getBlock(var2, var3, var4).material.isReplaceable() && World.canBuildOnTopOfBlock(var1, var2, var3 - 1, var4);
+    public boolean canBePlacedAtPos(World var1, BlockPos var2) {
+        return var1.getBlockState(var2).getBlock().material.isReplaceable() && World.isOpaque(var1, var2.down());
     }
 
     @Override
-    public void onBreak(World var1, int var2, int var3, int var4, LivingEntity var5, ItemStack var6) {
-        int var7 = MathHelper.floor(var5.yaw * 4.0F / 360.0F + 2.5) & 3;
-        var1.method_4718(var2, var3, var4, var7, 2);
+    public BlockState getStateFromData(World var1, BlockPos var2, Direction var3, float var4, float var5, float var6, int var7, LivingEntity var8) {
+        return this.getDefaultState().with(FACING, var8.getHorizontalDirection().getOpposite());
     }
 
-    @Environment(EnvType.CLIENT)
     @Override
-    public void registerTextures(TextureRegistry var1) {
-        this.field_5580 = var1.registerTexture(this.getTextureName() + "_face_" + (this.field_303 ? "on" : "off"));
-        this.field_5579 = var1.registerTexture(this.getTextureName() + "_top");
-        this.side = var1.registerTexture(this.getTextureName() + "_side");
+    public BlockState stateFromData(int var1) {
+        return this.getDefaultState().with(FACING, Direction.fromHorizontal(var1));
+    }
+
+    @Override
+    public int getData(BlockState var1) {
+        return ((Direction)var1.get(FACING)).getHorizontal();
+    }
+
+    @Override
+    protected StateManager appendProperties() {
+        return new StateManager(this, FACING);
+    }
+
+    protected BlockPattern getSnowGolemDispenserPattern() {
+        if (this.snowGolemDispenserPattern == null) {
+            this.snowGolemDispenserPattern = BlockPatternBuilder.start()
+                .aisle(" ", "#", "#")
+                .where('#', CachedBlockPosition.matchesBlockState(BlockStatePredicate.create(Blocks.SNOW)))
+                .build();
+        }
+
+        return this.snowGolemDispenserPattern;
+    }
+
+    protected BlockPattern getSnowGolemPattern() {
+        if (this.snowGolemPattern == null) {
+            this.snowGolemPattern = BlockPatternBuilder.start()
+                .aisle("^", "#", "#")
+                .where('^', CachedBlockPosition.matchesBlockState(BlockStatePredicate.create(Blocks.PUMPKIN)))
+                .where('#', CachedBlockPosition.matchesBlockState(BlockStatePredicate.create(Blocks.SNOW)))
+                .build();
+        }
+
+        return this.snowGolemPattern;
+    }
+
+    protected BlockPattern getIronGolemDispenserPattern() {
+        if (this.ironGolemDispenserPattern == null) {
+            this.ironGolemDispenserPattern = BlockPatternBuilder.start()
+                .aisle("~ ~", "###", "~#~")
+                .where('#', CachedBlockPosition.matchesBlockState(BlockStatePredicate.create(Blocks.IRON_BLOCK)))
+                .where('~', CachedBlockPosition.matchesBlockState(BlockStatePredicate.create(Blocks.AIR)))
+                .build();
+        }
+
+        return this.ironGolemDispenserPattern;
+    }
+
+    protected BlockPattern getIronGolemPattern() {
+        if (this.ironGolemPattern == null) {
+            this.ironGolemPattern = BlockPatternBuilder.start()
+                .aisle("~^~", "###", "~#~")
+                .where('^', CachedBlockPosition.matchesBlockState(BlockStatePredicate.create(Blocks.PUMPKIN)))
+                .where('#', CachedBlockPosition.matchesBlockState(BlockStatePredicate.create(Blocks.IRON_BLOCK)))
+                .where('~', CachedBlockPosition.matchesBlockState(BlockStatePredicate.create(Blocks.AIR)))
+                .build();
+        }
+
+        return this.ironGolemPattern;
     }
 }
 

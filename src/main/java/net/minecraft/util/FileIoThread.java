@@ -1,12 +1,12 @@
 package net.minecraft.util;
 
-import java.util.ArrayList;
+import com.google.common.collect.Lists;
 import java.util.Collections;
 import java.util.List;
 
 public class FileIoThread implements Runnable {
-    public static final FileIoThread INSTANCE = new FileIoThread();
-    private List callbacks = Collections.synchronizedList(new ArrayList());
+    private static final FileIoThread INSTANCE = new FileIoThread();
+    private List callbacks = Collections.synchronizedList(Lists.newArrayList());
     private volatile long callbackCount;
     private volatile long callbacksCompleted;
     private volatile boolean waiting;
@@ -15,6 +15,10 @@ public class FileIoThread implements Runnable {
         Thread var1 = new Thread(this, "File IO Thread");
         var1.setPriority(1);
         var1.start();
+    }
+
+    public static FileIoThread getInstance() {
+        return INSTANCE;
     }
 
     @Override

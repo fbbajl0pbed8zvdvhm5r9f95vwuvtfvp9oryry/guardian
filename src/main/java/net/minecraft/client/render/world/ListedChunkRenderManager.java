@@ -1,67 +1,28 @@
 package net.minecraft.client.render.world;
 
-import java.nio.Buffer;
-import java.nio.IntBuffer;
+import com.mojang.blaze3d.platform.GlStateManager;
 import net.fabricmc.api.EnvType;
 import net.fabricmc.api.Environment;
-import net.minecraft.client.util.GlAllocationUtils;
+import net.minecraft.client.render.RenderLayer;
+import net.minecraft.client.world.BuiltChunk;
 import org.lwjgl.opengl.GL11;
 
 @Environment(EnvType.CLIENT)
-public class ListedChunkRenderManager {
-    public int field_1931;
-    public int field_1932;
-    public int field_1933;
-    private double field_1934;
-    private double field_1935;
-    private double field_1936;
-    private IntBuffer field_1937 = GlAllocationUtils.allocateIntBuffer(65536);
-    private boolean field_1938;
-    private boolean field_1939;
-
-    public void method_1394(int var1, int var2, int var3, double var4, double var6, double var8) {
-        this.field_1938 = true;
-        ((Buffer)this.field_1937).clear();
-        this.field_1931 = var1;
-        this.field_1932 = var2;
-        this.field_1933 = var3;
-        this.field_1934 = var4;
-        this.field_1935 = var6;
-        this.field_1936 = var8;
-    }
-
-    public boolean method_1393(int var1, int var2, int var3) {
-        return !this.field_1938 ? false : var1 == this.field_1931 && var2 == this.field_1932 && var3 == this.field_1933;
-    }
-
-    public void method_1392(int var1) {
-        this.field_1937.put(var1);
-        if (this.field_1937.remaining() == 0) {
-            this.method_1391();
-        }
-    }
-
-    public void method_1391() {
-        if (this.field_1938) {
-            if (!this.field_1939) {
-                ((Buffer)this.field_1937).flip();
-                this.field_1939 = true;
+public class ListedChunkRenderManager extends AbstractChunkRenderManager {
+    @Override
+    public void render(RenderLayer var1) {
+        if (this.field_10667) {
+            for (BuiltChunk var3 : this.helpers) {
+                ChunkRenderHelperImpl var4 = (ChunkRenderHelperImpl)var3;
+                GlStateManager.pushMatrix();
+                this.method_9770(var3);
+                GL11.glCallList(var4.method_10153(var1, var4.method_10170()));
+                GlStateManager.popMatrix();
             }
 
-            if (this.field_1937.remaining() > 0) {
-                GL11.glPushMatrix();
-                GL11.glTranslatef(
-                    (float)(this.field_1931 - this.field_1934), (float)(this.field_1932 - this.field_1935), (float)(this.field_1933 - this.field_1936)
-                );
-                GL11.glCallLists(this.field_1937);
-                GL11.glPopMatrix();
-            }
+            GlStateManager.clearColor();
+            this.helpers.clear();
         }
-    }
-
-    public void method_1395() {
-        this.field_1938 = false;
-        this.field_1939 = false;
     }
 }
 

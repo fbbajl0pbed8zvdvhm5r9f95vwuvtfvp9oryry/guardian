@@ -1,12 +1,12 @@
 package net.minecraft.client.render.entity.model;
 
+import com.mojang.blaze3d.platform.GlStateManager;
 import net.fabricmc.api.EnvType;
 import net.fabricmc.api.Environment;
 import net.minecraft.client.render.model.ModelPart;
 import net.minecraft.entity.Entity;
 import net.minecraft.entity.LivingEntity;
 import net.minecraft.entity.boss.dragon.EnderDragonEntity;
-import org.lwjgl.opengl.GL11;
 
 @Environment(EnvType.CLIENT)
 public class EnderDragonModel extends EntityModel {
@@ -109,14 +109,14 @@ public class EnderDragonModel extends EntityModel {
 
     @Override
     public void render(Entity var1, float var2, float var3, float var4, float var5, float var6, float var7) {
-        GL11.glPushMatrix();
+        GlStateManager.pushMatrix();
         EnderDragonEntity var8 = (EnderDragonEntity)var1;
         float var9 = var8.prevWingPosition + (var8.wingPosition - var8.prevWingPosition) * this.tickDelta;
         this.jaw.posX = (float)(Math.sin(var9 * (float) Math.PI * 2.0F) + 1.0) * 0.2F;
         float var10 = (float)(Math.sin(var9 * (float) Math.PI * 2.0F - 1.0F) + 1.0);
         var10 = (var10 * var10 * 1.0F + var10 * 2.0F) * 0.05F;
-        GL11.glTranslatef(0.0F, var10 - 2.0F, -3.0F);
-        GL11.glRotatef(var10 * 2.0F, 1.0F, 0.0F, 0.0F);
+        GlStateManager.translate(0.0F, var10 - 2.0F, -3.0F);
+        GlStateManager.rotate(var10 * 2.0F, 1.0F, 0.0F, 0.0F);
         float var11 = -30.0F;
         float var13 = 0.0F;
         float var14 = 1.5F;
@@ -150,15 +150,15 @@ public class EnderDragonModel extends EntityModel {
         this.head.posY = this.clampAngle(var30[0] - var15[0]) * (float) Math.PI / 180.0F * 1.0F;
         this.head.posZ = -this.clampAngle(var30[0] - var17) * (float) Math.PI / 180.0F * 1.0F;
         this.head.render(var7);
-        GL11.glPushMatrix();
-        GL11.glTranslatef(0.0F, 1.0F, 0.0F);
-        GL11.glRotatef(-var16 * var14 * 1.0F, 0.0F, 0.0F, 1.0F);
-        GL11.glTranslatef(0.0F, -1.0F, 0.0F);
+        GlStateManager.pushMatrix();
+        GlStateManager.translate(0.0F, 1.0F, 0.0F);
+        GlStateManager.rotate(-var16 * var14 * 1.0F, 0.0F, 0.0F, 1.0F);
+        GlStateManager.translate(0.0F, -1.0F, 0.0F);
         this.body.posZ = 0.0F;
         this.body.render(var7);
 
         for (int var32 = 0; var32 < 2; var32++) {
-            GL11.glEnable(2884);
+            GlStateManager.enableCull();
             float var34 = var9 * (float) Math.PI * 2.0F;
             this.wing.posX = 0.125F - (float)Math.cos(var34) * 0.2F;
             this.wing.posY = 0.25F;
@@ -173,15 +173,15 @@ public class EnderDragonModel extends EntityModel {
             this.wing.render(var7);
             this.frontLeg.render(var7);
             this.rearLeg.render(var7);
-            GL11.glScalef(-1.0F, 1.0F, 1.0F);
+            GlStateManager.scale(-1.0F, 1.0F, 1.0F);
             if (var32 == 0) {
-                GL11.glCullFace(1028);
+                GlStateManager.cullFace(1028);
             }
         }
 
-        GL11.glPopMatrix();
-        GL11.glCullFace(1029);
-        GL11.glDisable(2884);
+        GlStateManager.popMatrix();
+        GlStateManager.cullFace(1029);
+        GlStateManager.disableCull();
         float var33 = -((float)Math.sin(var9 * (float) Math.PI * 2.0F)) * 0.0F;
         var18 = var9 * (float) Math.PI * 2.0F;
         var11 = 10.0F;
@@ -204,7 +204,7 @@ public class EnderDragonModel extends EntityModel {
             this.neck.render(var7);
         }
 
-        GL11.glPopMatrix();
+        GlStateManager.popMatrix();
     }
 
     private float clampAngle(double var1) {

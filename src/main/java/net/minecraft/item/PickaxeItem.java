@@ -8,29 +8,31 @@ import net.minecraft.block.material.Material;
 
 public class PickaxeItem extends ToolItem {
     private static final Set EFFECTIVE_BLOCKS = Sets.newHashSet(
-        Blocks.COBBLESTONE,
-        Blocks.DOUBLE_STONE_SLAB,
-        Blocks.STONE_SLAB,
-        Blocks.STONE,
-        Blocks.SANDSTONE,
-        Blocks.MOSSY_COBBLESTONE,
-        Blocks.IRON_ORE,
-        Blocks.IRON_BLOCK,
+        Blocks.ACTIVATOR_RAIL,
         Blocks.COAL_ORE,
+        Blocks.COBBLESTONE,
+        Blocks.DETECTOR_RAIL,
+        Blocks.DIAMOND_BLOCK,
+        Blocks.DIAMOND_ORE,
+        Blocks.DOUBLE_STONE_SLAB,
+        Blocks.POWERED_RAIL,
         Blocks.GOLD_BLOCK,
         Blocks.GOLD_ORE,
-        Blocks.DIAMOND_ORE,
-        Blocks.DIAMOND_BLOCK,
         Blocks.ICE,
-        Blocks.NETHERRACK,
-        Blocks.LAPIS_LAZULI_ORE,
+        Blocks.IRON_BLOCK,
+        Blocks.IRON_ORE,
         Blocks.LAPIS_LAZULI_BLOCK,
-        Blocks.REDSTONE_ORE,
+        Blocks.LAPIS_LAZULI_ORE,
         Blocks.LIT_REDSTONE_ORE,
+        Blocks.MOSSY_COBBLESTONE,
+        Blocks.NETHERRACK,
+        Blocks.PACKED_ICE,
         Blocks.RAIL,
-        Blocks.DETECTOR_RAIL,
-        Blocks.POWERED_RAIL,
-        Blocks.ACTIVATOR_RAIL
+        Blocks.REDSTONE_ORE,
+        Blocks.SANDSTONE,
+        Blocks.RED_SANDSTONE,
+        Blocks.STONE,
+        Blocks.STONE_SLAB
     );
 
     protected PickaxeItem(ToolMaterial var1) {

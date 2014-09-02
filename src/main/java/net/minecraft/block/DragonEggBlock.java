@@ -4,9 +4,12 @@ import java.util.Random;
 import net.fabricmc.api.EnvType;
 import net.fabricmc.api.Environment;
 import net.minecraft.block.material.Material;
+import net.minecraft.client.particle.ParticleType;
 import net.minecraft.entity.FallingBlockEntity;
 import net.minecraft.entity.player.PlayerEntity;
 import net.minecraft.item.Item;
+import net.minecraft.util.math.BlockPos;
+import net.minecraft.util.math.Direction;
 import net.minecraft.world.BlockView;
 import net.minecraft.world.World;
 
@@ -17,74 +20,75 @@ public class DragonEggBlock extends Block {
     }
 
     @Override
-    public void breakNaturally(World var1, int var2, int var3, int var4) {
-        var1.method_3599(var2, var3, var4, this, this.getTickRate(var1));
+    public void onCreation(World var1, BlockPos var2, BlockState var3) {
+        var1.createAndScheduleBlockTick(var2, this, this.getTickRate(var1));
     }
 
     @Override
-    public void onNeighborUpdate(World var1, int var2, int var3, int var4, Block var5) {
-        var1.method_3599(var2, var3, var4, this, this.getTickRate(var1));
+    public void neighborUpdate(World var1, BlockPos var2, BlockState var3, Block var4) {
+        var1.createAndScheduleBlockTick(var2, this, this.getTickRate(var1));
     }
 
     @Override
-    public void onTick(World var1, int var2, int var3, int var4, Random var5) {
-        this.method_307(var1, var2, var3, var4);
+    public void onScheduledTick(World var1, BlockPos var2, BlockState var3, Random var4) {
+        this.scheduledTick(var1, var2);
     }
 
-    private void method_307(World var1, int var2, int var3, int var4) {
-        if (FallingBlock.method_6482(var1, var2, var3 - 1, var4) && var3 >= 0) {
-            byte var5 = 32;
-            if (!FallingBlock.instantFall && var1.isRegionLoaded(var2 - var5, var3 - var5, var4 - var5, var2 + var5, var3 + var5, var4 + var5)) {
-                FallingBlockEntity var6 = new FallingBlockEntity(var1, var2 + 0.5F, var3 + 0.5F, var4 + 0.5F, this);
-                var1.spawnEntity(var6);
+    private void scheduledTick(World var1, BlockPos var2) {
+        if (FallingBlock.canFallThrough(var1, var2.down()) && var2.getY() >= 0) {
+            byte var3 = 32;
+            if (!FallingBlock.instantFall && var1.isRegionLoaded(var2.add(-var3, -var3, -var3), var2.add(var3, var3, var3))) {
+                var1.spawnEntity(new FallingBlockEntity(var1, var2.getX() + 0.5F, var2.getY(), var2.getZ() + 0.5F, this.getDefaultState()));
             } else {
-                var1.method_4722(var2, var3, var4);
+                var1.setAir(var2);
+                BlockPos var4 = var2;
 
-                while (FallingBlock.method_6482(var1, var2, var3 - 1, var4) && var3 > 0) {
-                    var3--;
+                while (FallingBlock.canFallThrough(var1, var4) && var4.getY() > 0) {
+                    var4 = var4.down();
                 }
 
-                if (var3 > 0) {
-                    var1.setBlock(var2, var3, var4, this, 0, 2);
+                if (var4.getY() > 0) {
+                    var1.setBlockState(var4, this.getDefaultState(), 2);
                 }
             }
         }
     }
 
     @Override
-    public boolean onActivated(World var1, int var2, int var3, int var4, PlayerEntity var5, int var6, float var7, float var8, float var9) {
-        this.teleport(var1, var2, var3, var4);
+    public boolean onUse(World var1, BlockPos var2, BlockState var3, PlayerEntity var4, Direction var5, float var6, float var7, float var8) {
+        this.teleport(var1, var2);
         return true;
     }
 
     @Override
-    public void onBlockBreakStart(World var1, int var2, int var3, int var4, PlayerEntity var5) {
-        this.teleport(var1, var2, var3, var4);
+    public void onBlockBreakStart(World var1, BlockPos var2, PlayerEntity var3) {
+        this.teleport(var1, var2);
     }
 
-    private void teleport(World var1, int var2, int var3, int var4) {
-        if (var1.getBlock(var2, var3, var4) == this) {
-            for (int var5 = 0; var5 < 1000; var5++) {
-                int var6 = var2 + var1.random.nextInt(16) - var1.random.nextInt(16);
-                int var7 = var3 + var1.random.nextInt(8) - var1.random.nextInt(8);
-                int var8 = var4 + var1.random.nextInt(16) - var1.random.nextInt(16);
-                if (var1.getBlock(var6, var7, var8).material == Material.AIR) {
-                    if (!var1.isClient) {
-                        var1.setBlock(var6, var7, var8, this, var1.getBlockData(var2, var3, var4), 2);
-                        var1.method_4722(var2, var3, var4);
-                    } else {
-                        short var9 = 128;
-
-                        for (int var10 = 0; var10 < var9; var10++) {
-                            double var11 = var1.random.nextDouble();
-                            float var13 = (var1.random.nextFloat() - 0.5F) * 0.2F;
-                            float var14 = (var1.random.nextFloat() - 0.5F) * 0.2F;
-                            float var15 = (var1.random.nextFloat() - 0.5F) * 0.2F;
-                            double var16 = var6 + (var2 - var6) * var11 + (var1.random.nextDouble() - 0.5) * 1.0 + 0.5;
-                            double var18 = var7 + (var3 - var7) * var11 + var1.random.nextDouble() * 1.0 - 0.5;
-                            double var20 = var8 + (var4 - var8) * var11 + (var1.random.nextDouble() - 0.5) * 1.0 + 0.5;
-                            var1.spawnParticle("portal", var16, var18, var20, var13, var14, var15);
+    private void teleport(World var1, BlockPos var2) {
+        BlockState var3 = var1.getBlockState(var2);
+        if (var3.getBlock() == this) {
+            for (int var4 = 0; var4 < 1000; var4++) {
+                BlockPos var5 = var2.add(
+                    var1.random.nextInt(16) - var1.random.nextInt(16),
+                    var1.random.nextInt(8) - var1.random.nextInt(8),
+                    var1.random.nextInt(16) - var1.random.nextInt(16)
+                );
+                if (var1.getBlockState(var5).getBlock().material == Material.AIR) {
+                    if (var1.isClient) {
+                        for (int var6 = 0; var6 < 128; var6++) {
+                            double var7 = var1.random.nextDouble();
+                            float var9 = (var1.random.nextFloat() - 0.5F) * 0.2F;
+                            float var10 = (var1.random.nextFloat() - 0.5F) * 0.2F;
+                            float var11 = (var1.random.nextFloat() - 0.5F) * 0.2F;
+                            double var12 = var5.getX() + (var2.getX() - var5.getX()) * var7 + (var1.random.nextDouble() - 0.5) * 1.0 + 0.5;
+                            double var14 = var5.getY() + (var2.getY() - var5.getY()) * var7 + var1.random.nextDouble() * 1.0 - 0.5;
+                            double var16 = var5.getZ() + (var2.getZ() - var5.getZ()) * var7 + (var1.random.nextDouble() - 0.5) * 1.0 + 0.5;
+                            var1.addParticle(ParticleType.NETHER_PORTAL, var12, var14, var16, var9, var10, var11);
                         }
+                    } else {
+                        var1.setBlockState(var5, var3, 2);
+                        var1.setAir(var2);
                     }
 
                     return;
@@ -110,19 +114,14 @@ public class DragonEggBlock extends Block {
 
     @Environment(EnvType.CLIENT)
     @Override
-    public boolean shouldRenderSide(BlockView var1, int var2, int var3, int var4, int var5) {
+    public boolean isSideInvisible(BlockView var1, BlockPos var2, Direction var3) {
         return true;
-    }
-
-    @Override
-    public int getBlockType() {
-        return 27;
     }
 
     @Environment(EnvType.CLIENT)
     @Override
-    public Item method_407(World var1, int var2, int var3, int var4) {
-        return Item.byRawId(0);
+    public Item getPickItem(World var1, BlockPos var2) {
+        return null;
     }
 }
 

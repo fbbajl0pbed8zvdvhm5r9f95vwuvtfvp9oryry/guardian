@@ -1,11 +1,13 @@
 package net.minecraft.enchantment;
 
+import net.minecraft.util.Identifier;
+
 public class BetterLootEnchantment extends Enchantment {
-    protected BetterLootEnchantment(int var1, int var2, EnchantmentTarget var3) {
-        super(var1, var2, var3);
-        if (var3 == EnchantmentTarget.DIGGER) {
+    protected BetterLootEnchantment(int var1, Identifier var2, int var3, EnchantmentTarget var4) {
+        super(var1, var2, var3, var4);
+        if (var4 == EnchantmentTarget.DIGGER) {
             this.setName("lootBonusDigger");
-        } else if (var3 == EnchantmentTarget.FISHING_ROD) {
+        } else if (var4 == EnchantmentTarget.FISHING_ROD) {
             this.setName("lootBonusFishing");
         } else {
             this.setName("lootBonus");

@@ -4,9 +4,13 @@ import java.util.List;
 import java.util.Random;
 import net.fabricmc.api.EnvType;
 import net.fabricmc.api.Environment;
+import net.minecraft.class_2177;
+import net.minecraft.class_2183;
+import net.minecraft.class_2184;
+import net.minecraft.class_2220;
+import net.minecraft.block.entity.BlockEntity;
 import net.minecraft.block.material.Material;
-import net.minecraft.client.Texture;
-import net.minecraft.client.TextureRegistry;
+import net.minecraft.client.color.world.BiomeColors;
 import net.minecraft.entity.LivingEntity;
 import net.minecraft.entity.player.PlayerEntity;
 import net.minecraft.item.Item;
@@ -14,220 +18,239 @@ import net.minecraft.item.ItemStack;
 import net.minecraft.item.Items;
 import net.minecraft.item.itemgroup.ItemGroup;
 import net.minecraft.stat.Stats;
-import net.minecraft.util.math.MathHelper;
+import net.minecraft.state.StateManager;
+import net.minecraft.state.property.EnumProperty;
+import net.minecraft.util.math.BlockPos;
 import net.minecraft.world.BlockView;
 import net.minecraft.world.World;
 
 public class DoublePlantBlock extends PlantBlock implements Growable {
-    public static final String[] field_7451 = new String[]{"sunflower", "syringa", "grass", "fern", "rose", "paeonia"};
-    @Environment(EnvType.CLIENT)
-    private Texture[] field_7449;
-    @Environment(EnvType.CLIENT)
-    private Texture[] field_7450;
-    @Environment(EnvType.CLIENT)
-    public Texture[] field_7452;
+    public static final EnumProperty VARIANT = EnumProperty.of("variant", class_2184.class);
+    public static final EnumProperty HALF = EnumProperty.of("half", class_2183.class);
 
     public DoublePlantBlock() {
-        super(Material.PLANT);
+        super(Material.REPLACEABLE_PLANT);
+        this.setDefaultState(this.stateManager.getDefaultState().with(VARIANT, class_2184.SUNFLOWER).with(HALF, class_2183.LOWER));
         this.setStrength(0.0F);
         this.setBlockSoundGroup(GRASS_SOUND_GROUP);
         this.setTranslationKey("doublePlant");
     }
 
     @Override
-    public int getBlockType() {
-        return 40;
-    }
-
-    @Override
-    public void onRender(BlockView var1, int var2, int var3, int var4) {
+    public void setBoundingBox(BlockView var1, BlockPos var2) {
         this.setBoundingBox(0.0F, 0.0F, 0.0F, 1.0F, 1.0F, 1.0F);
     }
 
-    public int method_6478(BlockView var1, int var2, int var3, int var4) {
-        int var5 = var1.getBlockData(var2, var3, var4);
-        return !method_6475(var5) ? var5 & 7 : var1.getBlockData(var2, var3 - 1, var4) & 7;
+    public class_2184 method_8754(BlockView var1, BlockPos var2) {
+        BlockState var3 = var1.getBlockState(var2);
+        if (var3.getBlock() == this) {
+            var3 = this.getBlockState(var3, var1, var2);
+            return (class_2184)var3.get(VARIANT);
+        } else {
+            return class_2184.FERN;
+        }
     }
 
     @Override
-    public boolean canPlaceBlockAt(World var1, int var2, int var3, int var4) {
-        return super.canPlaceBlockAt(var1, var2, var3, var4) && var1.isAir(var2, var3 + 1, var4);
+    public boolean canBePlacedAtPos(World var1, BlockPos var2) {
+        return super.canBePlacedAtPos(var1, var2) && var1.isAir(var2.up());
     }
 
     @Override
-    protected void method_6464(World var1, int var2, int var3, int var4) {
-        if (!this.canStayPlaced(var1, var2, var3, var4)) {
-            int var5 = var1.getBlockData(var2, var3, var4);
-            if (!method_6475(var5)) {
-                this.canStayPlaced(var1, var2, var3, var4, var5, 0);
-                if (var1.getBlock(var2, var3 + 1, var4) == this) {
-                    var1.setBlock(var2, var3 + 1, var4, Blocks.AIR, 0, 2);
-                }
+    public boolean isReplaceable(World var1, BlockPos var2) {
+        BlockState var3 = var1.getBlockState(var2);
+        if (var3.getBlock() != this) {
+            return true;
+        }
+
+        class_2184 var4 = (class_2184)this.getBlockState(var3, var1, var2).get(VARIANT);
+        return var4 == class_2184.FERN || var4 == class_2184.GRASS;
+    }
+
+    @Override
+    protected void plantAt(World var1, BlockPos var2, BlockState var3) {
+        if (!this.canPlantAt(var1, var2, var3)) {
+            boolean var4 = var3.get(HALF) == class_2183.UPPER;
+            BlockPos var5 = var4 ? var2 : var2.up();
+            BlockPos var6 = var4 ? var2.down() : var2;
+            Block var7 = var4 ? this : var1.getBlockState(var5).getBlock();
+            Block var8 = var4 ? var1.getBlockState(var6).getBlock() : this;
+            if (var7 == this) {
+                var1.setBlockState(var5, Blocks.AIR.getDefaultState(), 3);
             }
 
-            var1.setBlock(var2, var3, var4, Blocks.AIR, 0, 2);
+            if (var8 == this) {
+                var1.setBlockState(var6, Blocks.AIR.getDefaultState(), 3);
+                if (!var4) {
+                    this.dropAsItem(var1, var6, var3, 0);
+                }
+            }
         }
     }
 
     @Override
-    public boolean canStayPlaced(World var1, int var2, int var3, int var4) {
-        int var5 = var1.getBlockData(var2, var3, var4);
-        return method_6475(var5)
-            ? var1.getBlock(var2, var3 - 1, var4) == this
-            : var1.getBlock(var2, var3 + 1, var4) == this && super.canStayPlaced(var1, var2, var3, var4);
+    public boolean canPlantAt(World var1, BlockPos var2, BlockState var3) {
+        if (var3.get(HALF) == class_2183.UPPER) {
+            return var1.getBlockState(var2.down()).getBlock() == this;
+        }
+
+        BlockState var4 = var1.getBlockState(var2.up());
+        return var4.getBlock() == this && super.canPlantAt(var1, var2, var4);
     }
 
     @Override
-    public Item method_398(int var1, Random var2, int var3) {
-        if (method_6475(var1)) {
+    public Item getDropItem(BlockState var1, Random var2, int var3) {
+        if (var1.get(HALF) == class_2183.UPPER) {
             return null;
+        } else {
+            class_2184 var4 = (class_2184)var1.get(VARIANT);
+            if (var4 == class_2184.FERN) {
+                return null;
+            } else if (var4 == class_2184.GRASS) {
+                return var2.nextInt(8) == 0 ? Items.WHEAT_SEEDS : null;
+            } else {
+                return Item.fromBlock(this);
+            }
         }
-
-        int var4 = method_6477(var1);
-        return var4 != 3 && var4 != 2 ? Item.fromBlock(this) : null;
     }
 
     @Override
-    public int method_431(int var1) {
-        return method_6475(var1) ? 0 : var1 & 7;
-    }
-
-    public static boolean method_6475(int var0) {
-        return (var0 & 8) != 0;
-    }
-
-    public static int method_6477(int var0) {
-        return var0 & 7;
+    public int getMeta(BlockState var1) {
+        return var1.get(HALF) != class_2183.UPPER && var1.get(VARIANT) != class_2184.GRASS ? ((class_2184)var1.get(VARIANT)).method_8755() : 0;
     }
 
     @Environment(EnvType.CLIENT)
     @Override
-    public Texture getTexture(int var1, int var2) {
-        return method_6475(var2) ? this.field_7449[0] : this.field_7449[var2 & 7];
+    public int getBlockColor(BlockView var1, BlockPos var2, int var3) {
+        class_2184 var4 = this.method_8754(var1, var2);
+        return var4 != class_2184.GRASS && var4 != class_2184.FERN ? 16777215 : BiomeColors.getGrassColor(var1, var2);
     }
 
-    @Environment(EnvType.CLIENT)
-    public Texture method_6473(boolean var1, int var2) {
-        return var1 ? this.field_7450[var2] : this.field_7449[var2];
-    }
-
-    @Environment(EnvType.CLIENT)
-    @Override
-    public int getTint(BlockView var1, int var2, int var3, int var4) {
-        int var5 = this.method_6478(var1, var2, var3, var4);
-        return var5 != 2 && var5 != 3 ? 16777215 : var1.getBiome(var2, var4).method_6425(var2, var3, var4);
-    }
-
-    public void method_6476(World var1, int var2, int var3, int var4, int var5, int var6) {
-        var1.setBlock(var2, var3, var4, this, var5, var6);
-        var1.setBlock(var2, var3 + 1, var4, this, 8, var6);
+    public void method_8752(World var1, BlockPos var2, class_2184 var3, int var4) {
+        var1.setBlockState(var2, this.getDefaultState().with(HALF, class_2183.LOWER).with(VARIANT, var3), var4);
+        var1.setBlockState(var2.up(), this.getDefaultState().with(HALF, class_2183.UPPER), var4);
     }
 
     @Override
-    public void onBreak(World var1, int var2, int var3, int var4, LivingEntity var5, ItemStack var6) {
-        int var7 = ((MathHelper.floor(var5.yaw * 4.0F / 360.0F + 0.5) & 3) + 2) % 4;
-        var1.setBlock(var2, var3 + 1, var4, this, 8 | var7, 2);
+    public void onPlaced(World var1, BlockPos var2, BlockState var3, LivingEntity var4, ItemStack var5) {
+        var1.setBlockState(var2.up(), this.getDefaultState().with(HALF, class_2183.UPPER), 2);
     }
 
     @Override
-    public void method_424(World var1, PlayerEntity var2, int var3, int var4, int var5, int var6) {
+    public void harvest(World var1, PlayerEntity var2, BlockPos var3, BlockState var4, BlockEntity var5) {
         if (var1.isClient
             || var2.getMainHandStack() == null
             || var2.getMainHandStack().getItem() != Items.SHEARS
-            || method_6475(var6)
-            || !this.method_6474(var1, var3, var4, var5, var6, var2)) {
-            super.method_424(var1, var2, var3, var4, var5, var6);
+            || var4.get(HALF) != class_2183.LOWER
+            || !this.onBreak(var1, var3, var4, var2)) {
+            super.harvest(var1, var2, var3, var4, var5);
         }
     }
 
     @Override
-    public void method_412(World var1, int var2, int var3, int var4, int var5, PlayerEntity var6) {
-        if (method_6475(var5)) {
-            if (var1.getBlock(var2, var3 - 1, var4) == this) {
-                if (!var6.abilities.creativeMode) {
-                    int var7 = var1.getBlockData(var2, var3 - 1, var4);
-                    int var8 = method_6477(var7);
-                    if (var8 != 3 && var8 != 2) {
-                        var1.method_4715(var2, var3 - 1, var4, true);
-                    } else {
-                        if (!var1.isClient && var6.getMainHandStack() != null && var6.getMainHandStack().getItem() == Items.SHEARS) {
-                            this.method_6474(var1, var2, var3, var4, var7, var6);
+    public void onBreakByPlayer(World var1, BlockPos var2, BlockState var3, PlayerEntity var4) {
+        if (var3.get(HALF) == class_2183.UPPER) {
+            if (var1.getBlockState(var2.down()).getBlock() == this) {
+                if (!var4.abilities.creativeMode) {
+                    BlockState var5 = var1.getBlockState(var2.down());
+                    class_2184 var6 = (class_2184)var5.get(VARIANT);
+                    if (var6 != class_2184.FERN && var6 != class_2184.GRASS) {
+                        var1.removeBlock(var2.down(), true);
+                    } else if (!var1.isClient) {
+                        if (var4.getMainHandStack() != null && var4.getMainHandStack().getItem() == Items.SHEARS) {
+                            this.onBreak(var1, var2, var5, var4);
+                            var1.setAir(var2.down());
+                        } else {
+                            var1.removeBlock(var2.down(), true);
                         }
-
-                        var1.method_4722(var2, var3 - 1, var4);
+                    } else {
+                        var1.setAir(var2.down());
                     }
                 } else {
-                    var1.method_4722(var2, var3 - 1, var4);
+                    var1.setAir(var2.down());
                 }
             }
-        } else if (var6.abilities.creativeMode && var1.getBlock(var2, var3 + 1, var4) == this) {
-            var1.setBlock(var2, var3 + 1, var4, Blocks.AIR, 0, 2);
+        } else if (var4.abilities.creativeMode && var1.getBlockState(var2.up()).getBlock() == this) {
+            var1.setBlockState(var2.up(), Blocks.AIR.getDefaultState(), 2);
         }
 
-        super.method_412(var1, var2, var3, var4, var5, var6);
+        super.onBreakByPlayer(var1, var2, var3, var4);
     }
 
-    private boolean method_6474(World var1, int var2, int var3, int var4, int var5, PlayerEntity var6) {
-        int var7 = method_6477(var5);
-        if (var7 != 3 && var7 != 2) {
+    private boolean onBreak(World var1, BlockPos var2, BlockState var3, PlayerEntity var4) {
+        class_2184 var5 = (class_2184)var3.get(VARIANT);
+        if (var5 != class_2184.FERN && var5 != class_2184.GRASS) {
             return false;
         }
 
-        var6.incrementStat(Stats.BLOCK_STATS[Block.getIdByBlock(this)], 1);
-        byte var8 = 1;
-        if (var7 == 3) {
-            var8 = 2;
-        }
-
-        this.method_422(var1, var2, var3, var4, new ItemStack(Blocks.TALLGRASS, 2, var8));
+        var4.incrementStat(Stats.BLOCK_STATS[Block.getIdByBlock(this)]);
+        int var6 = (var5 == class_2184.GRASS ? class_2220.GRASS : class_2220.FERN).method_8930();
+        onBlockBreak(var1, var2, new ItemStack(Blocks.TALLGRASS, 2, var6));
         return true;
     }
 
     @Override
-    public int method_463(World var1, int var2, int var3, int var4) {
-        int var5 = var1.getBlockData(var2, var3, var4);
-        return method_6475(var5) ? method_6477(var1.getBlockData(var2, var3 - 1, var4)) : method_6477(var5);
-    }
-
-    @Environment(EnvType.CLIENT)
-    @Override
-    public void registerTextures(TextureRegistry var1) {
-        this.field_7449 = new Texture[field_7451.length];
-        this.field_7450 = new Texture[field_7451.length];
-
-        for (int var2 = 0; var2 < this.field_7449.length; var2++) {
-            this.field_7449[var2] = var1.registerTexture("double_plant_" + field_7451[var2] + "_bottom");
-            this.field_7450[var2] = var1.registerTexture("double_plant_" + field_7451[var2] + "_top");
-        }
-
-        this.field_7452 = new Texture[2];
-        this.field_7452[0] = var1.registerTexture("double_plant_sunflower_front");
-        this.field_7452[1] = var1.registerTexture("double_plant_sunflower_back");
+    public int getMeta(World var1, BlockPos var2) {
+        return this.method_8754(var1, var2).method_8755();
     }
 
     @Environment(EnvType.CLIENT)
     @Override
     public void appendItemStacks(Item var1, ItemGroup var2, List var3) {
-        for (int var4 = 0; var4 < this.field_7449.length; var4++) {
-            var3.add(new ItemStack(var1, 1, var4));
+        for (class_2184 var7 : class_2184.values()) {
+            var3.add(new ItemStack(var1, 1, var7.method_8755()));
         }
     }
 
     @Override
-    public boolean method_6460(World var1, int var2, int var3, int var4, boolean var5) {
-        int var6 = this.method_6478(var1, var2, var3, var4);
-        return var6 != 2 && var6 != 3;
+    public boolean canGrow(World var1, BlockPos var2, BlockState var3, boolean var4) {
+        class_2184 var5 = this.method_8754(var1, var2);
+        return var5 != class_2184.GRASS && var5 != class_2184.FERN;
     }
 
     @Override
-    public boolean method_6461(World var1, Random var2, int var3, int var4, int var5) {
+    public boolean canBeFertilized(World var1, Random var2, BlockPos var3, BlockState var4) {
         return true;
     }
 
     @Override
-    public void method_6462(World var1, Random var2, int var3, int var4, int var5) {
-        int var6 = this.method_6478(var1, var3, var4, var5);
-        this.method_422(var1, var3, var4, var5, new ItemStack(this, 1, var6));
+    public void grow(World var1, Random var2, BlockPos var3, BlockState var4) {
+        onBlockBreak(var1, var3, new ItemStack(this, 1, this.method_8754(var1, var3).method_8755()));
+    }
+
+    @Override
+    public BlockState stateFromData(int var1) {
+        return (var1 & 8) > 0
+            ? this.getDefaultState().with(HALF, class_2183.UPPER)
+            : this.getDefaultState().with(HALF, class_2183.LOWER).with(VARIANT, class_2184.method_8756(var1 & 7));
+    }
+
+    @Override
+    public BlockState getBlockState(BlockState var1, BlockView var2, BlockPos var3) {
+        if (var1.get(HALF) == class_2183.UPPER) {
+            BlockState var4 = var2.getBlockState(var3.down());
+            if (var4.getBlock() == this) {
+                var1 = var1.with(VARIANT, var4.get(VARIANT));
+            }
+        }
+
+        return var1;
+    }
+
+    @Override
+    public int getData(BlockState var1) {
+        return var1.get(HALF) == class_2183.UPPER ? 8 : ((class_2184)var1.get(VARIANT)).method_8755();
+    }
+
+    @Override
+    protected StateManager appendProperties() {
+        return new StateManager(this, HALF, VARIANT);
+    }
+
+    @Environment(EnvType.CLIENT)
+    @Override
+    public class_2177 method_8634() {
+        return class_2177.XZ;
     }
 }
 

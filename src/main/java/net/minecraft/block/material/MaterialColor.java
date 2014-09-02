@@ -2,7 +2,6 @@ package net.minecraft.block.material;
 
 import net.fabricmc.api.EnvType;
 import net.fabricmc.api.Environment;
-import net.minecraft.block.WoolBlock;
 
 public class MaterialColor {
     public static final MaterialColor[] COLORS = new MaterialColor[64];
@@ -52,45 +51,6 @@ public class MaterialColor {
             COLORS[var1] = this;
         } else {
             throw new IndexOutOfBoundsException("Map colour ID must be between 0 and 63 (inclusive)");
-        }
-    }
-
-    public static MaterialColor method_6587(int var0) {
-        switch (WoolBlock.method_5540(var0)) {
-            case 0:
-                return BLACK;
-            case 1:
-                return RED;
-            case 2:
-                return GREEN;
-            case 3:
-                return BROWN;
-            case 4:
-                return BLUE;
-            case 5:
-                return PURPLE;
-            case 6:
-                return CYAN;
-            case 7:
-                return LIGHT_GRAY;
-            case 8:
-                return GRAY;
-            case 9:
-                return PINK;
-            case 10:
-                return LIME;
-            case 11:
-                return YELLOW;
-            case 12:
-                return LIGHT_BLUE;
-            case 13:
-                return MAGENTA;
-            case 14:
-                return ORANGE;
-            case 15:
-                return WHITE;
-            default:
-                return AIR;
         }
     }
 

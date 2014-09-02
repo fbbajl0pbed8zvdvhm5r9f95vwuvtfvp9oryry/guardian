@@ -1,32 +1,32 @@
 package net.minecraft.block.entity;
 
-import java.util.HashMap;
+import com.google.common.collect.Maps;
 import java.util.Map;
 import net.fabricmc.api.EnvType;
 import net.fabricmc.api.Environment;
+import net.minecraft.class_4667;
+import net.minecraft.class_4668;
+import net.minecraft.class_4669;
 import net.minecraft.block.Block;
+import net.minecraft.block.BlockState;
 import net.minecraft.block.Blocks;
 import net.minecraft.nbt.NbtCompound;
 import net.minecraft.network.Packet;
 import net.minecraft.util.crash.CrashReportSection;
-import net.minecraft.util.crash.provider.world.ActualBlockDataValueProvider;
-import net.minecraft.util.crash.provider.world.ActualBlockTypeProvider;
-import net.minecraft.util.crash.provider.world.BlockEntityNameProvider;
+import net.minecraft.util.math.BlockPos;
 import net.minecraft.world.World;
 import org.apache.logging.log4j.LogManager;
 import org.apache.logging.log4j.Logger;
 
-public class BlockEntity {
+public abstract class BlockEntity {
     private static final Logger LOGGER = LogManager.getLogger();
-    private static Map stringClassMap = new HashMap();
-    private static Map classStringMap = new HashMap();
+    private static Map stringClassMap = Maps.newHashMap();
+    private static Map classStringMap = Maps.newHashMap();
     protected World world;
-    public int x;
-    public int y;
-    public int z;
+    protected BlockPos pos = BlockPos.ORIGIN;
     protected boolean removed;
-    public int dataValue = -1;
-    public Block block;
+    private int dataValue = -1;
+    protected Block block;
 
     private static void registerBlockEntity(Class var0, String var1) {
         if (stringClassMap.containsKey(var1)) {
@@ -50,9 +50,7 @@ public class BlockEntity {
     }
 
     public void fromNbt(NbtCompound var1) {
-        this.x = var1.getInt("x");
-        this.y = var1.getInt("y");
-        this.z = var1.getInt("z");
+        this.pos = new BlockPos(var1.getInt("x"), var1.getInt("y"), var1.getInt("z"));
     }
 
     public void toNbt(NbtCompound var1) {
@@ -62,12 +60,9 @@ public class BlockEntity {
         }
 
         var1.putString("id", var2);
-        var1.putInt("x", this.x);
-        var1.putInt("y", this.y);
-        var1.putInt("z", this.z);
-    }
-
-    public void method_545() {
+        var1.putInt("x", this.pos.getX());
+        var1.putInt("y", this.pos.getY());
+        var1.putInt("z", this.pos.getZ());
     }
 
     public static BlockEntity createFromNbt(NbtCompound var0) {
@@ -93,7 +88,8 @@ public class BlockEntity {
 
     public int getDataValue() {
         if (this.dataValue == -1) {
-            this.dataValue = this.world.getBlockData(this.x, this.y, this.z);
+            BlockState var1 = this.world.getBlockState(this.pos);
+            this.dataValue = var1.getBlock().getData(var1);
         }
 
         return this.dataValue;
@@ -101,19 +97,20 @@ public class BlockEntity {
 
     public void markDirty() {
         if (this.world != null) {
-            this.dataValue = this.world.getBlockData(this.x, this.y, this.z);
-            this.world.markDirty(this.x, this.y, this.z, this);
+            BlockState var1 = this.world.getBlockState(this.pos);
+            this.dataValue = var1.getBlock().getData(var1);
+            this.world.markDirty(this.pos, this);
             if (this.getBlock() != Blocks.AIR) {
-                this.world.method_4725(this.x, this.y, this.z, this.getBlock());
+                this.world.updateHorizontalAdjacent(this.pos, this.getBlock());
             }
         }
     }
 
     @Environment(EnvType.CLIENT)
     public double getSquaredDistance(double var1, double var3, double var5) {
-        double var7 = this.x + 0.5 - var1;
-        double var9 = this.y + 0.5 - var3;
-        double var11 = this.z + 0.5 - var5;
+        double var7 = this.pos.getX() + 0.5 - var1;
+        double var9 = this.pos.getY() + 0.5 - var3;
+        double var11 = this.pos.getZ() + 0.5 - var5;
         return var7 * var7 + var9 * var9 + var11 * var11;
     }
 
@@ -122,9 +119,13 @@ public class BlockEntity {
         return 4096.0;
     }
 
+    public BlockPos getPos() {
+        return this.pos;
+    }
+
     public Block getBlock() {
         if (this.block == null) {
-            this.block = this.world.getBlock(this.x, this.y, this.z);
+            this.block = this.world.getBlockState(this.pos).getBlock();
         }
 
         return this.block;
@@ -156,10 +157,16 @@ public class BlockEntity {
     }
 
     public void populateCrashReport(CrashReportSection var1) {
-        var1.add("Name", new BlockEntityNameProvider(this));
-        CrashReportSection.method_4431(var1, this.x, this.y, this.z, this.getBlock(), this.getDataValue());
-        var1.add("Actual block type", new ActualBlockTypeProvider(this));
-        var1.add("Actual block data value", new ActualBlockDataValueProvider(this));
+        var1.add("Name", new class_4667(this));
+        if (this.world != null) {
+            CrashReportSection.addBlockData(var1, this.pos, this.getBlock(), this.getDataValue());
+            var1.add("Actual block type", new class_4668(this));
+            var1.add("Actual block data value", new class_4669(this));
+        }
+    }
+
+    public void setPos(BlockPos var1) {
+        this.pos = var1;
     }
 
     static {
@@ -183,6 +190,7 @@ public class BlockEntity {
         registerBlockEntity(HopperBlockEntity.class, "Hopper");
         registerBlockEntity(ComparatorBlockEntity.class, "Comparator");
         registerBlockEntity(FlowerPotBlockEntity.class, "FlowerPot");
+        registerBlockEntity(BannerBlockEntity.class, "Banner");
     }
 }
 

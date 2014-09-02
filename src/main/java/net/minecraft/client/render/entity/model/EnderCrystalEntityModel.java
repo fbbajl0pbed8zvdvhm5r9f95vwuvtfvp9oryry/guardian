@@ -1,10 +1,10 @@
 package net.minecraft.client.render.entity.model;
 
+import com.mojang.blaze3d.platform.GlStateManager;
 import net.fabricmc.api.EnvType;
 import net.fabricmc.api.Environment;
 import net.minecraft.client.render.model.ModelPart;
 import net.minecraft.entity.Entity;
-import org.lwjgl.opengl.GL11;
 
 @Environment(EnvType.CLIENT)
 public class EnderCrystalEntityModel extends EntityModel {
@@ -24,27 +24,27 @@ public class EnderCrystalEntityModel extends EntityModel {
 
     @Override
     public void render(Entity var1, float var2, float var3, float var4, float var5, float var6, float var7) {
-        GL11.glPushMatrix();
-        GL11.glScalef(2.0F, 2.0F, 2.0F);
-        GL11.glTranslatef(0.0F, -0.5F, 0.0F);
+        GlStateManager.pushMatrix();
+        GlStateManager.scale(2.0F, 2.0F, 2.0F);
+        GlStateManager.translate(0.0F, -0.5F, 0.0F);
         if (this.bottom != null) {
             this.bottom.render(var7);
         }
 
-        GL11.glRotatef(var3, 0.0F, 1.0F, 0.0F);
-        GL11.glTranslatef(0.0F, 0.8F + var4, 0.0F);
-        GL11.glRotatef(60.0F, 0.7071F, 0.0F, 0.7071F);
+        GlStateManager.rotate(var3, 0.0F, 1.0F, 0.0F);
+        GlStateManager.translate(0.0F, 0.8F + var4, 0.0F);
+        GlStateManager.rotate(60.0F, 0.7071F, 0.0F, 0.7071F);
         this.frame.render(var7);
         float var8 = 0.875F;
-        GL11.glScalef(var8, var8, var8);
-        GL11.glRotatef(60.0F, 0.7071F, 0.0F, 0.7071F);
-        GL11.glRotatef(var3, 0.0F, 1.0F, 0.0F);
+        GlStateManager.scale(var8, var8, var8);
+        GlStateManager.rotate(60.0F, 0.7071F, 0.0F, 0.7071F);
+        GlStateManager.rotate(var3, 0.0F, 1.0F, 0.0F);
         this.frame.render(var7);
-        GL11.glScalef(var8, var8, var8);
-        GL11.glRotatef(60.0F, 0.7071F, 0.0F, 0.7071F);
-        GL11.glRotatef(var3, 0.0F, 1.0F, 0.0F);
+        GlStateManager.scale(var8, var8, var8);
+        GlStateManager.rotate(60.0F, 0.7071F, 0.0F, 0.7071F);
+        GlStateManager.rotate(var3, 0.0F, 1.0F, 0.0F);
         this.core.render(var7);
-        GL11.glPopMatrix();
+        GlStateManager.popMatrix();
     }
 }
 

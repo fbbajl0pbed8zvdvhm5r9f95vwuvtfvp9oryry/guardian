@@ -15,8 +15,8 @@ import net.minecraft.entity.player.PlayerEntity;
 import net.minecraft.item.Item;
 import net.minecraft.item.ItemStack;
 import net.minecraft.item.Items;
-import net.minecraft.item.SeedItem;
 import net.minecraft.nbt.NbtCompound;
+import net.minecraft.util.math.BlockPos;
 import net.minecraft.util.math.MathHelper;
 import net.minecraft.world.World;
 
@@ -31,7 +31,7 @@ public class ChickenEntity extends AnimalEntity {
 
     public ChickenEntity(World var1) {
         super(var1);
-        this.setBounds(0.3F, 0.7F);
+        this.setBounds(0.4F, 0.7F);
         this.eggLayTime = this.random.nextInt(6000) + 6000;
         this.goals.add(0, new SwimGoal(this));
         this.goals.add(1, new EscapeDangerGoal(this, 1.4));
@@ -44,8 +44,8 @@ public class ChickenEntity extends AnimalEntity {
     }
 
     @Override
-    public boolean method_2608() {
-        return true;
+    public float getEyeHeight() {
+        return this.height;
     }
 
     @Override
@@ -61,14 +61,7 @@ public class ChickenEntity extends AnimalEntity {
         this.prevFlapProgress = this.flapProgress;
         this.prevMaxWingDeviation = this.maxWingDeviation;
         this.maxWingDeviation = (float)(this.maxWingDeviation + (this.onGround ? -1 : 4) * 0.3);
-        if (this.maxWingDeviation < 0.0F) {
-            this.maxWingDeviation = 0.0F;
-        }
-
-        if (this.maxWingDeviation > 1.0F) {
-            this.maxWingDeviation = 1.0F;
-        }
-
+        this.maxWingDeviation = MathHelper.clamp(this.maxWingDeviation, 0.0F, 1.0F);
         if (!this.onGround && this.flapSpeed < 1.0F) {
             this.flapSpeed = 1.0F;
         }
@@ -79,7 +72,7 @@ public class ChickenEntity extends AnimalEntity {
         }
 
         this.flapProgress = this.flapProgress + this.flapSpeed * 2.0F;
-        if (!this.isBaby() && !this.world.isClient && --this.eggLayTime <= 0) {
+        if (!this.world.isClient && !this.isBaby() && !this.hasJockey() && --this.eggLayTime <= 0) {
             this.playSound("mob.chicken.plop", 1.0F, (this.random.nextFloat() - this.random.nextFloat()) * 0.2F + 1.0F);
             this.dropItem(Items.EGG, 1);
             this.eggLayTime = this.random.nextInt(6000) + 6000;
@@ -87,7 +80,7 @@ public class ChickenEntity extends AnimalEntity {
     }
 
     @Override
-    protected void method_2490(float var1) {
+    public void handleFallDamage(float var1, float var2) {
     }
 
     @Override
@@ -106,7 +99,7 @@ public class ChickenEntity extends AnimalEntity {
     }
 
     @Override
-    protected void method_2494(int var1, int var2, int var3, Block var4) {
+    protected void playStepSound(BlockPos var1, Block var2) {
         this.playSound("mob.chicken.step", 0.15F, 1.0F);
     }
 
@@ -136,13 +129,16 @@ public class ChickenEntity extends AnimalEntity {
 
     @Override
     public boolean isBreedingItem(ItemStack var1) {
-        return var1 != null && var1.getItem() instanceof SeedItem;
+        return var1 != null && var1.getItem() == Items.WHEAT_SEEDS;
     }
 
     @Override
     public void readCustomDataFromNbt(NbtCompound var1) {
         super.readCustomDataFromNbt(var1);
-        var1.putBoolean("IsChickenJockey", this.jockey);
+        this.jockey = var1.getBoolean("IsChickenJockey");
+        if (var1.contains("EggLayTime")) {
+            this.eggLayTime = var1.getInt("EggLayTime");
+        }
     }
 
     @Override
@@ -153,7 +149,8 @@ public class ChickenEntity extends AnimalEntity {
     @Override
     public void writeCustomDataToNbt(NbtCompound var1) {
         super.writeCustomDataToNbt(var1);
-        this.jockey = var1.getBoolean("IsChickenJockey");
+        var1.putBoolean("IsChickenJockey", this.jockey);
+        var1.putInt("EggLayTime", this.eggLayTime);
     }
 
     @Override

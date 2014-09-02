@@ -1,9 +1,11 @@
 package net.minecraft.client.gl;
 
 import com.mojang.blaze3d.platform.GLX;
+import com.mojang.blaze3d.platform.GlStateManager;
 import java.nio.ByteBuffer;
 import net.fabricmc.api.EnvType;
 import net.fabricmc.api.Environment;
+import net.minecraft.client.render.BufferBuilder;
 import net.minecraft.client.render.Tessellator;
 import net.minecraft.client.texture.TextureUtil;
 import org.lwjgl.opengl.GL11;
@@ -39,7 +41,7 @@ public class Framebuffer {
             this.viewportWidth = var1;
             this.viewportHeight = var2;
         } else {
-            GL11.glEnable(2929);
+            GlStateManager.enableDepthTest();
             if (this.fbo >= 0) {
                 this.delete();
             }
@@ -87,7 +89,7 @@ public class Framebuffer {
             }
 
             this.setTexFilter(9728);
-            GL11.glBindTexture(3553, this.colorAttachment);
+            GlStateManager.bindTexture(this.colorAttachment);
             GL11.glTexImage2D(3553, 0, 32856, this.textureWidth, this.textureHeight, 0, 6408, 5121, (ByteBuffer)null);
             GLX.advancedBindFramebuffer(GLX.framebuffer, this.fbo);
             GLX.advancedFrameBufferTexture2D(GLX.framebuffer, GLX.colorAttachment, 3553, this.colorAttachment, 0);
@@ -105,12 +107,12 @@ public class Framebuffer {
     public void setTexFilter(int var1) {
         if (GLX.supportsFbo()) {
             this.texFilter = var1;
-            GL11.glBindTexture(3553, this.colorAttachment);
+            GlStateManager.bindTexture(this.colorAttachment);
             GL11.glTexParameterf(3553, 10241, var1);
             GL11.glTexParameterf(3553, 10240, var1);
             GL11.glTexParameterf(3553, 10242, 10496.0F);
             GL11.glTexParameterf(3553, 10243, 10496.0F);
-            GL11.glBindTexture(3553, 0);
+            GlStateManager.bindTexture(0);
         }
     }
 
@@ -133,13 +135,13 @@ public class Framebuffer {
 
     public void beginRead() {
         if (GLX.supportsFbo()) {
-            GL11.glBindTexture(3553, this.colorAttachment);
+            GlStateManager.bindTexture(this.colorAttachment);
         }
     }
 
     public void endRead() {
         if (GLX.supportsFbo()) {
-            GL11.glBindTexture(3553, 0);
+            GlStateManager.bindTexture(0);
         }
     }
 
@@ -147,7 +149,7 @@ public class Framebuffer {
         if (GLX.supportsFbo()) {
             GLX.advancedBindFramebuffer(GLX.framebuffer, this.fbo);
             if (var1) {
-                GL11.glViewport(0, 0, this.viewportWidth, this.viewportHeight);
+                GlStateManager.viewport(0, 0, this.viewportWidth, this.viewportHeight);
             }
         }
     }
@@ -166,52 +168,60 @@ public class Framebuffer {
     }
 
     public void draw(int var1, int var2) {
+        this.drawInternal(var1, var2, true);
+    }
+
+    public void drawInternal(int var1, int var2, boolean var3) {
         if (GLX.supportsFbo()) {
-            GL11.glColorMask(true, true, true, false);
-            GL11.glDisable(2929);
-            GL11.glDepthMask(false);
-            GL11.glMatrixMode(5889);
-            GL11.glLoadIdentity();
-            GL11.glOrtho(0.0, var1, var2, 0.0, 1000.0, 3000.0);
-            GL11.glMatrixMode(5888);
-            GL11.glLoadIdentity();
-            GL11.glTranslatef(0.0F, 0.0F, -2000.0F);
-            GL11.glViewport(0, 0, var1, var2);
-            GL11.glEnable(3553);
-            GL11.glDisable(2896);
-            GL11.glDisable(3008);
-            GL11.glDisable(3042);
-            GL11.glColor4f(1.0F, 1.0F, 1.0F, 1.0F);
-            GL11.glEnable(2903);
+            GlStateManager.colorMask(true, true, true, false);
+            GlStateManager.disableDepthTest();
+            GlStateManager.depthMask(false);
+            GlStateManager.matrixMode(5889);
+            GlStateManager.loadIdentity();
+            GlStateManager.ortho(0.0, var1, var2, 0.0, 1000.0, 3000.0);
+            GlStateManager.matrixMode(5888);
+            GlStateManager.loadIdentity();
+            GlStateManager.translate(0.0F, 0.0F, -2000.0F);
+            GlStateManager.viewport(0, 0, var1, var2);
+            GlStateManager.enableTexture();
+            GlStateManager.disableLighting();
+            GlStateManager.disableAlphaTest();
+            if (var3) {
+                GlStateManager.disableBlend();
+                GlStateManager.enableColorMaterial();
+            }
+
+            GlStateManager.color(1.0F, 1.0F, 1.0F, 1.0F);
             this.beginRead();
-            float var3 = var1;
-            float var4 = var2;
-            float var5 = (float)this.viewportWidth / this.textureWidth;
-            float var6 = (float)this.viewportHeight / this.textureHeight;
-            Tessellator var7 = Tessellator.INSTANCE;
-            var7.begin();
-            var7.color(-1);
-            var7.vertex(0.0, var4, 0.0, 0.0, 0.0);
-            var7.vertex(var3, var4, 0.0, var5, 0.0);
-            var7.vertex(var3, 0.0, 0.0, var5, var6);
-            var7.vertex(0.0, 0.0, 0.0, 0.0, var6);
-            var7.end();
+            float var4 = var1;
+            float var5 = var2;
+            float var6 = (float)this.viewportWidth / this.textureWidth;
+            float var7 = (float)this.viewportHeight / this.textureHeight;
+            Tessellator var8 = Tessellator.getInstance();
+            BufferBuilder var9 = var8.getBuffer();
+            var9.method_21806();
+            var9.method_21807(-1);
+            var9.method_9728(0.0, var5, 0.0, 0.0, 0.0);
+            var9.method_9728(var4, var5, 0.0, var6, 0.0);
+            var9.method_9728(var4, 0.0, 0.0, var6, var7);
+            var9.method_9728(0.0, 0.0, 0.0, 0.0, var7);
+            var8.method_9927();
             this.endRead();
-            GL11.glDepthMask(true);
-            GL11.glColorMask(true, true, true, true);
+            GlStateManager.depthMask(true);
+            GlStateManager.colorMask(true, true, true, true);
         }
     }
 
     public void clear() {
         this.bind(true);
-        GL11.glClearColor(this.clearColor[0], this.clearColor[1], this.clearColor[2], this.clearColor[3]);
+        GlStateManager.clearColor(this.clearColor[0], this.clearColor[1], this.clearColor[2], this.clearColor[3]);
         short var1 = 16384;
         if (this.useDepthAttachment) {
-            GL11.glClearDepth(1.0);
+            GlStateManager.clearDepth(1.0);
             var1 |= 256;
         }
 
-        GL11.glClear(var1);
+        GlStateManager.clear(var1);
         this.unbind();
     }
 }

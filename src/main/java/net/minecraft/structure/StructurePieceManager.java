@@ -1,7 +1,8 @@
 package net.minecraft.structure;
 
-import java.util.HashMap;
+import com.google.common.collect.Maps;
 import java.util.Map;
+import net.minecraft.class_2260;
 import net.minecraft.nbt.NbtCompound;
 import net.minecraft.world.World;
 import net.minecraft.world.gen.GeneratorConfig;
@@ -15,10 +16,10 @@ import org.apache.logging.log4j.Logger;
 
 public class StructurePieceManager {
     private static final Logger LOGGER = LogManager.getLogger();
-    private static Map configIdMap = new HashMap();
-    private static Map configClassMap = new HashMap();
-    private static Map pieceIdMap = new HashMap();
-    private static Map pieceClassMap = new HashMap();
+    private static Map configIdMap = Maps.newHashMap();
+    private static Map configClassMap = Maps.newHashMap();
+    private static Map pieceIdMap = Maps.newHashMap();
+    private static Map pieceClassMap = Maps.newHashMap();
 
     private static void register(Class var0, String var1) {
         configIdMap.put(var1, var0);
@@ -88,11 +89,13 @@ public class StructurePieceManager {
         register(class_1260.class, "Fortress");
         register(class_10.class, "Stronghold");
         register(class_3.class, "Temple");
+        register(class_2260.class, "Monument");
         MineshaftPieces.registerPieces();
         VillagePieces.registerPieces();
         NetherFortressPieces.registerPieces();
         StrongholdPieces.registerPieces();
         TemplePieces.registerPieces();
+        OceanMonumentPieces.registerPieces();
     }
 }
 

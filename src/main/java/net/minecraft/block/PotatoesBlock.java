@@ -1,32 +1,12 @@
 package net.minecraft.block;
 
-import net.fabricmc.api.EnvType;
-import net.fabricmc.api.Environment;
-import net.minecraft.client.Texture;
-import net.minecraft.client.TextureRegistry;
 import net.minecraft.item.Item;
 import net.minecraft.item.ItemStack;
 import net.minecraft.item.Items;
+import net.minecraft.util.math.BlockPos;
 import net.minecraft.world.World;
 
 public class PotatoesBlock extends CropBlock {
-    @Environment(EnvType.CLIENT)
-    private Texture[] field_5577;
-
-    @Environment(EnvType.CLIENT)
-    @Override
-    public Texture getTexture(int var1, int var2) {
-        if (var2 < 7) {
-            if (var2 == 6) {
-                var2 = 5;
-            }
-
-            return this.field_5577[var2 >> 1];
-        } else {
-            return this.field_5577[3];
-        }
-    }
-
     @Override
     protected Item getSeedItem() {
         return Items.POTATO;
@@ -38,22 +18,12 @@ public class PotatoesBlock extends CropBlock {
     }
 
     @Override
-    public void method_410(World var1, int var2, int var3, int var4, int var5, float var6, int var7) {
-        super.method_410(var1, var2, var3, var4, var5, var6, var7);
+    public void randomDropAsItem(World var1, BlockPos var2, BlockState var3, float var4, int var5) {
+        super.randomDropAsItem(var1, var2, var3, var4, var5);
         if (!var1.isClient) {
-            if (var5 >= 7 && var1.random.nextInt(50) == 0) {
-                this.method_422(var1, var2, var3, var4, new ItemStack(Items.POISONOUS_POTATO));
+            if ((Integer)var3.get(AGE) >= 7 && var1.random.nextInt(50) == 0) {
+                onBlockBreak(var1, var2, new ItemStack(Items.POISONOUS_POTATO));
             }
-        }
-    }
-
-    @Environment(EnvType.CLIENT)
-    @Override
-    public void registerTextures(TextureRegistry var1) {
-        this.field_5577 = new Texture[4];
-
-        for (int var2 = 0; var2 < this.field_5577.length; var2++) {
-            this.field_5577[var2] = var1.registerTexture(this.getTextureName() + "_stage_" + var2);
         }
     }
 }

@@ -9,11 +9,11 @@ import net.minecraft.item.ToolItem;
 
 public enum EnchantmentTarget {
     ALL,
-    ARMOR,
-    ARMOR_FEET,
-    ARMOR_LEGS,
-    ARMOR_TORSO,
-    ARMOR_HEAD,
+    ALL_ARMOR,
+    FEET,
+    LEGS,
+    TORSO,
+    HEAD,
     WEAPON,
     DIGGER,
     FISHING_ROD,
@@ -30,18 +30,18 @@ public enum EnchantmentTarget {
         }
 
         if (var1 instanceof ArmorItem) {
-            if (this == ARMOR) {
+            if (this == ALL_ARMOR) {
                 return true;
             } else {
                 ArmorItem var2 = (ArmorItem)var1;
                 if (var2.slot == 0) {
-                    return this == ARMOR_HEAD;
+                    return this == HEAD;
                 } else if (var2.slot == 2) {
-                    return this == ARMOR_LEGS;
+                    return this == LEGS;
                 } else if (var2.slot == 1) {
-                    return this == ARMOR_TORSO;
+                    return this == TORSO;
                 } else {
-                    return var2.slot == 3 ? this == ARMOR_FEET : false;
+                    return var2.slot == 3 ? this == FEET : false;
                 }
             }
         } else if (var1 instanceof SwordItem) {

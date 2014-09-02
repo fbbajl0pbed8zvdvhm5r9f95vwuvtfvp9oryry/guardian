@@ -1,11 +1,13 @@
 package net.minecraft.util;
 
+import com.google.common.collect.Maps;
 import com.google.gson.Gson;
 import com.google.gson.TypeAdapter;
 import com.google.gson.TypeAdapterFactory;
 import com.google.gson.reflect.TypeToken;
 import java.util.HashMap;
 import java.util.Locale;
+import net.minecraft.class_4974;
 
 public class LowercaseEnumTypeAdapterFactory implements TypeAdapterFactory {
     @Override
@@ -15,13 +17,13 @@ public class LowercaseEnumTypeAdapterFactory implements TypeAdapterFactory {
             return null;
         }
 
-        HashMap var4 = new HashMap();
+        HashMap var4 = Maps.newHashMap();
 
         for (Object var8 : var3.getEnumConstants()) {
             var4.put(this.getKey(var8), var8);
         }
 
-        return new class_2150(this, var4);
+        return new class_4974(this, var4);
     }
 
     private String getKey(Object var1) {

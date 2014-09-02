@@ -1,5 +1,6 @@
 package net.minecraft.client.render;
 
+import com.mojang.blaze3d.platform.GlStateManager;
 import java.nio.Buffer;
 import java.nio.FloatBuffer;
 import net.fabricmc.api.EnvType;
@@ -11,22 +12,22 @@ import org.lwjgl.opengl.GL11;
 @Environment(EnvType.CLIENT)
 public class DiffuseLighting {
     private static FloatBuffer field_910 = GlAllocationUtils.allocateFloatBuffer(16);
-    private static final Vec3d field_5040 = Vec3d.of(0.2F, 1.0, -0.7F).normalize();
-    private static final Vec3d field_5041 = Vec3d.of(-0.2F, 1.0, 0.7F).normalize();
+    private static final Vec3d field_5040 = new Vec3d(0.2F, 1.0, -0.7F).normalize();
+    private static final Vec3d field_5041 = new Vec3d(-0.2F, 1.0, 0.7F).normalize();
 
     public static void disable() {
-        GL11.glDisable(2896);
-        GL11.glDisable(16384);
-        GL11.glDisable(16385);
-        GL11.glDisable(2903);
+        GlStateManager.disableLighting();
+        GlStateManager.disableLight(0);
+        GlStateManager.disableLight(1);
+        GlStateManager.disableColorMaterial();
     }
 
     public static void enableNormally() {
-        GL11.glEnable(2896);
-        GL11.glEnable(16384);
-        GL11.glEnable(16385);
-        GL11.glEnable(2903);
-        GL11.glColorMaterial(1032, 5634);
+        GlStateManager.enableLighting();
+        GlStateManager.enableLight(0);
+        GlStateManager.enableLight(1);
+        GlStateManager.enableColorMaterial();
+        GlStateManager.colorMaterial(1032, 5634);
         float var0 = 0.4F;
         float var1 = 0.6F;
         float var2 = 0.0F;
@@ -38,7 +39,7 @@ public class DiffuseLighting {
         GL11.glLight(16385, 4609, method_845(var1, var1, var1, 1.0F));
         GL11.glLight(16385, 4608, method_845(0.0F, 0.0F, 0.0F, 1.0F));
         GL11.glLight(16385, 4610, method_845(var2, var2, var2, 1.0F));
-        GL11.glShadeModel(7424);
+        GlStateManager.shadeModel(7424);
         GL11.glLightModel(2899, method_845(var0, var0, var0, 1.0F));
     }
 
@@ -54,11 +55,11 @@ public class DiffuseLighting {
     }
 
     public static void enable() {
-        GL11.glPushMatrix();
-        GL11.glRotatef(-30.0F, 0.0F, 1.0F, 0.0F);
-        GL11.glRotatef(165.0F, 1.0F, 0.0F, 0.0F);
+        GlStateManager.pushMatrix();
+        GlStateManager.rotate(-30.0F, 0.0F, 1.0F, 0.0F);
+        GlStateManager.rotate(165.0F, 1.0F, 0.0F, 0.0F);
         enableNormally();
-        GL11.glPopMatrix();
+        GlStateManager.popMatrix();
     }
 }
 

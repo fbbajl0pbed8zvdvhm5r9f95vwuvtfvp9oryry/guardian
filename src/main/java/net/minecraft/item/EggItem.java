@@ -4,6 +4,7 @@ import net.minecraft.entity.Entity;
 import net.minecraft.entity.player.PlayerEntity;
 import net.minecraft.entity.thrown.EggEntity;
 import net.minecraft.item.itemgroup.ItemGroup;
+import net.minecraft.stat.Stats;
 import net.minecraft.world.World;
 
 public class EggItem extends Item {
@@ -23,6 +24,7 @@ public class EggItem extends Item {
             var2.spawnEntity(new EggEntity(var2, var3));
         }
 
+        var3.incrementStat(Stats.USED[Item.getRawId(this)]);
         return var1;
     }
 }

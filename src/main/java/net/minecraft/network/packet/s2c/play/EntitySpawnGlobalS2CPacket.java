@@ -9,7 +9,7 @@ import net.minecraft.network.listener.ClientPlayPacketListener;
 import net.minecraft.util.PacketByteBuf;
 import net.minecraft.util.math.MathHelper;
 
-public class EntitySpawnGlobalS2CPacket extends Packet {
+public class EntitySpawnGlobalS2CPacket implements Packet {
     private int id;
     private int x;
     private int y;
@@ -49,11 +49,6 @@ public class EntitySpawnGlobalS2CPacket extends Packet {
 
     public void apply(ClientPlayPacketListener var1) {
         var1.onEntitySpawnGlobal(this);
-    }
-
-    @Override
-    public String dataToString() {
-        return String.format("id=%d, type=%d, x=%.2f, y=%.2f, z=%.2f", this.id, this.entityTypeId, this.x / 32.0F, this.y / 32.0F, this.z / 32.0F);
     }
 
     @Environment(EnvType.CLIENT)

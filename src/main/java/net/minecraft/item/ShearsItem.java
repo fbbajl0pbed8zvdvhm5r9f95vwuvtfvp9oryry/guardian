@@ -5,6 +5,7 @@ import net.minecraft.block.Blocks;
 import net.minecraft.block.material.Material;
 import net.minecraft.entity.LivingEntity;
 import net.minecraft.item.itemgroup.ItemGroup;
+import net.minecraft.util.math.BlockPos;
 import net.minecraft.world.World;
 
 public class ShearsItem extends Item {
@@ -15,12 +16,17 @@ public class ShearsItem extends Item {
     }
 
     @Override
-    public boolean method_3356(ItemStack var1, World var2, Block var3, int var4, int var5, int var6, LivingEntity var7) {
-        if (var3.getMaterial() != Material.FOLIAGE && var3 != Blocks.COBWEB && var3 != Blocks.TALLGRASS && var3 != Blocks.VINE && var3 != Blocks.TRIPWIRE) {
-            return super.method_3356(var1, var2, var3, var4, var5, var6, var7);
+    public boolean onBlockBroken(ItemStack var1, World var2, Block var3, BlockPos var4, LivingEntity var5) {
+        if (var3.getMaterial() != Material.FOLIAGE
+            && var3 != Blocks.COBWEB
+            && var3 != Blocks.TALLGRASS
+            && var3 != Blocks.VINE
+            && var3 != Blocks.TRIPWIRE
+            && var3 != Blocks.WOOL) {
+            return super.onBlockBroken(var1, var2, var3, var4, var5);
         }
 
-        var1.damage(1, var7);
+        var1.damage(1, var5);
         return true;
     }
 

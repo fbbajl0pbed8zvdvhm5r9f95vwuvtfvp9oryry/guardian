@@ -60,7 +60,7 @@ public class DummyGlUniform extends GlUniform {
     }
 
     @Override
-    public void method_6983(Matrix4f var1) {
+    public void method_10312(Matrix4f var1) {
     }
 }
 

@@ -5,7 +5,6 @@ import net.fabricmc.api.Environment;
 import net.minecraft.client.gui.widget.ButtonWidget;
 import net.minecraft.client.gui.widget.OptionButtonWidget;
 import net.minecraft.client.option.GameOption;
-import net.minecraft.client.render.Tessellator;
 
 @Environment(EnvType.CLIENT)
 public class class_1805 implements class_1803 {
@@ -19,31 +18,31 @@ public class class_1805 implements class_1803 {
     }
 
     @Override
-    public void method_6700(int var1, int var2, int var3, int var4, int var5, Tessellator var6, int var7, int var8, boolean var9) {
+    public void method_6700(int var1, int var2, int var3, int var4, int var5, int var6, int var7, boolean var8) {
         if (this.field_7731 != null) {
             this.field_7731.y = var3;
-            this.field_7731.method_21887(this.field_7730, var7, var8);
+            this.field_7731.render(this.field_7730, var6, var7);
         }
 
         if (this.field_7732 != null) {
             this.field_7732.y = var3;
-            this.field_7732.method_21887(this.field_7730, var7, var8);
+            this.field_7732.render(this.field_7730, var6, var7);
         }
     }
 
     @Override
     public boolean method_6699(int var1, int var2, int var3, int var4, int var5, int var6) {
-        if (this.field_7731.method_21893(this.field_7730, var2, var3)) {
+        if (this.field_7731.isMouseOver(this.field_7730, var2, var3)) {
             if (this.field_7731 instanceof OptionButtonWidget) {
                 this.field_7730.options.setOption(((OptionButtonWidget)this.field_7731).method_1088(), 1);
-                this.field_7731.field_22510 = this.field_7730.options.getStringOption(GameOption.method_880(this.field_7731.id));
+                this.field_7731.message = this.field_7730.options.getStringOption(GameOption.method_880(this.field_7731.id));
             }
 
             return true;
-        } else if (this.field_7732 != null && this.field_7732.method_21893(this.field_7730, var2, var3)) {
+        } else if (this.field_7732 != null && this.field_7732.isMouseOver(this.field_7730, var2, var3)) {
             if (this.field_7732 instanceof OptionButtonWidget) {
                 this.field_7730.options.setOption(((OptionButtonWidget)this.field_7732).method_1088(), 1);
-                this.field_7732.field_22510 = this.field_7730.options.getStringOption(GameOption.method_880(this.field_7732.id));
+                this.field_7732.message = this.field_7730.options.getStringOption(GameOption.method_880(this.field_7732.id));
             }
 
             return true;
@@ -55,12 +54,16 @@ public class class_1805 implements class_1803 {
     @Override
     public void method_6701(int var1, int var2, int var3, int var4, int var5, int var6) {
         if (this.field_7731 != null) {
-            this.field_7731.method_21886(var2, var3);
+            this.field_7731.mouseReleased(var2, var3);
         }
 
         if (this.field_7732 != null) {
-            this.field_7732.method_21886(var2, var3);
+            this.field_7732.mouseReleased(var2, var3);
         }
+    }
+
+    @Override
+    public void method_9473(int var1, int var2, int var3) {
     }
 }
 

@@ -2,18 +2,14 @@ package net.minecraft.item;
 
 import net.fabricmc.api.EnvType;
 import net.fabricmc.api.Environment;
-import net.minecraft.client.Texture;
-import net.minecraft.client.TextureRegistry;
 import net.minecraft.entity.Entity;
 import net.minecraft.entity.player.PlayerEntity;
 import net.minecraft.entity.projectile.FishingBobberEntity;
 import net.minecraft.item.itemgroup.ItemGroup;
+import net.minecraft.stat.Stats;
 import net.minecraft.world.World;
 
 public class FishingRodItem extends Item {
-    @Environment(EnvType.CLIENT)
-    private Texture castTexture;
-
     public FishingRodItem() {
         this.setMaxDamage(64);
         this.setMaxCount(1);
@@ -45,6 +41,7 @@ public class FishingRodItem extends Item {
             }
 
             var3.swingHand();
+            var3.incrementStat(Stats.USED[Item.getRawId(this)]);
         }
 
         return var1;
@@ -53,18 +50,6 @@ public class FishingRodItem extends Item {
     @Override
     public boolean isEnchantable(ItemStack var1) {
         return super.isEnchantable(var1);
-    }
-
-    @Environment(EnvType.CLIENT)
-    @Override
-    public void registerTextures(TextureRegistry var1) {
-        this.texture = var1.registerTexture(this.getTextureName() + "_uncast");
-        this.castTexture = var1.registerTexture(this.getTextureName() + "_cast");
-    }
-
-    @Environment(EnvType.CLIENT)
-    public Texture getCastTexture() {
-        return this.castTexture;
     }
 
     @Override

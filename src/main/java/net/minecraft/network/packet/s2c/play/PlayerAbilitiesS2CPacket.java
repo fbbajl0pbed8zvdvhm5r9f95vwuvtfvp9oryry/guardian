@@ -1,11 +1,13 @@
 package net.minecraft.network.packet.s2c.play;
 
+import net.fabricmc.api.EnvType;
+import net.fabricmc.api.Environment;
 import net.minecraft.entity.player.PlayerAbilities;
 import net.minecraft.network.Packet;
 import net.minecraft.network.listener.ClientPlayPacketListener;
 import net.minecraft.util.PacketByteBuf;
 
-public class PlayerAbilitiesS2CPacket extends Packet {
+public class PlayerAbilitiesS2CPacket implements Packet {
     private boolean invulnerable;
     private boolean flying;
     private boolean allowFlying;
@@ -64,19 +66,6 @@ public class PlayerAbilitiesS2CPacket extends Packet {
         var1.onPlayerAbilities(this);
     }
 
-    @Override
-    public String dataToString() {
-        return String.format(
-            "invuln=%b, flying=%b, canfly=%b, instabuild=%b, flyspeed=%.4f, walkspped=%.4f",
-            this.isInvulnerable(),
-            this.isFlying(),
-            this.allowFlying(),
-            this.isCreativeMode(),
-            this.getFlySpeed(),
-            this.getFovModifier()
-        );
-    }
-
     public boolean isInvulnerable() {
         return this.invulnerable;
     }
@@ -109,6 +98,7 @@ public class PlayerAbilitiesS2CPacket extends Packet {
         this.creativeMode = var1;
     }
 
+    @Environment(EnvType.CLIENT)
     public float getFlySpeed() {
         return this.flySpeed;
     }
@@ -117,12 +107,13 @@ public class PlayerAbilitiesS2CPacket extends Packet {
         this.flySpeed = var1;
     }
 
-    public float getFovModifier() {
-        return this.fovModifier;
-    }
-
     public void setFovModifier(float var1) {
         this.fovModifier = var1;
+    }
+
+    @Environment(EnvType.CLIENT)
+    public float getFovModifier() {
+        return this.fovModifier;
     }
 }
 

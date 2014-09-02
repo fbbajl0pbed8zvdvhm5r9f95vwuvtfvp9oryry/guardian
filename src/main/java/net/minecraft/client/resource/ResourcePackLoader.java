@@ -2,34 +2,47 @@ package net.minecraft.client.resource;
 
 import com.google.common.collect.ImmutableList;
 import com.google.common.collect.Lists;
-import com.google.common.collect.Maps;
+import com.google.common.hash.Hashing;
+import com.google.common.io.Files;
+import com.google.common.util.concurrent.Futures;
+import com.google.common.util.concurrent.ListenableFuture;
+import com.google.common.util.concurrent.SettableFuture;
 import java.io.File;
 import java.io.FileFilter;
+import java.io.IOException;
 import java.util.ArrayList;
 import java.util.Arrays;
 import java.util.Collections;
-import java.util.HashMap;
 import java.util.List;
+import java.util.Map;
+import java.util.concurrent.locks.ReentrantLock;
 import net.fabricmc.api.EnvType;
 import net.fabricmc.api.Environment;
+import net.minecraft.class_4836;
+import net.minecraft.class_4837;
+import net.minecraft.class_4838;
 import net.minecraft.client.MinecraftClient;
-import net.minecraft.client.class_1658;
 import net.minecraft.client.class_1659;
-import net.minecraft.client.class_1884;
 import net.minecraft.client.gui.screen.ProgressScreen;
 import net.minecraft.client.option.GameOptions;
 import net.minecraft.client.util.NetworkUtils;
 import net.minecraft.resource.ResourcePack;
+import net.minecraft.resource.ZipResourcePack;
+import org.apache.commons.io.FileUtils;
+import org.apache.logging.log4j.LogManager;
+import org.apache.logging.log4j.Logger;
 
 @Environment(EnvType.CLIENT)
 public class ResourcePackLoader {
-    protected static final FileFilter FILE_FILTER = new class_1658();
+    private static final Logger LOGGER = LogManager.getLogger();
+    private static final FileFilter FILE_FILTER = new class_4836();
     private final File resourcePackDir;
     public final ResourcePack defaultResourcePack;
     private final File serverResourcePackDir;
     public final net.minecraft.util.MetadataSerializer metadataSerializer;
     private ResourcePack serverContainer;
-    private boolean field_8111;
+    private final ReentrantLock lock = new ReentrantLock();
+    private ListenableFuture downloadTask;
     private List availableResourcePacks = Lists.newArrayList();
     private List selectedResourcePacks = Lists.newArrayList();
 
@@ -52,9 +65,8 @@ public class ResourcePackLoader {
     }
 
     private void initResourcePackDir() {
-        if (!this.resourcePackDir.isDirectory()) {
-            this.resourcePackDir.delete();
-            this.resourcePackDir.mkdirs();
+        if (!this.resourcePackDir.isDirectory() && (!this.resourcePackDir.delete() || !this.resourcePackDir.mkdirs())) {
+            LOGGER.debug("Unable to create resourcepack folder: " + this.resourcePackDir);
         }
     }
 
@@ -108,28 +120,59 @@ public class ResourcePackLoader {
         return this.resourcePackDir;
     }
 
-    public void method_7036(String var1) {
-        String var2 = var1.substring(var1.lastIndexOf("/") + 1);
-        if (var2.contains("?")) {
-            var2 = var2.substring(0, var2.indexOf("?"));
+    public ListenableFuture downloadResourcePack(String var1, String var2) {
+        String var3;
+        if (var2.matches("^[a-f0-9]{40}$")) {
+            var3 = var2;
+        } else {
+            var3 = var1.substring(var1.lastIndexOf("/") + 1);
+            if (var3.contains("?")) {
+                var3 = var3.substring(0, var3.indexOf("?"));
+            }
+
+            if (!var3.endsWith(".zip")) {
+                return Futures.immediateFailedFuture(new IllegalArgumentException("Invalid filename; must end in .zip"));
+            }
+
+            var3 = "legacy_" + var3.replaceAll("\\W", "");
         }
 
-        if (var2.endsWith(".zip")) {
-            File var3 = new File(this.serverResourcePackDir, var2.replaceAll("\\W", ""));
+        File var4 = new File(this.serverResourcePackDir, var3);
+        this.lock.lock();
+
+        try {
             this.clear();
-            this.method_7037(var1, var3);
+            if (var4.exists() && var2.length() == 40) {
+                try {
+                    String var5 = Hashing.sha1().hashBytes(Files.toByteArray(var4)).toString();
+                    if (var5.equals(var2)) {
+                        return this.loadServerPack(var4);
+                    }
+
+                    LOGGER.warn("File " + var4 + " had wrong hash (expected " + var2 + ", found " + var5 + "). Deleting it.");
+                    FileUtils.deleteQuietly(var4);
+                } catch (IOException var13) {
+                    LOGGER.warn("File " + var4 + " couldn't be hashed. Deleting it.", var13);
+                    FileUtils.deleteQuietly(var4);
+                }
+            }
+
+            ProgressScreen var16 = new ProgressScreen();
+            Map var6 = MinecraftClient.getSessionInfoMap();
+            MinecraftClient var7 = MinecraftClient.getInstance();
+            Futures.getUnchecked(var7.submit(new class_4837(this, var7, var16)));
+            SettableFuture var8 = SettableFuture.create();
+            this.downloadTask = NetworkUtils.downloadResourcePack(var4, var1, var6, 52428800, var16, var7.getNetworkProxy());
+            Futures.addCallback(this.downloadTask, new class_4838(this, var4, var8));
+            return this.downloadTask;
+        } finally {
+            this.lock.unlock();
         }
     }
 
-    private void method_7037(String var1, File var2) {
-        HashMap var3 = Maps.newHashMap();
-        ProgressScreen var4 = new ProgressScreen();
-        var3.put("X-Minecraft-Username", MinecraftClient.getInstance().getSession().getUsername());
-        var3.put("X-Minecraft-UUID", MinecraftClient.getInstance().getSession().getUuid());
-        var3.put("X-Minecraft-Version", "1.7.4");
-        this.field_8111 = true;
-        MinecraftClient.getInstance().setScreen(var4);
-        NetworkUtils.method_8329(var2, var1, new class_1884(this), var3, 52428800, var4, MinecraftClient.getInstance().getNetworkProxy());
+    public ListenableFuture loadServerPack(File var1) {
+        this.serverContainer = new ZipResourcePack(var1);
+        return MinecraftClient.getInstance().reloadResourcesConcurrently();
     }
 
     public ResourcePack getServerContainer() {
@@ -137,8 +180,18 @@ public class ResourcePackLoader {
     }
 
     public void clear() {
-        this.serverContainer = null;
-        this.field_8111 = false;
+        this.lock.lock();
+
+        try {
+            if (this.downloadTask != null) {
+                this.downloadTask.cancel(true);
+            }
+
+            this.downloadTask = null;
+            this.serverContainer = null;
+        } finally {
+            this.lock.unlock();
+        }
     }
 }
 

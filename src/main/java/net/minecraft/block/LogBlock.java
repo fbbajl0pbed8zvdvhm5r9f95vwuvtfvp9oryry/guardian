@@ -1,19 +1,16 @@
 package net.minecraft.block;
 
-import java.util.Random;
-import net.fabricmc.api.EnvType;
-import net.fabricmc.api.Environment;
+import net.minecraft.class_2197;
 import net.minecraft.block.material.Material;
-import net.minecraft.client.Texture;
-import net.minecraft.item.Item;
+import net.minecraft.entity.LivingEntity;
 import net.minecraft.item.itemgroup.ItemGroup;
+import net.minecraft.state.property.EnumProperty;
+import net.minecraft.util.math.BlockPos;
+import net.minecraft.util.math.Direction;
 import net.minecraft.world.World;
 
 public abstract class LogBlock extends PillarBlock {
-    @Environment(EnvType.CLIENT)
-    protected Texture[] field_7462;
-    @Environment(EnvType.CLIENT)
-    protected Texture[] field_7463;
+    public static final EnumProperty LOG_AXIS = EnumProperty.of("axis", class_2197.class);
 
     public LogBlock() {
         super(Material.WOOD);
@@ -22,50 +19,23 @@ public abstract class LogBlock extends PillarBlock {
         this.setBlockSoundGroup(WOOD_SOUND_GROUP);
     }
 
-    public static int method_495(int var0) {
-        return var0 & 3;
-    }
-
     @Override
-    public int getDropCount(Random var1) {
-        return 1;
-    }
-
-    @Override
-    public Item method_398(int var1, Random var2, int var3) {
-        return Item.fromBlock(this);
-    }
-
-    @Override
-    public void method_411(World var1, int var2, int var3, int var4, Block var5, int var6) {
-        byte var7 = 4;
-        int var8 = var7 + 1;
-        if (var1.isRegionLoaded(var2 - var8, var3 - var8, var4 - var8, var2 + var8, var3 + var8, var4 + var8)) {
-            for (int var9 = -var7; var9 <= var7; var9++) {
-                for (int var10 = -var7; var10 <= var7; var10++) {
-                    for (int var11 = -var7; var11 <= var7; var11++) {
-                        if (var1.getBlock(var2 + var9, var3 + var10, var4 + var11).getMaterial() == Material.FOLIAGE) {
-                            int var12 = var1.getBlockData(var2 + var9, var3 + var10, var4 + var11);
-                            if ((var12 & 8) == 0) {
-                                var1.method_4718(var2 + var9, var3 + var10, var4 + var11, var12 | 8, 4);
-                            }
-                        }
-                    }
+    public void onBreaking(World var1, BlockPos var2, BlockState var3) {
+        byte var4 = 4;
+        int var5 = var4 + 1;
+        if (var1.isRegionLoaded(var2.add(-var5, -var5, -var5), var2.add(var5, var5, var5))) {
+            for (BlockPos var7 : BlockPos.iterate(var2.add(-var4, -var4, -var4), var2.add(var4, var4, var4))) {
+                BlockState var8 = var1.getBlockState(var7);
+                if (var8.getBlock().getMaterial() == Material.FOLIAGE && !(Boolean)var8.get(LeavesBlock.CHECK_DECAY)) {
+                    var1.setBlockState(var7, var8.with(LeavesBlock.CHECK_DECAY, true), 4);
                 }
             }
         }
     }
 
-    @Environment(EnvType.CLIENT)
     @Override
-    protected Texture method_5542(int var1) {
-        return this.field_7462[var1 % this.field_7462.length];
-    }
-
-    @Environment(EnvType.CLIENT)
-    @Override
-    protected Texture method_5543(int var1) {
-        return this.field_7463[var1 % this.field_7463.length];
+    public BlockState getStateFromData(World var1, BlockPos var2, Direction var3, float var4, float var5, float var6, int var7, LivingEntity var8) {
+        return super.getStateFromData(var1, var2, var3, var4, var5, var6, var7, var8).with(LOG_AXIS, class_2197.method_8824(var3.method_10538()));
     }
 }
 

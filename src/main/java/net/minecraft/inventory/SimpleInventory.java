@@ -1,9 +1,14 @@
 package net.minecraft.inventory;
 
-import java.util.ArrayList;
+import com.google.common.collect.Lists;
 import java.util.List;
+import net.fabricmc.api.EnvType;
+import net.fabricmc.api.Environment;
 import net.minecraft.entity.player.PlayerEntity;
 import net.minecraft.item.ItemStack;
+import net.minecraft.text.LiteralText;
+import net.minecraft.text.Text;
+import net.minecraft.text.TranslatableText;
 
 public class SimpleInventory implements Inventory {
     private String name;
@@ -19,9 +24,14 @@ public class SimpleInventory implements Inventory {
         this.inventory = new ItemStack[var3];
     }
 
+    @Environment(EnvType.CLIENT)
+    public SimpleInventory(Text var1, int var2) {
+        this(var1.asUnformattedString(), true, var2);
+    }
+
     public void addListener(SimpleInventoryListener var1) {
         if (this.listeners == null) {
-            this.listeners = new ArrayList();
+            this.listeners = Lists.newArrayList();
         }
 
         this.listeners.add(var1);
@@ -33,7 +43,7 @@ public class SimpleInventory implements Inventory {
 
     @Override
     public ItemStack getInvStack(int var1) {
-        return this.inventory[var1];
+        return var1 >= 0 && var1 < this.inventory.length ? this.inventory[var1] : null;
     }
 
     @Override
@@ -56,6 +66,38 @@ public class SimpleInventory implements Inventory {
         } else {
             return null;
         }
+    }
+
+    public ItemStack fillInventoryWith(ItemStack var1) {
+        ItemStack var2 = var1.copy();
+
+        for (int var3 = 0; var3 < this.size; var3++) {
+            ItemStack var4 = this.getInvStack(var3);
+            if (var4 == null) {
+                this.setInvStack(var3, var2);
+                this.markDirty();
+                return null;
+            }
+
+            if (ItemStack.equalsIgnoreNbt(var4, var2)) {
+                int var5 = Math.min(this.getInvMaxStackAmount(), var4.getMaxCount());
+                int var6 = Math.min(var2.count, var5 - var4.count);
+                if (var6 > 0) {
+                    var4.count += var6;
+                    var2.count -= var6;
+                    if (var2.count <= 0) {
+                        this.markDirty();
+                        return null;
+                    }
+                }
+            }
+        }
+
+        if (var2.count != var1.count) {
+            this.markDirty();
+        }
+
+        return var2;
     }
 
     @Override
@@ -85,7 +127,7 @@ public class SimpleInventory implements Inventory {
     }
 
     @Override
-    public String getInvName() {
+    public String getTranslationKey() {
         return this.name;
     }
 
@@ -97,6 +139,11 @@ public class SimpleInventory implements Inventory {
     public void setName(String var1) {
         this.hasCustomName = true;
         this.name = var1;
+    }
+
+    @Override
+    public Text getName() {
+        return this.hasCustomName() ? new LiteralText(this.getTranslationKey()) : new TranslatableText(this.getTranslationKey());
     }
 
     @Override
@@ -119,16 +166,37 @@ public class SimpleInventory implements Inventory {
     }
 
     @Override
-    public void method_2390() {
+    public void onInvOpen(PlayerEntity var1) {
     }
 
     @Override
-    public void method_2387() {
+    public void onInvClose(PlayerEntity var1) {
     }
 
     @Override
     public boolean isValidInvStack(int var1, ItemStack var2) {
         return true;
+    }
+
+    @Override
+    public int getProperty(int var1) {
+        return 0;
+    }
+
+    @Override
+    public void setProperty(int var1, int var2) {
+    }
+
+    @Override
+    public int getProperties() {
+        return 0;
+    }
+
+    @Override
+    public void clear() {
+        for (int var1 = 0; var1 < this.inventory.length; var1++) {
+            this.inventory[var1] = null;
+        }
     }
 }
 

@@ -18,6 +18,8 @@ import net.minecraft.network.packet.c2s.play.PlayerInteractBlockC2SPacket;
 import net.minecraft.network.packet.c2s.play.PlayerInteractEntityC2SPacket;
 import net.minecraft.network.packet.c2s.play.PlayerMoveC2SPacket;
 import net.minecraft.network.packet.c2s.play.RequestCommandCompletionsC2SPacket;
+import net.minecraft.network.packet.c2s.play.ResourcePackStatusC2SPacket;
+import net.minecraft.network.packet.c2s.play.SpectatorTeleportC2SPacket;
 import net.minecraft.network.packet.c2s.play.UpdatePlayerAbilitiesC2SPacket;
 import net.minecraft.network.packet.c2s.play.UpdateSelectedSlotC2SPacket;
 import net.minecraft.network.packet.c2s.play.UpdateSignC2SPacket;
@@ -64,5 +66,9 @@ public interface ServerPlayPacketListener extends PacketListener {
     void onSignUpdate(UpdateSignC2SPacket packet);
 
     void onPlayerInteractBlock(PlayerInteractBlockC2SPacket packet);
+
+    void onSpectatorTeleport(SpectatorTeleportC2SPacket packet);
+
+    void onResourcePackStatus(ResourcePackStatusC2SPacket packet);
 }
 

@@ -6,39 +6,32 @@ import net.minecraft.nbt.NbtCompound;
 import net.minecraft.network.Packet;
 import net.minecraft.network.listener.ClientPlayPacketListener;
 import net.minecraft.util.PacketByteBuf;
+import net.minecraft.util.math.BlockPos;
 
-public class BlockEntityUpdateS2CPacket extends Packet {
-    private int x;
-    private int y;
-    private int z;
+public class BlockEntityUpdateS2CPacket implements Packet {
+    private BlockPos pos;
     private int blockEntityId;
     private NbtCompound nbt;
 
     public BlockEntityUpdateS2CPacket() {
     }
 
-    public BlockEntityUpdateS2CPacket(int var1, int var2, int var3, int var4, NbtCompound var5) {
-        this.x = var1;
-        this.y = var2;
-        this.z = var3;
-        this.blockEntityId = var4;
-        this.nbt = var5;
+    public BlockEntityUpdateS2CPacket(BlockPos var1, int var2, NbtCompound var3) {
+        this.pos = var1;
+        this.blockEntityId = var2;
+        this.nbt = var3;
     }
 
     @Override
     public void read(PacketByteBuf var1) {
-        this.x = var1.readInt();
-        this.y = var1.readShort();
-        this.z = var1.readInt();
+        this.pos = var1.readBlockPos();
         this.blockEntityId = var1.readUnsignedByte();
         this.nbt = var1.readNbtCompound();
     }
 
     @Override
     public void write(PacketByteBuf var1) {
-        var1.writeInt(this.x);
-        var1.writeShort(this.y);
-        var1.writeInt(this.z);
+        var1.writeBlockPos(this.pos);
         var1.writeByte((byte)this.blockEntityId);
         var1.writeNbtCompound(this.nbt);
     }
@@ -48,18 +41,8 @@ public class BlockEntityUpdateS2CPacket extends Packet {
     }
 
     @Environment(EnvType.CLIENT)
-    public int getX() {
-        return this.x;
-    }
-
-    @Environment(EnvType.CLIENT)
-    public int getY() {
-        return this.y;
-    }
-
-    @Environment(EnvType.CLIENT)
-    public int getZ() {
-        return this.z;
+    public BlockPos getPos() {
+        return this.pos;
     }
 
     @Environment(EnvType.CLIENT)

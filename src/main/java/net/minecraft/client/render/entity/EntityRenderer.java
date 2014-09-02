@@ -1,20 +1,21 @@
 package net.minecraft.client.render.entity;
 
-import com.mojang.blaze3d.platform.GLX;
+import com.mojang.blaze3d.platform.GlStateManager;
 import net.fabricmc.api.EnvType;
 import net.fabricmc.api.Environment;
 import net.minecraft.block.Block;
-import net.minecraft.block.Blocks;
-import net.minecraft.block.material.Material;
-import net.minecraft.client.BlockRenderer;
-import net.minecraft.client.Texture;
-import net.minecraft.client.TextureRegistry;
+import net.minecraft.client.MinecraftClient;
 import net.minecraft.client.font.TextRenderer;
+import net.minecraft.client.render.BufferBuilder;
+import net.minecraft.client.render.CameraView;
 import net.minecraft.client.render.Tessellator;
+import net.minecraft.client.texture.Sprite;
 import net.minecraft.client.texture.SpriteAtlasTexture;
 import net.minecraft.entity.Entity;
 import net.minecraft.entity.mob.MobEntity;
+import net.minecraft.entity.player.PlayerEntity;
 import net.minecraft.util.Identifier;
+import net.minecraft.util.math.BlockPos;
 import net.minecraft.util.math.Box;
 import net.minecraft.util.math.MathHelper;
 import net.minecraft.world.World;
@@ -23,83 +24,114 @@ import org.lwjgl.opengl.GL11;
 @Environment(EnvType.CLIENT)
 public abstract class EntityRenderer {
     private static final Identifier SHADOW_TEXTURE = new Identifier("textures/misc/shadow.png");
-    protected EntityRenderDispatcher dispatcher;
-    protected BlockRenderer field_2112 = new BlockRenderer();
+    protected final EntityRenderDispatcher dispatcher;
     protected float shadowSize;
     protected float shadowDarkness = 1.0F;
-    private boolean field_7999 = false;
 
-    public abstract void render(Entity entity, double x, double y, double z, float yaw, float tickDelta);
+    protected EntityRenderer(EntityRenderDispatcher var1) {
+        this.dispatcher = var1;
+    }
+
+    public boolean shouldRender(Entity var1, CameraView var2, double var3, double var5, double var7) {
+        return var1.shouldRender(var3, var5, var7) && (var1.ignoreCameraFrustum || var2.isBoxInFrustum(var1.getBoundingBox()));
+    }
+
+    public void render(Entity var1, double var2, double var4, double var6, float var8, float var9) {
+        this.method_10208(var1, var2, var4, var6);
+    }
+
+    protected void method_10208(Entity var1, double var2, double var4, double var6) {
+        if (this.hasLabel(var1)) {
+            this.renderLabelIfPresent(var1, var1.getName().asFormattedString(), var2, var4, var6, 64);
+        }
+    }
+
+    /**
+     * Determines whether the passed entity should render with a nameplate above its head.
+     * 
+     * <p>Checks for a custom name tag on living entities, and for teams/team visibilities for players.</p>
+     */
+    protected boolean hasLabel(Entity var1) {
+        return var1.shouldRenderName() && var1.hasCustomName();
+    }
+
+    protected void method_10209(Entity var1, double var2, double var4, double var6, String var8, float var9, double var10) {
+        this.renderLabelIfPresent(var1, var8, var2, var4, var6, 64);
+    }
 
     protected abstract Identifier getTexture(Entity entity);
 
-    public boolean method_6916() {
-        return this.field_7999;
+    protected boolean bindTexture(Entity var1) {
+        Identifier var2 = this.getTexture(var1);
+        if (var2 == null) {
+            return false;
+        }
+
+        this.bindTexture(var2);
+        return true;
     }
 
-    protected void method_5746(Entity var1) {
-        this.bindTexture(this.getTexture(var1));
-    }
-
-    protected void bindTexture(Identifier var1) {
+    public void bindTexture(Identifier var1) {
         this.dispatcher.textureManager.bindTexture(var1);
     }
 
     private void renderFire(Entity var1, double var2, double var4, double var6, float var8) {
-        GL11.glDisable(2896);
-        Texture var9 = Blocks.FIRE.method_4772(0);
-        Texture var10 = Blocks.FIRE.method_4772(1);
-        GL11.glPushMatrix();
-        GL11.glTranslatef((float)var2, (float)var4, (float)var6);
-        float var11 = var1.width * 1.4F;
-        GL11.glScalef(var11, var11, var11);
-        Tessellator var12 = Tessellator.INSTANCE;
-        float var13 = 0.5F;
-        float var14 = 0.0F;
-        float var15 = var1.height / var11;
-        float var16 = (float)(var1.y - var1.boundingBox.minY);
-        GL11.glRotatef(-this.dispatcher.yaw, 0.0F, 1.0F, 0.0F);
-        GL11.glTranslatef(0.0F, 0.0F, -0.3F + (int)var15 * 0.02F);
-        GL11.glColor4f(1.0F, 1.0F, 1.0F, 1.0F);
-        float var17 = 0.0F;
-        int var18 = 0;
-        var12.begin();
+        GlStateManager.disableLighting();
+        SpriteAtlasTexture var9 = MinecraftClient.getInstance().getSpriteAtlasTexture();
+        Sprite var10 = var9.getSprite("minecraft:blocks/fire_layer_0");
+        Sprite var11 = var9.getSprite("minecraft:blocks/fire_layer_1");
+        GlStateManager.pushMatrix();
+        GlStateManager.translate((float)var2, (float)var4, (float)var6);
+        float var12 = var1.width * 1.4F;
+        GlStateManager.scale(var12, var12, var12);
+        Tessellator var13 = Tessellator.getInstance();
+        BufferBuilder var14 = var13.getBuffer();
+        float var15 = 0.5F;
+        float var16 = 0.0F;
+        float var17 = var1.height / var12;
+        float var18 = (float)(var1.y - var1.getBoundingBox().minY);
+        GlStateManager.rotate(-this.dispatcher.yaw, 0.0F, 1.0F, 0.0F);
+        GlStateManager.translate(0.0F, 0.0F, -0.3F + (int)var17 * 0.02F);
+        GlStateManager.color(1.0F, 1.0F, 1.0F, 1.0F);
+        float var19 = 0.0F;
+        int var20 = 0;
+        var14.method_21806();
 
-        while (var15 > 0.0F) {
-            Texture var19 = var18 % 2 == 0 ? var9 : var10;
+        while (var17 > 0.0F) {
+            Sprite var21 = var20 % 2 == 0 ? var10 : var11;
             this.bindTexture(SpriteAtlasTexture.BLOCK_ATLAS_TEX);
-            float var20 = var19.getMinU();
-            float var21 = var19.getMinV();
-            float var22 = var19.getMaxU();
-            float var23 = var19.getMaxV();
-            if (var18 / 2 % 2 == 0) {
-                float var24 = var22;
-                var22 = var20;
-                var20 = var24;
+            float var22 = var21.getMinU();
+            float var23 = var21.getMinV();
+            float var24 = var21.getMaxU();
+            float var25 = var21.getMaxV();
+            if (var20 / 2 % 2 == 0) {
+                float var26 = var24;
+                var24 = var22;
+                var22 = var26;
             }
 
-            var12.vertex(var13 - var14, 0.0F - var16, var17, var22, var23);
-            var12.vertex(-var13 - var14, 0.0F - var16, var17, var20, var23);
-            var12.vertex(-var13 - var14, 1.4F - var16, var17, var20, var21);
-            var12.vertex(var13 - var14, 1.4F - var16, var17, var22, var21);
-            var15 -= 0.45F;
-            var16 -= 0.45F;
-            var13 *= 0.9F;
-            var17 += 0.03F;
-            var18++;
+            var14.method_9728(var15 - var16, 0.0F - var18, var19, var24, var25);
+            var14.method_9728(-var15 - var16, 0.0F - var18, var19, var22, var25);
+            var14.method_9728(-var15 - var16, 1.4F - var18, var19, var22, var23);
+            var14.method_9728(var15 - var16, 1.4F - var18, var19, var24, var23);
+            var17 -= 0.45F;
+            var18 -= 0.45F;
+            var15 *= 0.9F;
+            var19 += 0.03F;
+            var20++;
         }
 
-        var12.end();
-        GL11.glPopMatrix();
-        GL11.glEnable(2896);
+        var13.method_9927();
+        GlStateManager.popMatrix();
+        GlStateManager.enableLighting();
     }
 
     private void renderShadow(Entity var1, double var2, double var4, double var6, float var8, float var9) {
-        GL11.glEnable(3042);
-        GL11.glBlendFunc(770, 771);
+        GlStateManager.enableBlend();
+        GlStateManager.blendFunc(770, 771);
         this.dispatcher.textureManager.bindTexture(SHADOW_TEXTURE);
         World var10 = this.getWorld();
-        GL11.glDepthMask(false);
+        GlStateManager.depthMask(false);
         float var11 = this.shadowSize;
         if (var1 instanceof MobEntity) {
             MobEntity var12 = (MobEntity)var1;
@@ -110,7 +142,7 @@ public abstract class EntityRenderer {
         }
 
         double var35 = var1.prevTickX + (var1.x - var1.prevTickX) * var9;
-        double var14 = var1.prevTickY + (var1.y - var1.prevTickY) * var9 + var1.method_2475();
+        double var14 = var1.prevTickY + (var1.y - var1.prevTickY) * var9;
         double var16 = var1.prevTickZ + (var1.z - var1.prevTickZ) * var9;
         int var18 = MathHelper.floor(var35 - var11);
         int var19 = MathHelper.floor(var35 + var11);
@@ -121,147 +153,112 @@ public abstract class EntityRenderer {
         double var24 = var2 - var35;
         double var26 = var4 - var14;
         double var28 = var6 - var16;
-        Tessellator var30 = Tessellator.INSTANCE;
-        var30.begin();
+        Tessellator var30 = Tessellator.getInstance();
+        BufferBuilder var31 = var30.getBuffer();
+        var31.method_21806();
 
-        for (int var31 = var18; var31 <= var19; var31++) {
-            for (int var32 = var20; var32 <= var21; var32++) {
-                for (int var33 = var22; var33 <= var23; var33++) {
-                    Block var34 = var10.getBlock(var31, var32 - 1, var33);
-                    if (var34.getMaterial() != Material.AIR && var10.method_3720(var31, var32, var33) > 3) {
-                        this.method_1525(
-                            var34, var2, var4 + var1.method_2475(), var6, var31, var32, var33, var8, var11, var24, var26 + var1.method_2475(), var28
-                        );
-                    }
-                }
+        for (BlockPos var33 : BlockPos.iterate(new BlockPos(var18, var20, var22), new BlockPos(var19, var21, var23))) {
+            Block var34 = var10.getBlockState(var33.down()).getBlock();
+            if (var34.getBlockType() != -1 && var10.getLightLevelWithNeighbours(var33) > 3) {
+                this.method_10207(var34, var2, var4, var6, var33, var8, var11, var24, var26, var28);
             }
         }
 
-        var30.end();
-        GL11.glColor4f(1.0F, 1.0F, 1.0F, 1.0F);
-        GL11.glDisable(3042);
-        GL11.glDepthMask(true);
+        var30.method_9927();
+        GlStateManager.color(1.0F, 1.0F, 1.0F, 1.0F);
+        GlStateManager.disableBlend();
+        GlStateManager.depthMask(true);
     }
 
     private World getWorld() {
         return this.dispatcher.world;
     }
 
-    private void method_1525(
-        Block var1, double var2, double var4, double var6, int var8, int var9, int var10, float var11, float var12, double var13, double var15, double var17
+    private void method_10207(
+        Block var1, double var2, double var4, double var6, BlockPos var8, float var9, float var10, double var11, double var13, double var15
     ) {
-        Tessellator var19 = Tessellator.INSTANCE;
         if (var1.renderAsNormalBlock()) {
-            double var20 = (var11 - (var4 - (var9 + var15)) / 2.0) * 0.5 * this.getWorld().method_3780(var8, var9, var10);
-            if (!(var20 < 0.0)) {
-                if (var20 > 1.0) {
-                    var20 = 1.0;
+            Tessellator var17 = Tessellator.getInstance();
+            BufferBuilder var18 = var17.getBuffer();
+            double var19 = (var9 - (var4 - (var8.getY() + var13)) / 2.0) * 0.5 * this.getWorld().getBrightness(var8);
+            if (!(var19 < 0.0)) {
+                if (var19 > 1.0) {
+                    var19 = 1.0;
                 }
 
-                var19.color(1.0F, 1.0F, 1.0F, (float)var20);
-                double var22 = var8 + var1.getMinX() + var13;
-                double var24 = var8 + var1.getMaxX() + var13;
-                double var26 = var9 + var1.getMinY() + var15 + 0.015625;
-                double var28 = var10 + var1.getMinZ() + var17;
-                double var30 = var10 + var1.getMaxZ() + var17;
-                float var32 = (float)((var2 - var22) / 2.0 / var12 + 0.5);
-                float var33 = (float)((var2 - var24) / 2.0 / var12 + 0.5);
-                float var34 = (float)((var6 - var28) / 2.0 / var12 + 0.5);
-                float var35 = (float)((var6 - var30) / 2.0 / var12 + 0.5);
-                var19.vertex(var22, var26, var28, var32, var34);
-                var19.vertex(var22, var26, var30, var32, var35);
-                var19.vertex(var24, var26, var30, var33, var35);
-                var19.vertex(var24, var26, var28, var33, var34);
+                var18.method_9731(1.0F, 1.0F, 1.0F, (float)var19);
+                double var21 = var8.getX() + var1.getMinX() + var11;
+                double var23 = var8.getX() + var1.getMaxX() + var11;
+                double var25 = var8.getY() + var1.getMinY() + var13 + 0.015625;
+                double var27 = var8.getZ() + var1.getMinZ() + var15;
+                double var29 = var8.getZ() + var1.getMaxZ() + var15;
+                float var31 = (float)((var2 - var21) / 2.0 / var10 + 0.5);
+                float var32 = (float)((var2 - var23) / 2.0 / var10 + 0.5);
+                float var33 = (float)((var6 - var27) / 2.0 / var10 + 0.5);
+                float var34 = (float)((var6 - var29) / 2.0 / var10 + 0.5);
+                var18.method_9728(var21, var25, var27, var31, var33);
+                var18.method_9728(var21, var25, var29, var31, var34);
+                var18.method_9728(var23, var25, var29, var32, var34);
+                var18.method_9728(var23, var25, var27, var32, var33);
             }
         }
     }
 
     public static void method_1527(Box var0, double var1, double var3, double var5) {
-        GL11.glDisable(3553);
-        Tessellator var7 = Tessellator.INSTANCE;
-        GL11.glColor4f(1.0F, 1.0F, 1.0F, 1.0F);
-        var7.begin();
-        var7.offset(var1, var3, var5);
-        var7.normal(0.0F, 0.0F, -1.0F);
-        var7.vertex(var0.minX, var0.maxY, var0.minZ);
-        var7.vertex(var0.maxX, var0.maxY, var0.minZ);
-        var7.vertex(var0.maxX, var0.minY, var0.minZ);
-        var7.vertex(var0.minX, var0.minY, var0.minZ);
-        var7.normal(0.0F, 0.0F, 1.0F);
-        var7.vertex(var0.minX, var0.minY, var0.maxZ);
-        var7.vertex(var0.maxX, var0.minY, var0.maxZ);
-        var7.vertex(var0.maxX, var0.maxY, var0.maxZ);
-        var7.vertex(var0.minX, var0.maxY, var0.maxZ);
-        var7.normal(0.0F, -1.0F, 0.0F);
-        var7.vertex(var0.minX, var0.minY, var0.minZ);
-        var7.vertex(var0.maxX, var0.minY, var0.minZ);
-        var7.vertex(var0.maxX, var0.minY, var0.maxZ);
-        var7.vertex(var0.minX, var0.minY, var0.maxZ);
-        var7.normal(0.0F, 1.0F, 0.0F);
-        var7.vertex(var0.minX, var0.maxY, var0.maxZ);
-        var7.vertex(var0.maxX, var0.maxY, var0.maxZ);
-        var7.vertex(var0.maxX, var0.maxY, var0.minZ);
-        var7.vertex(var0.minX, var0.maxY, var0.minZ);
-        var7.normal(-1.0F, 0.0F, 0.0F);
-        var7.vertex(var0.minX, var0.minY, var0.maxZ);
-        var7.vertex(var0.minX, var0.maxY, var0.maxZ);
-        var7.vertex(var0.minX, var0.maxY, var0.minZ);
-        var7.vertex(var0.minX, var0.minY, var0.minZ);
-        var7.normal(1.0F, 0.0F, 0.0F);
-        var7.vertex(var0.maxX, var0.minY, var0.minZ);
-        var7.vertex(var0.maxX, var0.maxY, var0.minZ);
-        var7.vertex(var0.maxX, var0.maxY, var0.maxZ);
-        var7.vertex(var0.maxX, var0.minY, var0.maxZ);
-        var7.offset(0.0, 0.0, 0.0);
-        var7.end();
-        GL11.glEnable(3553);
-    }
-
-    public static void method_1526(Box var0) {
-        Tessellator var1 = Tessellator.INSTANCE;
-        var1.begin();
-        var1.vertex(var0.minX, var0.maxY, var0.minZ);
-        var1.vertex(var0.maxX, var0.maxY, var0.minZ);
-        var1.vertex(var0.maxX, var0.minY, var0.minZ);
-        var1.vertex(var0.minX, var0.minY, var0.minZ);
-        var1.vertex(var0.minX, var0.minY, var0.maxZ);
-        var1.vertex(var0.maxX, var0.minY, var0.maxZ);
-        var1.vertex(var0.maxX, var0.maxY, var0.maxZ);
-        var1.vertex(var0.minX, var0.maxY, var0.maxZ);
-        var1.vertex(var0.minX, var0.minY, var0.minZ);
-        var1.vertex(var0.maxX, var0.minY, var0.minZ);
-        var1.vertex(var0.maxX, var0.minY, var0.maxZ);
-        var1.vertex(var0.minX, var0.minY, var0.maxZ);
-        var1.vertex(var0.minX, var0.maxY, var0.maxZ);
-        var1.vertex(var0.maxX, var0.maxY, var0.maxZ);
-        var1.vertex(var0.maxX, var0.maxY, var0.minZ);
-        var1.vertex(var0.minX, var0.maxY, var0.minZ);
-        var1.vertex(var0.minX, var0.minY, var0.maxZ);
-        var1.vertex(var0.minX, var0.maxY, var0.maxZ);
-        var1.vertex(var0.minX, var0.maxY, var0.minZ);
-        var1.vertex(var0.minX, var0.minY, var0.minZ);
-        var1.vertex(var0.maxX, var0.minY, var0.minZ);
-        var1.vertex(var0.maxX, var0.maxY, var0.minZ);
-        var1.vertex(var0.maxX, var0.maxY, var0.maxZ);
-        var1.vertex(var0.maxX, var0.minY, var0.maxZ);
-        var1.end();
-    }
-
-    public void setRenderDispatcher(EntityRenderDispatcher var1) {
-        this.dispatcher = var1;
+        GlStateManager.disableTexture();
+        Tessellator var7 = Tessellator.getInstance();
+        BufferBuilder var8 = var7.getBuffer();
+        GlStateManager.color(1.0F, 1.0F, 1.0F, 1.0F);
+        var8.method_21806();
+        var8.offset(var1, var3, var5);
+        var8.method_21808(0.0F, 0.0F, -1.0F);
+        var8.method_9742(var0.minX, var0.maxY, var0.minZ);
+        var8.method_9742(var0.maxX, var0.maxY, var0.minZ);
+        var8.method_9742(var0.maxX, var0.minY, var0.minZ);
+        var8.method_9742(var0.minX, var0.minY, var0.minZ);
+        var8.method_21808(0.0F, 0.0F, 1.0F);
+        var8.method_9742(var0.minX, var0.minY, var0.maxZ);
+        var8.method_9742(var0.maxX, var0.minY, var0.maxZ);
+        var8.method_9742(var0.maxX, var0.maxY, var0.maxZ);
+        var8.method_9742(var0.minX, var0.maxY, var0.maxZ);
+        var8.method_21808(0.0F, -1.0F, 0.0F);
+        var8.method_9742(var0.minX, var0.minY, var0.minZ);
+        var8.method_9742(var0.maxX, var0.minY, var0.minZ);
+        var8.method_9742(var0.maxX, var0.minY, var0.maxZ);
+        var8.method_9742(var0.minX, var0.minY, var0.maxZ);
+        var8.method_21808(0.0F, 1.0F, 0.0F);
+        var8.method_9742(var0.minX, var0.maxY, var0.maxZ);
+        var8.method_9742(var0.maxX, var0.maxY, var0.maxZ);
+        var8.method_9742(var0.maxX, var0.maxY, var0.minZ);
+        var8.method_9742(var0.minX, var0.maxY, var0.minZ);
+        var8.method_21808(-1.0F, 0.0F, 0.0F);
+        var8.method_9742(var0.minX, var0.minY, var0.maxZ);
+        var8.method_9742(var0.minX, var0.maxY, var0.maxZ);
+        var8.method_9742(var0.minX, var0.maxY, var0.minZ);
+        var8.method_9742(var0.minX, var0.minY, var0.minZ);
+        var8.method_21808(1.0F, 0.0F, 0.0F);
+        var8.method_9742(var0.maxX, var0.minY, var0.minZ);
+        var8.method_9742(var0.maxX, var0.maxY, var0.minZ);
+        var8.method_9742(var0.maxX, var0.maxY, var0.maxZ);
+        var8.method_9742(var0.maxX, var0.minY, var0.maxZ);
+        var8.offset(0.0, 0.0, 0.0);
+        var7.method_9927();
+        GlStateManager.enableTexture();
     }
 
     public void postRender(Entity var1, double var2, double var4, double var6, float var8, float var9) {
-        if (this.dispatcher.options.fancyGraphics && this.shadowSize > 0.0F && !var1.isInvisible()) {
-            double var10 = this.dispatcher.squaredDistanceToCamera(var1.x, var1.y, var1.z);
-            float var12 = (float)((1.0 - var10 / 256.0) * this.shadowDarkness);
-            if (var12 > 0.0F) {
-                this.renderShadow(var1, var2, var4, var6, var12, var9);
+        if (this.dispatcher.options != null) {
+            if (this.dispatcher.options.fancyGraphics && this.shadowSize > 0.0F && !var1.isInvisible() && this.dispatcher.shouldRenderShadows()) {
+                double var10 = this.dispatcher.squaredDistanceToCamera(var1.x, var1.y, var1.z);
+                float var12 = (float)((1.0 - var10 / 256.0) * this.shadowDarkness);
+                if (var12 > 0.0F) {
+                    this.renderShadow(var1, var2, var4, var6, var12, var9);
+                }
             }
-        }
 
-        if (var1.doesRenderOnFire()) {
-            this.renderFire(var1, var2, var4, var6, var9);
+            if (var1.doesRenderOnFire() && (!(var1 instanceof PlayerEntity) || !((PlayerEntity)var1).isSpectator())) {
+                this.renderFire(var1, var2, var4, var6, var9);
+            }
         }
     }
 
@@ -269,51 +266,53 @@ public abstract class EntityRenderer {
         return this.dispatcher.getTextRenderer();
     }
 
-    public void method_5176(TextureRegistry var1) {
-    }
-
     protected void renderLabelIfPresent(Entity var1, String var2, double var3, double var5, double var7, int var9) {
-        double var10 = var1.squaredDistanceTo(this.dispatcher.field_6482);
+        double var10 = var1.squaredDistanceTo(this.dispatcher.field_11098);
         if (!(var10 > var9 * var9)) {
             TextRenderer var12 = this.getFontRenderer();
             float var13 = 1.6F;
             float var14 = 0.016666668F * var13;
-            GL11.glPushMatrix();
-            GL11.glTranslatef((float)var3 + 0.0F, (float)var5 + var1.height + 0.5F, (float)var7);
+            GlStateManager.pushMatrix();
+            GlStateManager.translate((float)var3 + 0.0F, (float)var5 + var1.height + 0.5F, (float)var7);
             GL11.glNormal3f(0.0F, 1.0F, 0.0F);
-            GL11.glRotatef(-this.dispatcher.yaw, 0.0F, 1.0F, 0.0F);
-            GL11.glRotatef(this.dispatcher.pitch, 1.0F, 0.0F, 0.0F);
-            GL11.glScalef(-var14, -var14, var14);
-            GL11.glDisable(2896);
-            GL11.glDepthMask(false);
-            GL11.glDisable(2929);
-            GL11.glEnable(3042);
-            GLX.glBlendFuncSeparate(770, 771, 1, 0);
-            Tessellator var15 = Tessellator.INSTANCE;
-            byte var16 = 0;
+            GlStateManager.rotate(-this.dispatcher.yaw, 0.0F, 1.0F, 0.0F);
+            GlStateManager.rotate(this.dispatcher.pitch, 1.0F, 0.0F, 0.0F);
+            GlStateManager.scale(-var14, -var14, var14);
+            GlStateManager.disableLighting();
+            GlStateManager.depthMask(false);
+            GlStateManager.disableDepthTest();
+            GlStateManager.enableBlend();
+            GlStateManager.blendFuncSeparate(770, 771, 1, 0);
+            Tessellator var15 = Tessellator.getInstance();
+            BufferBuilder var16 = var15.getBuffer();
+            byte var17 = 0;
             if (var2.equals("deadmau5")) {
-                var16 = -10;
+                var17 = -10;
             }
 
-            GL11.glDisable(3553);
-            var15.begin();
-            int var17 = var12.getStringWidth(var2) / 2;
-            var15.color(0.0F, 0.0F, 0.0F, 0.25F);
-            var15.vertex(-var17 - 1, -1 + var16, 0.0);
-            var15.vertex(-var17 - 1, 8 + var16, 0.0);
-            var15.vertex(var17 + 1, 8 + var16, 0.0);
-            var15.vertex(var17 + 1, -1 + var16, 0.0);
-            var15.end();
-            GL11.glEnable(3553);
-            var12.draw(var2, -var12.getStringWidth(var2) / 2, var16, 553648127);
-            GL11.glEnable(2929);
-            GL11.glDepthMask(true);
-            var12.draw(var2, -var12.getStringWidth(var2) / 2, var16, -1);
-            GL11.glEnable(2896);
-            GL11.glDisable(3042);
-            GL11.glColor4f(1.0F, 1.0F, 1.0F, 1.0F);
-            GL11.glPopMatrix();
+            GlStateManager.disableTexture();
+            var16.method_21806();
+            int var18 = var12.getStringWidth(var2) / 2;
+            var16.method_9731(0.0F, 0.0F, 0.0F, 0.25F);
+            var16.method_9742(-var18 - 1, -1 + var17, 0.0);
+            var16.method_9742(-var18 - 1, 8 + var17, 0.0);
+            var16.method_9742(var18 + 1, 8 + var17, 0.0);
+            var16.method_9742(var18 + 1, -1 + var17, 0.0);
+            var15.method_9927();
+            GlStateManager.enableTexture();
+            var12.draw(var2, -var12.getStringWidth(var2) / 2, var17, 553648127);
+            GlStateManager.enableDepthTest();
+            GlStateManager.depthMask(true);
+            var12.draw(var2, -var12.getStringWidth(var2) / 2, var17, -1);
+            GlStateManager.enableLighting();
+            GlStateManager.disableBlend();
+            GlStateManager.color(1.0F, 1.0F, 1.0F, 1.0F);
+            GlStateManager.popMatrix();
         }
+    }
+
+    public EntityRenderDispatcher getRenderManager() {
+        return this.dispatcher;
     }
 }
 

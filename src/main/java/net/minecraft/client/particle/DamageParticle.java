@@ -2,56 +2,66 @@ package net.minecraft.client.particle;
 
 import net.fabricmc.api.EnvType;
 import net.fabricmc.api.Environment;
-import net.minecraft.client.render.Tessellator;
+import net.minecraft.client.render.BufferBuilder;
 import net.minecraft.entity.Entity;
+import net.minecraft.util.math.MathHelper;
 import net.minecraft.world.World;
 
 @Environment(EnvType.CLIENT)
 public class DamageParticle extends Particle {
-    private Entity field_1696;
-    private int field_1697;
-    private int field_1698;
-    private String field_1699;
+    float field_10610;
 
-    public DamageParticle(World var1, Entity var2) {
-        this(var1, var2, "crit");
+    protected DamageParticle(World var1, double var2, double var4, double var6, double var8, double var10, double var12) {
+        this(var1, var2, var4, var6, var8, var10, var12, 1.0F);
     }
 
-    public DamageParticle(World var1, Entity var2, String var3) {
-        super(var1, var2.x, var2.boundingBox.minY + var2.height / 2.0F, var2.z, var2.velocityX, var2.velocityY, var2.velocityZ);
-        this.field_1696 = var2;
-        this.field_1698 = 3;
-        this.field_1699 = var3;
+    protected DamageParticle(World var1, double var2, double var4, double var6, double var8, double var10, double var12, float var14) {
+        super(var1, var2, var4, var6, 0.0, 0.0, 0.0);
+        this.velocityX *= 0.1F;
+        this.velocityY *= 0.1F;
+        this.velocityZ *= 0.1F;
+        this.velocityX += var8 * 0.4;
+        this.velocityY += var10 * 0.4;
+        this.velocityZ += var12 * 0.4;
+        this.red = this.green = this.blue = (float)(Math.random() * 0.3F + 0.6F);
+        this.scale *= 0.75F;
+        this.scale *= var14;
+        this.field_10610 = this.scale;
+        this.maxAge = (int)(6.0 / (Math.random() * 0.8 + 0.6));
+        this.maxAge = (int)(this.maxAge * var14);
+        this.noClip = false;
+        this.setMiscTexture(65);
         this.tick();
     }
 
     @Override
-    public void method_1283(Tessellator var1, float var2, float var3, float var4, float var5, float var6, float var7) {
+    public void draw(BufferBuilder var1, Entity var2, float var3, float var4, float var5, float var6, float var7, float var8) {
+        float var9 = (this.age + var3) / this.maxAge * 32.0F;
+        var9 = MathHelper.clamp(var9, 0.0F, 1.0F);
+        this.scale = this.field_10610 * var9;
+        super.draw(var1, var2, var3, var4, var5, var6, var7, var8);
     }
 
     @Override
     public void tick() {
-        for (int var1 = 0; var1 < 16; var1++) {
-            double var2 = this.random.nextFloat() * 2.0F - 1.0F;
-            double var4 = this.random.nextFloat() * 2.0F - 1.0F;
-            double var6 = this.random.nextFloat() * 2.0F - 1.0F;
-            if (!(var2 * var2 + var4 * var4 + var6 * var6 > 1.0)) {
-                double var8 = this.field_1696.x + var2 * this.field_1696.width / 4.0;
-                double var10 = this.field_1696.boundingBox.minY + this.field_1696.height / 2.0F + var4 * this.field_1696.height / 4.0;
-                double var12 = this.field_1696.z + var6 * this.field_1696.width / 4.0;
-                this.world.spawnParticle(this.field_1699, var8, var10, var12, var2, var4 + 0.2, var6);
-            }
-        }
-
-        this.field_1697++;
-        if (this.field_1697 >= this.field_1698) {
+        this.prevX = this.x;
+        this.prevY = this.y;
+        this.prevZ = this.z;
+        if (this.age++ >= this.maxAge) {
             this.remove();
         }
-    }
 
-    @Override
-    public int getLayer() {
-        return 3;
+        this.move(this.velocityX, this.velocityY, this.velocityZ);
+        this.green = (float)(this.green * 0.96);
+        this.blue = (float)(this.blue * 0.9);
+        this.velocityX *= 0.7F;
+        this.velocityY *= 0.7F;
+        this.velocityZ *= 0.7F;
+        this.velocityY -= 0.02F;
+        if (this.onGround) {
+            this.velocityX *= 0.7F;
+            this.velocityZ *= 0.7F;
+        }
     }
 }
 

@@ -10,9 +10,21 @@ import net.minecraft.world.World;
 
 @Environment(EnvType.CLIENT)
 public abstract class BlockEntityRenderer {
+    protected static final Identifier[] DESTROY_STAGE_TEXTURE = new Identifier[]{
+        new Identifier("textures/blocks/destroy_stage_0.png"),
+        new Identifier("textures/blocks/destroy_stage_1.png"),
+        new Identifier("textures/blocks/destroy_stage_2.png"),
+        new Identifier("textures/blocks/destroy_stage_3.png"),
+        new Identifier("textures/blocks/destroy_stage_4.png"),
+        new Identifier("textures/blocks/destroy_stage_5.png"),
+        new Identifier("textures/blocks/destroy_stage_6.png"),
+        new Identifier("textures/blocks/destroy_stage_7.png"),
+        new Identifier("textures/blocks/destroy_stage_8.png"),
+        new Identifier("textures/blocks/destroy_stage_9.png")
+    };
     protected BlockEntityRenderDispatcher dispatcher;
 
-    public abstract void render(BlockEntity entity, double x, double y, double z, float tickDelta);
+    public abstract void render(BlockEntity blockEntity, double x, double y, double z, float tickDelta, int destroyProgress);
 
     protected void bindTexture(Identifier var1) {
         TextureManager var2 = this.dispatcher.textureManager;
@@ -21,11 +33,12 @@ public abstract class BlockEntityRenderer {
         }
     }
 
-    public void setDispatcher(BlockEntityRenderDispatcher var1) {
-        this.dispatcher = var1;
+    protected World getWorld() {
+        return this.dispatcher.world;
     }
 
-    public void setWorld(World var1) {
+    public void setDispatcher(BlockEntityRenderDispatcher var1) {
+        this.dispatcher = var1;
     }
 
     public TextRenderer getTextRenderer() {

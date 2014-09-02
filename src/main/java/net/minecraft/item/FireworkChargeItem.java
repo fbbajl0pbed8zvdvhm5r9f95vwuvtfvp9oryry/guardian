@@ -3,24 +3,14 @@ package net.minecraft.item;
 import java.util.List;
 import net.fabricmc.api.EnvType;
 import net.fabricmc.api.Environment;
-import net.minecraft.client.Texture;
-import net.minecraft.client.TextureRegistry;
 import net.minecraft.entity.player.PlayerEntity;
 import net.minecraft.nbt.NbtCompound;
 import net.minecraft.nbt.NbtElement;
 import net.minecraft.nbt.NbtIntArray;
 import net.minecraft.util.CommonI18n;
+import net.minecraft.util.DyeColor;
 
 public class FireworkChargeItem extends Item {
-    @Environment(EnvType.CLIENT)
-    private Texture field_6173;
-
-    @Environment(EnvType.CLIENT)
-    @Override
-    public Texture method_3369(int var1, int var2) {
-        return var2 > 0 ? this.field_6173 : super.method_3369(var1, var2);
-    }
-
     @Environment(EnvType.CLIENT)
     @Override
     public int getDisplayColor(ItemStack var1, int var2) {
@@ -29,36 +19,30 @@ public class FireworkChargeItem extends Item {
         }
 
         NbtElement var3 = getExplosionNbt(var1, "Colors");
-        if (var3 != null && var3 instanceof NbtIntArray) {
-            NbtIntArray var4 = (NbtIntArray)var3;
-            int[] var5 = var4.getIntArray();
-            if (var5.length == 1) {
-                return var5[0];
-            }
-
-            int var6 = 0;
-            int var7 = 0;
-            int var8 = 0;
-
-            for (int var12 : var5) {
-                var6 += (var12 & 0xFF0000) >> 16;
-                var7 += (var12 & 0xFF00) >> 8;
-                var8 += (var12 & 0xFF) >> 0;
-            }
-
-            var6 /= var5.length;
-            var7 /= var5.length;
-            var8 /= var5.length;
-            return var6 << 16 | var7 << 8 | var8;
-        } else {
+        if (!(var3 instanceof NbtIntArray)) {
             return 9079434;
         }
-    }
 
-    @Environment(EnvType.CLIENT)
-    @Override
-    public boolean method_3397() {
-        return true;
+        NbtIntArray var4 = (NbtIntArray)var3;
+        int[] var5 = var4.getIntArray();
+        if (var5.length == 1) {
+            return var5[0];
+        }
+
+        int var6 = 0;
+        int var7 = 0;
+        int var8 = 0;
+
+        for (int var12 : var5) {
+            var6 += (var12 & 0xFF0000) >> 16;
+            var7 += (var12 & 0xFF00) >> 8;
+            var8 += (var12 & 0xFF) >> 0;
+        }
+
+        var6 /= var5.length;
+        var7 /= var5.length;
+        var8 /= var5.length;
+        return var6 << 16 | var7 << 8 | var8;
     }
 
     @Environment(EnvType.CLIENT)
@@ -106,10 +90,10 @@ public class FireworkChargeItem extends Item {
                 var4 = false;
                 boolean var10 = false;
 
-                for (int var11 = 0; var11 < 16; var11++) {
+                for (int var11 = 0; var11 < DyeItem.COLORS.length; var11++) {
                     if (var9 == DyeItem.COLORS[var11]) {
                         var10 = true;
-                        var5 = var5 + CommonI18n.translate("item.fireworksCharge." + DyeItem.field_4196[var11]);
+                        var5 = var5 + CommonI18n.translate("item.fireworksCharge." + DyeColor.getById(var11).getTranslationKey());
                         break;
                     }
                 }
@@ -138,7 +122,7 @@ public class FireworkChargeItem extends Item {
                 for (int var12 = 0; var12 < 16; var12++) {
                     if (var21 == DyeItem.COLORS[var12]) {
                         var22 = true;
-                        var16 = var16 + CommonI18n.translate("item.fireworksCharge." + DyeItem.field_4196[var12]);
+                        var16 = var16 + CommonI18n.translate("item.fireworksCharge." + DyeColor.getById(var12).getTranslationKey());
                         break;
                     }
                 }
@@ -160,13 +144,6 @@ public class FireworkChargeItem extends Item {
         if (var17) {
             var1.add(CommonI18n.translate("item.fireworksCharge.flicker"));
         }
-    }
-
-    @Environment(EnvType.CLIENT)
-    @Override
-    public void registerTextures(TextureRegistry var1) {
-        super.registerTextures(var1);
-        this.field_6173 = var1.registerTexture(this.getTextureName() + "_overlay");
     }
 }
 

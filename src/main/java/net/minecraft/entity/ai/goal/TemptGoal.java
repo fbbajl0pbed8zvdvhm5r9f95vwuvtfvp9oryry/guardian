@@ -1,6 +1,7 @@
 package net.minecraft.entity.ai.goal;
 
 import net.minecraft.entity.PathAwareEntity;
+import net.minecraft.entity.ai.pathing.MobNavigation;
 import net.minecraft.entity.player.PlayerEntity;
 import net.minecraft.item.Item;
 import net.minecraft.item.ItemStack;
@@ -26,6 +27,9 @@ public class TemptGoal extends Goal {
         this.food = var4;
         this.canBeScared = var5;
         this.setCategoryBits(3);
+        if (!(var1.getNavigation() instanceof MobNavigation)) {
+            throw new IllegalArgumentException("Unsupported mob type for TemptGoal");
+        }
     }
 
     @Override
@@ -74,8 +78,8 @@ public class TemptGoal extends Goal {
         this.lastPlayerY = this.closestPlayer.y;
         this.lastPlayerZ = this.closestPlayer.z;
         this.active = true;
-        this.field_3620 = this.mob.getNavigation().method_2771();
-        this.mob.getNavigation().method_2780(false);
+        this.field_3620 = ((MobNavigation)this.mob.getNavigation()).method_11032();
+        ((MobNavigation)this.mob.getNavigation()).method_11027(false);
     }
 
     @Override
@@ -84,7 +88,7 @@ public class TemptGoal extends Goal {
         this.mob.getNavigation().stop();
         this.cooldown = 100;
         this.active = false;
-        this.mob.getNavigation().method_2780(this.field_3620);
+        ((MobNavigation)this.mob.getNavigation()).method_11027(this.field_3620);
     }
 
     @Override

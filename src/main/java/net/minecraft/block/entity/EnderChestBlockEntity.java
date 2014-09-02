@@ -2,45 +2,48 @@ package net.minecraft.block.entity;
 
 import net.minecraft.block.Blocks;
 import net.minecraft.entity.player.PlayerEntity;
+import net.minecraft.util.Tickable;
 
-public class EnderChestBlockEntity extends BlockEntity {
+public class EnderChestBlockEntity extends BlockEntity implements Tickable {
     public float animationProgress;
     public float lastAnimationProgress;
     public int viewerCount;
     private int ticks;
 
     @Override
-    public void method_545() {
-        super.method_545();
+    public void tick() {
         if (++this.ticks % 20 * 4 == 0) {
-            this.world.method_3654(this.x, this.y, this.z, Blocks.ENDERCHEST, 1, this.viewerCount);
+            this.world.addBlockAction(this.pos, Blocks.ENDERCHEST, 1, this.viewerCount);
         }
 
         this.lastAnimationProgress = this.animationProgress;
-        float var1 = 0.1F;
+        int var1 = this.pos.getX();
+        int var2 = this.pos.getY();
+        int var3 = this.pos.getZ();
+        float var4 = 0.1F;
         if (this.viewerCount > 0 && this.animationProgress == 0.0F) {
-            double var2 = this.x + 0.5;
-            double var4 = this.z + 0.5;
-            this.world.playSound(var2, this.y + 0.5, var4, "random.chestopen", 0.5F, this.world.random.nextFloat() * 0.1F + 0.9F);
+            double var5 = var1 + 0.5;
+            double var7 = var3 + 0.5;
+            this.world.playSound(var5, var2 + 0.5, var7, "random.chestopen", 0.5F, this.world.random.nextFloat() * 0.1F + 0.9F);
         }
 
         if (this.viewerCount == 0 && this.animationProgress > 0.0F || this.viewerCount > 0 && this.animationProgress < 1.0F) {
-            float var8 = this.animationProgress;
+            float var11 = this.animationProgress;
             if (this.viewerCount > 0) {
-                this.animationProgress += var1;
+                this.animationProgress += var4;
             } else {
-                this.animationProgress -= var1;
+                this.animationProgress -= var4;
             }
 
             if (this.animationProgress > 1.0F) {
                 this.animationProgress = 1.0F;
             }
 
-            float var3 = 0.5F;
-            if (this.animationProgress < var3 && var8 >= var3) {
-                double var9 = this.x + 0.5;
-                double var6 = this.z + 0.5;
-                this.world.playSound(var9, this.y + 0.5, var6, "random.chestclosed", 0.5F, this.world.random.nextFloat() * 0.1F + 0.9F);
+            float var6 = 0.5F;
+            if (this.animationProgress < var6 && var11 >= var6) {
+                double var12 = var1 + 0.5;
+                double var9 = var3 + 0.5;
+                this.world.playSound(var12, var2 + 0.5, var9, "random.chestclosed", 0.5F, this.world.random.nextFloat() * 0.1F + 0.9F);
             }
 
             if (this.animationProgress < 0.0F) {
@@ -67,16 +70,18 @@ public class EnderChestBlockEntity extends BlockEntity {
 
     public void onOpen() {
         this.viewerCount++;
-        this.world.method_3654(this.x, this.y, this.z, Blocks.ENDERCHEST, 1, this.viewerCount);
+        this.world.addBlockAction(this.pos, Blocks.ENDERCHEST, 1, this.viewerCount);
     }
 
     public void onClose() {
         this.viewerCount--;
-        this.world.method_3654(this.x, this.y, this.z, Blocks.ENDERCHEST, 1, this.viewerCount);
+        this.world.addBlockAction(this.pos, Blocks.ENDERCHEST, 1, this.viewerCount);
     }
 
     public boolean canPlayerUse(PlayerEntity var1) {
-        return this.world.getBlockEntity(this.x, this.y, this.z) != this ? false : !(var1.squaredDistanceTo(this.x + 0.5, this.y + 0.5, this.z + 0.5) > 64.0);
+        return this.world.getBlockEntity(this.pos) != this
+            ? false
+            : !(var1.squaredDistanceTo(this.pos.getX() + 0.5, this.pos.getY() + 0.5, this.pos.getZ() + 0.5) > 64.0);
     }
 }
 

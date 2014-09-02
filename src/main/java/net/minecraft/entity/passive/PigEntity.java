@@ -12,6 +12,7 @@ import net.minecraft.entity.ai.goal.PlayerControlGoal;
 import net.minecraft.entity.ai.goal.SwimGoal;
 import net.minecraft.entity.ai.goal.TemptGoal;
 import net.minecraft.entity.ai.goal.WanderAroundGoal;
+import net.minecraft.entity.ai.pathing.MobNavigation;
 import net.minecraft.entity.attribute.EntityAttributes;
 import net.minecraft.entity.mob.ZombiePigmanEntity;
 import net.minecraft.entity.player.PlayerEntity;
@@ -19,6 +20,7 @@ import net.minecraft.item.Item;
 import net.minecraft.item.ItemStack;
 import net.minecraft.item.Items;
 import net.minecraft.nbt.NbtCompound;
+import net.minecraft.util.math.BlockPos;
 import net.minecraft.world.World;
 
 public class PigEntity extends AnimalEntity {
@@ -27,7 +29,7 @@ public class PigEntity extends AnimalEntity {
     public PigEntity(World var1) {
         super(var1);
         this.setBounds(0.9F, 0.9F);
-        this.getNavigation().method_2780(true);
+        ((MobNavigation)this.getNavigation()).method_11027(true);
         this.goals.add(0, new SwimGoal(this));
         this.goals.add(1, new EscapeDangerGoal(this, 1.25));
         this.goals.add(2, this.playerControlGoal = new PlayerControlGoal(this, 0.3F));
@@ -41,20 +43,10 @@ public class PigEntity extends AnimalEntity {
     }
 
     @Override
-    public boolean method_2608() {
-        return true;
-    }
-
-    @Override
     protected void initializeAttributes() {
         super.initializeAttributes();
         this.initializeAttribute(EntityAttributes.GENERIC_MAX_HEALTH).setBaseValue(10.0);
         this.initializeAttribute(EntityAttributes.GENERIC_MOVEMENT_SPEED).setBaseValue(0.25);
-    }
-
-    @Override
-    protected void creatureTick() {
-        super.creatureTick();
     }
 
     @Override
@@ -97,7 +89,7 @@ public class PigEntity extends AnimalEntity {
     }
 
     @Override
-    protected void method_2494(int var1, int var2, int var3, Block var4) {
+    protected void playStepSound(BlockPos var1, Block var2) {
         this.playSound("mob.pig.step", 0.15F, 1.0F);
     }
 
@@ -161,8 +153,8 @@ public class PigEntity extends AnimalEntity {
     }
 
     @Override
-    protected void method_2490(float var1) {
-        super.method_2490(var1);
+    public void handleFallDamage(float var1, float var2) {
+        super.handleFallDamage(var1, var2);
         if (var1 > 5.0F && this.rider instanceof PlayerEntity) {
             ((PlayerEntity)this.rider).incrementStat(AchievementsAndCriterions.FLY_PIG);
         }

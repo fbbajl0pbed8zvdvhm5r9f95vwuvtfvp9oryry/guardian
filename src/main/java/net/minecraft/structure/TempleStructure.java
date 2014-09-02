@@ -1,6 +1,6 @@
 package net.minecraft.structure;
 
-import java.util.ArrayList;
+import com.google.common.collect.Lists;
 import java.util.Arrays;
 import java.util.List;
 import java.util.Map;
@@ -8,14 +8,15 @@ import java.util.Random;
 import java.util.Map.Entry;
 import net.minecraft.entity.SpawnEntry;
 import net.minecraft.entity.mob.WitchEntity;
+import net.minecraft.util.math.BlockPos;
 import net.minecraft.util.math.MathHelper;
 import net.minecraft.world.biome.Biome;
 import net.minecraft.world.gen.GeneratorConfig;
 import net.minecraft.world.gen.class_3;
 
 public class TempleStructure extends StructureFeature {
-    private static List BIOMES = Arrays.asList(Biome.DESERT, Biome.DESERT_HILLS, Biome.JUNGLE, Biome.JUNGLE_HILLS, Biome.SWAMPLAND);
-    private List monsterSpawns = new ArrayList();
+    private static final List BIOMES = Arrays.asList(Biome.DESERT, Biome.DESERT_HILLS, Biome.JUNGLE, Biome.JUNGLE_HILLS, Biome.SWAMPLAND);
+    private List monsterSpawns = Lists.newArrayList();
     private int distance = 32;
     private int field_4960 = 8;
 
@@ -60,7 +61,10 @@ public class TempleStructure extends StructureFeature {
         var1 = var3;
         var2 = var4;
         if (var1 == var5 && var2 == var6) {
-            Biome var8 = this.world.getBiomeSource().method_3853(var1 * 16 + 8, var2 * 16 + 8);
+            Biome var8 = this.world.getBiomeSource().getBiomeAt(new BlockPos(var1 * 16 + 8, 0, var2 * 16 + 8));
+            if (var8 == null) {
+                return false;
+            }
 
             for (Biome var10 : BIOMES) {
                 if (var8 == var10) {
@@ -77,11 +81,11 @@ public class TempleStructure extends StructureFeature {
         return new class_3(this.world, this.random, var1, var2);
     }
 
-    public boolean method_5510(int var1, int var2, int var3) {
-        GeneratorConfig var4 = this.method_5516(var1, var2, var3);
-        if (var4 != null && var4 instanceof class_3 && !var4.children.isEmpty()) {
-            StructurePiece var5 = (StructurePiece)var4.children.getFirst();
-            return var5 instanceof class_1284;
+    public boolean isSwampHut(BlockPos var1) {
+        GeneratorConfig var2 = this.getGeneratorConfigAtPos(var1);
+        if (var2 != null && var2 instanceof class_3 && !var2.children.isEmpty()) {
+            StructurePiece var3 = (StructurePiece)var2.children.getFirst();
+            return var3 instanceof class_1284;
         } else {
             return false;
         }

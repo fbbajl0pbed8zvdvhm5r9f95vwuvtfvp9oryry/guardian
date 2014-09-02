@@ -3,31 +3,33 @@ package net.minecraft.block;
 import java.util.Random;
 import net.fabricmc.api.EnvType;
 import net.fabricmc.api.Environment;
+import net.minecraft.class_2180;
+import net.minecraft.class_2553;
 import net.minecraft.block.material.Material;
-import net.minecraft.client.Texture;
-import net.minecraft.client.TextureRegistry;
 import net.minecraft.entity.Entity;
+import net.minecraft.entity.LivingEntity;
 import net.minecraft.entity.player.PlayerEntity;
 import net.minecraft.item.Item;
+import net.minecraft.state.StateManager;
+import net.minecraft.state.property.IntProperty;
+import net.minecraft.util.math.BlockPos;
 import net.minecraft.util.math.Box;
 import net.minecraft.world.World;
 
 public class FarmlandBlock extends Block {
-    @Environment(EnvType.CLIENT)
-    private Texture field_5549;
-    @Environment(EnvType.CLIENT)
-    private Texture field_5550;
+    public static final IntProperty MOISTURE = IntProperty.of("moisture", 0, 7);
 
     protected FarmlandBlock() {
         super(Material.DIRT);
+        this.setDefaultState(this.stateManager.getDefaultState().with(MOISTURE, 0));
         this.setTickRandomly(true);
         this.setBoundingBox(0.0F, 0.0F, 0.0F, 1.0F, 0.9375F, 1.0F);
         this.setOpacity(255);
     }
 
     @Override
-    public Box getBoundingBox(World var1, int var2, int var3, int var4) {
-        return Box.method_22400().method_22403(var2 + 0, var3 + 0, var4 + 0, var2 + 1, var3 + 1, var4 + 1);
+    public Box getCollisionBox(World var1, BlockPos var2, BlockState var3) {
+        return new Box(var2.getX(), var2.getY(), var2.getZ(), var2.getX() + 1, var2.getY() + 1, var2.getZ() + 1);
     }
 
     @Override
@@ -40,64 +42,44 @@ public class FarmlandBlock extends Block {
         return false;
     }
 
-    @Environment(EnvType.CLIENT)
     @Override
-    public Texture getTexture(int var1, int var2) {
-        if (var1 == 1) {
-            return var2 > 0 ? this.field_5549 : this.field_5550;
-        } else {
-            return Blocks.DIRT.getSideTexture(var1);
-        }
-    }
-
-    @Override
-    public void onTick(World var1, int var2, int var3, int var4, Random var5) {
-        if (!this.method_311(var1, var2, var3, var4) && !var1.isBeingRainedOn(var2, var3 + 1, var4)) {
-            int var6 = var1.getBlockData(var2, var3, var4);
-            if (var6 > 0) {
-                var1.method_4718(var2, var3, var4, var6 - 1, 2);
-            } else if (!this.method_310(var1, var2, var3, var4)) {
-                var1.method_4719(var2, var3, var4, Blocks.DIRT);
+    public void onScheduledTick(World var1, BlockPos var2, BlockState var3, Random var4) {
+        int var5 = (Integer)var3.get(MOISTURE);
+        if (!this.isWatered(var1, var2) && !var1.hasRain(var2.up())) {
+            if (var5 > 0) {
+                var1.setBlockState(var2, var3.with(MOISTURE, var5 - 1), 2);
+            } else if (!this.hasCrop(var1, var2)) {
+                var1.setBlockState(var2, Blocks.DIRT.getDefaultState());
             }
-        } else {
-            var1.method_4718(var2, var3, var4, 7, 2);
+        } else if (var5 < 7) {
+            var1.setBlockState(var2, var3.with(MOISTURE, 7), 2);
         }
     }
 
     @Override
-    public void method_417(World var1, int var2, int var3, int var4, Entity var5, float var6) {
-        if (!var1.isClient && var1.random.nextFloat() < var6 - 0.5F) {
-            if (!(var5 instanceof PlayerEntity) && !var1.getGameRules().getBoolean("mobGriefing")) {
-                return;
-            }
-
-            var1.method_4719(var2, var3, var4, Blocks.DIRT);
-        }
-    }
-
-    private boolean method_310(World var1, int var2, int var3, int var4) {
-        byte var5 = 0;
-
-        for (int var6 = var2 - var5; var6 <= var2 + var5; var6++) {
-            for (int var7 = var4 - var5; var7 <= var4 + var5; var7++) {
-                Block var8 = var1.getBlock(var6, var3 + 1, var7);
-                if (var8 == Blocks.WHEAT || var8 == Blocks.MELON_STEM || var8 == Blocks.PUMPKIN_STEM || var8 == Blocks.POTATOES || var8 == Blocks.CARROTS) {
-                    return true;
+    public void onLandedUpon(World var1, BlockPos var2, Entity var3, float var4) {
+        if (var3 instanceof LivingEntity) {
+            if (!var1.isClient && var1.random.nextFloat() < var4 - 0.5F) {
+                if (!(var3 instanceof PlayerEntity) && !var1.getGameRules().getBoolean("mobGriefing")) {
+                    return;
                 }
-            }
-        }
 
-        return false;
+                var1.setBlockState(var2, Blocks.DIRT.getDefaultState());
+            }
+
+            super.onLandedUpon(var1, var2, var3, var4);
+        }
     }
 
-    private boolean method_311(World var1, int var2, int var3, int var4) {
-        for (int var5 = var2 - 4; var5 <= var2 + 4; var5++) {
-            for (int var6 = var3; var6 <= var3 + 1; var6++) {
-                for (int var7 = var4 - 4; var7 <= var4 + 4; var7++) {
-                    if (var1.getBlock(var5, var6, var7).getMaterial() == Material.WATER) {
-                        return true;
-                    }
-                }
+    private boolean hasCrop(World var1, BlockPos var2) {
+        Block var3 = var1.getBlockState(var2.up()).getBlock();
+        return var3 instanceof CropBlock || var3 instanceof StemBlock;
+    }
+
+    private boolean isWatered(World var1, BlockPos var2) {
+        for (class_2553 var4 : BlockPos.mutableIterate(var2.add(-4, 0, -4), var2.add(4, 1, 4))) {
+            if (var1.getBlockState(var4).getBlock().getMaterial() == Material.WATER) {
+                return true;
             }
         }
 
@@ -105,30 +87,37 @@ public class FarmlandBlock extends Block {
     }
 
     @Override
-    public void onNeighborUpdate(World var1, int var2, int var3, int var4, Block var5) {
-        super.onNeighborUpdate(var1, var2, var3, var4, var5);
-        Material var6 = var1.getBlock(var2, var3 + 1, var4).getMaterial();
-        if (var6.isSolid()) {
-            var1.method_4719(var2, var3, var4, Blocks.DIRT);
+    public void neighborUpdate(World var1, BlockPos var2, BlockState var3, Block var4) {
+        super.neighborUpdate(var1, var2, var3, var4);
+        if (var1.getBlockState(var2.up()).getBlock().getMaterial().isSolid()) {
+            var1.setBlockState(var2, Blocks.DIRT.getDefaultState());
         }
     }
 
     @Override
-    public Item method_398(int var1, Random var2, int var3) {
-        return Blocks.DIRT.method_398(0, var2, var3);
+    public Item getDropItem(BlockState var1, Random var2, int var3) {
+        return Blocks.DIRT.getDropItem(Blocks.DIRT.getDefaultState().with(DirtBlock.VARIANT, class_2180.DIRT), var2, var3);
     }
 
     @Environment(EnvType.CLIENT)
     @Override
-    public Item method_407(World var1, int var2, int var3, int var4) {
+    public Item getPickItem(World var1, BlockPos var2) {
         return Item.fromBlock(Blocks.DIRT);
     }
 
-    @Environment(EnvType.CLIENT)
     @Override
-    public void registerTextures(TextureRegistry var1) {
-        this.field_5549 = var1.registerTexture(this.getTextureName() + "_wet");
-        this.field_5550 = var1.registerTexture(this.getTextureName() + "_dry");
+    public BlockState stateFromData(int var1) {
+        return this.getDefaultState().with(MOISTURE, var1 & 7);
+    }
+
+    @Override
+    public int getData(BlockState var1) {
+        return (Integer)var1.get(MOISTURE);
+    }
+
+    @Override
+    protected StateManager appendProperties() {
+        return new StateManager(this, MOISTURE);
     }
 }
 

@@ -5,19 +5,16 @@ import net.fabricmc.api.Environment;
 import net.minecraft.network.Packet;
 import net.minecraft.network.listener.ClientPlayPacketListener;
 import net.minecraft.util.PacketByteBuf;
+import net.minecraft.util.math.BlockPos;
 
-public class SignEditorOpenS2CPacket extends Packet {
-    private int field_8688;
-    private int field_8689;
-    private int field_8690;
+public class SignEditorOpenS2CPacket implements Packet {
+    private BlockPos pos;
 
     public SignEditorOpenS2CPacket() {
     }
 
-    public SignEditorOpenS2CPacket(int var1, int var2, int var3) {
-        this.field_8688 = var1;
-        this.field_8689 = var2;
-        this.field_8690 = var3;
+    public SignEditorOpenS2CPacket(BlockPos var1) {
+        this.pos = var1;
     }
 
     public void apply(ClientPlayPacketListener var1) {
@@ -26,31 +23,17 @@ public class SignEditorOpenS2CPacket extends Packet {
 
     @Override
     public void read(PacketByteBuf var1) {
-        this.field_8688 = var1.readInt();
-        this.field_8689 = var1.readInt();
-        this.field_8690 = var1.readInt();
+        this.pos = var1.readBlockPos();
     }
 
     @Override
     public void write(PacketByteBuf var1) {
-        var1.writeInt(this.field_8688);
-        var1.writeInt(this.field_8689);
-        var1.writeInt(this.field_8690);
+        var1.writeBlockPos(this.pos);
     }
 
     @Environment(EnvType.CLIENT)
-    public int method_7815() {
-        return this.field_8688;
-    }
-
-    @Environment(EnvType.CLIENT)
-    public int method_7816() {
-        return this.field_8689;
-    }
-
-    @Environment(EnvType.CLIENT)
-    public int method_7817() {
-        return this.field_8690;
+    public BlockPos getPos() {
+        return this.pos;
     }
 }
 

@@ -4,6 +4,7 @@ import net.minecraft.entity.Entity;
 import net.minecraft.entity.player.PlayerEntity;
 import net.minecraft.entity.thrown.EnderPearlEntity;
 import net.minecraft.item.itemgroup.ItemGroup;
+import net.minecraft.stat.Stats;
 import net.minecraft.world.World;
 
 public class EnderPearlItem extends Item {
@@ -24,6 +25,7 @@ public class EnderPearlItem extends Item {
             var2.spawnEntity(new EnderPearlEntity(var2, var3));
         }
 
+        var3.incrementStat(Stats.USED[Item.getRawId(this)]);
         return var1;
     }
 }

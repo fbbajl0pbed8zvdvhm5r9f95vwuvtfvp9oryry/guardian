@@ -3,6 +3,7 @@ package net.minecraft.client.render;
 import net.fabricmc.api.EnvType;
 import net.fabricmc.api.Environment;
 import net.minecraft.client.MinecraftClient;
+import net.minecraft.util.math.MathHelper;
 
 @Environment(EnvType.CLIENT)
 public class ClientTickTracker {
@@ -48,14 +49,7 @@ public class ClientTickTracker {
         this.field_1042 = var1;
         double var13 = (var7 - this.field_1041) * this.field_1045;
         this.field_1041 = var7;
-        if (var13 < 0.0) {
-            var13 = 0.0;
-        }
-
-        if (var13 > 1.0) {
-            var13 = 1.0;
-        }
-
+        var13 = MathHelper.clamp(var13, 0.0, 1.0);
         this.lastFrameDuration = (float)(this.lastFrameDuration + var13 * this.speed * this.ticksPerSecond);
         this.ticksThisFrame = (int)this.lastFrameDuration;
         this.lastFrameDuration = this.lastFrameDuration - this.ticksThisFrame;

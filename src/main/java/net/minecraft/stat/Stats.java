@@ -1,7 +1,8 @@
 package net.minecraft.stat;
 
-import java.util.ArrayList;
-import java.util.HashMap;
+import com.google.common.collect.Lists;
+import com.google.common.collect.Maps;
+import com.google.common.collect.Sets;
 import java.util.HashSet;
 import java.util.List;
 import java.util.Map;
@@ -17,18 +18,24 @@ import net.minecraft.recipe.RecipeDispatcher;
 import net.minecraft.recipe.RecipeType;
 import net.minecraft.recipe.SmeltingRecipeRegistry;
 import net.minecraft.text.TranslatableText;
+import net.minecraft.util.Identifier;
 
 public class Stats {
-    protected static Map ID_TO_STAT = new HashMap();
-    public static List ALL = new ArrayList();
-    public static List GENERAL = new ArrayList();
-    public static List ITEM = new ArrayList();
-    public static List MINE = new ArrayList();
+    protected static Map ID_TO_STAT = Maps.newHashMap();
+    public static List ALL = Lists.newArrayList();
+    public static List GENERAL = Lists.newArrayList();
+    public static List ITEM = Lists.newArrayList();
+    public static List MINE = Lists.newArrayList();
     public static Stat GAMES_LEFT = new SimpleStat("stat.leaveGame", new TranslatableText("stat.leaveGame")).localOnly().addStat();
     public static Stat MINUTES_PLAYED = new SimpleStat("stat.playOneMinute", new TranslatableText("stat.playOneMinute"), Stat.TIME_PROVIDER)
         .localOnly()
         .addStat();
+    public static Stat TIME_SINCE_DEATH = new SimpleStat("stat.timeSinceDeath", new TranslatableText("stat.timeSinceDeath"), Stat.TIME_PROVIDER)
+        .localOnly()
+        .addStat();
     public static Stat CM_WALKED = new SimpleStat("stat.walkOneCm", new TranslatableText("stat.walkOneCm"), Stat.DISTANCE_PROVIDER).localOnly().addStat();
+    public static Stat CM_SNEAKED = new SimpleStat("stat.crouchOneCm", new TranslatableText("stat.crouchOneCm"), Stat.DISTANCE_PROVIDER).localOnly().addStat();
+    public static Stat CM_SPRINTED = new SimpleStat("stat.sprintOneCm", new TranslatableText("stat.sprintOneCm"), Stat.DISTANCE_PROVIDER).localOnly().addStat();
     public static Stat CM_SWUM = new SimpleStat("stat.swimOneCm", new TranslatableText("stat.swimOneCm"), Stat.DISTANCE_PROVIDER).localOnly().addStat();
     public static Stat CM_FALLEN = new SimpleStat("stat.fallOneCm", new TranslatableText("stat.fallOneCm"), Stat.DISTANCE_PROVIDER).localOnly().addStat();
     public static Stat CM_CLIMB = new SimpleStat("stat.climbOneCm", new TranslatableText("stat.climbOneCm"), Stat.DISTANCE_PROVIDER).localOnly().addStat();
@@ -51,6 +58,8 @@ public class Stats {
     public static Stat FISH_CAUGHT = new SimpleStat("stat.fishCaught", new TranslatableText("stat.fishCaught")).addStat();
     public static Stat JUNK_FISHED = new SimpleStat("stat.junkFished", new TranslatableText("stat.junkFished")).addStat();
     public static Stat TREASURE_FISHED = new SimpleStat("stat.treasureFished", new TranslatableText("stat.treasureFished")).addStat();
+    public static Stat TIMES_TALKED_TO_VILLAGER = new SimpleStat("stat.talkedToVillager", new TranslatableText("stat.talkedToVillager")).addStat();
+    public static Stat TRADED_WITH_VILLAGER = new SimpleStat("stat.tradedWithVillager", new TranslatableText("stat.tradedWithVillager")).addStat();
     public static final Stat[] BLOCK_STATS = new Stat[4096];
     public static final Stat[] CRAFTING_STATS = new Stat[32000];
     public static final Stat[] USED = new Stat[32000];
@@ -66,7 +75,7 @@ public class Stats {
     }
 
     private static void loadCraftingStats() {
-        HashSet var0 = new HashSet();
+        HashSet var0 = Sets.newHashSet();
 
         for (RecipeType var2 : RecipeDispatcher.getInstance().getAllRecipes()) {
             if (var2.getOutput() != null) {
@@ -74,17 +83,20 @@ public class Stats {
             }
         }
 
-        for (ItemStack var6 : SmeltingRecipeRegistry.getInstance().getRecipeMap().values()) {
-            var0.add(var6.getItem());
+        for (ItemStack var7 : SmeltingRecipeRegistry.getInstance().getRecipeMap().values()) {
+            var0.add(var7.getItem());
         }
 
-        for (Item var7 : var0) {
-            if (var7 != null) {
-                int var3 = Item.getRawId(var7);
-                CRAFTING_STATS[var3] = new CraftingStat(
-                        "stat.craftItem." + var3, new TranslatableText("stat.craftItem", new ItemStack(var7).toHoverableText()), var7
-                    )
-                    .addStat();
+        for (Item var8 : var0) {
+            if (var8 != null) {
+                int var3 = Item.getRawId(var8);
+                String var4 = method_10801(var8);
+                if (var4 != null) {
+                    CRAFTING_STATS[var3] = new CraftingStat(
+                            "stat.craftItem.", var4, new TranslatableText("stat.craftItem", new ItemStack(var8).toHoverableText()), var8
+                        )
+                        .addStat();
+                }
             }
         }
 
@@ -93,14 +105,16 @@ public class Stats {
 
     private static void loadBlockStats() {
         for (Block var1 : Block.REGISTRY) {
-            if (Item.fromBlock(var1) != null) {
-                int var2 = Block.getIdByBlock(var1);
-                if (var1.hasStats()) {
-                    BLOCK_STATS[var2] = new CraftingStat(
-                            "stat.mineBlock." + var2, new TranslatableText("stat.mineBlock", new ItemStack(var1).toHoverableText()), Item.fromBlock(var1)
+            Item var2 = Item.fromBlock(var1);
+            if (var2 != null) {
+                int var3 = Block.getIdByBlock(var1);
+                String var4 = method_10801(var2);
+                if (var4 != null && var1.hasStats()) {
+                    BLOCK_STATS[var3] = new CraftingStat(
+                            "stat.mineBlock.", var4, new TranslatableText("stat.mineBlock", new ItemStack(var1).toHoverableText()), var2
                         )
                         .addStat();
-                    MINE.add((CraftingStat)BLOCK_STATS[var2]);
+                    MINE.add((CraftingStat)BLOCK_STATS[var3]);
                 }
             }
         }
@@ -112,10 +126,13 @@ public class Stats {
         for (Item var1 : Item.REGISTRY) {
             if (var1 != null) {
                 int var2 = Item.getRawId(var1);
-                USED[var2] = new CraftingStat("stat.useItem." + var2, new TranslatableText("stat.useItem", new ItemStack(var1).toHoverableText()), var1)
-                    .addStat();
-                if (!(var1 instanceof BlockItem)) {
-                    ITEM.add((CraftingStat)USED[var2]);
+                String var3 = method_10801(var1);
+                if (var3 != null) {
+                    USED[var2] = new CraftingStat("stat.useItem.", var3, new TranslatableText("stat.useItem", new ItemStack(var1).toHoverableText()), var1)
+                        .addStat();
+                    if (!(var1 instanceof BlockItem)) {
+                        ITEM.add((CraftingStat)USED[var2]);
+                    }
                 }
             }
         }
@@ -127,9 +144,10 @@ public class Stats {
         for (Item var1 : Item.REGISTRY) {
             if (var1 != null) {
                 int var2 = Item.getRawId(var1);
-                if (var1.isDamageable()) {
+                String var3 = method_10801(var1);
+                if (var3 != null && var1.isDamageable()) {
                     BROKEN[var2] = new CraftingStat(
-                            "stat.breakItem." + var2, new TranslatableText("stat.breakItem", new ItemStack(var1).toHoverableText()), var1
+                            "stat.breakItem.", var3, new TranslatableText("stat.breakItem", new ItemStack(var1).toHoverableText()), var1
                         )
                         .addStat();
                 }
@@ -137,6 +155,11 @@ public class Stats {
         }
 
         method_8293(BROKEN);
+    }
+
+    private static String method_10801(Item var0) {
+        Identifier var1 = (Identifier)Item.REGISTRY.getIdentifier(var0);
+        return var1 != null ? var1.toString().replace(':', '.') : null;
     }
 
     private static void method_8293(Stat[] var0) {
@@ -149,9 +172,9 @@ public class Stats {
         method_8294(var0, Blocks.POWERED_COMPARATOR, Blocks.UNPOWERED_COMPARATOR);
         method_8294(var0, Blocks.REDSTONE_TORCH, Blocks.UNLIT_REDSTONE_TORCH);
         method_8294(var0, Blocks.LIT_REDSTONE_LAMP, Blocks.REDSTONE_LAMP);
-        method_8294(var0, Blocks.RED_MUSHROOM, Blocks.BROWN_MUSHROOM);
         method_8294(var0, Blocks.DOUBLE_STONE_SLAB, Blocks.STONE_SLAB);
         method_8294(var0, Blocks.DOUBLE_WOODEN_SLAB, Blocks.WOODEN_SLAB);
+        method_8294(var0, Blocks.DOUBLE_STONE_SLAB2, Blocks.STONE_SLAB2);
         method_8294(var0, Blocks.GRASS, Blocks.DIRT);
         method_8294(var0, Blocks.FARMLAND, Blocks.DIRT);
     }

@@ -5,13 +5,16 @@ import net.fabricmc.api.EnvType;
 import net.fabricmc.api.Environment;
 import net.minecraft.block.Block;
 import net.minecraft.block.Blocks;
+import net.minecraft.client.particle.ParticleType;
 import net.minecraft.entity.Entity;
 import net.minecraft.entity.LivingEntity;
 import net.minecraft.entity.player.PlayerEntity;
 import net.minecraft.entity.projectile.Projectile;
 import net.minecraft.nbt.NbtCompound;
+import net.minecraft.util.Identifier;
 import net.minecraft.util.hit.BlockHitResult;
 import net.minecraft.util.hit.HitResultType;
+import net.minecraft.util.math.BlockPos;
 import net.minecraft.util.math.Box;
 import net.minecraft.util.math.MathHelper;
 import net.minecraft.util.math.Vec3d;
@@ -41,7 +44,7 @@ public abstract class ThrowableEntity extends Entity implements Projectile {
     @Environment(EnvType.CLIENT)
     @Override
     public boolean shouldRender(double var1) {
-        double var3 = this.boundingBox.getAverage() * 4.0;
+        double var3 = this.getBoundingBox().getAverage() * 4.0;
         var3 *= 64.0;
         return var1 < var3 * var3;
     }
@@ -55,7 +58,6 @@ public abstract class ThrowableEntity extends Entity implements Projectile {
         this.y -= 0.1F;
         this.z = this.z - MathHelper.sin(this.yaw / 180.0F * (float) Math.PI) * 0.16F;
         this.updatePosition(this.x, this.y, this.z);
-        this.heightOffset = 0.0F;
         float var3 = 0.4F;
         this.velocityX = -MathHelper.sin(this.yaw / 180.0F * (float) Math.PI) * MathHelper.cos(this.pitch / 180.0F * (float) Math.PI) * var3;
         this.velocityZ = MathHelper.cos(this.yaw / 180.0F * (float) Math.PI) * MathHelper.cos(this.pitch / 180.0F * (float) Math.PI) * var3;
@@ -68,7 +70,6 @@ public abstract class ThrowableEntity extends Entity implements Projectile {
         this.inGroundTime = 0;
         this.setBounds(0.25F, 0.25F);
         this.updatePosition(var2, var4, var6);
-        this.heightOffset = 0.0F;
     }
 
     protected float method_3234() {
@@ -111,7 +112,7 @@ public abstract class ThrowableEntity extends Entity implements Projectile {
         }
 
         if (this.inGround) {
-            if (this.world.getBlock(this.blockX, this.blockY, this.blockZ) == this.inBlock) {
+            if (this.world.getBlockState(new BlockPos(this.blockX, this.blockY, this.blockZ)).getBlock() == this.inBlock) {
                 this.inGroundTime++;
                 if (this.inGroundTime == 1200) {
                     this.remove();
@@ -130,18 +131,18 @@ public abstract class ThrowableEntity extends Entity implements Projectile {
             this.field_4079++;
         }
 
-        Vec3d var1 = this.world.method_22399().method_22408(this.x, this.y, this.z);
-        Vec3d var2 = this.world.method_22399().method_22408(this.x + this.velocityX, this.y + this.velocityY, this.z + this.velocityZ);
+        Vec3d var1 = new Vec3d(this.x, this.y, this.z);
+        Vec3d var2 = new Vec3d(this.x + this.velocityX, this.y + this.velocityY, this.z + this.velocityZ);
         BlockHitResult var3 = this.world.rayTrace(var1, var2);
-        var1 = this.world.method_22399().method_22408(this.x, this.y, this.z);
-        var2 = this.world.method_22399().method_22408(this.x + this.velocityX, this.y + this.velocityY, this.z + this.velocityZ);
+        var1 = new Vec3d(this.x, this.y, this.z);
+        var2 = new Vec3d(this.x + this.velocityX, this.y + this.velocityY, this.z + this.velocityZ);
         if (var3 != null) {
-            var2 = this.world.method_22399().method_22408(var3.pos.x, var3.pos.y, var3.pos.z);
+            var2 = new Vec3d(var3.pos.x, var3.pos.y, var3.pos.z);
         }
 
         if (!this.world.isClient) {
             Entity var4 = null;
-            List var5 = this.world.getEntitiesIn(this, this.boundingBox.stretch(this.velocityX, this.velocityY, this.velocityZ).expand(1.0, 1.0, 1.0));
+            List var5 = this.world.getEntitiesIn(this, this.getBoundingBox().stretch(this.velocityX, this.velocityY, this.velocityZ).expand(1.0, 1.0, 1.0));
             double var6 = 0.0;
             LivingEntity var8 = this.getOwner();
 
@@ -149,7 +150,7 @@ public abstract class ThrowableEntity extends Entity implements Projectile {
                 Entity var10 = (Entity)var5.get(var9);
                 if (var10.collides() && (var10 != var8 || this.field_4079 >= 5)) {
                     float var11 = 0.3F;
-                    Box var12 = var10.boundingBox.expand(var11, var11, var11);
+                    Box var12 = var10.getBoundingBox().expand(var11, var11, var11);
                     BlockHitResult var13 = var12.method_585(var1, var2);
                     if (var13 != null) {
                         double var14 = var1.distanceTo(var13.pos);
@@ -167,8 +168,8 @@ public abstract class ThrowableEntity extends Entity implements Projectile {
         }
 
         if (var3 != null) {
-            if (var3.hitResult == HitResultType.BLOCK && this.world.getBlock(var3.x, var3.y, var3.z) == Blocks.NETHER_PORTAL) {
-                this.enterNetherPortal();
+            if (var3.hitResult == HitResultType.BLOCK && this.world.getBlockState(var3.getBlockPos()).getBlock() == Blocks.NETHER_PORTAL) {
+                this.method_10957();
             } else {
                 this.onCollision(var3);
             }
@@ -205,8 +206,8 @@ public abstract class ThrowableEntity extends Entity implements Projectile {
             for (int var7 = 0; var7 < 4; var7++) {
                 float var21 = 0.25F;
                 this.world
-                    .spawnParticle(
-                        "bubble",
+                    .addParticle(
+                        ParticleType.BUBBLE,
                         this.x - this.velocityX * var21,
                         this.y - this.velocityY * var21,
                         this.z - this.velocityZ * var21,
@@ -250,10 +251,11 @@ public abstract class ThrowableEntity extends Entity implements Projectile {
         var1.putShort("xTile", (short)this.blockX);
         var1.putShort("yTile", (short)this.blockY);
         var1.putShort("zTile", (short)this.blockZ);
-        var1.putByte("inTile", (byte)Block.getIdByBlock(this.inBlock));
+        Identifier var2 = (Identifier)Block.REGISTRY.getIdentifier(this.inBlock);
+        var1.putString("inTile", var2 == null ? "" : var2.toString());
         var1.putByte("shake", (byte)this.shake);
         var1.putByte("inGround", (byte)(this.inGround ? 1 : 0));
-        if ((this.ownerName == null || this.ownerName.length() == 0) && this.field_6932 != null && this.field_6932 instanceof PlayerEntity) {
+        if ((this.ownerName == null || this.ownerName.length() == 0) && this.field_6932 instanceof PlayerEntity) {
             this.ownerName = this.field_6932.getTranslationKey();
         }
 
@@ -265,19 +267,18 @@ public abstract class ThrowableEntity extends Entity implements Projectile {
         this.blockX = var1.getShort("xTile");
         this.blockY = var1.getShort("yTile");
         this.blockZ = var1.getShort("zTile");
-        this.inBlock = Block.getById(var1.getByte("inTile") & 255);
+        if (var1.contains("inTile", 8)) {
+            this.inBlock = Block.get(var1.getString("inTile"));
+        } else {
+            this.inBlock = Block.getById(var1.getByte("inTile") & 255);
+        }
+
         this.shake = var1.getByte("shake") & 255;
         this.inGround = var1.getByte("inGround") == 1;
         this.ownerName = var1.getString("ownerName");
         if (this.ownerName != null && this.ownerName.length() == 0) {
             this.ownerName = null;
         }
-    }
-
-    @Environment(EnvType.CLIENT)
-    @Override
-    public float method_2475() {
-        return 0.0F;
     }
 
     public LivingEntity getOwner() {

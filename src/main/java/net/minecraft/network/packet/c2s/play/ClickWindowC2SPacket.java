@@ -2,13 +2,12 @@ package net.minecraft.network.packet.c2s.play;
 
 import net.fabricmc.api.EnvType;
 import net.fabricmc.api.Environment;
-import net.minecraft.item.Item;
 import net.minecraft.item.ItemStack;
 import net.minecraft.network.Packet;
 import net.minecraft.network.listener.ServerPlayPacketListener;
 import net.minecraft.util.PacketByteBuf;
 
-public class ClickWindowC2SPacket extends Packet {
+public class ClickWindowC2SPacket implements Packet {
     private int syncId;
     private int slot;
     private int button;
@@ -51,22 +50,6 @@ public class ClickWindowC2SPacket extends Packet {
         var1.writeShort(this.transactionId);
         var1.writeByte(this.actionType);
         var1.writeItemStack(this.selectedStack);
-    }
-
-    @Override
-    public String dataToString() {
-        return this.selectedStack != null
-            ? String.format(
-                "id=%d, slot=%d, button=%d, type=%d, itemid=%d, itemcount=%d, itemaux=%d",
-                this.syncId,
-                this.slot,
-                this.button,
-                this.actionType,
-                Item.getRawId(this.selectedStack.getItem()),
-                this.selectedStack.count,
-                this.selectedStack.getData()
-            )
-            : String.format("id=%d, slot=%d, button=%d, type=%d, itemid=-1", this.syncId, this.slot, this.button, this.actionType);
     }
 
     public int getSyncId() {

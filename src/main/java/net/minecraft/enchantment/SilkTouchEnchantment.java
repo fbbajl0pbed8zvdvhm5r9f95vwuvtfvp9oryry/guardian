@@ -2,10 +2,11 @@ package net.minecraft.enchantment;
 
 import net.minecraft.item.ItemStack;
 import net.minecraft.item.Items;
+import net.minecraft.util.Identifier;
 
 public class SilkTouchEnchantment extends Enchantment {
-    protected SilkTouchEnchantment(int var1, int var2) {
-        super(var1, var2, EnchantmentTarget.DIGGER);
+    protected SilkTouchEnchantment(int var1, Identifier var2, int var3) {
+        super(var1, var2, var3, EnchantmentTarget.DIGGER);
         this.setName("untouching");
     }
 

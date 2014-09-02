@@ -7,13 +7,14 @@ public class class_2029 extends EntityS2CPacket {
         this.rotate = true;
     }
 
-    public class_2029(int var1, byte var2, byte var3, byte var4, byte var5, byte var6) {
+    public class_2029(int var1, byte var2, byte var3, byte var4, byte var5, byte var6, boolean var7) {
         super(var1);
         this.x = var2;
         this.y = var3;
         this.z = var4;
         this.yaw = var5;
         this.pitch = var6;
+        this.onGround = var7;
         this.rotate = true;
     }
 
@@ -25,6 +26,7 @@ public class class_2029 extends EntityS2CPacket {
         this.z = var1.readByte();
         this.yaw = var1.readByte();
         this.pitch = var1.readByte();
+        this.onGround = var1.readBoolean();
     }
 
     @Override
@@ -35,11 +37,7 @@ public class class_2029 extends EntityS2CPacket {
         var1.writeByte(this.z);
         var1.writeByte(this.yaw);
         var1.writeByte(this.pitch);
-    }
-
-    @Override
-    public String dataToString() {
-        return super.dataToString() + String.format(", xa=%d, ya=%d, za=%d, yRot=%d, xRot=%d", this.x, this.y, this.z, this.yaw, this.pitch);
+        var1.writeBoolean(this.onGround);
     }
 }
 

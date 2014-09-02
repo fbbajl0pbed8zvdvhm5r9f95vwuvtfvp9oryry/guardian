@@ -1,10 +1,11 @@
 package net.minecraft.entity.effect;
 
 import net.minecraft.entity.attribute.AttributeModifier;
+import net.minecraft.util.Identifier;
 
 public class CombatStatusEffect extends StatusEffect {
-    protected CombatStatusEffect(int var1, boolean var2, int var3) {
-        super(var1, var2, var3);
+    protected CombatStatusEffect(int var1, Identifier var2, boolean var3, int var4) {
+        super(var1, var2, var3, var4);
     }
 
     @Override

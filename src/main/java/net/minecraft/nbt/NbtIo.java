@@ -1,8 +1,7 @@
 package net.minecraft.nbt;
 
 import java.io.BufferedInputStream;
-import java.io.ByteArrayInputStream;
-import java.io.ByteArrayOutputStream;
+import java.io.BufferedOutputStream;
 import java.io.DataInput;
 import java.io.DataInputStream;
 import java.io.DataOutput;
@@ -26,43 +25,20 @@ public class NbtIo {
         DataInputStream var1 = new DataInputStream(new BufferedInputStream(new GZIPInputStream(var0)));
 
         try {
-            return method_7362(var1);
+            return read(var1, PositionTracker.DEFAULT);
         } finally {
             var1.close();
         }
     }
 
     public static void writeCompressed(NbtCompound var0, OutputStream var1) {
-        DataOutputStream var2 = new DataOutputStream(new GZIPOutputStream(var1));
+        DataOutputStream var2 = new DataOutputStream(new BufferedOutputStream(new GZIPOutputStream(var1)));
 
         try {
             write(var0, var2);
         } finally {
             var2.close();
         }
-    }
-
-    public static NbtCompound method_7366(byte[] var0) {
-        DataInputStream var1 = new DataInputStream(new BufferedInputStream(new GZIPInputStream(new ByteArrayInputStream(var0))));
-
-        try {
-            return method_7362(var1);
-        } finally {
-            var1.close();
-        }
-    }
-
-    public static byte[] writeCompressed(NbtCompound var0) {
-        ByteArrayOutputStream var1 = new ByteArrayOutputStream();
-        DataOutputStream var2 = new DataOutputStream(new GZIPOutputStream(var1));
-
-        try {
-            write(var0, var2);
-        } finally {
-            var2.close();
-        }
-
-        return var1.toByteArray();
     }
 
     @Environment(EnvType.CLIENT)
@@ -96,7 +72,7 @@ public class NbtIo {
     }
 
     @Environment(EnvType.CLIENT)
-    public static NbtCompound method_7365(File var0) {
+    public static NbtCompound read(File var0) {
         if (!var0.exists()) {
             return null;
         }
@@ -104,16 +80,20 @@ public class NbtIo {
         DataInputStream var1 = new DataInputStream(new FileInputStream(var0));
 
         try {
-            return method_7362(var1);
+            return read(var1, PositionTracker.DEFAULT);
         } finally {
             var1.close();
         }
     }
 
-    public static NbtCompound method_7362(DataInput var0) {
-        NbtElement var1 = method_7361(var0, 0);
-        if (var1 instanceof NbtCompound) {
-            return (NbtCompound)var1;
+    public static NbtCompound read(DataInputStream var0) {
+        return read(var0, PositionTracker.DEFAULT);
+    }
+
+    public static NbtCompound read(DataInput var0, PositionTracker var1) {
+        NbtElement var2 = read(var0, 0, var1);
+        if (var2 instanceof NbtCompound) {
+            return (NbtCompound)var2;
         } else {
             throw new IOException("Root tag must be a named compound tag");
         }
@@ -131,24 +111,24 @@ public class NbtIo {
         }
     }
 
-    private static NbtElement method_7361(DataInput var0, int var1) {
-        byte var2 = var0.readByte();
-        if (var2 == 0) {
+    private static NbtElement read(DataInput var0, int var1, PositionTracker var2) {
+        byte var3 = var0.readByte();
+        if (var3 == 0) {
             return new NbtEnd();
         }
 
         var0.readUTF();
-        NbtElement var3 = NbtElement.createFromType(var2);
+        NbtElement var4 = NbtElement.createFromType(var3);
 
         try {
-            var3.read(var0, var1);
-            return var3;
-        } catch (IOException var7) {
-            CrashReport var5 = CrashReport.create(var7, "Loading NBT data");
-            CrashReportSection var6 = var5.addElement("NBT Tag");
-            var6.add("Tag name", "[UNNAMED TAG]");
-            var6.add("Tag type", var2);
-            throw new CrashException(var5);
+            var4.read(var0, var1, var2);
+            return var4;
+        } catch (IOException var8) {
+            CrashReport var6 = CrashReport.create(var8, "Loading NBT data");
+            CrashReportSection var7 = var6.addElement("NBT Tag");
+            var7.add("Tag name", "[UNNAMED TAG]");
+            var7.add("Tag type", var3);
+            throw new CrashException(var6);
         }
     }
 }

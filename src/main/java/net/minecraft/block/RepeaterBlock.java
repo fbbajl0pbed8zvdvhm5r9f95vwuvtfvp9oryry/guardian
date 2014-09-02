@@ -3,63 +3,77 @@ package net.minecraft.block;
 import java.util.Random;
 import net.fabricmc.api.EnvType;
 import net.fabricmc.api.Environment;
+import net.minecraft.client.particle.ParticleType;
 import net.minecraft.entity.player.PlayerEntity;
 import net.minecraft.item.Item;
 import net.minecraft.item.Items;
+import net.minecraft.state.StateManager;
+import net.minecraft.state.property.BooleanProperty;
+import net.minecraft.state.property.IntProperty;
+import net.minecraft.util.math.BlockPos;
+import net.minecraft.util.math.Direction;
 import net.minecraft.world.BlockView;
 import net.minecraft.world.World;
 
 public class RepeaterBlock extends AbstractRedstoneGateBlock {
-    public static final double[] field_274 = new double[]{-0.0625, 0.0625, 0.1875, 0.3125};
-    private static final int[] field_275 = new int[]{1, 2, 3, 4};
+    public static final BooleanProperty LOCKED = BooleanProperty.of("locked");
+    public static final IntProperty DELAY = IntProperty.of("delay", 1, 4);
 
     protected RepeaterBlock(boolean var1) {
         super(var1);
+        this.setDefaultState(this.stateManager.getDefaultState().with(FACING, Direction.NORTH).with(DELAY, 1).with(LOCKED, false));
     }
 
     @Override
-    public boolean onActivated(World var1, int var2, int var3, int var4, PlayerEntity var5, int var6, float var7, float var8, float var9) {
-        int var10 = var1.getBlockData(var2, var3, var4);
-        int var11 = (var10 & 12) >> 2;
-        var11 = var11 + 1 << 2 & 12;
-        var1.method_4718(var2, var3, var4, var11 | var10 & 3, 3);
+    public BlockState getBlockState(BlockState var1, BlockView var2, BlockPos var3) {
+        return var1.with(LOCKED, this.isLocked(var2, var3, var1));
+    }
+
+    @Override
+    public boolean onUse(World var1, BlockPos var2, BlockState var3, PlayerEntity var4, Direction var5, float var6, float var7, float var8) {
+        if (!var4.abilities.allowModifyWorld) {
+            return false;
+        }
+
+        var1.setBlockState(var2, var3.withDefaultValue(DELAY), 3);
         return true;
     }
 
     @Override
-    protected int setInternalTickDelay(int var1) {
-        return field_275[(var1 & 12) >> 2] * 2;
+    protected int getUpdateDelayInternal(BlockState var1) {
+        return (Integer)var1.get(DELAY) * 2;
     }
 
     @Override
-    protected AbstractRedstoneGateBlock POWERED_COMPARATOR() {
-        return Blocks.POWERED_REPEATER;
+    protected BlockState getPoweredState(BlockState var1) {
+        Integer var2 = (Integer)var1.get(DELAY);
+        Boolean var3 = (Boolean)var1.get(LOCKED);
+        Direction var4 = (Direction)var1.get(FACING);
+        return Blocks.POWERED_REPEATER.getDefaultState().with(FACING, var4).with(DELAY, var2).with(LOCKED, var3);
     }
 
     @Override
-    protected AbstractRedstoneGateBlock UNPOWERED_COMPARATOR() {
-        return Blocks.UNPOWERED_REPEATER;
+    protected BlockState getUnpoweredState(BlockState var1) {
+        Integer var2 = (Integer)var1.get(DELAY);
+        Boolean var3 = (Boolean)var1.get(LOCKED);
+        Direction var4 = (Direction)var1.get(FACING);
+        return Blocks.UNPOWERED_REPEATER.getDefaultState().with(FACING, var4).with(DELAY, var2).with(LOCKED, var3);
     }
 
     @Override
-    public Item method_398(int var1, Random var2, int var3) {
+    public Item getDropItem(BlockState var1, Random var2, int var3) {
         return Items.REPEATER;
     }
 
     @Environment(EnvType.CLIENT)
     @Override
-    public Item method_407(World var1, int var2, int var3, int var4) {
+    public Item getPickItem(World var1, BlockPos var2) {
         return Items.REPEATER;
     }
 
     @Override
-    public int getBlockType() {
-        return 15;
-    }
-
-    @Override
-    public boolean isLocked(BlockView var1, int var2, int var3, int var4, int var5) {
-        return this.method_4761(var1, var2, var3, var4, var5) > 0;
+    public boolean isLocked(BlockView var1, BlockPos var2, BlockState var3) {
+        return this.getMaxInputLevelSides(var1, var2, var3) > 0;
     }
 
     @Override
@@ -67,56 +81,47 @@ public class RepeaterBlock extends AbstractRedstoneGateBlock {
         return isRedstoneGate(var1);
     }
 
-    @Override
-    public void method_411(World var1, int var2, int var3, int var4, Block var5, int var6) {
-        super.method_411(var1, var2, var3, var4, var5, var6);
-        this.method_4766(var1, var2, var3, var4);
-    }
-
     @Environment(EnvType.CLIENT)
     @Override
-    public void spawnParticles(World var1, int var2, int var3, int var4, Random var5) {
+    public void randomDisplayTick(World var1, BlockPos var2, BlockState var3, Random var4) {
         if (this.powered) {
-            int var6 = var1.getBlockData(var2, var3, var4);
-            int var7 = getRotation(var6);
-            double var8 = var2 + 0.5F + (var5.nextFloat() - 0.5F) * 0.2;
-            double var10 = var3 + 0.4F + (var5.nextFloat() - 0.5F) * 0.2;
-            double var12 = var4 + 0.5F + (var5.nextFloat() - 0.5F) * 0.2;
-            double var14 = 0.0;
-            double var16 = 0.0;
-            if (var5.nextInt(2) == 0) {
-                switch (var7) {
-                    case 0:
-                        var16 = -0.3125;
-                        break;
-                    case 1:
-                        var14 = 0.3125;
-                        break;
-                    case 2:
-                        var16 = 0.3125;
-                        break;
-                    case 3:
-                        var14 = -0.3125;
-                }
-            } else {
-                int var18 = (var6 & 12) >> 2;
-                switch (var7) {
-                    case 0:
-                        var16 = field_274[var18];
-                        break;
-                    case 1:
-                        var14 = -field_274[var18];
-                        break;
-                    case 2:
-                        var16 = -field_274[var18];
-                        break;
-                    case 3:
-                        var14 = field_274[var18];
-                }
+            Direction var5 = (Direction)var3.get(FACING);
+            double var6 = var2.getX() + 0.5F + (var4.nextFloat() - 0.5F) * 0.2;
+            double var8 = var2.getY() + 0.4F + (var4.nextFloat() - 0.5F) * 0.2;
+            double var10 = var2.getZ() + 0.5F + (var4.nextFloat() - 0.5F) * 0.2;
+            float var12 = -5.0F;
+            if (var4.nextBoolean()) {
+                var12 = (Integer)var3.get(DELAY) * 2 - 1;
             }
 
-            var1.spawnParticle("reddust", var8 + var14, var10, var12 + var16, 0.0, 0.0, 0.0);
+            var12 /= 16.0F;
+            double var13 = var12 * var5.getOffsetX();
+            double var15 = var12 * var5.getOffsetZ();
+            var1.addParticle(ParticleType.REDSTONE, var6 + var13, var8, var10 + var15, 0.0, 0.0, 0.0);
         }
+    }
+
+    @Override
+    public void onBreaking(World var1, BlockPos var2, BlockState var3) {
+        super.onBreaking(var1, var2, var3);
+        this.updateTarget(var1, var2, var3);
+    }
+
+    @Override
+    public BlockState stateFromData(int var1) {
+        return this.getDefaultState().with(FACING, Direction.fromHorizontal(var1)).with(LOCKED, false).with(DELAY, 1 + (var1 >> 2));
+    }
+
+    @Override
+    public int getData(BlockState var1) {
+        int var2 = 0;
+        var2 |= ((Direction)var1.get(FACING)).getHorizontal();
+        return var2 | (Integer)var1.get(DELAY) - 1 << 2;
+    }
+
+    @Override
+    protected StateManager appendProperties() {
+        return new StateManager(this, FACING, DELAY, LOCKED);
     }
 }
 

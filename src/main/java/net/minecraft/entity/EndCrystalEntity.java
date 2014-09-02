@@ -5,6 +5,7 @@ import net.fabricmc.api.Environment;
 import net.minecraft.block.Blocks;
 import net.minecraft.entity.damage.DamageSource;
 import net.minecraft.nbt.NbtCompound;
+import net.minecraft.util.math.BlockPos;
 import net.minecraft.util.math.MathHelper;
 import net.minecraft.world.World;
 import net.minecraft.world.dimension.TheEndDimension;
@@ -17,7 +18,6 @@ public class EndCrystalEntity extends Entity {
         super(var1);
         this.inanimate = true;
         this.setBounds(2.0F, 2.0F);
-        this.heightOffset = this.height / 2.0F;
         this.field_3738 = 5;
         this.endCrystalAge = this.random.nextInt(100000);
     }
@@ -48,8 +48,8 @@ public class EndCrystalEntity extends Entity {
         int var1 = MathHelper.floor(this.x);
         int var2 = MathHelper.floor(this.y);
         int var3 = MathHelper.floor(this.z);
-        if (this.world.dimension instanceof TheEndDimension && this.world.getBlock(var1, var2, var3) != Blocks.FIRE) {
-            this.world.method_4719(var1, var2, var3, Blocks.FIRE);
+        if (this.world.dimension instanceof TheEndDimension && this.world.getBlockState(new BlockPos(var1, var2, var3)).getBlock() != Blocks.FIRE) {
+            this.world.setBlockState(new BlockPos(var1, var2, var3), Blocks.FIRE.getDefaultState());
         }
     }
 
@@ -66,15 +66,9 @@ public class EndCrystalEntity extends Entity {
         return true;
     }
 
-    @Environment(EnvType.CLIENT)
-    @Override
-    public float method_2475() {
-        return 0.0F;
-    }
-
     @Override
     public boolean damage(DamageSource var1, float var2) {
-        if (this.method_4447()) {
+        if (this.isInvulnerableTo(var1)) {
             return false;
         }
 

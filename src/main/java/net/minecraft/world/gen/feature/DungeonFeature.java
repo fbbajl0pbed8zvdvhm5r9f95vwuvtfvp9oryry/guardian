@@ -1,16 +1,26 @@
 package net.minecraft.world.gen.feature;
 
+import com.google.common.collect.Lists;
+import java.util.List;
 import java.util.Random;
+import net.minecraft.class_2560;
 import net.minecraft.block.Blocks;
+import net.minecraft.block.entity.BlockEntity;
 import net.minecraft.block.entity.ChestBlockEntity;
 import net.minecraft.block.entity.MobSpawnerBlockEntity;
 import net.minecraft.block.material.Material;
 import net.minecraft.item.Items;
 import net.minecraft.util.WeightedRandomChestContent;
+import net.minecraft.util.math.BlockPos;
+import net.minecraft.util.math.Direction;
 import net.minecraft.world.World;
+import org.apache.logging.log4j.LogManager;
+import org.apache.logging.log4j.Logger;
 
 public class DungeonFeature extends Feature {
-    private static final WeightedRandomChestContent[] field_6231 = new WeightedRandomChestContent[]{
+    private static final Logger LOGGER = LogManager.getLogger();
+    private static final String[] spawnableMobs = new String[]{"Skeleton", "Zombie", "Zombie", "Spider"};
+    private static final List lootTable = Lists.newArrayList(
         new WeightedRandomChestContent(Items.SADDLE, 0, 1, 1, 10),
         new WeightedRandomChestContent(Items.IRON_INGOT, 0, 1, 4, 10),
         new WeightedRandomChestContent(Items.BREAD, 0, 1, 1, 10),
@@ -20,96 +30,91 @@ public class DungeonFeature extends Feature {
         new WeightedRandomChestContent(Items.BUCKET, 0, 1, 1, 10),
         new WeightedRandomChestContent(Items.GOLDEN_APPLE, 0, 1, 1, 1),
         new WeightedRandomChestContent(Items.REDSTONE, 0, 1, 4, 10),
-        new WeightedRandomChestContent(Items.RECORD_13, 0, 1, 1, 10),
-        new WeightedRandomChestContent(Items.RECORD_CAT, 0, 1, 1, 10),
+        new WeightedRandomChestContent(Items.RECORD_13, 0, 1, 1, 4),
+        new WeightedRandomChestContent(Items.RECORD_CAT, 0, 1, 1, 4),
         new WeightedRandomChestContent(Items.NAME_TAG, 0, 1, 1, 10),
         new WeightedRandomChestContent(Items.GOLDEN_HORSE_ARMOR, 0, 1, 1, 2),
         new WeightedRandomChestContent(Items.IRON_HORSE_ARMOR, 0, 1, 1, 5),
         new WeightedRandomChestContent(Items.DIAMOND_HORSE_ARMOR, 0, 1, 1, 1)
-    };
+    );
 
     @Override
-    public boolean method_4028(World var1, Random var2, int var3, int var4, int var5) {
-        byte var6 = 3;
-        int var7 = var2.nextInt(2) + 2;
-        int var8 = var2.nextInt(2) + 2;
-        int var9 = 0;
+    public boolean generate(World var1, Random var2, BlockPos var3) {
+        byte var4 = 3;
+        int var5 = var2.nextInt(2) + 2;
+        int var6 = -var5 - 1;
+        int var7 = var5 + 1;
+        byte var8 = -1;
+        byte var9 = 4;
+        int var10 = var2.nextInt(2) + 2;
+        int var11 = -var10 - 1;
+        int var12 = var10 + 1;
+        int var13 = 0;
 
-        for (int var10 = var3 - var7 - 1; var10 <= var3 + var7 + 1; var10++) {
-            for (int var11 = var4 - 1; var11 <= var4 + var6 + 1; var11++) {
-                for (int var12 = var5 - var8 - 1; var12 <= var5 + var8 + 1; var12++) {
-                    Material var13 = var1.getBlock(var10, var11, var12).getMaterial();
-                    if (var11 == var4 - 1 && !var13.isSolid()) {
+        for (int var14 = var6; var14 <= var7; var14++) {
+            for (int var15 = -1; var15 <= 4; var15++) {
+                for (int var16 = var11; var16 <= var12; var16++) {
+                    BlockPos var17 = var3.add(var14, var15, var16);
+                    Material var18 = var1.getBlockState(var17).getBlock().getMaterial();
+                    boolean var19 = var18.isSolid();
+                    if (var15 == -1 && !var19) {
                         return false;
                     }
 
-                    if (var11 == var4 + var6 + 1 && !var13.isSolid()) {
+                    if (var15 == 4 && !var19) {
                         return false;
                     }
 
-                    if ((var10 == var3 - var7 - 1 || var10 == var3 + var7 + 1 || var12 == var5 - var8 - 1 || var12 == var5 + var8 + 1)
-                        && var11 == var4
-                        && var1.isAir(var10, var11, var12)
-                        && var1.isAir(var10, var11 + 1, var12)) {
-                        var9++;
+                    if ((var14 == var6 || var14 == var7 || var16 == var11 || var16 == var12) && var15 == 0 && var1.isAir(var17) && var1.isAir(var17.up())) {
+                        var13++;
                     }
                 }
             }
         }
 
-        if (var9 >= 1 && var9 <= 5) {
-            for (int var18 = var3 - var7 - 1; var18 <= var3 + var7 + 1; var18++) {
-                for (int var21 = var4 + var6; var21 >= var4 - 1; var21--) {
-                    for (int var23 = var5 - var8 - 1; var23 <= var5 + var8 + 1; var23++) {
-                        if (var18 != var3 - var7 - 1
-                            && var21 != var4 - 1
-                            && var23 != var5 - var8 - 1
-                            && var18 != var3 + var7 + 1
-                            && var21 != var4 + var6 + 1
-                            && var23 != var5 + var8 + 1) {
-                            var1.method_4722(var18, var21, var23);
-                        } else if (var21 >= 0 && !var1.getBlock(var18, var21 - 1, var23).getMaterial().isSolid()) {
-                            var1.method_4722(var18, var21, var23);
-                        } else if (var1.getBlock(var18, var21, var23).getMaterial().isSolid()) {
-                            if (var21 == var4 - 1 && var2.nextInt(4) != 0) {
-                                var1.setBlock(var18, var21, var23, Blocks.MOSSY_COBBLESTONE, 0, 2);
+        if (var13 >= 1 && var13 <= 5) {
+            for (int var23 = var6; var23 <= var7; var23++) {
+                for (int var26 = 3; var26 >= -1; var26--) {
+                    for (int var28 = var11; var28 <= var12; var28++) {
+                        BlockPos var30 = var3.add(var23, var26, var28);
+                        if (var23 != var6 && var26 != -1 && var28 != var11 && var23 != var7 && var26 != 4 && var28 != var12) {
+                            if (var1.getBlockState(var30).getBlock() != Blocks.CHEST) {
+                                var1.setAir(var30);
+                            }
+                        } else if (var30.getY() >= 0 && !var1.getBlockState(var30.down()).getBlock().getMaterial().isSolid()) {
+                            var1.setAir(var30);
+                        } else if (var1.getBlockState(var30).getBlock().getMaterial().isSolid() && var1.getBlockState(var30).getBlock() != Blocks.CHEST) {
+                            if (var26 == -1 && var2.nextInt(4) != 0) {
+                                var1.setBlockState(var30, Blocks.MOSSY_COBBLESTONE.getDefaultState(), 2);
                             } else {
-                                var1.setBlock(var18, var21, var23, Blocks.COBBLESTONE, 0, 2);
+                                var1.setBlockState(var30, Blocks.COBBLESTONE.getDefaultState(), 2);
                             }
                         }
                     }
                 }
             }
 
-            for (int var19 = 0; var19 < 2; var19++) {
-                for (int var22 = 0; var22 < 3; var22++) {
-                    int var24 = var3 + var2.nextInt(var7 * 2 + 1) - var7;
-                    int var25 = var4;
-                    int var14 = var5 + var2.nextInt(var8 * 2 + 1) - var8;
-                    if (var1.isAir(var24, var25, var14)) {
-                        int var15 = 0;
-                        if (var1.getBlock(var24 - 1, var25, var14).getMaterial().isSolid()) {
-                            var15++;
+            for (int var24 = 0; var24 < 2; var24++) {
+                for (int var27 = 0; var27 < 3; var27++) {
+                    int var29 = var3.getX() + var2.nextInt(var5 * 2 + 1) - var5;
+                    int var31 = var3.getY();
+                    int var32 = var3.getZ() + var2.nextInt(var10 * 2 + 1) - var10;
+                    BlockPos var33 = new BlockPos(var29, var31, var32);
+                    if (var1.isAir(var33)) {
+                        int var20 = 0;
+
+                        for (Direction var22 : class_2560.HORIZONTAL) {
+                            if (var1.getBlockState(var33.offset(var22)).getBlock().getMaterial().isSolid()) {
+                                var20++;
+                            }
                         }
 
-                        if (var1.getBlock(var24 + 1, var25, var14).getMaterial().isSolid()) {
-                            var15++;
-                        }
-
-                        if (var1.getBlock(var24, var25, var14 - 1).getMaterial().isSolid()) {
-                            var15++;
-                        }
-
-                        if (var1.getBlock(var24, var25, var14 + 1).getMaterial().isSolid()) {
-                            var15++;
-                        }
-
-                        if (var15 == 1) {
-                            var1.setBlock(var24, var25, var14, Blocks.CHEST, 0, 2);
-                            WeightedRandomChestContent[] var16 = WeightedRandomChestContent.union(field_6231, Items.ENCHANTED_BOOK.getLootTable(var2));
-                            ChestBlockEntity var17 = (ChestBlockEntity)var1.getBlockEntity(var24, var25, var14);
-                            if (var17 != null) {
-                                WeightedRandomChestContent.generateLoot(var2, var16, var17, 8);
+                        if (var20 == 1) {
+                            var1.setBlockState(var33, Blocks.CHEST.changeFacing(var1, var33, Blocks.CHEST.getDefaultState()), 2);
+                            List var34 = WeightedRandomChestContent.combineLootTables(lootTable, Items.ENCHANTED_BOOK.getLootTable(var2));
+                            BlockEntity var35 = var1.getBlockEntity(var33);
+                            if (var35 instanceof ChestBlockEntity) {
+                                WeightedRandomChestContent.fillInventory(var2, var34, (ChestBlockEntity)var35, 8);
                             }
                             break;
                         }
@@ -117,12 +122,12 @@ public class DungeonFeature extends Feature {
                 }
             }
 
-            var1.setBlock(var3, var4, var5, Blocks.SPAWNER, 0, 2);
-            MobSpawnerBlockEntity var20 = (MobSpawnerBlockEntity)var1.getBlockEntity(var3, var4, var5);
-            if (var20 != null) {
-                var20.getLogic().setEntityId(this.getRandomSpawnerMob(var2));
+            var1.setBlockState(var3, Blocks.SPAWNER.getDefaultState(), 2);
+            BlockEntity var25 = var1.getBlockEntity(var3);
+            if (var25 instanceof MobSpawnerBlockEntity) {
+                ((MobSpawnerBlockEntity)var25).getLogic().setEntityId(this.getRandomSpawnerMob(var2));
             } else {
-                System.err.println("Failed to fetch mob spawner entity at (" + var3 + ", " + var4 + ", " + var5 + ")");
+                LOGGER.error("Failed to fetch mob spawner entity at (" + var3.getX() + ", " + var3.getY() + ", " + var3.getZ() + ")");
             }
 
             return true;
@@ -132,16 +137,7 @@ public class DungeonFeature extends Feature {
     }
 
     private String getRandomSpawnerMob(Random var1) {
-        int var2 = var1.nextInt(4);
-        if (var2 == 0) {
-            return "Skeleton";
-        } else if (var2 == 1) {
-            return "Zombie";
-        } else if (var2 == 2) {
-            return "Zombie";
-        } else {
-            return var2 == 3 ? "Spider" : "";
-        }
+        return spawnableMobs[var1.nextInt(spawnableMobs.length)];
     }
 }
 

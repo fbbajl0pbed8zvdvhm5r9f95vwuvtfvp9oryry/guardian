@@ -5,6 +5,7 @@ import java.util.UUID;
 import net.fabricmc.api.EnvType;
 import net.fabricmc.api.Environment;
 import net.minecraft.block.material.Material;
+import net.minecraft.client.particle.ParticleType;
 import net.minecraft.entity.LivingEntity;
 import net.minecraft.entity.ai.RangedAttackMob;
 import net.minecraft.entity.ai.goal.FollowTargetGoal;
@@ -39,13 +40,15 @@ public class WitchEntity extends HostileEntity implements RangedAttackMob {
 
     public WitchEntity(World var1) {
         super(var1);
+        this.setBounds(0.6F, 1.95F);
         this.goals.add(1, new SwimGoal(this));
         this.goals.add(2, new ProjectileAttackGoal(this, 1.0, 60, 10.0F));
         this.goals.add(2, new WanderAroundGoal(this, 1.0));
+        this.goals.add(2, this.field_22424);
         this.goals.add(3, new LookAtEntityGoal(this, PlayerEntity.class, 8.0F));
         this.goals.add(3, new LookAroundGoal(this));
         this.attackGoals.add(1, new RevengeGoal(this, false));
-        this.attackGoals.add(2, new FollowTargetGoal(this, PlayerEntity.class, 0, true));
+        this.attackGoals.add(2, new FollowTargetGoal(this, PlayerEntity.class, true));
     }
 
     @Override
@@ -56,17 +59,17 @@ public class WitchEntity extends HostileEntity implements RangedAttackMob {
 
     @Override
     protected String getAmbientSound() {
-        return "mob.witch.idle";
+        return null;
     }
 
     @Override
     protected String getHurtSound() {
-        return "mob.witch.hurt";
+        return null;
     }
 
     @Override
     protected String getDeathSound() {
-        return "mob.witch.death";
+        return null;
     }
 
     public void method_4556(boolean var1) {
@@ -82,11 +85,6 @@ public class WitchEntity extends HostileEntity implements RangedAttackMob {
         super.initializeAttributes();
         this.initializeAttribute(EntityAttributes.GENERIC_MAX_HEALTH).setBaseValue(26.0);
         this.initializeAttribute(EntityAttributes.GENERIC_MOVEMENT_SPEED).setBaseValue(0.25);
-    }
-
-    @Override
-    public boolean method_2608() {
-        return true;
     }
 
     @Override
@@ -152,10 +150,10 @@ public class WitchEntity extends HostileEntity implements RangedAttackMob {
         if (var1 == 15) {
             for (int var2 = 0; var2 < this.random.nextInt(35) + 10; var2++) {
                 this.world
-                    .spawnParticle(
-                        "witchMagic",
+                    .addParticle(
+                        ParticleType.WITCH_SPELL,
                         this.x + this.random.nextGaussian() * 0.13F,
-                        this.boundingBox.maxY + 0.5 + this.random.nextGaussian() * 0.13F,
+                        this.getBoundingBox().maxY + 0.5 + this.random.nextGaussian() * 0.13F,
                         this.z + this.random.nextGaussian() * 0.13F,
                         0.0,
                         0.0,
@@ -202,22 +200,28 @@ public class WitchEntity extends HostileEntity implements RangedAttackMob {
     public void rangedAttack(LivingEntity var1, float var2) {
         if (!this.method_4557()) {
             PotionEntity var3 = new PotionEntity(this.world, this, 32732);
+            double var4 = var1.y + var1.getEyeHeight() - 1.1F;
             var3.pitch -= -20.0F;
-            double var4 = var1.x + var1.velocityX - this.x;
-            double var6 = var1.y + var1.getEyeHeight() - 1.1F - this.y;
-            double var8 = var1.z + var1.velocityZ - this.z;
-            float var10 = MathHelper.sqrt(var4 * var4 + var8 * var8);
-            if (var10 >= 8.0F && !var1.hasStatusEffect(StatusEffect.SLOWNESS)) {
+            double var6 = var1.x + var1.velocityX - this.x;
+            double var8 = var4 - this.y;
+            double var10 = var1.z + var1.velocityZ - this.z;
+            float var12 = MathHelper.sqrt(var6 * var6 + var10 * var10);
+            if (var12 >= 8.0F && !var1.hasStatusEffect(StatusEffect.SLOWNESS)) {
                 var3.setPotionValue(32698);
             } else if (var1.getHealth() >= 8.0F && !var1.hasStatusEffect(StatusEffect.POISON)) {
                 var3.setPotionValue(32660);
-            } else if (var10 <= 3.0F && !var1.hasStatusEffect(StatusEffect.WEAKNESS) && this.random.nextFloat() < 0.25F) {
+            } else if (var12 <= 3.0F && !var1.hasStatusEffect(StatusEffect.WEAKNESS) && this.random.nextFloat() < 0.25F) {
                 var3.setPotionValue(32696);
             }
 
-            var3.setVelocity(var4, var6 + var10 * 0.2F, var8, 0.75F, 8.0F);
+            var3.setVelocity(var6, var8 + var12 * 0.2F, var10, 0.75F, 8.0F);
             this.world.spawnEntity(var3);
         }
+    }
+
+    @Override
+    public float getEyeHeight() {
+        return 1.62F;
     }
 }
 

@@ -6,16 +6,17 @@ import com.google.common.collect.HashMultimap;
 import com.google.common.collect.Lists;
 import com.google.common.collect.Maps;
 import com.google.common.collect.Multimap;
+import io.netty.util.internal.ThreadLocalRandom;
 import java.net.MalformedURLException;
 import java.net.URL;
 import java.util.Iterator;
 import java.util.List;
 import java.util.Map;
-import java.util.UUID;
 import java.util.Map.Entry;
 import net.fabricmc.api.EnvType;
 import net.fabricmc.api.Environment;
-import net.minecraft.client.class_1685;
+import net.minecraft.class_4850;
+import net.minecraft.class_4852;
 import net.minecraft.client.option.GameOptions;
 import net.minecraft.entity.player.PlayerEntity;
 import net.minecraft.util.Identifier;
@@ -66,7 +67,7 @@ public class SoundSystem {
     private synchronized void start() {
         if (!this.started) {
             try {
-                new Thread(new class_1906(this), "Sound Library Loader").start();
+                new Thread(new class_4850(this), "Sound Library Loader").start();
             } catch (RuntimeException var2) {
                 LOGGER.error(MARKER, "Error starting SoundSystem. Turning off sounds & music", var2);
                 this.options.setSoundVolume(SoundCategory.MASTER, 0.0F);
@@ -229,7 +230,7 @@ public class SoundSystem {
                             LOGGER.debug(MARKER, "Skipped playing sound {}, volume was zero.", var10);
                         } else {
                             boolean var11 = var1.isRepeatable() && var1.getRepeatDelay() == 0;
-                            String var12 = UUID.randomUUID().toString();
+                            String var12 = MathHelper.randomUuid(ThreadLocalRandom.current()).toString();
                             if (var3.method_7094()) {
                                 this.field_8193
                                     .newStreamingSource(
@@ -286,7 +287,7 @@ public class SoundSystem {
     }
 
     private float method_7100(SoundInstance var1, Sound var2, SoundCategory var3) {
-        return (float)MathHelper.clamp(var1.getVolume() * var2.getPitch() * this.getSoundVolume(var3), 0.0, 1.0);
+        return (float)MathHelper.clamp(var1.getVolume() * var2.getPitch(), 0.0, 1.0) * this.getSoundVolume(var3);
     }
 
     public void pauseAll() {
@@ -309,7 +310,7 @@ public class SoundSystem {
 
     private static URL method_7096(Identifier var0) {
         String var1 = String.format("%s:%s:%s", "mcsounddomain", var0.getNamespace(), var0.getPath());
-        class_1685 var2 = new class_1685(var0);
+        class_4852 var2 = new class_4852(var0);
 
         try {
             return new URL(null, var1, var2);
@@ -323,7 +324,7 @@ public class SoundSystem {
             float var3 = var1.prevPitch + (var1.pitch - var1.prevPitch) * var2;
             float var4 = var1.prevYaw + (var1.yaw - var1.prevYaw) * var2;
             double var5 = var1.prevX + (var1.x - var1.prevX) * var2;
-            double var7 = var1.prevY + (var1.y - var1.prevY) * var2;
+            double var7 = var1.prevY + (var1.y - var1.prevY) * var2 + var1.getEyeHeight();
             double var9 = var1.prevZ + (var1.z - var1.prevZ) * var2;
             float var11 = MathHelper.cos((var4 + 90.0F) * (float) (Math.PI / 180.0));
             float var12 = MathHelper.sin((var4 + 90.0F) * (float) (Math.PI / 180.0));

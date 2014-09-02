@@ -1,19 +1,17 @@
 package net.minecraft.util.math;
 
+import net.minecraft.block.Block;
+import net.minecraft.block.BlockState;
 import net.minecraft.block.entity.BlockEntity;
 import net.minecraft.world.World;
 
 public class BlockPointerImpl implements BlockPointer {
     private final World world;
-    private final int x;
-    private final int y;
-    private final int z;
+    private final BlockPos pos;
 
-    public BlockPointerImpl(World var1, int var2, int var3, int var4) {
+    public BlockPointerImpl(World var1, BlockPos var2) {
         this.world = var1;
-        this.x = var2;
-        this.y = var3;
-        this.z = var4;
+        this.pos = var2;
     }
 
     @Override
@@ -23,42 +21,38 @@ public class BlockPointerImpl implements BlockPointer {
 
     @Override
     public double getX() {
-        return this.x + 0.5;
+        return this.pos.getX() + 0.5;
     }
 
     @Override
     public double getY() {
-        return this.y + 0.5;
+        return this.pos.getY() + 0.5;
     }
 
     @Override
     public double getZ() {
-        return this.z + 0.5;
+        return this.pos.getZ() + 0.5;
     }
 
     @Override
-    public int getBlockX() {
-        return this.x;
+    public BlockPos getBlockPos() {
+        return this.pos;
     }
 
     @Override
-    public int getBlockY() {
-        return this.y;
-    }
-
-    @Override
-    public int getBlockZ() {
-        return this.z;
+    public Block method_21796() {
+        return this.world.getBlockState(this.pos).getBlock();
     }
 
     @Override
     public int getBlockStateData() {
-        return this.world.getBlockData(this.x, this.y, this.z);
+        BlockState var1 = this.world.getBlockState(this.pos);
+        return var1.getBlock().getData(var1);
     }
 
     @Override
     public BlockEntity getBlockEntity() {
-        return this.world.getBlockEntity(this.x, this.y, this.z);
+        return this.world.getBlockEntity(this.pos);
     }
 }
 

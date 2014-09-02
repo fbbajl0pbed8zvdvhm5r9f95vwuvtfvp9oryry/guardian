@@ -1,15 +1,17 @@
 package net.minecraft.item.map;
 
-import java.util.ArrayList;
-import java.util.HashMap;
-import java.util.LinkedHashMap;
+import com.google.common.collect.Lists;
+import com.google.common.collect.Maps;
 import java.util.List;
 import java.util.Map;
-import net.fabricmc.api.EnvType;
-import net.fabricmc.api.Environment;
+import net.minecraft.entity.decoration.ItemFrameEntity;
 import net.minecraft.entity.player.PlayerEntity;
 import net.minecraft.item.ItemStack;
 import net.minecraft.nbt.NbtCompound;
+import net.minecraft.nbt.NbtList;
+import net.minecraft.network.Packet;
+import net.minecraft.util.math.BlockPos;
+import net.minecraft.util.math.MathHelper;
 import net.minecraft.world.PersistentState;
 import net.minecraft.world.World;
 
@@ -19,12 +21,20 @@ public class MapState extends PersistentState {
     public byte dimensionId;
     public byte scale;
     public byte[] colors = new byte[16384];
-    public List updateTrackers = new ArrayList();
-    private Map updateTrackersByPlayer = new HashMap();
-    public Map icons = new LinkedHashMap();
+    public List updateTrackers = Lists.newArrayList();
+    private Map updateTrackersByPlayer = Maps.newHashMap();
+    public Map icons = Maps.newLinkedHashMap();
 
     public MapState(String var1) {
         super(var1);
+    }
+
+    public void method_9308(double var1, double var3, int var5) {
+        int var6 = 128 * (1 << var5);
+        int var7 = MathHelper.floor((var1 + 64.0) / var6);
+        int var8 = MathHelper.floor((var3 + 64.0) / var6);
+        this.xCenter = var7 * var6 + var6 / 2 - 64;
+        this.zCenter = var8 * var6 + var6 / 2 - 64;
     }
 
     @Override
@@ -33,14 +43,7 @@ public class MapState extends PersistentState {
         this.xCenter = var1.getInt("xCenter");
         this.zCenter = var1.getInt("zCenter");
         this.scale = var1.getByte("scale");
-        if (this.scale < 0) {
-            this.scale = 0;
-        }
-
-        if (this.scale > 4) {
-            this.scale = 4;
-        }
-
+        this.scale = (byte)MathHelper.clamp(this.scale, 0, 4);
         short var2 = var1.getShort("width");
         short var3 = var1.getShort("height");
         if (var2 == 128 && var3 == 128) {
@@ -87,8 +90,8 @@ public class MapState extends PersistentState {
             this.icons.remove(var1.getTranslationKey());
         }
 
-        for (int var5 = 0; var5 < this.updateTrackers.size(); var5++) {
-            class_90 var4 = (class_90)this.updateTrackers.get(var5);
+        for (int var6 = 0; var6 < this.updateTrackers.size(); var6++) {
+            class_90 var4 = (class_90)this.updateTrackers.get(var6);
             if (!var4.playerEntity.removed && (var4.playerEntity.inventory.contains(var2) || var2.isInItemFrame())) {
                 if (!var2.isInItemFrame() && var4.playerEntity.dimension == this.dimensionId) {
                     this.method_4126(
@@ -102,14 +105,20 @@ public class MapState extends PersistentState {
         }
 
         if (var2.isInItemFrame()) {
-            this.method_4126(
-                1,
-                var1.world,
-                "frame-" + var2.getItemFrame().getEntityId(),
-                var2.getItemFrame().field_5329,
-                var2.getItemFrame().field_5331,
-                var2.getItemFrame().field_5328 * 90
-            );
+            ItemFrameEntity var7 = var2.getItemFrame();
+            BlockPos var9 = var7.getTilePos();
+            this.method_4126(1, var1.world, "frame-" + var7.getEntityId(), var9.getX(), var9.getZ(), var7.direction.getHorizontal() * 90);
+        }
+
+        if (var2.hasNbt() && var2.getNbt().contains("Decorations", 9)) {
+            NbtList var8 = var2.getNbt().getList("Decorations", 10);
+
+            for (int var10 = 0; var10 < var8.size(); var10++) {
+                NbtCompound var5 = var8.getCompound(var10);
+                if (!this.icons.containsKey(var5.getString("id"))) {
+                    this.method_4126(var5.getByte("type"), var1.world, var5.getString("id"), var5.getDouble("x"), var5.getDouble("z"), var5.getDouble("rot"));
+                }
+            }
         }
     }
 
@@ -153,52 +162,19 @@ public class MapState extends PersistentState {
             }
         }
 
-        this.icons.put(var3, new class_91(this, (byte)var1, var13, var14, var15));
+        this.icons.put(var3, new MapIcon((byte)var1, var13, var14, var15));
     }
 
-    public byte[] method_184(ItemStack var1, World var2, PlayerEntity var3) {
+    public Packet createMapSyncPacket(ItemStack var1, World var2, PlayerEntity var3) {
         class_90 var4 = (class_90)this.updateTrackersByPlayer.get(var3);
-        return var4 == null ? null : var4.method_186(var1);
+        return var4 == null ? null : var4.method_9311(var1);
     }
 
-    public void method_182(int var1, int var2, int var3) {
+    public void markDirty(int var1, int var2) {
         super.markDirty();
 
-        for (int var4 = 0; var4 < this.updateTrackers.size(); var4++) {
-            class_90 var5 = (class_90)this.updateTrackers.get(var4);
-            if (var5.field_211[var1] < 0 || var5.field_211[var1] > var2) {
-                var5.field_211[var1] = var2;
-            }
-
-            if (var5.field_212[var1] < 0 || var5.field_212[var1] < var3) {
-                var5.field_212[var1] = var3;
-            }
-        }
-    }
-
-    @Environment(EnvType.CLIENT)
-    public void method_185(byte[] var1) {
-        if (var1[0] == 0) {
-            int var2 = var1[1] & 255;
-            int var3 = var1[2] & 255;
-
-            for (int var4 = 0; var4 < var1.length - 3; var4++) {
-                this.colors[(var4 + var3) * 128 + var2] = var1[var4 + 3];
-            }
-
-            this.markDirty();
-        } else if (var1[0] == 1) {
-            this.icons.clear();
-
-            for (int var7 = 0; var7 < (var1.length - 1) / 3; var7++) {
-                byte var8 = (byte)(var1[var7 * 3 + 1] >> 4);
-                byte var9 = var1[var7 * 3 + 2];
-                byte var5 = var1[var7 * 3 + 3];
-                byte var6 = (byte)(var1[var7 * 3 + 1] & 15);
-                this.icons.put("icon-" + var7, new class_91(this, var8, var9, var5, var6));
-            }
-        } else if (var1[0] == 2) {
-            this.scale = var1[1];
+        for (class_90 var4 : this.updateTrackers) {
+            var4.method_9310(var1, var2);
         }
     }
 

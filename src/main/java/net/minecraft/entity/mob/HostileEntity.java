@@ -1,18 +1,23 @@
 package net.minecraft.entity.mob;
 
+import net.minecraft.class_4992;
 import net.minecraft.enchantment.EnchantmentHelper;
 import net.minecraft.entity.Entity;
 import net.minecraft.entity.LivingEntity;
 import net.minecraft.entity.PathAwareEntity;
+import net.minecraft.entity.ai.goal.FleeEntityGoal;
+import net.minecraft.entity.ai.goal.Goal;
 import net.minecraft.entity.attribute.EntityAttributes;
 import net.minecraft.entity.damage.DamageSource;
-import net.minecraft.entity.player.PlayerEntity;
+import net.minecraft.util.math.BlockPos;
 import net.minecraft.util.math.MathHelper;
 import net.minecraft.world.Difficulty;
 import net.minecraft.world.LightType;
 import net.minecraft.world.World;
 
 public abstract class HostileEntity extends PathAwareEntity implements Monster {
+    protected final Goal field_22424 = new FleeEntityGoal(this, new class_4992(this), 4.0F, 1.0, 2.0);
+
     public HostileEntity(World var1) {
         super(var1);
         this.experiencePoints = 5;
@@ -32,7 +37,7 @@ public abstract class HostileEntity extends PathAwareEntity implements Monster {
     @Override
     public void tick() {
         super.tick();
-        if (!this.world.isClient && this.world.difficulty == Difficulty.PEACEFUL) {
+        if (!this.world.isClient && this.world.getGlobalDifficulty() == Difficulty.PEACEFUL) {
             this.remove();
         }
     }
@@ -48,28 +53,12 @@ public abstract class HostileEntity extends PathAwareEntity implements Monster {
     }
 
     @Override
-    protected Entity method_2689() {
-        PlayerEntity var1 = this.world.getClosestVisiblePlayer(this, 16.0);
-        return var1 != null && this.canSee(var1) ? var1 : null;
-    }
-
-    @Override
     public boolean damage(DamageSource var1, float var2) {
-        if (this.method_4447()) {
+        if (this.isInvulnerableTo(var1)) {
             return false;
-        }
-
-        if (super.damage(var1, var2)) {
+        } else if (super.damage(var1, var2)) {
             Entity var3 = var1.getAttacker();
-            if (this.rider != var3 && this.vehicle != var3) {
-                if (var3 != this) {
-                    this.field_3415 = var3;
-                }
-
-                return true;
-            } else {
-                return true;
-            }
+            return this.rider != var3 && this.vehicle != var3 ? true : true;
         } else {
             return false;
         }
@@ -95,8 +84,8 @@ public abstract class HostileEntity extends PathAwareEntity implements Monster {
         float var2 = (float)this.initializeAttribute(EntityAttributes.GENERIC_ATTACK_DAMAGE).getValue();
         int var3 = 0;
         if (var1 instanceof LivingEntity) {
-            var2 += EnchantmentHelper.method_6387(this, (LivingEntity)var1);
-            var3 += EnchantmentHelper.method_5494(this, (LivingEntity)var1);
+            var2 += EnchantmentHelper.getAttackDamage(this.getStackInHand(), ((LivingEntity)var1).getGroup());
+            var3 += EnchantmentHelper.getKnockback(this);
         }
 
         boolean var4 = var1.damage(DamageSource.mob(this), var2);
@@ -114,51 +103,37 @@ public abstract class HostileEntity extends PathAwareEntity implements Monster {
                 var1.setOnFireFor(var5 * 4);
             }
 
-            if (var1 instanceof LivingEntity) {
-                EnchantmentHelper.onUserDamaged((LivingEntity)var1, this);
-            }
-
-            EnchantmentHelper.onTargetDamaged(this, var1);
+            this.dealDamage(this, var1);
         }
 
         return var4;
     }
 
     @Override
-    protected void method_2685(Entity var1, float var2) {
-        if (this.field_6745 <= 0 && var2 < 2.0F && var1.boundingBox.maxY > this.boundingBox.minY && var1.boundingBox.minY < this.boundingBox.maxY) {
-            this.field_6745 = 20;
-            this.tryAttack(var1);
-        }
-    }
-
-    @Override
-    public float method_2683(int var1, int var2, int var3) {
-        return 0.5F - this.world.method_3780(var1, var2, var3);
+    public float getPathfindingFavor(BlockPos var1) {
+        return 0.5F - this.world.getBrightness(var1);
     }
 
     protected boolean method_3087() {
-        int var1 = MathHelper.floor(this.x);
-        int var2 = MathHelper.floor(this.boundingBox.minY);
-        int var3 = MathHelper.floor(this.z);
-        if (this.world.method_3667(LightType.SKY, var1, var2, var3) > this.random.nextInt(32)) {
+        BlockPos var1 = new BlockPos(this.x, this.getBoundingBox().minY, this.z);
+        if (this.world.getLightAtPos(LightType.SKY, var1) > this.random.nextInt(32)) {
             return false;
         }
 
-        int var4 = this.world.method_3720(var1, var2, var3);
+        int var2 = this.world.getLightLevelWithNeighbours(var1);
         if (this.world.isThundering()) {
-            int var5 = this.world.ambientDarkness;
-            this.world.ambientDarkness = 10;
-            var4 = this.world.method_3720(var1, var2, var3);
-            this.world.ambientDarkness = var5;
+            int var3 = this.world.getAmbientDarkness();
+            this.world.setAmbientDarkness(10);
+            var2 = this.world.getLightLevelWithNeighbours(var1);
+            this.world.setAmbientDarkness(var3);
         }
 
-        return var4 <= this.random.nextInt(8);
+        return var2 <= this.random.nextInt(8);
     }
 
     @Override
     public boolean canSpawn() {
-        return this.world.difficulty != Difficulty.PEACEFUL && this.method_3087() && super.canSpawn();
+        return this.world.getGlobalDifficulty() != Difficulty.PEACEFUL && this.method_3087() && super.canSpawn();
     }
 
     @Override

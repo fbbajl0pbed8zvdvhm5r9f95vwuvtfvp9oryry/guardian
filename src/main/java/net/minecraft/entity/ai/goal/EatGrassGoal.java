@@ -1,12 +1,19 @@
 package net.minecraft.entity.ai.goal;
 
+import com.google.common.base.Predicate;
+import com.google.common.base.Predicates;
+import net.minecraft.class_2220;
 import net.minecraft.block.Block;
 import net.minecraft.block.Blocks;
+import net.minecraft.block.TallPlantBlock;
 import net.minecraft.entity.mob.MobEntity;
-import net.minecraft.util.math.MathHelper;
+import net.minecraft.predicate.block.BlockStatePredicate;
+import net.minecraft.util.math.BlockPos;
 import net.minecraft.world.World;
 
 public class EatGrassGoal extends Goal {
+    private static final Predicate GRASS_PREDICATE = BlockStatePredicate.create(Blocks.TALLGRASS)
+        .setProperty(TallPlantBlock.TYPE, Predicates.equalTo(class_2220.GRASS));
     private MobEntity mob;
     private World world;
     int timer;
@@ -23,12 +30,8 @@ public class EatGrassGoal extends Goal {
             return false;
         }
 
-        int var1 = MathHelper.floor(this.mob.x);
-        int var2 = MathHelper.floor(this.mob.y);
-        int var3 = MathHelper.floor(this.mob.z);
-        return this.world.getBlock(var1, var2, var3) == Blocks.TALLGRASS && this.world.getBlockData(var1, var2, var3) == 1
-            ? true
-            : this.world.getBlock(var1, var2 - 1, var3) == Blocks.GRASS;
+        BlockPos var1 = new BlockPos(this.mob.x, this.mob.y, this.mob.z);
+        return GRASS_PREDICATE.apply(this.world.getBlockState(var1)) ? true : this.world.getBlockState(var1.down()).getBlock() == Blocks.GRASS;
     }
 
     @Override
@@ -56,22 +59,23 @@ public class EatGrassGoal extends Goal {
     public void tick() {
         this.timer = Math.max(0, this.timer - 1);
         if (this.timer == 4) {
-            int var1 = MathHelper.floor(this.mob.x);
-            int var2 = MathHelper.floor(this.mob.y);
-            int var3 = MathHelper.floor(this.mob.z);
-            if (this.world.getBlock(var1, var2, var3) == Blocks.TALLGRASS) {
+            BlockPos var1 = new BlockPos(this.mob.x, this.mob.y, this.mob.z);
+            if (GRASS_PREDICATE.apply(this.world.getBlockState(var1))) {
                 if (this.world.getGameRules().getBoolean("mobGriefing")) {
-                    this.world.method_4715(var1, var2, var3, false);
+                    this.world.removeBlock(var1, false);
                 }
 
                 this.mob.onEatingGrass();
-            } else if (this.world.getBlock(var1, var2 - 1, var3) == Blocks.GRASS) {
-                if (this.world.getGameRules().getBoolean("mobGriefing")) {
-                    this.world.dispatchEvent(2001, var1, var2 - 1, var3, Block.getIdByBlock(Blocks.GRASS));
-                    this.world.setBlock(var1, var2 - 1, var3, Blocks.DIRT, 0, 2);
-                }
+            } else {
+                BlockPos var2 = var1.down();
+                if (this.world.getBlockState(var2).getBlock() == Blocks.GRASS) {
+                    if (this.world.getGameRules().getBoolean("mobGriefing")) {
+                        this.world.syncGlobalEvent(2001, var2, Block.getIdByBlock(Blocks.GRASS));
+                        this.world.setBlockState(var2, Blocks.DIRT.getDefaultState(), 2);
+                    }
 
-                this.mob.onEatingGrass();
+                    this.mob.onEatingGrass();
+                }
             }
         }
     }

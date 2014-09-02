@@ -5,33 +5,28 @@ import net.fabricmc.api.Environment;
 import net.minecraft.network.Packet;
 import net.minecraft.network.listener.ClientPlayPacketListener;
 import net.minecraft.util.PacketByteBuf;
+import net.minecraft.util.math.BlockPos;
 
-public class WorldEventS2CPacket extends Packet {
+public class WorldEventS2CPacket implements Packet {
     private int eventId;
+    private BlockPos pos;
     private int data;
-    private int field_8653;
-    private int field_8654;
-    private int field_8655;
     private boolean global;
 
     public WorldEventS2CPacket() {
     }
 
-    public WorldEventS2CPacket(int var1, int var2, int var3, int var4, int var5, boolean var6) {
+    public WorldEventS2CPacket(int var1, BlockPos var2, int var3, boolean var4) {
         this.eventId = var1;
-        this.field_8653 = var2;
-        this.field_8654 = var3;
-        this.field_8655 = var4;
-        this.data = var5;
-        this.global = var6;
+        this.pos = var2;
+        this.data = var3;
+        this.global = var4;
     }
 
     @Override
     public void read(PacketByteBuf var1) {
         this.eventId = var1.readInt();
-        this.field_8653 = var1.readInt();
-        this.field_8654 = var1.readByte() & 255;
-        this.field_8655 = var1.readInt();
+        this.pos = var1.readBlockPos();
         this.data = var1.readInt();
         this.global = var1.readBoolean();
     }
@@ -39,9 +34,7 @@ public class WorldEventS2CPacket extends Packet {
     @Override
     public void write(PacketByteBuf var1) {
         var1.writeInt(this.eventId);
-        var1.writeInt(this.field_8653);
-        var1.writeByte(this.field_8654 & 0xFF);
-        var1.writeInt(this.field_8655);
+        var1.writeBlockPos(this.pos);
         var1.writeInt(this.data);
         var1.writeBoolean(this.global);
     }
@@ -66,18 +59,8 @@ public class WorldEventS2CPacket extends Packet {
     }
 
     @Environment(EnvType.CLIENT)
-    public int method_7775() {
-        return this.field_8653;
-    }
-
-    @Environment(EnvType.CLIENT)
-    public int method_7776() {
-        return this.field_8654;
-    }
-
-    @Environment(EnvType.CLIENT)
-    public int method_7777() {
-        return this.field_8655;
+    public BlockPos getPos() {
+        return this.pos;
     }
 }
 

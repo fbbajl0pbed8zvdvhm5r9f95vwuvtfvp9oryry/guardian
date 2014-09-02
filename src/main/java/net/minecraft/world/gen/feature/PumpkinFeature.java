@@ -1,18 +1,19 @@
 package net.minecraft.world.gen.feature;
 
 import java.util.Random;
+import net.minecraft.class_2560;
 import net.minecraft.block.Blocks;
+import net.minecraft.block.PumpkinBlock;
+import net.minecraft.util.math.BlockPos;
 import net.minecraft.world.World;
 
 public class PumpkinFeature extends Feature {
     @Override
-    public boolean method_4028(World var1, Random var2, int var3, int var4, int var5) {
-        for (int var6 = 0; var6 < 64; var6++) {
-            int var7 = var3 + var2.nextInt(8) - var2.nextInt(8);
-            int var8 = var4 + var2.nextInt(4) - var2.nextInt(4);
-            int var9 = var5 + var2.nextInt(8) - var2.nextInt(8);
-            if (var1.isAir(var7, var8, var9) && var1.getBlock(var7, var8 - 1, var9) == Blocks.GRASS && Blocks.PUMPKIN.canPlaceBlockAt(var1, var7, var8, var9)) {
-                var1.setBlock(var7, var8, var9, Blocks.PUMPKIN, var2.nextInt(4), 2);
+    public boolean generate(World var1, Random var2, BlockPos var3) {
+        for (int var4 = 0; var4 < 64; var4++) {
+            BlockPos var5 = var3.add(var2.nextInt(8) - var2.nextInt(8), var2.nextInt(4) - var2.nextInt(4), var2.nextInt(8) - var2.nextInt(8));
+            if (var1.isAir(var5) && var1.getBlockState(var5.down()).getBlock() == Blocks.GRASS && Blocks.PUMPKIN.canBePlacedAtPos(var1, var5)) {
+                var1.setBlockState(var5, Blocks.PUMPKIN.getDefaultState().with(PumpkinBlock.FACING, class_2560.HORIZONTAL.method_10551(var2)), 2);
             }
         }
 

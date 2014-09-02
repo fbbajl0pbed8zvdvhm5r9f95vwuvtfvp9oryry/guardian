@@ -2,6 +2,7 @@ package net.minecraft.entity;
 
 import net.fabricmc.api.EnvType;
 import net.fabricmc.api.Environment;
+import net.minecraft.client.particle.ParticleType;
 import net.minecraft.item.ItemStack;
 import net.minecraft.nbt.NbtCompound;
 import net.minecraft.util.math.MathHelper;
@@ -32,7 +33,6 @@ public class FireworkRocketEntity extends Entity {
         this.life = 0;
         this.setBounds(0.25F, 0.25F);
         this.updatePosition(var2, var4, var6);
-        this.heightOffset = 0.0F;
         byte var9 = 1;
         if (var8 != null && var8.hasNbt()) {
             this.dataTracker.setProperty(8, var8);
@@ -81,15 +81,21 @@ public class FireworkRocketEntity extends Entity {
 
         this.pitch = this.prevPitch + (this.pitch - this.prevPitch) * 0.2F;
         this.yaw = this.prevYaw + (this.yaw - this.prevYaw) * 0.2F;
-        if (this.life == 0) {
+        if (this.life == 0 && !this.isSilent()) {
             this.world.playSound(this, "fireworks.launch", 3.0F, 1.0F);
         }
 
         this.life++;
         if (this.world.isClient && this.life % 2 < 2) {
             this.world
-                .spawnParticle(
-                    "fireworksSpark", this.x, this.y - 0.3, this.z, this.random.nextGaussian() * 0.05, -this.velocityY * 0.5, this.random.nextGaussian() * 0.05
+                .addParticle(
+                    ParticleType.FIREWORK_SPARK,
+                    this.x,
+                    this.y - 0.3,
+                    this.z,
+                    this.random.nextGaussian() * 0.05,
+                    -this.velocityY * 0.5,
+                    this.random.nextGaussian() * 0.05
                 );
         }
 
@@ -151,12 +157,6 @@ public class FireworkRocketEntity extends Entity {
                 this.dataTracker.setProperty(8, var3);
             }
         }
-    }
-
-    @Environment(EnvType.CLIENT)
-    @Override
-    public float method_2475() {
-        return 0.0F;
     }
 
     @Override

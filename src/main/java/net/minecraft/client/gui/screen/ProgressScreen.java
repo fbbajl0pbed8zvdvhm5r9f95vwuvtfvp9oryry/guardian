@@ -39,14 +39,14 @@ public class ProgressScreen extends Screen implements ProgressListener {
     }
 
     @Override
-    public void method_21925(int var1, int var2, float var3) {
+    public void render(int var1, int var2, float var3) {
         if (this.done) {
-            this.field_22534.setScreen(null);
+            this.client.setScreen(null);
         } else {
-            this.method_21946();
-            this.method_21881(this.field_22540, this.title, this.field_22535 / 2, 70, 16777215);
-            this.method_21881(this.field_22540, this.task + " " + this.progress + "%", this.field_22535 / 2, 90, 16777215);
-            super.method_21925(var1, var2, var3);
+            this.renderBackground();
+            this.drawCenteredString(this.textRenderer, this.title, this.width / 2, 70, 16777215);
+            this.drawCenteredString(this.textRenderer, this.task + " " + this.progress + "%", this.width / 2, 90, 16777215);
+            super.render(var1, var2, var3);
         }
     }
 }

@@ -1,5 +1,6 @@
 package net.minecraft.entity.thrown;
 
+import net.minecraft.client.particle.ParticleType;
 import net.minecraft.entity.LivingEntity;
 import net.minecraft.entity.damage.DamageSource;
 import net.minecraft.entity.mob.BlazeEntity;
@@ -31,7 +32,7 @@ public class SnowballEntity extends ThrowableEntity {
         }
 
         for (int var3 = 0; var3 < 8; var3++) {
-            this.world.spawnParticle("snowballpoof", this.x, this.y, this.z, 0.0, 0.0, 0.0);
+            this.world.addParticle(ParticleType.SNOWBALL, this.x, this.y, this.z, 0.0, 0.0, 0.0);
         }
 
         if (!this.world.isClient) {

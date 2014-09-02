@@ -1,22 +1,46 @@
 package net.minecraft.block;
 
+import com.google.common.base.Objects;
 import java.util.Random;
+import net.fabricmc.api.EnvType;
+import net.fabricmc.api.Environment;
+import net.minecraft.class_2560;
 import net.minecraft.block.material.Material;
+import net.minecraft.client.render.RenderLayer;
+import net.minecraft.entity.LivingEntity;
+import net.minecraft.item.ItemStack;
 import net.minecraft.item.itemgroup.ItemGroup;
-import net.minecraft.util.math.Axis;
+import net.minecraft.state.StateManager;
+import net.minecraft.state.property.BooleanProperty;
+import net.minecraft.state.property.DirectionProperty;
+import net.minecraft.util.math.BlockPos;
 import net.minecraft.util.math.Box;
+import net.minecraft.util.math.Direction;
 import net.minecraft.world.BlockView;
 import net.minecraft.world.World;
 
 public class TripwireHookBlock extends Block {
+    public static final DirectionProperty FACING = DirectionProperty.of("facing", class_2560.HORIZONTAL);
+    public static final BooleanProperty POWERED = BooleanProperty.of("powered");
+    public static final BooleanProperty ATTACHED = BooleanProperty.of("attached");
+    public static final BooleanProperty SUSPENDED = BooleanProperty.of("suspended");
+
     public TripwireHookBlock() {
         super(Material.DECORATION);
+        this.setDefaultState(
+            this.stateManager.getDefaultState().with(FACING, Direction.NORTH).with(POWERED, false).with(ATTACHED, false).with(SUSPENDED, false)
+        );
         this.setItemGroup(ItemGroup.REDSTONE);
         this.setTickRandomly(true);
     }
 
     @Override
-    public Box getBoundingBox(World var1, int var2, int var3, int var4) {
+    public BlockState getBlockState(BlockState var1, BlockView var2, BlockPos var3) {
+        return var1.with(SUSPENDED, !World.isOpaque(var2, var3.down()));
+    }
+
+    @Override
+    public Box getCollisionBox(World var1, BlockPos var2, BlockState var3) {
         return null;
     }
 
@@ -31,210 +55,150 @@ public class TripwireHookBlock extends Block {
     }
 
     @Override
-    public int getBlockType() {
-        return 29;
+    public boolean canBePlacedAdjacent(World var1, BlockPos var2, Direction var3) {
+        return var3.method_10538().method_10546() && var1.getBlockState(var2.offset(var3.getOpposite())).getBlock().isFullCube();
     }
 
     @Override
-    public int getTickRate(World var1) {
-        return 10;
+    public boolean canBePlacedAtPos(World var1, BlockPos var2) {
+        for (Direction var4 : class_2560.HORIZONTAL) {
+            if (var1.getBlockState(var2.offset(var4)).getBlock().isFullCube()) {
+                return true;
+            }
+        }
+
+        return false;
     }
 
     @Override
-    public boolean method_428(World var1, int var2, int var3, int var4, int var5) {
-        if (var5 == 2 && var1.getBlock(var2, var3, var4 + 1).isFullCube()) {
-            return true;
-        } else if (var5 == 3 && var1.getBlock(var2, var3, var4 - 1).isFullCube()) {
-            return true;
-        } else {
-            return var5 == 4 && var1.getBlock(var2 + 1, var3, var4).isFullCube() ? true : var5 == 5 && var1.getBlock(var2 - 1, var3, var4).isFullCube();
+    public BlockState getStateFromData(World var1, BlockPos var2, Direction var3, float var4, float var5, float var6, int var7, LivingEntity var8) {
+        BlockState var9 = this.getDefaultState().with(POWERED, false).with(ATTACHED, false).with(SUSPENDED, false);
+        if (var3.method_10538().method_10546()) {
+            var9 = var9.with(FACING, var3);
         }
+
+        return var9;
     }
 
     @Override
-    public boolean canPlaceBlockAt(World var1, int var2, int var3, int var4) {
-        if (var1.getBlock(var2 - 1, var3, var4).isFullCube()) {
-            return true;
-        } else if (var1.getBlock(var2 + 1, var3, var4).isFullCube()) {
-            return true;
-        } else {
-            return var1.getBlock(var2, var3, var4 - 1).isFullCube() ? true : var1.getBlock(var2, var3, var4 + 1).isFullCube();
-        }
+    public void onPlaced(World var1, BlockPos var2, BlockState var3, LivingEntity var4, ItemStack var5) {
+        this.update(var1, var2, var3, false, false, -1, null);
     }
 
     @Override
-    public int method_4185(World var1, int var2, int var3, int var4, int var5, float var6, float var7, float var8, int var9) {
-        byte var10 = 0;
-        if (var5 == 2 && var1.method_3656(var2, var3, var4 + 1, true)) {
-            var10 = 2;
-        }
-
-        if (var5 == 3 && var1.method_3656(var2, var3, var4 - 1, true)) {
-            var10 = 0;
-        }
-
-        if (var5 == 4 && var1.method_3656(var2 + 1, var3, var4, true)) {
-            var10 = 1;
-        }
-
-        if (var5 == 5 && var1.method_3656(var2 - 1, var3, var4, true)) {
-            var10 = 3;
-        }
-
-        return var10;
-    }
-
-    @Override
-    public void method_4186(World var1, int var2, int var3, int var4, int var5) {
-        this.method_496(var1, var2, var3, var4, false, var5, false, -1, 0);
-    }
-
-    @Override
-    public void onNeighborUpdate(World var1, int var2, int var3, int var4, Block var5) {
-        if (var5 != this) {
-            if (this.method_499(var1, var2, var3, var4)) {
-                int var6 = var1.getBlockData(var2, var3, var4);
-                int var7 = var6 & 3;
-                boolean var8 = false;
-                if (!var1.getBlock(var2 - 1, var3, var4).isFullCube() && var7 == 3) {
-                    var8 = true;
-                }
-
-                if (!var1.getBlock(var2 + 1, var3, var4).isFullCube() && var7 == 1) {
-                    var8 = true;
-                }
-
-                if (!var1.getBlock(var2, var3, var4 - 1).isFullCube() && var7 == 0) {
-                    var8 = true;
-                }
-
-                if (!var1.getBlock(var2, var3, var4 + 1).isFullCube() && var7 == 2) {
-                    var8 = true;
-                }
-
-                if (var8) {
-                    this.canStayPlaced(var1, var2, var3, var4, var6, 0);
-                    var1.method_4722(var2, var3, var4);
+    public void neighborUpdate(World var1, BlockPos var2, BlockState var3, Block var4) {
+        if (var4 != this) {
+            if (this.canBePlacedAtPos(var1, var2, var3)) {
+                Direction var5 = (Direction)var3.get(FACING);
+                if (!var1.getBlockState(var2.offset(var5.getOpposite())).getBlock().isFullCube()) {
+                    this.dropAsItem(var1, var2, var3, 0);
+                    var1.setAir(var2);
                 }
             }
         }
     }
 
-    public void method_496(World var1, int var2, int var3, int var4, boolean var5, int var6, boolean var7, int var8, int var9) {
-        int var10 = var6 & 3;
-        boolean var11 = (var6 & 4) == 4;
-        boolean var12 = (var6 & 8) == 8;
-        boolean var13 = !var5;
-        boolean var14 = false;
-        boolean var15 = !World.canBuildOnTopOfBlock(var1, var2, var3 - 1, var4);
-        int var16 = Axis.OFFSET_X[var10];
-        int var17 = Axis.OFFSET_Z[var10];
-        int var18 = 0;
-        int[] var19 = new int[42];
+    public void update(World var1, BlockPos var2, BlockState var3, boolean var4, boolean var5, int var6, BlockState var7) {
+        Direction var8 = (Direction)var3.get(FACING);
+        boolean var9 = (Boolean)var3.get(ATTACHED);
+        boolean var10 = (Boolean)var3.get(POWERED);
+        boolean var11 = !World.isOpaque(var1, var2.down());
+        boolean var12 = !var4;
+        boolean var13 = false;
+        int var14 = 0;
+        BlockState[] var15 = new BlockState[42];
 
-        for (int var20 = 1; var20 < 42; var20++) {
-            int var21 = var2 + var16 * var20;
-            int var22 = var4 + var17 * var20;
-            Block var23 = var1.getBlock(var21, var3, var22);
-            if (var23 == Blocks.TRIPWIRE_HOOK) {
-                int var38 = var1.getBlockData(var21, var3, var22);
-                if ((var38 & 3) == Axis.OPPOSITE[var10]) {
-                    var18 = var20;
+        for (int var16 = 1; var16 < 42; var16++) {
+            BlockPos var17 = var2.offset(var8, var16);
+            BlockState var18 = var1.getBlockState(var17);
+            if (var18.getBlock() == Blocks.TRIPWIRE_HOOK) {
+                if (var18.get(FACING) == var8.getOpposite()) {
+                    var14 = var16;
                 }
                 break;
             }
 
-            if (var23 != Blocks.TRIPWIRE && var20 != var8) {
-                var19[var20] = -1;
-                var13 = false;
+            if (var18.getBlock() != Blocks.TRIPWIRE && var16 != var6) {
+                var15[var16] = null;
+                var12 = false;
             } else {
-                int var24 = var20 == var8 ? var9 : var1.getBlockData(var21, var3, var22);
-                boolean var25 = (var24 & 8) != 8;
-                boolean var26 = (var24 & 1) == 1;
-                boolean var27 = (var24 & 2) == 2;
-                var13 &= var27 == var15;
-                var14 |= var25 && var26;
-                var19[var20] = var24;
-                if (var20 == var8) {
-                    var1.method_3599(var2, var3, var4, this, this.getTickRate(var1));
-                    var13 &= var25;
+                if (var16 == var6) {
+                    var18 = (BlockState)Objects.firstNonNull(var7, var18);
+                }
+
+                boolean var19 = !(Boolean)var18.get(TripwireBlock.DISARMED);
+                boolean var20 = (Boolean)var18.get(TripwireBlock.POWERED);
+                boolean var21 = (Boolean)var18.get(TripwireBlock.SUSPENDED);
+                var12 &= var21 == var11;
+                var13 |= var19 && var20;
+                var15[var16] = var18;
+                if (var16 == var6) {
+                    var1.createAndScheduleBlockTick(var2, this, this.getTickRate(var1));
+                    var12 &= var19;
                 }
             }
         }
 
-        var13 &= var18 > 1;
-        var14 &= var13;
-        int var31 = (var13 ? 4 : 0) | (var14 ? 8 : 0);
-        var6 = var10 | var31;
-        if (var18 > 0) {
-            int var32 = var2 + var16 * var18;
-            int var34 = var4 + var17 * var18;
-            int var36 = Axis.OPPOSITE[var10];
-            var1.method_4718(var32, var3, var34, var36 | var31, 3);
-            this.method_498(var1, var32, var3, var34, var36);
-            this.method_497(var1, var32, var3, var34, var13, var14, var11, var12);
+        var12 &= var14 > 1;
+        var13 &= var12;
+        BlockState var24 = this.getDefaultState().with(ATTACHED, var12).with(POWERED, var13);
+        if (var14 > 0) {
+            BlockPos var25 = var2.offset(var8, var14);
+            Direction var27 = var8.getOpposite();
+            var1.setBlockState(var25, var24.with(FACING, var27), 3);
+            this.updateNeighborsOnAxis(var1, var25, var27);
+            this.playSound(var1, var25, var12, var13, var9, var10);
         }
 
-        this.method_497(var1, var2, var3, var4, var13, var14, var11, var12);
-        if (!var5) {
-            var1.method_4718(var2, var3, var4, var6, 3);
-            if (var7) {
-                this.method_498(var1, var2, var3, var4, var10);
+        this.playSound(var1, var2, var12, var13, var9, var10);
+        if (!var4) {
+            var1.setBlockState(var2, var24.with(FACING, var8), 3);
+            if (var5) {
+                this.updateNeighborsOnAxis(var1, var2, var8);
             }
         }
 
-        if (var11 != var13) {
-            for (int var33 = 1; var33 < var18; var33++) {
-                int var35 = var2 + var16 * var33;
-                int var37 = var4 + var17 * var33;
-                int var39 = var19[var33];
-                if (var39 >= 0) {
-                    if (var13) {
-                        var39 |= 4;
-                    } else {
-                        var39 &= -5;
-                    }
-
-                    var1.method_4718(var35, var3, var37, var39, 3);
+        if (var9 != var12) {
+            for (int var26 = 1; var26 < var14; var26++) {
+                BlockPos var28 = var2.offset(var8, var26);
+                BlockState var29 = var15[var26];
+                if (var29 != null && var1.getBlockState(var28).getBlock() != Blocks.AIR) {
+                    var1.setBlockState(var28, var29.with(ATTACHED, var12), 3);
                 }
             }
         }
     }
 
     @Override
-    public void onTick(World var1, int var2, int var3, int var4, Random var5) {
-        this.method_496(var1, var2, var3, var4, false, var1.getBlockData(var2, var3, var4), true, -1, 0);
+    public void onRandomTick(World var1, BlockPos var2, BlockState var3, Random var4) {
     }
 
-    private void method_497(World var1, int var2, int var3, int var4, boolean var5, boolean var6, boolean var7, boolean var8) {
-        if (var6 && !var8) {
-            var1.playSound(var2 + 0.5, var3 + 0.1, var4 + 0.5, "random.click", 0.4F, 0.6F);
-        } else if (!var6 && var8) {
-            var1.playSound(var2 + 0.5, var3 + 0.1, var4 + 0.5, "random.click", 0.4F, 0.5F);
-        } else if (var5 && !var7) {
-            var1.playSound(var2 + 0.5, var3 + 0.1, var4 + 0.5, "random.click", 0.4F, 0.7F);
-        } else if (!var5 && var7) {
-            var1.playSound(var2 + 0.5, var3 + 0.1, var4 + 0.5, "random.bowhit", 0.4F, 1.2F / (var1.random.nextFloat() * 0.2F + 0.9F));
+    @Override
+    public void onScheduledTick(World var1, BlockPos var2, BlockState var3, Random var4) {
+        this.update(var1, var2, var3, false, true, -1, null);
+    }
+
+    private void playSound(World var1, BlockPos var2, boolean var3, boolean var4, boolean var5, boolean var6) {
+        if (var4 && !var6) {
+            var1.playSound(var2.getX() + 0.5, var2.getY() + 0.1, var2.getZ() + 0.5, "random.click", 0.4F, 0.6F);
+        } else if (!var4 && var6) {
+            var1.playSound(var2.getX() + 0.5, var2.getY() + 0.1, var2.getZ() + 0.5, "random.click", 0.4F, 0.5F);
+        } else if (var3 && !var5) {
+            var1.playSound(var2.getX() + 0.5, var2.getY() + 0.1, var2.getZ() + 0.5, "random.click", 0.4F, 0.7F);
+        } else if (!var3 && var5) {
+            var1.playSound(var2.getX() + 0.5, var2.getY() + 0.1, var2.getZ() + 0.5, "random.bowhit", 0.4F, 1.2F / (var1.random.nextFloat() * 0.2F + 0.9F));
         }
     }
 
-    private void method_498(World var1, int var2, int var3, int var4, int var5) {
-        var1.notifyOfNeighborChange(var2, var3, var4, this);
-        if (var5 == 3) {
-            var1.notifyOfNeighborChange(var2 - 1, var3, var4, this);
-        } else if (var5 == 1) {
-            var1.notifyOfNeighborChange(var2 + 1, var3, var4, this);
-        } else if (var5 == 0) {
-            var1.notifyOfNeighborChange(var2, var3, var4 - 1, this);
-        } else if (var5 == 2) {
-            var1.notifyOfNeighborChange(var2, var3, var4 + 1, this);
-        }
+    private void updateNeighborsOnAxis(World var1, BlockPos var2, Direction var3) {
+        var1.updateNeighborsAlways(var2, this);
+        var1.updateNeighborsAlways(var2.offset(var3.getOpposite()), this);
     }
 
-    private boolean method_499(World var1, int var2, int var3, int var4) {
-        if (!this.canPlaceBlockAt(var1, var2, var3, var4)) {
-            this.canStayPlaced(var1, var2, var3, var4, var1.getBlockData(var2, var3, var4), 0);
-            var1.method_4722(var2, var3, var4);
+    private boolean canBePlacedAtPos(World var1, BlockPos var2, BlockState var3) {
+        if (!this.canBePlacedAtPos(var1, var2)) {
+            this.dropAsItem(var1, var2, var3, 0);
+            var1.setAir(var2);
             return false;
         } else {
             return true;
@@ -242,72 +206,87 @@ public class TripwireHookBlock extends Block {
     }
 
     @Override
-    public void onRender(BlockView var1, int var2, int var3, int var4) {
-        int var5 = var1.getBlockData(var2, var3, var4) & 3;
-        float var6 = 0.1875F;
-        if (var5 == 3) {
-            this.setBoundingBox(0.0F, 0.2F, 0.5F - var6, var6 * 2.0F, 0.8F, 0.5F + var6);
-        } else if (var5 == 1) {
-            this.setBoundingBox(1.0F - var6 * 2.0F, 0.2F, 0.5F - var6, 1.0F, 0.8F, 0.5F + var6);
-        } else if (var5 == 0) {
-            this.setBoundingBox(0.5F - var6, 0.2F, 0.0F, 0.5F + var6, 0.8F, var6 * 2.0F);
-        } else if (var5 == 2) {
-            this.setBoundingBox(0.5F - var6, 0.2F, 1.0F - var6 * 2.0F, 0.5F + var6, 0.8F, 1.0F);
+    public void setBoundingBox(BlockView var1, BlockPos var2) {
+        float var3 = 0.1875F;
+        switch ((Direction)var1.getBlockState(var2).get(FACING)) {
+            case EAST:
+                this.setBoundingBox(0.0F, 0.2F, 0.5F - var3, var3 * 2.0F, 0.8F, 0.5F + var3);
+                break;
+            case WEST:
+                this.setBoundingBox(1.0F - var3 * 2.0F, 0.2F, 0.5F - var3, 1.0F, 0.8F, 0.5F + var3);
+                break;
+            case SOUTH:
+                this.setBoundingBox(0.5F - var3, 0.2F, 0.0F, 0.5F + var3, 0.8F, var3 * 2.0F);
+                break;
+            case NORTH:
+                this.setBoundingBox(0.5F - var3, 0.2F, 1.0F - var3 * 2.0F, 0.5F + var3, 0.8F, 1.0F);
         }
     }
 
     @Override
-    public void method_411(World var1, int var2, int var3, int var4, Block var5, int var6) {
-        boolean var7 = (var6 & 4) == 4;
-        boolean var8 = (var6 & 8) == 8;
-        if (var7 || var8) {
-            this.method_496(var1, var2, var3, var4, true, var6, false, -1, 0);
+    public void onBreaking(World var1, BlockPos var2, BlockState var3) {
+        boolean var4 = (Boolean)var3.get(ATTACHED);
+        boolean var5 = (Boolean)var3.get(POWERED);
+        if (var4 || var5) {
+            this.update(var1, var2, var3, true, false, -1, null);
         }
 
-        if (var8) {
-            var1.notifyOfNeighborChange(var2, var3, var4, this);
-            int var9 = var6 & 3;
-            if (var9 == 3) {
-                var1.notifyOfNeighborChange(var2 - 1, var3, var4, this);
-            } else if (var9 == 1) {
-                var1.notifyOfNeighborChange(var2 + 1, var3, var4, this);
-            } else if (var9 == 0) {
-                var1.notifyOfNeighborChange(var2, var3, var4 - 1, this);
-            } else if (var9 == 2) {
-                var1.notifyOfNeighborChange(var2, var3, var4 + 1, this);
-            }
+        if (var5) {
+            var1.updateNeighborsAlways(var2, this);
+            var1.updateNeighborsAlways(var2.offset(((Direction)var3.get(FACING)).getOpposite()), this);
         }
 
-        super.method_411(var1, var2, var3, var4, var5, var6);
+        super.onBreaking(var1, var2, var3);
     }
 
     @Override
-    public int getWeakRedstonePower(BlockView var1, int var2, int var3, int var4, int var5) {
-        return (var1.getBlockData(var2, var3, var4) & 8) == 8 ? 15 : 0;
+    public int getWeakRedstonePower(BlockView var1, BlockPos var2, BlockState var3, Direction var4) {
+        return var3.get(POWERED) ? 15 : 0;
     }
 
     @Override
-    public int getStrongRedstonePower(BlockView var1, int var2, int var3, int var4, int var5) {
-        int var6 = var1.getBlockData(var2, var3, var4);
-        if ((var6 & 8) != 8) {
+    public int getStrongRedstonePower(BlockView var1, BlockPos var2, BlockState var3, Direction var4) {
+        if (!(Boolean)var3.get(POWERED)) {
             return 0;
         } else {
-            int var7 = var6 & 3;
-            if (var7 == 2 && var5 == 2) {
-                return 15;
-            } else if (var7 == 0 && var5 == 3) {
-                return 15;
-            } else if (var7 == 1 && var5 == 4) {
-                return 15;
-            } else {
-                return var7 == 3 && var5 == 5 ? 15 : 0;
-            }
+            return var3.get(FACING) == var4 ? 15 : 0;
         }
     }
 
     @Override
     public boolean emitsRedstonePower() {
         return true;
+    }
+
+    @Environment(EnvType.CLIENT)
+    @Override
+    public RenderLayer getRenderLayerType() {
+        return RenderLayer.CUTOUT_MIPPED;
+    }
+
+    @Override
+    public BlockState stateFromData(int var1) {
+        return this.getDefaultState().with(FACING, Direction.fromHorizontal(var1 & 3)).with(POWERED, (var1 & 8) > 0).with(ATTACHED, (var1 & 4) > 0);
+    }
+
+    @Override
+    public int getData(BlockState var1) {
+        int var2 = 0;
+        var2 |= ((Direction)var1.get(FACING)).getHorizontal();
+        if ((Boolean)var1.get(POWERED)) {
+            var2 |= 8;
+        }
+
+        if ((Boolean)var1.get(ATTACHED)) {
+            var2 |= 4;
+        }
+
+        return var2;
+    }
+
+    @Override
+    protected StateManager appendProperties() {
+        return new StateManager(this, FACING, POWERED, ATTACHED, SUSPENDED);
     }
 }
 

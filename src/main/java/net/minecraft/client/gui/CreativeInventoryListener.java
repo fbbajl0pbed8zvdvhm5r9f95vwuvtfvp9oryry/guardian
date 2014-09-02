@@ -4,6 +4,7 @@ import java.util.List;
 import net.fabricmc.api.EnvType;
 import net.fabricmc.api.Environment;
 import net.minecraft.client.MinecraftClient;
+import net.minecraft.inventory.Inventory;
 import net.minecraft.item.ItemStack;
 import net.minecraft.screen.ScreenHandler;
 import net.minecraft.screen.ScreenHandlerListener;
@@ -27,6 +28,10 @@ public class CreativeInventoryListener implements ScreenHandlerListener {
 
     @Override
     public void onScreenHandlerPropertyUpdate(ScreenHandler var1, int var2, int var3) {
+    }
+
+    @Override
+    public void onScreenHandlerInventoryUpdate(ScreenHandler var1, Inventory var2) {
     }
 }
 

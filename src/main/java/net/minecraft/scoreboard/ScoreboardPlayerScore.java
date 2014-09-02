@@ -2,18 +2,22 @@ package net.minecraft.scoreboard;
 
 import java.util.Comparator;
 import java.util.List;
+import net.minecraft.class_4715;
 
 public class ScoreboardPlayerScore {
-    public static final Comparator field_5683 = new class_1470();
+    public static final Comparator field_5683 = new class_4715();
     private final Scoreboard scoreboard;
     private final ScoreboardObjective objective;
     private final String playerName;
     private int score;
+    private boolean locked;
+    private boolean forceUpdate;
 
     public ScoreboardPlayerScore(Scoreboard var1, ScoreboardObjective var2, String var3) {
         this.scoreboard = var1;
         this.objective = var2;
         this.playerName = var3;
+        this.forceUpdate = true;
     }
 
     public void incrementScore(int var1) {
@@ -47,7 +51,8 @@ public class ScoreboardPlayerScore {
     public void setScore(int var1) {
         int var2 = this.score;
         this.score = var1;
-        if (var2 != var1) {
+        if (var2 != var1 || this.forceUpdate) {
+            this.forceUpdate = false;
             this.getScoreboard().updateScore(this);
         }
     }
@@ -62,6 +67,14 @@ public class ScoreboardPlayerScore {
 
     public Scoreboard getScoreboard() {
         return this.scoreboard;
+    }
+
+    public boolean isLocked() {
+        return this.locked;
+    }
+
+    public void setLocked(boolean var1) {
+        this.locked = var1;
     }
 
     public void method_4867(List var1) {

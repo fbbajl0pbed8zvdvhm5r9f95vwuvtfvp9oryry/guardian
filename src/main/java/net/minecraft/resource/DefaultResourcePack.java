@@ -8,16 +8,16 @@ import java.io.FileNotFoundException;
 import java.io.InputStream;
 import java.util.Map;
 import java.util.Set;
-import javax.imageio.ImageIO;
 import net.fabricmc.api.EnvType;
 import net.fabricmc.api.Environment;
 import net.minecraft.client.resource.ResourceMetadataProvider;
+import net.minecraft.client.texture.TextureUtil;
 import net.minecraft.util.Identifier;
 import net.minecraft.util.MetadataSerializer;
 
 @Environment(EnvType.CLIENT)
 public class DefaultResourcePack implements ResourcePack {
-    public static final Set NAMESPACES = ImmutableSet.of("minecraft");
+    public static final Set NAMESPACES = ImmutableSet.of("minecraft", "realms");
     private final Map assetsIndex;
 
     public DefaultResourcePack(Map var1) {
@@ -45,7 +45,7 @@ public class DefaultResourcePack implements ResourcePack {
     }
 
     private InputStream openClassLoader(Identifier var1) {
-        return DefaultResourcePack.class.getResourceAsStream("/assets/minecraft/" + var1.getPath());
+        return DefaultResourcePack.class.getResourceAsStream("/assets/" + var1.getNamespace() + "/" + var1.getPath());
     }
 
     @Override
@@ -61,7 +61,7 @@ public class DefaultResourcePack implements ResourcePack {
     @Override
     public ResourceMetadataProvider parseMetadata(MetadataSerializer var1, String var2) {
         try {
-            FileInputStream var3 = new FileInputStream((File)this.assetsIndex.get("minecraft:pack.mcmeta"));
+            FileInputStream var3 = new FileInputStream((File)this.assetsIndex.get("pack.mcmeta"));
             return AbstractFileResourcePack.parseMetadata(var1, var3, var2);
         } catch (RuntimeException var4) {
             return null;
@@ -72,7 +72,7 @@ public class DefaultResourcePack implements ResourcePack {
 
     @Override
     public BufferedImage getIcon() {
-        return ImageIO.read(DefaultResourcePack.class.getResourceAsStream("/" + new Identifier("pack.png").getPath()));
+        return TextureUtil.create(DefaultResourcePack.class.getResourceAsStream("/" + new Identifier("pack.png").getPath()));
     }
 
     @Override

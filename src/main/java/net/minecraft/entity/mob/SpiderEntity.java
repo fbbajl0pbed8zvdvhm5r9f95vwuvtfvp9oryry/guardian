@@ -1,23 +1,51 @@
 package net.minecraft.entity.mob;
 
+import net.minecraft.class_2661;
+import net.minecraft.class_2662;
 import net.minecraft.block.Block;
-import net.minecraft.entity.Entity;
 import net.minecraft.entity.EntityData;
 import net.minecraft.entity.EntityGroup;
 import net.minecraft.entity.class_1716;
+import net.minecraft.entity.ai.goal.LookAroundGoal;
+import net.minecraft.entity.ai.goal.LookAtEntityGoal;
+import net.minecraft.entity.ai.goal.PounceAtTargetGoal;
+import net.minecraft.entity.ai.goal.RevengeGoal;
+import net.minecraft.entity.ai.goal.SwimGoal;
+import net.minecraft.entity.ai.goal.WanderAroundGoal;
+import net.minecraft.entity.ai.pathing.EntityNavigation;
+import net.minecraft.entity.ai.pathing.SpiderNavigation;
 import net.minecraft.entity.attribute.EntityAttributes;
 import net.minecraft.entity.effect.StatusEffect;
 import net.minecraft.entity.effect.StatusEffectInstance;
+import net.minecraft.entity.passive.IronGolemEntity;
+import net.minecraft.entity.player.PlayerEntity;
 import net.minecraft.item.Item;
 import net.minecraft.item.Items;
-import net.minecraft.util.math.MathHelper;
+import net.minecraft.util.math.BlockPos;
 import net.minecraft.world.Difficulty;
+import net.minecraft.world.LocalDifficulty;
 import net.minecraft.world.World;
 
 public class SpiderEntity extends HostileEntity {
     public SpiderEntity(World var1) {
         super(var1);
         this.setBounds(1.4F, 0.9F);
+        this.goals.add(1, new SwimGoal(this));
+        this.goals.add(2, this.field_22424);
+        this.goals.add(3, new PounceAtTargetGoal(this, 0.4F));
+        this.goals.add(4, new class_2661(this, PlayerEntity.class));
+        this.goals.add(4, new class_2661(this, IronGolemEntity.class));
+        this.goals.add(5, new WanderAroundGoal(this, 0.8));
+        this.goals.add(6, new LookAtEntityGoal(this, PlayerEntity.class, 8.0F));
+        this.goals.add(6, new LookAroundGoal(this));
+        this.attackGoals.add(1, new RevengeGoal(this, false));
+        this.attackGoals.add(2, new class_2662(this, PlayerEntity.class));
+        this.attackGoals.add(3, new class_2662(this, IronGolemEntity.class));
+    }
+
+    @Override
+    protected EntityNavigation createNavigation(World var1) {
+        return new SpiderNavigation(this, var1);
     }
 
     @Override
@@ -38,18 +66,7 @@ public class SpiderEntity extends HostileEntity {
     protected void initializeAttributes() {
         super.initializeAttributes();
         this.initializeAttribute(EntityAttributes.GENERIC_MAX_HEALTH).setBaseValue(16.0);
-        this.initializeAttribute(EntityAttributes.GENERIC_MOVEMENT_SPEED).setBaseValue(0.8F);
-    }
-
-    @Override
-    protected Entity method_2689() {
-        float var1 = this.getBrightnessAtEyes(1.0F);
-        if (var1 < 0.5F) {
-            double var2 = 16.0;
-            return this.world.getClosestVisiblePlayer(this, var2);
-        } else {
-            return null;
-        }
+        this.initializeAttribute(EntityAttributes.GENERIC_MOVEMENT_SPEED).setBaseValue(0.3F);
     }
 
     @Override
@@ -68,27 +85,8 @@ public class SpiderEntity extends HostileEntity {
     }
 
     @Override
-    protected void method_2494(int var1, int var2, int var3, Block var4) {
+    protected void playStepSound(BlockPos var1, Block var2) {
         this.playSound("mob.spider.step", 0.15F, 1.0F);
-    }
-
-    @Override
-    protected void method_2685(Entity var1, float var2) {
-        float var3 = this.getBrightnessAtEyes(1.0F);
-        if (var3 > 0.5F && this.random.nextInt(100) == 0) {
-            this.field_3415 = null;
-        } else {
-            if (!(var2 > 2.0F) || !(var2 < 6.0F) || this.random.nextInt(10) != 0) {
-                super.method_2685(var1, var2);
-            } else if (this.onGround) {
-                double var4 = var1.x - this.x;
-                double var6 = var1.z - this.z;
-                float var8 = MathHelper.sqrt(var4 * var4 + var6 * var6);
-                this.velocityX = var4 / var8 * 0.5 * 0.8F + this.velocityX * 0.2F;
-                this.velocityZ = var6 / var8 * 0.5 * 0.8F + this.velocityZ * 0.2F;
-                this.velocityY = 0.4F;
-            }
-        }
     }
 
     @Override
@@ -139,31 +137,36 @@ public class SpiderEntity extends HostileEntity {
     }
 
     @Override
-    public EntityData method_6156(EntityData var1) {
-        var1 = super.method_6156(var1);
+    public EntityData initialize(LocalDifficulty var1, EntityData var2) {
+        var2 = super.initialize(var1, var2);
         if (this.world.random.nextInt(100) == 0) {
-            SkeletonEntity var2 = new SkeletonEntity(this.world);
-            var2.refreshPositionAndAngles(this.x, this.y, this.z, this.yaw, 0.0F);
-            var2.method_6156(null);
-            this.world.spawnEntity(var2);
-            var2.startRiding(this);
+            SkeletonEntity var3 = new SkeletonEntity(this.world);
+            var3.refreshPositionAndAngles(this.x, this.y, this.z, this.yaw, 0.0F);
+            var3.initialize(var1, null);
+            this.world.spawnEntity(var3);
+            var3.startRiding(this);
         }
 
-        if (var1 == null) {
-            var1 = new class_1716();
-            if (this.world.difficulty == Difficulty.HARD && this.world.random.nextFloat() < 0.1F * this.world.getLocalDifficulty(this.x, this.y, this.z)) {
-                ((class_1716)var1).method_6315(this.world.random);
+        if (var2 == null) {
+            var2 = new class_1716();
+            if (this.world.getGlobalDifficulty() == Difficulty.HARD && this.world.random.nextFloat() < 0.1F * var1.getClampedLocalDifficulty()) {
+                ((class_1716)var2).method_6315(this.world.random);
             }
         }
 
-        if (var1 instanceof class_1716) {
-            int var4 = ((class_1716)var1).field_6922;
-            if (var4 > 0 && StatusEffect.STATUS_EFFECTS[var4] != null) {
-                this.addStatusEffect(new StatusEffectInstance(var4, Integer.MAX_VALUE));
+        if (var2 instanceof class_1716) {
+            int var5 = ((class_1716)var2).field_6922;
+            if (var5 > 0 && StatusEffect.STATUS_EFFECTS[var5] != null) {
+                this.addStatusEffect(new StatusEffectInstance(var5, Integer.MAX_VALUE));
             }
         }
 
-        return var1;
+        return var2;
+    }
+
+    @Override
+    public float getEyeHeight() {
+        return 0.65F;
     }
 }
 

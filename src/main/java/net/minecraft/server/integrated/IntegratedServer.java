@@ -1,19 +1,24 @@
 package net.minecraft.server.integrated;
 
+import com.google.common.util.concurrent.Futures;
 import java.io.File;
 import java.io.IOException;
+import java.util.concurrent.FutureTask;
 import net.fabricmc.api.EnvType;
 import net.fabricmc.api.Environment;
+import net.minecraft.class_4847;
+import net.minecraft.class_4848;
+import net.minecraft.class_4849;
 import net.minecraft.client.MinecraftClient;
 import net.minecraft.client.util.NetworkUtils;
+import net.minecraft.client.world.IntegratedServerCommandManager;
 import net.minecraft.network.NetworkEncryptionUtils;
 import net.minecraft.server.LanServerPinger;
 import net.minecraft.server.MinecraftServer;
+import net.minecraft.server.command.CommandManager;
 import net.minecraft.server.world.ServerWorld;
 import net.minecraft.server.world.ServerWorldManager;
 import net.minecraft.util.crash.CrashReport;
-import net.minecraft.util.crash.provider.server.IntegratedServerTypeProvider;
-import net.minecraft.util.crash.provider.server.IsIntegratedServerModdedProvider;
 import net.minecraft.util.snooper.Snooper;
 import net.minecraft.world.DemoServerWorld;
 import net.minecraft.world.Difficulty;
@@ -22,6 +27,7 @@ import net.minecraft.world.MultiServerWorld;
 import net.minecraft.world.SaveHandler;
 import net.minecraft.world.level.LevelGeneratorType;
 import net.minecraft.world.level.LevelInfo;
+import net.minecraft.world.level.LevelProperties;
 import org.apache.logging.log4j.LogManager;
 import org.apache.logging.log4j.Logger;
 
@@ -34,8 +40,14 @@ public class IntegratedServer extends MinecraftServer {
     private boolean published;
     private LanServerPinger pinger;
 
+    public IntegratedServer(MinecraftClient var1) {
+        super(var1.getNetworkProxy(), new File(var1.runDirectory, USER_CACHE_FILE.getName()));
+        this.client = var1;
+        this.levelInfo = null;
+    }
+
     public IntegratedServer(MinecraftClient var1, String var2, String var3, LevelInfo var4) {
-        super(new File(var1.runDirectory, "saves"), var1.getNetworkProxy());
+        super(new File(var1.runDirectory, "saves"), var1.getNetworkProxy(), new File(var1.runDirectory, USER_CACHE_FILE.getName()));
         this.setUserName(var1.getSession().getUsername());
         this.setLevelName(var2);
         this.setServerName(var3);
@@ -44,7 +56,12 @@ public class IntegratedServer extends MinecraftServer {
         this.setWorldHeight(256);
         this.setPlayerManager(new IntegratedPlayerManager(this));
         this.client = var1;
-        this.levelInfo = var4;
+        this.levelInfo = this.isDemo() ? DemoServerWorld.INFO : var4;
+    }
+
+    @Override
+    protected CommandManager createCommandManager() {
+        return new IntegratedServerCommandManager();
     }
 
     @Override
@@ -53,39 +70,51 @@ public class IntegratedServer extends MinecraftServer {
         this.worlds = new ServerWorld[3];
         this.field_3858 = new long[this.worlds.length][100];
         SaveHandler var7 = this.getSaveStorage().createSaveHandler(var1, true);
-
-        for (int var8 = 0; var8 < this.worlds.length; var8++) {
-            byte var9 = 0;
-            if (var8 == 1) {
-                var9 = -1;
-            }
-
-            if (var8 == 2) {
-                var9 = 1;
-            }
-
-            if (var8 == 0) {
-                if (this.isDemo()) {
-                    this.worlds[var8] = new DemoServerWorld(this, var7, var2, var9, this.profiler);
-                } else {
-                    this.worlds[var8] = new ServerWorld(this, var7, var2, var9, this.levelInfo, this.profiler);
-                }
-            } else {
-                this.worlds[var8] = new MultiServerWorld(this, var7, var2, var9, this.levelInfo, this.worlds[0], this.profiler);
-            }
-
-            this.worlds[var8].addListener(new ServerWorldManager(this, this.worlds[var8]));
-            this.getPlayerManager().setMainWorld(this.worlds);
+        this.loadResourcePack(this.getLevelName(), var7);
+        LevelProperties var8 = var7.getLevelProperties();
+        if (var8 == null) {
+            var8 = new LevelProperties(this.levelInfo, var2);
+        } else {
+            var8.setLevelName(var2);
         }
 
-        this.setDifficulty(this.getDefaultDifficulty());
+        for (int var9 = 0; var9 < this.worlds.length; var9++) {
+            byte var10 = 0;
+            if (var9 == 1) {
+                var10 = -1;
+            }
+
+            if (var9 == 2) {
+                var10 = 1;
+            }
+
+            if (var9 == 0) {
+                if (this.isDemo()) {
+                    this.worlds[var9] = (ServerWorld)new DemoServerWorld(this, var7, var8, var10, this.profiler).getWorld();
+                } else {
+                    this.worlds[var9] = (ServerWorld)new ServerWorld(this, var7, var8, var10, this.profiler).getWorld();
+                }
+
+                this.worlds[var9].setPropertiesInitialized(this.levelInfo);
+            } else {
+                this.worlds[var9] = (ServerWorld)new MultiServerWorld(this, var7, var10, this.worlds[0], this.profiler).getWorld();
+            }
+
+            this.worlds[var9].addListener(new ServerWorldManager(this, this.worlds[var9]));
+        }
+
+        this.getPlayerManager().setMainWorld(this.worlds);
+        if (this.worlds[0].getLevelProperties().getDifficulty() == null) {
+            this.setDifficulty(this.client.options.difficulty);
+        }
+
         this.prepareWorlds();
     }
 
     @Override
     protected boolean setupServer() {
-        LOGGER.info("Starting integrated minecraft server version 1.7.4");
-        this.setOnlineMode(false);
+        LOGGER.info("Starting integrated minecraft server version 1.8");
+        this.setOnlineMode(true);
         this.setSpawnAnimals(true);
         this.setSpawnNpcs(true);
         this.setPvpEnabled(true);
@@ -109,11 +138,38 @@ public class IntegratedServer extends MinecraftServer {
             this.saveWorlds(false);
         }
 
-        if (!this.paused) {
+        if (this.paused) {
+            synchronized (this.queue) {
+                while (!this.queue.isEmpty()) {
+                    try {
+                        ((FutureTask)this.queue.poll()).run();
+                    } catch (Throwable var8) {
+                        LOGGER.fatal(var8);
+                    }
+                }
+            }
+        } else {
             super.setupWorld();
             if (this.client.options.viewDistance != this.getPlayerManager().getViewDistance()) {
                 LOGGER.info("Changing view distance to {}, from {}", this.client.options.viewDistance, this.getPlayerManager().getViewDistance());
                 this.getPlayerManager().setViewDistance(this.client.options.viewDistance);
+            }
+
+            if (this.client.world != null) {
+                LevelProperties var10 = this.worlds[0].getLevelProperties();
+                LevelProperties var3 = this.client.world.getLevelProperties();
+                if (!var10.isDifficultyLocked() && var3.getDifficulty() != var10.getDifficulty()) {
+                    LOGGER.info("Changing difficulty to {}, from {}", var3.getDifficulty(), var10.getDifficulty());
+                    this.setDifficulty(var3.getDifficulty());
+                } else if (var3.isDifficultyLocked() && !var10.isDifficultyLocked()) {
+                    LOGGER.info("Locking difficulty to {}", new Object[]{var3.getDifficulty()});
+
+                    for (ServerWorld var7 : this.worlds) {
+                        if (var7 != null) {
+                            var7.getLevelProperties().setDifficultyLocked(true);
+                        }
+                    }
+                }
             }
         }
     }
@@ -130,7 +186,7 @@ public class IntegratedServer extends MinecraftServer {
 
     @Override
     public Difficulty getDefaultDifficulty() {
-        return this.client.options.difficulty;
+        return this.client.world.getLevelProperties().getDifficulty();
     }
 
     @Override
@@ -139,7 +195,7 @@ public class IntegratedServer extends MinecraftServer {
     }
 
     @Override
-    protected File getRunDirectory() {
+    public File getRunDirectory() {
         return this.client.runDirectory;
     }
 
@@ -156,9 +212,17 @@ public class IntegratedServer extends MinecraftServer {
     @Override
     public CrashReport populateCrashReport(CrashReport var1) {
         var1 = super.populateCrashReport(var1);
-        var1.getSystemDetailsSection().add("Type", new IntegratedServerTypeProvider(this));
-        var1.getSystemDetailsSection().add("Is Modded", new IsIntegratedServerModdedProvider(this));
+        var1.getSystemDetailsSection().add("Type", new class_4847(this));
+        var1.getSystemDetailsSection().add("Is Modded", new class_4848(this));
         return var1;
+    }
+
+    @Override
+    public void setDifficulty(Difficulty var1) {
+        super.setDifficulty(var1);
+        if (this.client.world != null) {
+            this.client.world.getLevelProperties().setDifficulty(var1);
+        }
     }
 
     @Override
@@ -210,11 +274,16 @@ public class IntegratedServer extends MinecraftServer {
 
     @Override
     public void stopRunning() {
+        Futures.getUnchecked(this.submit(new class_4849(this)));
         super.stopRunning();
         if (this.pinger != null) {
             this.pinger.interrupt();
             this.pinger = null;
         }
+    }
+
+    public void setIntegratedInstance() {
+        this.setInstance();
     }
 
     public boolean isPublished() {

@@ -4,44 +4,41 @@ import net.fabricmc.api.EnvType;
 import net.fabricmc.api.Environment;
 import net.minecraft.network.Packet;
 import net.minecraft.network.listener.ClientPlayPacketListener;
+import net.minecraft.text.Text;
 import net.minecraft.util.PacketByteBuf;
+import net.minecraft.util.math.BlockPos;
+import net.minecraft.world.World;
 
-public class UpdateSignS2CPacket extends Packet {
-    private int field_8743;
-    private int field_8744;
-    private int field_8745;
-    private String[] field_8746;
+public class UpdateSignS2CPacket implements Packet {
+    private World world;
+    private BlockPos blockPos;
+    private Text[] signText;
 
     public UpdateSignS2CPacket() {
     }
 
-    public UpdateSignS2CPacket(int var1, int var2, int var3, String[] var4) {
-        this.field_8743 = var1;
-        this.field_8744 = var2;
-        this.field_8745 = var3;
-        this.field_8746 = new String[]{var4[0], var4[1], var4[2], var4[3]};
+    public UpdateSignS2CPacket(World var1, BlockPos var2, Text[] var3) {
+        this.world = var1;
+        this.blockPos = var2;
+        this.signText = new Text[]{var3[0], var3[1], var3[2], var3[3]};
     }
 
     @Override
     public void read(PacketByteBuf var1) {
-        this.field_8743 = var1.readInt();
-        this.field_8744 = var1.readShort();
-        this.field_8745 = var1.readInt();
-        this.field_8746 = new String[4];
+        this.blockPos = var1.readBlockPos();
+        this.signText = new Text[4];
 
         for (int var2 = 0; var2 < 4; var2++) {
-            this.field_8746[var2] = var1.readString(15);
+            this.signText[var2] = var1.readText();
         }
     }
 
     @Override
     public void write(PacketByteBuf var1) {
-        var1.writeInt(this.field_8743);
-        var1.writeShort(this.field_8744);
-        var1.writeInt(this.field_8745);
+        var1.writeBlockPos(this.blockPos);
 
         for (int var2 = 0; var2 < 4; var2++) {
-            var1.method_7423(this.field_8746[var2]);
+            var1.writeText(this.signText[var2]);
         }
     }
 
@@ -50,23 +47,13 @@ public class UpdateSignS2CPacket extends Packet {
     }
 
     @Environment(EnvType.CLIENT)
-    public int method_7906() {
-        return this.field_8743;
+    public BlockPos getBlockPos() {
+        return this.blockPos;
     }
 
     @Environment(EnvType.CLIENT)
-    public int method_7907() {
-        return this.field_8744;
-    }
-
-    @Environment(EnvType.CLIENT)
-    public int method_7908() {
-        return this.field_8745;
-    }
-
-    @Environment(EnvType.CLIENT)
-    public String[] method_7909() {
-        return this.field_8746;
+    public Text[] getSignText() {
+        return this.signText;
     }
 }
 

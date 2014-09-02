@@ -1,6 +1,6 @@
 package net.minecraft.world.biome;
 
-import java.util.ArrayList;
+import com.google.common.collect.Lists;
 import java.util.List;
 import net.minecraft.server.MinecraftServer;
 import net.minecraft.util.collection.LongObjectStorage;
@@ -10,7 +10,7 @@ public class BiomeCache {
     private final LayeredBiomeSource biomeSource;
     private long field_4666;
     private LongObjectStorage field_4667 = new LongObjectStorage();
-    private List slots = new ArrayList();
+    private List slots = Lists.newArrayList();
 
     public BiomeCache(LayeredBiomeSource var1) {
         this.biomeSource = var1;
@@ -31,8 +31,9 @@ public class BiomeCache {
         return var5;
     }
 
-    public Biome method_3843(int var1, int var2) {
-        return this.method_3841(var1, var2).method_3845(var1, var2);
+    public Biome method_3843(int var1, int var2, Biome var3) {
+        Biome var4 = this.method_3841(var1, var2).method_3845(var1, var2);
+        return var4 == null ? var3 : var4;
     }
 
     public void method_3840() {

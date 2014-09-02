@@ -1,19 +1,21 @@
 package net.minecraft.recipe;
 
-import java.util.HashMap;
+import com.google.common.collect.Maps;
 import java.util.Map;
 import java.util.Map.Entry;
 import net.minecraft.block.Block;
 import net.minecraft.block.Blocks;
+import net.minecraft.block.StoneBrickBlock;
 import net.minecraft.item.Item;
 import net.minecraft.item.ItemStack;
 import net.minecraft.item.Items;
+import net.minecraft.util.DyeColor;
 import net.minecraft.util.FishType;
 
 public class SmeltingRecipeRegistry {
     private static final SmeltingRecipeRegistry INSTANCE = new SmeltingRecipeRegistry();
-    private Map ORIGINAL_PRODUCT_MAP = new HashMap();
-    private Map PRODUCT_XP_MAP = new HashMap();
+    private Map ORIGINAL_PRODUCT_MAP = Maps.newHashMap();
+    private Map PRODUCT_XP_MAP = Maps.newHashMap();
 
     public static SmeltingRecipeRegistry getInstance() {
         return INSTANCE;
@@ -27,15 +29,21 @@ public class SmeltingRecipeRegistry {
         this.addItem(Items.RAW_PORKCHOP, new ItemStack(Items.COOKED_PORKCHOP), 0.35F);
         this.addItem(Items.BEEF, new ItemStack(Items.COOKED_BEEF), 0.35F);
         this.addItem(Items.CHICKEN, new ItemStack(Items.COOKED_CHICKEN), 0.35F);
+        this.addItem(Items.RAW_RABBIT, new ItemStack(Items.COOKED_RABBIT), 0.35F);
+        this.addItem(Items.MUTTON, new ItemStack(Items.COOKED_MUTTON), 0.35F);
         this.addBlock(Blocks.COBBLESTONE, new ItemStack(Blocks.STONE), 0.1F);
+        this.addItemStack(
+            new ItemStack(Blocks.STONE_BRICKS, 1, StoneBrickBlock.DEFAULT_ID), new ItemStack(Blocks.STONE_BRICKS, 1, StoneBrickBlock.CRACKED_ID), 0.1F
+        );
         this.addItem(Items.CLAY_BALL, new ItemStack(Items.BRICK), 0.3F);
         this.addBlock(Blocks.CLAY, new ItemStack(Blocks.TERRACOTTA), 0.35F);
-        this.addBlock(Blocks.CACTUS, new ItemStack(Items.DYE, 1, 2), 0.2F);
+        this.addBlock(Blocks.CACTUS, new ItemStack(Items.DYE, 1, DyeColor.GREEN.getSwappedId()), 0.2F);
         this.addBlock(Blocks.LOG, new ItemStack(Items.COAL, 1, 1), 0.15F);
         this.addBlock(Blocks.LOG2, new ItemStack(Items.COAL, 1, 1), 0.15F);
         this.addBlock(Blocks.EMERALD_ORE, new ItemStack(Items.EMERALD), 1.0F);
         this.addItem(Items.POTATO, new ItemStack(Items.BAKED_POTATO), 0.35F);
         this.addBlock(Blocks.NETHERRACK, new ItemStack(Items.NETHERBRICK), 0.1F);
+        this.addItemStack(new ItemStack(Blocks.SPONGE, 1, 1), new ItemStack(Blocks.SPONGE, 1, 0), 0.15F);
 
         for (FishType var4 : FishType.values()) {
             if (var4.method_6359()) {
@@ -45,7 +53,7 @@ public class SmeltingRecipeRegistry {
 
         this.addBlock(Blocks.COAL_ORE, new ItemStack(Items.COAL), 0.1F);
         this.addBlock(Blocks.REDSTONE_ORE, new ItemStack(Items.REDSTONE), 0.7F);
-        this.addBlock(Blocks.LAPIS_LAZULI_ORE, new ItemStack(Items.DYE, 1, 4), 0.2F);
+        this.addBlock(Blocks.LAPIS_LAZULI_ORE, new ItemStack(Items.DYE, 1, DyeColor.BLUE.getSwappedId()), 0.2F);
         this.addBlock(Blocks.NETHER_QUARTZ_ORE, new ItemStack(Items.QUARTZ), 0.2F);
     }
 

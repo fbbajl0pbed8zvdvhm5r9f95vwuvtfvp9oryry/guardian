@@ -1,43 +1,44 @@
 package net.minecraft.client.gui.screen.ingame;
 
+import com.mojang.blaze3d.platform.GlStateManager;
 import net.fabricmc.api.EnvType;
 import net.fabricmc.api.Environment;
-import net.minecraft.block.entity.BrewingStandBlockEntity;
-import net.minecraft.client.resource.language.I18n;
 import net.minecraft.entity.player.PlayerInventory;
+import net.minecraft.inventory.Inventory;
 import net.minecraft.screen.BrewingScreenHandler;
 import net.minecraft.util.Identifier;
-import org.lwjgl.opengl.GL11;
 
 @Environment(EnvType.CLIENT)
 public class BrewingStandScreen extends HandledScreen {
     private static final Identifier TEXTURE = new Identifier("textures/gui/container/brewing_stand.png");
-    private BrewingStandBlockEntity field_1371;
+    private final PlayerInventory inventory;
+    private Inventory brewingInventory;
 
-    public BrewingStandScreen(PlayerInventory var1, BrewingStandBlockEntity var2) {
+    public BrewingStandScreen(PlayerInventory var1, Inventory var2) {
         super(new BrewingScreenHandler(var1, var2));
-        this.field_1371 = var2;
+        this.inventory = var1;
+        this.brewingInventory = var2;
     }
 
     @Override
     protected void drawForeground(int var1, int var2) {
-        String var3 = this.field_1371.hasCustomName() ? this.field_1371.getInvName() : I18n.translate(this.field_1371.getInvName());
-        this.field_22540.draw(var3, this.backgroundWidth / 2 - this.field_22540.getStringWidth(var3) / 2, 6, 4210752);
-        this.field_22540.draw(I18n.translate("container.inventory"), 8, this.backgroundHeight - 96 + 2, 4210752);
+        String var3 = this.brewingInventory.getName().asUnformattedString();
+        this.textRenderer.draw(var3, this.backgroundWidth / 2 - this.textRenderer.getStringWidth(var3) / 2, 6, 4210752);
+        this.textRenderer.draw(this.inventory.getName().asUnformattedString(), 8, this.backgroundHeight - 96 + 2, 4210752);
     }
 
     @Override
     protected void drawBackground(float var1, int var2, int var3) {
-        GL11.glColor4f(1.0F, 1.0F, 1.0F, 1.0F);
-        this.field_22534.getTextureManager().bindTexture(TEXTURE);
-        int var4 = (this.field_22535 - this.backgroundWidth) / 2;
-        int var5 = (this.field_22536 - this.backgroundHeight) / 2;
-        this.method_21883(var4, var5, 0, 0, this.backgroundWidth, this.backgroundHeight);
-        int var6 = this.field_1371.getBrewTime();
+        GlStateManager.color(1.0F, 1.0F, 1.0F, 1.0F);
+        this.client.getTextureManager().bindTexture(TEXTURE);
+        int var4 = (this.width - this.backgroundWidth) / 2;
+        int var5 = (this.height - this.backgroundHeight) / 2;
+        this.drawTexture(var4, var5, 0, 0, this.backgroundWidth, this.backgroundHeight);
+        int var6 = this.brewingInventory.getProperty(0);
         if (var6 > 0) {
             int var7 = (int)(28.0F * (1.0F - var6 / 400.0F));
             if (var7 > 0) {
-                this.method_21883(var4 + 97, var5 + 16, 176, 0, 9, var7);
+                this.drawTexture(var4 + 97, var5 + 16, 176, 0, 9, var7);
             }
 
             int var8 = var6 / 2 % 7;
@@ -65,7 +66,7 @@ public class BrewingStandScreen extends HandledScreen {
             }
 
             if (var7 > 0) {
-                this.method_21883(var4 + 65, var5 + 14 + 29 - var7, 185, 29 - var7, 12, var7);
+                this.drawTexture(var4 + 65, var5 + 14 + 29 - var7, 185, 29 - var7, 12, var7);
             }
         }
     }

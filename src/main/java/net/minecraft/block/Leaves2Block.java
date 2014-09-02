@@ -3,39 +3,43 @@ package net.minecraft.block;
 import java.util.List;
 import net.fabricmc.api.EnvType;
 import net.fabricmc.api.Environment;
-import net.minecraft.client.Texture;
-import net.minecraft.client.TextureRegistry;
+import net.minecraft.class_2202;
+import net.minecraft.class_4646;
+import net.minecraft.block.entity.BlockEntity;
+import net.minecraft.entity.player.PlayerEntity;
 import net.minecraft.item.Item;
 import net.minecraft.item.ItemStack;
 import net.minecraft.item.Items;
 import net.minecraft.item.itemgroup.ItemGroup;
+import net.minecraft.stat.Stats;
+import net.minecraft.state.StateManager;
+import net.minecraft.state.property.EnumProperty;
+import net.minecraft.util.math.BlockPos;
 import net.minecraft.world.World;
 
 public class Leaves2Block extends LeavesBlock {
-    public static final String[][] field_7466 = new String[][]{{"leaves_acacia", "leaves_big_oak"}, {"leaves_acacia_opaque", "leaves_big_oak_opaque"}};
-    public static final String[] field_7467 = new String[]{"acacia", "big_oak"};
+    public static final EnumProperty VARIANT = EnumProperty.of("variant", class_2202.class, new class_4646());
+
+    public Leaves2Block() {
+        this.setDefaultState(this.stateManager.getDefaultState().with(VARIANT, class_2202.ACACIA).with(CHECK_DECAY, true).with(DECAYABLE, true));
+    }
 
     @Override
-    protected void method_6492(World var1, int var2, int var3, int var4, int var5, int var6) {
-        if ((var5 & 3) == 1 && var1.random.nextInt(var6) == 0) {
-            this.method_422(var1, var2, var3, var4, new ItemStack(Items.APPLE, 1, 0));
+    protected void dropApple(World var1, BlockPos var2, BlockState var3, int var4) {
+        if (var3.get(VARIANT) == class_2202.DARK_OAK && var1.random.nextInt(var4) == 0) {
+            onBlockBreak(var1, var2, new ItemStack(Items.APPLE, 1, 0));
         }
     }
 
     @Override
-    public int method_431(int var1) {
-        return super.method_431(var1) + 4;
+    public int getMeta(BlockState var1) {
+        return ((class_2202)var1.get(VARIANT)).method_8842();
     }
 
     @Override
-    public int method_463(World var1, int var2, int var3, int var4) {
-        return var1.getBlockData(var2, var3, var4) & 3;
-    }
-
-    @Environment(EnvType.CLIENT)
-    @Override
-    public Texture getTexture(int var1, int var2) {
-        return (var2 & 3) == 1 ? this.field_7460[this.fancyIndex][1] : this.field_7460[this.fancyIndex][0];
+    public int getMeta(World var1, BlockPos var2) {
+        BlockState var3 = var1.getBlockState(var2);
+        return var3.getBlock().getData(var3) & 3;
     }
 
     @Environment(EnvType.CLIENT)
@@ -45,21 +49,49 @@ public class Leaves2Block extends LeavesBlock {
         var3.add(new ItemStack(var1, 1, 1));
     }
 
-    @Environment(EnvType.CLIENT)
     @Override
-    public void registerTextures(TextureRegistry var1) {
-        for (int var2 = 0; var2 < field_7466.length; var2++) {
-            this.field_7460[var2] = new Texture[field_7466[var2].length];
-
-            for (int var3 = 0; var3 < field_7466[var2].length; var3++) {
-                this.field_7460[var2][var3] = var1.registerTexture(field_7466[var2][var3]);
-            }
-        }
+    protected ItemStack createStackFromBlock(BlockState var1) {
+        return new ItemStack(Item.fromBlock(this), 1, ((class_2202)var1.get(VARIANT)).method_8842() - 4);
     }
 
     @Override
-    public String[] method_6493() {
-        return field_7467;
+    public BlockState stateFromData(int var1) {
+        return this.getDefaultState().with(VARIANT, this.method_8805(var1)).with(DECAYABLE, (var1 & 4) == 0).with(CHECK_DECAY, (var1 & 8) > 0);
+    }
+
+    @Override
+    public int getData(BlockState var1) {
+        int var2 = 0;
+        var2 |= ((class_2202)var1.get(VARIANT)).method_8842() - 4;
+        if (!(Boolean)var1.get(DECAYABLE)) {
+            var2 |= 4;
+        }
+
+        if ((Boolean)var1.get(CHECK_DECAY)) {
+            var2 |= 8;
+        }
+
+        return var2;
+    }
+
+    @Override
+    public class_2202 method_8805(int var1) {
+        return class_2202.method_8843((var1 & 3) + 4);
+    }
+
+    @Override
+    protected StateManager appendProperties() {
+        return new StateManager(this, VARIANT, CHECK_DECAY, DECAYABLE);
+    }
+
+    @Override
+    public void harvest(World var1, PlayerEntity var2, BlockPos var3, BlockState var4, BlockEntity var5) {
+        if (!var1.isClient && var2.getMainHandStack() != null && var2.getMainHandStack().getItem() == Items.SHEARS) {
+            var2.incrementStat(Stats.BLOCK_STATS[Block.getIdByBlock(this)]);
+            onBlockBreak(var1, var3, new ItemStack(Item.fromBlock(this), 1, ((class_2202)var4.get(VARIANT)).method_8842() - 4));
+        } else {
+            super.harvest(var1, var2, var3, var4, var5);
+        }
     }
 }
 

@@ -2,17 +2,24 @@ package net.minecraft.server.command;
 
 import net.fabricmc.api.EnvType;
 import net.fabricmc.api.Environment;
+import net.minecraft.class_2599;
 import net.minecraft.command.CommandSource;
+import net.minecraft.entity.Entity;
 import net.minecraft.server.MinecraftServer;
 import net.minecraft.text.LiteralText;
 import net.minecraft.text.Text;
 import net.minecraft.util.math.BlockPos;
+import net.minecraft.util.math.Vec3d;
 import net.minecraft.world.World;
 
 @Environment(EnvType.SERVER)
 public class Console implements CommandSource {
-    public static final Console INSTANCE = new Console();
+    private static final Console INSTANCE = new Console();
     private StringBuffer text = new StringBuffer();
+
+    public static Console getInstance() {
+        return INSTANCE;
+    }
 
     public void destroy() {
         this.text.setLength(0);
@@ -43,13 +50,32 @@ public class Console implements CommandSource {
     }
 
     @Override
-    public BlockPos getPosition() {
+    public BlockPos getBlockPos() {
         return new BlockPos(0, 0, 0);
+    }
+
+    @Override
+    public Vec3d getPos() {
+        return new Vec3d(0.0, 0.0, 0.0);
     }
 
     @Override
     public World getWorld() {
         return MinecraftServer.getServer().getWorld();
+    }
+
+    @Override
+    public Entity getEntity() {
+        return null;
+    }
+
+    @Override
+    public boolean sendCommandFeedback() {
+        return true;
+    }
+
+    @Override
+    public void method_10786(class_2599 var1, int var2) {
     }
 }
 

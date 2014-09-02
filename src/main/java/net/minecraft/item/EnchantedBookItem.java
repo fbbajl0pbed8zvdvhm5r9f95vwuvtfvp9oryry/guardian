@@ -31,7 +31,8 @@ public class EnchantedBookItem extends Item {
     }
 
     public NbtList getEnchantmentNbt(ItemStack var1) {
-        return var1.nbt != null && var1.nbt.contains("StoredEnchantments", 9) ? (NbtList)var1.nbt.get("StoredEnchantments") : new NbtList();
+        NbtCompound var2 = var1.getNbt();
+        return var2 != null && var2.contains("StoredEnchantments", 9) ? (NbtList)var2.get("StoredEnchantments") : new NbtList();
     }
 
     public void addEnchantment(ItemStack var1, EnchantmentLevelEntry var2) {
@@ -73,8 +74,8 @@ public class EnchantedBookItem extends Item {
             for (int var6 = 0; var6 < var5.size(); var6++) {
                 short var7 = var5.getCompound(var6).getShort("id");
                 short var8 = var5.getCompound(var6).getShort("lvl");
-                if (Enchantment.ALL_ENCHANTMENTS[var7] != null) {
-                    var3.add(Enchantment.ALL_ENCHANTMENTS[var7].getTranslatedName(var8));
+                if (Enchantment.byRawId(var7) != null) {
+                    var3.add(Enchantment.byRawId(var7).getTranslatedName(var8));
                 }
             }
         }

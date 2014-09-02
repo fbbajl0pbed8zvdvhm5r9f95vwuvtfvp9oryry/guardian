@@ -1,17 +1,15 @@
 package net.minecraft.item;
 
 import com.google.common.collect.HashMultimap;
+import com.google.common.collect.Lists;
+import com.google.common.collect.Maps;
 import java.io.Serializable;
 import java.util.ArrayList;
-import java.util.HashMap;
-import java.util.LinkedHashMap;
 import java.util.List;
 import java.util.Map;
 import java.util.Map.Entry;
 import net.fabricmc.api.EnvType;
 import net.fabricmc.api.Environment;
-import net.minecraft.client.Texture;
-import net.minecraft.client.TextureRegistry;
 import net.minecraft.entity.Entity;
 import net.minecraft.entity.attribute.AttributeModifier;
 import net.minecraft.entity.attribute.EntityAttribute;
@@ -23,20 +21,15 @@ import net.minecraft.entity.thrown.PotionEntity;
 import net.minecraft.item.itemgroup.ItemGroup;
 import net.minecraft.nbt.NbtCompound;
 import net.minecraft.nbt.NbtList;
+import net.minecraft.stat.Stats;
 import net.minecraft.util.CommonI18n;
 import net.minecraft.util.Formatting;
 import net.minecraft.util.UseAction;
 import net.minecraft.world.World;
 
 public class PotionItem extends Item {
-    private HashMap field_4383 = new HashMap();
-    private static final Map STATUS_EFFECTS_2 = new LinkedHashMap();
-    @Environment(EnvType.CLIENT)
-    private Texture field_6205;
-    @Environment(EnvType.CLIENT)
-    private Texture field_6207;
-    @Environment(EnvType.CLIENT)
-    private Texture field_6206;
+    private Map STATUS_EFFECTS_1 = Maps.newHashMap();
+    private static final Map STATUS_EFFECTS_2 = Maps.newLinkedHashMap();
 
     public PotionItem() {
         this.setMaxCount(1);
@@ -47,7 +40,7 @@ public class PotionItem extends Item {
 
     public List getCustomPotionEffects(ItemStack var1) {
         if (var1.hasNbt() && var1.getNbt().contains("CustomPotionEffects", 9)) {
-            ArrayList var7 = new ArrayList();
+            ArrayList var7 = Lists.newArrayList();
             NbtList var3 = var1.getNbt().getList("CustomPotionEffects", 10);
 
             for (int var4 = 0; var4 < var3.size(); var4++) {
@@ -60,10 +53,10 @@ public class PotionItem extends Item {
 
             return var7;
         } else {
-            List var2 = (List)this.field_4383.get(var1.getData());
+            List var2 = (List)this.STATUS_EFFECTS_1.get(var1.getData());
             if (var2 == null) {
                 var2 = StatusEffectStrings.getPotionEffects(var1.getData(), false);
-                this.field_4383.put(var1.getData(), var2);
+                this.STATUS_EFFECTS_1.put(var1.getData(), var2);
             }
 
             return var2;
@@ -71,10 +64,10 @@ public class PotionItem extends Item {
     }
 
     public List getPotionEffects(int var1) {
-        List var2 = (List)this.field_4383.get(var1);
+        List var2 = (List)this.STATUS_EFFECTS_1.get(var1);
         if (var2 == null) {
             var2 = StatusEffectStrings.getPotionEffects(var1, false);
-            this.field_4383.put(var1, var2);
+            this.STATUS_EFFECTS_1.put(var1, var2);
         }
 
         return var2;
@@ -95,6 +88,7 @@ public class PotionItem extends Item {
             }
         }
 
+        var3.incrementStat(Stats.USED[Item.getRawId(this)]);
         if (!var3.abilities.creativeMode) {
             if (var1.count <= 0) {
                 return new ItemStack(Items.GLASS_BOTTLE);
@@ -128,6 +122,7 @@ public class PotionItem extends Item {
                 var2.spawnEntity(new PotionEntity(var2, var3, var1));
             }
 
+            var3.incrementStat(Stats.USED[Item.getRawId(this)]);
             return var1;
         } else {
             var3.setUseItem(var1, this.getMaxUseTime(var1));
@@ -135,25 +130,35 @@ public class PotionItem extends Item {
         }
     }
 
-    @Override
-    public boolean method_3355(ItemStack var1, PlayerEntity var2, World var3, int var4, int var5, int var6, int var7, float var8, float var9, float var10) {
-        return false;
-    }
-
-    @Environment(EnvType.CLIENT)
-    @Override
-    public Texture getTexture(int var1) {
-        return isThrowable(var1) ? this.field_6205 : this.field_6207;
-    }
-
-    @Environment(EnvType.CLIENT)
-    @Override
-    public Texture method_3369(int var1, int var2) {
-        return var2 == 0 ? this.field_6206 : super.method_3369(var1, var2);
-    }
-
     public static boolean isThrowable(int var0) {
         return (var0 & 16384) != 0;
+    }
+
+    @Environment(EnvType.CLIENT)
+    public int getColor(int var1) {
+        return StatusEffectStrings.getColor(var1, false);
+    }
+
+    @Environment(EnvType.CLIENT)
+    @Override
+    public int getDisplayColor(ItemStack var1, int var2) {
+        return var2 > 0 ? 16777215 : this.getColor(var1.getData());
+    }
+
+    @Environment(EnvType.CLIENT)
+    public boolean isInstant(int var1) {
+        List var2 = this.getPotionEffects(var1);
+        if (var2 != null && !var2.isEmpty()) {
+            for (StatusEffectInstance var4 : var2) {
+                if (StatusEffect.STATUS_EFFECTS[var4.getEffectId()].isInstant()) {
+                    return true;
+                }
+            }
+
+            return false;
+        } else {
+            return false;
+        }
     }
 
     @Override
@@ -175,39 +180,6 @@ public class PotionItem extends Item {
         } else {
             String var4 = StatusEffectStrings.method_3478(var1.getData());
             return CommonI18n.translate(var4).trim() + " " + super.getDisplayName(var1);
-        }
-    }
-
-    @Environment(EnvType.CLIENT)
-    public int getColor(int var1) {
-        return StatusEffectStrings.getColor(var1, false);
-    }
-
-    @Environment(EnvType.CLIENT)
-    @Override
-    public int getDisplayColor(ItemStack var1, int var2) {
-        return var2 > 0 ? 16777215 : this.getColor(var1.getData());
-    }
-
-    @Environment(EnvType.CLIENT)
-    @Override
-    public boolean method_3397() {
-        return true;
-    }
-
-    @Environment(EnvType.CLIENT)
-    public boolean isInstant(int var1) {
-        List var2 = this.getPotionEffects(var1);
-        if (var2 != null && !var2.isEmpty()) {
-            for (StatusEffectInstance var4 : var2) {
-                if (StatusEffect.STATUS_EFFECTS[var4.getEffectId()].isInstant()) {
-                    return true;
-                }
-            }
-
-            return false;
-        } else {
-            return false;
         }
     }
 
@@ -332,25 +304,6 @@ public class PotionItem extends Item {
 
         for (int var11 : STATUS_EFFECTS_2.values()) {
             var3.add(new ItemStack(var1, 1, var11));
-        }
-    }
-
-    @Environment(EnvType.CLIENT)
-    @Override
-    public void registerTextures(TextureRegistry var1) {
-        this.field_6207 = var1.registerTexture(this.getTextureName() + "_" + "bottle_drinkable");
-        this.field_6205 = var1.registerTexture(this.getTextureName() + "_" + "bottle_splash");
-        this.field_6206 = var1.registerTexture(this.getTextureName() + "_" + "overlay");
-    }
-
-    @Environment(EnvType.CLIENT)
-    public static Texture method_5466(String var0) {
-        if (var0.equals("bottle_drinkable")) {
-            return Items.POTION.field_6207;
-        } else if (var0.equals("bottle_splash")) {
-            return Items.POTION.field_6205;
-        } else {
-            return var0.equals("overlay") ? Items.POTION.field_6206 : null;
         }
     }
 }

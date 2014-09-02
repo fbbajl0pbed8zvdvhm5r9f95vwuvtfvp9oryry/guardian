@@ -27,7 +27,7 @@ class class_1005 extends Slot {
     @Override
     public void onTakeItem(PlayerEntity var1, ItemStack var2) {
         if (var2.getItem() == Items.POTION && var2.getData() > 0) {
-            this.field_4096.incrementStat(AchievementsAndCriterions.POTION, 1);
+            this.field_4096.incrementStat(AchievementsAndCriterions.POTION);
         }
 
         super.onTakeItem(var1, var2);

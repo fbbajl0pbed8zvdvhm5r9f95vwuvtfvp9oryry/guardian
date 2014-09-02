@@ -2,6 +2,7 @@ package net.minecraft.entity.decoration;
 
 import net.fabricmc.api.EnvType;
 import net.fabricmc.api.Environment;
+import net.minecraft.block.Blocks;
 import net.minecraft.entity.Entity;
 import net.minecraft.entity.damage.DamageSource;
 import net.minecraft.entity.player.PlayerEntity;
@@ -10,6 +11,8 @@ import net.minecraft.item.ItemStack;
 import net.minecraft.item.Items;
 import net.minecraft.item.map.MapState;
 import net.minecraft.nbt.NbtCompound;
+import net.minecraft.util.math.BlockPos;
+import net.minecraft.util.math.Direction;
 import net.minecraft.world.World;
 
 public class ItemFrameEntity extends AbstractDecorationEntity {
@@ -19,24 +22,29 @@ public class ItemFrameEntity extends AbstractDecorationEntity {
         super(var1);
     }
 
-    public ItemFrameEntity(World var1, int var2, int var3, int var4, int var5) {
-        super(var1, var2, var3, var4, var5);
-        this.method_4460(var5);
+    public ItemFrameEntity(World var1, BlockPos var2, Direction var3) {
+        super(var1, var2);
+        this.setDirection(var3);
     }
 
     @Override
     protected void initDataTracker() {
-        this.getDataTracker().addEntry(2, 5);
-        this.getDataTracker().track(3, (byte)0);
+        this.getDataTracker().addEntry(8, 5);
+        this.getDataTracker().track(9, (byte)0);
+    }
+
+    @Override
+    public float getTargetingMargin() {
+        return 0.0F;
     }
 
     @Override
     public boolean damage(DamageSource var1, float var2) {
-        if (this.method_4447()) {
+        if (this.isInvulnerableTo(var1)) {
             return false;
         }
 
-        if (this.getHeldItemStack() != null) {
+        if (!var1.isExplosive() && this.getHeldItemStack() != null) {
             if (!this.world.isClient) {
                 this.dropHeldStack(var1.getAttacker(), false);
                 this.setHeldItemStack(null);
@@ -50,12 +58,12 @@ public class ItemFrameEntity extends AbstractDecorationEntity {
 
     @Override
     public int getWidth() {
-        return 9;
+        return 12;
     }
 
     @Override
     public int getHeight() {
-        return 9;
+        return 12;
     }
 
     @Environment(EnvType.CLIENT)
@@ -72,23 +80,25 @@ public class ItemFrameEntity extends AbstractDecorationEntity {
     }
 
     public void dropHeldStack(Entity var1, boolean var2) {
-        ItemStack var3 = this.getHeldItemStack();
-        if (var1 instanceof PlayerEntity) {
-            PlayerEntity var4 = (PlayerEntity)var1;
-            if (var4.abilities.creativeMode) {
-                this.removeFromFrame(var3);
-                return;
+        if (this.world.getGameRules().getBoolean("doTileDrops")) {
+            ItemStack var3 = this.getHeldItemStack();
+            if (var1 instanceof PlayerEntity) {
+                PlayerEntity var4 = (PlayerEntity)var1;
+                if (var4.abilities.creativeMode) {
+                    this.removeFromFrame(var3);
+                    return;
+                }
             }
-        }
 
-        if (var2) {
-            this.dropItem(new ItemStack(Items.ITEM_FRAME), 0.0F);
-        }
+            if (var2) {
+                this.dropItem(new ItemStack(Items.ITEM_FRAME), 0.0F);
+            }
 
-        if (var3 != null && this.random.nextFloat() < this.setDropChance) {
-            var3 = var3.copy();
-            this.removeFromFrame(var3);
-            this.dropItem(var3, 0.0F);
+            if (var3 != null && this.random.nextFloat() < this.setDropChance) {
+                var3 = var3.copy();
+                this.removeFromFrame(var3);
+                this.dropItem(var3, 0.0F);
+            }
         }
     }
 
@@ -104,26 +114,40 @@ public class ItemFrameEntity extends AbstractDecorationEntity {
     }
 
     public ItemStack getHeldItemStack() {
-        return this.getDataTracker().getStack(2);
+        return this.getDataTracker().getStack(8);
     }
 
     public void setHeldItemStack(ItemStack var1) {
+        this.setHeldItemStack(var1, true);
+    }
+
+    private void setHeldItemStack(ItemStack var1, boolean var2) {
         if (var1 != null) {
             var1 = var1.copy();
             var1.count = 1;
             var1.setInItemFrame(this);
         }
 
-        this.getDataTracker().setProperty(2, var1);
-        this.getDataTracker().markDirty(2);
+        this.getDataTracker().setProperty(8, var1);
+        this.getDataTracker().markDirty(8);
+        if (var2 && this.pos != null) {
+            this.world.updateHorizontalAdjacent(this.pos, Blocks.AIR);
+        }
     }
 
     public int rotation() {
-        return this.getDataTracker().getByte(3);
+        return this.getDataTracker().getByte(9);
     }
 
     public void setRotation(int var1) {
-        this.getDataTracker().setProperty(3, (byte)(var1 % 4));
+        this.setRotation(var1, true);
+    }
+
+    private void setRotation(int var1, boolean var2) {
+        this.getDataTracker().setProperty(9, (byte)(var1 % 8));
+        if (var2 && this.pos != null) {
+            this.world.updateHorizontalAdjacent(this.pos, Blocks.AIR);
+        }
     }
 
     @Override
@@ -141,10 +165,14 @@ public class ItemFrameEntity extends AbstractDecorationEntity {
     public void readCustomDataFromNbt(NbtCompound var1) {
         NbtCompound var2 = var1.getCompound("Item");
         if (var2 != null && !var2.isEmpty()) {
-            this.setHeldItemStack(ItemStack.fromNbt(var2));
-            this.setRotation(var1.getByte("ItemRotation"));
+            this.setHeldItemStack(ItemStack.fromNbt(var2), false);
+            this.setRotation(var1.getByte("ItemRotation"), false);
             if (var1.contains("ItemDropChance", 99)) {
                 this.setDropChance = var1.getFloat("ItemDropChance");
+            }
+
+            if (var1.contains("Direction")) {
+                this.setRotation(this.rotation() * 2, false);
             }
         }
 
@@ -166,6 +194,10 @@ public class ItemFrameEntity extends AbstractDecorationEntity {
         }
 
         return true;
+    }
+
+    public int getComparatorPower() {
+        return this.getHeldItemStack() == null ? 0 : this.rotation() % 8 + 1;
     }
 }
 

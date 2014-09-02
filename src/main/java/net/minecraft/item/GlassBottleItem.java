@@ -1,25 +1,17 @@
 package net.minecraft.item;
 
-import net.fabricmc.api.EnvType;
-import net.fabricmc.api.Environment;
 import net.minecraft.block.material.Material;
-import net.minecraft.client.Texture;
-import net.minecraft.client.TextureRegistry;
 import net.minecraft.entity.player.PlayerEntity;
 import net.minecraft.item.itemgroup.ItemGroup;
+import net.minecraft.stat.Stats;
 import net.minecraft.util.hit.BlockHitResult;
 import net.minecraft.util.hit.HitResultType;
+import net.minecraft.util.math.BlockPos;
 import net.minecraft.world.World;
 
 public class GlassBottleItem extends Item {
     public GlassBottleItem() {
         this.setItemGroup(ItemGroup.BREWING);
-    }
-
-    @Environment(EnvType.CLIENT)
-    @Override
-    public Texture getTexture(int var1) {
-        return Items.POTION.getTexture(0);
     }
 
     @Override
@@ -30,19 +22,18 @@ public class GlassBottleItem extends Item {
         }
 
         if (var4.hitResult == HitResultType.BLOCK) {
-            int var5 = var4.x;
-            int var6 = var4.y;
-            int var7 = var4.z;
-            if (!var2.method_3637(var3, var5, var6, var7)) {
+            BlockPos var5 = var4.getBlockPos();
+            if (!var2.canPlayerModifyAt(var3, var5)) {
                 return var1;
             }
 
-            if (!var3.method_4570(var5, var6, var7, var4.side, var1)) {
+            if (!var3.canModify(var5.offset(var4.direction), var4.direction, var1)) {
                 return var1;
             }
 
-            if (var2.getBlock(var5, var6, var7).getMaterial() == Material.WATER) {
+            if (var2.getBlockState(var5).getBlock().getMaterial() == Material.WATER) {
                 var1.count--;
+                var3.incrementStat(Stats.USED[Item.getRawId(this)]);
                 if (var1.count <= 0) {
                     return new ItemStack(Items.POTION);
                 }
@@ -54,11 +45,6 @@ public class GlassBottleItem extends Item {
         }
 
         return var1;
-    }
-
-    @Environment(EnvType.CLIENT)
-    @Override
-    public void registerTextures(TextureRegistry var1) {
     }
 }
 

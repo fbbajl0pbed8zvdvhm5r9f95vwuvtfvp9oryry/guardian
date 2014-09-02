@@ -1,9 +1,9 @@
 package net.minecraft.client.gui.widget;
 
+import com.mojang.blaze3d.platform.GlStateManager;
 import net.fabricmc.api.EnvType;
 import net.fabricmc.api.Environment;
 import net.minecraft.client.MinecraftClient;
-import org.lwjgl.opengl.GL11;
 
 @Environment(EnvType.CLIENT)
 public class LanguageButton extends ButtonWidget {
@@ -12,17 +12,17 @@ public class LanguageButton extends ButtonWidget {
     }
 
     @Override
-    public void method_21887(MinecraftClient var1, int var2, int var3) {
-        if (this.field_22512) {
-            var1.getTextureManager().bindTexture(ButtonWidget.field_22507);
-            GL11.glColor4f(1.0F, 1.0F, 1.0F, 1.0F);
-            boolean var4 = var2 >= this.x && var3 >= this.y && var2 < this.x + this.field_22508 && var3 < this.y + this.field_22509;
+    public void render(MinecraftClient var1, int var2, int var3) {
+        if (this.visible) {
+            var1.getTextureManager().bindTexture(ButtonWidget.WIDGETS_LOCATION);
+            GlStateManager.color(1.0F, 1.0F, 1.0F, 1.0F);
+            boolean var4 = var2 >= this.x && var3 >= this.y && var2 < this.x + this.width && var3 < this.y + this.height;
             int var5 = 106;
             if (var4) {
-                var5 += this.field_22509;
+                var5 += this.height;
             }
 
-            this.method_21883(this.x, this.y, 0, var5, this.field_22508, this.field_22509);
+            this.drawTexture(this.x, this.y, 0, var5, this.width, this.height);
         }
     }
 }

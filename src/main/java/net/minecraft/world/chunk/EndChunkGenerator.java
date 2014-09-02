@@ -2,14 +2,14 @@ package net.minecraft.world.chunk;
 
 import java.util.List;
 import java.util.Random;
-import net.minecraft.block.Block;
+import net.minecraft.block.BlockState;
 import net.minecraft.block.Blocks;
 import net.minecraft.block.FallingBlock;
 import net.minecraft.block.material.Material;
 import net.minecraft.entity.EntityCategory;
 import net.minecraft.util.ProgressListener;
+import net.minecraft.util.math.BlockPos;
 import net.minecraft.util.math.MathHelper;
-import net.minecraft.util.math.Vec3i;
 import net.minecraft.world.World;
 import net.minecraft.world.biome.Biome;
 import net.minecraft.world.gen.NoiseGenerator;
@@ -29,7 +29,6 @@ public class EndChunkGenerator implements ChunkProvider {
     double[] field_4851;
     double[] field_4852;
     double[] field_4853;
-    int[][] field_4854 = new int[32][32];
 
     public EndChunkGenerator(World var1, long var2) {
         this.world = var1;
@@ -41,113 +40,107 @@ public class EndChunkGenerator implements ChunkProvider {
         this.field_4848 = new NoiseGenerator(this.random, 16);
     }
 
-    public void method_4010(int var1, int var2, Block[] var3, Biome[] var4) {
-        byte var5 = 2;
-        int var6 = var5 + 1;
-        byte var7 = 33;
-        int var8 = var5 + 1;
-        this.field_4860 = this.method_4011(this.field_4860, var1 * var5, 0, var2 * var5, var6, var7, var8);
+    public void method_9195(int var1, int var2, ChunkBlockStateStorage var3) {
+        byte var4 = 2;
+        int var5 = var4 + 1;
+        byte var6 = 33;
+        int var7 = var4 + 1;
+        this.field_4860 = this.method_4011(this.field_4860, var1 * var4, 0, var2 * var4, var5, var6, var7);
 
-        for (int var9 = 0; var9 < var5; var9++) {
-            for (int var10 = 0; var10 < var5; var10++) {
-                for (int var11 = 0; var11 < 32; var11++) {
-                    double var12 = 0.25;
-                    double var14 = this.field_4860[((var9 + 0) * var8 + var10 + 0) * var7 + var11 + 0];
-                    double var16 = this.field_4860[((var9 + 0) * var8 + var10 + 1) * var7 + var11 + 0];
-                    double var18 = this.field_4860[((var9 + 1) * var8 + var10 + 0) * var7 + var11 + 0];
-                    double var20 = this.field_4860[((var9 + 1) * var8 + var10 + 1) * var7 + var11 + 0];
-                    double var22 = (this.field_4860[((var9 + 0) * var8 + var10 + 0) * var7 + var11 + 1] - var14) * var12;
-                    double var24 = (this.field_4860[((var9 + 0) * var8 + var10 + 1) * var7 + var11 + 1] - var16) * var12;
-                    double var26 = (this.field_4860[((var9 + 1) * var8 + var10 + 0) * var7 + var11 + 1] - var18) * var12;
-                    double var28 = (this.field_4860[((var9 + 1) * var8 + var10 + 1) * var7 + var11 + 1] - var20) * var12;
+        for (int var8 = 0; var8 < var4; var8++) {
+            for (int var9 = 0; var9 < var4; var9++) {
+                for (int var10 = 0; var10 < 32; var10++) {
+                    double var11 = 0.25;
+                    double var13 = this.field_4860[((var8 + 0) * var7 + var9 + 0) * var6 + var10 + 0];
+                    double var15 = this.field_4860[((var8 + 0) * var7 + var9 + 1) * var6 + var10 + 0];
+                    double var17 = this.field_4860[((var8 + 1) * var7 + var9 + 0) * var6 + var10 + 0];
+                    double var19 = this.field_4860[((var8 + 1) * var7 + var9 + 1) * var6 + var10 + 0];
+                    double var21 = (this.field_4860[((var8 + 0) * var7 + var9 + 0) * var6 + var10 + 1] - var13) * var11;
+                    double var23 = (this.field_4860[((var8 + 0) * var7 + var9 + 1) * var6 + var10 + 1] - var15) * var11;
+                    double var25 = (this.field_4860[((var8 + 1) * var7 + var9 + 0) * var6 + var10 + 1] - var17) * var11;
+                    double var27 = (this.field_4860[((var8 + 1) * var7 + var9 + 1) * var6 + var10 + 1] - var19) * var11;
 
-                    for (int var30 = 0; var30 < 4; var30++) {
-                        double var31 = 0.125;
-                        double var33 = var14;
-                        double var35 = var16;
-                        double var37 = (var18 - var14) * var31;
-                        double var39 = (var20 - var16) * var31;
+                    for (int var29 = 0; var29 < 4; var29++) {
+                        double var30 = 0.125;
+                        double var32 = var13;
+                        double var34 = var15;
+                        double var36 = (var17 - var13) * var30;
+                        double var38 = (var19 - var15) * var30;
 
-                        for (int var41 = 0; var41 < 8; var41++) {
-                            int var42 = var41 + var9 * 8 << 11 | 0 + var10 * 8 << 7 | var11 * 4 + var30;
-                            short var43 = 128;
-                            double var44 = 0.125;
-                            double var46 = var33;
-                            double var48 = (var35 - var33) * var44;
+                        for (int var40 = 0; var40 < 8; var40++) {
+                            double var41 = 0.125;
+                            double var43 = var32;
+                            double var45 = (var34 - var32) * var41;
 
-                            for (int var50 = 0; var50 < 8; var50++) {
-                                Block var51 = null;
-                                if (var46 > 0.0) {
-                                    var51 = Blocks.END_STONE;
+                            for (int var47 = 0; var47 < 8; var47++) {
+                                BlockState var48 = null;
+                                if (var43 > 0.0) {
+                                    var48 = Blocks.END_STONE.getDefaultState();
                                 }
 
-                                var3[var42] = var51;
-                                var42 += var43;
-                                var46 += var48;
+                                int var49 = var40 + var8 * 8;
+                                int var50 = var29 + var10 * 4;
+                                int var51 = var47 + var9 * 8;
+                                var3.set(var49, var50, var51, var48);
+                                var43 += var45;
                             }
 
-                            var33 += var37;
-                            var35 += var39;
+                            var32 += var36;
+                            var34 += var38;
                         }
 
-                        var14 += var22;
-                        var16 += var24;
-                        var18 += var26;
-                        var20 += var28;
+                        var13 += var21;
+                        var15 += var23;
+                        var17 += var25;
+                        var19 += var27;
                     }
                 }
             }
         }
     }
 
-    public void method_6547(int var1, int var2, Block[] var3, Biome[] var4) {
-        for (int var5 = 0; var5 < 16; var5++) {
-            for (int var6 = 0; var6 < 16; var6++) {
-                byte var7 = 1;
-                int var8 = -1;
-                Block var9 = Blocks.END_STONE;
-                Block var10 = Blocks.END_STONE;
+    public void method_9196(ChunkBlockStateStorage var1) {
+        for (int var2 = 0; var2 < 16; var2++) {
+            for (int var3 = 0; var3 < 16; var3++) {
+                byte var4 = 1;
+                int var5 = -1;
+                BlockState var6 = Blocks.END_STONE.getDefaultState();
+                BlockState var7 = Blocks.END_STONE.getDefaultState();
 
-                for (int var11 = 127; var11 >= 0; var11--) {
-                    int var12 = (var6 * 16 + var5) * 128 + var11;
-                    Block var13 = var3[var12];
-                    if (var13 == null || var13.getMaterial() == Material.AIR) {
-                        var8 = -1;
-                    } else if (var13 == Blocks.STONE) {
-                        if (var8 == -1) {
-                            if (var7 <= 0) {
-                                var9 = null;
-                                var10 = Blocks.END_STONE;
+                for (int var8 = 127; var8 >= 0; var8--) {
+                    BlockState var9 = var1.get(var2, var8, var3);
+                    if (var9.getBlock().getMaterial() == Material.AIR) {
+                        var5 = -1;
+                    } else if (var9.getBlock() == Blocks.STONE) {
+                        if (var5 == -1) {
+                            if (var4 <= 0) {
+                                var6 = Blocks.AIR.getDefaultState();
+                                var7 = Blocks.END_STONE.getDefaultState();
                             }
 
-                            var8 = var7;
-                            if (var11 >= 0) {
-                                var3[var12] = var9;
+                            var5 = var4;
+                            if (var8 >= 0) {
+                                var1.set(var2, var8, var3, var6);
                             } else {
-                                var3[var12] = var10;
+                                var1.set(var2, var8, var3, var7);
                             }
-                        } else if (var8 > 0) {
-                            var8--;
-                            var3[var12] = var10;
+                        } else if (var5 > 0) {
+                            var5--;
+                            var1.set(var2, var8, var3, var7);
                         }
                     }
                 }
             }
         }
-    }
-
-    @Override
-    public Chunk getOrGenerateChunk(int var1, int var2) {
-        return this.getChunk(var1, var2);
     }
 
     @Override
     public Chunk getChunk(int var1, int var2) {
         this.random.setSeed(var1 * 341873128712L + var2 * 132897987541L);
-        Block[] var3 = new Block[32768];
+        ChunkBlockStateStorage var3 = new ChunkBlockStateStorage();
         this.field_4861 = this.world.getBiomeSource().method_3861(this.field_4861, var1 * 16, var2 * 16, 16, 16);
-        this.method_4010(var1, var2, var3, this.field_4861);
-        this.method_6547(var1, var2, var3, this.field_4861);
+        this.method_9195(var1, var2, var3);
+        this.method_9196(var3);
         Chunk var4 = new Chunk(this.world, var3, var1, var2);
         byte[] var5 = var4.getBiomeArray();
 
@@ -173,88 +166,49 @@ public class EndChunkGenerator implements ChunkProvider {
         this.field_4850 = this.field_4856.method_122(this.field_4850, var2, var3, var4, var5, var6, var7, var8, var10, var8);
         this.field_4851 = this.field_4857.method_122(this.field_4851, var2, var3, var4, var5, var6, var7, var8, var10, var8);
         int var12 = 0;
-        int var13 = 0;
 
-        for (int var14 = 0; var14 < var5; var14++) {
-            for (int var15 = 0; var15 < var7; var15++) {
-                double var16 = (this.field_4852[var13] + 256.0) / 512.0;
-                if (var16 > 1.0) {
-                    var16 = 1.0;
+        for (int var13 = 0; var13 < var5; var13++) {
+            for (int var14 = 0; var14 < var7; var14++) {
+                float var15 = (var13 + var2) / 1.0F;
+                float var16 = (var14 + var4) / 1.0F;
+                float var17 = 100.0F - MathHelper.sqrt(var15 * var15 + var16 * var16) * 8.0F;
+                if (var17 > 80.0F) {
+                    var17 = 80.0F;
                 }
 
-                double var18 = this.field_4853[var13] / 8000.0;
-                if (var18 < 0.0) {
-                    var18 = -var18 * 0.3;
+                if (var17 < -100.0F) {
+                    var17 = -100.0F;
                 }
 
-                var18 = var18 * 3.0 - 2.0;
-                float var20 = (var14 + var2 - 0) / 1.0F;
-                float var21 = (var15 + var4 - 0) / 1.0F;
-                float var22 = 100.0F - MathHelper.sqrt(var20 * var20 + var21 * var21) * 8.0F;
-                if (var22 > 80.0F) {
-                    var22 = 80.0F;
-                }
-
-                if (var22 < -100.0F) {
-                    var22 = -100.0F;
-                }
-
-                if (var18 > 1.0) {
-                    var18 = 1.0;
-                }
-
-                var18 /= 8.0;
-                var18 = 0.0;
-                if (var16 < 0.0) {
-                    var16 = 0.0;
-                }
-
-                var16 += 0.5;
-                var18 = var18 * var6 / 16.0;
-                var13++;
-                double var23 = var6 / 2.0;
-
-                for (int var25 = 0; var25 < var6; var25++) {
-                    double var26 = 0.0;
-                    double var28 = (var25 - var23) * 8.0 / var16;
-                    if (var28 < 0.0) {
-                        var28 *= -1.0;
-                    }
-
-                    double var30 = this.field_4850[var12] / 512.0;
-                    double var32 = this.field_4851[var12] / 512.0;
-                    double var34 = (this.field_4849[var12] / 10.0 + 1.0) / 2.0;
-                    if (var34 < 0.0) {
-                        var26 = var30;
-                    } else if (var34 > 1.0) {
-                        var26 = var32;
+                for (int var18 = 0; var18 < var6; var18++) {
+                    double var19 = 0.0;
+                    double var21 = this.field_4850[var12] / 512.0;
+                    double var23 = this.field_4851[var12] / 512.0;
+                    double var25 = (this.field_4849[var12] / 10.0 + 1.0) / 2.0;
+                    if (var25 < 0.0) {
+                        var19 = var21;
+                    } else if (var25 > 1.0) {
+                        var19 = var23;
                     } else {
-                        var26 = var30 + (var32 - var30) * var34;
+                        var19 = var21 + (var23 - var21) * var25;
                     }
 
-                    var26 -= 8.0;
-                    var26 += var22;
-                    byte var36 = 2;
-                    if (var25 > var6 / 2 - var36) {
-                        double var37 = (var25 - (var6 / 2 - var36)) / 64.0F;
-                        if (var37 < 0.0) {
-                            var37 = 0.0;
-                        }
-
-                        if (var37 > 1.0) {
-                            var37 = 1.0;
-                        }
-
-                        var26 = var26 * (1.0 - var37) + -3000.0 * var37;
+                    var19 -= 8.0;
+                    var19 += var17;
+                    byte var27 = 2;
+                    if (var18 > var6 / 2 - var27) {
+                        double var28 = (var18 - (var6 / 2 - var27)) / 64.0F;
+                        var28 = MathHelper.clamp(var28, 0.0, 1.0);
+                        var19 = var19 * (1.0 - var28) + -3000.0 * var28;
                     }
 
-                    var36 = 8;
-                    if (var25 < var36) {
-                        double var50 = (var36 - var25) / (var36 - 1.0F);
-                        var26 = var26 * (1.0 - var50) + -30.0 * var50;
+                    var27 = 8;
+                    if (var18 < var27) {
+                        double var36 = (var27 - var18) / (var27 - 1.0F);
+                        var19 = var19 * (1.0 - var36) + -30.0 * var36;
                     }
 
-                    var1[var12] = var26;
+                    var1[var12] = var19;
                     var12++;
                 }
             }
@@ -271,11 +225,14 @@ public class EndChunkGenerator implements ChunkProvider {
     @Override
     public void decorateChunk(ChunkProvider var1, int var2, int var3) {
         FallingBlock.instantFall = true;
-        int var4 = var2 * 16;
-        int var5 = var3 * 16;
-        Biome var6 = this.world.getBiome(var4 + 16, var5 + 16);
-        var6.decorate(this.world, this.world.random, var4, var5);
+        BlockPos var4 = new BlockPos(var2 * 16, 0, var3 * 16);
+        this.world.getBiome(var4.add(16, 0, 16)).decorate(this.world, this.world.random, var4);
         FallingBlock.instantFall = false;
+    }
+
+    @Override
+    public boolean isChunkModified(ChunkProvider var1, Chunk var2, int var3, int var4) {
+        return false;
     }
 
     @Override
@@ -303,13 +260,12 @@ public class EndChunkGenerator implements ChunkProvider {
     }
 
     @Override
-    public List method_3865(EntityCategory var1, int var2, int var3, int var4) {
-        Biome var5 = this.world.getBiome(var2, var4);
-        return var5.getSpawnEntries(var1);
+    public List getSpawnEntries(EntityCategory var1, BlockPos var2) {
+        return this.world.getBiome(var2).getSpawnEntries(var1);
     }
 
     @Override
-    public Vec3i getFeatureLocation(World var1, String var2, int var3, int var4, int var5) {
+    public BlockPos getNearestStructurePos(World var1, String var2, BlockPos var3) {
         return null;
     }
 
@@ -319,7 +275,12 @@ public class EndChunkGenerator implements ChunkProvider {
     }
 
     @Override
-    public void method_4702(int var1, int var2) {
+    public void handleInitialLoad(Chunk var1, int var2, int var3) {
+    }
+
+    @Override
+    public Chunk getChunk(BlockPos var1) {
+        return this.getChunk(var1.getX() >> 4, var1.getZ() >> 4);
     }
 }
 

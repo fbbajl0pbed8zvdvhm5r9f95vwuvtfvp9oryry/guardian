@@ -7,13 +7,15 @@ import net.minecraft.entity.ai.pathing.Path;
 import net.minecraft.entity.ai.pathing.PathNode;
 import net.minecraft.entity.attribute.EntityAttributeInstance;
 import net.minecraft.entity.attribute.EntityAttributes;
+import net.minecraft.entity.mob.MobEntity;
 import net.minecraft.entity.player.PlayerEntity;
-import net.minecraft.entity.player.ServerPlayerEntity;
+import net.minecraft.scoreboard.AbstractTeam;
+import net.minecraft.util.math.BlockPos;
 import net.minecraft.util.math.MathHelper;
 import org.apache.commons.lang3.StringUtils;
 
 public abstract class TrackTargetGoal extends Goal {
-    protected PathAwareEntity mob;
+    protected final PathAwareEntity mob;
     protected boolean checkVisibility;
     private boolean checkNavigable;
     private int canNavigateFlag;
@@ -41,8 +43,14 @@ public abstract class TrackTargetGoal extends Goal {
             return false;
         }
 
-        double var2 = this.getFollowRange();
-        if (this.mob.squaredDistanceTo(var1) > var2 * var2) {
+        AbstractTeam var2 = this.mob.getScoreboardTeam();
+        AbstractTeam var3 = var1.getScoreboardTeam();
+        if (var2 != null && var3 == var2) {
+            return false;
+        }
+
+        double var4 = this.getFollowRange();
+        if (this.mob.squaredDistanceTo(var1) > var4 * var4) {
             return false;
         }
 
@@ -54,7 +62,7 @@ public abstract class TrackTargetGoal extends Goal {
             }
         }
 
-        return !(var1 instanceof ServerPlayerEntity) || !((ServerPlayerEntity)var1).interactionManager.isCreative();
+        return !(var1 instanceof PlayerEntity) || !((PlayerEntity)var1).abilities.invulnerable;
     }
 
     protected double getFollowRange() {
@@ -74,12 +82,12 @@ public abstract class TrackTargetGoal extends Goal {
         this.mob.setTarget(null);
     }
 
-    protected boolean canTrack(LivingEntity var1, boolean var2) {
+    public static boolean method_11025(MobEntity var0, LivingEntity var1, boolean var2, boolean var3) {
         if (var1 == null) {
             return false;
         }
 
-        if (var1 == this.mob) {
+        if (var1 == var0) {
             return false;
         }
 
@@ -87,27 +95,37 @@ public abstract class TrackTargetGoal extends Goal {
             return false;
         }
 
-        if (!this.mob.canAttackEntity(var1.getClass())) {
+        if (!var0.canAttackEntity(var1.getClass())) {
             return false;
         }
 
-        if (this.mob instanceof Tameable && StringUtils.isNotEmpty(((Tameable)this.mob).getOwnerId())) {
-            if (var1 instanceof Tameable && ((Tameable)this.mob).getOwnerId().equals(((Tameable)var1).getOwnerId())) {
+        AbstractTeam var4 = var0.getScoreboardTeam();
+        AbstractTeam var5 = var1.getScoreboardTeam();
+        if (var4 != null && var5 == var4) {
+            return false;
+        }
+
+        if (var0 instanceof Tameable && StringUtils.isNotEmpty(((Tameable)var0).getOwnerId())) {
+            if (var1 instanceof Tameable && ((Tameable)var0).getOwnerId().equals(((Tameable)var1).getOwnerId())) {
                 return false;
             }
 
-            if (var1 == ((Tameable)this.mob).getOwner()) {
+            if (var1 == ((Tameable)var0).getOwner()) {
                 return false;
             }
         } else if (var1 instanceof PlayerEntity && !var2 && ((PlayerEntity)var1).abilities.invulnerable) {
             return false;
         }
 
-        if (!this.mob.method_6168(MathHelper.floor(var1.x), MathHelper.floor(var1.y), MathHelper.floor(var1.z))) {
+        return !var3 || var0.getVisibilityCache().canSee(var1);
+    }
+
+    protected boolean canTrack(LivingEntity var1, boolean var2) {
+        if (!method_11025(this.mob, var1, var2, this.checkVisibility)) {
             return false;
         }
 
-        if (this.checkVisibility && !this.mob.getVisibilityCache().canSee(var1)) {
+        if (!this.mob.isInWalkTargetRange(new BlockPos(var1))) {
             return false;
         }
 

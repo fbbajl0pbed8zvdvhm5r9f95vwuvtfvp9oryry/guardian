@@ -1,7 +1,8 @@
 package net.minecraft.entity.attribute;
 
+import com.google.common.collect.Lists;
 import com.google.common.collect.Maps;
-import java.util.ArrayList;
+import com.google.common.collect.Sets;
 import java.util.Collection;
 import java.util.HashSet;
 import java.util.Map;
@@ -26,7 +27,7 @@ public class EntityAttributeInstanceImpl implements EntityAttributeInstance {
         this.baseValue = var2.getDefaultValue();
 
         for (int var3 = 0; var3 < 3; var3++) {
-            this.field_6824.put(var3, new HashSet());
+            this.field_6824.put(var3, Sets.newHashSet());
         }
     }
 
@@ -48,16 +49,17 @@ public class EntityAttributeInstanceImpl implements EntityAttributeInstance {
         }
     }
 
-    public Collection method_6211(int var1) {
+    @Override
+    public Collection getModifiers(int var1) {
         return (Collection)this.field_6824.get(var1);
     }
 
     @Override
     public Collection getModifiers() {
-        HashSet var1 = new HashSet();
+        HashSet var1 = Sets.newHashSet();
 
         for (int var2 = 0; var2 < 3; var2++) {
-            var1.addAll(this.method_6211(var2));
+            var1.addAll(this.getModifiers(var2));
         }
 
         return var1;
@@ -69,6 +71,11 @@ public class EntityAttributeInstanceImpl implements EntityAttributeInstance {
     }
 
     @Override
+    public boolean hasModifier(AttributeModifier var1) {
+        return this.modifiersByUuid.get(var1.getId()) != null;
+    }
+
+    @Override
     public void addModifier(AttributeModifier var1) {
         if (this.getByUuid(var1.getId()) != null) {
             throw new IllegalArgumentException("Modifier is already applied on this attribute!");
@@ -76,7 +83,7 @@ public class EntityAttributeInstanceImpl implements EntityAttributeInstance {
 
         Set var2 = (Set)this.modifiersByName.get(var1.getName());
         if (var2 == null) {
-            var2 = new HashSet();
+            var2 = Sets.newHashSet();
             this.modifiersByName.put(var1.getName(), var2);
         }
 
@@ -86,9 +93,9 @@ public class EntityAttributeInstanceImpl implements EntityAttributeInstance {
         this.invalidateCache();
     }
 
-    private void invalidateCache() {
+    protected void invalidateCache() {
         this.needsRefresh = true;
-        this.field_6822.method_6208(this);
+        this.field_6822.add(this);
     }
 
     @Override
@@ -115,7 +122,7 @@ public class EntityAttributeInstanceImpl implements EntityAttributeInstance {
     public void clearModifiers() {
         Collection var1 = this.getModifiers();
         if (var1 != null) {
-            for (AttributeModifier var3 : new ArrayList(var1)) {
+            for (AttributeModifier var3 : Lists.newArrayList(var1)) {
                 this.method_6193(var3);
             }
         }
@@ -134,21 +141,34 @@ public class EntityAttributeInstanceImpl implements EntityAttributeInstance {
     private double computeValue() {
         double var1 = this.getBaseValue();
 
-        for (AttributeModifier var4 : this.method_6211(0)) {
+        for (AttributeModifier var4 : this.method_10998(0)) {
             var1 += var4.getAmount();
         }
 
         double var7 = var1;
 
-        for (AttributeModifier var6 : this.method_6211(1)) {
+        for (AttributeModifier var6 : this.method_10998(1)) {
             var7 += var1 * var6.getAmount();
         }
 
-        for (AttributeModifier var9 : this.method_6211(2)) {
+        for (AttributeModifier var9 : this.method_10998(2)) {
             var7 *= 1.0 + var9.getAmount();
         }
 
         return this.field_6823.clamp(var7);
+    }
+
+    private Collection method_10998(int var1) {
+        HashSet var2 = Sets.newHashSet(this.getModifiers(var1));
+
+        for (EntityAttribute var3 = this.field_6823.getParent(); var3 != null; var3 = var3.getParent()) {
+            EntityAttributeInstance var4 = this.field_6822.get(var3);
+            if (var4 != null) {
+                var2.addAll(var4.getModifiers(var1));
+            }
+        }
+
+        return var2;
     }
 }
 

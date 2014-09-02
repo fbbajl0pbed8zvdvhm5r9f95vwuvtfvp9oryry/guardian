@@ -8,7 +8,7 @@ import net.minecraft.network.Packet;
 import net.minecraft.network.listener.ClientLoginPacketListener;
 import net.minecraft.util.PacketByteBuf;
 
-public class LoginHelloS2CPacket extends Packet {
+public class LoginHelloS2CPacket implements Packet {
     private String serverId;
     private PublicKey publicKey;
     private byte[] nonce;
@@ -25,15 +25,15 @@ public class LoginHelloS2CPacket extends Packet {
     @Override
     public void read(PacketByteBuf var1) {
         this.serverId = var1.readString(20);
-        this.publicKey = NetworkEncryptionUtils.readEncodedPublicKey(readKey(var1));
-        this.nonce = readKey(var1);
+        this.publicKey = NetworkEncryptionUtils.readEncodedPublicKey(var1.readByteArray());
+        this.nonce = var1.readByteArray();
     }
 
     @Override
     public void write(PacketByteBuf var1) {
-        var1.method_7423(this.serverId);
-        writeKey(var1, this.publicKey.getEncoded());
-        writeKey(var1, this.nonce);
+        var1.writeString(this.serverId);
+        var1.writeByteArray(this.publicKey.getEncoded());
+        var1.writeByteArray(this.nonce);
     }
 
     public void apply(ClientLoginPacketListener var1) {

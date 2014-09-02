@@ -7,7 +7,7 @@ import net.minecraft.network.Packet;
 import net.minecraft.network.listener.ClientPlayPacketListener;
 import net.minecraft.util.PacketByteBuf;
 
-public class RemoveEntityStatusEffectS2CPacket extends Packet {
+public class RemoveEntityStatusEffectS2CPacket implements Packet {
     private int entityId;
     private int effectId;
 
@@ -21,13 +21,13 @@ public class RemoveEntityStatusEffectS2CPacket extends Packet {
 
     @Override
     public void read(PacketByteBuf var1) {
-        this.entityId = var1.readInt();
+        this.entityId = var1.readVarInt();
         this.effectId = var1.readUnsignedByte();
     }
 
     @Override
     public void write(PacketByteBuf var1) {
-        var1.writeInt(this.entityId);
+        var1.writeVarInt(this.entityId);
         var1.writeByte(this.effectId);
     }
 

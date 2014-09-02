@@ -1,9 +1,12 @@
 package net.minecraft.structure;
 
-import java.util.ArrayList;
+import com.google.common.collect.Lists;
 import java.util.List;
 import java.util.Random;
+import net.minecraft.class_4693;
+import net.minecraft.class_4694;
 import net.minecraft.util.math.BlockBox;
+import net.minecraft.util.math.Direction;
 
 public class StrongholdPieces {
     private static final class_20[] field_22 = new class_20[]{
@@ -16,8 +19,8 @@ public class StrongholdPieces {
         new class_20(class_26.class, 5, 5),
         new class_20(class_17.class, 5, 4),
         new class_20(class_15.class, 5, 4),
-        new class_12(class_19.class, 10, 2),
-        new class_13(class_21.class, 20, 1)
+        new class_4693(class_19.class, 10, 2),
+        new class_4694(class_21.class, 20, 1)
     };
     private static List POSSIBLE_PIECES;
     private static Class ACTIVE_PIECE_TYPE;
@@ -41,7 +44,7 @@ public class StrongholdPieces {
     }
 
     public static void init() {
-        POSSIBLE_PIECES = new ArrayList();
+        POSSIBLE_PIECES = Lists.newArrayList();
 
         for (class_20 var3 : field_22) {
             var3.field_42 = 0;
@@ -66,7 +69,7 @@ public class StrongholdPieces {
         return var0;
     }
 
-    private static class_31 method_20(Class var0, List var1, Random var2, int var3, int var4, int var5, int var6, int var7) {
+    private static class_31 method_20(Class var0, List var1, Random var2, int var3, int var4, int var5, Direction var6, int var7) {
         class_31 var8 = null;
         if (var0 == class_29.class) {
             var8 = class_29.method_37(var1, var2, var3, var4, var5, var6, var7);
@@ -95,7 +98,7 @@ public class StrongholdPieces {
         return var8;
     }
 
-    private static class_31 method_22(class_27 var0, List var1, Random var2, int var3, int var4, int var5, int var6, int var7) {
+    private static class_31 method_22(class_27 var0, List var1, Random var2, int var3, int var4, int var5, Direction var6, int var7) {
         if (!checkRemainingPieces()) {
             return null;
         }
@@ -139,7 +142,7 @@ public class StrongholdPieces {
         return var14 != null && var14.minY > 1 ? new class_16(var7, var2, var14, var6) : null;
     }
 
-    private static StructurePiece method_24(class_27 var0, List var1, Random var2, int var3, int var4, int var5, int var6, int var7) {
+    private static StructurePiece method_24(class_27 var0, List var1, Random var2, int var3, int var4, int var5, Direction var6, int var7) {
         if (var7 > 50) {
             return null;
         }

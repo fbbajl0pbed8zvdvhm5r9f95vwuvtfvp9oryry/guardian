@@ -4,52 +4,72 @@ import java.util.List;
 import net.minecraft.block.material.Material;
 import net.minecraft.entity.Entity;
 import net.minecraft.entity.LivingEntity;
-import net.minecraft.entity.player.PlayerEntity;
+import net.minecraft.state.StateManager;
+import net.minecraft.state.property.BooleanProperty;
 import net.minecraft.util.class_171;
+import net.minecraft.util.math.BlockPos;
+import net.minecraft.util.math.Box;
 import net.minecraft.world.World;
 
 public class PressurePlateBlock extends AbstractPressurePlateBlock {
-    private class_171 field_298;
+    public static final BooleanProperty POWERED = BooleanProperty.of("powered");
+    private final class_171 field_298;
 
-    protected PressurePlateBlock(String var1, Material var2, class_171 var3) {
-        super(var1, var2);
-        this.field_298 = var3;
+    protected PressurePlateBlock(Material var1, class_171 var2) {
+        super(var1);
+        this.setDefaultState(this.stateManager.getDefaultState().with(POWERED, false));
+        this.field_298 = var2;
     }
 
     @Override
-    protected int method_4735(int var1) {
-        return var1 > 0 ? 1 : 0;
+    protected int getRedstoneOutput(BlockState var1) {
+        return var1.get(POWERED) ? 15 : 0;
     }
 
     @Override
-    protected int method_4734(int var1) {
-        return var1 == 1 ? 15 : 0;
+    protected BlockState setRedstoneOutput(BlockState var1, int var2) {
+        return var1.with(POWERED, var2 > 0);
     }
 
     @Override
-    protected int method_4736(World var1, int var2, int var3, int var4) {
-        List var5 = null;
-        if (this.field_298 == class_171.EVERYTHING) {
-            var5 = var1.getEntitiesIn(null, this.method_4730(var2, var3, var4));
+    protected int getRedstoneOutput(World var1, BlockPos var2) {
+        Box var3 = this.getPlateHitBox(var2);
+        List var4;
+        switch (this.field_298) {
+            case EVERYTHING:
+                var4 = var1.getEntitiesIn(null, var3);
+                break;
+            case MOBS:
+                var4 = var1.getEntitiesInBox(LivingEntity.class, var3);
+                break;
+            default:
+                return 0;
         }
 
-        if (this.field_298 == class_171.MOBS) {
-            var5 = var1.getEntitiesInBox(LivingEntity.class, this.method_4730(var2, var3, var4));
-        }
-
-        if (this.field_298 == class_171.PLAYERS) {
-            var5 = var1.getEntitiesInBox(PlayerEntity.class, this.method_4730(var2, var3, var4));
-        }
-
-        if (var5 != null && !var5.isEmpty()) {
-            for (Entity var7 : var5) {
-                if (!var7.canAvoidTraps()) {
+        if (!var4.isEmpty()) {
+            for (Entity var6 : var4) {
+                if (!var6.canAvoidTraps()) {
                     return 15;
                 }
             }
         }
 
         return 0;
+    }
+
+    @Override
+    public BlockState stateFromData(int var1) {
+        return this.getDefaultState().with(POWERED, var1 == 1);
+    }
+
+    @Override
+    public int getData(BlockState var1) {
+        return var1.get(POWERED) ? 1 : 0;
+    }
+
+    @Override
+    protected StateManager appendProperties() {
+        return new StateManager(this, POWERED);
     }
 }
 

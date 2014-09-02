@@ -4,30 +4,33 @@ import net.fabricmc.api.EnvType;
 import net.fabricmc.api.Environment;
 import net.minecraft.network.Packet;
 import net.minecraft.network.listener.ClientPlayPacketListener;
+import net.minecraft.text.Text;
 import net.minecraft.util.PacketByteBuf;
 
-public class OpenScreenS2CPacket extends Packet {
+public class OpenScreenS2CPacket implements Packet {
     private int id;
-    private int field_8605;
     private String name;
+    private Text text;
     private int slots;
-    private boolean field_8608;
     private int entityId;
 
     public OpenScreenS2CPacket() {
     }
 
-    public OpenScreenS2CPacket(int var1, int var2, String var3, int var4, boolean var5) {
-        this.id = var1;
-        this.field_8605 = var2;
-        this.name = var3;
-        this.slots = var4;
-        this.field_8608 = var5;
+    public OpenScreenS2CPacket(int var1, String var2, Text var3) {
+        this(var1, var2, var3, 0);
     }
 
-    public OpenScreenS2CPacket(int var1, int var2, String var3, int var4, boolean var5, int var6) {
-        this(var1, var2, var3, var4, var5);
-        this.entityId = var6;
+    public OpenScreenS2CPacket(int var1, String var2, Text var3, int var4) {
+        this.id = var1;
+        this.name = var2;
+        this.text = var3;
+        this.slots = var4;
+    }
+
+    public OpenScreenS2CPacket(int var1, String var2, Text var3, int var4, int var5) {
+        this(var1, var2, var3, var4);
+        this.entityId = var5;
     }
 
     public void apply(ClientPlayPacketListener var1) {
@@ -37,11 +40,10 @@ public class OpenScreenS2CPacket extends Packet {
     @Override
     public void read(PacketByteBuf var1) {
         this.id = var1.readUnsignedByte();
-        this.field_8605 = var1.readUnsignedByte();
         this.name = var1.readString(32);
+        this.text = var1.readText();
         this.slots = var1.readUnsignedByte();
-        this.field_8608 = var1.readBoolean();
-        if (this.field_8605 == 11) {
+        if (this.name.equals("EntityHorse")) {
             this.entityId = var1.readInt();
         }
     }
@@ -49,11 +51,10 @@ public class OpenScreenS2CPacket extends Packet {
     @Override
     public void write(PacketByteBuf var1) {
         var1.writeByte(this.id);
-        var1.writeByte(this.field_8605);
-        var1.method_7423(this.name);
+        var1.writeString(this.name);
+        var1.writeText(this.text);
         var1.writeByte(this.slots);
-        var1.writeBoolean(this.field_8608);
-        if (this.field_8605 == 11) {
+        if (this.name.equals("EntityHorse")) {
             var1.writeInt(this.entityId);
         }
     }
@@ -64,13 +65,13 @@ public class OpenScreenS2CPacket extends Packet {
     }
 
     @Environment(EnvType.CLIENT)
-    public int method_7716() {
-        return this.field_8605;
+    public String getName() {
+        return this.name;
     }
 
     @Environment(EnvType.CLIENT)
-    public String getName() {
-        return this.name;
+    public Text getText() {
+        return this.text;
     }
 
     @Environment(EnvType.CLIENT)
@@ -79,13 +80,13 @@ public class OpenScreenS2CPacket extends Packet {
     }
 
     @Environment(EnvType.CLIENT)
-    public boolean hasSlots() {
-        return this.field_8608;
+    public int getEntityId() {
+        return this.entityId;
     }
 
     @Environment(EnvType.CLIENT)
-    public int getEntityId() {
-        return this.entityId;
+    public boolean hasSlots() {
+        return this.slots > 0;
     }
 }
 

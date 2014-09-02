@@ -4,11 +4,12 @@ import java.util.Random;
 import net.fabricmc.api.EnvType;
 import net.fabricmc.api.Environment;
 import net.minecraft.block.material.Material;
+import net.minecraft.client.render.RenderLayer;
 import net.minecraft.item.itemgroup.ItemGroup;
 
 public class GlassBlock extends TransparentBlock {
     public GlassBlock(Material var1, boolean var2) {
-        super("glass", var1, var2);
+        super(var1, var2);
         this.setItemGroup(ItemGroup.BUILDING_BLOCKS);
     }
 
@@ -19,8 +20,8 @@ public class GlassBlock extends TransparentBlock {
 
     @Environment(EnvType.CLIENT)
     @Override
-    public int method_479() {
-        return 0;
+    public RenderLayer getRenderLayerType() {
+        return RenderLayer.CUTOUT;
     }
 
     @Override

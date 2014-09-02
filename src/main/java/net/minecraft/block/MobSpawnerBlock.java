@@ -6,7 +6,9 @@ import net.fabricmc.api.Environment;
 import net.minecraft.block.entity.BlockEntity;
 import net.minecraft.block.entity.MobSpawnerBlockEntity;
 import net.minecraft.block.material.Material;
+import net.minecraft.client.render.RenderLayer;
 import net.minecraft.item.Item;
+import net.minecraft.util.math.BlockPos;
 import net.minecraft.world.World;
 
 public class MobSpawnerBlock extends BlockWithEntity {
@@ -20,7 +22,7 @@ public class MobSpawnerBlock extends BlockWithEntity {
     }
 
     @Override
-    public Item method_398(int var1, Random var2, int var3) {
+    public Item getDropItem(BlockState var1, Random var2, int var3) {
         return null;
     }
 
@@ -30,10 +32,10 @@ public class MobSpawnerBlock extends BlockWithEntity {
     }
 
     @Override
-    public void method_410(World var1, int var2, int var3, int var4, int var5, float var6, int var7) {
-        super.method_410(var1, var2, var3, var4, var5, var6, var7);
-        int var8 = 15 + var1.random.nextInt(15) + var1.random.nextInt(15);
-        this.method_461(var1, var2, var3, var4, var8);
+    public void randomDropAsItem(World var1, BlockPos var2, BlockState var3, float var4, int var5) {
+        super.randomDropAsItem(var1, var2, var3, var4, var5);
+        int var6 = 15 + var1.random.nextInt(15) + var1.random.nextInt(15);
+        this.dropExperience(var1, var2, var6);
     }
 
     @Override
@@ -41,10 +43,21 @@ public class MobSpawnerBlock extends BlockWithEntity {
         return false;
     }
 
+    @Override
+    public int getBlockType() {
+        return 3;
+    }
+
     @Environment(EnvType.CLIENT)
     @Override
-    public Item method_407(World var1, int var2, int var3, int var4) {
-        return Item.byRawId(0);
+    public RenderLayer getRenderLayerType() {
+        return RenderLayer.CUTOUT;
+    }
+
+    @Environment(EnvType.CLIENT)
+    @Override
+    public Item getPickItem(World var1, BlockPos var2) {
+        return null;
     }
 }
 

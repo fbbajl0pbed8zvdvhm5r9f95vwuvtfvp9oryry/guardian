@@ -25,7 +25,7 @@ public class IronGolemLookGoal extends Goal {
 
         this.targetVillager = (VillagerEntity)this.golem
             .world
-            .getEntitiesByClass(VillagerEntity.class, this.golem.boundingBox.expand(6.0, 2.0, 6.0), this.golem);
+            .getEntitiesByClass(VillagerEntity.class, this.golem.getBoundingBox().expand(6.0, 2.0, 6.0), this.golem);
         return this.targetVillager != null;
     }
 

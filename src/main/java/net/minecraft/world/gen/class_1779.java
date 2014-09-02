@@ -7,6 +7,11 @@ public class class_1779 extends AbstractNoiseGenerator {
     public double field_7548;
     public double field_7549;
     public double field_7550;
+    private static final double[] field_7552 = new double[]{1.0, -1.0, 1.0, -1.0, 1.0, -1.0, 1.0, -1.0, 0.0, 0.0, 0.0, 0.0, 1.0, 0.0, -1.0, 0.0};
+    private static final double[] field_7553 = new double[]{1.0, 1.0, -1.0, -1.0, 0.0, 0.0, 0.0, 0.0, 1.0, -1.0, 1.0, -1.0, 1.0, -1.0, 1.0, -1.0};
+    private static final double[] field_7554 = new double[]{0.0, 0.0, 0.0, 0.0, 1.0, 1.0, -1.0, -1.0, 1.0, 1.0, -1.0, -1.0, 0.0, 1.0, 0.0, -1.0};
+    private static final double[] field_7555 = new double[]{1.0, -1.0, 1.0, -1.0, 1.0, -1.0, 1.0, -1.0, 0.0, 0.0, 0.0, 0.0, 1.0, 0.0, -1.0, 0.0};
+    private static final double[] field_7556 = new double[]{0.0, 0.0, 0.0, 0.0, 1.0, 1.0, -1.0, -1.0, 1.0, 1.0, -1.0, -1.0, 0.0, 1.0, 0.0, -1.0};
 
     public class_1779() {
         this(new Random());
@@ -37,21 +42,12 @@ public class class_1779 extends AbstractNoiseGenerator {
 
     public final double method_6575(int var1, double var2, double var4) {
         int var6 = var1 & 15;
-        double var7 = (1 - ((var6 & 8) >> 3)) * var2;
-        double var9 = var6 < 4 ? 0.0 : ((var6 | 2) == 14 ? var2 : var4);
-        int var11 = -((var6 & 1) << 1) + 1;
-        int var12 = -(var6 & 2) + 1;
-        return var11 * var7 + var12 * var9;
+        return field_7555[var6] * var2 + field_7556[var6] * var4;
     }
 
     public final double method_6576(int var1, double var2, double var4, double var6) {
         int var8 = var1 & 15;
-        int var9 = var8 >> 3;
-        double var10 = (1 - var9) * var2 + var9 * var4;
-        double var12 = var8 < 4 ? var4 : (var8 != 12 && var8 != 14 ? var6 : var2);
-        int var14 = -((var8 & 1) << 1) + 1;
-        int var15 = -(var8 & 2) + 1;
-        return var14 * var10 + var15 * var12;
+        return field_7552[var8] * var2 + field_7553[var8] * var4 + field_7554[var8] * var6;
     }
 
     public void method_6577(

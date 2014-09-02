@@ -3,19 +3,20 @@ package net.minecraft.block;
 import java.util.Random;
 import net.fabricmc.api.EnvType;
 import net.fabricmc.api.Environment;
-import net.minecraft.client.Texture;
-import net.minecraft.client.TextureRegistry;
 import net.minecraft.item.Item;
 import net.minecraft.item.ItemStack;
 import net.minecraft.item.Items;
+import net.minecraft.state.StateManager;
+import net.minecraft.state.property.IntProperty;
+import net.minecraft.util.math.BlockPos;
 import net.minecraft.util.math.MathHelper;
 import net.minecraft.world.World;
 
 public class CropBlock extends PlantBlock implements Growable {
-    @Environment(EnvType.CLIENT)
-    private Texture[] field_5536;
+    public static final IntProperty AGE = IntProperty.of("age", 0, 7);
 
     protected CropBlock() {
+        this.setDefaultState(this.stateManager.getDefaultState().with(AGE, 0));
         this.setTickRandomly(true);
         float var1 = 0.5F;
         this.setBoundingBox(0.5F - var1, 0.0F, 0.5F - var1, 0.5F + var1, 0.25F, 0.5F + var1);
@@ -31,80 +32,75 @@ public class CropBlock extends PlantBlock implements Growable {
     }
 
     @Override
-    public void onTick(World var1, int var2, int var3, int var4, Random var5) {
-        super.onTick(var1, var2, var3, var4, var5);
-        if (var1.method_3720(var2, var3 + 1, var4) >= 9) {
-            int var6 = var1.getBlockData(var2, var3, var4);
-            if (var6 < 7) {
-                float var7 = this.method_294(var1, var2, var3, var4);
-                if (var5.nextInt((int)(25.0F / var7) + 1) == 0) {
-                    var1.method_4718(var2, var3, var4, ++var6, 2);
+    public void onScheduledTick(World var1, BlockPos var2, BlockState var3, Random var4) {
+        super.onScheduledTick(var1, var2, var3, var4);
+        if (var1.getLightLevelWithNeighbours(var2.up()) >= 9) {
+            int var5 = (Integer)var3.get(AGE);
+            if (var5 < 7) {
+                float var6 = getAvailableMoisture(this, var1, var2);
+                if (var4.nextInt((int)(25.0F / var6) + 1) == 0) {
+                    var1.setBlockState(var2, var3.with(AGE, var5 + 1), 2);
                 }
             }
         }
     }
 
-    public void method_293(World var1, int var2, int var3, int var4) {
-        int var5 = var1.getBlockData(var2, var3, var4) + MathHelper.nextInt(var1.random, 2, 5);
-        if (var5 > 7) {
-            var5 = 7;
+    public void applyGrowth(World var1, BlockPos var2, BlockState var3) {
+        int var4 = (Integer)var3.get(AGE) + MathHelper.nextInt(var1.random, 2, 5);
+        if (var4 > 7) {
+            var4 = 7;
         }
 
-        var1.method_4718(var2, var3, var4, var5, 2);
+        var1.setBlockState(var2, var3.with(AGE, var4), 2);
     }
 
-    private float method_294(World var1, int var2, int var3, int var4) {
-        float var5 = 1.0F;
-        Block var6 = var1.getBlock(var2, var3, var4 - 1);
-        Block var7 = var1.getBlock(var2, var3, var4 + 1);
-        Block var8 = var1.getBlock(var2 - 1, var3, var4);
-        Block var9 = var1.getBlock(var2 + 1, var3, var4);
-        Block var10 = var1.getBlock(var2 - 1, var3, var4 - 1);
-        Block var11 = var1.getBlock(var2 + 1, var3, var4 - 1);
-        Block var12 = var1.getBlock(var2 + 1, var3, var4 + 1);
-        Block var13 = var1.getBlock(var2 - 1, var3, var4 + 1);
-        boolean var14 = var8 == this || var9 == this;
-        boolean var15 = var6 == this || var7 == this;
-        boolean var16 = var10 == this || var11 == this || var12 == this || var13 == this;
+    protected static float getAvailableMoisture(Block var0, World var1, BlockPos var2) {
+        float var3 = 1.0F;
+        BlockPos var4 = var2.down();
 
-        for (int var17 = var2 - 1; var17 <= var2 + 1; var17++) {
-            for (int var18 = var4 - 1; var18 <= var4 + 1; var18++) {
-                float var19 = 0.0F;
-                if (var1.getBlock(var17, var3 - 1, var18) == Blocks.FARMLAND) {
-                    var19 = 1.0F;
-                    if (var1.getBlockData(var17, var3 - 1, var18) > 0) {
-                        var19 = 3.0F;
+        for (int var5 = -1; var5 <= 1; var5++) {
+            for (int var6 = -1; var6 <= 1; var6++) {
+                float var7 = 0.0F;
+                BlockState var8 = var1.getBlockState(var4.add(var5, 0, var6));
+                if (var8.getBlock() == Blocks.FARMLAND) {
+                    var7 = 1.0F;
+                    if ((Integer)var8.get(FarmlandBlock.MOISTURE) > 0) {
+                        var7 = 3.0F;
                     }
                 }
 
-                if (var17 != var2 || var18 != var4) {
-                    var19 /= 4.0F;
+                if (var5 != 0 || var6 != 0) {
+                    var7 /= 4.0F;
                 }
 
-                var5 += var19;
+                var3 += var7;
             }
         }
 
-        if (var16 || var14 && var15) {
-            var5 /= 2.0F;
+        BlockPos var12 = var2.north();
+        BlockPos var13 = var2.south();
+        BlockPos var14 = var2.west();
+        BlockPos var15 = var2.east();
+        boolean var9 = var0 == var1.getBlockState(var14).getBlock() || var0 == var1.getBlockState(var15).getBlock();
+        boolean var10 = var0 == var1.getBlockState(var12).getBlock() || var0 == var1.getBlockState(var13).getBlock();
+        if (var9 && var10) {
+            var3 /= 2.0F;
+        } else {
+            boolean var11 = var0 == var1.getBlockState(var14.north()).getBlock()
+                || var0 == var1.getBlockState(var15.north()).getBlock()
+                || var0 == var1.getBlockState(var15.south()).getBlock()
+                || var0 == var1.getBlockState(var14.south()).getBlock();
+            if (var11) {
+                var3 /= 2.0F;
+            }
         }
 
-        return var5;
-    }
-
-    @Environment(EnvType.CLIENT)
-    @Override
-    public Texture getTexture(int var1, int var2) {
-        if (var2 < 0 || var2 > 7) {
-            var2 = 7;
-        }
-
-        return this.field_5536[var2];
+        return var3;
     }
 
     @Override
-    public int getBlockType() {
-        return 6;
+    public boolean canPlantAt(World var1, BlockPos var2, BlockState var3) {
+        return (var1.getLightLevel(var2) >= 8 || var1.hasDirectSunlight(var2)) && this.canPlantOnTop(var1.getBlockState(var2.down()).getBlock());
     }
 
     protected Item getSeedItem() {
@@ -116,15 +112,16 @@ public class CropBlock extends PlantBlock implements Growable {
     }
 
     @Override
-    public void method_410(World var1, int var2, int var3, int var4, int var5, float var6, int var7) {
-        super.method_410(var1, var2, var3, var4, var5, var6, 0);
+    public void randomDropAsItem(World var1, BlockPos var2, BlockState var3, float var4, int var5) {
+        super.randomDropAsItem(var1, var2, var3, var4, 0);
         if (!var1.isClient) {
-            if (var5 >= 7) {
-                int var8 = 3 + var7;
+            int var6 = (Integer)var3.get(AGE);
+            if (var6 >= 7) {
+                int var7 = 3 + var5;
 
-                for (int var9 = 0; var9 < var8; var9++) {
-                    if (var1.random.nextInt(15) <= var5) {
-                        this.method_422(var1, var2, var3, var4, new ItemStack(this.getSeedItem(), 1, 0));
+                for (int var8 = 0; var8 < var7; var8++) {
+                    if (var1.random.nextInt(15) <= var6) {
+                        onBlockBreak(var1, var2, new ItemStack(this.getSeedItem(), 1, 0));
                     }
                 }
             }
@@ -132,44 +129,44 @@ public class CropBlock extends PlantBlock implements Growable {
     }
 
     @Override
-    public Item method_398(int var1, Random var2, int var3) {
-        return var1 == 7 ? this.getHarvestItem() : this.getSeedItem();
-    }
-
-    @Override
-    public int getDropCount(Random var1) {
-        return 1;
+    public Item getDropItem(BlockState var1, Random var2, int var3) {
+        return var1.get(AGE) == 7 ? this.getHarvestItem() : this.getSeedItem();
     }
 
     @Environment(EnvType.CLIENT)
     @Override
-    public Item method_407(World var1, int var2, int var3, int var4) {
+    public Item getPickItem(World var1, BlockPos var2) {
         return this.getSeedItem();
     }
 
-    @Environment(EnvType.CLIENT)
     @Override
-    public void registerTextures(TextureRegistry var1) {
-        this.field_5536 = new Texture[8];
-
-        for (int var2 = 0; var2 < this.field_5536.length; var2++) {
-            this.field_5536[var2] = var1.registerTexture(this.getTextureName() + "_stage_" + var2);
-        }
+    public boolean canGrow(World var1, BlockPos var2, BlockState var3, boolean var4) {
+        return (Integer)var3.get(AGE) < 7;
     }
 
     @Override
-    public boolean method_6460(World var1, int var2, int var3, int var4, boolean var5) {
-        return var1.getBlockData(var2, var3, var4) != 7;
-    }
-
-    @Override
-    public boolean method_6461(World var1, Random var2, int var3, int var4, int var5) {
+    public boolean canBeFertilized(World var1, Random var2, BlockPos var3, BlockState var4) {
         return true;
     }
 
     @Override
-    public void method_6462(World var1, Random var2, int var3, int var4, int var5) {
-        this.method_293(var1, var3, var4, var5);
+    public void grow(World var1, Random var2, BlockPos var3, BlockState var4) {
+        this.applyGrowth(var1, var3, var4);
+    }
+
+    @Override
+    public BlockState stateFromData(int var1) {
+        return this.getDefaultState().with(AGE, var1);
+    }
+
+    @Override
+    public int getData(BlockState var1) {
+        return (Integer)var1.get(AGE);
+    }
+
+    @Override
+    protected StateManager appendProperties() {
+        return new StateManager(this, AGE);
     }
 }
 

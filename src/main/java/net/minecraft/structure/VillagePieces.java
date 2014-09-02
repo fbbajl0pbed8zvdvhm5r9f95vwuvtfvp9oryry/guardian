@@ -1,10 +1,12 @@
 package net.minecraft.structure;
 
+import com.google.common.collect.Lists;
 import java.util.ArrayList;
 import java.util.Iterator;
 import java.util.List;
 import java.util.Random;
 import net.minecraft.util.math.BlockBox;
+import net.minecraft.util.math.Direction;
 import net.minecraft.util.math.MathHelper;
 
 public class VillagePieces {
@@ -25,7 +27,7 @@ public class VillagePieces {
     }
 
     public static List getPieceData(Random var0, int var1) {
-        ArrayList var2 = new ArrayList();
+        ArrayList var2 = Lists.newArrayList();
         var2.add(new class_44(class_46.class, 4, MathHelper.nextInt(var0, 2 + var1, 4 + var1 * 2)));
         var2.add(new class_44(class_48.class, 20, MathHelper.nextInt(var0, 0 + var1, 1 + var1)));
         var2.add(new class_44(class_40.class, 20, MathHelper.nextInt(var0, 0 + var1, 2 + var1)));
@@ -61,7 +63,7 @@ public class VillagePieces {
         return var1 ? var2 : -1;
     }
 
-    private static class_53 method_86(class_50 var0, class_44 var1, List var2, Random var3, int var4, int var5, int var6, int var7, int var8) {
+    private static class_53 method_86(class_50 var0, class_44 var1, List var2, Random var3, int var4, int var5, int var6, Direction var7, int var8) {
         Class var9 = var1.field_78;
         class_53 var10 = null;
         if (var9 == class_46.class) {
@@ -87,7 +89,7 @@ public class VillagePieces {
         return var10;
     }
 
-    private static class_53 method_91(class_50 var0, List var1, Random var2, int var3, int var4, int var5, int var6, int var7) {
+    private static class_53 method_91(class_50 var0, List var1, Random var2, int var3, int var4, int var5, Direction var6, int var7) {
         int var8 = getTotalWeight(var0.field_6245);
         if (var8 <= 0) {
             return null;
@@ -124,7 +126,7 @@ public class VillagePieces {
         return var14 != null ? new class_43(var0, var7, var2, var14, var6) : null;
     }
 
-    private static StructurePiece method_92(class_50 var0, List var1, Random var2, int var3, int var4, int var5, int var6, int var7) {
+    private static StructurePiece method_92(class_50 var0, List var1, Random var2, int var3, int var4, int var5, Direction var6, int var7) {
         if (var7 > 50) {
             return null;
         }
@@ -150,7 +152,7 @@ public class VillagePieces {
         }
     }
 
-    private static StructurePiece method_93(class_50 var0, List var1, Random var2, int var3, int var4, int var5, int var6, int var7) {
+    private static StructurePiece method_93(class_50 var0, List var1, Random var2, int var3, int var4, int var5, Direction var6, int var7) {
         if (var7 > 3 + var0.field_94) {
             return null;
         }

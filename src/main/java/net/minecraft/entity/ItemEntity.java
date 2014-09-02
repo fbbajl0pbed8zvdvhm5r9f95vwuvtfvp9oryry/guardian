@@ -1,5 +1,7 @@
 package net.minecraft.entity;
 
+import net.fabricmc.api.EnvType;
+import net.fabricmc.api.Environment;
 import net.minecraft.advancement.AchievementsAndCriterions;
 import net.minecraft.block.Blocks;
 import net.minecraft.block.material.Material;
@@ -10,6 +12,7 @@ import net.minecraft.item.ItemStack;
 import net.minecraft.item.Items;
 import net.minecraft.nbt.NbtCompound;
 import net.minecraft.util.CommonI18n;
+import net.minecraft.util.math.BlockPos;
 import net.minecraft.util.math.MathHelper;
 import net.minecraft.world.World;
 import org.apache.logging.log4j.LogManager;
@@ -17,8 +20,8 @@ import org.apache.logging.log4j.Logger;
 
 public class ItemEntity extends Entity {
     private static final Logger LOGGER = LogManager.getLogger();
-    public int age;
-    public int pickupDelay;
+    private int age;
+    private int pickupDelay;
     private int health = 5;
     private String thrower;
     private String owner;
@@ -27,7 +30,6 @@ public class ItemEntity extends Entity {
     public ItemEntity(World var1, double var2, double var4, double var6) {
         super(var1);
         this.setBounds(0.25F, 0.25F);
-        this.heightOffset = this.height / 2.0F;
         this.updatePosition(var2, var4, var6);
         this.yaw = (float)(Math.random() * 360.0);
         this.velocityX = (float)(Math.random() * 0.2F - 0.1F);
@@ -48,7 +50,7 @@ public class ItemEntity extends Entity {
     public ItemEntity(World var1) {
         super(var1);
         this.setBounds(0.25F, 0.25F);
-        this.heightOffset = this.height / 2.0F;
+        this.setItemStack(new ItemStack(Blocks.AIR, 0));
     }
 
     @Override
@@ -62,7 +64,7 @@ public class ItemEntity extends Entity {
             this.remove();
         } else {
             super.tick();
-            if (this.pickupDelay > 0) {
+            if (this.pickupDelay > 0 && this.pickupDelay != 32767) {
                 this.pickupDelay--;
             }
 
@@ -70,11 +72,11 @@ public class ItemEntity extends Entity {
             this.prevY = this.y;
             this.prevZ = this.z;
             this.velocityY -= 0.04F;
-            this.noClip = this.pushOutOfBlocks(this.x, (this.boundingBox.minY + this.boundingBox.maxY) / 2.0, this.z);
+            this.noClip = this.pushOutOfBlocks(this.x, (this.getBoundingBox().minY + this.getBoundingBox().maxY) / 2.0, this.z);
             this.move(this.velocityX, this.velocityY, this.velocityZ);
             boolean var1 = (int)this.prevX != (int)this.x || (int)this.prevY != (int)this.y || (int)this.prevZ != (int)this.z;
             if (var1 || this.ticksAlive % 25 == 0) {
-                if (this.world.getBlock(MathHelper.floor(this.x), MathHelper.floor(this.y), MathHelper.floor(this.z)).getMaterial() == Material.LAVA) {
+                if (this.world.getBlockState(new BlockPos(this)).getBlock().getMaterial() == Material.LAVA) {
                     this.velocityY = 0.2F;
                     this.velocityX = (this.random.nextFloat() - this.random.nextFloat()) * 0.2F;
                     this.velocityZ = (this.random.nextFloat() - this.random.nextFloat()) * 0.2F;
@@ -88,7 +90,10 @@ public class ItemEntity extends Entity {
 
             float var2 = 0.98F;
             if (this.onGround) {
-                var2 = this.world.getBlock(MathHelper.floor(this.x), MathHelper.floor(this.boundingBox.minY) - 1, MathHelper.floor(this.z)).slipperiness
+                var2 = this.world
+                        .getBlockState(new BlockPos(MathHelper.floor(this.x), MathHelper.floor(this.getBoundingBox().minY) - 1, MathHelper.floor(this.z)))
+                        .getBlock()
+                        .slipperiness
                     * 0.98F;
             }
 
@@ -99,7 +104,11 @@ public class ItemEntity extends Entity {
                 this.velocityY *= -0.5;
             }
 
-            this.age++;
+            if (this.age != -32768) {
+                this.age++;
+            }
+
+            this.updateWaterState();
             if (!this.world.isClient && this.age >= 6000) {
                 this.remove();
             }
@@ -107,12 +116,12 @@ public class ItemEntity extends Entity {
     }
 
     private void tryMerge() {
-        for (ItemEntity var2 : this.world.getEntitiesInBox(ItemEntity.class, this.boundingBox.expand(0.5, 0.0, 0.5))) {
+        for (ItemEntity var2 : this.world.getEntitiesInBox(ItemEntity.class, this.getBoundingBox().expand(0.5, 0.0, 0.5))) {
             this.tryMerge(var2);
         }
     }
 
-    public boolean tryMerge(ItemEntity var1) {
+    private boolean tryMerge(ItemEntity var1) {
         if (var1 == this) {
             return false;
         }
@@ -120,40 +129,48 @@ public class ItemEntity extends Entity {
         if (var1.isAlive() && this.isAlive()) {
             ItemStack var2 = this.getItemStack();
             ItemStack var3 = var1.getItemStack();
-            if (var3.getItem() != var2.getItem()) {
+            if (this.pickupDelay == 32767 || var1.pickupDelay == 32767) {
                 return false;
             }
 
-            if (var3.hasNbt() ^ var2.hasNbt()) {
+            if (this.age != -32768 && var1.age != -32768) {
+                if (var3.getItem() != var2.getItem()) {
+                    return false;
+                }
+
+                if (var3.hasNbt() ^ var2.hasNbt()) {
+                    return false;
+                }
+
+                if (var3.hasNbt() && !var3.getNbt().equals(var2.getNbt())) {
+                    return false;
+                }
+
+                if (var3.getItem() == null) {
+                    return false;
+                }
+
+                if (var3.getItem().isUnbreakable() && var3.getData() != var2.getData()) {
+                    return false;
+                }
+
+                if (var3.count < var2.count) {
+                    return var1.tryMerge(this);
+                }
+
+                if (var3.count + var2.count > var3.getMaxCount()) {
+                    return false;
+                }
+
+                var3.count = var3.count + var2.count;
+                var1.pickupDelay = Math.max(var1.pickupDelay, this.pickupDelay);
+                var1.age = Math.min(var1.age, this.age);
+                var1.setItemStack(var3);
+                this.remove();
+                return true;
+            } else {
                 return false;
             }
-
-            if (var3.hasNbt() && !var3.getNbt().equals(var2.getNbt())) {
-                return false;
-            }
-
-            if (var3.getItem() == null) {
-                return false;
-            }
-
-            if (var3.getItem().isUnbreakable() && var3.getData() != var2.getData()) {
-                return false;
-            }
-
-            if (var3.count < var2.count) {
-                return var1.tryMerge(this);
-            }
-
-            if (var3.count + var2.count > var3.getMaxCount()) {
-                return false;
-            }
-
-            var3.count = var3.count + var2.count;
-            var1.pickupDelay = Math.max(var1.pickupDelay, this.pickupDelay);
-            var1.age = Math.min(var1.age, this.age);
-            var1.setItemStack(var3);
-            this.remove();
-            return true;
         } else {
             return false;
         }
@@ -165,7 +182,17 @@ public class ItemEntity extends Entity {
 
     @Override
     public boolean updateWaterState() {
-        return this.world.method_3610(this.boundingBox, Material.WATER, this);
+        if (this.world.method_3610(this.getBoundingBox(), Material.WATER, this)) {
+            if (!this.touchingWater && !this.firstUpdate) {
+                this.onSwimmingStart();
+            }
+
+            this.touchingWater = true;
+        } else {
+            this.touchingWater = false;
+        }
+
+        return this.touchingWater;
     }
 
     @Override
@@ -175,7 +202,7 @@ public class ItemEntity extends Entity {
 
     @Override
     public boolean damage(DamageSource var1, float var2) {
-        if (this.method_4447()) {
+        if (this.isInvulnerableTo(var1)) {
             return false;
         }
 
@@ -196,6 +223,7 @@ public class ItemEntity extends Entity {
     public void writeCustomDataToNbt(NbtCompound var1) {
         var1.putShort("Health", (byte)this.health);
         var1.putShort("Age", (short)this.age);
+        var1.putShort("PickupDelay", (short)this.pickupDelay);
         if (this.getThrower() != null) {
             var1.putString("Thrower", this.thrower);
         }
@@ -213,6 +241,10 @@ public class ItemEntity extends Entity {
     public void readCustomDataFromNbt(NbtCompound var1) {
         this.health = var1.getShort("Health") & 255;
         this.age = var1.getShort("Age");
+        if (var1.contains("PickupDelay")) {
+            this.pickupDelay = var1.getShort("PickupDelay");
+        }
+
         if (var1.contains("Owner")) {
             this.owner = var1.getString("Owner");
         }
@@ -263,7 +295,10 @@ public class ItemEntity extends Entity {
                     }
                 }
 
-                this.world.playSound((Entity)var1, "random.pop", 0.2F, ((this.random.nextFloat() - this.random.nextFloat()) * 0.7F + 1.0F) * 2.0F);
+                if (!this.isSilent()) {
+                    this.world.playSound((Entity)var1, "random.pop", 0.2F, ((this.random.nextFloat() - this.random.nextFloat()) * 0.7F + 1.0F) * 2.0F);
+                }
+
                 var1.sendPickup(this, var3);
                 if (var2.count <= 0) {
                     this.remove();
@@ -274,7 +309,7 @@ public class ItemEntity extends Entity {
 
     @Override
     public String getTranslationKey() {
-        return CommonI18n.translate("item." + this.getItemStack().getTranslationKey());
+        return this.hasCustomName() ? this.getCustomName() : CommonI18n.translate("item." + this.getItemStack().getTranslationKey());
     }
 
     @Override
@@ -322,6 +357,40 @@ public class ItemEntity extends Entity {
 
     public void setThrower(String var1) {
         this.thrower = var1;
+    }
+
+    @Environment(EnvType.CLIENT)
+    public int getAge() {
+        return this.age;
+    }
+
+    public void setToDefaultPickupDelay() {
+        this.pickupDelay = 10;
+    }
+
+    public void resetPickupDelay() {
+        this.pickupDelay = 0;
+    }
+
+    public void setPickupDelayInfinite() {
+        this.pickupDelay = 32767;
+    }
+
+    public void setPickupDelay(int var1) {
+        this.pickupDelay = var1;
+    }
+
+    public boolean cannotPickup() {
+        return this.pickupDelay > 0;
+    }
+
+    public void setCovetedItem() {
+        this.age = -6000;
+    }
+
+    public void setDespawnImmediately() {
+        this.setPickupDelayInfinite();
+        this.age = 5999;
     }
 }
 

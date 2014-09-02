@@ -10,7 +10,7 @@ public abstract class GolemEntity extends PathAwareEntity implements EntityCateg
     }
 
     @Override
-    protected void method_2490(float var1) {
+    public void handleFallDamage(float var1, float var2) {
     }
 
     @Override

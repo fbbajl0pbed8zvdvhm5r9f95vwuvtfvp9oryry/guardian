@@ -22,9 +22,5 @@ public class EnchantmentLevelEntry extends Weight {
         this.enchantment = var1;
         this.level = var2;
     }
-
-    public EnchantmentLevelEntry(int var1, int var2) {
-        this(Enchantment.ALL_ENCHANTMENTS[var1], var2);
-    }
 }
 

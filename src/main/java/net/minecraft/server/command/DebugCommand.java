@@ -10,6 +10,7 @@ import net.minecraft.command.CommandException;
 import net.minecraft.command.CommandSource;
 import net.minecraft.command.IncorrectUsageException;
 import net.minecraft.server.MinecraftServer;
+import net.minecraft.util.math.BlockPos;
 import net.minecraft.util.profiler.class_840;
 import org.apache.logging.log4j.LogManager;
 import org.apache.logging.log4j.Logger;
@@ -36,32 +37,42 @@ public class DebugCommand extends AbstractCommand {
 
     @Override
     public void execute(CommandSource var1, String[] var2) {
-        if (var2.length == 1) {
-            if (var2[0].equals("start")) {
-                method_2890(var1, "commands.debug.start");
-                MinecraftServer.getServer().enableProfiler();
-                this.field_2727 = MinecraftServer.getTimeMillis();
-                this.field_2728 = MinecraftServer.getServer().getTicks();
-                return;
-            }
-
-            if (var2[0].equals("stop")) {
-                if (!MinecraftServer.getServer().profiler.enabled) {
-                    throw new CommandException("commands.debug.notStarted");
-                }
-
-                long var3 = MinecraftServer.getTimeMillis();
-                int var5 = MinecraftServer.getServer().getTicks();
-                long var6 = var3 - this.field_2727;
-                int var8 = var5 - this.field_2728;
-                this.method_2057(var6, var8);
-                MinecraftServer.getServer().profiler.enabled = false;
-                method_2890(var1, "commands.debug.stop", (float)var6 / 1000.0F, var8);
-                return;
-            }
+        if (var2.length < 1) {
+            throw new IncorrectUsageException("commands.debug.usage");
         }
 
-        throw new IncorrectUsageException("commands.debug.usage");
+        if (var2[0].equals("start")) {
+            if (var2.length != 1) {
+                throw new IncorrectUsageException("commands.debug.usage");
+            }
+
+            run(var1, this, "commands.debug.start");
+            MinecraftServer.getServer().enableProfiler();
+            this.field_2727 = MinecraftServer.getTimeMillis();
+            this.field_2728 = MinecraftServer.getServer().getTicks();
+        } else if (var2[0].equals("stop")) {
+            if (var2.length != 1) {
+                throw new IncorrectUsageException("commands.debug.usage");
+            }
+
+            if (!MinecraftServer.getServer().profiler.enabled) {
+                throw new CommandException("commands.debug.notStarted");
+            }
+
+            long var3 = MinecraftServer.getTimeMillis();
+            int var5 = MinecraftServer.getServer().getTicks();
+            long var6 = var3 - this.field_2727;
+            int var8 = var5 - this.field_2728;
+            this.method_2057(var6, var8);
+            MinecraftServer.getServer().profiler.enabled = false;
+            run(var1, this, "commands.debug.stop", (float)var6 / 1000.0F, var8);
+        } else if (var2[0].equals("chunk")) {
+            if (var2.length != 4) {
+                throw new IncorrectUsageException("commands.debug.usage");
+            }
+
+            BlockPos var9 = getBlockPos(var1, var2, 1, true);
+        }
     }
 
     private void method_2057(long var1, int var3) {
@@ -109,17 +120,17 @@ public class DebugCommand extends AbstractCommand {
                     var3.append(" ");
                 }
 
-                var3.append(var6.field_3097);
-                var3.append(" - ");
-                var3.append(String.format("%.2f", var6.field_3095));
-                var3.append("%/");
-                var3.append(String.format("%.2f", var6.field_3096));
-                var3.append("%\n");
+                var3.append(var6.field_3097)
+                    .append(" - ")
+                    .append(String.format("%.2f", var6.field_3095))
+                    .append("%/")
+                    .append(String.format("%.2f", var6.field_3096))
+                    .append("%\n");
                 if (!var6.field_3097.equals("unspecified")) {
                     try {
                         this.method_2056(var1 + 1, var2 + "." + var6.field_3097, var3);
                     } catch (Exception var8) {
-                        var3.append("[[ EXCEPTION " + var8 + " ]]");
+                        var3.append("[[ EXCEPTION ").append(var8).append(" ]]");
                     }
                 }
             }
@@ -152,7 +163,7 @@ public class DebugCommand extends AbstractCommand {
     }
 
     @Override
-    public List method_3276(CommandSource var1, String[] var2) {
+    public List getAutoCompleteHints(CommandSource var1, String[] var2, BlockPos var3) {
         return var2.length == 1 ? method_2894(var2, "start", "stop") : null;
     }
 }

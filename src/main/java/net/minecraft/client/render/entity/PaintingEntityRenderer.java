@@ -1,31 +1,39 @@
 package net.minecraft.client.render.entity;
 
 import com.mojang.blaze3d.platform.GLX;
+import com.mojang.blaze3d.platform.GlStateManager;
 import net.fabricmc.api.EnvType;
 import net.fabricmc.api.Environment;
+import net.minecraft.client.render.BufferBuilder;
 import net.minecraft.client.render.Tessellator;
 import net.minecraft.entity.decoration.painting.Painting;
 import net.minecraft.entity.decoration.painting.PaintingEntity;
 import net.minecraft.util.Identifier;
+import net.minecraft.util.math.BlockPos;
+import net.minecraft.util.math.Direction;
 import net.minecraft.util.math.MathHelper;
-import org.lwjgl.opengl.GL11;
 
 @Environment(EnvType.CLIENT)
 public class PaintingEntityRenderer extends EntityRenderer {
     private static final Identifier field_6511 = new Identifier("textures/painting/paintings_kristoffer_zetterstrand.png");
 
+    public PaintingEntityRenderer(EntityRenderDispatcher var1) {
+        super(var1);
+    }
+
     public void render(PaintingEntity var1, double var2, double var4, double var6, float var8, float var9) {
-        GL11.glPushMatrix();
-        GL11.glTranslated(var2, var4, var6);
-        GL11.glRotatef(var8, 0.0F, 1.0F, 0.0F);
-        GL11.glEnable(32826);
-        this.method_5746(var1);
+        GlStateManager.pushMatrix();
+        GlStateManager.translate(var2, var4, var6);
+        GlStateManager.rotate(180.0F - var8, 0.0F, 1.0F, 0.0F);
+        GlStateManager.enableRescaleNormal();
+        this.bindTexture(var1);
         Painting var10 = var1.field_3380;
         float var11 = 0.0625F;
-        GL11.glScalef(var11, var11, var11);
+        GlStateManager.scale(var11, var11, var11);
         this.method_1577(var1, var10.offsetX, var10.offsetY, var10.width, var10.height);
-        GL11.glDisable(32826);
-        GL11.glPopMatrix();
+        GlStateManager.disableRescaleNormal();
+        GlStateManager.popMatrix();
+        super.render(var1, var2, var4, var6, var8, var9);
     }
 
     protected Identifier getTexture(PaintingEntity var1) {
@@ -60,39 +68,40 @@ public class PaintingEntityRenderer extends EntityRenderer {
                 float var28 = (var4 + var2 - (var21 + 1) * 16) / 256.0F;
                 float var29 = (var5 + var3 - var22 * 16) / 256.0F;
                 float var30 = (var5 + var3 - (var22 + 1) * 16) / 256.0F;
-                Tessellator var31 = Tessellator.INSTANCE;
-                var31.begin();
-                var31.normal(0.0F, 0.0F, -1.0F);
-                var31.vertex(var23, var26, -var8, var28, var29);
-                var31.vertex(var24, var26, -var8, var27, var29);
-                var31.vertex(var24, var25, -var8, var27, var30);
-                var31.vertex(var23, var25, -var8, var28, var30);
-                var31.normal(0.0F, 0.0F, 1.0F);
-                var31.vertex(var23, var25, var8, var9, var11);
-                var31.vertex(var24, var25, var8, var10, var11);
-                var31.vertex(var24, var26, var8, var10, var12);
-                var31.vertex(var23, var26, var8, var9, var12);
-                var31.normal(0.0F, 1.0F, 0.0F);
-                var31.vertex(var23, var25, -var8, var13, var15);
-                var31.vertex(var24, var25, -var8, var14, var15);
-                var31.vertex(var24, var25, var8, var14, var16);
-                var31.vertex(var23, var25, var8, var13, var16);
-                var31.normal(0.0F, -1.0F, 0.0F);
-                var31.vertex(var23, var26, var8, var13, var15);
-                var31.vertex(var24, var26, var8, var14, var15);
-                var31.vertex(var24, var26, -var8, var14, var16);
-                var31.vertex(var23, var26, -var8, var13, var16);
-                var31.normal(-1.0F, 0.0F, 0.0F);
-                var31.vertex(var23, var25, var8, var18, var19);
-                var31.vertex(var23, var26, var8, var18, var20);
-                var31.vertex(var23, var26, -var8, var17, var20);
-                var31.vertex(var23, var25, -var8, var17, var19);
-                var31.normal(1.0F, 0.0F, 0.0F);
-                var31.vertex(var24, var25, -var8, var18, var19);
-                var31.vertex(var24, var26, -var8, var18, var20);
-                var31.vertex(var24, var26, var8, var17, var20);
-                var31.vertex(var24, var25, var8, var17, var19);
-                var31.end();
+                Tessellator var31 = Tessellator.getInstance();
+                BufferBuilder var32 = var31.getBuffer();
+                var32.method_21806();
+                var32.method_21808(0.0F, 0.0F, -1.0F);
+                var32.method_9728(var23, var26, -var8, var28, var29);
+                var32.method_9728(var24, var26, -var8, var27, var29);
+                var32.method_9728(var24, var25, -var8, var27, var30);
+                var32.method_9728(var23, var25, -var8, var28, var30);
+                var32.method_21808(0.0F, 0.0F, 1.0F);
+                var32.method_9728(var23, var25, var8, var9, var11);
+                var32.method_9728(var24, var25, var8, var10, var11);
+                var32.method_9728(var24, var26, var8, var10, var12);
+                var32.method_9728(var23, var26, var8, var9, var12);
+                var32.method_21808(0.0F, 1.0F, 0.0F);
+                var32.method_9728(var23, var25, -var8, var13, var15);
+                var32.method_9728(var24, var25, -var8, var14, var15);
+                var32.method_9728(var24, var25, var8, var14, var16);
+                var32.method_9728(var23, var25, var8, var13, var16);
+                var32.method_21808(0.0F, -1.0F, 0.0F);
+                var32.method_9728(var23, var26, var8, var13, var15);
+                var32.method_9728(var24, var26, var8, var14, var15);
+                var32.method_9728(var24, var26, -var8, var14, var16);
+                var32.method_9728(var23, var26, -var8, var13, var16);
+                var32.method_21808(-1.0F, 0.0F, 0.0F);
+                var32.method_9728(var23, var25, var8, var18, var19);
+                var32.method_9728(var23, var26, var8, var18, var20);
+                var32.method_9728(var23, var26, -var8, var17, var20);
+                var32.method_9728(var23, var25, -var8, var17, var19);
+                var32.method_21808(1.0F, 0.0F, 0.0F);
+                var32.method_9728(var24, var25, -var8, var18, var19);
+                var32.method_9728(var24, var26, -var8, var18, var20);
+                var32.method_9728(var24, var26, var8, var17, var20);
+                var32.method_9728(var24, var25, var8, var17, var19);
+                var31.method_9927();
             }
         }
     }
@@ -101,27 +110,28 @@ public class PaintingEntityRenderer extends EntityRenderer {
         int var4 = MathHelper.floor(var1.x);
         int var5 = MathHelper.floor(var1.y + var3 / 16.0F);
         int var6 = MathHelper.floor(var1.z);
-        if (var1.field_5328 == 2) {
+        Direction var7 = var1.direction;
+        if (var7 == Direction.NORTH) {
             var4 = MathHelper.floor(var1.x + var2 / 16.0F);
         }
 
-        if (var1.field_5328 == 1) {
+        if (var7 == Direction.WEST) {
             var6 = MathHelper.floor(var1.z - var2 / 16.0F);
         }
 
-        if (var1.field_5328 == 0) {
+        if (var7 == Direction.SOUTH) {
             var4 = MathHelper.floor(var1.x - var2 / 16.0F);
         }
 
-        if (var1.field_5328 == 3) {
+        if (var7 == Direction.EAST) {
             var6 = MathHelper.floor(var1.z + var2 / 16.0F);
         }
 
-        int var7 = this.dispatcher.world.getLightmapCoordinates(var4, var5, var6, 0);
-        int var8 = var7 % 65536;
-        int var9 = var7 / 65536;
-        GLX.gl13MultiTexCoord2f(GLX.lightmapTextureUnit, var8, var9);
-        GL11.glColor3f(1.0F, 1.0F, 1.0F);
+        int var8 = this.dispatcher.world.getLight(new BlockPos(var4, var5, var6), 0);
+        int var9 = var8 % 65536;
+        int var10 = var8 / 65536;
+        GLX.gl13MultiTexCoord2f(GLX.lightmapTextureUnit, var9, var10);
+        GlStateManager.color(1.0F, 1.0F, 1.0F);
     }
 }
 

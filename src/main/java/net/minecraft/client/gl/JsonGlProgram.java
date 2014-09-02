@@ -8,6 +8,7 @@ import com.google.gson.JsonElement;
 import com.google.gson.JsonObject;
 import com.google.gson.JsonParser;
 import com.mojang.blaze3d.platform.GLX;
+import com.mojang.blaze3d.platform.GlStateManager;
 import java.io.InputStream;
 import java.util.List;
 import java.util.Map;
@@ -21,8 +22,6 @@ import net.minecraft.util.JsonHelper;
 import org.apache.commons.io.IOUtils;
 import org.apache.logging.log4j.LogManager;
 import org.apache.logging.log4j.Logger;
-import org.lwjgl.opengl.GL11;
-import org.lwjgl.opengl.GL13;
 
 @Environment(EnvType.CLIENT)
 public class JsonGlProgram {
@@ -150,8 +149,8 @@ public class JsonGlProgram {
 
         for (int var1 = 0; var1 < this.samplerShaderLocs.size(); var1++) {
             if (this.samplerBinds.get(this.samplerNames.get(var1)) != null) {
-                GL13.glActiveTexture(33984 + var1);
-                GL11.glBindTexture(3553, 0);
+                GlStateManager.activeTexture(GLX.textureUnit + var1);
+                GlStateManager.bindTexture(0);
             }
         }
     }
@@ -165,19 +164,16 @@ public class JsonGlProgram {
             activeProgramRef = this.programRef;
         }
 
-        if (active != this.useCullFace) {
-            active = this.useCullFace;
-            if (this.useCullFace) {
-                GL11.glEnable(2884);
-            } else {
-                GL11.glDisable(2884);
-            }
+        if (this.useCullFace) {
+            GlStateManager.enableCull();
+        } else {
+            GlStateManager.disableCull();
         }
 
         for (int var1 = 0; var1 < this.samplerShaderLocs.size(); var1++) {
             if (this.samplerBinds.get(this.samplerNames.get(var1)) != null) {
-                GL13.glActiveTexture(33984 + var1);
-                GL11.glEnable(3553);
+                GlStateManager.activeTexture(GLX.textureUnit + var1);
+                GlStateManager.enableTexture();
                 Object var2 = this.samplerBinds.get(this.samplerNames.get(var1));
                 int var3 = -1;
                 if (var2 instanceof Framebuffer) {
@@ -189,7 +185,7 @@ public class JsonGlProgram {
                 }
 
                 if (var3 != -1) {
-                    GL11.glBindTexture(3553, var3);
+                    GlStateManager.bindTexture(var3);
                     GLX.gl20Uniform1(GLX.gl20GetUniformLocation(this.programRef, (CharSequence)this.samplerNames.get(var1)), var1);
                 }
             }

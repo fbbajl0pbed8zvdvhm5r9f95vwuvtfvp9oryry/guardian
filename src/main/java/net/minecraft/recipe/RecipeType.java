@@ -12,5 +12,7 @@ public interface RecipeType {
     int getSize();
 
     ItemStack getOutput();
+
+    ItemStack[] getRemainders(CraftingInventory inventory);
 }
 

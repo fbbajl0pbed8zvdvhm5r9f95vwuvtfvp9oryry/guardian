@@ -1,41 +1,41 @@
 package net.minecraft.screen;
 
+import net.minecraft.class_4555;
+import net.minecraft.class_4556;
 import net.minecraft.entity.passive.HorseBaseEntity;
 import net.minecraft.entity.player.PlayerEntity;
 import net.minecraft.inventory.Inventory;
 import net.minecraft.inventory.slot.Slot;
-import net.minecraft.inventory.slot.class_1721;
-import net.minecraft.inventory.slot.class_1722;
 import net.minecraft.item.ItemStack;
 
 public class HorseScreenHandler extends ScreenHandler {
     private Inventory playerInv;
     private HorseBaseEntity entity;
 
-    public HorseScreenHandler(Inventory var1, Inventory var2, HorseBaseEntity var3) {
+    public HorseScreenHandler(Inventory var1, Inventory var2, HorseBaseEntity var3, PlayerEntity var4) {
         this.playerInv = var2;
         this.entity = var3;
-        byte var4 = 3;
-        var2.method_2390();
-        int var5 = (var4 - 4) * 18;
-        this.addSlot(new class_1721(this, var2, 0, 8, 18));
-        this.addSlot(new class_1722(this, var2, 1, 8, 36, var3));
+        byte var5 = 3;
+        var2.onInvOpen(var4);
+        int var6 = (var5 - 4) * 18;
+        this.addSlot(new class_4555(this, var2, 0, 8, 18));
+        this.addSlot(new class_4556(this, var2, 1, 8, 36, var3));
         if (var3.hasChest()) {
-            for (int var6 = 0; var6 < var4; var6++) {
-                for (int var7 = 0; var7 < 5; var7++) {
-                    this.addSlot(new Slot(var2, 2 + var7 + var6 * 5, 80 + var7 * 18, 18 + var6 * 18));
+            for (int var7 = 0; var7 < var5; var7++) {
+                for (int var8 = 0; var8 < 5; var8++) {
+                    this.addSlot(new Slot(var2, 2 + var8 + var7 * 5, 80 + var8 * 18, 18 + var7 * 18));
                 }
             }
         }
 
-        for (int var8 = 0; var8 < 3; var8++) {
-            for (int var10 = 0; var10 < 9; var10++) {
-                this.addSlot(new Slot(var1, var10 + var8 * 9 + 9, 8 + var10 * 18, 102 + var8 * 18 + var5));
+        for (int var9 = 0; var9 < 3; var9++) {
+            for (int var11 = 0; var11 < 9; var11++) {
+                this.addSlot(new Slot(var1, var11 + var9 * 9 + 9, 8 + var11 * 18, 102 + var9 * 18 + var6));
             }
         }
 
-        for (int var9 = 0; var9 < 9; var9++) {
-            this.addSlot(new Slot(var1, var9, 8 + var9 * 18, 160 + var5));
+        for (int var10 = 0; var10 < 9; var10++) {
+            this.addSlot(new Slot(var1, var10, 8 + var10 * 18, 160 + var6));
         }
     }
 
@@ -80,7 +80,7 @@ public class HorseScreenHandler extends ScreenHandler {
     @Override
     public void close(PlayerEntity var1) {
         super.close(var1);
-        this.playerInv.method_2387();
+        this.playerInv.onInvClose(var1);
     }
 }
 

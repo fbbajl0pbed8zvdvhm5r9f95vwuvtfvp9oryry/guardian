@@ -1,5 +1,6 @@
 package net.minecraft.block.dispenser;
 
+import net.minecraft.class_2558;
 import net.minecraft.block.DispenserBlock;
 import net.minecraft.entity.ItemEntity;
 import net.minecraft.item.ItemStack;
@@ -29,7 +30,13 @@ public class ItemDispenserBehavior implements DispenserBehavior {
         double var5 = var4.getX();
         double var7 = var4.getY();
         double var9 = var4.getZ();
-        ItemEntity var11 = new ItemEntity(var0, var5, var7 - 0.3, var9, var1);
+        if (var3.method_10538() == class_2558.Y) {
+            var7 -= 0.125;
+        } else {
+            var7 -= 0.15625;
+        }
+
+        ItemEntity var11 = new ItemEntity(var0, var5, var7, var9, var1);
         double var12 = var0.random.nextDouble() * 0.1 + 0.2;
         var11.velocityX = var3.getOffsetX() * var12;
         var11.velocityY = 0.2F;
@@ -41,11 +48,11 @@ public class ItemDispenserBehavior implements DispenserBehavior {
     }
 
     protected void playSound(BlockPointer var1) {
-        var1.getWorld().dispatchEvent(1000, var1.getBlockX(), var1.getBlockY(), var1.getBlockZ(), 0);
+        var1.getWorld().syncGlobalEvent(1000, var1.getBlockPos(), 0);
     }
 
     protected void spawnParticles(BlockPointer var1, Direction var2) {
-        var1.getWorld().dispatchEvent(2000, var1.getBlockX(), var1.getBlockY(), var1.getBlockZ(), this.getDataFromDirection(var2));
+        var1.getWorld().syncGlobalEvent(2000, var1.getBlockPos(), this.getDataFromDirection(var2));
     }
 
     private int getDataFromDirection(Direction var1) {

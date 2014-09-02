@@ -20,7 +20,7 @@ public class TexturePosition {
     public float v;
 
     public TexturePosition(float var1, float var2, float var3, float var4, float var5) {
-        this(Vec3d.of(var1, var2, var3), var4, var5);
+        this(new Vec3d(var1, var2, var3), var4, var5);
     }
 
     public TexturePosition withUv(float var1, float var2) {

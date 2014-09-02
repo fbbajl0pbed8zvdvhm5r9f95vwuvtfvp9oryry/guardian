@@ -6,7 +6,7 @@ import net.minecraft.network.Packet;
 import net.minecraft.network.listener.ClientPlayPacketListener;
 import net.minecraft.util.PacketByteBuf;
 
-public class ExperienceBarUpdateS2CPacket extends Packet {
+public class ExperienceBarUpdateS2CPacket implements Packet {
     private float health;
     private int food;
     private int xpLevel;
@@ -23,15 +23,15 @@ public class ExperienceBarUpdateS2CPacket extends Packet {
     @Override
     public void read(PacketByteBuf var1) {
         this.health = var1.readFloat();
-        this.xpLevel = var1.readShort();
-        this.food = var1.readShort();
+        this.xpLevel = var1.readVarInt();
+        this.food = var1.readVarInt();
     }
 
     @Override
     public void write(PacketByteBuf var1) {
         var1.writeFloat(this.health);
-        var1.writeShort(this.xpLevel);
-        var1.writeShort(this.food);
+        var1.writeVarInt(this.xpLevel);
+        var1.writeVarInt(this.food);
     }
 
     public void apply(ClientPlayPacketListener var1) {

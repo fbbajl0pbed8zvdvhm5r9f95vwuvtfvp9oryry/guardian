@@ -1,14 +1,15 @@
 package net.minecraft.block.entity;
 
 import net.minecraft.block.DaylightDetectorBlock;
+import net.minecraft.util.Tickable;
 
-public class DaylightDetectorBlockEntity extends BlockEntity {
+public class DaylightDetectorBlockEntity extends BlockEntity implements Tickable {
     @Override
-    public void method_545() {
+    public void tick() {
         if (this.world != null && !this.world.isClient && this.world.getLastUpdateTime() % 20L == 0L) {
             this.block = this.getBlock();
             if (this.block instanceof DaylightDetectorBlock) {
-                ((DaylightDetectorBlock)this.block).method_4752(this.world, this.x, this.y, this.z);
+                ((DaylightDetectorBlock)this.block).updateState(this.world, this.pos);
             }
         }
     }

@@ -1,18 +1,12 @@
 package net.minecraft.util.collection;
 
-import java.util.HashSet;
-import java.util.Set;
-
 public class IntObjectStorage {
     private transient class_834[] field_3066;
     private transient int size;
     private int capacity;
-    private final float growthFactor;
-    private transient volatile int field_3070;
-    private Set field_3071 = new HashSet();
+    private final float growthFactor = 0.75F;
 
     public IntObjectStorage() {
-        this.growthFactor = 0.75F;
         this.capacity = 12;
         this.field_3066 = new class_834[16];
     }
@@ -55,7 +49,6 @@ public class IntObjectStorage {
     }
 
     public void set(int var1, Object var2) {
-        this.field_3071.add(var1);
         int var3 = hash(var1);
         int var4 = getIndex(var3, this.field_3066.length);
 
@@ -66,7 +59,6 @@ public class IntObjectStorage {
             }
         }
 
-        this.field_3070++;
         this.insert(var3, var1, var2, var4);
     }
 
@@ -107,7 +99,6 @@ public class IntObjectStorage {
     }
 
     public Object remove(int var1) {
-        this.field_3071.remove(var1);
         class_834 var2 = this.method_2311(var1);
         return var2 == null ? null : var2.field_3073;
     }
@@ -121,7 +112,6 @@ public class IntObjectStorage {
         while (var5 != null) {
             class_834 var6 = var5.field_3074;
             if (var5.field_3072 == var1) {
-                this.field_3070++;
                 this.size--;
                 if (var4 == var5) {
                     this.field_3066[var3] = var6;
@@ -140,7 +130,6 @@ public class IntObjectStorage {
     }
 
     public void clear() {
-        this.field_3070++;
         class_834[] var1 = this.field_3066;
 
         for (int var2 = 0; var2 < var1.length; var2++) {

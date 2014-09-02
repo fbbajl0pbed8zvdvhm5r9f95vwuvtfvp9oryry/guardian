@@ -17,6 +17,7 @@ import org.apache.commons.io.IOUtils;
 @Environment(EnvType.CLIENT)
 public class ResourceImpl implements Resource {
     private final Map metaProviders = Maps.newHashMap();
+    private final String packName;
     private final Identifier id;
     private final InputStream inputStream;
     private final InputStream metaInputStream;
@@ -24,11 +25,17 @@ public class ResourceImpl implements Resource {
     private boolean readMetadata;
     private JsonObject metadata;
 
-    public ResourceImpl(Identifier var1, InputStream var2, InputStream var3, MetadataSerializer var4) {
-        this.id = var1;
-        this.inputStream = var2;
-        this.metaInputStream = var3;
-        this.metaSerializer = var4;
+    public ResourceImpl(String var1, Identifier var2, InputStream var3, InputStream var4, MetadataSerializer var5) {
+        this.packName = var1;
+        this.id = var2;
+        this.inputStream = var3;
+        this.metaInputStream = var4;
+        this.metaSerializer = var5;
+    }
+
+    @Override
+    public Identifier getId() {
+        return this.id;
     }
 
     @Override
@@ -68,20 +75,30 @@ public class ResourceImpl implements Resource {
     }
 
     @Override
+    public String getResourcePackName() {
+        return this.packName;
+    }
+
+    @Override
     public boolean equals(Object var1) {
         if (this == var1) {
             return true;
-        } else if (var1 instanceof ResourceImpl) {
-            ResourceImpl var2 = (ResourceImpl)var1;
-            return this.id != null ? this.id.equals(var2.id) : var2.id == null;
-        } else {
+        } else if (!(var1 instanceof ResourceImpl)) {
             return false;
+        } else {
+            ResourceImpl var2 = (ResourceImpl)var1;
+            if (this.id != null ? this.id.equals(var2.id) : var2.id == null) {
+                return this.packName != null ? this.packName.equals(var2.packName) : var2.packName == null;
+            } else {
+                return false;
+            }
         }
     }
 
     @Override
     public int hashCode() {
-        return this.id == null ? 0 : this.id.hashCode();
+        int var1 = this.packName != null ? this.packName.hashCode() : 0;
+        return 31 * var1 + (this.id != null ? this.id.hashCode() : 0);
     }
 }
 

@@ -1,11 +1,12 @@
 package net.minecraft.client.render.entity;
 
+import com.mojang.blaze3d.platform.GlStateManager;
 import net.fabricmc.api.EnvType;
 import net.fabricmc.api.Environment;
+import net.minecraft.client.render.entity.feature.HeadFeatureRenderer;
 import net.minecraft.client.render.entity.model.VillagerEntityModel;
 import net.minecraft.entity.passive.VillagerEntity;
 import net.minecraft.util.Identifier;
-import org.lwjgl.opengl.GL11;
 
 @Environment(EnvType.CLIENT)
 public class VillagerEntityRenderer extends MobEntityRenderer {
@@ -15,18 +16,14 @@ public class VillagerEntityRenderer extends MobEntityRenderer {
     private static final Identifier PRIEST = new Identifier("textures/entity/villager/priest.png");
     private static final Identifier BLACKSMITH = new Identifier("textures/entity/villager/smith.png");
     private static final Identifier BUTCHER = new Identifier("textures/entity/villager/butcher.png");
-    protected VillagerEntityModel field_2142 = (VillagerEntityModel)this.model;
 
-    public VillagerEntityRenderer() {
-        super(new VillagerEntityModel(0.0F), 0.5F);
+    public VillagerEntityRenderer(EntityRenderDispatcher var1) {
+        super(var1, new VillagerEntityModel(0.0F), 0.5F);
+        this.addFeature(new HeadFeatureRenderer(this.getModel().field_1557));
     }
 
-    protected int method_1609(VillagerEntity var1, int var2, float var3) {
-        return -1;
-    }
-
-    public void render(VillagerEntity var1, double var2, double var4, double var6, float var8, float var9) {
-        super.render(var1, var2, var4, var6, var8, var9);
+    public VillagerEntityModel getModel() {
+        return (VillagerEntityModel)super.getModel();
     }
 
     protected Identifier getTexture(VillagerEntity var1) {
@@ -46,10 +43,6 @@ public class VillagerEntityRenderer extends MobEntityRenderer {
         }
     }
 
-    protected void method_1608(VillagerEntity var1, float var2) {
-        super.method_5785(var1, var2);
-    }
-
     protected void scale(VillagerEntity var1, float var2) {
         float var3 = 0.9375F;
         if (var1.age() < 0) {
@@ -59,7 +52,7 @@ public class VillagerEntityRenderer extends MobEntityRenderer {
             this.shadowSize = 0.5F;
         }
 
-        GL11.glScalef(var3, var3, var3);
+        GlStateManager.scale(var3, var3, var3);
     }
 }
 

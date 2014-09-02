@@ -9,10 +9,10 @@ import java.io.BufferedReader;
 import java.io.File;
 import java.io.InputStream;
 import java.io.InputStreamReader;
-import javax.imageio.ImageIO;
 import net.fabricmc.api.EnvType;
 import net.fabricmc.api.Environment;
 import net.minecraft.client.resource.ResourceMetadataProvider;
+import net.minecraft.client.texture.TextureUtil;
 import net.minecraft.util.Identifier;
 import net.minecraft.util.MetadataSerializer;
 import org.apache.commons.io.IOUtils;
@@ -77,7 +77,7 @@ public abstract class AbstractFileResourcePack implements ResourcePack {
 
     @Override
     public BufferedImage getIcon() {
-        return ImageIO.read(this.openFile("pack.png"));
+        return TextureUtil.create(this.openFile("pack.png"));
     }
 
     @Override

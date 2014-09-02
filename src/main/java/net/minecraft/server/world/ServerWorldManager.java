@@ -7,6 +7,7 @@ import net.minecraft.network.packet.s2c.play.BlockBreakingProgressS2CPacket;
 import net.minecraft.network.packet.s2c.play.PlaySoundIdS2CPacket;
 import net.minecraft.network.packet.s2c.play.WorldEventS2CPacket;
 import net.minecraft.server.MinecraftServer;
+import net.minecraft.util.math.BlockPos;
 import net.minecraft.world.WorldEventListener;
 
 public class ServerWorldManager implements WorldEventListener {
@@ -19,7 +20,7 @@ public class ServerWorldManager implements WorldEventListener {
     }
 
     @Override
-    public void spawnParticle(String var1, double var2, double var4, double var6, double var8, double var10, double var12) {
+    public void addParticle(int var1, boolean var2, double var3, double var5, double var7, double var9, double var11, double var13, int... var15) {
     }
 
     @Override
@@ -41,7 +42,7 @@ public class ServerWorldManager implements WorldEventListener {
                 var4,
                 var6,
                 var8 > 1.0F ? 16.0F * var8 : 16.0,
-                this.world.dimension.dimensionType,
+                this.world.dimension.getType(),
                 new PlaySoundIdS2CPacket(var1, var2, var4, var6, var8, var9)
             );
     }
@@ -56,7 +57,7 @@ public class ServerWorldManager implements WorldEventListener {
                 var5,
                 var7,
                 var9 > 1.0F ? 16.0F * var9 : 16.0,
-                this.world.dimension.dimensionType,
+                this.world.dimension.getType(),
                 new PlaySoundIdS2CPacket(var2, var3, var5, var7, var9, var10)
             );
     }
@@ -66,46 +67,42 @@ public class ServerWorldManager implements WorldEventListener {
     }
 
     @Override
-    public void method_3743(int var1, int var2, int var3) {
-        this.world.getPlayerWorldManager().method_2105(var1, var2, var3);
+    public void onBlockUpdate(BlockPos var1) {
+        this.world.getPlayerWorldManager().method_10748(var1);
     }
 
     @Override
-    public void method_3751(int var1, int var2, int var3) {
+    public void onLightUpdate(BlockPos var1) {
     }
 
     @Override
-    public void playRecord(String var1, int var2, int var3, int var4) {
+    public void playMusicDisc(String var1, BlockPos var2) {
     }
 
     @Override
-    public void dispatchEvent(PlayerEntity var1, int var2, int var3, int var4, int var5, int var6) {
+    public void processWorldEvent(PlayerEntity var1, int var2, BlockPos var3, int var4) {
         this.server
             .getPlayerManager()
-            .sendToAround(var1, var3, var4, var5, 64.0, this.world.dimension.dimensionType, new WorldEventS2CPacket(var2, var3, var4, var5, var6, false));
+            .sendToAround(var1, var3.getX(), var3.getY(), var3.getZ(), 64.0, this.world.dimension.getType(), new WorldEventS2CPacket(var2, var3, var4, false));
     }
 
     @Override
-    public void dispatchWorldEvent(int var1, int var2, int var3, int var4, int var5) {
-        this.server.getPlayerManager().sendToAll(new WorldEventS2CPacket(var1, var2, var3, var4, var5, true));
+    public void processGlobalEvent(int var1, BlockPos var2, int var3) {
+        this.server.getPlayerManager().sendToAll(new WorldEventS2CPacket(var1, var2, var3, true));
     }
 
     @Override
-    public void method_3744(int var1, int var2, int var3, int var4, int var5) {
-        for (ServerPlayerEntity var7 : this.server.getPlayerManager().players) {
-            if (var7 != null && var7.world == this.world && var7.getEntityId() != var1) {
-                double var8 = var2 - var7.x;
-                double var10 = var3 - var7.y;
-                double var12 = var4 - var7.z;
-                if (var8 * var8 + var10 * var10 + var12 * var12 < 1024.0) {
-                    var7.networkHandler.sendPacket(new BlockBreakingProgressS2CPacket(var1, var2, var3, var4, var5));
+    public void setBlockBreakInfo(int var1, BlockPos var2, int var3) {
+        for (ServerPlayerEntity var5 : this.server.getPlayerManager().players) {
+            if (var5 != null && var5.world == this.world && var5.getEntityId() != var1) {
+                double var6 = var2.getX() - var5.x;
+                double var8 = var2.getY() - var5.y;
+                double var10 = var2.getZ() - var5.z;
+                if (var6 * var6 + var8 * var8 + var10 * var10 < 1024.0) {
+                    var5.networkHandler.sendPacket(new BlockBreakingProgressS2CPacket(var1, var2, var3));
                 }
             }
         }
-    }
-
-    @Override
-    public void method_6413() {
     }
 }
 

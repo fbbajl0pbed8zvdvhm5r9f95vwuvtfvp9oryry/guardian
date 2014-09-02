@@ -2,8 +2,9 @@ package net.minecraft.client.particle;
 
 import net.fabricmc.api.EnvType;
 import net.fabricmc.api.Environment;
-import net.minecraft.client.Texture;
-import net.minecraft.client.render.Tessellator;
+import net.minecraft.client.MinecraftClient;
+import net.minecraft.client.render.BufferBuilder;
+import net.minecraft.client.texture.Sprite;
 import net.minecraft.entity.Entity;
 import net.minecraft.nbt.NbtCompound;
 import net.minecraft.util.math.MathHelper;
@@ -23,7 +24,7 @@ public class Particle extends Entity {
     protected float green;
     protected float blue;
     protected float alpha = 1.0F;
-    protected Texture field_5934;
+    protected Sprite sprite;
     public static double field_1722;
     public static double field_1723;
     public static double field_1724;
@@ -31,7 +32,6 @@ public class Particle extends Entity {
     protected Particle(World var1, double var2, double var4, double var6) {
         super(var1);
         this.setBounds(0.2F, 0.2F);
-        this.heightOffset = this.height / 2.0F;
         this.updatePosition(var2, var4, var6);
         this.prevTickX = var2;
         this.prevTickY = var4;
@@ -46,9 +46,9 @@ public class Particle extends Entity {
 
     public Particle(World var1, double var2, double var4, double var6, double var8, double var10, double var12) {
         this(var1, var2, var4, var6);
-        this.velocityX = var8 + (float)(Math.random() * 2.0 - 1.0) * 0.4F;
-        this.velocityY = var10 + (float)(Math.random() * 2.0 - 1.0) * 0.4F;
-        this.velocityZ = var12 + (float)(Math.random() * 2.0 - 1.0) * 0.4F;
+        this.velocityX = var8 + (Math.random() * 2.0 - 1.0) * 0.4F;
+        this.velocityY = var10 + (Math.random() * 2.0 - 1.0) * 0.4F;
+        this.velocityZ = var12 + (Math.random() * 2.0 - 1.0) * 0.4F;
         float var14 = (float)(Math.random() + Math.random() + 1.0) * 0.15F;
         float var15 = MathHelper.sqrt(this.velocityX * this.velocityX + this.velocityY * this.velocityY + this.velocityZ * this.velocityZ);
         this.velocityX = this.velocityX / var15 * var14 * 0.4F;
@@ -76,6 +76,12 @@ public class Particle extends Entity {
     }
 
     public void setColorAlpha(float var1) {
+        if (this.alpha == 1.0F && var1 < 1.0F) {
+            MinecraftClient.getInstance().particleManager.moveToAlphaLayer(this);
+        } else if (this.alpha < 1.0F && var1 == 1.0F) {
+            MinecraftClient.getInstance().particleManager.moveToNoAlphaLayer(this);
+        }
+
         this.alpha = var1;
     }
 
@@ -89,6 +95,10 @@ public class Particle extends Entity {
 
     public float getBlue() {
         return this.blue;
+    }
+
+    public float getAlpha() {
+        return this.alpha;
     }
 
     @Override
@@ -120,27 +130,27 @@ public class Particle extends Entity {
         }
     }
 
-    public void method_1283(Tessellator var1, float var2, float var3, float var4, float var5, float var6, float var7) {
-        float var8 = this.field_5935 / 16.0F;
-        float var9 = var8 + 0.0624375F;
-        float var10 = this.field_5936 / 16.0F;
-        float var11 = var10 + 0.0624375F;
-        float var12 = 0.1F * this.scale;
-        if (this.field_5934 != null) {
-            var8 = this.field_5934.getMinU();
-            var9 = this.field_5934.getMaxU();
-            var10 = this.field_5934.getMinV();
-            var11 = this.field_5934.getMaxV();
+    public void draw(BufferBuilder var1, Entity var2, float var3, float var4, float var5, float var6, float var7, float var8) {
+        float var9 = this.field_5935 / 16.0F;
+        float var10 = var9 + 0.0624375F;
+        float var11 = this.field_5936 / 16.0F;
+        float var12 = var11 + 0.0624375F;
+        float var13 = 0.1F * this.scale;
+        if (this.sprite != null) {
+            var9 = this.sprite.getMinU();
+            var10 = this.sprite.getMaxU();
+            var11 = this.sprite.getMinV();
+            var12 = this.sprite.getMaxV();
         }
 
-        float var13 = (float)(this.prevX + (this.x - this.prevX) * var2 - field_1722);
-        float var14 = (float)(this.prevY + (this.y - this.prevY) * var2 - field_1723);
-        float var15 = (float)(this.prevZ + (this.z - this.prevZ) * var2 - field_1724);
-        var1.color(this.red, this.green, this.blue, this.alpha);
-        var1.vertex(var13 - var3 * var12 - var6 * var12, var14 - var4 * var12, var15 - var5 * var12 - var7 * var12, var9, var11);
-        var1.vertex(var13 - var3 * var12 + var6 * var12, var14 + var4 * var12, var15 - var5 * var12 + var7 * var12, var9, var10);
-        var1.vertex(var13 + var3 * var12 + var6 * var12, var14 + var4 * var12, var15 + var5 * var12 + var7 * var12, var8, var10);
-        var1.vertex(var13 + var3 * var12 - var6 * var12, var14 - var4 * var12, var15 + var5 * var12 - var7 * var12, var8, var11);
+        float var14 = (float)(this.prevX + (this.x - this.prevX) * var3 - field_1722);
+        float var15 = (float)(this.prevY + (this.y - this.prevY) * var3 - field_1723);
+        float var16 = (float)(this.prevZ + (this.z - this.prevZ) * var3 - field_1724);
+        var1.method_9731(this.red, this.green, this.blue, this.alpha);
+        var1.method_9728(var14 - var4 * var13 - var7 * var13, var15 - var5 * var13, var16 - var6 * var13 - var8 * var13, var10, var12);
+        var1.method_9728(var14 - var4 * var13 + var7 * var13, var15 + var5 * var13, var16 - var6 * var13 + var8 * var13, var10, var11);
+        var1.method_9728(var14 + var4 * var13 + var7 * var13, var15 + var5 * var13, var16 + var6 * var13 + var8 * var13, var9, var11);
+        var1.method_9728(var14 + var4 * var13 - var7 * var13, var15 - var5 * var13, var16 + var6 * var13 - var8 * var13, var9, var12);
     }
 
     public int getLayer() {
@@ -155,15 +165,12 @@ public class Particle extends Entity {
     public void readCustomDataFromNbt(NbtCompound var1) {
     }
 
-    public void method_5132(Texture var1) {
-        if (this.getLayer() == 1) {
-            this.field_5934 = var1;
+    public void setTexture(Sprite var1) {
+        int var2 = this.getLayer();
+        if (var2 == 1) {
+            this.sprite = var1;
         } else {
-            if (this.getLayer() != 2) {
-                throw new RuntimeException("Invalid call to Particle.setTex, use coordinate methods");
-            }
-
-            this.field_5934 = var1;
+            throw new RuntimeException("Invalid call to Particle.setTex, use coordinate methods");
         }
     }
 

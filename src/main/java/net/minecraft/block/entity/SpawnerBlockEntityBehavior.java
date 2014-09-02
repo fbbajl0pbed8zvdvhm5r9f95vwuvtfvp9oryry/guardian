@@ -1,9 +1,10 @@
 package net.minecraft.block.entity;
 
-import java.util.ArrayList;
+import com.google.common.collect.Lists;
 import java.util.List;
 import net.fabricmc.api.EnvType;
 import net.fabricmc.api.Environment;
+import net.minecraft.client.particle.ParticleType;
 import net.minecraft.entity.Entity;
 import net.minecraft.entity.EntityType;
 import net.minecraft.entity.LivingEntity;
@@ -12,16 +13,17 @@ import net.minecraft.nbt.NbtCompound;
 import net.minecraft.nbt.NbtElement;
 import net.minecraft.nbt.NbtList;
 import net.minecraft.util.collection.Weighting;
+import net.minecraft.util.math.BlockPos;
 import net.minecraft.util.math.Box;
 import net.minecraft.world.World;
 
 public abstract class SpawnerBlockEntityBehavior {
-    public int spawnDelay = 20;
+    private int spawnDelay = 20;
     private String entityId = "Pig";
-    private List spawnPotentials;
+    private final List spawnPotentials = Lists.newArrayList();
     private SpawnerBlockEntityBehaviorEntry field_6216;
-    public double mobAngleNext;
-    public double mobAngle;
+    private double mobAngleNext;
+    private double mobAngle;
     private int minSpawnDelay = 200;
     private int maxSpawnDelay = 800;
     private int spawnCount = 4;
@@ -30,7 +32,7 @@ public abstract class SpawnerBlockEntityBehavior {
     private int requiredPlayerRange = 16;
     private int spawnRange = 4;
 
-    public String getEntityId() {
+    private String getEntityId() {
         if (this.method_5484() == null) {
             if (this.entityId.equals("Minecart")) {
                 this.entityId = "MinecartRideable";
@@ -38,7 +40,7 @@ public abstract class SpawnerBlockEntityBehavior {
 
             return this.entityId;
         } else {
-            return this.method_5484().field_6225;
+            return SpawnerBlockEntityBehaviorEntry.method_8465(this.method_5484());
         }
     }
 
@@ -46,18 +48,20 @@ public abstract class SpawnerBlockEntityBehavior {
         this.entityId = var1;
     }
 
-    public boolean isPlayerInRange() {
-        return this.getWorld().getClosestPlayer(this.getX() + 0.5, this.getY() + 0.5, this.getZ() + 0.5, this.requiredPlayerRange) != null;
+    private boolean isPlayerInRange() {
+        BlockPos var1 = this.getPos();
+        return this.getWorld().isPlayerInRange(var1.getX() + 0.5, var1.getY() + 0.5, var1.getZ() + 0.5, this.requiredPlayerRange);
     }
 
     public void tick() {
         if (this.isPlayerInRange()) {
+            BlockPos var1 = this.getPos();
             if (this.getWorld().isClient) {
-                double var1 = this.getX() + this.getWorld().random.nextFloat();
-                double var3 = this.getY() + this.getWorld().random.nextFloat();
-                double var5 = this.getZ() + this.getWorld().random.nextFloat();
-                this.getWorld().spawnParticle("smoke", var1, var3, var5, 0.0, 0.0, 0.0);
-                this.getWorld().spawnParticle("flame", var1, var3, var5, 0.0, 0.0, 0.0);
+                double var2 = var1.getX() + this.getWorld().random.nextFloat();
+                double var4 = var1.getY() + this.getWorld().random.nextFloat();
+                double var6 = var1.getZ() + this.getWorld().random.nextFloat();
+                this.getWorld().addParticle(ParticleType.SMOKE, var2, var4, var6, 0.0, 0.0, 0.0);
+                this.getWorld().addParticle(ParticleType.FIRE, var2, var4, var6, 0.0, 0.0, 0.0);
                 if (this.spawnDelay > 0) {
                     this.spawnDelay--;
                 }
@@ -74,94 +78,93 @@ public abstract class SpawnerBlockEntityBehavior {
                     return;
                 }
 
-                boolean var12 = false;
+                boolean var13 = false;
 
-                for (int var2 = 0; var2 < this.spawnCount; var2++) {
-                    Entity var13 = EntityType.createInstanceFromName(this.getEntityId(), this.getWorld());
-                    if (var13 == null) {
+                for (int var3 = 0; var3 < this.spawnCount; var3++) {
+                    Entity var14 = EntityType.createInstanceFromName(this.getEntityId(), this.getWorld());
+                    if (var14 == null) {
                         return;
                     }
 
-                    int var4 = this.getWorld()
+                    int var5 = this.getWorld()
                         .getEntitiesInBox(
-                            var13.getClass(),
-                            Box.method_22400()
-                                .method_22403(this.getX(), this.getY(), this.getZ(), this.getX() + 1, this.getY() + 1, this.getZ() + 1)
-                                .expand(this.spawnRange * 2, 4.0, this.spawnRange * 2)
+                            var14.getClass(),
+                            new Box(var1.getX(), var1.getY(), var1.getZ(), var1.getX() + 1, var1.getY() + 1, var1.getZ() + 1)
+                                .expand(this.spawnRange, this.spawnRange, this.spawnRange)
                         )
                         .size();
-                    if (var4 >= this.maxNearbyEntities) {
+                    if (var5 >= this.maxNearbyEntities) {
                         this.updateSpawns();
                         return;
                     }
 
-                    double var14 = this.getX() + (this.getWorld().random.nextDouble() - this.getWorld().random.nextDouble()) * this.spawnRange;
-                    double var7 = this.getY() + this.getWorld().random.nextInt(3) - 1;
-                    double var9 = this.getZ() + (this.getWorld().random.nextDouble() - this.getWorld().random.nextDouble()) * this.spawnRange;
-                    MobEntity var11 = var13 instanceof MobEntity ? (MobEntity)var13 : null;
-                    var13.refreshPositionAndAngles(var14, var7, var9, this.getWorld().random.nextFloat() * 360.0F, 0.0F);
-                    if (var11 == null || var11.canSpawn()) {
-                        this.method_5473(var13);
-                        this.getWorld().dispatchEvent(2004, this.getX(), this.getY(), this.getZ(), 0);
-                        if (var11 != null) {
-                            var11.playSpawnEffects();
+                    double var15 = var1.getX() + (this.getWorld().random.nextDouble() - this.getWorld().random.nextDouble()) * this.spawnRange + 0.5;
+                    double var8 = var1.getY() + this.getWorld().random.nextInt(3) - 1;
+                    double var10 = var1.getZ() + (this.getWorld().random.nextDouble() - this.getWorld().random.nextDouble()) * this.spawnRange + 0.5;
+                    MobEntity var12 = var14 instanceof MobEntity ? (MobEntity)var14 : null;
+                    var14.refreshPositionAndAngles(var15, var8, var10, this.getWorld().random.nextFloat() * 360.0F, 0.0F);
+                    if (var12 == null || var12.canSpawn() && var12.hasNoSpawnCollisions()) {
+                        this.spawnEntity(var14, true);
+                        this.getWorld().syncGlobalEvent(2004, var1, 0);
+                        if (var12 != null) {
+                            var12.playSpawnEffects();
                         }
 
-                        var12 = true;
+                        var13 = true;
                     }
                 }
 
-                if (var12) {
+                if (var13) {
                     this.updateSpawns();
                 }
             }
         }
     }
 
-    public Entity method_5473(Entity var1) {
+    private Entity spawnEntity(Entity var1, boolean var2) {
         if (this.method_5484() != null) {
-            NbtCompound var2 = new NbtCompound();
-            var1.saveToNbt(var2);
+            NbtCompound var3 = new NbtCompound();
+            var1.saveToNbt(var3);
 
-            for (String var4 : this.method_5484().field_6224.getKeys()) {
-                NbtElement var5 = this.method_5484().field_6224.get(var4);
-                var2.put(var4, var5.copy());
+            for (String var5 : SpawnerBlockEntityBehaviorEntry.method_8466(this.method_5484()).getKeys()) {
+                NbtElement var6 = SpawnerBlockEntityBehaviorEntry.method_8466(this.method_5484()).get(var5);
+                var3.put(var5, var6.copy());
             }
 
-            var1.fromNbt(var2);
-            if (var1.world != null) {
+            var1.fromNbt(var3);
+            if (var1.world != null && var2) {
                 var1.world.spawnEntity(var1);
             }
 
-            Entity var10 = var1;
+            Entity var11 = var1;
 
-            while (var2.contains("Riding", 10)) {
-                NbtCompound var11 = var2.getCompound("Riding");
-                Entity var12 = EntityType.createInstanceFromName(var11.getString("id"), var1.world);
-                if (var12 != null) {
-                    NbtCompound var6 = new NbtCompound();
-                    var12.saveToNbt(var6);
+            while (var3.contains("Riding", 10)) {
+                NbtCompound var12 = var3.getCompound("Riding");
+                Entity var13 = EntityType.createInstanceFromName(var12.getString("id"), var1.world);
+                if (var13 != null) {
+                    NbtCompound var7 = new NbtCompound();
+                    var13.saveToNbt(var7);
 
-                    for (String var8 : var11.getKeys()) {
-                        NbtElement var9 = var11.get(var8);
-                        var6.put(var8, var9.copy());
+                    for (String var9 : var12.getKeys()) {
+                        NbtElement var10 = var12.get(var9);
+                        var7.put(var9, var10.copy());
                     }
 
-                    var12.fromNbt(var6);
-                    var12.refreshPositionAndAngles(var10.x, var10.y, var10.z, var10.yaw, var10.pitch);
-                    if (var1.world != null) {
-                        var1.world.spawnEntity(var12);
+                    var13.fromNbt(var7);
+                    var13.refreshPositionAndAngles(var11.x, var11.y, var11.z, var11.yaw, var11.pitch);
+                    if (var1.world != null && var2) {
+                        var1.world.spawnEntity(var13);
                     }
 
-                    var10.startRiding(var12);
+                    var11.startRiding(var13);
                 }
 
-                var10 = var12;
-                var2 = var11;
+                var11 = var13;
+                var3 = var12;
             }
-        } else if (var1 instanceof LivingEntity && var1.world != null) {
-            ((MobEntity)var1).method_6156(null);
-            this.getWorld().spawnEntity(var1);
+        } else if (var1 instanceof LivingEntity && var1.world != null && var2) {
+            ((MobEntity)var1).initialize(var1.world.getLocalDifficulty(new BlockPos(var1)), null);
+            var1.world.spawnEntity(var1);
         }
 
         return var1;
@@ -174,8 +177,8 @@ public abstract class SpawnerBlockEntityBehavior {
             this.spawnDelay = this.minSpawnDelay + this.getWorld().random.nextInt(this.maxSpawnDelay - this.minSpawnDelay);
         }
 
-        if (this.spawnPotentials != null && this.spawnPotentials.size() > 0) {
-            this.setSpawnData((SpawnerBlockEntityBehaviorEntry)Weighting.getRandom(this.getWorld().random, this.spawnPotentials));
+        if (this.spawnPotentials.size() > 0) {
+            this.setSpawnData((SpawnerBlockEntityBehaviorEntry)Weighting.method_10887(this.getWorld().random, this.spawnPotentials));
         }
 
         this.sendStatus(1);
@@ -184,15 +187,13 @@ public abstract class SpawnerBlockEntityBehavior {
     public void deserialize(NbtCompound var1) {
         this.entityId = var1.getString("EntityId");
         this.spawnDelay = var1.getShort("Delay");
+        this.spawnPotentials.clear();
         if (var1.contains("SpawnPotentials", 9)) {
-            this.spawnPotentials = new ArrayList();
             NbtList var2 = var1.getList("SpawnPotentials", 10);
 
             for (int var3 = 0; var3 < var2.size(); var3++) {
                 this.spawnPotentials.add(new SpawnerBlockEntityBehaviorEntry(this, var2.getCompound(var3)));
             }
-        } else {
-            this.spawnPotentials = null;
         }
 
         if (var1.contains("SpawnData", 10)) {
@@ -216,7 +217,7 @@ public abstract class SpawnerBlockEntityBehavior {
             this.spawnRange = var1.getShort("SpawnRange");
         }
 
-        if (this.getWorld() != null && this.getWorld().isClient) {
+        if (this.getWorld() != null) {
             this.renderedEntity = null;
         }
     }
@@ -231,12 +232,12 @@ public abstract class SpawnerBlockEntityBehavior {
         var1.putShort("RequiredPlayerRange", (short)this.requiredPlayerRange);
         var1.putShort("SpawnRange", (short)this.spawnRange);
         if (this.method_5484() != null) {
-            var1.put("SpawnData", this.method_5484().field_6224.copy());
+            var1.put("SpawnData", SpawnerBlockEntityBehaviorEntry.method_8466(this.method_5484()).copy());
         }
 
-        if (this.method_5484() != null || this.spawnPotentials != null && this.spawnPotentials.size() > 0) {
+        if (this.method_5484() != null || this.spawnPotentials.size() > 0) {
             NbtList var2 = new NbtList();
-            if (this.spawnPotentials != null && this.spawnPotentials.size() > 0) {
+            if (this.spawnPotentials.size() > 0) {
                 for (SpawnerBlockEntityBehaviorEntry var4 : this.spawnPotentials) {
                     var2.add(var4.toCompoundTag());
                 }
@@ -249,11 +250,13 @@ public abstract class SpawnerBlockEntityBehavior {
     }
 
     @Environment(EnvType.CLIENT)
-    public Entity method_5483() {
+    public Entity getRenderedEntity(World var1) {
         if (this.renderedEntity == null) {
-            Entity var1 = EntityType.createInstanceFromName(this.getEntityId(), null);
-            var1 = this.method_5473(var1);
-            this.renderedEntity = var1;
+            Entity var2 = EntityType.createInstanceFromName(this.getEntityId(), var1);
+            if (var2 != null) {
+                var2 = this.spawnEntity(var2, false);
+                this.renderedEntity = var2;
+            }
         }
 
         return this.renderedEntity;
@@ -268,7 +271,7 @@ public abstract class SpawnerBlockEntityBehavior {
         }
     }
 
-    public SpawnerBlockEntityBehaviorEntry method_5484() {
+    private SpawnerBlockEntityBehaviorEntry method_5484() {
         return this.field_6216;
     }
 
@@ -280,10 +283,16 @@ public abstract class SpawnerBlockEntityBehavior {
 
     public abstract World getWorld();
 
-    public abstract int getX();
+    public abstract BlockPos getPos();
 
-    public abstract int getY();
+    @Environment(EnvType.CLIENT)
+    public double method_8463() {
+        return this.mobAngleNext;
+    }
 
-    public abstract int getZ();
+    @Environment(EnvType.CLIENT)
+    public double method_8464() {
+        return this.mobAngle;
+    }
 }
 

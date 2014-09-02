@@ -1,6 +1,6 @@
 package net.minecraft.client;
 
-import java.util.ArrayList;
+import com.google.common.collect.Lists;
 import java.util.List;
 import net.fabricmc.api.EnvType;
 import net.fabricmc.api.Environment;
@@ -47,7 +47,7 @@ public class class_1527 {
             }
 
             if (this.field_5957 == null) {
-                this.field_5957 = new ArrayList(1);
+                this.field_5957 = Lists.newArrayListWithCapacity(1);
                 this.field_5957.add(new class_1527(this.field_5953, this.field_5954, var2, var3));
                 int var4 = this.field_5955 - var2;
                 int var5 = this.field_5956 - var3;

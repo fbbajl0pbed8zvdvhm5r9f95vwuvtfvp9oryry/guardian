@@ -2,12 +2,17 @@ package net.minecraft.entity.vehicle;
 
 import net.fabricmc.api.EnvType;
 import net.fabricmc.api.Environment;
+import net.minecraft.class_2638;
 import net.minecraft.block.AbstractRailBlock;
-import net.minecraft.block.Block;
+import net.minecraft.block.BlockState;
 import net.minecraft.block.Blocks;
+import net.minecraft.client.particle.ParticleType;
+import net.minecraft.entity.Entity;
 import net.minecraft.entity.damage.DamageSource;
+import net.minecraft.entity.projectile.AbstractArrowEntity;
 import net.minecraft.item.ItemStack;
 import net.minecraft.nbt.NbtCompound;
+import net.minecraft.util.math.BlockPos;
 import net.minecraft.world.World;
 import net.minecraft.world.explosion.Explosion;
 
@@ -23,13 +28,13 @@ public class TntMinecartEntity extends AbstractMinecartEntity {
     }
 
     @Override
-    public int method_5417() {
-        return 3;
+    public class_2638 method_11169() {
+        return class_2638.TNT;
     }
 
     @Override
-    public Block method_5421() {
-        return Blocks.TNT;
+    public BlockState getDefaultContainedBlock() {
+        return Blocks.TNT.getDefaultState();
     }
 
     @Override
@@ -37,7 +42,7 @@ public class TntMinecartEntity extends AbstractMinecartEntity {
         super.tick();
         if (this.fuseTicks > 0) {
             this.fuseTicks--;
-            this.world.spawnParticle("smoke", this.x, this.y + 0.5, this.z, 0.0, 0.0, 0.0);
+            this.world.addParticle(ParticleType.SMOKE, this.x, this.y + 0.5, this.z, 0.0, 0.0, 0.0);
         } else if (this.fuseTicks == 0) {
             this.explode(this.velocityX * this.velocityX + this.velocityZ * this.velocityZ);
         }
@@ -48,6 +53,19 @@ public class TntMinecartEntity extends AbstractMinecartEntity {
                 this.explode(var1);
             }
         }
+    }
+
+    @Override
+    public boolean damage(DamageSource var1, float var2) {
+        Entity var3 = var1.getSource();
+        if (var3 instanceof AbstractArrowEntity) {
+            AbstractArrowEntity var4 = (AbstractArrowEntity)var3;
+            if (var4.isOnFire()) {
+                this.explode(var4.velocityX * var4.velocityX + var4.velocityY * var4.velocityY + var4.velocityZ * var4.velocityZ);
+            }
+        }
+
+        return super.damage(var1, var2);
     }
 
     @Override
@@ -76,13 +94,13 @@ public class TntMinecartEntity extends AbstractMinecartEntity {
     }
 
     @Override
-    protected void method_2490(float var1) {
+    public void handleFallDamage(float var1, float var2) {
         if (var1 >= 3.0F) {
-            float var2 = var1 / 10.0F;
-            this.explode(var2 * var2);
+            float var3 = var1 / 10.0F;
+            this.explode(var3 * var3);
         }
 
-        super.method_2490(var1);
+        super.handleFallDamage(var1, var2);
     }
 
     @Override
@@ -106,7 +124,9 @@ public class TntMinecartEntity extends AbstractMinecartEntity {
         this.fuseTicks = 80;
         if (!this.world.isClient) {
             this.world.sendEntityStatus(this, (byte)10);
-            this.world.playSound(this, "game.tnt.primed", 1.0F, 1.0F);
+            if (!this.isSilent()) {
+                this.world.playSound(this, "game.tnt.primed", 1.0F, 1.0F);
+            }
         }
     }
 
@@ -120,16 +140,16 @@ public class TntMinecartEntity extends AbstractMinecartEntity {
     }
 
     @Override
-    public float method_4444(Explosion var1, World var2, int var3, int var4, int var5, Block var6) {
-        return !this.isPrimed() || !AbstractRailBlock.isRail(var6) && !AbstractRailBlock.isRail(var2, var3, var4 + 1, var5)
-            ? super.method_4444(var1, var2, var3, var4, var5, var6)
+    public float getBlastResistance(Explosion var1, World var2, BlockPos var3, BlockState var4) {
+        return !this.isPrimed() || !AbstractRailBlock.isRail(var4) && !AbstractRailBlock.isRail(var2, var3.up())
+            ? super.getBlastResistance(var1, var2, var3, var4)
             : 0.0F;
     }
 
     @Override
-    public boolean method_5379(Explosion var1, World var2, int var3, int var4, int var5, Block var6, float var7) {
-        return !this.isPrimed() || !AbstractRailBlock.isRail(var6) && !AbstractRailBlock.isRail(var2, var3, var4 + 1, var5)
-            ? super.method_5379(var1, var2, var3, var4, var5, var6, var7)
+    public boolean canExplosionDestroyBlock(Explosion var1, World var2, BlockPos var3, BlockState var4, float var5) {
+        return !this.isPrimed() || !AbstractRailBlock.isRail(var4) && !AbstractRailBlock.isRail(var2, var3.up())
+            ? super.canExplosionDestroyBlock(var1, var2, var3, var4, var5)
             : false;
     }
 

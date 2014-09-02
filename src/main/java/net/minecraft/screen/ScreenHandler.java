@@ -1,11 +1,13 @@
 package net.minecraft.screen;
 
+import com.google.common.collect.Lists;
+import com.google.common.collect.Sets;
 import java.util.ArrayList;
-import java.util.HashSet;
 import java.util.List;
 import java.util.Set;
 import net.fabricmc.api.EnvType;
 import net.fabricmc.api.Environment;
+import net.minecraft.block.entity.BlockEntity;
 import net.minecraft.entity.player.PlayerEntity;
 import net.minecraft.entity.player.PlayerInventory;
 import net.minecraft.inventory.Inventory;
@@ -15,16 +17,16 @@ import net.minecraft.item.ItemStack;
 import net.minecraft.util.math.MathHelper;
 
 public abstract class ScreenHandler {
-    public List trackedStacks = new ArrayList();
-    public List slots = new ArrayList();
+    public List trackedStacks = Lists.newArrayList();
+    public List slots = Lists.newArrayList();
     public int syncId;
     @Environment(EnvType.CLIENT)
     private short actionId;
     private int quickCraftStage = -1;
     private int quickCraftButton;
-    private final Set quickCraftSlots = new HashSet();
-    protected List listeners = new ArrayList();
-    private Set restrictedPlayers = new HashSet();
+    private final Set quickCraftSlots = Sets.newHashSet();
+    protected List listeners = Lists.newArrayList();
+    private Set restrictedPlayers = Sets.newHashSet();
 
     protected Slot addSlot(Slot var1) {
         var1.id = this.slots.size();
@@ -49,7 +51,7 @@ public abstract class ScreenHandler {
     }
 
     public List getStacks() {
-        ArrayList var1 = new ArrayList();
+        ArrayList var1 = Lists.newArrayList();
 
         for (int var2 = 0; var2 < this.slots.size(); var2++) {
             var1.add(((Slot)this.slots.get(var2)).getStack());
@@ -112,7 +114,7 @@ public abstract class ScreenHandler {
                 this.endQuickCraft();
             } else if (this.quickCraftButton == 0) {
                 this.quickCraftStage = unpackQuickCraftStage(var2);
-                if (method_5455(this.quickCraftStage)) {
+                if (shouldQuickCraftContinue(this.quickCraftStage, var4)) {
                     this.quickCraftButton = 1;
                     this.quickCraftSlots.clear();
                 } else {
@@ -145,8 +147,8 @@ public abstract class ScreenHandler {
                                 var12.count = var12.getMaxCount();
                             }
 
-                            if (var12.count > var11.getMaxStackAmount()) {
-                                var12.count = var11.getMaxStackAmount();
+                            if (var12.count > var11.getMaxStackAmount(var12)) {
+                                var12.count = var11.getMaxStackAmount(var12);
                             }
 
                             var9 -= var12.count - var13;
@@ -170,7 +172,7 @@ public abstract class ScreenHandler {
             this.endQuickCraft();
         } else if ((var3 == 0 || var3 == 1) && (var2 == 0 || var2 == 1)) {
             if (var1 == -999) {
-                if (var6.getCursorStack() != null && var1 == -999) {
+                if (var6.getCursorStack() != null) {
                     if (var2 == 0) {
                         var4.dropItem(var6.getCursorStack(), true);
                         var6.setCursorStack(null);
@@ -215,8 +217,8 @@ public abstract class ScreenHandler {
                     if (var28 == null) {
                         if (var33 != null && var21.canInsert(var33)) {
                             int var39 = var2 == 0 ? var33.count : 1;
-                            if (var39 > var21.getMaxStackAmount()) {
-                                var39 = var21.getMaxStackAmount();
+                            if (var39 > var21.getMaxStackAmount(var33)) {
+                                var39 = var21.getMaxStackAmount(var33);
                             }
 
                             if (var33.count >= var39) {
@@ -240,8 +242,8 @@ public abstract class ScreenHandler {
                         } else if (var21.canInsert(var33)) {
                             if (var28.getItem() == var33.getItem() && var28.getData() == var33.getData() && ItemStack.equalsIgnoreDamage(var28, var33)) {
                                 int var37 = var2 == 0 ? var33.count : 1;
-                                if (var37 > var21.getMaxStackAmount() - var28.count) {
-                                    var37 = var21.getMaxStackAmount() - var28.count;
+                                if (var37 > var21.getMaxStackAmount(var33) - var28.count) {
+                                    var37 = var21.getMaxStackAmount(var33) - var28.count;
                                 }
 
                                 if (var37 > var33.getMaxCount() - var28.count) {
@@ -254,7 +256,7 @@ public abstract class ScreenHandler {
                                 }
 
                                 var28.count += var37;
-                            } else if (var33.count <= var21.getMaxStackAmount()) {
+                            } else if (var33.count <= var21.getMaxStackAmount(var33)) {
                                 var21.setStack(var33);
                                 var6.setCursorStack(var28);
                             }
@@ -491,8 +493,12 @@ public abstract class ScreenHandler {
         return var0 & 3 | (var1 & 3) << 2;
     }
 
-    public static boolean method_5455(int var0) {
-        return var0 == 0 || var0 == 1;
+    public static boolean shouldQuickCraftContinue(int var0, PlayerEntity var1) {
+        if (var0 == 0) {
+            return true;
+        } else {
+            return var0 == 1 ? true : var0 == 2 && var1.abilities.creativeMode;
+        }
     }
 
     protected void endQuickCraft() {
@@ -517,6 +523,9 @@ public abstract class ScreenHandler {
                 break;
             case 1:
                 var2.count = 1;
+                break;
+            case 2:
+                var2.count = var2.getItem().getMaxCount();
         }
 
         var2.count += var3;
@@ -524,6 +533,10 @@ public abstract class ScreenHandler {
 
     public boolean canInsertIntoSlot(Slot var1) {
         return true;
+    }
+
+    public static int calculateComparatorOutput(BlockEntity var0) {
+        return var0 instanceof Inventory ? calculateComparatorOutput((Inventory)var0) : 0;
     }
 
     public static int calculateComparatorOutput(Inventory var0) {

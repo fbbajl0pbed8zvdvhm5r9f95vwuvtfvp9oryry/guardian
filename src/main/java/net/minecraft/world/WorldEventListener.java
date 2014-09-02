@@ -2,11 +2,12 @@ package net.minecraft.world;
 
 import net.minecraft.entity.Entity;
 import net.minecraft.entity.player.PlayerEntity;
+import net.minecraft.util.math.BlockPos;
 
 public interface WorldEventListener {
-    void method_3743(int i, int j, int k);
+    void onBlockUpdate(BlockPos pos);
 
-    void method_3751(int i, int j, int k);
+    void onLightUpdate(BlockPos pos);
 
     void onRenderRegionUpdate(int x1, int y1, int z1, int x2, int y2, int z2);
 
@@ -14,20 +15,18 @@ public interface WorldEventListener {
 
     void playSound(PlayerEntity except, String name, double x, double y, double z, float volume, float pitch);
 
-    void spawnParticle(String particleName, double x, double y, double z, double velocityX, double velocityY, double velocityZ);
+    void addParticle(int id, boolean bl, double x, double y, double z, double velocityX, double velocityY, double velocityZ, int... args);
 
     void onEntitySpawned(Entity entity);
 
     void onEntityRemoved(Entity entity);
 
-    void playRecord(String recordName, int x, int y, int z);
+    void playMusicDisc(String id, BlockPos pos);
 
-    void dispatchWorldEvent(int eventId, int x, int y, int z, int data);
+    void processGlobalEvent(int eventId, BlockPos pos, int j);
 
-    void dispatchEvent(PlayerEntity player, int type, int x, int y, int z, int data);
+    void processWorldEvent(PlayerEntity player, int eventId, BlockPos pos, int data);
 
-    void method_3744(int i, int j, int k, int l, int m);
-
-    void method_6413();
+    void setBlockBreakInfo(int entityId, BlockPos pos, int progress);
 }
 

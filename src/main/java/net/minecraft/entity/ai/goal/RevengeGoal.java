@@ -1,15 +1,18 @@
 package net.minecraft.entity.ai.goal;
 
+import net.minecraft.entity.LivingEntity;
 import net.minecraft.entity.PathAwareEntity;
 import net.minecraft.util.math.Box;
 
 public class RevengeGoal extends TrackTargetGoal {
-    boolean groupRevenge;
+    private boolean groupRevenge;
     private int lastAttackedTime;
+    private final Class[] noRevengeTypes;
 
-    public RevengeGoal(PathAwareEntity var1, boolean var2) {
+    public RevengeGoal(PathAwareEntity var1, boolean var2, Class... var3) {
         super(var1, false);
         this.groupRevenge = var2;
+        this.noRevengeTypes = var3;
         this.setCategoryBits(1);
     }
 
@@ -30,17 +33,30 @@ public class RevengeGoal extends TrackTargetGoal {
                 .world
                 .getEntitiesInBox(
                     this.mob.getClass(),
-                    Box.method_22400()
-                        .method_22403(this.mob.x, this.mob.y, this.mob.z, this.mob.x + 1.0, this.mob.y + 1.0, this.mob.z + 1.0)
-                        .expand(var1, 10.0, var1)
+                    new Box(this.mob.x, this.mob.y, this.mob.z, this.mob.x + 1.0, this.mob.y + 1.0, this.mob.z + 1.0).expand(var1, 10.0, var1)
                 )) {
                 if (this.mob != var5 && var5.getTarget() == null && !var5.isInSameTeam(this.mob.getAttacker())) {
-                    var5.setTarget(this.mob.getAttacker());
+                    boolean var6 = false;
+
+                    for (Class var10 : this.noRevengeTypes) {
+                        if (var5.getClass() == var10) {
+                            var6 = true;
+                            break;
+                        }
+                    }
+
+                    if (!var6) {
+                        this.setMobEntityTarget(var5, this.mob.getAttacker());
+                    }
                 }
             }
         }
 
         super.start();
+    }
+
+    protected void setMobEntityTarget(PathAwareEntity var1, LivingEntity var2) {
+        var1.setTarget(var2);
     }
 }
 

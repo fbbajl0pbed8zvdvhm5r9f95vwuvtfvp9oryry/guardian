@@ -9,7 +9,7 @@ import net.minecraft.world.Difficulty;
 import net.minecraft.world.GameMode;
 import net.minecraft.world.level.LevelGeneratorType;
 
-public class PlayerRespawnS2CPacket extends Packet {
+public class PlayerRespawnS2CPacket implements Packet {
     private int dimensionId;
     private Difficulty difficulty;
     private GameMode field_8706;
@@ -45,7 +45,7 @@ public class PlayerRespawnS2CPacket extends Packet {
         var1.writeInt(this.dimensionId);
         var1.writeByte(this.difficulty.getId());
         var1.writeByte(this.field_8706.getGameModeId());
-        var1.method_7423(this.generatorType.getName());
+        var1.writeString(this.generatorType.getName());
     }
 
     @Environment(EnvType.CLIENT)

@@ -1,11 +1,13 @@
 package net.minecraft.block.entity;
 
+import net.minecraft.class_4672;
 import net.minecraft.nbt.NbtCompound;
 import net.minecraft.network.Packet;
 import net.minecraft.network.packet.s2c.play.BlockEntityUpdateS2CPacket;
+import net.minecraft.util.Tickable;
 
-public class MobSpawnerBlockEntity extends BlockEntity {
-    private final SpawnerBlockEntityBehavior behaviorHandler = new class_1464(this);
+public class MobSpawnerBlockEntity extends BlockEntity implements Tickable {
+    private final SpawnerBlockEntityBehavior behaviorHandler = new class_4672(this);
 
     @Override
     public void fromNbt(NbtCompound var1) {
@@ -20,9 +22,8 @@ public class MobSpawnerBlockEntity extends BlockEntity {
     }
 
     @Override
-    public void method_545() {
+    public void tick() {
         this.behaviorHandler.tick();
-        super.method_545();
     }
 
     @Override
@@ -30,7 +31,7 @@ public class MobSpawnerBlockEntity extends BlockEntity {
         NbtCompound var1 = new NbtCompound();
         this.toNbt(var1);
         var1.remove("SpawnPotentials");
-        return new BlockEntityUpdateS2CPacket(this.x, this.y, this.z, 1, var1);
+        return new BlockEntityUpdateS2CPacket(this.pos, 1, var1);
     }
 
     @Override

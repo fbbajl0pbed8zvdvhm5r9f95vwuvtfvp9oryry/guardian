@@ -5,5 +5,10 @@ public class OverworldDimension extends Dimension {
     public String getName() {
         return "Overworld";
     }
+
+    @Override
+    public String getPersistentStateSuffix() {
+        return "";
+    }
 }
 

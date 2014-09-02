@@ -3,22 +3,30 @@ package net.minecraft.block;
 import java.util.Random;
 import net.fabricmc.api.EnvType;
 import net.fabricmc.api.Environment;
+import net.minecraft.class_2558;
+import net.minecraft.class_2560;
 import net.minecraft.block.entity.BlockEntity;
 import net.minecraft.block.entity.EnderChestBlockEntity;
 import net.minecraft.block.material.Material;
-import net.minecraft.client.TextureRegistry;
+import net.minecraft.client.particle.ParticleType;
 import net.minecraft.entity.LivingEntity;
 import net.minecraft.entity.player.PlayerEntity;
 import net.minecraft.inventory.EnderChestInventory;
 import net.minecraft.item.Item;
 import net.minecraft.item.ItemStack;
 import net.minecraft.item.itemgroup.ItemGroup;
-import net.minecraft.util.math.MathHelper;
+import net.minecraft.state.StateManager;
+import net.minecraft.state.property.DirectionProperty;
+import net.minecraft.util.math.BlockPos;
+import net.minecraft.util.math.Direction;
 import net.minecraft.world.World;
 
 public class EnderChestBlock extends BlockWithEntity {
+    public static final DirectionProperty FACING = DirectionProperty.of("facing", class_2560.HORIZONTAL);
+
     protected EnderChestBlock() {
         super(Material.STONE);
+        this.setDefaultState(this.stateManager.getDefaultState().with(FACING, Direction.NORTH));
         this.setItemGroup(ItemGroup.DECORATIONS);
         this.setBoundingBox(0.0625F, 0.0F, 0.0625F, 0.9375F, 0.875F, 0.9375F);
     }
@@ -35,11 +43,11 @@ public class EnderChestBlock extends BlockWithEntity {
 
     @Override
     public int getBlockType() {
-        return 22;
+        return 2;
     }
 
     @Override
-    public Item method_398(int var1, Random var2, int var3) {
+    public Item getDropItem(BlockState var1, Random var2, int var3) {
         return Item.fromBlock(Blocks.OBSIDIAN);
     }
 
@@ -54,47 +62,34 @@ public class EnderChestBlock extends BlockWithEntity {
     }
 
     @Override
-    public void onBreak(World var1, int var2, int var3, int var4, LivingEntity var5, ItemStack var6) {
-        byte var7 = 0;
-        int var8 = MathHelper.floor(var5.yaw * 4.0F / 360.0F + 0.5) & 3;
-        if (var8 == 0) {
-            var7 = 2;
-        }
-
-        if (var8 == 1) {
-            var7 = 5;
-        }
-
-        if (var8 == 2) {
-            var7 = 3;
-        }
-
-        if (var8 == 3) {
-            var7 = 4;
-        }
-
-        var1.method_4718(var2, var3, var4, var7, 2);
+    public BlockState getStateFromData(World var1, BlockPos var2, Direction var3, float var4, float var5, float var6, int var7, LivingEntity var8) {
+        return this.getDefaultState().with(FACING, var8.getHorizontalDirection().getOpposite());
     }
 
     @Override
-    public boolean onActivated(World var1, int var2, int var3, int var4, PlayerEntity var5, int var6, float var7, float var8, float var9) {
-        EnderChestInventory var10 = var5.getEnderChestInventory();
-        EnderChestBlockEntity var11 = (EnderChestBlockEntity)var1.getBlockEntity(var2, var3, var4);
-        if (var10 != null && var11 != null) {
-            if (var1.getBlock(var2, var3 + 1, var4).isFullCube()) {
-                return true;
-            }
+    public void onPlaced(World var1, BlockPos var2, BlockState var3, LivingEntity var4, ItemStack var5) {
+        var1.setBlockState(var2, var3.with(FACING, var4.getHorizontalDirection().getOpposite()), 2);
+    }
 
-            if (var1.isClient) {
-                return true;
-            }
-
-            var10.setBlockEntity(var11);
-            var5.openInventory(var10);
-            return true;
-        } else {
+    @Override
+    public boolean onUse(World var1, BlockPos var2, BlockState var3, PlayerEntity var4, Direction var5, float var6, float var7, float var8) {
+        EnderChestInventory var9 = var4.getEnderChestInventory();
+        BlockEntity var10 = var1.getBlockEntity(var2);
+        if (var9 == null || !(var10 instanceof EnderChestBlockEntity)) {
             return true;
         }
+
+        if (var1.getBlockState(var2.up()).getBlock().isFullCube()) {
+            return true;
+        }
+
+        if (var1.isClient) {
+            return true;
+        }
+
+        var9.setBlockEntity((EnderChestBlockEntity)var10);
+        var4.openInventory(var9);
+        return true;
     }
 
     @Override
@@ -104,31 +99,38 @@ public class EnderChestBlock extends BlockWithEntity {
 
     @Environment(EnvType.CLIENT)
     @Override
-    public void spawnParticles(World var1, int var2, int var3, int var4, Random var5) {
-        for (int var6 = 0; var6 < 3; var6++) {
-            double var7 = var2 + var5.nextFloat();
-            double var9 = var3 + var5.nextFloat();
-            double var11 = var4 + var5.nextFloat();
-            double var13 = 0.0;
-            double var15 = 0.0;
-            double var17 = 0.0;
-            int var19 = var5.nextInt(2) * 2 - 1;
-            int var20 = var5.nextInt(2) * 2 - 1;
-            var13 = (var5.nextFloat() - 0.5) * 0.125;
-            var15 = (var5.nextFloat() - 0.5) * 0.125;
-            var17 = (var5.nextFloat() - 0.5) * 0.125;
-            var11 = var4 + 0.5 + 0.25 * var20;
-            var17 = var5.nextFloat() * 1.0F * var20;
-            var7 = var2 + 0.5 + 0.25 * var19;
-            var13 = var5.nextFloat() * 1.0F * var19;
-            var1.spawnParticle("portal", var7, var9, var11, var13, var15, var17);
+    public void randomDisplayTick(World var1, BlockPos var2, BlockState var3, Random var4) {
+        for (int var5 = 0; var5 < 3; var5++) {
+            int var6 = var4.nextInt(2) * 2 - 1;
+            int var7 = var4.nextInt(2) * 2 - 1;
+            double var8 = var2.getX() + 0.5 + 0.25 * var6;
+            double var10 = var2.getY() + var4.nextFloat();
+            double var12 = var2.getZ() + 0.5 + 0.25 * var7;
+            double var14 = var4.nextFloat() * var6;
+            double var16 = (var4.nextFloat() - 0.5) * 0.125;
+            double var18 = var4.nextFloat() * var7;
+            var1.addParticle(ParticleType.NETHER_PORTAL, var8, var10, var12, var14, var16, var18);
         }
     }
 
-    @Environment(EnvType.CLIENT)
     @Override
-    public void registerTextures(TextureRegistry var1) {
-        this.side = var1.registerTexture("obsidian");
+    public BlockState stateFromData(int var1) {
+        Direction var2 = Direction.getById(var1);
+        if (var2.method_10538() == class_2558.Y) {
+            var2 = Direction.NORTH;
+        }
+
+        return this.getDefaultState().with(FACING, var2);
+    }
+
+    @Override
+    public int getData(BlockState var1) {
+        return ((Direction)var1.get(FACING)).getId();
+    }
+
+    @Override
+    protected StateManager appendProperties() {
+        return new StateManager(this, FACING);
     }
 }
 

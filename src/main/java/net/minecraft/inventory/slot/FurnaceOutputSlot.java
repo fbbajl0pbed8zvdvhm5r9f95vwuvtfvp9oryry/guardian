@@ -54,7 +54,7 @@ public class FurnaceOutputSlot extends Slot {
                 var2 = 0;
             } else if (var3 < 1.0F) {
                 int var4 = MathHelper.floor(var2 * var3);
-                if (var4 < MathHelper.ceil(var2 * var3) && (float)Math.random() < var2 * var3 - var4) {
+                if (var4 < MathHelper.ceil(var2 * var3) && Math.random() < var2 * var3 - var4) {
                     var4++;
                 }
 
@@ -70,11 +70,11 @@ public class FurnaceOutputSlot extends Slot {
 
         this.amount = 0;
         if (var1.getItem() == Items.IRON_INGOT) {
-            this.player.incrementStat(AchievementsAndCriterions.ACQUIRE_IRON, 1);
+            this.player.incrementStat(AchievementsAndCriterions.ACQUIRE_IRON);
         }
 
         if (var1.getItem() == Items.COOKED_FISH) {
-            this.player.incrementStat(AchievementsAndCriterions.COOK_FISH, 1);
+            this.player.incrementStat(AchievementsAndCriterions.COOK_FISH);
         }
     }
 }

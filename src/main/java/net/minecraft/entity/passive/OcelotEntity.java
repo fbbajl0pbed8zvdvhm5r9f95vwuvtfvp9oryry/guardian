@@ -1,5 +1,6 @@
 package net.minecraft.entity.passive;
 
+import net.minecraft.class_4989;
 import net.minecraft.block.Block;
 import net.minecraft.block.Blocks;
 import net.minecraft.block.material.Material;
@@ -16,6 +17,7 @@ import net.minecraft.entity.ai.goal.PounceAtTargetGoal;
 import net.minecraft.entity.ai.goal.SwimGoal;
 import net.minecraft.entity.ai.goal.TemptGoal;
 import net.minecraft.entity.ai.goal.WanderAroundGoal;
+import net.minecraft.entity.ai.pathing.MobNavigation;
 import net.minecraft.entity.attribute.EntityAttributes;
 import net.minecraft.entity.damage.DamageSource;
 import net.minecraft.entity.player.PlayerEntity;
@@ -24,28 +26,29 @@ import net.minecraft.item.ItemStack;
 import net.minecraft.item.Items;
 import net.minecraft.nbt.NbtCompound;
 import net.minecraft.util.CommonI18n;
-import net.minecraft.util.math.MathHelper;
+import net.minecraft.util.math.BlockPos;
+import net.minecraft.world.LocalDifficulty;
 import net.minecraft.world.World;
 
 public class OcelotEntity extends TameableEntity {
+    private FleeEntityGoal field_11976;
     private TemptGoal field_3705;
 
     public OcelotEntity(World var1) {
         super(var1);
-        this.setBounds(0.6F, 0.8F);
-        this.getNavigation().method_2780(true);
+        this.setBounds(0.6F, 0.7F);
+        ((MobNavigation)this.getNavigation()).method_11027(true);
         this.goals.add(1, new SwimGoal(this));
         this.goals.add(2, this.sitGoal);
         this.goals.add(3, this.field_3705 = new TemptGoal(this, 0.6, Items.RAW_FISH, true));
-        this.goals.add(4, new FleeEntityGoal(this, PlayerEntity.class, 16.0F, 0.8, 1.33));
         this.goals.add(5, new FollowOwnerGoal(this, 1.0, 10.0F, 5.0F));
-        this.goals.add(6, new CatSitOnBlockGoal(this, 1.33));
+        this.goals.add(6, new CatSitOnBlockGoal(this, 0.8));
         this.goals.add(7, new PounceAtTargetGoal(this, 0.3F));
         this.goals.add(8, new AttackGoal(this));
         this.goals.add(9, new BreedGoal(this, 0.8));
         this.goals.add(10, new WanderAroundGoal(this, 0.8));
         this.goals.add(11, new LookAtEntityGoal(this, PlayerEntity.class, 10.0F));
-        this.attackGoals.add(1, new FollowTargetIfTamedGoal(this, ChickenEntity.class, 750, false));
+        this.attackGoals.add(1, new FollowTargetIfTamedGoal(this, ChickenEntity.class, false, null));
     }
 
     @Override
@@ -55,7 +58,7 @@ public class OcelotEntity extends TameableEntity {
     }
 
     @Override
-    public void method_2634() {
+    public void creatureTick() {
         if (this.getMotionHelper().isMoving()) {
             double var1 = this.getMotionHelper().getSpeed();
             if (var1 == 0.6) {
@@ -80,11 +83,6 @@ public class OcelotEntity extends TameableEntity {
     }
 
     @Override
-    public boolean method_2608() {
-        return true;
-    }
-
-    @Override
     protected void initializeAttributes() {
         super.initializeAttributes();
         this.initializeAttribute(EntityAttributes.GENERIC_MAX_HEALTH).setBaseValue(10.0);
@@ -92,7 +90,7 @@ public class OcelotEntity extends TameableEntity {
     }
 
     @Override
-    protected void method_2490(float var1) {
+    public void handleFallDamage(float var1, float var2) {
     }
 
     @Override
@@ -147,7 +145,7 @@ public class OcelotEntity extends TameableEntity {
 
     @Override
     public boolean damage(DamageSource var1, float var2) {
-        if (this.method_4447()) {
+        if (this.isInvulnerableTo(var1)) {
             return false;
         }
 
@@ -163,7 +161,7 @@ public class OcelotEntity extends TameableEntity {
     public boolean method_2537(PlayerEntity var1) {
         ItemStack var2 = var1.inventory.getMainHandStack();
         if (this.isTamed()) {
-            if (var1.getTranslationKey().equalsIgnoreCase(this.getOwnerId()) && !this.world.isClient && !this.isBreedingItem(var2)) {
+            if (this.isOwner(var1) && !this.world.isClient && !this.isBreedingItem(var2)) {
                 this.sitGoal.setEnabledWithOwner(!this.isSitting());
             }
         } else if (this.field_3705.isActive() && var2 != null && var2.getItem() == Items.RAW_FISH && var1.squaredDistanceTo(this) < 9.0) {
@@ -179,7 +177,7 @@ public class OcelotEntity extends TameableEntity {
                 if (this.random.nextInt(3) == 0) {
                     this.setTamed(true);
                     this.setCatVariant(1 + this.world.random.nextInt(3));
-                    this.method_2713(var1.getTranslationKey());
+                    this.method_2713(var1.getUuid().toString());
                     this.showEmoteParticle(true);
                     this.sitGoal.setEnabledWithOwner(true);
                     this.world.sendEntityStatus(this, (byte)7);
@@ -239,22 +237,21 @@ public class OcelotEntity extends TameableEntity {
 
     @Override
     public boolean canSpawn() {
-        if (this.world.random.nextInt(3) == 0) {
-            return false;
-        }
+        return this.world.random.nextInt(3) != 0;
+    }
 
-        if (this.world.hasEntityIn(this.boundingBox)
-            && this.world.doesBoxCollide(this, this.boundingBox).isEmpty()
-            && !this.world.containsFluid(this.boundingBox)) {
-            int var1 = MathHelper.floor(this.x);
-            int var2 = MathHelper.floor(this.boundingBox.minY);
-            int var3 = MathHelper.floor(this.z);
-            if (var2 < 63) {
+    @Override
+    public boolean hasNoSpawnCollisions() {
+        if (this.world.hasEntityIn(this.getBoundingBox(), this)
+            && this.world.doesBoxCollide(this, this.getBoundingBox()).isEmpty()
+            && !this.world.containsFluid(this.getBoundingBox())) {
+            BlockPos var1 = new BlockPos(this.x, this.getBoundingBox().minY, this.z);
+            if (var1.getY() < 63) {
                 return false;
             }
 
-            Block var4 = this.world.getBlock(var1, var2 - 1, var3);
-            if (var4 == Blocks.GRASS || var4.getMaterial() == Material.FOLIAGE) {
+            Block var2 = this.world.getBlockState(var1.down()).getBlock();
+            if (var2 == Blocks.GRASS || var2.getMaterial() == Material.FOLIAGE) {
                 return true;
             }
         }
@@ -264,26 +261,43 @@ public class OcelotEntity extends TameableEntity {
 
     @Override
     public String getTranslationKey() {
-        if (this.method_5392()) {
-            return this.method_5391();
+        if (this.hasCustomName()) {
+            return this.getCustomName();
         } else {
             return this.isTamed() ? CommonI18n.translate("entity.Cat.name") : super.getTranslationKey();
         }
     }
 
     @Override
-    public EntityData method_6156(EntityData var1) {
-        var1 = super.method_6156(var1);
+    public void setTamed(boolean var1) {
+        super.setTamed(var1);
+    }
+
+    @Override
+    protected void onTamedChanged() {
+        if (this.field_11976 == null) {
+            this.field_11976 = new FleeEntityGoal(this, new class_4989(this), 16.0F, 0.8, 1.33);
+        }
+
+        this.goals.method_4497(this.field_11976);
+        if (!this.isTamed()) {
+            this.goals.add(4, this.field_11976);
+        }
+    }
+
+    @Override
+    public EntityData initialize(LocalDifficulty var1, EntityData var2) {
+        var2 = super.initialize(var1, var2);
         if (this.world.random.nextInt(7) == 0) {
-            for (int var2 = 0; var2 < 2; var2++) {
-                OcelotEntity var3 = new OcelotEntity(this.world);
-                var3.refreshPositionAndAngles(this.x, this.y, this.z, this.yaw, 0.0F);
-                var3.setAge(-24000);
-                this.world.spawnEntity(var3);
+            for (int var3 = 0; var3 < 2; var3++) {
+                OcelotEntity var4 = new OcelotEntity(this.world);
+                var4.refreshPositionAndAngles(this.x, this.y, this.z, this.yaw, 0.0F);
+                var4.setAge(-24000);
+                this.world.spawnEntity(var4);
             }
         }
 
-        return var1;
+        return var2;
     }
 }
 

@@ -6,10 +6,11 @@ import net.minecraft.entity.LivingEntity;
 import net.minecraft.entity.damage.DamageSource;
 import net.minecraft.item.ArmorItem;
 import net.minecraft.item.ItemStack;
+import net.minecraft.util.Identifier;
 
 public class ThornsEnchantment extends Enchantment {
-    public ThornsEnchantment(int var1, int var2) {
-        super(var1, var2, EnchantmentTarget.ARMOR_TORSO);
+    public ThornsEnchantment(int var1, Identifier var2, int var3) {
+        super(var1, var2, var3, EnchantmentTarget.TORSO);
         this.setName("thorns");
     }
 

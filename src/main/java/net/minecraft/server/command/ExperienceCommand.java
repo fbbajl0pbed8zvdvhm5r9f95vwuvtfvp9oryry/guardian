@@ -1,11 +1,14 @@
 package net.minecraft.server.command;
 
 import java.util.List;
+import net.minecraft.class_2599;
 import net.minecraft.command.AbstractCommand;
+import net.minecraft.command.CommandException;
 import net.minecraft.command.CommandSource;
 import net.minecraft.command.IncorrectUsageException;
 import net.minecraft.entity.player.ServerPlayerEntity;
 import net.minecraft.server.MinecraftServer;
+import net.minecraft.util.math.BlockPos;
 
 public class ExperienceCommand extends AbstractCommand {
     @Override
@@ -29,45 +32,41 @@ public class ExperienceCommand extends AbstractCommand {
             throw new IncorrectUsageException("commands.xp.usage");
         }
 
-        String var4 = var2[0];
-        boolean var5 = var4.endsWith("l") || var4.endsWith("L");
-        if (var5 && var4.length() > 1) {
-            var4 = var4.substring(0, var4.length() - 1);
+        String var3 = var2[0];
+        boolean var4 = var3.endsWith("l") || var3.endsWith("L");
+        if (var4 && var3.length() > 1) {
+            var3 = var3.substring(0, var3.length() - 1);
         }
 
-        int var6 = getInt(var1, var4);
-        boolean var7 = var6 < 0;
-        if (var7) {
-            var6 *= -1;
+        int var5 = parseInt(var3);
+        boolean var6 = var5 < 0;
+        if (var6) {
+            var5 *= -1;
         }
 
-        ServerPlayerEntity var3;
-        if (var2.length > 1) {
-            var3 = getPlayer(var1, var2[1]);
-        } else {
-            var3 = getAsPlayer(var1);
-        }
-
-        if (var5) {
-            if (var7) {
-                var3.incrementXp(-var6);
-                method_2890(var1, "commands.xp.success.negative.levels", var6, var3.getTranslationKey());
+        ServerPlayerEntity var7 = var2.length > 1 ? getPlayer(var1, var2[1]) : getAsPlayer(var1);
+        if (var4) {
+            var1.method_10786(class_2599.QUERY_RESULT, var7.experienceLevel);
+            if (var6) {
+                var7.incrementXp(-var5);
+                run(var1, this, "commands.xp.success.negative.levels", var5, var7.getTranslationKey());
             } else {
-                var3.incrementXp(var6);
-                method_2890(var1, "commands.xp.success.levels", var6, var3.getTranslationKey());
+                var7.incrementXp(var5);
+                run(var1, this, "commands.xp.success.levels", var5, var7.getTranslationKey());
             }
         } else {
-            if (var7) {
-                throw new IncorrectUsageException("commands.xp.failure.widthdrawXp");
+            var1.method_10786(class_2599.QUERY_RESULT, var7.totalExperience);
+            if (var6) {
+                throw new CommandException("commands.xp.failure.widthdrawXp");
             }
 
-            var3.addExperience(var6);
-            method_2890(var1, "commands.xp.success", var6, var3.getTranslationKey());
+            var7.addExperience(var5);
+            run(var1, this, "commands.xp.success", var5, var7.getTranslationKey());
         }
     }
 
     @Override
-    public List method_3276(CommandSource var1, String[] var2) {
+    public List getAutoCompleteHints(CommandSource var1, String[] var2, BlockPos var3) {
         return var2.length == 2 ? method_2894(var2, this.method_3485()) : null;
     }
 

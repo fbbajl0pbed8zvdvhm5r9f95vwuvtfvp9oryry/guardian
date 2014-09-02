@@ -11,7 +11,7 @@ import net.minecraft.network.listener.ClientPlayPacketListener;
 import net.minecraft.util.PacketByteBuf;
 import net.minecraft.util.math.MathHelper;
 
-public class MobSpawnS2CPacket extends Packet {
+public class MobSpawnS2CPacket implements Packet {
     private int id;
     private int entityTypeId;
     private int x;
@@ -32,9 +32,9 @@ public class MobSpawnS2CPacket extends Packet {
     public MobSpawnS2CPacket(LivingEntity var1) {
         this.id = var1.getEntityId();
         this.entityTypeId = (byte)EntityType.getIdByEntity(var1);
-        this.x = var1.field_3232.method_2565(var1.x);
+        this.x = MathHelper.floor(var1.x * 32.0);
         this.y = MathHelper.floor(var1.y * 32.0);
-        this.z = var1.field_3232.method_2565(var1.z);
+        this.z = MathHelper.floor(var1.z * 32.0);
         this.yaw = (byte)(var1.yaw * 256.0F / 360.0F);
         this.pitch = (byte)(var1.pitch * 256.0F / 360.0F);
         this.headYaw = (byte)(var1.headYaw * 256.0F / 360.0F);
@@ -115,21 +115,6 @@ public class MobSpawnS2CPacket extends Packet {
         }
 
         return this.entries;
-    }
-
-    @Override
-    public String dataToString() {
-        return String.format(
-            "id=%d, type=%d, x=%.2f, y=%.2f, z=%.2f, xd=%.2f, yd=%.2f, zd=%.2f",
-            this.id,
-            this.entityTypeId,
-            this.x / 32.0F,
-            this.y / 32.0F,
-            this.z / 32.0F,
-            this.velocityX / 8000.0F,
-            this.velocityY / 8000.0F,
-            this.velocityZ / 8000.0F
-        );
     }
 
     @Environment(EnvType.CLIENT)

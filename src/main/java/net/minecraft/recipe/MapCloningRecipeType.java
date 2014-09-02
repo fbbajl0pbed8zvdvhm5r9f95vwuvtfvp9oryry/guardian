@@ -78,5 +78,19 @@ public class MapCloningRecipeType implements RecipeType {
     public ItemStack getOutput() {
         return null;
     }
+
+    @Override
+    public ItemStack[] getRemainders(CraftingInventory var1) {
+        ItemStack[] var2 = new ItemStack[var1.getInvSize()];
+
+        for (int var3 = 0; var3 < var2.length; var3++) {
+            ItemStack var4 = var1.getInvStack(var3);
+            if (var4 != null && var4.getItem().isFood()) {
+                var2[var3] = new ItemStack(var4.getItem().getRecipeRemainder());
+            }
+        }
+
+        return var2;
+    }
 }
 

@@ -1,5 +1,6 @@
 package net.minecraft.world.level.storage;
 
+import com.google.common.collect.Lists;
 import java.io.DataInputStream;
 import java.io.DataOutputStream;
 import java.io.File;
@@ -10,14 +11,13 @@ import java.util.Collections;
 import java.util.List;
 import net.fabricmc.api.EnvType;
 import net.fabricmc.api.Environment;
+import net.minecraft.class_4705;
 import net.minecraft.client.ClientException;
 import net.minecraft.nbt.NbtCompound;
 import net.minecraft.nbt.NbtIo;
 import net.minecraft.util.ProgressListener;
-import net.minecraft.util.math.MathHelper;
 import net.minecraft.world.AnvilWorldSaveHandler;
 import net.minecraft.world.LayeredBiomeSource;
-import net.minecraft.world.RegionFilenameFilter;
 import net.minecraft.world.SaveHandler;
 import net.minecraft.world.biome.Biome;
 import net.minecraft.world.biome.SingletonBiomeSource;
@@ -26,6 +26,7 @@ import net.minecraft.world.chunk.RegionIo;
 import net.minecraft.world.level.LevelGeneratorType;
 import net.minecraft.world.level.LevelProperties;
 import net.minecraft.world.level.class_1201;
+import org.apache.commons.lang3.StringUtils;
 import org.apache.logging.log4j.LogManager;
 import org.apache.logging.log4j.Logger;
 
@@ -38,9 +39,15 @@ public class AnvilLevelStorage extends LevelStorage {
 
     @Environment(EnvType.CLIENT)
     @Override
+    public String getFormat() {
+        return "Anvil";
+    }
+
+    @Environment(EnvType.CLIENT)
+    @Override
     public List getLevelList() {
         if (this.file != null && this.file.exists() && this.file.isDirectory()) {
-            ArrayList var1 = new ArrayList();
+            ArrayList var1 = Lists.newArrayList();
             File[] var2 = this.file.listFiles();
 
             for (File var6 : var2) {
@@ -50,7 +57,7 @@ public class AnvilLevelStorage extends LevelStorage {
                     if (var8 != null && (var8.getVersion() == 19132 || var8.getVersion() == 19133)) {
                         boolean var9 = var8.getVersion() != this.getCurrentVersion();
                         String var10 = var8.getLevelName();
-                        if (var10 == null || MathHelper.isEmpty(var10)) {
+                        if (StringUtils.isEmpty(var10)) {
                             var10 = var7;
                         }
 
@@ -88,12 +95,19 @@ public class AnvilLevelStorage extends LevelStorage {
         return var2 != null && var2.getVersion() != this.getCurrentVersion();
     }
 
+    @Environment(EnvType.CLIENT)
+    @Override
+    public boolean isConvertible(String var1) {
+        LevelProperties var2 = this.getLevelProperties(var1);
+        return var2 != null && var2.getVersion() == 19132;
+    }
+
     @Override
     public boolean convert(String var1, ProgressListener var2) {
         var2.setProgressPercentage(0);
-        ArrayList var3 = new ArrayList();
-        ArrayList var4 = new ArrayList();
-        ArrayList var5 = new ArrayList();
+        ArrayList var3 = Lists.newArrayList();
+        ArrayList var4 = Lists.newArrayList();
+        ArrayList var5 = Lists.newArrayList();
         File var6 = new File(this.file, var1);
         File var7 = new File(var6, "DIM-1");
         File var8 = new File(var6, "DIM1");
@@ -114,7 +128,7 @@ public class AnvilLevelStorage extends LevelStorage {
         if (var10.getGeneratorType() == LevelGeneratorType.FLAT) {
             var11 = new SingletonBiomeSource(Biome.PLAINS, 0.5F);
         } else {
-            var11 = new LayeredBiomeSource(var10.getSeed(), var10.getGeneratorType());
+            var11 = new LayeredBiomeSource(var10.getSeed(), var10.getGeneratorType(), var10.getGeneratorOptions());
         }
 
         this.convertRegions(new File(var6, "region"), var3, var11, 0, var9, var2);
@@ -170,7 +184,7 @@ public class AnvilLevelStorage extends LevelStorage {
                         if (var12 == null) {
                             LOGGER.warn("Failed to fetch input stream");
                         } else {
-                            NbtCompound var13 = NbtIo.method_7362(var12);
+                            NbtCompound var13 = NbtIo.read(var12);
                             var12.close();
                             NbtCompound var14 = var13.getCompound("Level");
                             class_1201 var15 = AlphaChunkIo.method_3955(var14);
@@ -201,7 +215,7 @@ public class AnvilLevelStorage extends LevelStorage {
 
     private void addRegionFiles(File var1, Collection var2) {
         File var3 = new File(var1, "region");
-        File[] var4 = var3.listFiles(new RegionFilenameFilter(this));
+        File[] var4 = var3.listFiles(new class_4705(this));
         if (var4 != null) {
             Collections.addAll(var2, var4);
         }

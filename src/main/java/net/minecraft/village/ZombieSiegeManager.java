@@ -1,6 +1,6 @@
 package net.minecraft.village;
 
-import net.minecraft.entity.EntityCategory;
+import net.minecraft.class_2612;
 import net.minecraft.entity.MobSpawnerHelper;
 import net.minecraft.entity.mob.ZombieEntity;
 import net.minecraft.entity.player.PlayerEntity;
@@ -25,25 +25,12 @@ public class ZombieSiegeManager {
     }
 
     public void method_2835() {
-        boolean var1 = false;
-        if (var1) {
-            if (this.field_3684 == 2) {
-                this.field_3685 = 100;
-                return;
-            }
-        } else {
-            if (this.world.isDay()) {
-                this.field_3684 = 0;
-                return;
-            }
-
-            if (this.field_3684 == 2) {
-                return;
-            }
-
+        if (this.world.isDay()) {
+            this.field_3684 = 0;
+        } else if (this.field_3684 != 2) {
             if (this.field_3684 == 0) {
-                float var2 = this.world.getSkyAngle(0.0F);
-                if (var2 < 0.5 || var2 > 0.501) {
+                float var1 = this.world.getSkyAngle(0.0F);
+                if (var1 < 0.5 || var1 > 0.501) {
                     return;
                 }
 
@@ -53,64 +40,69 @@ public class ZombieSiegeManager {
                     return;
                 }
             }
-        }
 
-        if (!this.spawned) {
-            if (!this.method_2837()) {
-                return;
-            }
+            if (this.field_3684 != -1) {
+                if (!this.spawned) {
+                    if (!this.method_2837()) {
+                        return;
+                    }
 
-            this.spawned = true;
-        }
+                    this.spawned = true;
+                }
 
-        if (this.field_3686 > 0) {
-            this.field_3686--;
-        } else {
-            this.field_3686 = 2;
-            if (this.field_3685 > 0) {
-                this.method_2838();
-                this.field_3685--;
-            } else {
-                this.field_3684 = 2;
+                if (this.field_3686 > 0) {
+                    this.field_3686--;
+                } else {
+                    this.field_3686 = 2;
+                    if (this.field_3685 > 0) {
+                        this.method_2838();
+                        this.field_3685--;
+                    } else {
+                        this.field_3684 = 2;
+                    }
+                }
             }
         }
     }
 
     private boolean method_2837() {
         for (PlayerEntity var3 : this.world.playerEntities) {
-            this.village = this.world.villageState.method_2841((int)var3.x, (int)var3.y, (int)var3.z, 1);
-            if (this.village != null && this.village.getDoorsAmount() >= 10 && this.village.method_2824() >= 20 && this.village.getPopulationSize() >= 20) {
-                BlockPos var4 = this.village.method_2812();
-                float var5 = this.village.getRadius();
-                boolean var6 = false;
+            if (!var3.isSpectator()) {
+                this.village = this.world.getVillageState().method_11062(new BlockPos(var3), 1);
+                if (this.village != null && this.village.getDoorsAmount() >= 10 && this.village.method_2824() >= 20 && this.village.getPopulationSize() >= 20) {
+                    BlockPos var4 = this.village.getMinPos();
+                    float var5 = this.village.getRadius();
+                    boolean var6 = false;
 
-                for (int var7 = 0; var7 < 10; var7++) {
-                    this.field_3688 = var4.x + (int)(MathHelper.cos(this.world.random.nextFloat() * (float) Math.PI * 2.0F) * var5 * 0.9);
-                    this.field_3689 = var4.y;
-                    this.field_3690 = var4.z + (int)(MathHelper.sin(this.world.random.nextFloat() * (float) Math.PI * 2.0F) * var5 * 0.9);
-                    var6 = false;
+                    for (int var7 = 0; var7 < 10; var7++) {
+                        float var8 = this.world.random.nextFloat() * (float) Math.PI * 2.0F;
+                        this.field_3688 = var4.getX() + (int)(MathHelper.cos(var8) * var5 * 0.9);
+                        this.field_3689 = var4.getY();
+                        this.field_3690 = var4.getZ() + (int)(MathHelper.sin(var8) * var5 * 0.9);
+                        var6 = false;
 
-                    for (Village var9 : this.world.villageState.method_2843()) {
-                        if (var9 != this.village && var9.method_2814(this.field_3688, this.field_3689, this.field_3690)) {
-                            var6 = true;
+                        for (Village var10 : this.world.getVillageState().method_2843()) {
+                            if (var10 != this.village && var10.method_11052(new BlockPos(this.field_3688, this.field_3689, this.field_3690))) {
+                                var6 = true;
+                                break;
+                            }
+                        }
+
+                        if (!var6) {
                             break;
                         }
                     }
 
-                    if (!var6) {
-                        break;
+                    if (var6) {
+                        return false;
                     }
-                }
 
-                if (var6) {
-                    return false;
-                }
-
-                Vec3d var10 = this.method_2836(this.field_3688, this.field_3689, this.field_3690);
-                if (var10 != null) {
-                    this.field_3686 = 0;
-                    this.field_3685 = 20;
-                    return true;
+                    Vec3d var11 = this.method_11059(new BlockPos(this.field_3688, this.field_3689, this.field_3690));
+                    if (var11 != null) {
+                        this.field_3686 = 0;
+                        this.field_3685 = 20;
+                        return true;
+                    }
                 }
             }
         }
@@ -119,7 +111,7 @@ public class ZombieSiegeManager {
     }
 
     private boolean method_2838() {
-        Vec3d var1 = this.method_2836(this.field_3688, this.field_3689, this.field_3690);
+        Vec3d var1 = this.method_11059(new BlockPos(this.field_3688, this.field_3689, this.field_3690));
         if (var1 == null) {
             return false;
         }
@@ -127,7 +119,7 @@ public class ZombieSiegeManager {
         ZombieEntity var2;
         try {
             var2 = new ZombieEntity(this.world);
-            var2.method_6156(null);
+            var2.initialize(this.world.getLocalDifficulty(new BlockPos(var2)), null);
             var2.setVillager(false);
         } catch (Exception var4) {
             var4.printStackTrace();
@@ -136,18 +128,16 @@ public class ZombieSiegeManager {
 
         var2.refreshPositionAndAngles(var1.x, var1.y, var1.z, this.world.random.nextFloat() * 360.0F, 0.0F);
         this.world.spawnEntity(var2);
-        BlockPos var3 = this.village.method_2812();
-        var2.method_6169(var3.x, var3.y, var3.z, this.village.getRadius());
+        BlockPos var3 = this.village.getMinPos();
+        var2.setPositionTarget(var3, this.village.getRadius());
         return true;
     }
 
-    private Vec3d method_2836(int var1, int var2, int var3) {
-        for (int var4 = 0; var4 < 10; var4++) {
-            int var5 = var1 + this.world.random.nextInt(16) - 8;
-            int var6 = var2 + this.world.random.nextInt(6) - 3;
-            int var7 = var3 + this.world.random.nextInt(16) - 8;
-            if (this.village.method_2814(var5, var6, var7) && MobSpawnerHelper.canSpawnAt(EntityCategory.MONSTER, this.world, var5, var6, var7)) {
-                this.world.method_22399().method_22408(var5, var6, var7);
+    private Vec3d method_11059(BlockPos var1) {
+        for (int var2 = 0; var2 < 10; var2++) {
+            BlockPos var3 = var1.add(this.world.random.nextInt(16) - 8, this.world.random.nextInt(6) - 3, this.world.random.nextInt(16) - 8);
+            if (this.village.method_11052(var3) && MobSpawnerHelper.method_8582(class_2612.ON_GROUND, this.world, var3)) {
+                return new Vec3d(var3.getX(), var3.getY(), var3.getZ());
             }
         }
 

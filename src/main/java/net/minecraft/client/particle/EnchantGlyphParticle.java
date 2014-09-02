@@ -11,14 +11,17 @@ public class EnchantGlyphParticle extends Particle {
     private double startY;
     private double startZ;
 
-    public EnchantGlyphParticle(World var1, double var2, double var4, double var6, double var8, double var10, double var12) {
+    protected EnchantGlyphParticle(World var1, double var2, double var4, double var6, double var8, double var10, double var12) {
         super(var1, var2, var4, var6, var8, var10, var12);
         this.velocityX = var8;
         this.velocityY = var10;
         this.velocityZ = var12;
-        this.startX = this.x = var2;
-        this.startY = this.y = var4;
-        this.startZ = this.z = var6;
+        this.startX = var2;
+        this.startY = var4;
+        this.startZ = var6;
+        this.x = this.prevX = var2 + var8;
+        this.y = this.prevY = var4 + var10;
+        this.z = this.prevZ = var6 + var12;
         float var14 = this.random.nextFloat() * 0.6F + 0.4F;
         this.field_1703 = this.scale = this.random.nextFloat() * 0.5F + 0.2F;
         this.red = this.green = this.blue = 1.0F * var14;

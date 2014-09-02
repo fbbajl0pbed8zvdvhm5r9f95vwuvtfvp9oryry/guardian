@@ -1,7 +1,8 @@
 package net.minecraft.entity.data;
 
+import com.google.common.collect.Lists;
+import com.google.common.collect.Maps;
 import java.util.ArrayList;
-import java.util.HashMap;
 import java.util.List;
 import java.util.Map;
 import java.util.concurrent.locks.ReadWriteLock;
@@ -15,13 +16,14 @@ import net.minecraft.util.crash.CrashException;
 import net.minecraft.util.crash.CrashReport;
 import net.minecraft.util.crash.CrashReportSection;
 import net.minecraft.util.math.BlockPos;
+import net.minecraft.util.math.EulerAngle;
 import org.apache.commons.lang3.ObjectUtils;
 
 public class DataTracker {
     private final Entity entity;
     private boolean empty = true;
-    private static final HashMap field_3419 = new HashMap();
-    private final Map entries = new HashMap();
+    private static final Map trackedEntities = Maps.newHashMap();
+    private final Map entries = Maps.newHashMap();
     private boolean dirty;
     private ReadWriteLock lock = new ReentrantReadWriteLock();
 
@@ -30,7 +32,7 @@ public class DataTracker {
     }
 
     public void track(int var1, Object var2) {
-        Integer var3 = (Integer)field_3419.get(var2.getClass());
+        Integer var3 = (Integer)trackedEntities.get(var2.getClass());
         if (var3 == null) {
             throw new IllegalArgumentException("Unknown data type: " + var2.getClass());
         }
@@ -99,6 +101,10 @@ public class DataTracker {
         return var2;
     }
 
+    public EulerAngle method_10992(int var1) {
+        return (EulerAngle)this.method_2706(var1).method_2710();
+    }
+
     public void setProperty(int var1, Object var2) {
         class_879 var3 = this.method_2706(var1);
         if (ObjectUtils.notEqual(var2, var3.method_2710())) {
@@ -137,7 +143,7 @@ public class DataTracker {
                 if (var3.method_2712()) {
                     var3.method_2709(false);
                     if (var1 == null) {
-                        var1 = new ArrayList();
+                        var1 = Lists.newArrayList();
                     }
 
                     var1.add(var3);
@@ -168,7 +174,7 @@ public class DataTracker {
 
         for (class_879 var3 : this.entries.values()) {
             if (var1 == null) {
-                var1 = new ArrayList();
+                var1 = Lists.newArrayList();
             }
 
             var1.add(var3);
@@ -195,17 +201,23 @@ public class DataTracker {
                 var0.writeFloat((Float)var1.method_2710());
                 break;
             case 4:
-                var0.method_7423((String)var1.method_2710());
+                var0.writeString((String)var1.method_2710());
                 break;
             case 5:
-                ItemStack var4 = (ItemStack)var1.method_2710();
-                var0.writeItemStack(var4);
+                ItemStack var3 = (ItemStack)var1.method_2710();
+                var0.writeItemStack(var3);
                 break;
             case 6:
-                BlockPos var3 = (BlockPos)var1.method_2710();
-                var0.writeInt(var3.x);
-                var0.writeInt(var3.y);
-                var0.writeInt(var3.z);
+                BlockPos var4 = (BlockPos)var1.method_2710();
+                var0.writeInt(var4.getX());
+                var0.writeInt(var4.getY());
+                var0.writeInt(var4.getZ());
+                break;
+            case 7:
+                EulerAngle var5 = (EulerAngle)var1.method_2710();
+                var0.writeFloat(var5.getPitch());
+                var0.writeFloat(var5.getYaw());
+                var0.writeFloat(var5.getRoll());
         }
     }
 
@@ -214,7 +226,7 @@ public class DataTracker {
 
         for (byte var2 = var0.readByte(); var2 != 127; var2 = var0.readByte()) {
             if (var1 == null) {
-                var1 = new ArrayList();
+                var1 = Lists.newArrayList();
             }
 
             int var3 = (var2 & 224) >> 5;
@@ -244,6 +256,12 @@ public class DataTracker {
                     int var7 = var0.readInt();
                     int var8 = var0.readInt();
                     var5 = new class_879(var3, var4, new BlockPos(var6, var7, var8));
+                    break;
+                case 7:
+                    float var9 = var0.readFloat();
+                    float var10 = var0.readFloat();
+                    float var11 = var0.readFloat();
+                    var5 = new class_879(var3, var4, new EulerAngle(var9, var10, var11));
             }
 
             var1.add(var5);
@@ -277,13 +295,14 @@ public class DataTracker {
     }
 
     static {
-        field_3419.put(Byte.class, 0);
-        field_3419.put(Short.class, 1);
-        field_3419.put(Integer.class, 2);
-        field_3419.put(Float.class, 3);
-        field_3419.put(String.class, 4);
-        field_3419.put(ItemStack.class, 5);
-        field_3419.put(BlockPos.class, 6);
+        trackedEntities.put(Byte.class, 0);
+        trackedEntities.put(Short.class, 1);
+        trackedEntities.put(Integer.class, 2);
+        trackedEntities.put(Float.class, 3);
+        trackedEntities.put(String.class, 4);
+        trackedEntities.put(ItemStack.class, 5);
+        trackedEntities.put(BlockPos.class, 6);
+        trackedEntities.put(EulerAngle.class, 7);
     }
 }
 

@@ -1,6 +1,7 @@
 package net.minecraft.scoreboard;
 
 import java.util.List;
+import net.minecraft.class_2292;
 
 public class GenericScoreboardCriteria implements ScoreboardCriterion {
     private final String name;
@@ -23,6 +24,11 @@ public class GenericScoreboardCriteria implements ScoreboardCriterion {
     @Override
     public boolean isReadOnly() {
         return false;
+    }
+
+    @Override
+    public class_2292 method_9367() {
+        return class_2292.INTEGER;
     }
 }
 

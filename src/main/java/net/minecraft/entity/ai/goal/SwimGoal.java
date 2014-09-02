@@ -1,5 +1,6 @@
 package net.minecraft.entity.ai.goal;
 
+import net.minecraft.entity.ai.pathing.MobNavigation;
 import net.minecraft.entity.mob.MobEntity;
 
 public class SwimGoal extends Goal {
@@ -8,12 +9,12 @@ public class SwimGoal extends Goal {
     public SwimGoal(MobEntity var1) {
         this.mob = var1;
         this.setCategoryBits(4);
-        var1.getNavigation().method_2788(true);
+        ((MobNavigation)var1.getNavigation()).setCanSwim(true);
     }
 
     @Override
     public boolean canStart() {
-        return this.mob.isTouchingWater() || this.mob.method_2469();
+        return this.mob.isTouchingWater() || this.mob.isTouchingLava();
     }
 
     @Override

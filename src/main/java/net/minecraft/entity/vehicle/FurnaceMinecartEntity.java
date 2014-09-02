@@ -1,12 +1,17 @@
 package net.minecraft.entity.vehicle;
 
-import net.minecraft.block.Block;
+import net.minecraft.class_2638;
+import net.minecraft.block.BlockState;
 import net.minecraft.block.Blocks;
+import net.minecraft.block.FurnaceBlock;
+import net.minecraft.client.particle.ParticleType;
 import net.minecraft.entity.damage.DamageSource;
 import net.minecraft.entity.player.PlayerEntity;
 import net.minecraft.item.ItemStack;
 import net.minecraft.item.Items;
 import net.minecraft.nbt.NbtCompound;
+import net.minecraft.util.math.BlockPos;
+import net.minecraft.util.math.Direction;
 import net.minecraft.util.math.MathHelper;
 import net.minecraft.world.World;
 
@@ -24,8 +29,8 @@ public class FurnaceMinecartEntity extends AbstractMinecartEntity {
     }
 
     @Override
-    public int method_5417() {
-        return 2;
+    public class_2638 method_11169() {
+        return class_2638.FURNACE;
     }
 
     @Override
@@ -47,8 +52,13 @@ public class FurnaceMinecartEntity extends AbstractMinecartEntity {
 
         this.setLit(this.fuel > 0);
         if (this.isLit() && this.random.nextInt(4) == 0) {
-            this.world.spawnParticle("largesmoke", this.x, this.y + 0.8, this.z, 0.0, 0.0, 0.0);
+            this.world.addParticle(ParticleType.SMOKE_LARGE, this.x, this.y + 0.8, this.z, 0.0, 0.0, 0.0);
         }
+    }
+
+    @Override
+    protected double getMaxOffRailSpeed() {
+        return 0.2;
     }
 
     @Override
@@ -60,19 +70,20 @@ public class FurnaceMinecartEntity extends AbstractMinecartEntity {
     }
 
     @Override
-    protected void method_5408(int var1, int var2, int var3, double var4, double var6, Block var8, int var9) {
-        super.method_5408(var1, var2, var3, var4, var6, var8, var9);
-        double var10 = this.pushX * this.pushX + this.pushZ * this.pushZ;
-        if (var10 > 1.0E-4 && this.velocityX * this.velocityX + this.velocityZ * this.velocityZ > 0.001) {
-            var10 = MathHelper.sqrt(var10);
-            this.pushX /= var10;
-            this.pushZ /= var10;
+    protected void moveOnRail(BlockPos var1, BlockState var2) {
+        super.moveOnRail(var1, var2);
+        double var3 = this.pushX * this.pushX + this.pushZ * this.pushZ;
+        if (var3 > 1.0E-4 && this.velocityX * this.velocityX + this.velocityZ * this.velocityZ > 0.001) {
+            var3 = MathHelper.sqrt(var3);
+            this.pushX /= var3;
+            this.pushZ /= var3;
             if (this.pushX * this.velocityX + this.pushZ * this.velocityZ < 0.0) {
                 this.pushX = 0.0;
                 this.pushZ = 0.0;
             } else {
-                this.pushX = this.velocityX;
-                this.pushZ = this.velocityZ;
+                double var5 = var3 / this.getMaxOffRailSpeed();
+                this.pushX *= var5;
+                this.pushZ *= var5;
             }
         }
     }
@@ -84,7 +95,7 @@ public class FurnaceMinecartEntity extends AbstractMinecartEntity {
             var1 = MathHelper.sqrt(var1);
             this.pushX /= var1;
             this.pushZ /= var1;
-            double var3 = 0.05;
+            double var3 = 1.0;
             this.velocityX *= 0.8F;
             this.velocityY *= 0.0;
             this.velocityZ *= 0.8F;
@@ -144,13 +155,8 @@ public class FurnaceMinecartEntity extends AbstractMinecartEntity {
     }
 
     @Override
-    public Block method_5421() {
-        return Blocks.LIT_FURNACE;
-    }
-
-    @Override
-    public int method_5423() {
-        return 2;
+    public BlockState getDefaultContainedBlock() {
+        return (this.isLit() ? Blocks.LIT_FURNACE : Blocks.FURNACE).getDefaultState().with(FurnaceBlock.FACING, Direction.NORTH);
     }
 }
 

@@ -6,7 +6,7 @@ import net.minecraft.client.option.GameOptions;
 
 @Environment(EnvType.CLIENT)
 public class KeyboardInput extends Input {
-    private GameOptions options;
+    private final GameOptions options;
 
     public KeyboardInput(GameOptions var1) {
         this.options = var1;

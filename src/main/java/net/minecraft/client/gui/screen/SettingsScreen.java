@@ -2,23 +2,31 @@ package net.minecraft.client.gui.screen;
 
 import net.fabricmc.api.EnvType;
 import net.fabricmc.api.Environment;
-import net.minecraft.client.class_1813;
+import net.minecraft.class_4742;
 import net.minecraft.client.gui.screen.options.ChatOptionsScreen;
 import net.minecraft.client.gui.screen.options.ControlsOptionsScreen;
 import net.minecraft.client.gui.screen.options.LanguageOptionsScreen;
+import net.minecraft.client.gui.screen.options.SkinOptionsScreen;
 import net.minecraft.client.gui.widget.ButtonWidget;
+import net.minecraft.client.gui.widget.IdentifiableBooleanConsumer;
+import net.minecraft.client.gui.widget.LockButtonWidget;
 import net.minecraft.client.gui.widget.OptionButtonWidget;
 import net.minecraft.client.gui.widget.OptionSliderWidget;
 import net.minecraft.client.option.GameOption;
 import net.minecraft.client.option.GameOptions;
 import net.minecraft.client.resource.language.I18n;
 import net.minecraft.client.util.TwitchStreamProvider;
+import net.minecraft.text.LiteralText;
+import net.minecraft.text.TranslatableText;
+import net.minecraft.world.Difficulty;
 
 @Environment(EnvType.CLIENT)
-public class SettingsScreen extends Screen {
-    private static final GameOption[] field_1216 = new GameOption[]{GameOption.FOV, GameOption.DIFFICULTY};
+public class SettingsScreen extends Screen implements IdentifiableBooleanConsumer {
+    private static final GameOption[] field_1216 = new GameOption[]{GameOption.FOV};
     private final Screen parent;
     private final GameOptions options;
+    private ButtonWidget difficultyButton;
+    private LockButtonWidget lockDifficultyButton;
     protected String title = "Options";
 
     public SettingsScreen(Screen var1, GameOptions var2) {
@@ -27,108 +35,157 @@ public class SettingsScreen extends Screen {
     }
 
     @Override
-    public void method_21947() {
+    public void init() {
         int var1 = 0;
         this.title = I18n.translate("options.title");
 
         for (GameOption var5 : field_1216) {
             if (var5.method_879()) {
-                this.field_22537
-                    .add(
-                        new OptionSliderWidget(
-                            var5.method_882(), this.field_22535 / 2 - 155 + var1 % 2 * 160, this.field_22536 / 6 - 12 + 24 * (var1 >> 1), var5
-                        )
-                    );
+                this.buttons
+                    .add(new OptionSliderWidget(var5.method_882(), this.width / 2 - 155 + var1 % 2 * 160, this.height / 6 - 12 + 24 * (var1 >> 1), var5));
             } else {
                 OptionButtonWidget var6 = new OptionButtonWidget(
-                    var5.method_882(),
-                    this.field_22535 / 2 - 155 + var1 % 2 * 160,
-                    this.field_22536 / 6 - 12 + 24 * (var1 >> 1),
-                    var5,
-                    this.options.getStringOption(var5)
+                    var5.method_882(), this.width / 2 - 155 + var1 % 2 * 160, this.height / 6 - 12 + 24 * (var1 >> 1), var5, this.options.getStringOption(var5)
                 );
-                if (var5 == GameOption.DIFFICULTY && this.field_22534.world != null && this.field_22534.world.getLevelProperties().isHardcore()) {
-                    var6.field_22511 = false;
-                    var6.field_22510 = I18n.translate("options.difficulty") + ": " + I18n.translate("options.difficulty.hardcore");
-                }
-
-                this.field_22537.add(var6);
+                this.buttons.add(var6);
             }
 
             var1++;
         }
 
-        this.field_22537.add(new class_1813(this, 8675309, this.field_22535 / 2 + 5, this.field_22536 / 6 + 48 - 6, 150, 20, "Super Secret Settings..."));
-        this.field_22537.add(new ButtonWidget(106, this.field_22535 / 2 - 155, this.field_22536 / 6 + 72 - 6, 150, 20, I18n.translate("options.sounds")));
-        this.field_22537.add(new ButtonWidget(107, this.field_22535 / 2 + 5, this.field_22536 / 6 + 72 - 6, 150, 20, I18n.translate("options.stream")));
-        this.field_22537.add(new ButtonWidget(101, this.field_22535 / 2 - 155, this.field_22536 / 6 + 96 - 6, 150, 20, I18n.translate("options.video")));
-        this.field_22537.add(new ButtonWidget(100, this.field_22535 / 2 + 5, this.field_22536 / 6 + 96 - 6, 150, 20, I18n.translate("options.controls")));
-        this.field_22537.add(new ButtonWidget(102, this.field_22535 / 2 - 155, this.field_22536 / 6 + 120 - 6, 150, 20, I18n.translate("options.language")));
-        this.field_22537
-            .add(new ButtonWidget(103, this.field_22535 / 2 + 5, this.field_22536 / 6 + 120 - 6, 150, 20, I18n.translate("options.multiplayer.title")));
-        this.field_22537
-            .add(new ButtonWidget(105, this.field_22535 / 2 - 155, this.field_22536 / 6 + 144 - 6, 150, 20, I18n.translate("options.resourcepack")));
-        this.field_22537.add(new ButtonWidget(104, this.field_22535 / 2 + 5, this.field_22536 / 6 + 144 - 6, 150, 20, I18n.translate("options.snooper.view")));
-        this.field_22537.add(new ButtonWidget(200, this.field_22535 / 2 - 100, this.field_22536 / 6 + 168, I18n.translate("gui.done")));
+        if (this.client.world != null) {
+            Difficulty var7 = this.client.world.getGlobalDifficulty();
+            this.difficultyButton = new ButtonWidget(
+                108, this.width / 2 - 155 + var1 % 2 * 160, this.height / 6 - 12 + 24 * (var1 >> 1), 150, 20, this.getDifficultyButtonText(var7)
+            );
+            this.buttons.add(this.difficultyButton);
+            if (this.client.isInSingleplayer() && !this.client.world.getLevelProperties().isHardcore()) {
+                this.difficultyButton.setWidth(this.difficultyButton.getWidth() - 20);
+                this.lockDifficultyButton = new LockButtonWidget(109, this.difficultyButton.x + this.difficultyButton.getWidth(), this.difficultyButton.y);
+                this.buttons.add(this.lockDifficultyButton);
+                this.lockDifficultyButton.setLocked(this.client.world.getLevelProperties().isDifficultyLocked());
+                this.lockDifficultyButton.active = !this.lockDifficultyButton.isLocked();
+                this.difficultyButton.active = !this.lockDifficultyButton.isLocked();
+            } else {
+                this.difficultyButton.active = false;
+            }
+        }
+
+        this.buttons.add(new ButtonWidget(110, this.width / 2 - 155, this.height / 6 + 48 - 6, 150, 20, I18n.translate("options.skinCustomisation")));
+        this.buttons.add(new class_4742(this, 8675309, this.width / 2 + 5, this.height / 6 + 48 - 6, 150, 20, "Super Secret Settings..."));
+        this.buttons.add(new ButtonWidget(106, this.width / 2 - 155, this.height / 6 + 72 - 6, 150, 20, I18n.translate("options.sounds")));
+        this.buttons.add(new ButtonWidget(107, this.width / 2 + 5, this.height / 6 + 72 - 6, 150, 20, I18n.translate("options.stream")));
+        this.buttons.add(new ButtonWidget(101, this.width / 2 - 155, this.height / 6 + 96 - 6, 150, 20, I18n.translate("options.video")));
+        this.buttons.add(new ButtonWidget(100, this.width / 2 + 5, this.height / 6 + 96 - 6, 150, 20, I18n.translate("options.controls")));
+        this.buttons.add(new ButtonWidget(102, this.width / 2 - 155, this.height / 6 + 120 - 6, 150, 20, I18n.translate("options.language")));
+        this.buttons.add(new ButtonWidget(103, this.width / 2 + 5, this.height / 6 + 120 - 6, 150, 20, I18n.translate("options.multiplayer.title")));
+        this.buttons.add(new ButtonWidget(105, this.width / 2 - 155, this.height / 6 + 144 - 6, 150, 20, I18n.translate("options.resourcepack")));
+        this.buttons.add(new ButtonWidget(104, this.width / 2 + 5, this.height / 6 + 144 - 6, 150, 20, I18n.translate("options.snooper.view")));
+        this.buttons.add(new ButtonWidget(200, this.width / 2 - 100, this.height / 6 + 168, I18n.translate("gui.done")));
+    }
+
+    public String getDifficultyButtonText(Difficulty var1) {
+        LiteralText var2 = new LiteralText("");
+        var2.append(new TranslatableText("options.difficulty"));
+        var2.append(": ");
+        var2.append(new TranslatableText(var1.getName()));
+        return var2.asFormattedString();
     }
 
     @Override
-    protected void method_21930(ButtonWidget var1) {
-        if (var1.field_22511) {
+    public void confirmResult(boolean var1, int var2) {
+        this.client.setScreen(this);
+        if (var2 == 109 && var1 && this.client.world != null) {
+            this.client.world.getLevelProperties().setDifficultyLocked(true);
+            this.lockDifficultyButton.setLocked(true);
+            this.lockDifficultyButton.active = false;
+            this.difficultyButton.active = false;
+        }
+    }
+
+    @Override
+    protected void buttonClicked(ButtonWidget var1) {
+        if (var1.active) {
             if (var1.id < 100 && var1 instanceof OptionButtonWidget) {
-                this.options.setOption(((OptionButtonWidget)var1).method_1088(), 1);
-                var1.field_22510 = this.options.getStringOption(GameOption.method_880(var1.id));
+                GameOption var2 = ((OptionButtonWidget)var1).method_1088();
+                this.options.setOption(var2, 1);
+                var1.message = this.options.getStringOption(GameOption.method_880(var1.id));
+            }
+
+            if (var1.id == 108) {
+                this.client.world.getLevelProperties().setDifficulty(Difficulty.byOrdinal(this.client.world.getGlobalDifficulty().getId() + 1));
+                this.difficultyButton.message = this.getDifficultyButtonText(this.client.world.getGlobalDifficulty());
+            }
+
+            if (var1.id == 109) {
+                this.client
+                    .setScreen(
+                        new ConfirmScreen(
+                            this,
+                            new TranslatableText("difficulty.lock.title").asFormattedString(),
+                            new TranslatableText(
+                                    "difficulty.lock.question", new TranslatableText(this.client.world.getLevelProperties().getDifficulty().getName())
+                                )
+                                .asFormattedString(),
+                            109
+                        )
+                    );
+            }
+
+            if (var1.id == 110) {
+                this.client.options.save();
+                this.client.setScreen(new SkinOptionsScreen(this));
             }
 
             if (var1.id == 8675309) {
-                this.field_22534.gameRenderer.superSecretSettings();
+                this.client.gameRenderer.superSecretSettings();
             }
 
             if (var1.id == 101) {
-                this.field_22534.options.save();
-                this.field_22534.setScreen(new VideoOptionsScreen(this, this.options));
+                this.client.options.save();
+                this.client.setScreen(new VideoOptionsScreen(this, this.options));
             }
 
             if (var1.id == 100) {
-                this.field_22534.options.save();
-                this.field_22534.setScreen(new ControlsOptionsScreen(this, this.options));
+                this.client.options.save();
+                this.client.setScreen(new ControlsOptionsScreen(this, this.options));
             }
 
             if (var1.id == 102) {
-                this.field_22534.options.save();
-                this.field_22534.setScreen(new LanguageOptionsScreen(this, this.options, this.field_22534.getLanguageManager()));
+                this.client.options.save();
+                this.client.setScreen(new LanguageOptionsScreen(this, this.options, this.client.getLanguageManager()));
             }
 
             if (var1.id == 103) {
-                this.field_22534.options.save();
-                this.field_22534.setScreen(new ChatOptionsScreen(this, this.options));
+                this.client.options.save();
+                this.client.setScreen(new ChatOptionsScreen(this, this.options));
             }
 
             if (var1.id == 104) {
-                this.field_22534.options.save();
-                this.field_22534.setScreen(new SnooperScreen(this, this.options));
+                this.client.options.save();
+                this.client.setScreen(new SnooperScreen(this, this.options));
             }
 
             if (var1.id == 200) {
-                this.field_22534.options.save();
-                this.field_22534.setScreen(this.parent);
+                this.client.options.save();
+                this.client.setScreen(this.parent);
             }
 
             if (var1.id == 105) {
-                this.field_22534.options.save();
-                this.field_22534.setScreen(new ResourcePackScreen(this));
+                this.client.options.save();
+                this.client.setScreen(new ResourcePackScreen(this));
             }
 
             if (var1.id == 106) {
-                this.field_22534.options.save();
-                this.field_22534.setScreen(new SoundsScreen(this, this.options));
+                this.client.options.save();
+                this.client.setScreen(new SoundsScreen(this, this.options));
             }
 
             if (var1.id == 107) {
-                this.field_22534.options.save();
-                TwitchStreamProvider var2 = this.field_22534.getTwitchStreamProvider();
-                if (var2.isLoginSuccessful() && var2.isRunning()) {
-                    this.field_22534.setScreen(new StreamScreen(this, this.options));
+                this.client.options.save();
+                TwitchStreamProvider var3 = this.client.getTwitchStreamProvider();
+                if (var3.isLoginSuccessful() && var3.isRunning()) {
+                    this.client.setScreen(new StreamScreen(this, this.options));
                 } else {
                     TwitchErrorScreen.openNew(this);
                 }
@@ -137,10 +194,10 @@ public class SettingsScreen extends Screen {
     }
 
     @Override
-    public void method_21925(int var1, int var2, float var3) {
-        this.method_21946();
-        this.method_21881(this.field_22540, this.title, this.field_22535 / 2, 15, 16777215);
-        super.method_21925(var1, var2, var3);
+    public void render(int var1, int var2, float var3) {
+        this.renderBackground();
+        this.drawCenteredString(this.textRenderer, this.title, this.width / 2, 15, 16777215);
+        super.render(var1, var2, var3);
     }
 }
 

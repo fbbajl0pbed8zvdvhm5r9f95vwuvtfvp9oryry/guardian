@@ -7,5 +7,7 @@ import net.fabricmc.api.Environment;
 @Environment(EnvType.CLIENT)
 public interface BufferedImageSkinProvider {
     BufferedImage parseSkin(BufferedImage image);
+
+    void setAvailable();
 }
 

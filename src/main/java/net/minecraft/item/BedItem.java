@@ -1,9 +1,14 @@
 package net.minecraft.item;
 
 import net.minecraft.block.BedBlock;
+import net.minecraft.block.Block;
+import net.minecraft.block.BlockState;
 import net.minecraft.block.Blocks;
+import net.minecraft.block.enums.BedPart;
 import net.minecraft.entity.player.PlayerEntity;
 import net.minecraft.item.itemgroup.ItemGroup;
+import net.minecraft.util.math.BlockPos;
+import net.minecraft.util.math.Direction;
 import net.minecraft.util.math.MathHelper;
 import net.minecraft.world.World;
 
@@ -13,47 +18,38 @@ public class BedItem extends Item {
     }
 
     @Override
-    public boolean method_3355(ItemStack var1, PlayerEntity var2, World var3, int var4, int var5, int var6, int var7, float var8, float var9, float var10) {
+    public boolean use(ItemStack var1, PlayerEntity var2, World var3, BlockPos var4, Direction var5, float var6, float var7, float var8) {
         if (var3.isClient) {
             return true;
         }
 
-        if (var7 != 1) {
+        if (var5 != Direction.UP) {
             return false;
         }
 
-        var5++;
-        BedBlock var11 = (BedBlock)Blocks.BED;
+        BlockState var9 = var3.getBlockState(var4);
+        Block var10 = var9.getBlock();
+        boolean var11 = var10.isReplaceable(var3, var4);
+        if (!var11) {
+            var4 = var4.up();
+        }
+
         int var12 = MathHelper.floor(var2.yaw * 4.0F / 360.0F + 0.5) & 3;
-        byte var13 = 0;
-        byte var14 = 0;
-        if (var12 == 0) {
-            var14 = 1;
-        }
-
-        if (var12 == 1) {
-            var13 = -1;
-        }
-
-        if (var12 == 2) {
-            var14 = -1;
-        }
-
-        if (var12 == 3) {
-            var13 = 1;
-        }
-
-        if (!var2.method_4570(var4, var5, var6, var7, var1) || !var2.method_4570(var4 + var13, var5, var6 + var14, var7, var1)) {
+        Direction var13 = Direction.fromHorizontal(var12);
+        BlockPos var14 = var4.offset(var13);
+        boolean var15 = var10.isReplaceable(var3, var14);
+        boolean var16 = var3.isAir(var4) || var11;
+        boolean var17 = var3.isAir(var14) || var15;
+        if (!var2.canModify(var4, var5, var1) || !var2.canModify(var14, var5, var1)) {
             return false;
         }
 
-        if (var3.isAir(var4, var5, var6)
-            && var3.isAir(var4 + var13, var5, var6 + var14)
-            && World.canBuildOnTopOfBlock(var3, var4, var5 - 1, var6)
-            && World.canBuildOnTopOfBlock(var3, var4 + var13, var5 - 1, var6 + var14)) {
-            var3.setBlock(var4, var5, var6, var11, var12, 3);
-            if (var3.getBlock(var4, var5, var6) == var11) {
-                var3.setBlock(var4 + var13, var5, var6 + var14, var11, var12 + 8, 3);
+        if (var16 && var17 && World.isOpaque(var3, var4.down()) && World.isOpaque(var3, var14.down())) {
+            int var18 = var13.getHorizontal();
+            BlockState var19 = Blocks.BED.getDefaultState().with(BedBlock.OCCUPIED, false).with(BedBlock.FACING, var13).with(BedBlock.BED_TYPE, BedPart.FOOT);
+            if (var3.setBlockState(var4, var19, 3)) {
+                BlockState var20 = var19.with(BedBlock.BED_TYPE, BedPart.HEAD);
+                var3.setBlockState(var14, var20, 3);
             }
 
             var1.count--;

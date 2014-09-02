@@ -2,54 +2,73 @@ package net.minecraft.block;
 
 import net.fabricmc.api.EnvType;
 import net.fabricmc.api.Environment;
+import net.minecraft.class_2558;
 import net.minecraft.block.material.Material;
-import net.minecraft.client.Texture;
-import net.minecraft.client.TextureRegistry;
 import net.minecraft.entity.LivingEntity;
 import net.minecraft.entity.player.PlayerEntity;
-import net.minecraft.item.ItemStack;
 import net.minecraft.item.itemgroup.ItemGroup;
+import net.minecraft.state.StateManager;
+import net.minecraft.state.property.BooleanProperty;
+import net.minecraft.util.math.BlockPos;
 import net.minecraft.util.math.Box;
-import net.minecraft.util.math.MathHelper;
+import net.minecraft.util.math.Direction;
 import net.minecraft.world.BlockView;
 import net.minecraft.world.World;
 
 public class FenceGateBlock extends FacingBlock {
+    public static final BooleanProperty OPEN = BooleanProperty.of("open");
+    public static final BooleanProperty POWERED = BooleanProperty.of("powered");
+    public static final BooleanProperty IN_WALL = BooleanProperty.of("in_wall");
+
     public FenceGateBlock() {
         super(Material.WOOD);
+        this.setDefaultState(this.stateManager.getDefaultState().with(OPEN, false).with(POWERED, false).with(IN_WALL, false));
         this.setItemGroup(ItemGroup.REDSTONE);
     }
 
-    @Environment(EnvType.CLIENT)
     @Override
-    public Texture getTexture(int var1, int var2) {
-        return Blocks.PLANKS.getSideTexture(var1);
-    }
-
-    @Override
-    public boolean canPlaceBlockAt(World var1, int var2, int var3, int var4) {
-        return !var1.getBlock(var2, var3 - 1, var4).getMaterial().isSolid() ? false : super.canPlaceBlockAt(var1, var2, var3, var4);
-    }
-
-    @Override
-    public Box getBoundingBox(World var1, int var2, int var3, int var4) {
-        int var5 = var1.getBlockData(var2, var3, var4);
-        if (method_312(var5)) {
-            return null;
-        } else {
-            return var5 != 2 && var5 != 0
-                ? Box.method_22400().method_22403(var2 + 0.375F, var3, var4, var2 + 0.625F, var3 + 1.5F, var4 + 1)
-                : Box.method_22400().method_22403(var2, var3, var4 + 0.375F, var2 + 1, var3 + 1.5F, var4 + 0.625F);
+    public BlockState getBlockState(BlockState var1, BlockView var2, BlockPos var3) {
+        class_2558 var4 = ((Direction)var1.get(FACING)).method_10538();
+        if (var4 == class_2558.Z
+                && (
+                    var2.getBlockState(var3.west()).getBlock() == Blocks.COBBLESTONE_WALL
+                        || var2.getBlockState(var3.east()).getBlock() == Blocks.COBBLESTONE_WALL
+                )
+            || var4 == class_2558.X
+                && (
+                    var2.getBlockState(var3.north()).getBlock() == Blocks.COBBLESTONE_WALL
+                        || var2.getBlockState(var3.south()).getBlock() == Blocks.COBBLESTONE_WALL
+                )) {
+            var1 = var1.with(IN_WALL, true);
         }
+
+        return var1;
     }
 
     @Override
-    public void onRender(BlockView var1, int var2, int var3, int var4) {
-        int var5 = getRotation(var1.getBlockData(var2, var3, var4));
-        if (var5 != 2 && var5 != 0) {
-            this.setBoundingBox(0.375F, 0.0F, 0.0F, 0.625F, 1.0F, 1.0F);
-        } else {
+    public boolean canBePlacedAtPos(World var1, BlockPos var2) {
+        return var1.getBlockState(var2.down()).getBlock().getMaterial().isSolid() ? super.canBePlacedAtPos(var1, var2) : false;
+    }
+
+    @Override
+    public Box getCollisionBox(World var1, BlockPos var2, BlockState var3) {
+        if ((Boolean)var3.get(OPEN)) {
+            return null;
+        }
+
+        class_2558 var4 = ((Direction)var3.get(FACING)).method_10538();
+        return var4 == class_2558.Z
+            ? new Box(var2.getX(), var2.getY(), var2.getZ() + 0.375F, var2.getX() + 1, var2.getY() + 1.5F, var2.getZ() + 0.625F)
+            : new Box(var2.getX() + 0.375F, var2.getY(), var2.getZ(), var2.getX() + 0.625F, var2.getY() + 1.5F, var2.getZ() + 1);
+    }
+
+    @Override
+    public void setBoundingBox(BlockView var1, BlockPos var2) {
+        class_2558 var3 = ((Direction)var1.getBlockState(var2).get(FACING)).method_10538();
+        if (var3 == class_2558.Z) {
             this.setBoundingBox(0.0F, 0.0F, 0.375F, 1.0F, 1.0F, 0.625F);
+        } else {
+            this.setBoundingBox(0.375F, 0.0F, 0.0F, 0.625F, 1.0F, 1.0F);
         }
     }
 
@@ -64,70 +83,81 @@ public class FenceGateBlock extends FacingBlock {
     }
 
     @Override
-    public boolean method_446(BlockView var1, int var2, int var3, int var4) {
-        return method_312(var1.getBlockData(var2, var3, var4));
+    public boolean blocksMovement(BlockView var1, BlockPos var2) {
+        return (Boolean)var1.getBlockState(var2).get(OPEN);
     }
 
     @Override
-    public int getBlockType() {
-        return 21;
+    public BlockState getStateFromData(World var1, BlockPos var2, Direction var3, float var4, float var5, float var6, int var7, LivingEntity var8) {
+        return this.getDefaultState().with(FACING, var8.getHorizontalDirection()).with(OPEN, false).with(POWERED, false).with(IN_WALL, false);
     }
 
     @Override
-    public void onBreak(World var1, int var2, int var3, int var4, LivingEntity var5, ItemStack var6) {
-        int var7 = (MathHelper.floor(var5.yaw * 4.0F / 360.0F + 0.5) & 3) % 4;
-        var1.method_4718(var2, var3, var4, var7, 2);
-    }
-
-    @Override
-    public boolean onActivated(World var1, int var2, int var3, int var4, PlayerEntity var5, int var6, float var7, float var8, float var9) {
-        int var10 = var1.getBlockData(var2, var3, var4);
-        if (method_312(var10)) {
-            var1.method_4718(var2, var3, var4, var10 & -5, 2);
+    public boolean onUse(World var1, BlockPos var2, BlockState var3, PlayerEntity var4, Direction var5, float var6, float var7, float var8) {
+        if ((Boolean)var3.get(OPEN)) {
+            var3 = var3.with(OPEN, false);
+            var1.setBlockState(var2, var3, 2);
         } else {
-            int var11 = (MathHelper.floor(var5.yaw * 4.0F / 360.0F + 0.5) & 3) % 4;
-            int var12 = getRotation(var10);
-            if (var12 == (var11 + 2) % 4) {
-                var10 = var11;
+            Direction var9 = Direction.fromRotation(var4.yaw);
+            if (var3.get(FACING) == var9.getOpposite()) {
+                var3 = var3.with(FACING, var9);
             }
 
-            var1.method_4718(var2, var3, var4, var10 | 4, 2);
+            var3 = var3.with(OPEN, true);
+            var1.setBlockState(var2, var3, 2);
         }
 
-        var1.dispatchEvent(var5, 1003, var2, var3, var4, 0);
+        var1.syncWorldEvent(var4, var3.get(OPEN) ? 1003 : 1006, var2, 0);
         return true;
     }
 
     @Override
-    public void onNeighborUpdate(World var1, int var2, int var3, int var4, Block var5) {
+    public void neighborUpdate(World var1, BlockPos var2, BlockState var3, Block var4) {
         if (!var1.isClient) {
-            int var6 = var1.getBlockData(var2, var3, var4);
-            boolean var7 = var1.isAnyFacePowered(var2, var3, var4);
-            if (var7 || var5.emitsRedstonePower()) {
-                if (var7 && !method_312(var6)) {
-                    var1.method_4718(var2, var3, var4, var6 | 4, 2);
-                    var1.dispatchEvent(null, 1003, var2, var3, var4, 0);
-                } else if (!var7 && method_312(var6)) {
-                    var1.method_4718(var2, var3, var4, var6 & -5, 2);
-                    var1.dispatchEvent(null, 1003, var2, var3, var4, 0);
+            boolean var5 = var1.isReceivingRedstonePower(var2);
+            if (var5 || var4.emitsRedstonePower()) {
+                if (var5 && !(Boolean)var3.get(OPEN) && !(Boolean)var3.get(POWERED)) {
+                    var1.setBlockState(var2, var3.with(OPEN, true).with(POWERED, true), 2);
+                    var1.syncWorldEvent(null, 1003, var2, 0);
+                } else if (!var5 && (Boolean)var3.get(OPEN) && (Boolean)var3.get(POWERED)) {
+                    var1.setBlockState(var2, var3.with(OPEN, false).with(POWERED, false), 2);
+                    var1.syncWorldEvent(null, 1006, var2, 0);
+                } else if (var5 != (Boolean)var3.get(POWERED)) {
+                    var1.setBlockState(var2, var3.with(POWERED, var5), 2);
                 }
             }
         }
     }
 
-    public static boolean method_312(int var0) {
-        return (var0 & 4) != 0;
-    }
-
     @Environment(EnvType.CLIENT)
     @Override
-    public boolean shouldRenderSide(BlockView var1, int var2, int var3, int var4, int var5) {
+    public boolean isSideInvisible(BlockView var1, BlockPos var2, Direction var3) {
         return true;
     }
 
-    @Environment(EnvType.CLIENT)
     @Override
-    public void registerTextures(TextureRegistry var1) {
+    public BlockState stateFromData(int var1) {
+        return this.getDefaultState().with(FACING, Direction.fromHorizontal(var1)).with(OPEN, (var1 & 4) != 0).with(POWERED, (var1 & 8) != 0);
+    }
+
+    @Override
+    public int getData(BlockState var1) {
+        int var2 = 0;
+        var2 |= ((Direction)var1.get(FACING)).getHorizontal();
+        if ((Boolean)var1.get(POWERED)) {
+            var2 |= 8;
+        }
+
+        if ((Boolean)var1.get(OPEN)) {
+            var2 |= 4;
+        }
+
+        return var2;
+    }
+
+    @Override
+    protected StateManager appendProperties() {
+        return new StateManager(this, FACING, OPEN, POWERED, IN_WALL);
     }
 }
 

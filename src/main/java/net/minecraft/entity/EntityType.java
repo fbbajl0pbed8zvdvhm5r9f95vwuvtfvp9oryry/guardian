@@ -1,12 +1,17 @@
 package net.minecraft.entity;
 
-import java.util.Collections;
-import java.util.HashMap;
-import java.util.LinkedHashMap;
+import com.google.common.collect.Lists;
+import com.google.common.collect.Maps;
+import java.util.ArrayList;
+import java.util.List;
 import java.util.Map;
 import java.util.Set;
+import net.fabricmc.api.EnvType;
+import net.fabricmc.api.Environment;
+import net.minecraft.class_2638;
 import net.minecraft.entity.boss.WitherEntity;
 import net.minecraft.entity.boss.dragon.EnderDragonEntity;
+import net.minecraft.entity.decoration.ArmorStandEntity;
 import net.minecraft.entity.decoration.ItemFrameEntity;
 import net.minecraft.entity.decoration.LeashKnotEntity;
 import net.minecraft.entity.decoration.painting.PaintingEntity;
@@ -14,8 +19,10 @@ import net.minecraft.entity.mob.BlazeEntity;
 import net.minecraft.entity.mob.CaveSpiderEntity;
 import net.minecraft.entity.mob.CreeperEntity;
 import net.minecraft.entity.mob.EndermanEntity;
+import net.minecraft.entity.mob.EndermiteEntity;
 import net.minecraft.entity.mob.GhastEntity;
 import net.minecraft.entity.mob.GiantEntity;
+import net.minecraft.entity.mob.GuardianEntity;
 import net.minecraft.entity.mob.HostileEntity;
 import net.minecraft.entity.mob.MagmaCubeEntity;
 import net.minecraft.entity.mob.MobEntity;
@@ -34,11 +41,13 @@ import net.minecraft.entity.passive.IronGolemEntity;
 import net.minecraft.entity.passive.MooshroomEntity;
 import net.minecraft.entity.passive.OcelotEntity;
 import net.minecraft.entity.passive.PigEntity;
+import net.minecraft.entity.passive.RabbitEntity;
 import net.minecraft.entity.passive.SheepEntity;
 import net.minecraft.entity.passive.SnowGolemEntity;
 import net.minecraft.entity.passive.SquidEntity;
 import net.minecraft.entity.passive.VillagerEntity;
 import net.minecraft.entity.passive.WolfEntity;
+import net.minecraft.entity.player.PlayerEntity;
 import net.minecraft.entity.projectile.AbstractArrowEntity;
 import net.minecraft.entity.projectile.FireballEntity;
 import net.minecraft.entity.projectile.SmallFireballEntity;
@@ -63,12 +72,12 @@ import org.apache.logging.log4j.Logger;
 
 public class EntityType {
     private static final Logger LOGGER = LogManager.getLogger();
-    private static Map NAME_CLASS_MAP = new HashMap();
-    private static Map CLASS_NAME_MAP = new HashMap();
-    private static Map ID_CLASS_MAP = new HashMap();
-    private static Map CLASS_ID_MAP = new HashMap();
-    private static Map field_3272 = new HashMap();
-    public static HashMap field_3267 = new LinkedHashMap();
+    private static final Map NAME_CLASS_MAP = Maps.newHashMap();
+    private static final Map CLASS_NAME_MAP = Maps.newHashMap();
+    private static final Map ID_CLASS_MAP = Maps.newHashMap();
+    private static final Map CLASS_ID_MAP = Maps.newHashMap();
+    private static final Map NAME_ID_MAP = Maps.newHashMap();
+    public static final Map SPAWN_EGGS = Maps.newLinkedHashMap();
 
     private static void registerEntity(Class var0, String var1, int var2) {
         if (NAME_CLASS_MAP.containsKey(var1)) {
@@ -79,16 +88,24 @@ public class EntityType {
             throw new IllegalArgumentException("ID is already registered: " + var2);
         }
 
+        if (var2 == 0) {
+            throw new IllegalArgumentException("Cannot register to reserved id: " + var2);
+        }
+
+        if (var0 == null) {
+            throw new IllegalArgumentException("Cannot register null clazz for id: " + var2);
+        }
+
         NAME_CLASS_MAP.put(var1, var0);
         CLASS_NAME_MAP.put(var0, var1);
         ID_CLASS_MAP.put(var2, var0);
         CLASS_ID_MAP.put(var0, var2);
-        field_3272.put(var1, var2);
+        NAME_ID_MAP.put(var1, var2);
     }
 
     private static void registerEntity(Class var0, String var1, int var2, int var3, int var4) {
         registerEntity(var0, var1, var2);
-        field_3267.put(var2, new class_868(var2, var3, var4));
+        SPAWN_EGGS.put(var2, new class_868(var2, var3, var4));
     }
 
     public static Entity createInstanceFromName(String var0, World var1) {
@@ -109,17 +126,7 @@ public class EntityType {
     public static Entity createInstanceFromNbt(NbtCompound var0, World var1) {
         Entity var2 = null;
         if ("Minecart".equals(var0.getString("id"))) {
-            switch (var0.getInt("Type")) {
-                case 0:
-                    var0.putString("id", "MinecartRideable");
-                    break;
-                case 1:
-                    var0.putString("id", "MinecartChest");
-                    break;
-                case 2:
-                    var0.putString("id", "MinecartFurnace");
-            }
-
+            var0.putString("id", class_2638.method_11173(var0.getInt("Type")).method_11174());
             var0.remove("Type");
         }
 
@@ -161,8 +168,8 @@ public class EntityType {
     }
 
     public static int getIdByEntity(Entity var0) {
-        Class var1 = var0.getClass();
-        return CLASS_ID_MAP.containsKey(var1) ? (Integer)CLASS_ID_MAP.get(var1) : 0;
+        Integer var1 = (Integer)CLASS_ID_MAP.get(var0.getClass());
+        return var1 == null ? 0 : var1;
     }
 
     public static Class getEntityById(int var0) {
@@ -173,16 +180,47 @@ public class EntityType {
         return (String)CLASS_NAME_MAP.get(var0.getClass());
     }
 
+    @Environment(EnvType.CLIENT)
+    public static int getIdByName(String var0) {
+        Integer var1 = (Integer)NAME_ID_MAP.get(var0);
+        return var1 == null ? 90 : var1;
+    }
+
     public static String getEntityName(int var0) {
-        Class var1 = getEntityById(var0);
-        return var1 != null ? (String)CLASS_NAME_MAP.get(var1) : null;
+        return (String)CLASS_NAME_MAP.get(getEntityById(var0));
     }
 
     public static void load() {
     }
 
-    public static Set method_8367() {
-        return Collections.unmodifiableSet(field_3272.keySet());
+    public static List getEntityNames() {
+        Set var0 = NAME_CLASS_MAP.keySet();
+        ArrayList var1 = Lists.newArrayList();
+
+        for (String var3 : var0) {
+            Class var4 = (Class)NAME_CLASS_MAP.get(var3);
+            if ((var4.getModifiers() & 1024) != 1024) {
+                var1.add(var3);
+            }
+        }
+
+        var1.add("LightningBolt");
+        return var1;
+    }
+
+    public static boolean equals(Entity var0, String var1) {
+        String var2 = getEntityName(var0);
+        if (var2 == null && var0 instanceof PlayerEntity) {
+            var2 = "Player";
+        } else if (var2 == null && var0 instanceof LightningBoltEntity) {
+            var2 = "LightningBolt";
+        }
+
+        return var1.equals(var2);
+    }
+
+    public static boolean isEntityRegistered(String var0) {
+        return "Player".equals(var0) || getEntityNames().contains(var0);
     }
 
     static {
@@ -203,14 +241,15 @@ public class EntityType {
         registerEntity(TntEntity.class, "PrimedTnt", 20);
         registerEntity(FallingBlockEntity.class, "FallingSand", 21);
         registerEntity(FireworkRocketEntity.class, "FireworksRocketEntity", 22);
+        registerEntity(ArmorStandEntity.class, "ArmorStand", 30);
         registerEntity(BoatEntity.class, "Boat", 41);
-        registerEntity(MinecartEntity.class, "MinecartRideable", 42);
-        registerEntity(ChestMinecartEntity.class, "MinecartChest", 43);
-        registerEntity(FurnaceMinecartEntity.class, "MinecartFurnace", 44);
-        registerEntity(TntMinecartEntity.class, "MinecartTNT", 45);
-        registerEntity(HopperMinecartEntity.class, "MinecartHopper", 46);
-        registerEntity(SpawnerMinecartEntity.class, "MinecartSpawner", 47);
-        registerEntity(CommandBlockMinecartEntity.class, "MinecartCommandBlock", 40);
+        registerEntity(MinecartEntity.class, class_2638.RIDEABLE.method_11174(), 42);
+        registerEntity(ChestMinecartEntity.class, class_2638.CHEST.method_11174(), 43);
+        registerEntity(FurnaceMinecartEntity.class, class_2638.FURNACE.method_11174(), 44);
+        registerEntity(TntMinecartEntity.class, class_2638.TNT.method_11174(), 45);
+        registerEntity(HopperMinecartEntity.class, class_2638.HOPPER.method_11174(), 46);
+        registerEntity(SpawnerMinecartEntity.class, class_2638.SPAWNER.method_11174(), 47);
+        registerEntity(CommandBlockMinecartEntity.class, class_2638.COMMAND_BLOCK.method_11174(), 40);
         registerEntity(MobEntity.class, "Mob", 48);
         registerEntity(HostileEntity.class, "Monster", 49);
         registerEntity(CreeperEntity.class, "Creeper", 50, 894731, 0);
@@ -230,6 +269,8 @@ public class EntityType {
         registerEntity(WitherEntity.class, "WitherBoss", 64);
         registerEntity(BatEntity.class, "Bat", 65, 4996656, 986895);
         registerEntity(WitchEntity.class, "Witch", 66, 3407872, 5349438);
+        registerEntity(EndermiteEntity.class, "Endermite", 67, 1447446, 7237230);
+        registerEntity(GuardianEntity.class, "Guardian", 68, 5931634, 15826224);
         registerEntity(PigEntity.class, "Pig", 90, 15771042, 14377823);
         registerEntity(SheepEntity.class, "Sheep", 91, 15198183, 16758197);
         registerEntity(CowEntity.class, "Cow", 92, 4470310, 10592673);
@@ -241,6 +282,7 @@ public class EntityType {
         registerEntity(OcelotEntity.class, "Ozelot", 98, 15720061, 5653556);
         registerEntity(IronGolemEntity.class, "VillagerGolem", 99);
         registerEntity(HorseBaseEntity.class, "EntityHorse", 100, 12623485, 15656192);
+        registerEntity(RabbitEntity.class, "Rabbit", 101, 10051392, 7555121);
         registerEntity(VillagerEntity.class, "Villager", 120, 5651507, 12422002);
         registerEntity(EndCrystalEntity.class, "EnderCrystal", 200);
     }

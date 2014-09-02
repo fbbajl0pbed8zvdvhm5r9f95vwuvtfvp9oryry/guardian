@@ -1,10 +1,12 @@
 package net.minecraft.world.biome;
 
 import java.util.Random;
-import net.minecraft.block.Blocks;
+import net.minecraft.class_2202;
+import net.minecraft.class_2220;
 import net.minecraft.entity.SpawnEntry;
 import net.minecraft.entity.passive.ChickenEntity;
 import net.minecraft.entity.passive.OcelotEntity;
+import net.minecraft.util.math.BlockPos;
 import net.minecraft.world.World;
 import net.minecraft.world.gen.feature.Feature;
 import net.minecraft.world.gen.feature.FoliageFeature;
@@ -41,33 +43,33 @@ public class JungleBiome extends Biome {
         if (var1.nextInt(10) == 0) {
             return this.field_4631;
         } else if (var1.nextInt(2) == 0) {
-            return new JungleBushFeature(3, 0);
+            return new JungleBushFeature(class_2202.JUNGLE.method_8842(), class_2202.OAK.method_8842());
         } else {
             return !this.field_7243 && var1.nextInt(3) == 0
-                ? new GiantJungleTreeFeature(false, 10, 20, 3, 3)
-                : new JungleTreeFeature(false, 4 + var1.nextInt(7), 3, 3, true);
+                ? new GiantJungleTreeFeature(false, 10, 20, class_2202.JUNGLE.method_8842(), class_2202.JUNGLE.method_8842())
+                : new JungleTreeFeature(false, 4 + var1.nextInt(7), class_2202.JUNGLE.method_8842(), class_2202.JUNGLE.method_8842(), true);
         }
     }
 
     @Override
     public Feature method_3828(Random var1) {
-        return var1.nextInt(4) == 0 ? new TallGrassFeature(Blocks.TALLGRASS, 2) : new TallGrassFeature(Blocks.TALLGRASS, 1);
+        return var1.nextInt(4) == 0 ? new TallGrassFeature(class_2220.FERN) : new TallGrassFeature(class_2220.GRASS);
     }
 
     @Override
-    public void decorate(World var1, Random var2, int var3, int var4) {
-        super.decorate(var1, var2, var3, var4);
-        int var5 = var3 + var2.nextInt(16) + 8;
-        int var6 = var4 + var2.nextInt(16) + 8;
-        int var7 = var2.nextInt(var1.getHighestBlockY(var5, var6) * 2);
-        new MelonFeature().method_4028(var1, var2, var5, var7, var6);
-        VineFeature var10 = new VineFeature();
+    public void decorate(World var1, Random var2, BlockPos var3) {
+        super.decorate(var1, var2, var3);
+        int var4 = var2.nextInt(16) + 8;
+        int var5 = var2.nextInt(16) + 8;
+        int var6 = var2.nextInt(var1.getHighestBlock(var3.add(var4, 0, var5)).getY() * 2);
+        new MelonFeature().generate(var1, var2, var3.add(var4, var6, var5));
+        VineFeature var9 = new VineFeature();
 
-        for (int var11 = 0; var11 < 50; var11++) {
-            var7 = var3 + var2.nextInt(16) + 8;
-            short var8 = 128;
-            int var9 = var4 + var2.nextInt(16) + 8;
-            var10.method_4028(var1, var2, var7, var8, var9);
+        for (int var10 = 0; var10 < 50; var10++) {
+            var6 = var2.nextInt(16) + 8;
+            short var7 = 128;
+            int var8 = var2.nextInt(16) + 8;
+            var9.generate(var1, var2, var3.add(var6, 128, var8));
         }
     }
 }

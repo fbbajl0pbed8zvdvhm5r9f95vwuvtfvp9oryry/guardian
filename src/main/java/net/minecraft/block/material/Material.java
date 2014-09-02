@@ -1,6 +1,6 @@
 package net.minecraft.block.material;
 
-import net.minecraft.block.CobwebMaterial;
+import net.minecraft.class_4701;
 
 public class Material {
     public static final Material AIR = new AirMaterial(MaterialColor.AIR);
@@ -35,8 +35,9 @@ public class Material {
     public static final Material EGG = new Material(MaterialColor.FOLIAGE).setNoPushing();
     public static final Material PORTAL = new PortalMaterial(MaterialColor.AIR).setImmovable();
     public static final Material CAKE = new Material(MaterialColor.AIR).setNoPushing();
-    public static final Material COBWEB = new CobwebMaterial(MaterialColor.WEB).requiresTool().setNoPushing();
+    public static final Material COBWEB = new class_4701(MaterialColor.WEB).requiresTool().setNoPushing();
     public static final Material PISTON = new Material(MaterialColor.STONE).setImmovable();
+    public static final Material BARRIER = new Material(MaterialColor.AIR).requiresTool().setImmovable();
     private boolean burnable;
     private boolean replaceable;
     private boolean requiresSilkTouch;
@@ -118,10 +119,6 @@ public class Material {
     protected Material setCanBeBrokenInAdventureMode() {
         this.canBeBrokenInAdventureMode = true;
         return this;
-    }
-
-    public boolean canBeBrokenIndAdventureMode() {
-        return this.canBeBrokenInAdventureMode;
     }
 
     public MaterialColor getColor() {

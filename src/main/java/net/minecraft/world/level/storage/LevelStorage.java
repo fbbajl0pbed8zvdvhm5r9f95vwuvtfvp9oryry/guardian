@@ -1,5 +1,6 @@
 package net.minecraft.world.level.storage;
 
+import com.google.common.collect.Lists;
 import java.io.File;
 import java.io.FileInputStream;
 import java.io.FileOutputStream;
@@ -30,8 +31,14 @@ public class LevelStorage implements LevelStorageAccess {
 
     @Environment(EnvType.CLIENT)
     @Override
+    public String getFormat() {
+        return "Old Format";
+    }
+
+    @Environment(EnvType.CLIENT)
+    @Override
     public List getLevelList() {
-        ArrayList var1 = new ArrayList();
+        ArrayList var1 = Lists.newArrayList();
 
         for (int var2 = 0; var2 < 5; var2++) {
             String var3 = "World" + (var2 + 1);
@@ -103,6 +110,24 @@ public class LevelStorage implements LevelStorageAccess {
         }
     }
 
+    @Environment(EnvType.CLIENT)
+    @Override
+    public boolean isLevelNameValid(String var1) {
+        File var2 = new File(this.file, var1);
+        if (var2.exists()) {
+            return false;
+        }
+
+        try {
+            var2.mkdir();
+            var2.delete();
+            return true;
+        } catch (Throwable var4) {
+            lOGGER.warn("Couldn't make new level", var4);
+            return false;
+        }
+    }
+
     @Override
     public boolean deleteLevel(String var1) {
         File var2 = new File(this.file, var1);
@@ -155,6 +180,12 @@ public class LevelStorage implements LevelStorageAccess {
 
     @Override
     public boolean needsConversion(String var1) {
+        return false;
+    }
+
+    @Environment(EnvType.CLIENT)
+    @Override
+    public boolean isConvertible(String var1) {
         return false;
     }
 

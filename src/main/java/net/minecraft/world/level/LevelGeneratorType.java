@@ -9,6 +9,8 @@ public class LevelGeneratorType {
     public static final LevelGeneratorType FLAT = new LevelGeneratorType(1, "flat");
     public static final LevelGeneratorType LARGE_BIOMES = new LevelGeneratorType(2, "largeBiomes");
     public static final LevelGeneratorType AMPLIFIED = new LevelGeneratorType(3, "amplified").setHasInfo();
+    public static final LevelGeneratorType CUSTOMIZED = new LevelGeneratorType(4, "customized");
+    public static final LevelGeneratorType DEBUG = new LevelGeneratorType(5, "debug_all_block_states");
     public static final LevelGeneratorType DEFAULT_1_1 = new LevelGeneratorType(8, "default_1_1", 0).setVisible(false);
     private final int id;
     private final String name;

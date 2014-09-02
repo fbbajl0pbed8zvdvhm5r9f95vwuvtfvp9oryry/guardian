@@ -1,5 +1,9 @@
 package net.minecraft.client.util;
 
+import com.google.common.util.concurrent.ListenableFuture;
+import com.google.common.util.concurrent.ListeningExecutorService;
+import com.google.common.util.concurrent.MoreExecutors;
+import com.google.common.util.concurrent.ThreadFactoryBuilder;
 import java.io.BufferedReader;
 import java.io.DataOutputStream;
 import java.io.File;
@@ -13,17 +17,20 @@ import java.net.URL;
 import java.net.URLEncoder;
 import java.util.Map;
 import java.util.Map.Entry;
+import java.util.concurrent.Executors;
 import java.util.concurrent.atomic.AtomicInteger;
 import net.fabricmc.api.EnvType;
 import net.fabricmc.api.Environment;
-import net.minecraft.client.class_2146;
-import net.minecraft.client.class_2147;
+import net.minecraft.class_4973;
 import net.minecraft.server.MinecraftServer;
 import net.minecraft.util.ProgressListener;
 import org.apache.logging.log4j.LogManager;
 import org.apache.logging.log4j.Logger;
 
 public class NetworkUtils {
+    public static final ListeningExecutorService downloadExecutor = MoreExecutors.listeningDecorator(
+        Executors.newCachedThreadPool(new ThreadFactoryBuilder().setDaemon(true).setNameFormat("Downloader %d").build())
+    );
     private static final AtomicInteger ids = new AtomicInteger(0);
     private static final Logger LOGGER = LogManager.getLogger();
 
@@ -99,10 +106,8 @@ public class NetworkUtils {
     }
 
     @Environment(EnvType.CLIENT)
-    public static void method_8329(File var0, String var1, class_2147 var2, Map var3, int var4, ProgressListener var5, Proxy var6) {
-        Thread var7 = new Thread(new class_2146(var5, var1, var6, var3, var0, var2, var4), "File Downloader #" + ids.incrementAndGet());
-        var7.setDaemon(true);
-        var7.start();
+    public static ListenableFuture downloadResourcePack(File var0, String var1, Map var2, int var3, ProgressListener var4, Proxy var5) {
+        return downloadExecutor.submit(new class_4973(var4, var1, var5, var2, var0, var3));
     }
 
     @Environment(EnvType.CLIENT)

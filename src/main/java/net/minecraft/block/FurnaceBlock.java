@@ -3,149 +3,126 @@ package net.minecraft.block;
 import java.util.Random;
 import net.fabricmc.api.EnvType;
 import net.fabricmc.api.Environment;
+import net.minecraft.class_2558;
+import net.minecraft.class_2560;
 import net.minecraft.block.entity.BlockEntity;
 import net.minecraft.block.entity.FurnaceBlockEntity;
 import net.minecraft.block.material.Material;
-import net.minecraft.client.Texture;
-import net.minecraft.client.TextureRegistry;
-import net.minecraft.entity.ItemEntity;
+import net.minecraft.client.particle.ParticleType;
 import net.minecraft.entity.LivingEntity;
 import net.minecraft.entity.player.PlayerEntity;
-import net.minecraft.inventory.Inventory;
 import net.minecraft.item.Item;
 import net.minecraft.item.ItemStack;
-import net.minecraft.nbt.NbtCompound;
 import net.minecraft.screen.ScreenHandler;
-import net.minecraft.util.math.MathHelper;
+import net.minecraft.state.StateManager;
+import net.minecraft.state.property.DirectionProperty;
+import net.minecraft.util.ItemScatterer;
+import net.minecraft.util.math.BlockPos;
+import net.minecraft.util.math.Direction;
 import net.minecraft.world.World;
 
 public class FurnaceBlock extends BlockWithEntity {
-    private final Random field_280 = new Random();
+    public static final DirectionProperty FACING = DirectionProperty.of("facing", class_2560.HORIZONTAL);
     private final boolean isLit;
     private static boolean keepInventory;
-    @Environment(EnvType.CLIENT)
-    private Texture field_5553;
-    @Environment(EnvType.CLIENT)
-    private Texture field_5554;
 
     protected FurnaceBlock(boolean var1) {
         super(Material.STONE);
+        this.setDefaultState(this.stateManager.getDefaultState().with(FACING, Direction.NORTH));
         this.isLit = var1;
     }
 
     @Override
-    public Item method_398(int var1, Random var2, int var3) {
+    public Item getDropItem(BlockState var1, Random var2, int var3) {
         return Item.fromBlock(Blocks.FURNACE);
     }
 
     @Override
-    public void breakNaturally(World var1, int var2, int var3, int var4) {
-        super.breakNaturally(var1, var2, var3, var4);
-        this.method_322(var1, var2, var3, var4);
+    public void onCreation(World var1, BlockPos var2, BlockState var3) {
+        this.setDirection(var1, var2, var3);
     }
 
-    private void method_322(World var1, int var2, int var3, int var4) {
+    private void setDirection(World var1, BlockPos var2, BlockState var3) {
         if (!var1.isClient) {
-            Block var5 = var1.getBlock(var2, var3, var4 - 1);
-            Block var6 = var1.getBlock(var2, var3, var4 + 1);
-            Block var7 = var1.getBlock(var2 - 1, var3, var4);
-            Block var8 = var1.getBlock(var2 + 1, var3, var4);
-            byte var9 = 3;
-            if (var5.isFullBlock() && !var6.isFullBlock()) {
-                var9 = 3;
+            Block var4 = var1.getBlockState(var2.north()).getBlock();
+            Block var5 = var1.getBlockState(var2.south()).getBlock();
+            Block var6 = var1.getBlockState(var2.west()).getBlock();
+            Block var7 = var1.getBlockState(var2.east()).getBlock();
+            Direction var8 = (Direction)var3.get(FACING);
+            if (var8 == Direction.NORTH && var4.isFullBlock() && !var5.isFullBlock()) {
+                var8 = Direction.SOUTH;
+            } else if (var8 == Direction.SOUTH && var5.isFullBlock() && !var4.isFullBlock()) {
+                var8 = Direction.NORTH;
+            } else if (var8 == Direction.WEST && var6.isFullBlock() && !var7.isFullBlock()) {
+                var8 = Direction.EAST;
+            } else if (var8 == Direction.EAST && var7.isFullBlock() && !var6.isFullBlock()) {
+                var8 = Direction.WEST;
             }
 
-            if (var6.isFullBlock() && !var5.isFullBlock()) {
-                var9 = 2;
-            }
-
-            if (var7.isFullBlock() && !var8.isFullBlock()) {
-                var9 = 5;
-            }
-
-            if (var8.isFullBlock() && !var7.isFullBlock()) {
-                var9 = 4;
-            }
-
-            var1.method_4718(var2, var3, var4, var9, 2);
+            var1.setBlockState(var2, var3.with(FACING, var8), 2);
         }
     }
 
     @Environment(EnvType.CLIENT)
     @Override
-    public Texture getTexture(int var1, int var2) {
-        if (var1 == 1) {
-            return this.field_5553;
-        } else if (var1 == 0) {
-            return this.field_5553;
-        } else {
-            return var1 != var2 ? this.side : this.field_5554;
-        }
-    }
-
-    @Environment(EnvType.CLIENT)
-    @Override
-    public void registerTextures(TextureRegistry var1) {
-        this.side = var1.registerTexture("furnace_side");
-        this.field_5554 = var1.registerTexture(this.isLit ? "furnace_front_on" : "furnace_front_off");
-        this.field_5553 = var1.registerTexture("furnace_top");
-    }
-
-    @Environment(EnvType.CLIENT)
-    @Override
-    public void spawnParticles(World var1, int var2, int var3, int var4, Random var5) {
+    public void randomDisplayTick(World var1, BlockPos var2, BlockState var3, Random var4) {
         if (this.isLit) {
-            int var6 = var1.getBlockData(var2, var3, var4);
-            float var7 = var2 + 0.5F;
-            float var8 = var3 + 0.0F + var5.nextFloat() * 6.0F / 16.0F;
-            float var9 = var4 + 0.5F;
-            float var10 = 0.52F;
-            float var11 = var5.nextFloat() * 0.6F - 0.3F;
-            if (var6 == 4) {
-                var1.spawnParticle("smoke", var7 - var10, var8, var9 + var11, 0.0, 0.0, 0.0);
-                var1.spawnParticle("flame", var7 - var10, var8, var9 + var11, 0.0, 0.0, 0.0);
-            } else if (var6 == 5) {
-                var1.spawnParticle("smoke", var7 + var10, var8, var9 + var11, 0.0, 0.0, 0.0);
-                var1.spawnParticle("flame", var7 + var10, var8, var9 + var11, 0.0, 0.0, 0.0);
-            } else if (var6 == 2) {
-                var1.spawnParticle("smoke", var7 + var11, var8, var9 - var10, 0.0, 0.0, 0.0);
-                var1.spawnParticle("flame", var7 + var11, var8, var9 - var10, 0.0, 0.0, 0.0);
-            } else if (var6 == 3) {
-                var1.spawnParticle("smoke", var7 + var11, var8, var9 + var10, 0.0, 0.0, 0.0);
-                var1.spawnParticle("flame", var7 + var11, var8, var9 + var10, 0.0, 0.0, 0.0);
+            Direction var5 = (Direction)var3.get(FACING);
+            double var6 = var2.getX() + 0.5;
+            double var8 = var2.getY() + var4.nextDouble() * 6.0 / 16.0;
+            double var10 = var2.getZ() + 0.5;
+            double var12 = 0.52;
+            double var14 = var4.nextDouble() * 0.6 - 0.3;
+            switch (var5) {
+                case WEST:
+                    var1.addParticle(ParticleType.SMOKE, var6 - var12, var8, var10 + var14, 0.0, 0.0, 0.0);
+                    var1.addParticle(ParticleType.FIRE, var6 - var12, var8, var10 + var14, 0.0, 0.0, 0.0);
+                    break;
+                case EAST:
+                    var1.addParticle(ParticleType.SMOKE, var6 + var12, var8, var10 + var14, 0.0, 0.0, 0.0);
+                    var1.addParticle(ParticleType.FIRE, var6 + var12, var8, var10 + var14, 0.0, 0.0, 0.0);
+                    break;
+                case NORTH:
+                    var1.addParticle(ParticleType.SMOKE, var6 + var14, var8, var10 - var12, 0.0, 0.0, 0.0);
+                    var1.addParticle(ParticleType.FIRE, var6 + var14, var8, var10 - var12, 0.0, 0.0, 0.0);
+                    break;
+                case SOUTH:
+                    var1.addParticle(ParticleType.SMOKE, var6 + var14, var8, var10 + var12, 0.0, 0.0, 0.0);
+                    var1.addParticle(ParticleType.FIRE, var6 + var14, var8, var10 + var12, 0.0, 0.0, 0.0);
             }
         }
     }
 
     @Override
-    public boolean onActivated(World var1, int var2, int var3, int var4, PlayerEntity var5, int var6, float var7, float var8, float var9) {
+    public boolean onUse(World var1, BlockPos var2, BlockState var3, PlayerEntity var4, Direction var5, float var6, float var7, float var8) {
         if (var1.isClient) {
             return true;
         }
 
-        FurnaceBlockEntity var10 = (FurnaceBlockEntity)var1.getBlockEntity(var2, var3, var4);
-        if (var10 != null) {
-            var5.method_3156(var10);
+        BlockEntity var9 = var1.getBlockEntity(var2);
+        if (var9 instanceof FurnaceBlockEntity) {
+            var4.openInventory((FurnaceBlockEntity)var9);
         }
 
         return true;
     }
 
-    public static void method_321(boolean var0, World var1, int var2, int var3, int var4) {
-        int var5 = var1.getBlockData(var2, var3, var4);
-        BlockEntity var6 = var1.getBlockEntity(var2, var3, var4);
+    public static void setBlockState(boolean var0, World var1, BlockPos var2) {
+        BlockState var3 = var1.getBlockState(var2);
+        BlockEntity var4 = var1.getBlockEntity(var2);
         keepInventory = true;
         if (var0) {
-            var1.method_4719(var2, var3, var4, Blocks.LIT_FURNACE);
+            var1.setBlockState(var2, Blocks.LIT_FURNACE.getDefaultState().with(FACING, var3.get(FACING)), 3);
+            var1.setBlockState(var2, Blocks.LIT_FURNACE.getDefaultState().with(FACING, var3.get(FACING)), 3);
         } else {
-            var1.method_4719(var2, var3, var4, Blocks.FURNACE);
+            var1.setBlockState(var2, Blocks.FURNACE.getDefaultState().with(FACING, var3.get(FACING)), 3);
+            var1.setBlockState(var2, Blocks.FURNACE.getDefaultState().with(FACING, var3.get(FACING)), 3);
         }
 
         keepInventory = false;
-        var1.method_4718(var2, var3, var4, var5, 2);
-        if (var6 != null) {
-            var6.cancelRemoval();
-            var1.method_3603(var2, var3, var4, var6);
+        if (var4 != null) {
+            var4.cancelRemoval();
+            var1.setBlockEntity(var2, var4);
         }
     }
 
@@ -155,69 +132,32 @@ public class FurnaceBlock extends BlockWithEntity {
     }
 
     @Override
-    public void onBreak(World var1, int var2, int var3, int var4, LivingEntity var5, ItemStack var6) {
-        int var7 = MathHelper.floor(var5.yaw * 4.0F / 360.0F + 0.5) & 3;
-        if (var7 == 0) {
-            var1.method_4718(var2, var3, var4, 2, 2);
-        }
+    public BlockState getStateFromData(World var1, BlockPos var2, Direction var3, float var4, float var5, float var6, int var7, LivingEntity var8) {
+        return this.getDefaultState().with(FACING, var8.getHorizontalDirection().getOpposite());
+    }
 
-        if (var7 == 1) {
-            var1.method_4718(var2, var3, var4, 5, 2);
-        }
-
-        if (var7 == 2) {
-            var1.method_4718(var2, var3, var4, 3, 2);
-        }
-
-        if (var7 == 3) {
-            var1.method_4718(var2, var3, var4, 4, 2);
-        }
-
-        if (var6.hasCustomName()) {
-            ((FurnaceBlockEntity)var1.getBlockEntity(var2, var3, var4)).setCustomName(var6.getCustomName());
+    @Override
+    public void onPlaced(World var1, BlockPos var2, BlockState var3, LivingEntity var4, ItemStack var5) {
+        var1.setBlockState(var2, var3.with(FACING, var4.getHorizontalDirection().getOpposite()), 2);
+        if (var5.hasCustomName()) {
+            BlockEntity var6 = var1.getBlockEntity(var2);
+            if (var6 instanceof FurnaceBlockEntity) {
+                ((FurnaceBlockEntity)var6).setCustomName(var5.getCustomName());
+            }
         }
     }
 
     @Override
-    public void method_411(World var1, int var2, int var3, int var4, Block var5, int var6) {
+    public void onBreaking(World var1, BlockPos var2, BlockState var3) {
         if (!keepInventory) {
-            FurnaceBlockEntity var7 = (FurnaceBlockEntity)var1.getBlockEntity(var2, var3, var4);
-            if (var7 != null) {
-                for (int var8 = 0; var8 < var7.getInvSize(); var8++) {
-                    ItemStack var9 = var7.getInvStack(var8);
-                    if (var9 != null) {
-                        float var10 = this.field_280.nextFloat() * 0.8F + 0.1F;
-                        float var11 = this.field_280.nextFloat() * 0.8F + 0.1F;
-                        float var12 = this.field_280.nextFloat() * 0.8F + 0.1F;
-
-                        while (var9.count > 0) {
-                            int var13 = this.field_280.nextInt(21) + 10;
-                            if (var13 > var9.count) {
-                                var13 = var9.count;
-                            }
-
-                            var9.count -= var13;
-                            ItemEntity var14 = new ItemEntity(
-                                var1, var2 + var10, var3 + var11, var4 + var12, new ItemStack(var9.getItem(), var13, var9.getData())
-                            );
-                            if (var9.hasNbt()) {
-                                var14.getItemStack().setNbt((NbtCompound)var9.getNbt().copy());
-                            }
-
-                            float var15 = 0.05F;
-                            var14.velocityX = (float)this.field_280.nextGaussian() * var15;
-                            var14.velocityY = (float)this.field_280.nextGaussian() * var15 + 0.2F;
-                            var14.velocityZ = (float)this.field_280.nextGaussian() * var15;
-                            var1.spawnEntity(var14);
-                        }
-                    }
-                }
-
-                var1.method_4725(var2, var3, var4, var5);
+            BlockEntity var4 = var1.getBlockEntity(var2);
+            if (var4 instanceof FurnaceBlockEntity) {
+                ItemScatterer.spawn(var1, var2, (FurnaceBlockEntity)var4);
+                var1.updateHorizontalAdjacent(var2, this);
             }
         }
 
-        super.method_411(var1, var2, var3, var4, var5, var6);
+        super.onBreaking(var1, var2, var3);
     }
 
     @Override
@@ -226,14 +166,45 @@ public class FurnaceBlock extends BlockWithEntity {
     }
 
     @Override
-    public int method_4793(World var1, int var2, int var3, int var4, int var5) {
-        return ScreenHandler.calculateComparatorOutput((Inventory)var1.getBlockEntity(var2, var3, var4));
+    public int getComparatorOutput(World var1, BlockPos var2) {
+        return ScreenHandler.calculateComparatorOutput(var1.getBlockEntity(var2));
     }
 
     @Environment(EnvType.CLIENT)
     @Override
-    public Item method_407(World var1, int var2, int var3, int var4) {
+    public Item getPickItem(World var1, BlockPos var2) {
         return Item.fromBlock(Blocks.FURNACE);
+    }
+
+    @Override
+    public int getBlockType() {
+        return 3;
+    }
+
+    @Override
+    public BlockState stateFromData(int var1) {
+        Direction var2 = Direction.getById(var1);
+        if (var2.method_10538() == class_2558.Y) {
+            var2 = Direction.NORTH;
+        }
+
+        return this.getDefaultState().with(FACING, var2);
+    }
+
+    @Environment(EnvType.CLIENT)
+    @Override
+    public BlockState getRenderState(BlockState var1) {
+        return this.getDefaultState().with(FACING, Direction.SOUTH);
+    }
+
+    @Override
+    public int getData(BlockState var1) {
+        return ((Direction)var1.get(FACING)).getId();
+    }
+
+    @Override
+    protected StateManager appendProperties() {
+        return new StateManager(this, FACING);
     }
 }
 

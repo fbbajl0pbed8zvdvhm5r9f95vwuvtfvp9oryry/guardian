@@ -11,6 +11,7 @@ public enum class_1930 {
     TESTING_SERVER,
     DONE_TESTING_SERVER,
     FINISHED,
+    CANCELLING,
     CANCELLED,
     FAILED;
 }

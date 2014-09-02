@@ -20,6 +20,11 @@ public class JsonHelper {
         return !var0.isJsonPrimitive() ? false : var0.getAsJsonPrimitive().isString();
     }
 
+    @Environment(EnvType.CLIENT)
+    public static boolean hasBoolean(JsonObject var0, String var1) {
+        return !hasPrimitive(var0, var1) ? false : var0.getAsJsonPrimitive(var1).isBoolean();
+    }
+
     public static boolean hasArray(JsonObject var0, String var1) {
         return !hasElement(var0, var1) ? false : var0.get(var1).isJsonArray();
     }
@@ -54,13 +59,16 @@ public class JsonHelper {
         return var0.has(var1) ? asString(var0.get(var1), var1) : var2;
     }
 
-    @Environment(EnvType.CLIENT)
     public static boolean asBoolean(JsonElement var0, String var1) {
         if (var0.isJsonPrimitive()) {
             return var0.getAsBoolean();
         } else {
             throw new JsonSyntaxException("Expected " + var1 + " to be a Boolean, was " + getType(var0));
         }
+    }
+
+    public static boolean getBoolean(JsonObject var0, String var1, boolean var2) {
+        return var0.has(var1) ? asBoolean(var0.get(var1), var1) : var2;
     }
 
     @Environment(EnvType.CLIENT)
@@ -72,18 +80,16 @@ public class JsonHelper {
         }
     }
 
-    @Environment(EnvType.CLIENT)
-    public static boolean getBoolean(JsonObject var0, String var1, boolean var2) {
-        return var0.has(var1) ? asBoolean(var0.get(var1), var1) : var2;
-    }
-
-    @Environment(EnvType.CLIENT)
     public static float asFloat(JsonElement var0, String var1) {
         if (var0.isJsonPrimitive() && var0.getAsJsonPrimitive().isNumber()) {
             return var0.getAsFloat();
         } else {
             throw new JsonSyntaxException("Expected " + var1 + " to be a Float, was " + getType(var0));
         }
+    }
+
+    public static float getFloat(JsonObject var0, String var1, float var2) {
+        return var0.has(var1) ? asFloat(var0.get(var1), var1) : var2;
     }
 
     @Environment(EnvType.CLIENT)
@@ -93,11 +99,6 @@ public class JsonHelper {
         } else {
             throw new JsonSyntaxException("Missing " + var1 + ", expected to find a Float");
         }
-    }
-
-    @Environment(EnvType.CLIENT)
-    public static float getFloat(JsonObject var0, String var1, float var2) {
-        return var0.has(var1) ? asFloat(var0.get(var1), var1) : var2;
     }
 
     public static int asInt(JsonElement var0, String var1) {
@@ -116,7 +117,6 @@ public class JsonHelper {
         }
     }
 
-    @Environment(EnvType.CLIENT)
     public static int getInt(JsonObject var0, String var1, int var2) {
         return var0.has(var1) ? asInt(var0.get(var1), var1) : var2;
     }
@@ -126,14 +126,6 @@ public class JsonHelper {
             return var0.getAsJsonObject();
         } else {
             throw new JsonSyntaxException("Expected " + var1 + " to be a JsonObject, was " + getType(var0));
-        }
-    }
-
-    public static JsonArray asArray(JsonElement var0, String var1) {
-        if (var0.isJsonArray()) {
-            return var0.getAsJsonArray();
-        } else {
-            throw new JsonSyntaxException("Expected " + var1 + " to be a JsonArray, was " + getType(var0));
         }
     }
 
@@ -151,12 +143,25 @@ public class JsonHelper {
         return var0.has(var1) ? asObject(var0.get(var1), var1) : var2;
     }
 
+    public static JsonArray asArray(JsonElement var0, String var1) {
+        if (var0.isJsonArray()) {
+            return var0.getAsJsonArray();
+        } else {
+            throw new JsonSyntaxException("Expected " + var1 + " to be a JsonArray, was " + getType(var0));
+        }
+    }
+
     public static JsonArray getArray(JsonObject var0, String var1) {
         if (var0.has(var1)) {
             return asArray(var0.get(var1), var1);
         } else {
             throw new JsonSyntaxException("Missing " + var1 + ", expected to find a JsonArray");
         }
+    }
+
+    @Environment(EnvType.CLIENT)
+    public static JsonArray getArray(JsonObject var0, String var1, JsonArray var2) {
+        return var0.has(var1) ? asArray(var0.get(var1), var1) : var2;
     }
 
     public static String getType(JsonElement var0) {
@@ -189,11 +194,6 @@ public class JsonHelper {
         }
 
         return var1;
-    }
-
-    @Environment(EnvType.CLIENT)
-    public static JsonArray getArray(JsonObject var0, String var1, JsonArray var2) {
-        return var0.has(var1) ? asArray(var0.get(var1), var1) : var2;
     }
 }
 

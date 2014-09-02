@@ -12,7 +12,11 @@ public interface EntityAttributeInstance {
 
     void setBaseValue(double baseValue);
 
+    Collection getModifiers(int operation);
+
     Collection getModifiers();
+
+    boolean hasModifier(AttributeModifier modifier);
 
     AttributeModifier getByUuid(UUID id);
 

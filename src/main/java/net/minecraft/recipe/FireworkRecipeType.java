@@ -1,5 +1,6 @@
 package net.minecraft.recipe;
 
+import com.google.common.collect.Lists;
 import java.util.ArrayList;
 import net.minecraft.inventory.CraftingInventory;
 import net.minecraft.item.DyeItem;
@@ -84,13 +85,13 @@ public class FireworkRecipeType implements RecipeType {
             NbtCompound var17 = new NbtCompound();
             NbtCompound var21 = new NbtCompound();
             byte var25 = 0;
-            ArrayList var12 = new ArrayList();
+            ArrayList var12 = Lists.newArrayList();
 
             for (int var13 = 0; var13 < var1.getInvSize(); var13++) {
                 ItemStack var14 = var1.getInvStack(var13);
                 if (var14 != null) {
                     if (var14.getItem() == Items.DYE) {
-                        var12.add(DyeItem.COLORS[var14.getData()]);
+                        var12.add(DyeItem.COLORS[var14.getData() & 15]);
                     } else if (var14.getItem() == Items.GLOWSTONE_DUST) {
                         var21.putBoolean("Flicker", true);
                     } else if (var14.getItem() == Items.DIAMOND) {
@@ -119,13 +120,13 @@ public class FireworkRecipeType implements RecipeType {
             this.ingredient.setNbt(var17);
             return true;
         } else if (var4 == 0 && var3 == 0 && var6 == 1 && var5 > 0 && var5 == var7) {
-            ArrayList var16 = new ArrayList();
+            ArrayList var16 = Lists.newArrayList();
 
             for (int var19 = 0; var19 < var1.getInvSize(); var19++) {
                 ItemStack var11 = var1.getInvStack(var19);
                 if (var11 != null) {
                     if (var11.getItem() == Items.DYE) {
-                        var16.add(DyeItem.COLORS[var11.getData()]);
+                        var16.add(DyeItem.COLORS[var11.getData() & 15]);
                     } else if (var11.getItem() == Items.FIREWORK_CHARGE) {
                         this.ingredient = var11.copy();
                         this.ingredient.count = 1;
@@ -168,6 +169,20 @@ public class FireworkRecipeType implements RecipeType {
     @Override
     public ItemStack getOutput() {
         return this.ingredient;
+    }
+
+    @Override
+    public ItemStack[] getRemainders(CraftingInventory var1) {
+        ItemStack[] var2 = new ItemStack[var1.getInvSize()];
+
+        for (int var3 = 0; var3 < var2.length; var3++) {
+            ItemStack var4 = var1.getInvStack(var3);
+            if (var4 != null && var4.getItem().isFood()) {
+                var2[var3] = new ItemStack(var4.getItem().getRecipeRemainder());
+            }
+        }
+
+        return var2;
     }
 }
 

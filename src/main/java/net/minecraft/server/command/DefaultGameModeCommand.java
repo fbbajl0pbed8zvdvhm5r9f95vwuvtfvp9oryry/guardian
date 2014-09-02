@@ -20,13 +20,13 @@ public class DefaultGameModeCommand extends GameModeCommand {
 
     @Override
     public void execute(CommandSource var1, String[] var2) {
-        if (var2.length > 0) {
-            GameMode var3 = this.method_3540(var1, var2[0]);
-            this.method_3461(var3);
-            method_2890(var1, "commands.defaultgamemode.success", new TranslatableText("gameMode." + var3.getGameModeName()));
-        } else {
+        if (var2.length <= 0) {
             throw new IncorrectUsageException("commands.defaultgamemode.usage");
         }
+
+        GameMode var3 = this.method_3540(var1, var2[0]);
+        this.method_3461(var3);
+        run(var1, this, "commands.defaultgamemode.success", new TranslatableText("gameMode." + var3.getGameModeName()));
     }
 
     protected void method_3461(GameMode var1) {

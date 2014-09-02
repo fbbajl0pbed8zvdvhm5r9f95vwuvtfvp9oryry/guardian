@@ -1,10 +1,7 @@
 package net.minecraft.server.dedicated;
 
-import java.io.BufferedReader;
-import java.io.File;
-import java.io.FileReader;
-import java.io.FileWriter;
-import java.io.PrintWriter;
+import com.mojang.authlib.GameProfile;
+import java.io.IOException;
 import net.fabricmc.api.EnvType;
 import net.fabricmc.api.Environment;
 import net.minecraft.server.PlayerManager;
@@ -14,29 +11,25 @@ import org.apache.logging.log4j.Logger;
 @Environment(EnvType.SERVER)
 public class DedicatedPlayerManager extends PlayerManager {
     private static final Logger LOGGER = LogManager.getLogger();
-    private File field_22931;
-    private File field_22932;
 
     public DedicatedPlayerManager(MinecraftDedicatedServer var1) {
         super(var1);
-        this.field_22931 = var1.getFile("ops.txt");
-        this.field_22932 = var1.getFile("white-list.txt");
         this.setViewDistance(var1.getIntOrDefault("view-distance", 10));
         this.maxPlayers = var1.getIntOrDefault("max-players", 20);
         this.setWhitelistEnabled(var1.getBooleanOrDefault("white-list", false));
         if (!var1.isSinglePlayer()) {
-            this.method_8233().method_22389(true);
-            this.method_2008().method_22389(true);
+            this.getUserBanList().setEnabled(true);
+            this.getIpBanList().setEnabled(true);
         }
 
-        this.method_8233().method_22395();
-        this.method_8233().method_22396();
-        this.method_2008().method_22395();
-        this.method_2008().method_22396();
+        this.loadUserBanList();
+        this.saveUserBanList();
+        this.loadIpBanList();
+        this.saveIpBanList();
         this.loadOpList();
         this.loadWhitelist();
         this.saveOpList();
-        if (!this.field_22932.exists()) {
+        if (!this.getWhitelist().getFile().exists()) {
             this.saveWhitelist();
         }
     }
@@ -49,26 +42,26 @@ public class DedicatedPlayerManager extends PlayerManager {
     }
 
     @Override
-    public void method_8223(String var1) {
-        super.method_8223(var1);
+    public void op(GameProfile var1) {
+        super.op(var1);
         this.saveOpList();
     }
 
     @Override
-    public void method_8225(String var1) {
-        super.method_8225(var1);
+    public void deop(GameProfile var1) {
+        super.deop(var1);
         this.saveOpList();
     }
 
     @Override
-    public void method_8227(String var1) {
-        super.method_8227(var1);
+    public void unWhitelist(GameProfile var1) {
+        super.unWhitelist(var1);
         this.saveWhitelist();
     }
 
     @Override
-    public void method_8228(String var1) {
-        super.method_8228(var1);
+    public void whitelist(GameProfile var1) {
+        super.whitelist(var1);
         this.saveWhitelist();
     }
 
@@ -77,70 +70,73 @@ public class DedicatedPlayerManager extends PlayerManager {
         this.loadWhitelist();
     }
 
+    private void saveIpBanList() {
+        try {
+            this.getIpBanList().save();
+        } catch (IOException var2) {
+            LOGGER.warn("Failed to save ip banlist: ", var2);
+        }
+    }
+
+    private void saveUserBanList() {
+        try {
+            this.getUserBanList().save();
+        } catch (IOException var2) {
+            LOGGER.warn("Failed to save user banlist: ", var2);
+        }
+    }
+
+    private void loadIpBanList() {
+        try {
+            this.getIpBanList().load();
+        } catch (IOException var2) {
+            LOGGER.warn("Failed to load ip banlist: ", var2);
+        }
+    }
+
+    private void loadUserBanList() {
+        try {
+            this.getUserBanList().load();
+        } catch (IOException var2) {
+            LOGGER.warn("Failed to load user banlist: ", var2);
+        }
+    }
+
     private void loadOpList() {
         try {
-            this.method_8236().clear();
-            BufferedReader var1 = new BufferedReader(new FileReader(this.field_22931));
-            String var2 = "";
-
-            while ((var2 = var1.readLine()) != null) {
-                this.method_8236().add(var2.trim().toLowerCase());
-            }
-
-            var1.close();
-        } catch (Exception var3) {
-            LOGGER.warn("Failed to load operators list: " + var3);
+            this.getOpList().load();
+        } catch (Exception var2) {
+            LOGGER.warn("Failed to load operators list: ", var2);
         }
     }
 
     private void saveOpList() {
         try {
-            PrintWriter var1 = new PrintWriter(new FileWriter(this.field_22931, false));
-
-            for (String var3 : this.method_8236()) {
-                var1.println(var3);
-            }
-
-            var1.close();
-        } catch (Exception var4) {
-            LOGGER.warn("Failed to save operators list: " + var4);
+            this.getOpList().save();
+        } catch (Exception var2) {
+            LOGGER.warn("Failed to save operators list: ", var2);
         }
     }
 
     private void loadWhitelist() {
         try {
-            this.method_8234().clear();
-            BufferedReader var1 = new BufferedReader(new FileReader(this.field_22932));
-            String var2 = "";
-
-            while ((var2 = var1.readLine()) != null) {
-                this.method_8234().add(var2.trim().toLowerCase());
-            }
-
-            var1.close();
-        } catch (Exception var3) {
-            LOGGER.warn("Failed to load white-list: " + var3);
+            this.getWhitelist().load();
+        } catch (Exception var2) {
+            LOGGER.warn("Failed to load white-list: ", var2);
         }
     }
 
     private void saveWhitelist() {
         try {
-            PrintWriter var1 = new PrintWriter(new FileWriter(this.field_22932, false));
-
-            for (String var3 : this.method_8234()) {
-                var1.println(var3);
-            }
-
-            var1.close();
-        } catch (Exception var4) {
-            LOGGER.warn("Failed to save white-list: " + var4);
+            this.getWhitelist().save();
+        } catch (Exception var2) {
+            LOGGER.warn("Failed to save white-list: ", var2);
         }
     }
 
     @Override
-    public boolean method_8229(String var1) {
-        var1 = var1.trim().toLowerCase();
-        return !this.isWhitelistEnabled() || this.method_8232(var1) || this.method_8234().contains(var1);
+    public boolean isWhitelisted(GameProfile var1) {
+        return !this.isWhitelistEnabled() || this.isOperator(var1) || this.getWhitelist().isAllowed(var1);
     }
 
     public MinecraftDedicatedServer getServer() {

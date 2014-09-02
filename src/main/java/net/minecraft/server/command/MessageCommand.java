@@ -12,6 +12,7 @@ import net.minecraft.server.MinecraftServer;
 import net.minecraft.text.Text;
 import net.minecraft.text.TranslatableText;
 import net.minecraft.util.Formatting;
+import net.minecraft.util.math.BlockPos;
 
 public class MessageCommand extends AbstractCommand {
     @Override
@@ -41,10 +42,6 @@ public class MessageCommand extends AbstractCommand {
         }
 
         ServerPlayerEntity var3 = getPlayer(var1, var2[0]);
-        if (var3 == null) {
-            throw new PlayerNotFoundException();
-        }
-
         if (var3 == var1) {
             throw new PlayerNotFoundException("commands.message.sameTarget");
         }
@@ -59,7 +56,7 @@ public class MessageCommand extends AbstractCommand {
     }
 
     @Override
-    public List method_3276(CommandSource var1, String[] var2) {
+    public List getAutoCompleteHints(CommandSource var1, String[] var2, BlockPos var3) {
         return method_2894(var2, MinecraftServer.getServer().getPlayerNames());
     }
 

@@ -2,6 +2,9 @@ package net.minecraft.inventory;
 
 import net.minecraft.entity.player.PlayerEntity;
 import net.minecraft.item.ItemStack;
+import net.minecraft.text.LiteralText;
+import net.minecraft.text.Text;
+import net.minecraft.text.TranslatableText;
 
 public class CraftingResultInventory implements Inventory {
     private ItemStack[] stacks = new ItemStack[1];
@@ -17,13 +20,18 @@ public class CraftingResultInventory implements Inventory {
     }
 
     @Override
-    public String getInvName() {
+    public String getTranslationKey() {
         return "Result";
     }
 
     @Override
     public boolean hasCustomName() {
         return false;
+    }
+
+    @Override
+    public Text getName() {
+        return this.hasCustomName() ? new LiteralText(this.getTranslationKey()) : new TranslatableText(this.getTranslationKey());
     }
 
     @Override
@@ -68,16 +76,37 @@ public class CraftingResultInventory implements Inventory {
     }
 
     @Override
-    public void method_2390() {
+    public void onInvOpen(PlayerEntity var1) {
     }
 
     @Override
-    public void method_2387() {
+    public void onInvClose(PlayerEntity var1) {
     }
 
     @Override
     public boolean isValidInvStack(int var1, ItemStack var2) {
         return true;
+    }
+
+    @Override
+    public int getProperty(int var1) {
+        return 0;
+    }
+
+    @Override
+    public void setProperty(int var1, int var2) {
+    }
+
+    @Override
+    public int getProperties() {
+        return 0;
+    }
+
+    @Override
+    public void clear() {
+        for (int var1 = 0; var1 < this.stacks.length; var1++) {
+            this.stacks[var1] = null;
+        }
     }
 }
 

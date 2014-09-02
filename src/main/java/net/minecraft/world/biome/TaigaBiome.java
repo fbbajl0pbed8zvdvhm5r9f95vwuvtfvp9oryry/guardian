@@ -1,11 +1,16 @@
 package net.minecraft.world.biome;
 
 import java.util.Random;
-import net.minecraft.block.Block;
+import net.minecraft.class_2180;
+import net.minecraft.class_2184;
+import net.minecraft.class_2220;
 import net.minecraft.block.Blocks;
+import net.minecraft.block.DirtBlock;
 import net.minecraft.entity.SpawnEntry;
 import net.minecraft.entity.passive.WolfEntity;
+import net.minecraft.util.math.BlockPos;
 import net.minecraft.world.World;
+import net.minecraft.world.chunk.ChunkBlockStateStorage;
 import net.minecraft.world.gen.feature.BlockFeature;
 import net.minecraft.world.gen.feature.Feature;
 import net.minecraft.world.gen.feature.FoliageFeature;
@@ -48,62 +53,59 @@ public class TaigaBiome extends Biome {
 
     @Override
     public Feature method_3828(Random var1) {
-        return var1.nextInt(5) > 0 ? new TallGrassFeature(Blocks.TALLGRASS, 2) : new TallGrassFeature(Blocks.TALLGRASS, 1);
+        return var1.nextInt(5) > 0 ? new TallGrassFeature(class_2220.FERN) : new TallGrassFeature(class_2220.GRASS);
     }
 
     @Override
-    public void decorate(World var1, Random var2, int var3, int var4) {
+    public void decorate(World var1, Random var2, BlockPos var3) {
         if (this.field_7259 == 1 || this.field_7259 == 2) {
-            int var5 = var2.nextInt(3);
+            int var4 = var2.nextInt(3);
 
-            for (int var6 = 0; var6 < var5; var6++) {
-                int var7 = var3 + var2.nextInt(16) + 8;
-                int var8 = var4 + var2.nextInt(16) + 8;
-                int var9 = var1.getHighestBlockY(var7, var8);
-                field_7258.method_4028(var1, var2, var7, var9, var8);
+            for (int var5 = 0; var5 < var4; var5++) {
+                int var6 = var2.nextInt(16) + 8;
+                int var7 = var2.nextInt(16) + 8;
+                BlockPos var8 = var1.getHighestBlock(var3.add(var6, 0, var7));
+                field_7258.generate(var1, var2, var8);
             }
         }
 
-        DOUBLE_PLANT_FEATURE.method_6550(3);
+        DOUBLE_PLANT_FEATURE.method_9207(class_2184.FERN);
 
-        for (int var10 = 0; var10 < 7; var10++) {
-            int var11 = var3 + var2.nextInt(16) + 8;
-            int var12 = var4 + var2.nextInt(16) + 8;
-            int var13 = var2.nextInt(var1.getHighestBlockY(var11, var12) + 32);
-            DOUBLE_PLANT_FEATURE.method_4028(var1, var2, var11, var13, var12);
+        for (int var9 = 0; var9 < 7; var9++) {
+            int var10 = var2.nextInt(16) + 8;
+            int var11 = var2.nextInt(16) + 8;
+            int var12 = var2.nextInt(var1.getHighestBlock(var3.add(var10, 0, var11)).getY() + 32);
+            DOUBLE_PLANT_FEATURE.generate(var1, var2, var3.add(var10, var12, var11));
         }
 
-        super.decorate(var1, var2, var3, var4);
+        super.decorate(var1, var2, var3);
     }
 
     @Override
-    public void method_6420(World var1, Random var2, Block[] var3, byte[] var4, int var5, int var6, double var7) {
+    public void method_6420(World var1, Random var2, ChunkBlockStateStorage var3, int var4, int var5, double var6) {
         if (this.field_7259 == 1 || this.field_7259 == 2) {
-            this.field_7204 = Blocks.GRASS;
-            this.field_7205 = 0;
-            this.field_7206 = Blocks.DIRT;
-            if (var7 > 1.75) {
-                this.field_7204 = Blocks.DIRT;
-                this.field_7205 = 1;
-            } else if (var7 > -0.95) {
-                this.field_7204 = Blocks.DIRT;
-                this.field_7205 = 2;
+            this.topBlock = Blocks.GRASS.getDefaultState();
+            this.baseBlock = Blocks.DIRT.getDefaultState();
+            if (var6 > 1.75) {
+                this.topBlock = Blocks.DIRT.getDefaultState().with(DirtBlock.VARIANT, class_2180.COARSE_DIRT);
+            } else if (var6 > -0.95) {
+                this.topBlock = Blocks.DIRT.getDefaultState().with(DirtBlock.VARIANT, class_2180.PODZOL);
             }
         }
 
-        this.method_6426(var1, var2, var3, var4, var5, var6, var7);
+        this.method_8590(var1, var2, var3, var4, var5, var6);
     }
 
     @Override
-    protected Biome getMutatedVariant() {
+    protected Biome getMutatedVariant(int var1) {
         return this.id == Biome.MEGA_TAIGA.id
-            ? new TaigaBiome(this.id + 128, 2)
+            ? new TaigaBiome(var1, 2)
                 .seedModifier(5858897, true)
                 .setName("Mega Spruce Taiga")
                 .method_3820(5159473)
                 .setTemperatureAndDownfall(0.25F, 0.8F)
                 .method_6422(new class_1742(this.depth, this.variationModifier))
-            : super.getMutatedVariant();
+            : super.getMutatedVariant(var1);
     }
 }
 

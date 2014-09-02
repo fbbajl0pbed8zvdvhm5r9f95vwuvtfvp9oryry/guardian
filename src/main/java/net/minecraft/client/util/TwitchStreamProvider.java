@@ -25,6 +25,8 @@ public interface TwitchStreamProvider {
 
     void method_7248(StreamMetadata streamData, long l);
 
+    void method_10470(StreamMetadata streamData, long l, long m);
+
     boolean isPaused();
 
     void requestCommercial();

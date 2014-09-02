@@ -29,7 +29,7 @@ public class HungerManager {
     }
 
     public void update(PlayerEntity var1) {
-        Difficulty var2 = var1.world.difficulty;
+        Difficulty var2 = var1.world.getGlobalDifficulty();
         this.prevFoodLevel = this.foodLevel;
         if (this.exhaustion > 4.0F) {
             this.exhaustion -= 4.0F;
@@ -98,7 +98,6 @@ public class HungerManager {
         return this.foodSaturationLevel;
     }
 
-    @Environment(EnvType.CLIENT)
     public void setFoodLevel(int var1) {
         this.foodLevel = var1;
     }

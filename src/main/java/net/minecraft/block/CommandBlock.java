@@ -7,12 +7,19 @@ import net.minecraft.block.material.Material;
 import net.minecraft.entity.LivingEntity;
 import net.minecraft.entity.player.PlayerEntity;
 import net.minecraft.item.ItemStack;
+import net.minecraft.state.StateManager;
+import net.minecraft.state.property.BooleanProperty;
+import net.minecraft.util.math.BlockPos;
+import net.minecraft.util.math.Direction;
 import net.minecraft.world.CommandBlockExecutor;
 import net.minecraft.world.World;
 
 public class CommandBlock extends BlockWithEntity {
+    public static final BooleanProperty TRIGGERED = BooleanProperty.of("triggered");
+
     public CommandBlock() {
         super(Material.IRON);
+        this.setDefaultState(this.stateManager.getDefaultState().with(TRIGGERED, false));
     }
 
     @Override
@@ -21,27 +28,25 @@ public class CommandBlock extends BlockWithEntity {
     }
 
     @Override
-    public void onNeighborUpdate(World var1, int var2, int var3, int var4, Block var5) {
+    public void neighborUpdate(World var1, BlockPos var2, BlockState var3, Block var4) {
         if (!var1.isClient) {
-            boolean var6 = var1.isAnyFacePowered(var2, var3, var4);
-            int var7 = var1.getBlockData(var2, var3, var4);
-            boolean var8 = (var7 & 1) != 0;
-            if (var6 && !var8) {
-                var1.method_4718(var2, var3, var4, var7 | 1, 4);
-                var1.method_3599(var2, var3, var4, this, this.getTickRate(var1));
-            } else if (!var6 && var8) {
-                var1.method_4718(var2, var3, var4, var7 & -2, 4);
+            boolean var5 = var1.isReceivingRedstonePower(var2);
+            boolean var6 = (Boolean)var3.get(TRIGGERED);
+            if (var5 && !var6) {
+                var1.setBlockState(var2, var3.with(TRIGGERED, true), 4);
+                var1.createAndScheduleBlockTick(var2, this, this.getTickRate(var1));
+            } else if (!var5 && var6) {
+                var1.setBlockState(var2, var3.with(TRIGGERED, false), 4);
             }
         }
     }
 
     @Override
-    public void onTick(World var1, int var2, int var3, int var4, Random var5) {
-        BlockEntity var6 = var1.getBlockEntity(var2, var3, var4);
-        if (var6 != null && var6 instanceof CommandBlockBlockEntity) {
-            CommandBlockExecutor var7 = ((CommandBlockBlockEntity)var6).getCommandExecutor();
-            var7.execute(var1);
-            var1.method_4725(var2, var3, var4, this);
+    public void onScheduledTick(World var1, BlockPos var2, BlockState var3, Random var4) {
+        BlockEntity var5 = var1.getBlockEntity(var2);
+        if (var5 instanceof CommandBlockBlockEntity) {
+            ((CommandBlockBlockEntity)var5).getCommandExecutor().execute(var1);
+            var1.updateHorizontalAdjacent(var2, this);
         }
     }
 
@@ -51,13 +56,9 @@ public class CommandBlock extends BlockWithEntity {
     }
 
     @Override
-    public boolean onActivated(World var1, int var2, int var3, int var4, PlayerEntity var5, int var6, float var7, float var8, float var9) {
-        CommandBlockBlockEntity var10 = (CommandBlockBlockEntity)var1.getBlockEntity(var2, var3, var4);
-        if (var10 != null) {
-            var5.method_4572(var10);
-        }
-
-        return true;
+    public boolean onUse(World var1, BlockPos var2, BlockState var3, PlayerEntity var4, Direction var5, float var6, float var7, float var8) {
+        BlockEntity var9 = var1.getBlockEntity(var2);
+        return var9 instanceof CommandBlockBlockEntity ? ((CommandBlockBlockEntity)var9).getCommandExecutor().interact(var4) : false;
     }
 
     @Override
@@ -66,22 +67,59 @@ public class CommandBlock extends BlockWithEntity {
     }
 
     @Override
-    public int method_4793(World var1, int var2, int var3, int var4, int var5) {
-        BlockEntity var6 = var1.getBlockEntity(var2, var3, var4);
-        return var6 != null && var6 instanceof CommandBlockBlockEntity ? ((CommandBlockBlockEntity)var6).getCommandExecutor().getSuccessCount() : 0;
+    public int getComparatorOutput(World var1, BlockPos var2) {
+        BlockEntity var3 = var1.getBlockEntity(var2);
+        return var3 instanceof CommandBlockBlockEntity ? ((CommandBlockBlockEntity)var3).getCommandExecutor().getSuccessCount() : 0;
     }
 
     @Override
-    public void onBreak(World var1, int var2, int var3, int var4, LivingEntity var5, ItemStack var6) {
-        CommandBlockBlockEntity var7 = (CommandBlockBlockEntity)var1.getBlockEntity(var2, var3, var4);
-        if (var6.hasCustomName()) {
-            var7.getCommandExecutor().setName(var6.getCustomName());
+    public void onPlaced(World var1, BlockPos var2, BlockState var3, LivingEntity var4, ItemStack var5) {
+        BlockEntity var6 = var1.getBlockEntity(var2);
+        if (var6 instanceof CommandBlockBlockEntity) {
+            CommandBlockExecutor var7 = ((CommandBlockBlockEntity)var6).getCommandExecutor();
+            if (var5.hasCustomName()) {
+                var7.setName(var5.getCustomName());
+            }
+
+            if (!var1.isClient) {
+                var7.setTrackOutput(var1.getGameRules().getBoolean("sendCommandFeedback"));
+            }
         }
     }
 
     @Override
     public int getDropCount(Random var1) {
         return 0;
+    }
+
+    @Override
+    public int getBlockType() {
+        return 3;
+    }
+
+    @Override
+    public BlockState stateFromData(int var1) {
+        return this.getDefaultState().with(TRIGGERED, (var1 & 1) > 0);
+    }
+
+    @Override
+    public int getData(BlockState var1) {
+        byte var2 = 0;
+        if ((Boolean)var1.get(TRIGGERED)) {
+            var2 |= 1;
+        }
+
+        return var2;
+    }
+
+    @Override
+    protected StateManager appendProperties() {
+        return new StateManager(this, TRIGGERED);
+    }
+
+    @Override
+    public BlockState getStateFromData(World var1, BlockPos var2, Direction var3, float var4, float var5, float var6, int var7, LivingEntity var8) {
+        return this.getDefaultState().with(TRIGGERED, false);
     }
 }
 

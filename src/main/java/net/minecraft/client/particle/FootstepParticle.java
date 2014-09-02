@@ -1,13 +1,15 @@
 package net.minecraft.client.particle;
 
+import com.mojang.blaze3d.platform.GlStateManager;
 import net.fabricmc.api.EnvType;
 import net.fabricmc.api.Environment;
+import net.minecraft.client.render.BufferBuilder;
 import net.minecraft.client.render.Tessellator;
 import net.minecraft.client.texture.TextureManager;
+import net.minecraft.entity.Entity;
 import net.minecraft.util.Identifier;
-import net.minecraft.util.math.MathHelper;
+import net.minecraft.util.math.BlockPos;
 import net.minecraft.world.World;
-import org.lwjgl.opengl.GL11;
 
 @Environment(EnvType.CLIENT)
 public class FootstepParticle extends Particle {
@@ -16,7 +18,7 @@ public class FootstepParticle extends Particle {
     private int footstepMaxAge;
     private TextureManager manager;
 
-    public FootstepParticle(TextureManager var1, World var2, double var3, double var5, double var7) {
+    protected FootstepParticle(TextureManager var1, World var2, double var3, double var5, double var7) {
         super(var2, var3, var5, var7, 0.0, 0.0, 0.0);
         this.manager = var1;
         this.velocityX = this.velocityY = this.velocityZ = 0.0;
@@ -24,33 +26,33 @@ public class FootstepParticle extends Particle {
     }
 
     @Override
-    public void method_1283(Tessellator var1, float var2, float var3, float var4, float var5, float var6, float var7) {
-        float var8 = (this.footstepAge + var2) / this.footstepMaxAge;
-        var8 *= var8;
-        float var9 = 2.0F - var8 * 2.0F;
-        if (var9 > 1.0F) {
-            var9 = 1.0F;
+    public void draw(BufferBuilder var1, Entity var2, float var3, float var4, float var5, float var6, float var7, float var8) {
+        float var9 = (this.footstepAge + var3) / this.footstepMaxAge;
+        var9 *= var9;
+        float var10 = 2.0F - var9 * 2.0F;
+        if (var10 > 1.0F) {
+            var10 = 1.0F;
         }
 
-        var9 *= 0.2F;
-        GL11.glDisable(2896);
-        float var10 = 0.125F;
-        float var11 = (float)(this.x - field_1722);
-        float var12 = (float)(this.y - field_1723);
-        float var13 = (float)(this.z - field_1724);
-        float var14 = this.world.method_3780(MathHelper.floor(this.x), MathHelper.floor(this.y), MathHelper.floor(this.z));
+        var10 *= 0.2F;
+        GlStateManager.disableLighting();
+        float var11 = 0.125F;
+        float var12 = (float)(this.x - field_1722);
+        float var13 = (float)(this.y - field_1723);
+        float var14 = (float)(this.z - field_1724);
+        float var15 = this.world.getBrightness(new BlockPos(this));
         this.manager.bindTexture(FOOTPRINT);
-        GL11.glEnable(3042);
-        GL11.glBlendFunc(770, 771);
-        var1.begin();
-        var1.color(var14, var14, var14, var9);
-        var1.vertex(var11 - var10, var12, var13 + var10, 0.0, 1.0);
-        var1.vertex(var11 + var10, var12, var13 + var10, 1.0, 1.0);
-        var1.vertex(var11 + var10, var12, var13 - var10, 1.0, 0.0);
-        var1.vertex(var11 - var10, var12, var13 - var10, 0.0, 0.0);
-        var1.end();
-        GL11.glDisable(3042);
-        GL11.glEnable(2896);
+        GlStateManager.enableBlend();
+        GlStateManager.blendFunc(770, 771);
+        var1.method_21806();
+        var1.method_9731(var15, var15, var15, var10);
+        var1.method_9728(var12 - var11, var13, var14 + var11, 0.0, 1.0);
+        var1.method_9728(var12 + var11, var13, var14 + var11, 1.0, 1.0);
+        var1.method_9728(var12 + var11, var13, var14 - var11, 1.0, 0.0);
+        var1.method_9728(var12 - var11, var13, var14 - var11, 0.0, 0.0);
+        Tessellator.getInstance().method_9927();
+        GlStateManager.disableBlend();
+        GlStateManager.enableLighting();
     }
 
     @Override

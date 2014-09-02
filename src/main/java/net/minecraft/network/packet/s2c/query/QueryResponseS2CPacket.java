@@ -19,7 +19,7 @@ import net.minecraft.text.Text;
 import net.minecraft.util.LowercaseEnumTypeAdapterFactory;
 import net.minecraft.util.PacketByteBuf;
 
-public class QueryResponseS2CPacket extends Packet {
+public class QueryResponseS2CPacket implements Packet {
     private static final Gson GSON = new GsonBuilder()
         .registerTypeAdapter(class_2085.class, new class_2086())
         .registerTypeAdapter(class_2082.class, new class_2083())
@@ -44,7 +44,7 @@ public class QueryResponseS2CPacket extends Packet {
 
     @Override
     public void write(PacketByteBuf var1) {
-        var1.method_7423(GSON.toJson(this.metadata));
+        var1.writeString(GSON.toJson(this.metadata));
     }
 
     public void apply(ClientQueryPacketListener var1) {
@@ -54,11 +54,6 @@ public class QueryResponseS2CPacket extends Packet {
     @Environment(EnvType.CLIENT)
     public ServerMetadata getServerMetadata() {
         return this.metadata;
-    }
-
-    @Override
-    public boolean method_7533() {
-        return true;
     }
 }
 

@@ -1,8 +1,10 @@
 package net.minecraft.enchantment;
 
+import net.minecraft.util.Identifier;
+
 public class AquaAffinityEnchantment extends Enchantment {
-    public AquaAffinityEnchantment(int var1, int var2) {
-        super(var1, var2, EnchantmentTarget.ARMOR_HEAD);
+    public AquaAffinityEnchantment(int var1, Identifier var2, int var3) {
+        super(var1, var2, var3, EnchantmentTarget.HEAD);
         this.setName("waterWorker");
     }
 

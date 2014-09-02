@@ -8,7 +8,8 @@ public enum GameMode {
     NOT_SET(-1, ""),
     SURVIVAL(0, "survival"),
     CREATIVE(1, "creative"),
-    ADVENTURE(2, "adventure");
+    ADVENTURE(2, "adventure"),
+    SPECTATOR(3, "spectator");
 
     int gameModeId;
     String gameModeName;
@@ -31,6 +32,11 @@ public enum GameMode {
             var1.allowFlying = true;
             var1.creativeMode = true;
             var1.invulnerable = true;
+        } else if (this == SPECTATOR) {
+            var1.allowFlying = true;
+            var1.creativeMode = false;
+            var1.invulnerable = true;
+            var1.flying = true;
         } else {
             var1.allowFlying = false;
             var1.creativeMode = false;
@@ -42,14 +48,13 @@ public enum GameMode {
     }
 
     public boolean isAdventure() {
-        return this == ADVENTURE;
+        return this == ADVENTURE || this == SPECTATOR;
     }
 
     public boolean isCreative() {
         return this == CREATIVE;
     }
 
-    @Environment(EnvType.CLIENT)
     public boolean canBeDamaged() {
         return this == SURVIVAL || this == ADVENTURE;
     }

@@ -11,7 +11,7 @@ import net.minecraft.stat.Stat;
 import net.minecraft.stat.Stats;
 import net.minecraft.util.PacketByteBuf;
 
-public class StatsUpdateS2CPacket extends Packet {
+public class StatsUpdateS2CPacket implements Packet {
     private Map stats;
 
     public StatsUpdateS2CPacket() {
@@ -44,14 +44,9 @@ public class StatsUpdateS2CPacket extends Packet {
         var1.writeVarInt(this.stats.size());
 
         for (Entry var3 : this.stats.entrySet()) {
-            var1.method_7423(((Stat)var3.getKey()).name);
+            var1.writeString(((Stat)var3.getKey()).name);
             var1.writeVarInt((Integer)var3.getValue());
         }
-    }
-
-    @Override
-    public String dataToString() {
-        return String.format("count=%d", this.stats.size());
     }
 
     @Environment(EnvType.CLIENT)

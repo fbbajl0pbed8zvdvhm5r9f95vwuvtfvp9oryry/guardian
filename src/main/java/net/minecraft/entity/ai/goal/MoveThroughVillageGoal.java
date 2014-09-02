@@ -1,10 +1,12 @@
 package net.minecraft.entity.ai.goal;
 
-import java.util.ArrayList;
+import com.google.common.collect.Lists;
 import java.util.List;
 import net.minecraft.entity.PathAwareEntity;
+import net.minecraft.entity.ai.pathing.MobNavigation;
 import net.minecraft.entity.ai.pathing.Path;
 import net.minecraft.util.RandomVectorGenerator;
+import net.minecraft.util.math.BlockPos;
 import net.minecraft.util.math.MathHelper;
 import net.minecraft.util.math.Vec3d;
 import net.minecraft.village.Village;
@@ -16,13 +18,16 @@ public class MoveThroughVillageGoal extends Goal {
     private Path path;
     private VillageDoor target;
     private boolean requiresNighttime;
-    private List visitedTargets = new ArrayList();
+    private List visitedTargets = Lists.newArrayList();
 
     public MoveThroughVillageGoal(PathAwareEntity var1, double var2, boolean var4) {
         this.mob = var1;
         this.speed = var2;
         this.requiresNighttime = var4;
         this.setCategoryBits(1);
+        if (!(var1.getNavigation() instanceof MobNavigation)) {
+            throw new IllegalArgumentException("Unsupported mob for MoveThroughVillageGoal");
+        }
     }
 
     @Override
@@ -32,7 +37,7 @@ public class MoveThroughVillageGoal extends Goal {
             return false;
         }
 
-        Village var1 = this.mob.world.villageState.method_2841(MathHelper.floor(this.mob.x), MathHelper.floor(this.mob.y), MathHelper.floor(this.mob.z), 0);
+        Village var1 = this.mob.world.getVillageState().method_11062(new BlockPos(this.mob), 0);
         if (var1 == null) {
             return false;
         }
@@ -42,24 +47,25 @@ public class MoveThroughVillageGoal extends Goal {
             return false;
         }
 
-        boolean var2 = this.mob.getNavigation().method_2783();
-        this.mob.getNavigation().method_2782(false);
-        this.path = this.mob.getNavigation().findPathTo(this.target.field_3661, this.target.field_3662, this.target.field_3663);
-        this.mob.getNavigation().method_2782(var2);
+        MobNavigation var2 = (MobNavigation)this.mob.getNavigation();
+        boolean var3 = var2.canEnterOpenDoors();
+        var2.setCanPathThroughDoors(false);
+        this.path = var2.findPathTo(this.target.getPos1());
+        var2.setCanPathThroughDoors(var3);
         if (this.path != null) {
             return true;
         }
 
-        Vec3d var3 = RandomVectorGenerator.method_2800(
-            this.mob, 10, 7, this.mob.world.method_22399().method_22408(this.target.field_3661, this.target.field_3662, this.target.field_3663)
+        Vec3d var4 = RandomVectorGenerator.method_2800(
+            this.mob, 10, 7, new Vec3d(this.target.getPos1().getX(), this.target.getPos1().getY(), this.target.getPos1().getZ())
         );
-        if (var3 == null) {
+        if (var4 == null) {
             return false;
         }
 
-        this.mob.getNavigation().method_2782(false);
-        this.path = this.mob.getNavigation().findPathTo(var3.x, var3.y, var3.z);
-        this.mob.getNavigation().method_2782(var2);
+        var2.setCanPathThroughDoors(false);
+        this.path = this.mob.getNavigation().findPathTo(var4.x, var4.y, var4.z);
+        var2.setCanPathThroughDoors(var3);
         return this.path != null;
     }
 
@@ -70,7 +76,7 @@ public class MoveThroughVillageGoal extends Goal {
         }
 
         float var1 = this.mob.width + 4.0F;
-        return this.mob.squaredDistanceTo(this.target.field_3661, this.target.field_3662, this.target.field_3663) > var1 * var1;
+        return this.mob.squaredDistanceTo(this.target.getPos1()) > var1 * var1;
     }
 
     @Override
@@ -80,7 +86,7 @@ public class MoveThroughVillageGoal extends Goal {
 
     @Override
     public void stop() {
-        if (this.mob.getNavigation().isIdle() || this.mob.squaredDistanceTo(this.target.field_3661, this.target.field_3662, this.target.field_3663) < 16.0) {
+        if (this.mob.getNavigation().isIdle() || this.mob.squaredDistanceTo(this.target.getPos1()) < 16.0) {
             this.visitedTargets.add(this.target);
         }
     }
@@ -102,7 +108,7 @@ public class MoveThroughVillageGoal extends Goal {
 
     private boolean method_2760(VillageDoor var1) {
         for (VillageDoor var3 : this.visitedTargets) {
-            if (var1.field_3661 == var3.field_3661 && var1.field_3662 == var3.field_3662 && var1.field_3663 == var3.field_3663) {
+            if (var1.getPos1().equals(var3.getPos1())) {
                 return true;
             }
         }

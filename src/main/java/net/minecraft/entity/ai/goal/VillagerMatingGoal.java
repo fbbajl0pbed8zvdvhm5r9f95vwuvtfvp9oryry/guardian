@@ -2,7 +2,7 @@ package net.minecraft.entity.ai.goal;
 
 import net.minecraft.entity.Entity;
 import net.minecraft.entity.passive.VillagerEntity;
-import net.minecraft.util.math.MathHelper;
+import net.minecraft.util.math.BlockPos;
 import net.minecraft.village.Village;
 import net.minecraft.world.World;
 
@@ -29,24 +29,22 @@ public class VillagerMatingGoal extends Goal {
             return false;
         }
 
-        this.village = this.world
-            .villageState
-            .method_2841(MathHelper.floor(this.villager.x), MathHelper.floor(this.villager.y), MathHelper.floor(this.villager.z), 0);
+        this.village = this.world.getVillageState().method_11062(new BlockPos(this.villager), 0);
         if (this.village == null) {
             return false;
         }
 
-        if (!this.method_2758()) {
+        if (this.method_2758() && this.villager.method_11227(true)) {
+            Entity var1 = this.world.getEntitiesByClass(VillagerEntity.class, this.villager.getBoundingBox().expand(8.0, 3.0, 8.0), this.villager);
+            if (var1 == null) {
+                return false;
+            }
+
+            this.mate = (VillagerEntity)var1;
+            return this.mate.age() == 0 && this.mate.method_11227(true);
+        } else {
             return false;
         }
-
-        Entity var1 = this.world.getEntitiesByClass(VillagerEntity.class, this.villager.boundingBox.expand(8.0, 3.0, 8.0), this.villager);
-        if (var1 == null) {
-            return false;
-        }
-
-        this.mate = (VillagerEntity)var1;
-        return this.mate.age() == 0;
     }
 
     @Override
@@ -64,7 +62,7 @@ public class VillagerMatingGoal extends Goal {
 
     @Override
     public boolean shouldContinue() {
-        return this.timer >= 0 && this.method_2758() && this.villager.age() == 0;
+        return this.timer >= 0 && this.method_2758() && this.villager.age() == 0 && this.villager.method_11227(false);
     }
 
     @Override
@@ -95,6 +93,8 @@ public class VillagerMatingGoal extends Goal {
         VillagerEntity var1 = this.villager.breed(this.mate);
         this.mate.setAge(6000);
         this.villager.setAge(6000);
+        this.mate.method_11228(false);
+        this.villager.method_11228(false);
         var1.setAge(-24000);
         var1.refreshPositionAndAngles(this.villager.x, this.villager.y, this.villager.z, 0.0F, 0.0F);
         this.world.spawnEntity(var1);

@@ -6,8 +6,8 @@ import net.minecraft.network.Packet;
 import net.minecraft.network.listener.ClientPlayPacketListener;
 import net.minecraft.util.PacketByteBuf;
 
-public class GameStateChangeS2CPacket extends Packet {
-    public static final String[] REASON_MESSAGES = new String[]{"tile.bed.notValid", null, null, "gameMode.changed"};
+public class GameStateChangeS2CPacket implements Packet {
+    public static final String[] REASON_MESSAGES = new String[]{"tile.bed.notValid"};
     private int changeType;
     private float value;
 

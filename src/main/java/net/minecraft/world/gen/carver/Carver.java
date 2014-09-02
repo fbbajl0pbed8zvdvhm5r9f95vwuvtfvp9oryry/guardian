@@ -1,8 +1,8 @@
 package net.minecraft.world.gen.carver;
 
 import java.util.Random;
-import net.minecraft.block.Block;
 import net.minecraft.world.World;
+import net.minecraft.world.chunk.ChunkBlockStateStorage;
 import net.minecraft.world.chunk.ChunkProvider;
 
 public class Carver {
@@ -10,7 +10,7 @@ public class Carver {
     protected Random random = new Random();
     protected World world;
 
-    public void method_4004(ChunkProvider var1, World var2, int var3, int var4, Block[] var5) {
+    public void carveRegion(ChunkProvider var1, World var2, int var3, int var4, ChunkBlockStateStorage var5) {
         int var6 = this.complexity;
         this.world = var2;
         this.random.setSeed(var2.getSeed());
@@ -22,12 +22,12 @@ public class Carver {
                 long var13 = var11 * var7;
                 long var15 = var12 * var9;
                 this.random.setSeed(var13 ^ var15 ^ var2.getSeed());
-                this.method_4003(var2, var11, var12, var3, var4, var5);
+                this.carve(var2, var11, var12, var3, var4, var5);
             }
         }
     }
 
-    protected void method_4003(World var1, int var2, int var3, int var4, int var5, Block[] var6) {
+    protected void carve(World var1, int var2, int var3, int var4, int var5, ChunkBlockStateStorage var6) {
     }
 }
 

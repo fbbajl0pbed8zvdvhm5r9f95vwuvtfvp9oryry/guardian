@@ -2,11 +2,13 @@ package net.minecraft.entity.thrown;
 
 import net.fabricmc.api.EnvType;
 import net.fabricmc.api.Environment;
+import net.minecraft.client.particle.ParticleType;
 import net.minecraft.entity.Entity;
 import net.minecraft.entity.ItemEntity;
 import net.minecraft.item.ItemStack;
 import net.minecraft.item.Items;
 import net.minecraft.nbt.NbtCompound;
+import net.minecraft.util.math.BlockPos;
 import net.minecraft.util.math.MathHelper;
 import net.minecraft.world.World;
 
@@ -29,7 +31,7 @@ public class EyeOfEnderEntity extends Entity {
     @Environment(EnvType.CLIENT)
     @Override
     public boolean shouldRender(double var1) {
-        double var3 = this.boundingBox.getAverage() * 4.0;
+        double var3 = this.getBoundingBox().getAverage() * 4.0;
         var3 *= 64.0;
         return var1 < var3 * var3;
     }
@@ -39,21 +41,29 @@ public class EyeOfEnderEntity extends Entity {
         this.lifespan = 0;
         this.setBounds(0.25F, 0.25F);
         this.updatePosition(var2, var4, var6);
-        this.heightOffset = 0.0F;
     }
 
-    public void method_3228(double var1, int var3, double var4) {
-        double var6 = var1 - this.x;
-        double var8 = var4 - this.z;
-        float var10 = MathHelper.sqrt(var6 * var6 + var8 * var8);
-        if (var10 > 12.0F) {
-            this.targetX = this.x + var6 / var10 * 12.0;
-            this.targetZ = this.z + var8 / var10 * 12.0;
+    /**
+     * Sets where the eye will fly towards.
+     * If close enough, it will fly directly towards it, otherwise, it will fly upwards, in the direction of the BlockPos.
+     * 
+     * @param pos the block the eye of ender is drawn towards
+     */
+    public void initTargetPos(BlockPos var1) {
+        double var2 = var1.getX();
+        int var4 = var1.getY();
+        double var5 = var1.getZ();
+        double var7 = var2 - this.x;
+        double var9 = var5 - this.z;
+        float var11 = MathHelper.sqrt(var7 * var7 + var9 * var9);
+        if (var11 > 12.0F) {
+            this.targetX = this.x + var7 / var11 * 12.0;
+            this.targetZ = this.z + var9 / var11 * 12.0;
             this.targetY = this.y + 8.0;
         } else {
-            this.targetX = var1;
-            this.targetY = var3;
-            this.targetZ = var4;
+            this.targetX = var2;
+            this.targetY = var4;
+            this.targetZ = var5;
         }
 
         this.lifespan = 0;
@@ -128,8 +138,8 @@ public class EyeOfEnderEntity extends Entity {
         if (this.isTouchingWater()) {
             for (int var3 = 0; var3 < 4; var3++) {
                 this.world
-                    .spawnParticle(
-                        "bubble",
+                    .addParticle(
+                        ParticleType.BUBBLE,
                         this.x - this.velocityX * var10,
                         this.y - this.velocityY * var10,
                         this.z - this.velocityZ * var10,
@@ -140,8 +150,8 @@ public class EyeOfEnderEntity extends Entity {
             }
         } else {
             this.world
-                .spawnParticle(
-                    "portal",
+                .addParticle(
+                    ParticleType.NETHER_PORTAL,
                     this.x - this.velocityX * var10 + this.random.nextDouble() * 0.6 - 0.3,
                     this.y - this.velocityY * var10 - 0.5,
                     this.z - this.velocityZ * var10 + this.random.nextDouble() * 0.6 - 0.3,
@@ -159,7 +169,7 @@ public class EyeOfEnderEntity extends Entity {
                 if (this.dropsItem) {
                     this.world.spawnEntity(new ItemEntity(this.world, this.x, this.y, this.z, new ItemStack(Items.EYE_OF_ENDER)));
                 } else {
-                    this.world.dispatchEvent(2003, (int)Math.round(this.x), (int)Math.round(this.y), (int)Math.round(this.z), 0);
+                    this.world.syncGlobalEvent(2003, new BlockPos(this), 0);
                 }
             }
         }
@@ -176,12 +186,6 @@ public class EyeOfEnderEntity extends Entity {
     @Override
     public float getBrightnessAtEyes(float var1) {
         return 1.0F;
-    }
-
-    @Environment(EnvType.CLIENT)
-    @Override
-    public float method_2475() {
-        return 0.0F;
     }
 
     @Environment(EnvType.CLIENT)

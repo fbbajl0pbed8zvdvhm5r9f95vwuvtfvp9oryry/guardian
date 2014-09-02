@@ -9,6 +9,7 @@ import net.minecraft.entity.LivingEntity;
 import net.minecraft.entity.attribute.AttributeModifier;
 import net.minecraft.entity.attribute.EntityAttributes;
 import net.minecraft.item.itemgroup.ItemGroup;
+import net.minecraft.util.math.BlockPos;
 import net.minecraft.world.World;
 
 public class ToolItem extends Item {
@@ -39,9 +40,9 @@ public class ToolItem extends Item {
     }
 
     @Override
-    public boolean method_3356(ItemStack var1, World var2, Block var3, int var4, int var5, int var6, LivingEntity var7) {
-        if (var3.getHardness(var2, var4, var5, var6) != 0.0) {
-            var1.damage(1, var7);
+    public boolean onBlockBroken(ItemStack var1, World var2, Block var3, BlockPos var4, LivingEntity var5) {
+        if (var3.getStrength(var2, var4) != 0.0) {
+            var1.damage(1, var5);
         }
 
         return true;

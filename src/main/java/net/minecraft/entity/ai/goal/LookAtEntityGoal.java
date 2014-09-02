@@ -5,12 +5,12 @@ import net.minecraft.entity.mob.MobEntity;
 import net.minecraft.entity.player.PlayerEntity;
 
 public class LookAtEntityGoal extends Goal {
-    private MobEntity mob;
+    protected MobEntity mob;
     protected Entity target;
-    private float range;
+    protected float range;
     private int lookTime;
     private float chance;
-    private Class targetType;
+    protected Class targetType;
 
     public LookAtEntityGoal(MobEntity var1, Class var2, float var3) {
         this.mob = var1;
@@ -41,7 +41,7 @@ public class LookAtEntityGoal extends Goal {
         if (this.targetType == PlayerEntity.class) {
             this.target = this.mob.world.getClosestPlayer(this.mob, this.range);
         } else {
-            this.target = this.mob.world.getEntitiesByClass(this.targetType, this.mob.boundingBox.expand(this.range, 3.0, this.range), this.mob);
+            this.target = this.mob.world.getEntitiesByClass(this.targetType, this.mob.getBoundingBox().expand(this.range, 3.0, this.range), this.mob);
         }
 
         return this.target != null;

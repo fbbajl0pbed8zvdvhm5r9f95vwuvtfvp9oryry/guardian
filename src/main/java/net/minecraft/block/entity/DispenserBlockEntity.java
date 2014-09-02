@@ -2,14 +2,17 @@ package net.minecraft.block.entity;
 
 import java.util.Random;
 import net.minecraft.entity.player.PlayerEntity;
+import net.minecraft.entity.player.PlayerInventory;
 import net.minecraft.inventory.Inventory;
 import net.minecraft.item.ItemStack;
 import net.minecraft.nbt.NbtCompound;
 import net.minecraft.nbt.NbtList;
+import net.minecraft.screen.Generic3x3ScreenHandler;
+import net.minecraft.screen.ScreenHandler;
 
-public class DispenserBlockEntity extends BlockEntity implements Inventory {
+public class DispenserBlockEntity extends LockableContainerBlockEntity implements Inventory {
+    private static final Random RANDOM = new Random();
     private ItemStack[] items = new ItemStack[9];
-    private Random field_529 = new Random();
     protected String customName;
 
     @Override
@@ -60,7 +63,7 @@ public class DispenserBlockEntity extends BlockEntity implements Inventory {
         int var2 = 1;
 
         for (int var3 = 0; var3 < this.items.length; var3++) {
-            if (this.items[var3] != null && this.field_529.nextInt(var2++) == 0) {
+            if (this.items[var3] != null && RANDOM.nextInt(var2++) == 0) {
                 var1 = var3;
             }
         }
@@ -90,7 +93,7 @@ public class DispenserBlockEntity extends BlockEntity implements Inventory {
     }
 
     @Override
-    public String getInvName() {
+    public String getTranslationKey() {
         return this.hasCustomName() ? this.customName : "container.dispenser";
     }
 
@@ -149,20 +152,53 @@ public class DispenserBlockEntity extends BlockEntity implements Inventory {
 
     @Override
     public boolean canPlayerUseInv(PlayerEntity var1) {
-        return this.world.getBlockEntity(this.x, this.y, this.z) != this ? false : !(var1.squaredDistanceTo(this.x + 0.5, this.y + 0.5, this.z + 0.5) > 64.0);
+        return this.world.getBlockEntity(this.pos) != this
+            ? false
+            : !(var1.squaredDistanceTo(this.pos.getX() + 0.5, this.pos.getY() + 0.5, this.pos.getZ() + 0.5) > 64.0);
     }
 
     @Override
-    public void method_2390() {
+    public void onInvOpen(PlayerEntity var1) {
     }
 
     @Override
-    public void method_2387() {
+    public void onInvClose(PlayerEntity var1) {
     }
 
     @Override
     public boolean isValidInvStack(int var1, ItemStack var2) {
         return true;
+    }
+
+    @Override
+    public String getId() {
+        return "minecraft:dispenser";
+    }
+
+    @Override
+    public ScreenHandler createScreenHandler(PlayerInventory var1, PlayerEntity var2) {
+        return new Generic3x3ScreenHandler(var1, this);
+    }
+
+    @Override
+    public int getProperty(int var1) {
+        return 0;
+    }
+
+    @Override
+    public void setProperty(int var1, int var2) {
+    }
+
+    @Override
+    public int getProperties() {
+        return 0;
+    }
+
+    @Override
+    public void clear() {
+        for (int var1 = 0; var1 < this.items.length; var1++) {
+            this.items[var1] = null;
+        }
     }
 }
 

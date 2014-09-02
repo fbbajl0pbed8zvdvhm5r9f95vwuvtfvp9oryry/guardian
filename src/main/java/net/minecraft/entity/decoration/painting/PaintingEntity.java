@@ -1,5 +1,6 @@
 package net.minecraft.entity.decoration.painting;
 
+import com.google.common.collect.Lists;
 import java.util.ArrayList;
 import net.fabricmc.api.EnvType;
 import net.fabricmc.api.Environment;
@@ -9,6 +10,8 @@ import net.minecraft.entity.player.PlayerEntity;
 import net.minecraft.item.ItemStack;
 import net.minecraft.item.Items;
 import net.minecraft.nbt.NbtCompound;
+import net.minecraft.util.math.BlockPos;
+import net.minecraft.util.math.Direction;
 import net.minecraft.world.World;
 
 public class PaintingEntity extends AbstractDecorationEntity {
@@ -18,37 +21,37 @@ public class PaintingEntity extends AbstractDecorationEntity {
         super(var1);
     }
 
-    public PaintingEntity(World var1, int var2, int var3, int var4, int var5) {
-        super(var1, var2, var3, var4, var5);
-        ArrayList var6 = new ArrayList();
+    public PaintingEntity(World var1, BlockPos var2, Direction var3) {
+        super(var1, var2);
+        ArrayList var4 = Lists.newArrayList();
 
-        for (Painting var10 : Painting.values()) {
-            this.field_3380 = var10;
-            this.method_4460(var5);
+        for (Painting var8 : Painting.values()) {
+            this.field_3380 = var8;
+            this.setDirection(var3);
             if (this.isPosValid()) {
-                var6.add(var10);
+                var4.add(var8);
             }
         }
 
-        if (!var6.isEmpty()) {
-            this.field_3380 = (Painting)var6.get(this.random.nextInt(var6.size()));
+        if (!var4.isEmpty()) {
+            this.field_3380 = (Painting)var4.get(this.random.nextInt(var4.size()));
         }
 
-        this.method_4460(var5);
+        this.setDirection(var3);
     }
 
     @Environment(EnvType.CLIENT)
-    public PaintingEntity(World var1, int var2, int var3, int var4, int var5, String var6) {
-        this(var1, var2, var3, var4, var5);
+    public PaintingEntity(World var1, BlockPos var2, Direction var3, String var4) {
+        this(var1, var2, var3);
 
-        for (Painting var10 : Painting.values()) {
-            if (var10.motive.equals(var6)) {
-                this.field_3380 = var10;
+        for (Painting var8 : Painting.values()) {
+            if (var8.motive.equals(var4)) {
+                this.field_3380 = var8;
                 break;
             }
         }
 
-        this.method_4460(var5);
+        this.setDirection(var3);
     }
 
     @Override
@@ -86,14 +89,31 @@ public class PaintingEntity extends AbstractDecorationEntity {
 
     @Override
     public void onBreak(Entity var1) {
-        if (var1 instanceof PlayerEntity) {
-            PlayerEntity var2 = (PlayerEntity)var1;
-            if (var2.abilities.creativeMode) {
-                return;
+        if (this.world.getGameRules().getBoolean("doTileDrops")) {
+            if (var1 instanceof PlayerEntity) {
+                PlayerEntity var2 = (PlayerEntity)var1;
+                if (var2.abilities.creativeMode) {
+                    return;
+                }
             }
-        }
 
-        this.dropItem(new ItemStack(Items.PAINTING), 0.0F);
+            this.dropItem(new ItemStack(Items.PAINTING), 0.0F);
+        }
+    }
+
+    @Override
+    public void refreshPositionAndAngles(double var1, double var3, double var5, float var7, float var8) {
+        BlockPos var9 = new BlockPos(var1 - this.x, var3 - this.y, var5 - this.z);
+        BlockPos var10 = this.pos.add(var9);
+        this.updatePosition(var10.getX(), var10.getY(), var10.getZ());
+    }
+
+    @Environment(EnvType.CLIENT)
+    @Override
+    public void updateTrackedPositionAndAngles(double var1, double var3, double var5, float var7, float var8, int var9, boolean var10) {
+        BlockPos var11 = new BlockPos(var1 - this.x, var3 - this.y, var5 - this.z);
+        BlockPos var12 = this.pos.add(var11);
+        this.updatePosition(var12.getX(), var12.getY(), var12.getZ());
     }
 }
 

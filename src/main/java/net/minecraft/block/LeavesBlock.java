@@ -3,23 +3,28 @@ package net.minecraft.block;
 import java.util.Random;
 import net.fabricmc.api.EnvType;
 import net.fabricmc.api.Environment;
+import net.minecraft.class_2202;
 import net.minecraft.block.material.Material;
-import net.minecraft.client.Texture;
+import net.minecraft.client.color.world.BiomeColors;
 import net.minecraft.client.color.world.FoliageColors;
-import net.minecraft.entity.player.PlayerEntity;
+import net.minecraft.client.particle.ParticleType;
+import net.minecraft.client.render.RenderLayer;
 import net.minecraft.item.Item;
 import net.minecraft.item.ItemStack;
-import net.minecraft.item.Items;
 import net.minecraft.item.itemgroup.ItemGroup;
-import net.minecraft.stat.Stats;
+import net.minecraft.state.property.BooleanProperty;
+import net.minecraft.util.math.BlockPos;
 import net.minecraft.world.BlockView;
 import net.minecraft.world.World;
 
 public abstract class LeavesBlock extends BaseLeavesBlock {
+    public static final BooleanProperty DECAYABLE = BooleanProperty.of("decayable");
+    public static final BooleanProperty CHECK_DECAY = BooleanProperty.of("check_decay");
     int[] neighborBlockDecayInfo;
     @Environment(EnvType.CLIENT)
     protected int fancyIndex;
-    protected Texture[][] field_7460 = new Texture[2][];
+    @Environment(EnvType.CLIENT)
+    protected boolean fancyGraphicsStatus;
 
     public LeavesBlock() {
         super(Material.FOLIAGE, false);
@@ -33,47 +38,36 @@ public abstract class LeavesBlock extends BaseLeavesBlock {
     @Environment(EnvType.CLIENT)
     @Override
     public int getColor() {
-        double var1 = 0.5;
-        double var3 = 1.0;
-        return FoliageColors.getColor(var1, var3);
+        return FoliageColors.getColor(0.5, 1.0);
     }
 
     @Environment(EnvType.CLIENT)
     @Override
-    public int method_459(int var1) {
+    public int getColor(BlockState var1) {
         return FoliageColors.getDefaultColor();
     }
 
     @Environment(EnvType.CLIENT)
     @Override
-    public int getTint(BlockView var1, int var2, int var3, int var4) {
-        int var5 = 0;
-        int var6 = 0;
-        int var7 = 0;
-
-        for (int var8 = -1; var8 <= 1; var8++) {
-            for (int var9 = -1; var9 <= 1; var9++) {
-                int var10 = var1.getBiome(var2 + var9, var4 + var8).method_6427(var2 + var9, var3, var4 + var8);
-                var5 += (var10 & 0xFF0000) >> 16;
-                var6 += (var10 & 0xFF00) >> 8;
-                var7 += var10 & 0xFF;
-            }
-        }
-
-        return (var5 / 9 & 0xFF) << 16 | (var6 / 9 & 0xFF) << 8 | var7 / 9 & 0xFF;
+    public int getBlockColor(BlockView var1, BlockPos var2, int var3) {
+        return BiomeColors.getFoliageColor(var1, var2);
     }
 
     @Override
-    public void method_411(World var1, int var2, int var3, int var4, Block var5, int var6) {
-        byte var7 = 1;
-        int var8 = var7 + 1;
-        if (var1.isRegionLoaded(var2 - var8, var3 - var8, var4 - var8, var2 + var8, var3 + var8, var4 + var8)) {
-            for (int var9 = -var7; var9 <= var7; var9++) {
-                for (int var10 = -var7; var10 <= var7; var10++) {
-                    for (int var11 = -var7; var11 <= var7; var11++) {
-                        if (var1.getBlock(var2 + var9, var3 + var10, var4 + var11).getMaterial() == Material.FOLIAGE) {
-                            int var12 = var1.getBlockData(var2 + var9, var3 + var10, var4 + var11);
-                            var1.method_4718(var2 + var9, var3 + var10, var4 + var11, var12 | 8, 4);
+    public void onBreaking(World var1, BlockPos var2, BlockState var3) {
+        byte var4 = 1;
+        int var5 = var4 + 1;
+        int var6 = var2.getX();
+        int var7 = var2.getY();
+        int var8 = var2.getZ();
+        if (var1.isRegionLoaded(new BlockPos(var6 - var5, var7 - var5, var8 - var5), new BlockPos(var6 + var5, var7 + var5, var8 + var5))) {
+            for (int var9 = -var4; var9 <= var4; var9++) {
+                for (int var10 = -var4; var10 <= var4; var10++) {
+                    for (int var11 = -var4; var11 <= var4; var11++) {
+                        BlockPos var12 = var2.add(var9, var10, var11);
+                        BlockState var13 = var1.getBlockState(var12);
+                        if (var13.getBlock().getMaterial() == Material.FOLIAGE && !(Boolean)var13.get(CHECK_DECAY)) {
+                            var1.setBlockState(var12, var13.with(CHECK_DECAY, true), 4);
                         }
                     }
                 }
@@ -82,64 +76,66 @@ public abstract class LeavesBlock extends BaseLeavesBlock {
     }
 
     @Override
-    public void onTick(World var1, int var2, int var3, int var4, Random var5) {
+    public void onScheduledTick(World var1, BlockPos var2, BlockState var3, Random var4) {
         if (!var1.isClient) {
-            int var6 = var1.getBlockData(var2, var3, var4);
-            if ((var6 & 8) != 0 && (var6 & 4) == 0) {
-                byte var7 = 4;
-                int var8 = var7 + 1;
-                byte var9 = 32;
-                int var10 = var9 * var9;
-                int var11 = var9 / 2;
+            if ((Boolean)var3.get(CHECK_DECAY) && (Boolean)var3.get(DECAYABLE)) {
+                byte var5 = 4;
+                int var6 = var5 + 1;
+                int var7 = var2.getX();
+                int var8 = var2.getY();
+                int var9 = var2.getZ();
+                byte var10 = 32;
+                int var11 = var10 * var10;
+                int var12 = var10 / 2;
                 if (this.neighborBlockDecayInfo == null) {
-                    this.neighborBlockDecayInfo = new int[var9 * var9 * var9];
+                    this.neighborBlockDecayInfo = new int[var10 * var10 * var10];
                 }
 
-                if (var1.isRegionLoaded(var2 - var8, var3 - var8, var4 - var8, var2 + var8, var3 + var8, var4 + var8)) {
-                    for (int var12 = -var7; var12 <= var7; var12++) {
-                        for (int var13 = -var7; var13 <= var7; var13++) {
-                            for (int var14 = -var7; var14 <= var7; var14++) {
-                                Block var15 = var1.getBlock(var2 + var12, var3 + var13, var4 + var14);
-                                if (var15 != Blocks.LOG && var15 != Blocks.LOG2) {
-                                    if (var15.getMaterial() == Material.FOLIAGE) {
-                                        this.neighborBlockDecayInfo[(var12 + var11) * var10 + (var13 + var11) * var9 + var14 + var11] = -2;
+                if (var1.isRegionLoaded(new BlockPos(var7 - var6, var8 - var6, var9 - var6), new BlockPos(var7 + var6, var8 + var6, var9 + var6))) {
+                    for (int var13 = -var5; var13 <= var5; var13++) {
+                        for (int var14 = -var5; var14 <= var5; var14++) {
+                            for (int var15 = -var5; var15 <= var5; var15++) {
+                                Block var16 = var1.getBlockState(new BlockPos(var7 + var13, var8 + var14, var9 + var15)).getBlock();
+                                if (var16 != Blocks.LOG && var16 != Blocks.LOG2) {
+                                    if (var16.getMaterial() == Material.FOLIAGE) {
+                                        this.neighborBlockDecayInfo[(var13 + var12) * var11 + (var14 + var12) * var10 + var15 + var12] = -2;
                                     } else {
-                                        this.neighborBlockDecayInfo[(var12 + var11) * var10 + (var13 + var11) * var9 + var14 + var11] = -1;
+                                        this.neighborBlockDecayInfo[(var13 + var12) * var11 + (var14 + var12) * var10 + var15 + var12] = -1;
                                     }
                                 } else {
-                                    this.neighborBlockDecayInfo[(var12 + var11) * var10 + (var13 + var11) * var9 + var14 + var11] = 0;
+                                    this.neighborBlockDecayInfo[(var13 + var12) * var11 + (var14 + var12) * var10 + var15 + var12] = 0;
                                 }
                             }
                         }
                     }
 
-                    for (int var16 = 1; var16 <= 4; var16++) {
-                        for (int var18 = -var7; var18 <= var7; var18++) {
-                            for (int var19 = -var7; var19 <= var7; var19++) {
-                                for (int var20 = -var7; var20 <= var7; var20++) {
-                                    if (this.neighborBlockDecayInfo[(var18 + var11) * var10 + (var19 + var11) * var9 + var20 + var11] == var16 - 1) {
-                                        if (this.neighborBlockDecayInfo[(var18 + var11 - 1) * var10 + (var19 + var11) * var9 + var20 + var11] == -2) {
-                                            this.neighborBlockDecayInfo[(var18 + var11 - 1) * var10 + (var19 + var11) * var9 + var20 + var11] = var16;
+                    for (int var17 = 1; var17 <= 4; var17++) {
+                        for (int var19 = -var5; var19 <= var5; var19++) {
+                            for (int var20 = -var5; var20 <= var5; var20++) {
+                                for (int var21 = -var5; var21 <= var5; var21++) {
+                                    if (this.neighborBlockDecayInfo[(var19 + var12) * var11 + (var20 + var12) * var10 + var21 + var12] == var17 - 1) {
+                                        if (this.neighborBlockDecayInfo[(var19 + var12 - 1) * var11 + (var20 + var12) * var10 + var21 + var12] == -2) {
+                                            this.neighborBlockDecayInfo[(var19 + var12 - 1) * var11 + (var20 + var12) * var10 + var21 + var12] = var17;
                                         }
 
-                                        if (this.neighborBlockDecayInfo[(var18 + var11 + 1) * var10 + (var19 + var11) * var9 + var20 + var11] == -2) {
-                                            this.neighborBlockDecayInfo[(var18 + var11 + 1) * var10 + (var19 + var11) * var9 + var20 + var11] = var16;
+                                        if (this.neighborBlockDecayInfo[(var19 + var12 + 1) * var11 + (var20 + var12) * var10 + var21 + var12] == -2) {
+                                            this.neighborBlockDecayInfo[(var19 + var12 + 1) * var11 + (var20 + var12) * var10 + var21 + var12] = var17;
                                         }
 
-                                        if (this.neighborBlockDecayInfo[(var18 + var11) * var10 + (var19 + var11 - 1) * var9 + var20 + var11] == -2) {
-                                            this.neighborBlockDecayInfo[(var18 + var11) * var10 + (var19 + var11 - 1) * var9 + var20 + var11] = var16;
+                                        if (this.neighborBlockDecayInfo[(var19 + var12) * var11 + (var20 + var12 - 1) * var10 + var21 + var12] == -2) {
+                                            this.neighborBlockDecayInfo[(var19 + var12) * var11 + (var20 + var12 - 1) * var10 + var21 + var12] = var17;
                                         }
 
-                                        if (this.neighborBlockDecayInfo[(var18 + var11) * var10 + (var19 + var11 + 1) * var9 + var20 + var11] == -2) {
-                                            this.neighborBlockDecayInfo[(var18 + var11) * var10 + (var19 + var11 + 1) * var9 + var20 + var11] = var16;
+                                        if (this.neighborBlockDecayInfo[(var19 + var12) * var11 + (var20 + var12 + 1) * var10 + var21 + var12] == -2) {
+                                            this.neighborBlockDecayInfo[(var19 + var12) * var11 + (var20 + var12 + 1) * var10 + var21 + var12] = var17;
                                         }
 
-                                        if (this.neighborBlockDecayInfo[(var18 + var11) * var10 + (var19 + var11) * var9 + (var20 + var11 - 1)] == -2) {
-                                            this.neighborBlockDecayInfo[(var18 + var11) * var10 + (var19 + var11) * var9 + (var20 + var11 - 1)] = var16;
+                                        if (this.neighborBlockDecayInfo[(var19 + var12) * var11 + (var20 + var12) * var10 + (var21 + var12 - 1)] == -2) {
+                                            this.neighborBlockDecayInfo[(var19 + var12) * var11 + (var20 + var12) * var10 + (var21 + var12 - 1)] = var17;
                                         }
 
-                                        if (this.neighborBlockDecayInfo[(var18 + var11) * var10 + (var19 + var11) * var9 + var20 + var11 + 1] == -2) {
-                                            this.neighborBlockDecayInfo[(var18 + var11) * var10 + (var19 + var11) * var9 + var20 + var11 + 1] = var16;
+                                        if (this.neighborBlockDecayInfo[(var19 + var12) * var11 + (var20 + var12) * var10 + var21 + var12 + 1] == -2) {
+                                            this.neighborBlockDecayInfo[(var19 + var12) * var11 + (var20 + var12) * var10 + var21 + var12 + 1] = var17;
                                         }
                                     }
                                 }
@@ -148,11 +144,11 @@ public abstract class LeavesBlock extends BaseLeavesBlock {
                     }
                 }
 
-                int var17 = this.neighborBlockDecayInfo[var11 * var10 + var11 * var9 + var11];
-                if (var17 >= 0) {
-                    var1.method_4718(var2, var3, var4, var6 & -9, 4);
+                int var18 = this.neighborBlockDecayInfo[var12 * var11 + var12 * var10 + var12];
+                if (var18 >= 0) {
+                    var1.setBlockState(var2, var3.with(CHECK_DECAY, false), 4);
                 } else {
-                    this.method_326(var1, var2, var3, var4);
+                    this.breakBlock(var1, var2);
                 }
             }
         }
@@ -160,18 +156,18 @@ public abstract class LeavesBlock extends BaseLeavesBlock {
 
     @Environment(EnvType.CLIENT)
     @Override
-    public void spawnParticles(World var1, int var2, int var3, int var4, Random var5) {
-        if (var1.isBeingRainedOn(var2, var3 + 1, var4) && !World.canBuildOnTopOfBlock(var1, var2, var3 - 1, var4) && var5.nextInt(15) == 1) {
-            double var6 = var2 + var5.nextFloat();
-            double var8 = var3 - 0.05;
-            double var10 = var4 + var5.nextFloat();
-            var1.spawnParticle("dripWater", var6, var8, var10, 0.0, 0.0, 0.0);
+    public void randomDisplayTick(World var1, BlockPos var2, BlockState var3, Random var4) {
+        if (var1.hasRain(var2.up()) && !World.isOpaque(var1, var2.down()) && var4.nextInt(15) == 1) {
+            double var5 = var2.getX() + var4.nextFloat();
+            double var7 = var2.getY() - 0.05;
+            double var9 = var2.getZ() + var4.nextFloat();
+            var1.addParticle(ParticleType.WATER_DRIP, var5, var7, var9, 0.0, 0.0, 0.0);
         }
     }
 
-    private void method_326(World var1, int var2, int var3, int var4) {
-        this.canStayPlaced(var1, var2, var3, var4, var1.getBlockData(var2, var3, var4), 0);
-        var1.method_4722(var2, var3, var4);
+    private void breakBlock(World var1, BlockPos var2) {
+        this.dropAsItem(var1, var2, var1.getBlockState(var2), 0);
+        var1.setAir(var2);
     }
 
     @Override
@@ -180,58 +176,43 @@ public abstract class LeavesBlock extends BaseLeavesBlock {
     }
 
     @Override
-    public Item method_398(int var1, Random var2, int var3) {
+    public Item getDropItem(BlockState var1, Random var2, int var3) {
         return Item.fromBlock(Blocks.SAPLING);
     }
 
     @Override
-    public void method_410(World var1, int var2, int var3, int var4, int var5, float var6, int var7) {
+    public void randomDropAsItem(World var1, BlockPos var2, BlockState var3, float var4, int var5) {
         if (!var1.isClient) {
-            int var8 = this.method_6491(var5);
-            if (var7 > 0) {
-                var8 -= 2 << var7;
-                if (var8 < 10) {
-                    var8 = 10;
+            int var6 = this.getSaplingDropChance(var3);
+            if (var5 > 0) {
+                var6 -= 2 << var5;
+                if (var6 < 10) {
+                    var6 = 10;
                 }
             }
 
-            if (var1.random.nextInt(var8) == 0) {
-                Item var9 = this.method_398(var5, var1.random, var7);
-                this.method_422(var1, var2, var3, var4, new ItemStack(var9, 1, this.method_431(var5)));
+            if (var1.random.nextInt(var6) == 0) {
+                Item var7 = this.getDropItem(var3, var1.random, var5);
+                onBlockBreak(var1, var2, new ItemStack(var7, 1, this.getMeta(var3)));
             }
 
-            var8 = 200;
-            if (var7 > 0) {
-                var8 -= 10 << var7;
-                if (var8 < 40) {
-                    var8 = 40;
+            var6 = 200;
+            if (var5 > 0) {
+                var6 -= 10 << var5;
+                if (var6 < 40) {
+                    var6 = 40;
                 }
             }
 
-            this.method_6492(var1, var2, var3, var4, var5, var8);
+            this.dropApple(var1, var2, var3, var6);
         }
     }
 
-    protected void method_6492(World var1, int var2, int var3, int var4, int var5, int var6) {
+    protected void dropApple(World var1, BlockPos var2, BlockState var3, int var4) {
     }
 
-    protected int method_6491(int var1) {
+    protected int getSaplingDropChance(BlockState var1) {
         return 20;
-    }
-
-    @Override
-    public void method_424(World var1, PlayerEntity var2, int var3, int var4, int var5, int var6) {
-        if (!var1.isClient && var2.getMainHandStack() != null && var2.getMainHandStack().getItem() == Items.SHEARS) {
-            var2.incrementStat(Stats.BLOCK_STATS[Block.getIdByBlock(this)], 1);
-            this.method_422(var1, var3, var4, var5, new ItemStack(Item.fromBlock(this), 1, var6 & 3));
-        } else {
-            super.method_424(var1, var2, var3, var4, var5, var6);
-        }
-    }
-
-    @Override
-    public int method_431(int var1) {
-        return var1 & 3;
     }
 
     @Override
@@ -240,20 +221,23 @@ public abstract class LeavesBlock extends BaseLeavesBlock {
     }
 
     @Override
-    protected ItemStack method_448(int var1) {
-        return new ItemStack(Item.fromBlock(this), 1, var1 & 3);
+    public boolean isLeafBlock() {
+        return false;
     }
 
     @Environment(EnvType.CLIENT)
-    @Override
-    public abstract Texture getTexture(int side, int blockData);
-
-    @Environment(EnvType.CLIENT)
     public void setGraphics(boolean var1) {
+        this.fancyGraphicsStatus = var1;
         this.fancyGraphics = var1;
         this.fancyIndex = var1 ? 0 : 1;
     }
 
-    public abstract String[] method_6493();
+    @Environment(EnvType.CLIENT)
+    @Override
+    public RenderLayer getRenderLayerType() {
+        return this.fancyGraphicsStatus ? RenderLayer.CUTOUT_MIPPED : RenderLayer.SOLID;
+    }
+
+    public abstract class_2202 method_8805(int i);
 }
 

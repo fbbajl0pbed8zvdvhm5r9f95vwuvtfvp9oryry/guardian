@@ -6,7 +6,7 @@ import net.minecraft.network.Packet;
 import net.minecraft.network.listener.ClientPlayPacketListener;
 import net.minecraft.util.PacketByteBuf;
 
-public class HealthUpdateS2CPacket extends Packet {
+public class HealthUpdateS2CPacket implements Packet {
     private float barProgress;
     private int xpLevel;
     private float saturation;
@@ -23,14 +23,14 @@ public class HealthUpdateS2CPacket extends Packet {
     @Override
     public void read(PacketByteBuf var1) {
         this.barProgress = var1.readFloat();
-        this.xpLevel = var1.readShort();
+        this.xpLevel = var1.readVarInt();
         this.saturation = var1.readFloat();
     }
 
     @Override
     public void write(PacketByteBuf var1) {
         var1.writeFloat(this.barProgress);
-        var1.writeShort(this.xpLevel);
+        var1.writeVarInt(this.xpLevel);
         var1.writeFloat(this.saturation);
     }
 

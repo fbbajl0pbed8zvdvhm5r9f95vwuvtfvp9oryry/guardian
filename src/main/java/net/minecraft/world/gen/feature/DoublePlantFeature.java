@@ -1,31 +1,31 @@
 package net.minecraft.world.gen.feature;
 
 import java.util.Random;
+import net.minecraft.class_2184;
 import net.minecraft.block.Blocks;
+import net.minecraft.util.math.BlockPos;
 import net.minecraft.world.World;
 
 public class DoublePlantFeature extends Feature {
-    private int field_7523;
+    private class_2184 field_10148;
 
-    public void method_6550(int var1) {
-        this.field_7523 = var1;
+    public void method_9207(class_2184 var1) {
+        this.field_10148 = var1;
     }
 
     @Override
-    public boolean method_4028(World var1, Random var2, int var3, int var4, int var5) {
-        boolean var6 = false;
+    public boolean generate(World var1, Random var2, BlockPos var3) {
+        boolean var4 = false;
 
-        for (int var7 = 0; var7 < 64; var7++) {
-            int var8 = var3 + var2.nextInt(8) - var2.nextInt(8);
-            int var9 = var4 + var2.nextInt(4) - var2.nextInt(4);
-            int var10 = var5 + var2.nextInt(8) - var2.nextInt(8);
-            if (var1.isAir(var8, var9, var10) && (!var1.dimension.hasNoSkylight || var9 < 254) && Blocks.DOUBLE_PLANT.canPlaceBlockAt(var1, var8, var9, var10)) {
-                Blocks.DOUBLE_PLANT.method_6476(var1, var8, var9, var10, this.field_7523, 2);
-                var6 = true;
+        for (int var5 = 0; var5 < 64; var5++) {
+            BlockPos var6 = var3.add(var2.nextInt(8) - var2.nextInt(8), var2.nextInt(4) - var2.nextInt(4), var2.nextInt(8) - var2.nextInt(8));
+            if (var1.isAir(var6) && (!var1.dimension.hasNoSkylight() || var6.getY() < 254) && Blocks.DOUBLE_PLANT.canBePlacedAtPos(var1, var6)) {
+                Blocks.DOUBLE_PLANT.method_8752(var1, var6, this.field_10148, 2);
+                var4 = true;
             }
         }
 
-        return var6;
+        return var4;
     }
 }
 

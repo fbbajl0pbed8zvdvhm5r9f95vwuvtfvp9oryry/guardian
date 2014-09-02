@@ -23,8 +23,9 @@ public class NbtString extends NbtElement {
     }
 
     @Override
-    void read(DataInput var1, int var2) {
+    void read(DataInput var1, int var2, PositionTracker var3) {
         this.value = var1.readUTF();
+        var3.add(16 * this.value.length());
     }
 
     @Override
@@ -34,12 +35,17 @@ public class NbtString extends NbtElement {
 
     @Override
     public String toString() {
-        return "\"" + this.value + "\"";
+        return "\"" + this.value.replace("\"", "\\\"") + "\"";
     }
 
     @Override
     public NbtElement copy() {
         return new NbtString(this.value);
+    }
+
+    @Override
+    public boolean isEmpty() {
+        return this.value.isEmpty();
     }
 
     @Override

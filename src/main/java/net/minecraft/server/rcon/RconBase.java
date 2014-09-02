@@ -1,9 +1,9 @@
 package net.minecraft.server.rcon;
 
+import com.google.common.collect.Lists;
 import java.io.IOException;
 import java.net.DatagramSocket;
 import java.net.ServerSocket;
-import java.util.ArrayList;
 import java.util.List;
 import java.util.concurrent.atomic.AtomicInteger;
 import net.fabricmc.api.EnvType;
@@ -18,8 +18,8 @@ public abstract class RconBase implements Runnable {
     protected final String description;
     protected Thread rconThread;
     protected int field_2932 = 5;
-    protected List sockets = new ArrayList();
-    protected List serverSockets = new ArrayList();
+    protected List sockets = Lists.newArrayList();
+    protected List serverSockets = Lists.newArrayList();
 
     protected RconBase(DedicatedServer var1, String var2) {
         this.server = var1;

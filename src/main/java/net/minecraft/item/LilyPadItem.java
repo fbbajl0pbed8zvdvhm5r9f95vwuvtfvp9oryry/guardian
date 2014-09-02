@@ -2,12 +2,16 @@ package net.minecraft.item;
 
 import net.fabricmc.api.EnvType;
 import net.fabricmc.api.Environment;
+import net.minecraft.block.AbstractFluidBlock;
 import net.minecraft.block.Block;
+import net.minecraft.block.BlockState;
 import net.minecraft.block.Blocks;
 import net.minecraft.block.material.Material;
 import net.minecraft.entity.player.PlayerEntity;
+import net.minecraft.stat.Stats;
 import net.minecraft.util.hit.BlockHitResult;
 import net.minecraft.util.hit.HitResultType;
+import net.minecraft.util.math.BlockPos;
 import net.minecraft.world.World;
 
 public class LilyPadItem extends GrassBlockItem {
@@ -23,24 +27,24 @@ public class LilyPadItem extends GrassBlockItem {
         }
 
         if (var4.hitResult == HitResultType.BLOCK) {
-            int var5 = var4.x;
-            int var6 = var4.y;
-            int var7 = var4.z;
-            if (!var2.method_3637(var3, var5, var6, var7)) {
+            BlockPos var5 = var4.getBlockPos();
+            if (!var2.canPlayerModifyAt(var3, var5)) {
                 return var1;
             }
 
-            if (!var3.method_4570(var5, var6, var7, var4.side, var1)) {
+            if (!var3.canModify(var5.offset(var4.direction), var4.direction, var1)) {
                 return var1;
             }
 
-            if (var2.getBlock(var5, var6, var7).getMaterial() == Material.WATER && var2.getBlockData(var5, var6, var7) == 0 && var2.isAir(var5, var6 + 1, var7)
-                )
-             {
-                var2.method_4719(var5, var6 + 1, var7, Blocks.LILY_PAD);
+            BlockPos var6 = var5.up();
+            BlockState var7 = var2.getBlockState(var5);
+            if (var7.getBlock().getMaterial() == Material.WATER && (Integer)var7.get(AbstractFluidBlock.LEVEL) == 0 && var2.isAir(var6)) {
+                var2.setBlockState(var6, Blocks.LILY_PAD.getDefaultState());
                 if (!var3.abilities.creativeMode) {
                     var1.count--;
                 }
+
+                var3.incrementStat(Stats.USED[Item.getRawId(this)]);
             }
         }
 
@@ -50,7 +54,7 @@ public class LilyPadItem extends GrassBlockItem {
     @Environment(EnvType.CLIENT)
     @Override
     public int getDisplayColor(ItemStack var1, int var2) {
-        return Blocks.LILY_PAD.method_459(var1.getData());
+        return Blocks.LILY_PAD.getColor(Blocks.LILY_PAD.stateFromData(var1.getData()));
     }
 }
 

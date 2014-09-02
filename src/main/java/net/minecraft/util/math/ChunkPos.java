@@ -42,8 +42,28 @@ public class ChunkPos {
         return (this.z << 4) + 8;
     }
 
-    public Vec3i getCenter(int var1) {
-        return new Vec3i(this.getCenterX(), var1, this.getCenterZ());
+    public int getActualX() {
+        return this.x << 4;
+    }
+
+    public int getActualZ() {
+        return this.z << 4;
+    }
+
+    public int getOppositeX() {
+        return (this.x << 4) + 15;
+    }
+
+    public int getOppositeZ() {
+        return (this.z << 4) + 15;
+    }
+
+    public BlockPos toBlockPos(int var1, int var2, int var3) {
+        return new BlockPos((this.x << 4) + var1, var2, (this.z << 4) + var3);
+    }
+
+    public BlockPos toBlockPos(int var1) {
+        return new BlockPos(this.getCenterX(), var1, this.getCenterZ());
     }
 
     @Override

@@ -8,7 +8,7 @@ import net.minecraft.network.listener.ClientPlayPacketListener;
 import net.minecraft.util.PacketByteBuf;
 import net.minecraft.world.World;
 
-public class EntityStatusS2CPacket extends Packet {
+public class EntityStatusS2CPacket implements Packet {
     private int id;
     private byte status;
 

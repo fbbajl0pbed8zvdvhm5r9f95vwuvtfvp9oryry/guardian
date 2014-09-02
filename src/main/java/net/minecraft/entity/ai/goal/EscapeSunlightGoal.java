@@ -2,7 +2,7 @@ package net.minecraft.entity.ai.goal;
 
 import java.util.Random;
 import net.minecraft.entity.PathAwareEntity;
-import net.minecraft.util.math.MathHelper;
+import net.minecraft.util.math.BlockPos;
 import net.minecraft.util.math.Vec3d;
 import net.minecraft.world.World;
 
@@ -31,7 +31,7 @@ public class EscapeSunlightGoal extends Goal {
             return false;
         }
 
-        if (!this.world.isAboveHighestBlock(MathHelper.floor(this.mob.x), (int)this.mob.boundingBox.minY, MathHelper.floor(this.mob.z))) {
+        if (!this.world.hasDirectSunlight(new BlockPos(this.mob.x, this.mob.getBoundingBox().minY, this.mob.z))) {
             return false;
         }
 
@@ -58,13 +58,12 @@ public class EscapeSunlightGoal extends Goal {
 
     private Vec3d locateShadedPos() {
         Random var1 = this.mob.getRandom();
+        BlockPos var2 = new BlockPos(this.mob.x, this.mob.getBoundingBox().minY, this.mob.z);
 
-        for (int var2 = 0; var2 < 10; var2++) {
-            int var3 = MathHelper.floor(this.mob.x + var1.nextInt(20) - 10.0);
-            int var4 = MathHelper.floor(this.mob.boundingBox.minY + var1.nextInt(6) - 3.0);
-            int var5 = MathHelper.floor(this.mob.z + var1.nextInt(20) - 10.0);
-            if (!this.world.isAboveHighestBlock(var3, var4, var5) && this.mob.method_2683(var3, var4, var5) < 0.0F) {
-                return this.world.method_22399().method_22408(var3, var4, var5);
+        for (int var3 = 0; var3 < 10; var3++) {
+            BlockPos var4 = var2.add(var1.nextInt(20) - 10, var1.nextInt(6) - 3, var1.nextInt(20) - 10);
+            if (!this.world.hasDirectSunlight(var4) && this.mob.getPathfindingFavor(var4) < 0.0F) {
+                return new Vec3d(var4.getX(), var4.getY(), var4.getZ());
             }
         }
 

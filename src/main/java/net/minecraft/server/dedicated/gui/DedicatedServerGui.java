@@ -18,11 +18,11 @@ import javax.swing.text.BadLocationException;
 import javax.swing.text.Document;
 import net.fabricmc.api.EnvType;
 import net.fabricmc.api.Environment;
-import net.minecraft.server.class_2097;
-import net.minecraft.server.class_2098;
-import net.minecraft.server.class_778;
-import net.minecraft.server.class_779;
-import net.minecraft.server.class_780;
+import net.minecraft.class_4934;
+import net.minecraft.class_4935;
+import net.minecraft.class_4937;
+import net.minecraft.class_4938;
+import net.minecraft.class_4939;
 import net.minecraft.server.dedicated.MinecraftDedicatedServer;
 import org.apache.logging.log4j.LogManager;
 import org.apache.logging.log4j.Logger;
@@ -45,7 +45,7 @@ public class DedicatedServerGui extends JComponent {
         var2.pack();
         var2.setLocationRelativeTo(null);
         var2.setVisible(true);
-        var2.addWindowListener(new class_778(var0));
+        var2.addWindowListener(new class_4934(var0));
     }
 
     public DedicatedServerGui(MinecraftDedicatedServer var1) {
@@ -83,12 +83,12 @@ public class DedicatedServerGui extends JComponent {
         var2.setEditable(false);
         var2.setFont(FONT_MONOSPACE);
         JTextField var4 = new JTextField();
-        var4.addActionListener(new class_779(this, var4));
-        var2.addFocusListener(new class_780(this));
+        var4.addActionListener(new class_4935(this, var4));
+        var2.addFocusListener(new class_4937(this));
         var1.add(var3, "Center");
         var1.add(var4, "South");
         var1.setBorder(new TitledBorder(new EtchedBorder(), "Log and chat"));
-        Thread var5 = new Thread(new class_2097(this, var2, var3));
+        Thread var5 = new Thread(new class_4938(this, var2, var3));
         var5.setDaemon(true);
         var5.start();
         return var1;
@@ -96,7 +96,7 @@ public class DedicatedServerGui extends JComponent {
 
     public void appendToConsole(JTextArea var1, JScrollPane var2, String var3) {
         if (!SwingUtilities.isEventDispatchThread()) {
-            SwingUtilities.invokeLater(new class_2098(this, var1, var2, var3));
+            SwingUtilities.invokeLater(new class_4939(this, var1, var2, var3));
         } else {
             Document var4 = var1.getDocument();
             JScrollBar var5 = var2.getVerticalScrollBar();

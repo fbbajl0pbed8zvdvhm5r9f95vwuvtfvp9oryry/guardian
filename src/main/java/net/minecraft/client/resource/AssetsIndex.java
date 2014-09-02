@@ -36,15 +36,17 @@ public class AssetsIndex {
                 if (var7 != null) {
                     for (Entry var9 : var7.entrySet()) {
                         JsonObject var10 = (JsonObject)var9.getValue();
-                        String var11 = "minecraft:" + (String)var9.getKey();
-                        String var12 = JsonHelper.getString(var10, "hash");
-                        File var13 = new File(var3, var12.substring(0, 2) + "/" + var12);
-                        this.index.put(var11, var13);
+                        String var11 = (String)var9.getKey();
+                        String[] var12 = var11.split("/", 2);
+                        String var13 = var12.length == 1 ? var12[0] : var12[0] + ":" + var12[1];
+                        String var14 = JsonHelper.getString(var10, "hash");
+                        File var15 = new File(var3, var14.substring(0, 2) + "/" + var14);
+                        this.index.put(var13, var15);
                     }
                 }
-            } catch (JsonParseException var18) {
+            } catch (JsonParseException var20) {
                 LOGGER.error("Unable to parse resource index file: " + var4);
-            } catch (FileNotFoundException var19) {
+            } catch (FileNotFoundException var21) {
                 LOGGER.error("Can't find the resource index file: " + var4);
             } finally {
                 IOUtils.closeQuietly(var5);

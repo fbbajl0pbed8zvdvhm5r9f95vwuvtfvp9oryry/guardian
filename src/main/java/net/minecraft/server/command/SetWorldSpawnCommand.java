@@ -1,8 +1,11 @@
 package net.minecraft.server.command;
 
+import java.util.List;
 import net.minecraft.command.AbstractCommand;
 import net.minecraft.command.CommandSource;
 import net.minecraft.command.IncorrectUsageException;
+import net.minecraft.network.packet.s2c.play.PlayerSpawnPositionS2CPacket;
+import net.minecraft.server.MinecraftServer;
 import net.minecraft.util.math.BlockPos;
 
 public class SetWorldSpawnCommand extends AbstractCommand {
@@ -23,26 +26,25 @@ public class SetWorldSpawnCommand extends AbstractCommand {
 
     @Override
     public void execute(CommandSource var1, String[] var2) {
-        if (var2.length == 3) {
-            if (var1.getWorld() == null) {
-                throw new IncorrectUsageException("commands.setworldspawn.usage");
-            }
-
-            int var3 = 0;
-            int var4 = getClampedInt(var1, var2[var3++], -30000000, 30000000);
-            int var5 = getClampedInt(var1, var2[var3++], 0, 256);
-            int var6 = getClampedInt(var1, var2[var3++], -30000000, 30000000);
-            var1.getWorld().setSpawnPos(var4, var5, var6);
-            method_2890(var1, "commands.setworldspawn.success", var4, var5, var6);
+        BlockPos var3;
+        if (var2.length == 0) {
+            var3 = getAsPlayer(var1).getBlockPos();
         } else {
-            if (var2.length != 0) {
+            if (var2.length != 3 || var1.getWorld() == null) {
                 throw new IncorrectUsageException("commands.setworldspawn.usage");
             }
 
-            BlockPos var10 = getAsPlayer(var1).getPosition();
-            var1.getWorld().setSpawnPos(var10.x, var10.y, var10.z);
-            method_2890(var1, "commands.setworldspawn.success", var10.x, var10.y, var10.z);
+            var3 = getBlockPos(var1, var2, 0, true);
         }
+
+        var1.getWorld().setSpawnPos(var3);
+        MinecraftServer.getServer().getPlayerManager().sendToAll(new PlayerSpawnPositionS2CPacket(var3));
+        run(var1, this, "commands.setworldspawn.success", var3.getX(), var3.getY(), var3.getZ());
+    }
+
+    @Override
+    public List getAutoCompleteHints(CommandSource var1, String[] var2, BlockPos var3) {
+        return var2.length > 0 && var2.length <= 3 ? method_10707(var2, 0, var3) : null;
     }
 }
 

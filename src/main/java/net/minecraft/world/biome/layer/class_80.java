@@ -106,7 +106,7 @@ public class class_80 extends Layer {
     }
 
     private boolean method_6604(int var1) {
-        return Biome.byId(var1) != null && Biome.byId(var1) instanceof MesaBiome;
+        return Biome.byId(var1) instanceof MesaBiome;
     }
 }
 

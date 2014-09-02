@@ -2,51 +2,60 @@ package net.minecraft.network.packet.s2c.play;
 
 import net.fabricmc.api.EnvType;
 import net.fabricmc.api.Environment;
+import net.minecraft.class_2584;
 import net.minecraft.network.Packet;
 import net.minecraft.network.listener.ClientPlayPacketListener;
+import net.minecraft.scoreboard.ScoreboardObjective;
 import net.minecraft.scoreboard.ScoreboardPlayerScore;
 import net.minecraft.util.PacketByteBuf;
 
-public class ScoreboardPlayerUpdateS2CPacket extends Packet {
+public class ScoreboardPlayerUpdateS2CPacket implements Packet {
     private String playerName = "";
     private String objectiveName = "";
     private int score;
-    private int field_8737;
+    private class_2584 field_11673;
 
     public ScoreboardPlayerUpdateS2CPacket() {
     }
 
-    public ScoreboardPlayerUpdateS2CPacket(ScoreboardPlayerScore var1, int var2) {
+    public ScoreboardPlayerUpdateS2CPacket(ScoreboardPlayerScore var1) {
         this.playerName = var1.getPlayerName();
         this.objectiveName = var1.getObjective().getName();
         this.score = var1.getScore();
-        this.field_8737 = var2;
+        this.field_11673 = class_2584.CHANGE;
     }
 
     public ScoreboardPlayerUpdateS2CPacket(String var1) {
         this.playerName = var1;
         this.objectiveName = "";
         this.score = 0;
-        this.field_8737 = 1;
+        this.field_11673 = class_2584.REMOVE;
+    }
+
+    public ScoreboardPlayerUpdateS2CPacket(String var1, ScoreboardObjective var2) {
+        this.playerName = var1;
+        this.objectiveName = var2.getName();
+        this.score = 0;
+        this.field_11673 = class_2584.REMOVE;
     }
 
     @Override
     public void read(PacketByteBuf var1) {
-        this.playerName = var1.readString(16);
-        this.field_8737 = var1.readByte();
-        if (this.field_8737 != 1) {
-            this.objectiveName = var1.readString(16);
-            this.score = var1.readInt();
+        this.playerName = var1.readString(40);
+        this.field_11673 = (class_2584)var1.readEnumConstant(class_2584.class);
+        this.objectiveName = var1.readString(16);
+        if (this.field_11673 != class_2584.REMOVE) {
+            this.score = var1.readVarInt();
         }
     }
 
     @Override
     public void write(PacketByteBuf var1) {
-        var1.method_7423(this.playerName);
-        var1.writeByte(this.field_8737);
-        if (this.field_8737 != 1) {
-            var1.method_7423(this.objectiveName);
-            var1.writeInt(this.score);
+        var1.writeString(this.playerName);
+        var1.writeEnum(this.field_11673);
+        var1.writeString(this.objectiveName);
+        if (this.field_11673 != class_2584.REMOVE) {
+            var1.writeVarInt(this.score);
         }
     }
 
@@ -70,8 +79,8 @@ public class ScoreboardPlayerUpdateS2CPacket extends Packet {
     }
 
     @Environment(EnvType.CLIENT)
-    public int method_7897() {
-        return this.field_8737;
+    public class_2584 method_7897() {
+        return this.field_11673;
     }
 }
 

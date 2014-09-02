@@ -12,7 +12,7 @@ public class MushroomBiome extends Biome {
         this.biomeDecorator.grassPerChunk = -100;
         this.biomeDecorator.mushroomsPerChunk = 1;
         this.biomeDecorator.hugeMushroomsPerChunk = 1;
-        this.field_7204 = Blocks.MYCELIUM;
+        this.topBlock = Blocks.MYCELIUM.getDefaultState();
         this.monsterEntries.clear();
         this.passiveEntries.clear();
         this.waterEntries.clear();

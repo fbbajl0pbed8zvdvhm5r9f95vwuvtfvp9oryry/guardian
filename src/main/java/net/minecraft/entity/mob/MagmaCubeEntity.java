@@ -2,6 +2,7 @@ package net.minecraft.entity.mob;
 
 import net.fabricmc.api.EnvType;
 import net.fabricmc.api.Environment;
+import net.minecraft.client.particle.ParticleType;
 import net.minecraft.entity.attribute.EntityAttributes;
 import net.minecraft.item.Item;
 import net.minecraft.item.Items;
@@ -22,10 +23,14 @@ public class MagmaCubeEntity extends SlimeEntity {
 
     @Override
     public boolean canSpawn() {
-        return this.world.difficulty != Difficulty.PEACEFUL
-            && this.world.hasEntityIn(this.boundingBox)
-            && this.world.doesBoxCollide(this, this.boundingBox).isEmpty()
-            && !this.world.containsFluid(this.boundingBox);
+        return this.world.getGlobalDifficulty() != Difficulty.PEACEFUL;
+    }
+
+    @Override
+    public boolean hasNoSpawnCollisions() {
+        return this.world.hasEntityIn(this.getBoundingBox(), this)
+            && this.world.doesBoxCollide(this, this.getBoundingBox()).isEmpty()
+            && !this.world.containsFluid(this.getBoundingBox());
     }
 
     @Override
@@ -45,8 +50,8 @@ public class MagmaCubeEntity extends SlimeEntity {
     }
 
     @Override
-    protected String method_3090() {
-        return "flame";
+    protected ParticleType getParticles() {
+        return ParticleType.FIRE;
     }
 
     @Override
@@ -96,7 +101,13 @@ public class MagmaCubeEntity extends SlimeEntity {
     }
 
     @Override
-    protected void method_2490(float var1) {
+    protected void method_10979() {
+        this.velocityY = 0.22F + this.getSize() * 0.05F;
+        this.velocityDirty = true;
+    }
+
+    @Override
+    public void handleFallDamage(float var1, float var2) {
     }
 
     @Override
@@ -112,11 +123,6 @@ public class MagmaCubeEntity extends SlimeEntity {
     @Override
     protected String getSound() {
         return this.getSize() > 1 ? "mob.magmacube.big" : "mob.magmacube.small";
-    }
-
-    @Override
-    public boolean method_2469() {
-        return false;
     }
 
     @Override

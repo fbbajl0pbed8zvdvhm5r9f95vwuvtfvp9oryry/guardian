@@ -1,6 +1,6 @@
 package net.minecraft.entity.damage;
 
-import java.util.ArrayList;
+import com.google.common.collect.Lists;
 import java.util.List;
 import net.minecraft.block.Block;
 import net.minecraft.block.Blocks;
@@ -10,10 +10,10 @@ import net.minecraft.entity.player.PlayerEntity;
 import net.minecraft.item.ItemStack;
 import net.minecraft.text.Text;
 import net.minecraft.text.TranslatableText;
-import net.minecraft.util.math.MathHelper;
+import net.minecraft.util.math.BlockPos;
 
 public class DamageTracker {
-    private final List recentDamage = new ArrayList();
+    private final List recentDamage = Lists.newArrayList();
     private final LivingEntity entity;
     private int ageOnLastDamage;
     private int ageOnLastAttacked;
@@ -29,9 +29,7 @@ public class DamageTracker {
     public void setFallDeathSuffix() {
         this.clearFallDeathSuffix();
         if (this.entity.isClimbing()) {
-            Block var1 = this.entity
-                .world
-                .getBlock(MathHelper.floor(this.entity.x), MathHelper.floor(this.entity.boundingBox.minY), MathHelper.floor(this.entity.z));
+            Block var1 = this.entity.world.getBlockState(new BlockPos(this.entity.x, this.entity.getBoundingBox().minY, this.entity.z)).getBlock();
             if (var1 == Blocks.LADDER) {
                 this.fallDeathSuffix = "ladder";
             } else if (var1 == Blocks.VINE) {
@@ -154,6 +152,10 @@ public class DamageTracker {
         return var1.getFallDeathSuffix() == null ? "generic" : var1.getFallDeathSuffix();
     }
 
+    public int getTimeSinceLastAttack() {
+        return this.recentlyAttacked ? this.entity.ticksAlive - this.ageOnLastAttacked : this.ageOnLastUpdate - this.ageOnLastAttacked;
+    }
+
     private void clearFallDeathSuffix() {
         this.fallDeathSuffix = null;
     }
@@ -171,6 +173,10 @@ public class DamageTracker {
 
             this.recentDamage.clear();
         }
+    }
+
+    public LivingEntity getEntity() {
+        return this.entity;
     }
 }
 

@@ -3,7 +3,9 @@ package net.minecraft.entity.projectile;
 import net.minecraft.block.Blocks;
 import net.minecraft.entity.LivingEntity;
 import net.minecraft.entity.damage.DamageSource;
+import net.minecraft.entity.mob.MobEntity;
 import net.minecraft.util.hit.BlockHitResult;
+import net.minecraft.util.math.BlockPos;
 import net.minecraft.world.World;
 
 public class SmallFireballEntity extends ExplosiveProjectileEntity {
@@ -26,35 +28,24 @@ public class SmallFireballEntity extends ExplosiveProjectileEntity {
     protected void onEntityHit(BlockHitResult var1) {
         if (!this.world.isClient) {
             if (var1.entity != null) {
-                if (!var1.entity.isFireImmune() && var1.entity.damage(DamageSource.fire(this, this.target), 5.0F)) {
-                    var1.entity.setOnFireFor(5);
+                boolean var2 = var1.entity.damage(DamageSource.fire(this, this.target), 5.0F);
+                if (var2) {
+                    this.dealDamage(this.target, var1.entity);
+                    if (!var1.entity.isFireImmune()) {
+                        var1.entity.setOnFireFor(5);
+                    }
                 }
             } else {
-                int var2 = var1.x;
-                int var3 = var1.y;
-                int var4 = var1.z;
-                switch (var1.side) {
-                    case 0:
-                        var3--;
-                        break;
-                    case 1:
-                        var3++;
-                        break;
-                    case 2:
-                        var4--;
-                        break;
-                    case 3:
-                        var4++;
-                        break;
-                    case 4:
-                        var2--;
-                        break;
-                    case 5:
-                        var2++;
+                boolean var4 = true;
+                if (this.target != null && this.target instanceof MobEntity) {
+                    var4 = this.world.getGameRules().getBoolean("mobGriefing");
                 }
 
-                if (this.world.isAir(var2, var3, var4)) {
-                    this.world.method_4719(var2, var3, var4, Blocks.FIRE);
+                if (var4) {
+                    BlockPos var3 = var1.getBlockPos().offset(var1.direction);
+                    if (this.world.isAir(var3)) {
+                        this.world.setBlockState(var3, Blocks.FIRE.getDefaultState());
+                    }
                 }
             }
 

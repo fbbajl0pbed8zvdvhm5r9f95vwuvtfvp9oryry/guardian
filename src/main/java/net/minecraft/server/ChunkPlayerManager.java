@@ -1,6 +1,6 @@
 package net.minecraft.server;
 
-import java.util.ArrayList;
+import com.google.common.collect.Lists;
 import java.util.List;
 import net.minecraft.block.entity.BlockEntity;
 import net.minecraft.entity.player.ServerPlayerEntity;
@@ -8,6 +8,7 @@ import net.minecraft.network.Packet;
 import net.minecraft.network.packet.s2c.play.BlockUpdateS2CPacket;
 import net.minecraft.network.packet.s2c.play.ChunkDataS2CPacket;
 import net.minecraft.network.packet.s2c.play.ChunkDeltaUpdateS2CPacket;
+import net.minecraft.util.math.BlockPos;
 import net.minecraft.util.math.ChunkPos;
 import net.minecraft.world.chunk.Chunk;
 
@@ -21,7 +22,7 @@ class ChunkPlayerManager {
 
     public ChunkPlayerManager(PlayerWorldManager var1, int var2, int var3) {
         this.playerWorldManager = var1;
-        this.players = new ArrayList();
+        this.players = Lists.newArrayList();
         this.field_8887 = new short[64];
         this.chunkPos = new ChunkPos(var2, var3);
         var1.getWorld().chunkCache.getOrGenerateChunk(var2, var3);
@@ -68,7 +69,7 @@ class ChunkPlayerManager {
     }
 
     private void method_8121(Chunk var1) {
-        var1.inhabitedTime = var1.inhabitedTime + (PlayerWorldManager.getWorld(this.playerWorldManager).getLastUpdateTime() - this.field_8890);
+        var1.setInhabitedTime(var1.getInhabitedTime() + PlayerWorldManager.getWorld(this.playerWorldManager).getLastUpdateTime() - this.field_8890);
         this.field_8890 = PlayerWorldManager.getWorld(this.playerWorldManager).getLastUpdateTime();
     }
 
@@ -103,12 +104,13 @@ class ChunkPlayerManager {
     public void method_8125() {
         if (this.field_8888 != 0) {
             if (this.field_8888 == 1) {
-                int var1 = this.chunkPos.x * 16 + (this.field_8887[0] >> 12 & 15);
+                int var1 = (this.field_8887[0] >> 12 & 15) + this.chunkPos.x * 16;
                 int var2 = this.field_8887[0] & 255;
-                int var3 = this.chunkPos.z * 16 + (this.field_8887[0] >> 8 & 15);
-                this.method_8122(new BlockUpdateS2CPacket(var1, var2, var3, PlayerWorldManager.getWorld(this.playerWorldManager)));
-                if (PlayerWorldManager.getWorld(this.playerWorldManager).getBlock(var1, var2, var3).hasBlockEntity()) {
-                    this.method_8120(PlayerWorldManager.getWorld(this.playerWorldManager).getBlockEntity(var1, var2, var3));
+                int var3 = (this.field_8887[0] >> 8 & 15) + this.chunkPos.z * 16;
+                BlockPos var4 = new BlockPos(var1, var2, var3);
+                this.method_8122(new BlockUpdateS2CPacket(PlayerWorldManager.getWorld(this.playerWorldManager), var4));
+                if (PlayerWorldManager.getWorld(this.playerWorldManager).getBlockState(var4).getBlock().hasBlockEntity()) {
+                    this.method_8120(PlayerWorldManager.getWorld(this.playerWorldManager).getBlockEntity(var4));
                 }
             } else if (this.field_8888 == 64) {
                 int var7 = this.chunkPos.x * 16;
@@ -121,8 +123,8 @@ class ChunkPlayerManager {
 
                 for (int var11 = 0; var11 < 16; var11++) {
                     if ((this.field_8889 & 1 << var11) != 0) {
-                        int var4 = var11 << 4;
-                        List var5 = PlayerWorldManager.getWorld(this.playerWorldManager).method_2134(var7, var4, var9, var7 + 16, var4 + 16, var9 + 16);
+                        int var13 = var11 << 4;
+                        List var5 = PlayerWorldManager.getWorld(this.playerWorldManager).method_2134(var7, var13, var9, var7 + 16, var13 + 16, var9 + 16);
 
                         for (int var6 = 0; var6 < var5.size(); var6++) {
                             this.method_8120((BlockEntity)var5.get(var6));
@@ -137,11 +139,12 @@ class ChunkPlayerManager {
                 );
 
                 for (int var8 = 0; var8 < this.field_8888; var8++) {
-                    int var10 = this.chunkPos.x * 16 + (this.field_8887[var8] >> 12 & 15);
+                    int var10 = (this.field_8887[var8] >> 12 & 15) + this.chunkPos.x * 16;
                     int var12 = this.field_8887[var8] & 255;
-                    int var13 = this.chunkPos.z * 16 + (this.field_8887[var8] >> 8 & 15);
-                    if (PlayerWorldManager.getWorld(this.playerWorldManager).getBlock(var10, var12, var13).hasBlockEntity()) {
-                        this.method_8120(PlayerWorldManager.getWorld(this.playerWorldManager).getBlockEntity(var10, var12, var13));
+                    int var14 = (this.field_8887[var8] >> 8 & 15) + this.chunkPos.z * 16;
+                    BlockPos var15 = new BlockPos(var10, var12, var14);
+                    if (PlayerWorldManager.getWorld(this.playerWorldManager).getBlockState(var15).getBlock().hasBlockEntity()) {
+                        this.method_8120(PlayerWorldManager.getWorld(this.playerWorldManager).getBlockEntity(var15));
                     }
                 }
             }

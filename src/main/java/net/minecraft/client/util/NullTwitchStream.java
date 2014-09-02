@@ -49,6 +49,10 @@ public class NullTwitchStream implements TwitchStreamProvider {
     }
 
     @Override
+    public void method_10470(StreamMetadata var1, long var2, long var4) {
+    }
+
+    @Override
     public boolean isPaused() {
         return false;
     }

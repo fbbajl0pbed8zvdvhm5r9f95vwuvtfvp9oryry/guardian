@@ -2,22 +2,25 @@ package net.minecraft.world.level;
 
 import net.fabricmc.api.EnvType;
 import net.fabricmc.api.Environment;
+import net.minecraft.class_4706;
+import net.minecraft.class_4707;
+import net.minecraft.class_4708;
+import net.minecraft.class_4709;
+import net.minecraft.class_4710;
+import net.minecraft.class_4711;
+import net.minecraft.class_4712;
+import net.minecraft.class_4713;
+import net.minecraft.class_4714;
 import net.minecraft.nbt.NbtCompound;
 import net.minecraft.server.MinecraftServer;
 import net.minecraft.util.crash.CrashReportSection;
-import net.minecraft.util.crash.provider.world.LevelDimensionProvider;
-import net.minecraft.util.crash.provider.world.LevelGameModeProvider;
-import net.minecraft.util.crash.provider.world.LevelGeneratorOptionsProvider;
-import net.minecraft.util.crash.provider.world.LevelGeneratorProvider;
-import net.minecraft.util.crash.provider.world.LevelSeedProvider;
-import net.minecraft.util.crash.provider.world.LevelSpawnLocationProvider;
-import net.minecraft.util.crash.provider.world.LevelStorageVersionProvider;
-import net.minecraft.util.crash.provider.world.LevelTimeProvider;
-import net.minecraft.util.crash.provider.world.LevelWeatherProvider;
+import net.minecraft.util.math.BlockPos;
+import net.minecraft.world.Difficulty;
 import net.minecraft.world.GameMode;
 import net.minecraft.world.GameRuleManager;
 
 public class LevelProperties {
+    public static final Difficulty NORMAL_DIFFICULTY = Difficulty.NORMAL;
     private long seed;
     private LevelGeneratorType levelGeneratorType = LevelGeneratorType.DEFAULT;
     private String generatorOptions = "";
@@ -32,6 +35,7 @@ public class LevelProperties {
     private int dimension;
     private String levelName;
     private int version;
+    private int clearWeatherTime;
     private boolean raining;
     private int rainTime;
     private boolean thundering;
@@ -41,6 +45,17 @@ public class LevelProperties {
     private boolean hardcore;
     private boolean allowCommands;
     private boolean initialized;
+    private Difficulty difficulty;
+    private boolean difficultyLocked;
+    private double borderCenterX = 0.0;
+    private double borderCenterZ = 0.0;
+    private double borderSize = 6.0E7;
+    private long borderSizeLerpTime = 0L;
+    private double borderSizeLerpTarget = 0.0;
+    private double borderSafeZone = 5.0;
+    private double borderDamagePerBlock = 0.2;
+    private int borderWarningBlocks = 5;
+    private int borderWarningTime = 15;
     private GameRuleManager gameRules = new GameRuleManager();
 
     protected LevelProperties() {
@@ -88,6 +103,7 @@ public class LevelProperties {
         this.sizeOnDisk = var1.getLong("SizeOnDisk");
         this.levelName = var1.getString("LevelName");
         this.version = var1.getInt("version");
+        this.clearWeatherTime = var1.getInt("clearWeatherTime");
         this.rainTime = var1.getInt("rainTime");
         this.raining = var1.getBoolean("raining");
         this.thunderTime = var1.getInt("thunderTime");
@@ -113,18 +129,67 @@ public class LevelProperties {
         if (var1.contains("GameRules", 10)) {
             this.gameRules.setNbt(var1.getCompound("GameRules"));
         }
+
+        if (var1.contains("Difficulty", 99)) {
+            this.difficulty = Difficulty.byOrdinal(var1.getByte("Difficulty"));
+        }
+
+        if (var1.contains("DifficultyLocked", 1)) {
+            this.difficultyLocked = var1.getBoolean("DifficultyLocked");
+        }
+
+        if (var1.contains("BorderCenterX", 99)) {
+            this.borderCenterX = var1.getDouble("BorderCenterX");
+        }
+
+        if (var1.contains("BorderCenterZ", 99)) {
+            this.borderCenterZ = var1.getDouble("BorderCenterZ");
+        }
+
+        if (var1.contains("BorderSize", 99)) {
+            this.borderSize = var1.getDouble("BorderSize");
+        }
+
+        if (var1.contains("BorderSizeLerpTime", 99)) {
+            this.borderSizeLerpTime = var1.getLong("BorderSizeLerpTime");
+        }
+
+        if (var1.contains("BorderSizeLerpTarget", 99)) {
+            this.borderSizeLerpTarget = var1.getDouble("BorderSizeLerpTarget");
+        }
+
+        if (var1.contains("BorderSafeZone", 99)) {
+            this.borderSafeZone = var1.getDouble("BorderSafeZone");
+        }
+
+        if (var1.contains("BorderDamagePerBlock", 99)) {
+            this.borderDamagePerBlock = var1.getDouble("BorderDamagePerBlock");
+        }
+
+        if (var1.contains("BorderWarningBlocks", 99)) {
+            this.borderWarningBlocks = var1.getInt("BorderWarningBlocks");
+        }
+
+        if (var1.contains("BorderWarningTime", 99)) {
+            this.borderWarningTime = var1.getInt("BorderWarningTime");
+        }
     }
 
     public LevelProperties(LevelInfo var1, String var2) {
+        this.copyFrom(var1);
+        this.levelName = var2;
+        this.difficulty = NORMAL_DIFFICULTY;
+        this.initialized = false;
+    }
+
+    public void copyFrom(LevelInfo var1) {
         this.seed = var1.getSeed();
         this.gameMode = var1.method_3758();
         this.structures = var1.hasStructures();
-        this.levelName = var2;
         this.hardcore = var1.isHardcore();
         this.levelGeneratorType = var1.getGeneratorType();
         this.generatorOptions = var1.getGeneratorOptions();
         this.allowCommands = var1.allowCommands();
-        this.initialized = false;
     }
 
     public LevelProperties(LevelProperties var1) {
@@ -152,6 +217,17 @@ public class LevelProperties {
         this.allowCommands = var1.allowCommands;
         this.initialized = var1.initialized;
         this.gameRules = var1.gameRules;
+        this.difficulty = var1.difficulty;
+        this.difficultyLocked = var1.difficultyLocked;
+        this.borderCenterX = var1.borderCenterX;
+        this.borderCenterZ = var1.borderCenterZ;
+        this.borderSize = var1.borderSize;
+        this.borderSizeLerpTime = var1.borderSizeLerpTime;
+        this.borderSizeLerpTarget = var1.borderSizeLerpTarget;
+        this.borderSafeZone = var1.borderSafeZone;
+        this.borderDamagePerBlock = var1.borderDamagePerBlock;
+        this.borderWarningTime = var1.borderWarningTime;
+        this.borderWarningBlocks = var1.borderWarningBlocks;
     }
 
     public NbtCompound toNbt() {
@@ -182,6 +258,7 @@ public class LevelProperties {
         var1.putLong("LastPlayed", MinecraftServer.getTimeMillis());
         var1.putString("LevelName", this.levelName);
         var1.putInt("version", this.version);
+        var1.putInt("clearWeatherTime", this.clearWeatherTime);
         var1.putInt("rainTime", this.rainTime);
         var1.putBoolean("raining", this.raining);
         var1.putInt("thunderTime", this.thunderTime);
@@ -189,6 +266,20 @@ public class LevelProperties {
         var1.putBoolean("hardcore", this.hardcore);
         var1.putBoolean("allowCommands", this.allowCommands);
         var1.putBoolean("initialized", this.initialized);
+        var1.putDouble("BorderCenterX", this.borderCenterX);
+        var1.putDouble("BorderCenterZ", this.borderCenterZ);
+        var1.putDouble("BorderSize", this.borderSize);
+        var1.putLong("BorderSizeLerpTime", this.borderSizeLerpTime);
+        var1.putDouble("BorderSafeZone", this.borderSafeZone);
+        var1.putDouble("BorderDamagePerBlock", this.borderDamagePerBlock);
+        var1.putDouble("BorderSizeLerpTarget", this.borderSizeLerpTarget);
+        var1.putDouble("BorderWarningBlocks", this.borderWarningBlocks);
+        var1.putDouble("BorderWarningTime", this.borderWarningTime);
+        if (this.difficulty != null) {
+            var1.putByte("Difficulty", (byte)this.difficulty.getId());
+        }
+
+        var1.putBoolean("DifficultyLocked", this.difficultyLocked);
         var1.put("GameRules", this.gameRules.getNbt());
         if (var2 != null) {
             var1.put("Player", var2);
@@ -228,8 +319,8 @@ public class LevelProperties {
         return this.playerNbt;
     }
 
-    public int method_225() {
-        return this.dimension;
+    public void setTime(long var1) {
+        this.time = var1;
     }
 
     @Environment(EnvType.CLIENT)
@@ -247,18 +338,14 @@ public class LevelProperties {
         this.spawnZ = var1;
     }
 
-    public void setTime(long var1) {
-        this.time = var1;
-    }
-
     public void setDayTime(long var1) {
         this.timeOfDay = var1;
     }
 
-    public void setSpawnPos(int var1, int var2, int var3) {
-        this.spawnX = var1;
-        this.spawnY = var2;
-        this.spawnZ = var3;
+    public void setSpawnPos(BlockPos var1) {
+        this.spawnX = var1.getX();
+        this.spawnY = var1.getY();
+        this.spawnZ = var1.getZ();
     }
 
     public String getLevelName() {
@@ -277,13 +364,21 @@ public class LevelProperties {
         this.version = var1;
     }
 
-    public boolean isThundering() {
-        return this.thundering;
-    }
-
     @Environment(EnvType.CLIENT)
     public long getLastPlayed() {
         return this.lastPlayed;
+    }
+
+    public int getClearWeatherTime() {
+        return this.clearWeatherTime;
+    }
+
+    public void setClearWeatherTime(int var1) {
+        this.clearWeatherTime = var1;
+    }
+
+    public boolean isThundering() {
+        return this.thundering;
     }
 
     public void setThundering(boolean var1) {
@@ -322,12 +417,20 @@ public class LevelProperties {
         return this.structures;
     }
 
+    public void setStructures(boolean var1) {
+        this.structures = var1;
+    }
+
     public void getGameMode(GameMode var1) {
         this.gameMode = var1;
     }
 
     public boolean isHardcore() {
         return this.hardcore;
+    }
+
+    public void setHardcore(boolean var1) {
+        this.hardcore = var1;
     }
 
     public LevelGeneratorType getGeneratorType() {
@@ -346,6 +449,10 @@ public class LevelProperties {
         return this.allowCommands;
     }
 
+    public void setCheats(boolean var1) {
+        this.allowCommands = var1;
+    }
+
     public boolean isInitialized() {
         return this.initialized;
     }
@@ -358,16 +465,104 @@ public class LevelProperties {
         return this.gameRules;
     }
 
+    public double getBorderCenterX() {
+        return this.borderCenterX;
+    }
+
+    public double getBorderCenterZ() {
+        return this.borderCenterZ;
+    }
+
+    public double getBorderSize() {
+        return this.borderSize;
+    }
+
+    public void setBorderSize(double var1) {
+        this.borderSize = var1;
+    }
+
+    public long getBorderSizeLerpTime() {
+        return this.borderSizeLerpTime;
+    }
+
+    public void setBorderSizeLerpTime(long var1) {
+        this.borderSizeLerpTime = var1;
+    }
+
+    public double getBorderSizeLerpTarget() {
+        return this.borderSizeLerpTarget;
+    }
+
+    public void setBorderSizeLerpTarget(double var1) {
+        this.borderSizeLerpTarget = var1;
+    }
+
+    public void setBorderCenterZ(double var1) {
+        this.borderCenterZ = var1;
+    }
+
+    public void setBorderCenterX(double var1) {
+        this.borderCenterX = var1;
+    }
+
+    public double getSafeZone() {
+        return this.borderSafeZone;
+    }
+
+    public void setSafeZone(double var1) {
+        this.borderSafeZone = var1;
+    }
+
+    public double getBorderDamagePerBlock() {
+        return this.borderDamagePerBlock;
+    }
+
+    public void setBorderDamagePerBlock(double var1) {
+        this.borderDamagePerBlock = var1;
+    }
+
+    public int getBorderWarningBlocks() {
+        return this.borderWarningBlocks;
+    }
+
+    public int getBorderWarningTime() {
+        return this.borderWarningTime;
+    }
+
+    public void setBorderWarningBlocks(int var1) {
+        this.borderWarningBlocks = var1;
+    }
+
+    public void setBorderWarningTime(int var1) {
+        this.borderWarningTime = var1;
+    }
+
+    public Difficulty getDifficulty() {
+        return this.difficulty;
+    }
+
+    public void setDifficulty(Difficulty var1) {
+        this.difficulty = var1;
+    }
+
+    public boolean isDifficultyLocked() {
+        return this.difficultyLocked;
+    }
+
+    public void setDifficultyLocked(boolean var1) {
+        this.difficultyLocked = var1;
+    }
+
     public void addToCrashReport(CrashReportSection var1) {
-        var1.add("Level seed", new LevelSeedProvider(this));
-        var1.add("Level generator", new LevelGeneratorProvider(this));
-        var1.add("Level generator options", new LevelGeneratorOptionsProvider(this));
-        var1.add("Level spawn location", new LevelSpawnLocationProvider(this));
-        var1.add("Level time", new LevelTimeProvider(this));
-        var1.add("Level dimension", new LevelDimensionProvider(this));
-        var1.add("Level storage version", new LevelStorageVersionProvider(this));
-        var1.add("Level weather", new LevelWeatherProvider(this));
-        var1.add("Level game mode", new LevelGameModeProvider(this));
+        var1.add("Level seed", new class_4706(this));
+        var1.add("Level generator", new class_4707(this));
+        var1.add("Level generator options", new class_4708(this));
+        var1.add("Level spawn location", new class_4709(this));
+        var1.add("Level time", new class_4710(this));
+        var1.add("Level dimension", new class_4711(this));
+        var1.add("Level storage version", new class_4712(this));
+        var1.add("Level weather", new class_4713(this));
+        var1.add("Level game mode", new class_4714(this));
     }
 }
 

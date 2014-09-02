@@ -1,11 +1,16 @@
 package net.minecraft.client.twitch;
 
+import com.google.common.base.Strings;
 import com.google.common.collect.Maps;
+import com.mojang.authlib.properties.Property;
 import com.mojang.blaze3d.platform.GLX;
-import java.util.HashSet;
+import com.mojang.blaze3d.platform.GlStateManager;
 import java.util.Map;
+import java.util.Set;
 import net.fabricmc.api.EnvType;
 import net.fabricmc.api.Environment;
+import net.minecraft.class_2543;
+import net.minecraft.class_4866;
 import net.minecraft.client.MinecraftClient;
 import net.minecraft.client.class_1921;
 import net.minecraft.client.class_1922;
@@ -14,10 +19,10 @@ import net.minecraft.client.class_1926;
 import net.minecraft.client.class_1929;
 import net.minecraft.client.class_1930;
 import net.minecraft.client.class_1932;
-import net.minecraft.client.class_1934;
 import net.minecraft.client.gl.Framebuffer;
 import net.minecraft.client.gui.screen.StreamUtilitiesScreen;
 import net.minecraft.client.option.GameOptions;
+import net.minecraft.client.render.BufferBuilder;
 import net.minecraft.client.render.Tessellator;
 import net.minecraft.client.util.OperatingSystem;
 import net.minecraft.client.util.TwitchStreamProvider;
@@ -35,7 +40,6 @@ import org.apache.logging.log4j.LogManager;
 import org.apache.logging.log4j.Logger;
 import org.apache.logging.log4j.Marker;
 import org.apache.logging.log4j.MarkerManager;
-import org.apache.logging.log4j.core.helpers.Strings;
 import org.lwjgl.opengl.GL11;
 import tv.twitch.AuthToken;
 import tv.twitch.ErrorCode;
@@ -46,7 +50,8 @@ import tv.twitch.broadcast.IngestList;
 import tv.twitch.broadcast.IngestServer;
 import tv.twitch.broadcast.StreamInfo;
 import tv.twitch.broadcast.VideoParams;
-import tv.twitch.chat.ChatMessage;
+import tv.twitch.chat.ChatRawMessage;
+import tv.twitch.chat.ChatTokenizedMessage;
 import tv.twitch.chat.ChatUserInfo;
 import tv.twitch.chat.ChatUserMode;
 import tv.twitch.chat.ChatUserSubscription;
@@ -57,6 +62,7 @@ public class TwitchAuth implements class_1922, class_1926, class_1929, TwitchStr
     public static final Marker streamMarker = MarkerManager.getMarker("STREAM");
     private final StreamController streamController;
     private final Twitch twitch;
+    private String currentChannelName;
     private final MinecraftClient client;
     private final Text twitchText = new LiteralText("Twitch");
     private final Map twitchChat = Maps.newHashMap();
@@ -71,7 +77,7 @@ public class TwitchAuth implements class_1922, class_1926, class_1929, TwitchStr
     private class_1932 field_8356 = class_1932.ERROR;
     private static boolean initialized;
 
-    public TwitchAuth(MinecraftClient var1, String var2) {
+    public TwitchAuth(MinecraftClient var1, Property var2) {
         this.client = var1;
         this.streamController = new StreamController();
         this.twitch = new Twitch();
@@ -80,8 +86,8 @@ public class TwitchAuth implements class_1922, class_1926, class_1929, TwitchStr
         this.streamController.setClientId("nmt37qblda36pvonovdkbopzfzw3wlq");
         this.twitch.setClientId("nmt37qblda36pvonovdkbopzfzw3wlq");
         this.twitchText.getStyle().setFormatting(Formatting.DARK_PURPLE);
-        if (Strings.isNotEmpty(var2) && GLX.advanced) {
-            class_1934 var3 = new class_1934(this, "Twitch authenticator", var2);
+        if (var2 != null && !Strings.isNullOrEmpty(var2.getValue()) && GLX.advanced) {
+            class_4866 var3 = new class_4866(this, "Twitch authenticator", var2);
             var3.setDaemon(true);
             var3.start();
         }
@@ -90,31 +96,33 @@ public class TwitchAuth implements class_1922, class_1926, class_1929, TwitchStr
     @Override
     public void stop() {
         LOGGER.debug(streamMarker, "Shutdown streaming");
-        this.streamController.shutdown();
-        this.twitch.stopChat();
+        this.streamController.method_10435();
+        this.twitch.stop();
     }
 
     @Override
     public void update() {
         int var1 = this.client.options.streamChatEnabled;
-        class_1925 var2 = this.twitch.method_7209();
+        boolean var2 = this.currentChannelName != null && this.twitch.isChatListenerConnected(this.currentChannelName);
+        boolean var3 = this.twitch.method_7209() == class_1925.INITIALIZED
+            && (this.currentChannelName == null || this.twitch.method_10442(this.currentChannelName) == class_2543.DISCONNECTED);
         if (var1 == 2) {
-            if (var2 == class_1925.CONNECTED) {
+            if (var2) {
                 LOGGER.debug(streamMarker, "Disconnecting from twitch chat per user options");
-                this.twitch.method_7210();
+                this.twitch.method_10443(this.currentChannelName);
             }
         } else if (var1 == 1) {
-            if ((var2 == class_1925.DISCONNECTED || var2 == class_1925.UNINITIALIZED) && this.streamController.isLoginSuccessful()) {
+            if (var3 && this.streamController.isLoginSuccessful()) {
                 LOGGER.debug(streamMarker, "Connecting to twitch chat per user options");
                 this.method_7269();
             }
         } else if (var1 == 0) {
-            if ((var2 == class_1925.DISCONNECTED || var2 == class_1925.UNINITIALIZED) && this.isLive()) {
+            if (var2 && !this.isLive()) {
+                LOGGER.debug(streamMarker, "Disconnecting from twitch chat as user is no longer streaming");
+                this.twitch.method_10443(this.currentChannelName);
+            } else if (var3 && this.isLive()) {
                 LOGGER.debug(streamMarker, "Connecting to twitch chat as user is streaming");
                 this.method_7269();
-            } else if (var2 == class_1925.CONNECTED && !this.isLive()) {
-                LOGGER.debug(streamMarker, "Disconnecting from twitch chat as user is no longer streaming");
-                this.twitch.method_7210();
             }
         }
 
@@ -125,10 +133,10 @@ public class TwitchAuth implements class_1922, class_1926, class_1929, TwitchStr
     protected void method_7269() {
         class_1925 var1 = this.twitch.method_7209();
         String var2 = this.streamController.getChannelInfo().name;
-        if (var1 == class_1925.UNINITIALIZED) {
-            this.twitch.method_7206(var2);
-            this.twitch.field_8280 = var2;
-        } else if (var1 == class_1925.DISCONNECTED) {
+        this.currentChannelName = var2;
+        if (var1 != class_1925.INITIALIZED) {
+            LOGGER.warn("Invalid twitch chat state {}", new Object[]{var1});
+        } else if (this.twitch.method_10442(this.currentChannelName) == class_2543.DISCONNECTED) {
             this.twitch.method_7205(var2);
         } else {
             LOGGER.warn("Invalid twitch chat state {}", new Object[]{var1});
@@ -146,19 +154,19 @@ public class TwitchAuth implements class_1922, class_1926, class_1929, TwitchStr
                 FrameBuffer var8 = this.streamController.method_7157();
                 Framebuffer var9 = this.client.getFramebuffer();
                 this.framebuffer.bind(true);
-                GL11.glMatrixMode(5889);
-                GL11.glPushMatrix();
-                GL11.glLoadIdentity();
-                GL11.glOrtho(0.0, this.framebuffer.viewportWidth, this.framebuffer.viewportHeight, 0.0, 1000.0, 3000.0);
-                GL11.glMatrixMode(5888);
-                GL11.glPushMatrix();
-                GL11.glLoadIdentity();
-                GL11.glTranslatef(0.0F, 0.0F, -2000.0F);
-                GL11.glColor4f(1.0F, 1.0F, 1.0F, 1.0F);
-                GL11.glViewport(0, 0, this.framebuffer.viewportWidth, this.framebuffer.viewportHeight);
-                GL11.glEnable(3553);
-                GL11.glDisable(3008);
-                GL11.glDisable(3042);
+                GlStateManager.matrixMode(5889);
+                GlStateManager.pushMatrix();
+                GlStateManager.loadIdentity();
+                GlStateManager.ortho(0.0, this.framebuffer.viewportWidth, this.framebuffer.viewportHeight, 0.0, 1000.0, 3000.0);
+                GlStateManager.matrixMode(5888);
+                GlStateManager.pushMatrix();
+                GlStateManager.loadIdentity();
+                GlStateManager.translate(0.0F, 0.0F, -2000.0F);
+                GlStateManager.color(1.0F, 1.0F, 1.0F, 1.0F);
+                GlStateManager.viewport(0, 0, this.framebuffer.viewportWidth, this.framebuffer.viewportHeight);
+                GlStateManager.enableTexture();
+                GlStateManager.disableAlphaTest();
+                GlStateManager.disableBlend();
                 float var10 = this.framebuffer.viewportWidth;
                 float var11 = this.framebuffer.viewportHeight;
                 float var12 = (float)var9.viewportWidth / var9.textureWidth;
@@ -166,18 +174,19 @@ public class TwitchAuth implements class_1922, class_1926, class_1929, TwitchStr
                 var9.beginRead();
                 GL11.glTexParameterf(3553, 10241, 9729.0F);
                 GL11.glTexParameterf(3553, 10240, 9729.0F);
-                Tessellator var14 = Tessellator.INSTANCE;
-                var14.begin();
-                var14.vertex(0.0, var11, 0.0, 0.0, var13);
-                var14.vertex(var10, var11, 0.0, var12, var13);
-                var14.vertex(var10, 0.0, 0.0, var12, 0.0);
-                var14.vertex(0.0, 0.0, 0.0, 0.0, 0.0);
-                var14.end();
+                Tessellator var14 = Tessellator.getInstance();
+                BufferBuilder var15 = var14.getBuffer();
+                var15.method_21806();
+                var15.method_9728(0.0, var11, 0.0, 0.0, var13);
+                var15.method_9728(var10, var11, 0.0, var12, var13);
+                var15.method_9728(var10, 0.0, 0.0, var12, 0.0);
+                var15.method_9728(0.0, 0.0, 0.0, 0.0, 0.0);
+                var14.method_9927();
                 var9.endRead();
-                GL11.glPopMatrix();
-                GL11.glMatrixMode(5889);
-                GL11.glPopMatrix();
-                GL11.glMatrixMode(5888);
+                GlStateManager.popMatrix();
+                GlStateManager.matrixMode(5889);
+                GlStateManager.popMatrix();
+                GlStateManager.matrixMode(5888);
                 this.streamController.method_7168(var8);
                 this.framebuffer.unbind();
                 this.streamController.method_7173(var8);
@@ -209,6 +218,23 @@ public class TwitchAuth implements class_1922, class_1926, class_1929, TwitchStr
                 LOGGER.warn(streamMarker, "Couldn't send stream metadata action at {}: {}", var4 + var2, var1);
             } else {
                 LOGGER.debug(streamMarker, "Sent stream metadata action at {}: {}", var4 + var2, var1);
+            }
+        }
+    }
+
+    @Override
+    public void method_10470(StreamMetadata var1, long var2, long var4) {
+        if (this.isLive() && this.streamSendMetadata) {
+            long var6 = this.streamController.getStreamTime();
+            String var8 = var1.getDescription();
+            String var9 = var1.toJson();
+            long var10 = this.streamController.method_10437(var1.getName(), var6 + var2, var8, var9);
+            if (var10 < 0L) {
+                LOGGER.warn(streamMarker, "Could not send stream metadata sequence from {} to {}: {}", var6 + var2, var6 + var4, var1);
+            } else if (this.streamController.method_10436(var1.getName(), var6 + var4, var10, var8, var9)) {
+                LOGGER.debug(streamMarker, "Sent stream metadata sequence from {} to {}: {}", var6 + var2, var6 + var4, var1);
+            } else {
+                LOGGER.warn(streamMarker, "Half-sent stream metadata sequence from {} to {}: {}", var6 + var2, var6 + var4, var1);
             }
         }
     }
@@ -439,34 +465,56 @@ public class TwitchAuth implements class_1922, class_1926, class_1929, TwitchStr
     }
 
     @Override
-    public void method_7219(ChatMessage[] var1) {
-        for (ChatMessage var5 : var1) {
-            this.method_7274(var5.userName, var5);
-            if (this.method_7275(var5.modes, var5.subscriptions, this.client.options.streamChatUserFilter)) {
-                LiteralText var6 = new LiteralText(var5.userName);
-                TranslatableText var7 = new TranslatableText(
-                    "chat.stream." + (var5.action ? "emote" : "text"), this.twitchText, var6, Formatting.strip(var5.message)
+    public void method_10467(ErrorCode var1) {
+        if (ErrorCode.failed(var1)) {
+            LOGGER.error(streamMarker, "Chat failed to initialize");
+        }
+    }
+
+    @Override
+    public void method_10469(ErrorCode var1) {
+        if (ErrorCode.failed(var1)) {
+            LOGGER.error(streamMarker, "Chat failed to shutdown");
+        }
+    }
+
+    @Override
+    public void method_10458(class_1925 var1) {
+    }
+
+    @Override
+    public void method_10461(String var1, ChatRawMessage[] var2) {
+        for (ChatRawMessage var6 : var2) {
+            this.updateChatUser(var6.userName, var6);
+            if (this.method_10472(var6.modes, var6.subscriptions, this.client.options.streamChatUserFilter)) {
+                LiteralText var7 = new LiteralText(var6.userName);
+                TranslatableText var8 = new TranslatableText(
+                    "chat.stream." + (var6.action ? "emote" : "text"), this.twitchText, var7, Formatting.strip(var6.message)
                 );
-                if (var5.action) {
-                    var7.getStyle().setItalic(true);
+                if (var6.action) {
+                    var8.getStyle().setItalic(true);
                 }
 
-                LiteralText var8 = new LiteralText("");
-                var8.append(new TranslatableText("stream.userinfo.chatTooltip"));
+                LiteralText var9 = new LiteralText("");
+                var9.append(new TranslatableText("stream.userinfo.chatTooltip"));
 
-                for (Text var10 : StreamUtilitiesScreen.getDisplayTexts(var5.modes, var5.subscriptions, null)) {
-                    var8.append("\n");
-                    var8.append(var10);
+                for (Text var11 : StreamUtilitiesScreen.getDisplayTexts(var6.modes, var6.subscriptions, null)) {
+                    var9.append("\n");
+                    var9.append(var11);
                 }
 
-                var6.getStyle().setHoverEvent(new HoverEvent(HoverEventAction.SHOW_TEXT, var8));
-                var6.getStyle().setClickEvent(new ClickEvent(ClickEventAction.TWITCH_USER_INFO, var5.userName));
-                this.client.inGameHud.getChatHud().addMessage(var7);
+                var7.getStyle().setHoverEvent(new HoverEvent(HoverEventAction.SHOW_TEXT, var9));
+                var7.getStyle().setClickEvent(new ClickEvent(ClickEventAction.TWITCH_USER_INFO, var6.userName));
+                this.client.inGameHud.getChatHud().addMessage(var8);
             }
         }
     }
 
-    private void method_7274(String var1, ChatMessage var2) {
+    @Override
+    public void method_10462(String var1, ChatTokenizedMessage[] var2) {
+    }
+
+    private void updateChatUser(String var1, ChatRawMessage var2) {
         ChatUserInfo var3 = (ChatUserInfo)this.twitchChat.get(var1);
         if (var3 == null) {
             var3 = new ChatUserInfo();
@@ -476,11 +524,10 @@ public class TwitchAuth implements class_1922, class_1926, class_1929, TwitchStr
 
         var3.subscriptions = var2.subscriptions;
         var3.modes = var2.modes;
-        var3.emoticonSet = var2.emoticonSet;
         var3.nameColorARGB = var2.nameColorARGB;
     }
 
-    private boolean method_7275(HashSet var1, HashSet var2, int var3) {
+    private boolean method_10472(Set var1, Set var2, int var3) {
         if (var1.contains(ChatUserMode.TTV_CHAT_USERMODE_BANNED)) {
             return false;
         } else if (var1.contains(ChatUserMode.TTV_CHAT_USERMODE_ADMINSTRATOR)) {
@@ -497,43 +544,59 @@ public class TwitchAuth implements class_1922, class_1926, class_1929, TwitchStr
     }
 
     @Override
-    public void method_7220(ChatUserInfo[] var1, ChatUserInfo[] var2, ChatUserInfo[] var3) {
-        for (ChatUserInfo var7 : var2) {
-            this.twitchChat.remove(var7.displayName);
+    public void method_7220(String var1, ChatUserInfo[] var2, ChatUserInfo[] var3, ChatUserInfo[] var4) {
+        for (ChatUserInfo var8 : var3) {
+            this.twitchChat.remove(var8.displayName);
         }
 
-        for (ChatUserInfo var14 : var3) {
-            this.twitchChat.put(var14.displayName, var14);
-        }
-
-        for (ChatUserInfo var15 : var1) {
+        for (ChatUserInfo var15 : var4) {
             this.twitchChat.put(var15.displayName, var15);
+        }
+
+        for (ChatUserInfo var16 : var2) {
+            this.twitchChat.put(var16.displayName, var16);
         }
     }
 
     @Override
-    public void method_7221() {
+    public void method_10459(String var1) {
         LOGGER.debug(streamMarker, "Chat connected");
     }
 
     @Override
-    public void method_7222() {
+    public void method_10463(String var1) {
         LOGGER.debug(streamMarker, "Chat disconnected");
         this.twitchChat.clear();
     }
 
     @Override
-    public void method_7223() {
+    public void method_10460(String var1, String var2) {
+    }
+
+    @Override
+    public void method_10465() {
+    }
+
+    @Override
+    public void method_10468() {
+    }
+
+    @Override
+    public void method_10464(String var1) {
+    }
+
+    @Override
+    public void method_10466(String var1) {
     }
 
     @Override
     public boolean isChannelNameSet() {
-        return this.twitch.method_7203() && this.twitch.field_8280.equals(this.streamController.getChannelInfo().name);
+        return this.currentChannelName != null && this.currentChannelName.equals(this.streamController.getChannelInfo().name);
     }
 
     @Override
     public String getCurrentChannelName() {
-        return this.twitch.field_8280;
+        return this.currentChannelName;
     }
 
     @Override
@@ -543,7 +606,7 @@ public class TwitchAuth implements class_1922, class_1926, class_1929, TwitchStr
 
     @Override
     public void sendChatMessage(String var1) {
-        this.twitch.method_7207(var1);
+        this.twitch.sendChatMessage(this.currentChannelName, var1);
     }
 
     @Override

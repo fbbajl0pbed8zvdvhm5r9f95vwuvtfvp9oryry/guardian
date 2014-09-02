@@ -1,7 +1,6 @@
 package net.minecraft.server.network;
 
 import net.minecraft.network.ClientConnection;
-import net.minecraft.network.NetworkState;
 import net.minecraft.network.listener.ServerQueryPacketListener;
 import net.minecraft.network.packet.c2s.query.QueryPingC2SPacket;
 import net.minecraft.network.packet.c2s.query.QueryRequestC2SPacket;
@@ -21,17 +20,6 @@ public class ServerQueryNetworkHandler implements ServerQueryPacketListener {
 
     @Override
     public void onDisconnected(Text var1) {
-    }
-
-    @Override
-    public void switchNetworkState(NetworkState var1, NetworkState var2) {
-        if (var2 != NetworkState.STATUS) {
-            throw new UnsupportedOperationException("Unexpected change in protocol to " + var2);
-        }
-    }
-
-    @Override
-    public void tick() {
     }
 
     @Override

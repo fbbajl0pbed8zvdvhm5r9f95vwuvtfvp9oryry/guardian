@@ -3,18 +3,19 @@ package net.minecraft.block;
 import java.util.Random;
 import net.fabricmc.api.EnvType;
 import net.fabricmc.api.Environment;
-import net.minecraft.client.Texture;
-import net.minecraft.client.TextureRegistry;
 import net.minecraft.item.Item;
 import net.minecraft.item.ItemStack;
 import net.minecraft.item.Items;
+import net.minecraft.state.StateManager;
+import net.minecraft.state.property.IntProperty;
+import net.minecraft.util.math.BlockPos;
 import net.minecraft.world.World;
 
 public class NetherWartBlock extends PlantBlock {
-    @Environment(EnvType.CLIENT)
-    private Texture[] field_5576;
+    public static final IntProperty AGE = IntProperty.of("age", 0, 3);
 
     protected NetherWartBlock() {
+        this.setDefaultState(this.stateManager.getDefaultState().with(AGE, 0));
         this.setTickRandomly(true);
         float var1 = 0.5F;
         this.setBoundingBox(0.5F - var1, 0.0F, 0.5F - var1, 0.5F + var1, 0.25F, 0.5F + var1);
@@ -27,54 +28,40 @@ public class NetherWartBlock extends PlantBlock {
     }
 
     @Override
-    public boolean canStayPlaced(World var1, int var2, int var3, int var4) {
-        return this.canPlantOnTop(var1.getBlock(var2, var3 - 1, var4));
+    public boolean canPlantAt(World var1, BlockPos var2, BlockState var3) {
+        return this.canPlantOnTop(var1.getBlockState(var2.down()).getBlock());
     }
 
     @Override
-    public void onTick(World var1, int var2, int var3, int var4, Random var5) {
-        int var6 = var1.getBlockData(var2, var3, var4);
-        if (var6 < 3 && var5.nextInt(10) == 0) {
-            var1.method_4718(var2, var3, var4, ++var6, 2);
+    public void onScheduledTick(World var1, BlockPos var2, BlockState var3, Random var4) {
+        int var5 = (Integer)var3.get(AGE);
+        if (var5 < 3 && var4.nextInt(10) == 0) {
+            var3 = var3.with(AGE, var5 + 1);
+            var1.setBlockState(var2, var3, 2);
         }
 
-        super.onTick(var1, var2, var3, var4, var5);
-    }
-
-    @Environment(EnvType.CLIENT)
-    @Override
-    public Texture getTexture(int var1, int var2) {
-        if (var2 >= 3) {
-            return this.field_5576[2];
-        } else {
-            return var2 > 0 ? this.field_5576[1] : this.field_5576[0];
-        }
+        super.onScheduledTick(var1, var2, var3, var4);
     }
 
     @Override
-    public int getBlockType() {
-        return 6;
-    }
-
-    @Override
-    public void method_410(World var1, int var2, int var3, int var4, int var5, float var6, int var7) {
+    public void randomDropAsItem(World var1, BlockPos var2, BlockState var3, float var4, int var5) {
         if (!var1.isClient) {
-            int var8 = 1;
-            if (var5 >= 3) {
-                var8 = 2 + var1.random.nextInt(3);
-                if (var7 > 0) {
-                    var8 += var1.random.nextInt(var7 + 1);
+            int var6 = 1;
+            if ((Integer)var3.get(AGE) >= 3) {
+                var6 = 2 + var1.random.nextInt(3);
+                if (var5 > 0) {
+                    var6 += var1.random.nextInt(var5 + 1);
                 }
             }
 
-            for (int var9 = 0; var9 < var8; var9++) {
-                this.method_422(var1, var2, var3, var4, new ItemStack(Items.NETHER_WART));
+            for (int var7 = 0; var7 < var6; var7++) {
+                onBlockBreak(var1, var2, new ItemStack(Items.NETHER_WART));
             }
         }
     }
 
     @Override
-    public Item method_398(int var1, Random var2, int var3) {
+    public Item getDropItem(BlockState var1, Random var2, int var3) {
         return null;
     }
 
@@ -85,18 +72,23 @@ public class NetherWartBlock extends PlantBlock {
 
     @Environment(EnvType.CLIENT)
     @Override
-    public Item method_407(World var1, int var2, int var3, int var4) {
+    public Item getPickItem(World var1, BlockPos var2) {
         return Items.NETHER_WART;
     }
 
-    @Environment(EnvType.CLIENT)
     @Override
-    public void registerTextures(TextureRegistry var1) {
-        this.field_5576 = new Texture[3];
+    public BlockState stateFromData(int var1) {
+        return this.getDefaultState().with(AGE, var1);
+    }
 
-        for (int var2 = 0; var2 < this.field_5576.length; var2++) {
-            this.field_5576[var2] = var1.registerTexture(this.getTextureName() + "_stage_" + var2);
-        }
+    @Override
+    public int getData(BlockState var1) {
+        return (Integer)var1.get(AGE);
+    }
+
+    @Override
+    protected StateManager appendProperties() {
+        return new StateManager(this, AGE);
     }
 }
 

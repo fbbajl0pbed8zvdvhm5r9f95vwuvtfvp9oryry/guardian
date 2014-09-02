@@ -6,7 +6,7 @@ import net.minecraft.util.math.Vec3d;
 
 public class EscapeDangerGoal extends Goal {
     private PathAwareEntity mob;
-    private double speed;
+    protected double speed;
     private double targetX;
     private double targetY;
     private double targetZ;

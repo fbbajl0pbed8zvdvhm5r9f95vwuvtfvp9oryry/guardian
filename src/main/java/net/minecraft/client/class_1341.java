@@ -4,7 +4,9 @@ import net.fabricmc.api.EnvType;
 import net.fabricmc.api.Environment;
 import net.minecraft.client.particle.Particle;
 import net.minecraft.client.particle.ParticleManager;
-import net.minecraft.client.render.Tessellator;
+import net.minecraft.client.render.BufferBuilder;
+import net.minecraft.entity.Entity;
+import net.minecraft.item.DyeItem;
 import net.minecraft.nbt.NbtCompound;
 import net.minecraft.nbt.NbtList;
 import net.minecraft.util.math.MathHelper;
@@ -44,7 +46,7 @@ public class class_1341 extends Particle {
     }
 
     @Override
-    public void method_1283(Tessellator var1, float var2, float var3, float var4, float var5, float var6, float var7) {
+    public void draw(BufferBuilder var1, Entity var2, float var3, float var4, float var5, float var6, float var7, float var8) {
     }
 
     @Override
@@ -76,6 +78,10 @@ public class class_1341 extends Particle {
             boolean var5 = var15.getBoolean("Flicker");
             int[] var6 = var15.getIntArray("Colors");
             int[] var7 = var15.getIntArray("FadeColors");
+            if (var6.length == 0) {
+                var6 = new int[]{DyeItem.COLORS[0]};
+            }
+
             if (var18 == 1) {
                 this.method_4292(0.5, 4, var6, var7, var19, var5);
             } else if (var18 == 2) {
@@ -147,13 +153,14 @@ public class class_1341 extends Particle {
 
     private boolean method_4295() {
         MinecraftClient var1 = MinecraftClient.getInstance();
-        return var1 == null || var1.field_6279 == null || !(var1.field_6279.squaredDistanceTo(this.x, this.y, this.z) < 256.0);
+        return var1 == null || var1.getCameraEntity() == null || !(var1.getCameraEntity().squaredDistanceTo(this.x, this.y, this.z) < 256.0);
     }
 
     private void method_4291(
         double var1, double var3, double var5, double var7, double var9, double var11, int[] var13, int[] var14, boolean var15, boolean var16
     ) {
         class_1340 var17 = new class_1340(this.world, var1, var3, var5, var7, var9, var11, this.field_5161);
+        var17.setColorAlpha(0.99F);
         var17.method_4288(var15);
         var17.method_4289(var16);
         int var18 = this.random.nextInt(var13.length);

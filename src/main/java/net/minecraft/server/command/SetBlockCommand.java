@@ -1,17 +1,20 @@
 package net.minecraft.server.command;
 
 import java.util.List;
+import net.minecraft.class_2599;
 import net.minecraft.block.Block;
+import net.minecraft.block.BlockState;
+import net.minecraft.block.Blocks;
 import net.minecraft.block.entity.BlockEntity;
 import net.minecraft.command.AbstractCommand;
 import net.minecraft.command.CommandException;
 import net.minecraft.command.CommandSource;
 import net.minecraft.command.IncorrectUsageException;
+import net.minecraft.inventory.Inventory;
 import net.minecraft.nbt.NbtCompound;
-import net.minecraft.nbt.NbtElement;
 import net.minecraft.nbt.NbtException;
 import net.minecraft.nbt.StringNbtReader;
-import net.minecraft.util.math.MathHelper;
+import net.minecraft.util.math.BlockPos;
 import net.minecraft.world.World;
 
 public class SetBlockCommand extends AbstractCommand {
@@ -32,74 +35,83 @@ public class SetBlockCommand extends AbstractCommand {
 
     @Override
     public void execute(CommandSource var1, String[] var2) {
-        if (var2.length >= 4) {
-            int var3 = var1.getPosition().x;
-            int var4 = var1.getPosition().y;
-            int var5 = var1.getPosition().z;
-            var3 = MathHelper.floor(method_6332(var1, var3, var2[0]));
-            var4 = MathHelper.floor(method_6332(var1, var4, var2[1]));
-            var5 = MathHelper.floor(method_6332(var1, var5, var2[2]));
-            Block var6 = AbstractCommand.getBlock(var1, var2[3]);
-            int var7 = 0;
-            if (var2.length >= 5) {
-                var7 = getClampedInt(var1, var2[4], 0, 15);
-            }
-
-            World var8 = var1.getWorld();
-            if (!var8.isPosLoaded(var3, var4, var5)) {
-                throw new CommandException("commands.setblock.outOfWorld");
-            }
-
-            NbtCompound var9 = new NbtCompound();
-            boolean var10 = false;
-            if (var2.length >= 7 && var6.hasBlockEntity()) {
-                String var11 = method_4635(var1, var2, 6).asUnformattedString();
-
-                try {
-                    NbtElement var12 = StringNbtReader.method_7377(var11);
-                    if (!(var12 instanceof NbtCompound)) {
-                        throw new CommandException("commands.setblock.tagError", "Not a valid tag");
-                    }
-
-                    var9 = (NbtCompound)var12;
-                    var10 = true;
-                } catch (NbtException var13) {
-                    throw new CommandException("commands.setblock.tagError", var13.getMessage());
-                }
-            }
-
-            if (var2.length >= 6) {
-                if (var2[5].equals("destroy")) {
-                    var8.method_4715(var3, var4, var5, true);
-                } else if (var2[5].equals("keep") && !var8.isAir(var3, var4, var5)) {
-                    throw new CommandException("commands.setblock.noChange");
-                }
-            }
-
-            if (!var8.setBlock(var3, var4, var5, var6, var7, 3)) {
-                throw new CommandException("commands.setblock.noChange");
-            }
-
-            if (var10) {
-                BlockEntity var17 = var8.getBlockEntity(var3, var4, var5);
-                if (var17 != null) {
-                    var9.putInt("x", var3);
-                    var9.putInt("y", var4);
-                    var9.putInt("z", var5);
-                    var17.fromNbt(var9);
-                }
-            }
-
-            method_2890(var1, "commands.setblock.success");
-        } else {
+        if (var2.length < 4) {
             throw new IncorrectUsageException("commands.setblock.usage");
         }
+
+        var1.method_10786(class_2599.AFFECTED_BLOCKS, 0);
+        BlockPos var3 = getBlockPos(var1, var2, 0, false);
+        Block var4 = AbstractCommand.getBlock(var1, var2[3]);
+        int var5 = 0;
+        if (var2.length >= 5) {
+            var5 = parseClampedInt(var2[4], 0, 15);
+        }
+
+        World var6 = var1.getWorld();
+        if (!var6.blockExists(var3)) {
+            throw new CommandException("commands.setblock.outOfWorld");
+        }
+
+        NbtCompound var7 = new NbtCompound();
+        boolean var8 = false;
+        if (var2.length >= 7 && var4.hasBlockEntity()) {
+            String var9 = method_4635(var1, var2, 6).asUnformattedString();
+
+            try {
+                var7 = StringNbtReader.parse(var9);
+                var8 = true;
+            } catch (NbtException var12) {
+                throw new CommandException("commands.setblock.tagError", var12.getMessage());
+            }
+        }
+
+        if (var2.length >= 6) {
+            if (var2[5].equals("destroy")) {
+                var6.removeBlock(var3, true);
+                if (var4 == Blocks.AIR) {
+                    run(var1, this, "commands.setblock.success");
+                    return;
+                }
+            } else if (var2[5].equals("keep") && !var6.isAir(var3)) {
+                throw new CommandException("commands.setblock.noChange");
+            }
+        }
+
+        BlockEntity var13 = var6.getBlockEntity(var3);
+        if (var13 != null) {
+            if (var13 instanceof Inventory) {
+                ((Inventory)var13).clear();
+            }
+
+            var6.setBlockState(var3, Blocks.AIR.getDefaultState(), var4 == Blocks.AIR ? 2 : 4);
+        }
+
+        BlockState var10 = var4.stateFromData(var5);
+        if (!var6.setBlockState(var3, var10, 2)) {
+            throw new CommandException("commands.setblock.noChange");
+        }
+
+        if (var8) {
+            BlockEntity var11 = var6.getBlockEntity(var3);
+            if (var11 != null) {
+                var7.putInt("x", var3.getX());
+                var7.putInt("y", var3.getY());
+                var7.putInt("z", var3.getZ());
+                var11.fromNbt(var7);
+            }
+        }
+
+        var6.updateNeighbors(var3, var10.getBlock());
+        var1.method_10786(class_2599.AFFECTED_BLOCKS, 1);
+        run(var1, this, "commands.setblock.success");
     }
 
     @Override
-    public List method_3276(CommandSource var1, String[] var2) {
-        if (var2.length == 4) {
-            return method_2893(var2, Block.REGISTRY.keySet());
+    public List getAutoCompleteHints(CommandSource var1, String[] var2, BlockPos var3) {
+        if (var2.length > 0 && var2.length <= 3) {
+            return method_10707(var2, 0, var3);
+        } else if (var2.length == 4) {
+            return method_10708(var2, Block.REGISTRY.keySet());
         } else {
             return var2.length == 6 ? method_2894(var2, "replace", "destroy", "keep") : null;
         }

@@ -2,22 +2,18 @@ package net.minecraft.screen;
 
 import net.fabricmc.api.EnvType;
 import net.fabricmc.api.Environment;
-import net.minecraft.block.entity.BeaconBlockEntity;
 import net.minecraft.entity.player.PlayerEntity;
-import net.minecraft.entity.player.PlayerInventory;
+import net.minecraft.inventory.Inventory;
 import net.minecraft.inventory.slot.Slot;
 import net.minecraft.inventory.slot.class_1420;
 import net.minecraft.item.ItemStack;
 
 public class BeaconScreenHandler extends ScreenHandler {
-    private BeaconBlockEntity field_5406;
+    private Inventory paymentInventory;
     private final class_1420 field_5407;
-    private int field_5408;
-    private int field_5409;
-    private int field_5410;
 
-    public BeaconScreenHandler(PlayerInventory var1, BeaconBlockEntity var2) {
-        this.field_5406 = var2;
+    public BeaconScreenHandler(Inventory var1, Inventory var2) {
+        this.paymentInventory = var2;
         this.addSlot(this.field_5407 = new class_1420(this, var2, 0, 136, 110));
         byte var3 = 36;
         short var4 = 137;
@@ -31,43 +27,27 @@ public class BeaconScreenHandler extends ScreenHandler {
         for (int var7 = 0; var7 < 9; var7++) {
             this.addSlot(new Slot(var1, var7, var3 + var7 * 18, 58 + var4));
         }
-
-        this.field_5408 = var2.getLevels();
-        this.field_5409 = var2.getPrimary();
-        this.field_5410 = var2.getSecondary();
     }
 
     @Override
     public void addListener(ScreenHandlerListener var1) {
         super.addListener(var1);
-        var1.onScreenHandlerPropertyUpdate(this, 0, this.field_5408);
-        var1.onScreenHandlerPropertyUpdate(this, 1, this.field_5409);
-        var1.onScreenHandlerPropertyUpdate(this, 2, this.field_5410);
+        var1.onScreenHandlerInventoryUpdate(this, this.paymentInventory);
     }
 
     @Environment(EnvType.CLIENT)
     @Override
     public void setProperty(int var1, int var2) {
-        if (var1 == 0) {
-            this.field_5406.setLevels(var2);
-        }
-
-        if (var1 == 1) {
-            this.field_5406.setPrimary(var2);
-        }
-
-        if (var1 == 2) {
-            this.field_5406.setSecondary(var2);
-        }
+        this.paymentInventory.setProperty(var1, var2);
     }
 
-    public BeaconBlockEntity method_4590() {
-        return this.field_5406;
+    public Inventory getPaymentInventory() {
+        return this.paymentInventory;
     }
 
     @Override
     public boolean canUse(PlayerEntity var1) {
-        return this.field_5406.canPlayerUseInv(var1);
+        return this.paymentInventory.canPlayerUseInv(var1);
     }
 
     @Override

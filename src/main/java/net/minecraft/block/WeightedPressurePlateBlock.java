@@ -2,41 +2,61 @@ package net.minecraft.block;
 
 import net.minecraft.block.material.Material;
 import net.minecraft.entity.Entity;
+import net.minecraft.state.StateManager;
+import net.minecraft.state.property.IntProperty;
+import net.minecraft.util.math.BlockPos;
 import net.minecraft.util.math.MathHelper;
 import net.minecraft.world.World;
 
 public class WeightedPressurePlateBlock extends AbstractPressurePlateBlock {
+    public static final IntProperty POWER = IntProperty.of("power", 0, 15);
     private final int weight;
 
     protected WeightedPressurePlateBlock(String var1, Material var2, int var3) {
-        super(var1, var2);
+        super(var2);
+        this.setDefaultState(this.stateManager.getDefaultState().with(POWER, 0));
         this.weight = var3;
     }
 
     @Override
-    protected int method_4736(World var1, int var2, int var3, int var4) {
-        int var5 = Math.min(var1.getEntitiesInBox(Entity.class, this.method_4730(var2, var3, var4)).size(), this.weight);
-        if (var5 <= 0) {
+    protected int getRedstoneOutput(World var1, BlockPos var2) {
+        int var3 = Math.min(var1.getEntitiesInBox(Entity.class, this.getPlateHitBox(var2)).size(), this.weight);
+        if (var3 > 0) {
+            float var4 = (float)Math.min(this.weight, var3) / this.weight;
+            return MathHelper.ceil(var4 * 15.0F);
+        } else {
             return 0;
         }
-
-        float var6 = (float)Math.min(this.weight, var5) / this.weight;
-        return MathHelper.ceil(var6 * 15.0F);
     }
 
     @Override
-    protected int method_4734(int var1) {
-        return var1;
+    protected int getRedstoneOutput(BlockState var1) {
+        return (Integer)var1.get(POWER);
     }
 
     @Override
-    protected int method_4735(int var1) {
-        return var1;
+    protected BlockState setRedstoneOutput(BlockState var1, int var2) {
+        return var1.with(POWER, var2);
     }
 
     @Override
     public int getTickRate(World var1) {
         return 10;
+    }
+
+    @Override
+    public BlockState stateFromData(int var1) {
+        return this.getDefaultState().with(POWER, var1);
+    }
+
+    @Override
+    public int getData(BlockState var1) {
+        return (Integer)var1.get(POWER);
+    }
+
+    @Override
+    protected StateManager appendProperties() {
+        return new StateManager(this, POWER);
     }
 }
 

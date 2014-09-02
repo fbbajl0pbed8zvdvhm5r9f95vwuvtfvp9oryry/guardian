@@ -21,9 +21,10 @@ public class NbtByteArray extends NbtElement {
     }
 
     @Override
-    void read(DataInput var1, int var2) {
-        int var3 = var1.readInt();
-        this.value = new byte[var3];
+    void read(DataInput var1, int var2, PositionTracker var3) {
+        int var4 = var1.readInt();
+        var3.add(8 * var4);
+        this.value = new byte[var4];
         var1.readFully(this.value);
     }
 

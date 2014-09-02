@@ -6,7 +6,7 @@ import net.minecraft.network.Packet;
 import net.minecraft.network.listener.ClientPlayPacketListener;
 import net.minecraft.util.PacketByteBuf;
 
-public class WorldTimeUpdateS2CPacket extends Packet {
+public class WorldTimeUpdateS2CPacket implements Packet {
     private long time;
     private long timeOfDay;
 
@@ -38,11 +38,6 @@ public class WorldTimeUpdateS2CPacket extends Packet {
 
     public void apply(ClientPlayPacketListener var1) {
         var1.onWorldTimeUpdate(this);
-    }
-
-    @Override
-    public String dataToString() {
-        return String.format("time=%d,dtime=%d", this.time, this.timeOfDay);
     }
 
     @Environment(EnvType.CLIENT)

@@ -12,6 +12,7 @@ import net.minecraft.world.explosion.Explosion;
 
 public class DamageSource {
     public static DamageSource FIRE = new DamageSource("inFire").setFire();
+    public static DamageSource LIGHTNING_BOLT = new DamageSource("lightningBolt");
     public static DamageSource ON_FIRE = new DamageSource("onFire").setBypassesArmor().setFire();
     public static DamageSource LAVA = new DamageSource("lava").setFire();
     public static DamageSource IN_WALL = new DamageSource("inWall").setBypassesArmor();
@@ -63,7 +64,7 @@ public class DamageSource {
     }
 
     public static DamageSource thorns(Entity var0) {
-        return new EntityDamageSource("thorns", var0).setUsesMagic();
+        return new EntityDamageSource("thorns", var0).setThorns().setUsesMagic();
     }
 
     public static DamageSource explosion(Explosion var0) {
@@ -173,6 +174,11 @@ public class DamageSource {
     public DamageSource setUsesMagic() {
         this.magic = true;
         return this;
+    }
+
+    public boolean isSourceCreativePlayer() {
+        Entity var1 = this.getAttacker();
+        return var1 instanceof PlayerEntity && ((PlayerEntity)var1).abilities.creativeMode;
     }
 }
 
