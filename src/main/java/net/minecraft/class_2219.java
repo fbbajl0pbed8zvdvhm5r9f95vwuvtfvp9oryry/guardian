@@ -1,34 +1,41 @@
 package net.minecraft;
 
+import net.minecraft.block.material.MaterialColor;
 import net.minecraft.util.StringIdentifiable;
 
 public enum class_2219 implements StringIdentifiable {
-    STONE(0, "stone"),
-    SAND(1, "sandstone", "sand"),
-    WOOD(2, "wood_old", "wood"),
-    COBBLESTONE(3, "cobblestone", "cobble"),
-    BRICK(4, "brick"),
-    SMOOTHBRICK(5, "stone_brick", "smoothStoneBrick"),
-    NETHERBRICK(6, "nether_brick", "netherBrick"),
-    QUARTZ(7, "quartz");
+    STONE(0, MaterialColor.STONE, "stone"),
+    SAND(1, MaterialColor.SAND, "sandstone", "sand"),
+    WOOD(2, MaterialColor.WOOD, "wood_old", "wood"),
+    COBBLESTONE(3, MaterialColor.STONE, "cobblestone", "cobble"),
+    BRICK(4, MaterialColor.RED, "brick"),
+    SMOOTHBRICK(5, MaterialColor.STONE, "stone_brick", "smoothStoneBrick"),
+    NETHERBRICK(6, MaterialColor.NETHER, "nether_brick", "netherBrick"),
+    QUARTZ(7, MaterialColor.QUARTZ, "quartz");
 
     private static final class_2219[] field_9729 = new class_2219[values().length];
     private final int field_9730;
+    private final MaterialColor field_9731;
     private final String field_9732;
     private final String field_9733;
 
-    class_2219(int var3, String var4) {
-        this(var3, var4, var4);
+    class_2219(int var3, MaterialColor var4, String var5) {
+        this(var3, var4, var5, var5);
     }
 
-    class_2219(int var3, String var4, String var5) {
+    class_2219(int var3, MaterialColor var4, String var5, String var6) {
         this.field_9730 = var3;
-        this.field_9732 = var4;
-        this.field_9733 = var5;
+        this.field_9731 = var4;
+        this.field_9732 = var5;
+        this.field_9733 = var6;
     }
 
     public int method_8926() {
         return this.field_9730;
+    }
+
+    public MaterialColor method_8928() {
+        return this.field_9731;
     }
 
     @Override

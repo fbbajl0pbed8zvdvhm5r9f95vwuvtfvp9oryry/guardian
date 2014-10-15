@@ -5,6 +5,7 @@ import net.fabricmc.api.EnvType;
 import net.fabricmc.api.Environment;
 import net.minecraft.class_2180;
 import net.minecraft.block.material.Material;
+import net.minecraft.block.material.MaterialColor;
 import net.minecraft.item.Item;
 import net.minecraft.item.ItemStack;
 import net.minecraft.item.itemgroup.ItemGroup;
@@ -23,6 +24,11 @@ public class DirtBlock extends Block {
         super(Material.DIRT);
         this.setDefaultState(this.stateManager.getDefaultState().with(VARIANT, class_2180.DIRT).with(SNOWY, false));
         this.setItemGroup(ItemGroup.BUILDING_BLOCKS);
+    }
+
+    @Override
+    public MaterialColor getMaterialColor(BlockState var1) {
+        return ((class_2180)var1.get(VARIANT)).method_8739();
     }
 
     @Override

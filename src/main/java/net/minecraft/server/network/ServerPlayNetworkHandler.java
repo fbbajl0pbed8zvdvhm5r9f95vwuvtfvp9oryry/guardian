@@ -891,7 +891,12 @@ public class ServerPlayNetworkHandler implements ServerPlayPacketListener, Ticka
                 return;
             }
 
-            System.arraycopy(var1.getText(), 0, var5.text, 0, 4);
+            Text[] var6 = var1.getText();
+
+            for (int var7 = 0; var7 < var6.length; var7++) {
+                var5.text[var7] = new LiteralText(var6[var7].asUnformattedString());
+            }
+
             var5.markDirty();
             var2.onBlockUpdate(var3);
         }

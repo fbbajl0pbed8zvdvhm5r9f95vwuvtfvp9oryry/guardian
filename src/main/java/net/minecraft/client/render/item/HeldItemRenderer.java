@@ -127,8 +127,10 @@ public class HeldItemRenderer {
         EntityRenderer var2 = this.entityRenderer.getRenderer(this.client.player);
         PlayerEntityRenderer var3 = (PlayerEntityRenderer)var2;
         if (!var1.isInvisible()) {
+            GlStateManager.disableCull();
             this.renderRightMapArm(var3);
             this.renderLeftMapArm(var3);
+            GlStateManager.enableCull();
         }
     }
 
@@ -192,8 +194,10 @@ public class HeldItemRenderer {
         GlStateManager.scale(1.0F, 1.0F, 1.0F);
         GlStateManager.translate(5.6F, 0.0F, 0.0F);
         EntityRenderer var9 = this.entityRenderer.getRenderer(this.client.player);
+        GlStateManager.disableCull();
         PlayerEntityRenderer var10 = (PlayerEntityRenderer)var9;
         var10.renderRightArm(this.client.player);
+        GlStateManager.enableCull();
     }
 
     private void translateSwingProgress(float var1) {

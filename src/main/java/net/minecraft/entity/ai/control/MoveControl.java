@@ -45,7 +45,7 @@ public class MoveControl {
             double var6 = this.targetY - var1;
             double var8 = var2 * var2 + var6 * var6 + var4 * var4;
             if (!(var8 < 2.5000003E-7F)) {
-                float var10 = (float)(Math.atan2(var4, var2) * 180.0 / (float) Math.PI) - 90.0F;
+                float var10 = (float)(MathHelper.atan2(var4, var2) * 180.0 / (float) Math.PI) - 90.0F;
                 this.entity.yaw = this.wrapDegrees(this.entity.yaw, var10, 30.0F);
                 this.entity.setMovementSpeed((float)(this.speed * this.entity.initializeAttribute(EntityAttributes.GENERIC_MOVEMENT_SPEED).getValue()));
                 if (var6 > 0.0 && var2 * var2 + var4 * var4 < 1.0) {

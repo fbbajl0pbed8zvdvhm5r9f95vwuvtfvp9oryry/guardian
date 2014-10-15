@@ -718,8 +718,8 @@ public class ServerWorld extends World implements ThreadExecutor {
 
             this.chunkProvider.saveChunks(var1, var2);
 
-            for (Chunk var5 : this.chunkCache.getChunks()) {
-                if (!this.playerWorldManager.method_8116(var5.chunkX, var5.chunkZ)) {
+            for (Chunk var5 : Lists.newArrayList(this.chunkCache.getChunks())) {
+                if (var5 != null && !this.playerWorldManager.method_8116(var5.chunkX, var5.chunkZ)) {
                     this.chunkCache.scheduleUnload(var5.chunkX, var5.chunkZ);
                 }
             }

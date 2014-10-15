@@ -5,7 +5,7 @@ import net.minecraft.util.StringIdentifiable;
 
 public enum class_2210 implements StringIdentifiable {
     SAND(0, "sand", "default", MaterialColor.SAND),
-    RED_SAND(1, "red_sand", "red", MaterialColor.DIRT);
+    RED_SAND(1, "red_sand", "red", MaterialColor.ORANGE);
 
     private static final class_2210[] field_9645 = new class_2210[values().length];
     private final int field_9646;

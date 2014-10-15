@@ -74,6 +74,16 @@ public class PagedEntryListWidget extends EntryListWidget {
         }
     }
 
+    public void setCurrentPage(int var1) {
+        if (var1 != this.currentPageId) {
+            int var2 = this.currentPageId;
+            this.currentPageId = var1;
+            this.initWidgetEntries();
+            this.updateWidgetVisibility(var2, var1);
+            this.scrollAmount = 0.0F;
+        }
+    }
+
     public int getCurrentPageId() {
         return this.currentPageId;
     }
@@ -88,19 +98,13 @@ public class PagedEntryListWidget extends EntryListWidget {
 
     public void previousPage() {
         if (this.currentPageId > 0) {
-            int var1 = this.currentPageId--;
-            this.initWidgetEntries();
-            this.updateWidgetVisibility(var1, this.currentPageId);
-            this.scrollAmount = 0.0F;
+            this.setCurrentPage(this.currentPageId - 1);
         }
     }
 
     public void nextPage() {
         if (this.currentPageId < this.field_10384.length - 1) {
-            int var1 = this.currentPageId++;
-            this.initWidgetEntries();
-            this.updateWidgetVisibility(var1, this.currentPageId);
-            this.scrollAmount = 0.0F;
+            this.setCurrentPage(this.currentPageId + 1);
         }
     }
 
@@ -141,6 +145,18 @@ public class PagedEntryListWidget extends EntryListWidget {
             return this.method_9476(this.width / 2 - 155 + var2, 0, (class_2303)var1);
         } else {
             return var1 instanceof class_2305 ? this.method_9477(this.width / 2 - 155 + var2, 0, (class_2305)var1, var3) : null;
+        }
+    }
+
+    public void setActive(boolean var1) {
+        for (class_2304 var3 : this.widgetEntries) {
+            if (class_2304.method_9506(var3) instanceof ButtonWidget) {
+                ((ButtonWidget)class_2304.method_9506(var3)).active = var1;
+            }
+
+            if (class_2304.method_9510(var3) instanceof ButtonWidget) {
+                ((ButtonWidget)class_2304.method_9510(var3)).active = var1;
+            }
         }
     }
 

@@ -120,7 +120,7 @@ public abstract class ExplosiveProjectileEntity extends Entity {
                     Box var11 = var9.getBoundingBox().expand(var10, var10, var10);
                     BlockHitResult var12 = var11.method_585(var1, var2);
                     if (var12 != null) {
-                        double var13 = var1.distanceTo(var12.pos);
+                        double var13 = var1.squaredDistanceTo(var12.pos);
                         if (var13 < var6 || var6 == 0.0) {
                             var4 = var9;
                             var6 = var13;
@@ -141,8 +141,8 @@ public abstract class ExplosiveProjectileEntity extends Entity {
             this.y = this.y + this.velocityY;
             this.z = this.z + this.velocityZ;
             float var17 = MathHelper.sqrt(this.velocityX * this.velocityX + this.velocityZ * this.velocityZ);
-            this.yaw = (float)(Math.atan2(this.velocityZ, this.velocityX) * 180.0 / (float) Math.PI) + 90.0F;
-            this.pitch = (float)(Math.atan2(var17, this.velocityY) * 180.0 / (float) Math.PI) - 90.0F;
+            this.yaw = (float)(MathHelper.atan2(this.velocityZ, this.velocityX) * 180.0 / (float) Math.PI) + 90.0F;
+            this.pitch = (float)(MathHelper.atan2(var17, this.velocityY) * 180.0 / (float) Math.PI) - 90.0F;
 
             while (this.pitch - this.prevPitch < -180.0F) {
                 this.prevPitch -= 360.0F;

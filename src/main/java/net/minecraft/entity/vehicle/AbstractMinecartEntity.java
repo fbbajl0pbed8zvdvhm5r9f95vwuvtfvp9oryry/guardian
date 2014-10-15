@@ -126,7 +126,7 @@ public abstract class AbstractMinecartEntity extends Entity implements Nameable 
 
     @Override
     public double getMountedHeightOffset() {
-        return this.height * 0.5 - 0.2F;
+        return 0.0;
     }
 
     @Override
@@ -161,12 +161,14 @@ public abstract class AbstractMinecartEntity extends Entity implements Nameable 
 
     public void dropItems(DamageSource var1) {
         this.remove();
-        ItemStack var2 = new ItemStack(Items.MINECART, 1);
-        if (this.customName != null) {
-            var2.setCustomName(this.customName);
-        }
+        if (this.world.getGameRules().getBoolean("doEntityDrops")) {
+            ItemStack var2 = new ItemStack(Items.MINECART, 1);
+            if (this.customName != null) {
+                var2.setCustomName(this.customName);
+            }
 
-        this.dropItem(var2, 0.0F);
+            this.dropItem(var2, 0.0F);
+        }
     }
 
     @Environment(EnvType.CLIENT)
@@ -282,7 +284,7 @@ public abstract class AbstractMinecartEntity extends Entity implements Nameable 
             double var6 = this.prevX - this.x;
             double var8 = this.prevZ - this.z;
             if (var6 * var6 + var8 * var8 > 0.001) {
-                this.yaw = (float)(Math.atan2(var8, var6) * 180.0 / Math.PI);
+                this.yaw = (float)(MathHelper.atan2(var8, var6) * 180.0 / Math.PI);
                 if (this.yawFlipped) {
                     this.yaw += 180.0F;
                 }

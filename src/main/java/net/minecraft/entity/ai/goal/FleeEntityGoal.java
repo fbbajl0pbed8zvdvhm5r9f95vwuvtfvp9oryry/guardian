@@ -13,7 +13,7 @@ import net.minecraft.util.RandomVectorGenerator;
 import net.minecraft.util.math.Vec3d;
 
 public class FleeEntityGoal extends Goal {
-    public final Predicate inclusionSelector = new class_4985(this);
+    private final Predicate inclusionSelector = new class_4985(this);
     protected PathAwareEntity mob;
     private double slowSpeed;
     private double fastSpeed;
@@ -21,14 +21,20 @@ public class FleeEntityGoal extends Goal {
     private float fleeDistance;
     private Path fleePath;
     private EntityNavigation fleeingEntityNavigation;
+    private Class classToFleeFrom;
     private Predicate extraInclusionSelector;
 
-    public FleeEntityGoal(PathAwareEntity var1, Predicate var2, float var3, double var4, double var6) {
+    public FleeEntityGoal(PathAwareEntity var1, Class var2, float var3, double var4, double var6) {
+        this(var1, var2, Predicates.alwaysTrue(), var3, var4, var6);
+    }
+
+    public FleeEntityGoal(PathAwareEntity var1, Class var2, Predicate var3, float var4, double var5, double var7) {
         this.mob = var1;
-        this.extraInclusionSelector = var2;
-        this.fleeDistance = var3;
-        this.slowSpeed = var4;
-        this.fastSpeed = var6;
+        this.classToFleeFrom = var2;
+        this.extraInclusionSelector = var3;
+        this.fleeDistance = var4;
+        this.slowSpeed = var5;
+        this.fastSpeed = var7;
         this.fleeingEntityNavigation = var1.getNavigation();
         this.setCategoryBits(1);
     }
@@ -37,8 +43,8 @@ public class FleeEntityGoal extends Goal {
     public boolean canStart() {
         List var1 = this.mob
             .world
-            .getEntitiesIn(
-                this.mob,
+            .getEntitiesInBox(
+                this.classToFleeFrom,
                 this.mob.getBoundingBox().expand(this.fleeDistance, 3.0, this.fleeDistance),
                 Predicates.and(EntityPredicate.EXCEPT_SPECTATOR, this.inclusionSelector, this.extraInclusionSelector)
             );

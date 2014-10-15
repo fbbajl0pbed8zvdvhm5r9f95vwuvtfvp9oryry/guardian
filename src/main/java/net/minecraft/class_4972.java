@@ -12,7 +12,7 @@ class class_4972 implements Iterable {
 
     @Override
     public Iterator iterator() {
-        Iterator var1 = TypeFilterableList.method_10804(this.field_11835).get(this.field_11835.method_10805(this.field_11834, true)).iterator();
+        Iterator var1 = TypeFilterableList.method_10804(this.field_11835).get(this.field_11835.method_10805(this.field_11834)).iterator();
         return Iterators.filter(var1, this.field_11834);
     }
 }

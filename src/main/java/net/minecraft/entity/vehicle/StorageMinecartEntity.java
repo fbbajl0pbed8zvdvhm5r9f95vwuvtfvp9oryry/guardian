@@ -26,7 +26,9 @@ public abstract class StorageMinecartEntity extends AbstractMinecartEntity imple
     @Override
     public void dropItems(DamageSource var1) {
         super.dropItems(var1);
-        ItemScatterer.spawn(this.world, this, this);
+        if (this.world.getGameRules().getBoolean("doEntityDrops")) {
+            ItemScatterer.spawn(this.world, this, this);
+        }
     }
 
     @Override

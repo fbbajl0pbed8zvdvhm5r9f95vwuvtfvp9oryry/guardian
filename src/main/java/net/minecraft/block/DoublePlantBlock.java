@@ -21,16 +21,18 @@ import net.minecraft.stat.Stats;
 import net.minecraft.state.StateManager;
 import net.minecraft.state.property.EnumProperty;
 import net.minecraft.util.math.BlockPos;
+import net.minecraft.util.math.Direction;
 import net.minecraft.world.BlockView;
 import net.minecraft.world.World;
 
 public class DoublePlantBlock extends PlantBlock implements Growable {
     public static final EnumProperty VARIANT = EnumProperty.of("variant", class_2184.class);
     public static final EnumProperty HALF = EnumProperty.of("half", class_2183.class);
+    public static final EnumProperty FACING = FacingBlock.FACING;
 
     public DoublePlantBlock() {
         super(Material.REPLACEABLE_PLANT);
-        this.setDefaultState(this.stateManager.getDefaultState().with(VARIANT, class_2184.SUNFLOWER).with(HALF, class_2183.LOWER));
+        this.setDefaultState(this.stateManager.getDefaultState().with(VARIANT, class_2184.SUNFLOWER).with(HALF, class_2183.LOWER).with(FACING, Direction.NORTH));
         this.setStrength(0.0F);
         this.setBlockSoundGroup(GRASS_SOUND_GROUP);
         this.setTranslationKey("doublePlant");
@@ -76,7 +78,7 @@ public class DoublePlantBlock extends PlantBlock implements Growable {
             Block var7 = var4 ? this : var1.getBlockState(var5).getBlock();
             Block var8 = var4 ? var1.getBlockState(var6).getBlock() : this;
             if (var7 == this) {
-                var1.setBlockState(var5, Blocks.AIR.getDefaultState(), 3);
+                var1.setBlockState(var5, Blocks.AIR.getDefaultState(), 2);
             }
 
             if (var8 == this) {
@@ -239,12 +241,12 @@ public class DoublePlantBlock extends PlantBlock implements Growable {
 
     @Override
     public int getData(BlockState var1) {
-        return var1.get(HALF) == class_2183.UPPER ? 8 : ((class_2184)var1.get(VARIANT)).method_8755();
+        return var1.get(HALF) == class_2183.UPPER ? 8 | ((Direction)var1.get(FACING)).getHorizontal() : ((class_2184)var1.get(VARIANT)).method_8755();
     }
 
     @Override
     protected StateManager appendProperties() {
-        return new StateManager(this, HALF, VARIANT);
+        return new StateManager(this, HALF, VARIANT, FACING);
     }
 
     @Environment(EnvType.CLIENT)

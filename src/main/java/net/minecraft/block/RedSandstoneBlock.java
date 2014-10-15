@@ -4,6 +4,7 @@ import java.util.List;
 import net.fabricmc.api.EnvType;
 import net.fabricmc.api.Environment;
 import net.minecraft.class_2208;
+import net.minecraft.class_2210;
 import net.minecraft.block.material.Material;
 import net.minecraft.item.Item;
 import net.minecraft.item.ItemStack;
@@ -15,7 +16,7 @@ public class RedSandstoneBlock extends Block {
     public static final EnumProperty TYPE = EnumProperty.of("type", class_2208.class);
 
     public RedSandstoneBlock() {
-        super(Material.STONE);
+        super(Material.STONE, class_2210.RED_SAND.method_8890());
         this.setDefaultState(this.stateManager.getDefaultState().with(TYPE, class_2208.DEFAULT));
         this.setItemGroup(ItemGroup.BUILDING_BLOCKS);
     }

@@ -82,7 +82,7 @@ public class BoatEntity extends Entity {
 
     @Override
     public double getMountedHeightOffset() {
-        return this.height * 0.0 - 0.3F;
+        return -0.3;
     }
 
     @Override
@@ -106,7 +106,7 @@ public class BoatEntity extends Entity {
                     this.rider.startRiding(this);
                 }
 
-                if (!var3) {
+                if (!var3 && this.world.getGameRules().getBoolean("doEntityDrops")) {
                     this.dropItem(Items.BOAT, 1, 0.0F);
                 }
 
@@ -274,13 +274,14 @@ public class BoatEntity extends Entity {
                 this.velocityZ *= 0.99F;
             } else if (!this.world.isClient && !this.removed) {
                 this.remove();
+                if (this.world.getGameRules().getBoolean("doEntityDrops")) {
+                    for (int var28 = 0; var28 < 3; var28++) {
+                        this.dropItem(Item.fromBlock(Blocks.PLANKS), 1, 0.0F);
+                    }
 
-                for (int var28 = 0; var28 < 3; var28++) {
-                    this.dropItem(Item.fromBlock(Blocks.PLANKS), 1, 0.0F);
-                }
-
-                for (int var29 = 0; var29 < 2; var29++) {
-                    this.dropItem(Items.STICK, 1, 0.0F);
+                    for (int var29 = 0; var29 < 2; var29++) {
+                        this.dropItem(Items.STICK, 1, 0.0F);
+                    }
                 }
             }
 
@@ -289,7 +290,7 @@ public class BoatEntity extends Entity {
             double var35 = this.prevX - this.x;
             double var39 = this.prevZ - this.z;
             if (var35 * var35 + var39 * var39 > 0.001) {
-                var30 = (float)(Math.atan2(var39, var35) * 180.0 / Math.PI);
+                var30 = (float)(MathHelper.atan2(var39, var35) * 180.0 / Math.PI);
             }
 
             double var42 = MathHelper.wrapDegrees(var30 - this.yaw);
@@ -406,13 +407,14 @@ public class BoatEntity extends Entity {
                 this.handleFallDamage(this.fallDistance, 1.0F);
                 if (!this.world.isClient && !this.removed) {
                     this.remove();
+                    if (this.world.getGameRules().getBoolean("doEntityDrops")) {
+                        for (int var6 = 0; var6 < 3; var6++) {
+                            this.dropItem(Item.fromBlock(Blocks.PLANKS), 1, 0.0F);
+                        }
 
-                    for (int var6 = 0; var6 < 3; var6++) {
-                        this.dropItem(Item.fromBlock(Blocks.PLANKS), 1, 0.0F);
-                    }
-
-                    for (int var7 = 0; var7 < 2; var7++) {
-                        this.dropItem(Items.STICK, 1, 0.0F);
+                        for (int var7 = 0; var7 < 2; var7++) {
+                            this.dropItem(Items.STICK, 1, 0.0F);
+                        }
                     }
                 }
 

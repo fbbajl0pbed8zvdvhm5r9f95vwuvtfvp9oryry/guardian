@@ -25,7 +25,9 @@ public class ChestMinecartEntity extends StorageMinecartEntity {
     @Override
     public void dropItems(DamageSource var1) {
         super.dropItems(var1);
-        this.dropItem(Item.fromBlock(Blocks.CHEST), 1, 0.0F);
+        if (this.world.getGameRules().getBoolean("doEntityDrops")) {
+            this.dropItem(Item.fromBlock(Blocks.CHEST), 1, 0.0F);
+        }
     }
 
     @Override

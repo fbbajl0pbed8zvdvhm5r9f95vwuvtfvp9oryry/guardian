@@ -15,6 +15,7 @@ import net.minecraft.world.biome.Biome;
 public class DebugChunkGenerator implements ChunkProvider {
     private static final List field_10119 = Lists.newArrayList();
     private static final int field_10120;
+    private static final int field_10121;
     private final World world;
 
     public DebugChunkGenerator(World var1) {
@@ -55,7 +56,7 @@ public class DebugChunkGenerator implements ChunkProvider {
         if (var0 > 0 && var1 > 0 && var0 % 2 != 0 && var1 % 2 != 0) {
             var0 /= 2;
             var1 /= 2;
-            if (var0 <= field_10120 && var1 <= field_10120) {
+            if (var0 <= field_10120 && var1 <= field_10121) {
                 int var3 = MathHelper.abs(var0 * field_10120 + var1);
                 if (var3 < field_10119.size()) {
                     var2 = (BlockState)field_10119.get(var3);
@@ -135,6 +136,7 @@ public class DebugChunkGenerator implements ChunkProvider {
         }
 
         field_10120 = MathHelper.ceil(MathHelper.sqrt(field_10119.size()));
+        field_10121 = MathHelper.ceil((float)field_10119.size() / field_10120);
     }
 }
 

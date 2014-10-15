@@ -15,6 +15,7 @@ import net.minecraft.state.StateManager;
 import net.minecraft.state.property.BooleanProperty;
 import net.minecraft.state.property.DirectionProperty;
 import net.minecraft.state.property.EnumProperty;
+import net.minecraft.util.CommonI18n;
 import net.minecraft.util.hit.BlockHitResult;
 import net.minecraft.util.math.BlockPos;
 import net.minecraft.util.math.Box;
@@ -41,6 +42,11 @@ public class DoorBlock extends Block {
                 .with(POWERED, false)
                 .with(HALF, DoubleBlockHalf.LOWER)
         );
+    }
+
+    @Override
+    public String getTranslatedName() {
+        return CommonI18n.translate((this.getTranslationKey() + ".name").replaceAll("tile", "item"));
     }
 
     @Override

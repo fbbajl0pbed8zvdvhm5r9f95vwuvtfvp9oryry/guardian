@@ -5,6 +5,7 @@ import net.fabricmc.api.EnvType;
 import net.fabricmc.api.Environment;
 import net.minecraft.class_2180;
 import net.minecraft.block.material.Material;
+import net.minecraft.block.material.MaterialColor;
 import net.minecraft.client.particle.ParticleType;
 import net.minecraft.item.Item;
 import net.minecraft.item.itemgroup.ItemGroup;
@@ -18,7 +19,7 @@ public class MyceliumBlock extends Block {
     public static final BooleanProperty SNOWY = BooleanProperty.of("snowy");
 
     protected MyceliumBlock() {
-        super(Material.GRASS);
+        super(Material.GRASS, MaterialColor.PURPLE);
         this.setDefaultState(this.stateManager.getDefaultState().with(SNOWY, false));
         this.setTickRandomly(true);
         this.setItemGroup(ItemGroup.BUILDING_BLOCKS);

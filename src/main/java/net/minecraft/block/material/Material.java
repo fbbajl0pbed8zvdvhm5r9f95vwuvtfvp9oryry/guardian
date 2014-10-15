@@ -15,7 +15,7 @@ public class Material {
     public static final Material FOLIAGE = new Material(MaterialColor.FOLIAGE).setFlammable().requiresSilkTouch().setNoPushing();
     public static final Material PLANT = new PlantMaterial(MaterialColor.FOLIAGE).setNoPushing();
     public static final Material REPLACEABLE_PLANT = new PlantMaterial(MaterialColor.FOLIAGE).setFlammable().setNoPushing().setReplaceable();
-    public static final Material SPONGE = new Material(MaterialColor.WEB);
+    public static final Material SPONGE = new Material(MaterialColor.YELLOW);
     public static final Material WOOL = new Material(MaterialColor.WEB).setFlammable();
     public static final Material FIRE = new AirMaterial(MaterialColor.AIR).setNoPushing();
     public static final Material SAND = new Material(MaterialColor.SAND);

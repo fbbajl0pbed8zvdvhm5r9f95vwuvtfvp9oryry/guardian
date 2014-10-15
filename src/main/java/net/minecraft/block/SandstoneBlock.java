@@ -5,6 +5,7 @@ import net.fabricmc.api.EnvType;
 import net.fabricmc.api.Environment;
 import net.minecraft.class_2211;
 import net.minecraft.block.material.Material;
+import net.minecraft.block.material.MaterialColor;
 import net.minecraft.item.Item;
 import net.minecraft.item.ItemStack;
 import net.minecraft.item.itemgroup.ItemGroup;
@@ -31,6 +32,11 @@ public class SandstoneBlock extends Block {
         for (class_2211 var7 : class_2211.values()) {
             var3.add(new ItemStack(var1, 1, var7.method_8892()));
         }
+    }
+
+    @Override
+    public MaterialColor getMaterialColor(BlockState var1) {
+        return MaterialColor.SAND;
     }
 
     @Override

@@ -2,13 +2,30 @@ package net.minecraft.block;
 
 import net.minecraft.block.entity.BlockEntity;
 import net.minecraft.block.material.Material;
+import net.minecraft.block.material.MaterialColor;
 import net.minecraft.util.math.BlockPos;
+import net.minecraft.util.math.Direction;
 import net.minecraft.world.World;
 
 public abstract class BlockWithEntity extends Block implements BlockEntityProvider {
     protected BlockWithEntity(Material var1) {
-        super(var1);
+        this(var1, var1.getColor());
+    }
+
+    protected BlockWithEntity(Material var1, MaterialColor var2) {
+        super(var1, var2);
         this.blockEntity = true;
+    }
+
+    protected boolean isAdjacentToCactus(World var1, BlockPos var2, Direction var3) {
+        return var1.getBlockState(var2.offset(var3)).getBlock().getMaterial() == Material.CACTUS;
+    }
+
+    protected boolean isAdjacentToCactus(World var1, BlockPos var2) {
+        return this.isAdjacentToCactus(var1, var2, Direction.NORTH)
+            || this.isAdjacentToCactus(var1, var2, Direction.SOUTH)
+            || this.isAdjacentToCactus(var1, var2, Direction.WEST)
+            || this.isAdjacentToCactus(var1, var2, Direction.EAST);
     }
 
     @Override

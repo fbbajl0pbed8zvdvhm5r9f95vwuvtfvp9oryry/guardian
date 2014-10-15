@@ -50,7 +50,6 @@ import net.minecraft.entity.player.ServerPlayerEntity;
 import net.minecraft.network.packet.s2c.play.WorldTimeUpdateS2CPacket;
 import net.minecraft.server.command.CommandManager;
 import net.minecraft.server.command.CommandRegistryProvider;
-import net.minecraft.server.command.Console;
 import net.minecraft.server.dedicated.MinecraftDedicatedServer;
 import net.minecraft.server.world.ServerWorld;
 import net.minecraft.server.world.ServerWorldManager;
@@ -91,7 +90,7 @@ public abstract class MinecraftServer implements CommandSource, Runnable, Thread
     private final Snooper snooper = new Snooper("server", this, getTimeMillis());
     private final File gameDir;
     private final List tickables = Lists.newArrayList();
-    private final CommandRegistryProvider provider;
+    protected final CommandRegistryProvider provider;
     public final Profiler profiler = new Profiler();
     private final ServerNetworkIo networkIo;
     private final ServerMetadata serverMetadata = new ServerMetadata();
@@ -308,6 +307,8 @@ public abstract class MinecraftServer implements CommandSource, Runnable, Thread
 
     public abstract int getOpPermissionLevel();
 
+    public abstract boolean shouldBroadcastRconToOps();
+
     protected void logProgress(String var1, int var2) {
         this.progressType = var1;
         this.progress = var2;
@@ -371,17 +372,22 @@ public abstract class MinecraftServer implements CommandSource, Runnable, Thread
         return this.serverIp;
     }
 
+    public boolean isRunning() {
+        return this.running;
+    }
+
     @Environment(EnvType.SERVER)
     public void setServerIp(String var1) {
         this.serverIp = var1;
     }
 
-    public boolean isRunning() {
-        return this.running;
-    }
-
     public void stopRunning() {
         this.running = false;
+    }
+
+    @Environment(EnvType.CLIENT)
+    protected void setInstance() {
+        instance = this;
     }
 
     @Override
@@ -391,7 +397,7 @@ public abstract class MinecraftServer implements CommandSource, Runnable, Thread
                 this.timeReference = getTimeMillis();
                 long var1 = 0L;
                 this.serverMetadata.setDescription(new LiteralText(this.motd));
-                this.serverMetadata.method_8073(new class_2085("1.8", 47));
+                this.serverMetadata.method_8073(new class_2085("1.8.1-pre1", 47));
                 this.setServerMeta(this.serverMetadata);
 
                 while (this.running) {
@@ -459,11 +465,6 @@ public abstract class MinecraftServer implements CommandSource, Runnable, Thread
                 this.exit();
             }
         }
-    }
-
-    @Environment(EnvType.CLIENT)
-    protected void setInstance() {
-        instance = this;
     }
 
     private void setServerMeta(ServerMetadata var1) {
@@ -623,6 +624,11 @@ public abstract class MinecraftServer implements CommandSource, Runnable, Thread
         this.tickables.add(var1);
     }
 
+    public void startServerThread() {
+        this.serverThread = new Thread(this, "Server thread");
+        this.serverThread.start();
+    }
+
     @Environment(EnvType.SERVER)
     public static void main(String[] var0) {
         Bootstrap.initialize();
@@ -701,11 +707,6 @@ public abstract class MinecraftServer implements CommandSource, Runnable, Thread
         }
     }
 
-    public void startServerThread() {
-        this.serverThread = new Thread(this, "Server thread");
-        this.serverThread.start();
-    }
-
     public File getFile(String var1) {
         return new File(this.getRunDirectory(), var1);
     }
@@ -732,6 +733,10 @@ public abstract class MinecraftServer implements CommandSource, Runnable, Thread
         return this.serverIp;
     }
 
+    public String getVersion() {
+        return "1.8.1-pre1";
+    }
+
     @Environment(EnvType.SERVER)
     public int getPort() {
         return this.serverPort;
@@ -740,10 +745,6 @@ public abstract class MinecraftServer implements CommandSource, Runnable, Thread
     @Environment(EnvType.SERVER)
     public String getMotd() {
         return this.motd;
-    }
-
-    public String getVersion() {
-        return "1.8";
     }
 
     public int getCurrentPlayerCount() {
@@ -763,22 +764,6 @@ public abstract class MinecraftServer implements CommandSource, Runnable, Thread
     }
 
     @Environment(EnvType.SERVER)
-    public String method_2026() {
-        return "";
-    }
-
-    public String getServerModName() {
-        return "vanilla";
-    }
-
-    @Environment(EnvType.SERVER)
-    public String method_2036(String var1) {
-        Console.getInstance().destroy();
-        this.provider.execute(Console.getInstance(), var1);
-        return Console.getInstance().getTextAsString();
-    }
-
-    @Environment(EnvType.SERVER)
     public boolean isDebuggingEnabled() {
         return false;
     }
@@ -793,6 +778,10 @@ public abstract class MinecraftServer implements CommandSource, Runnable, Thread
         if (this.isDebuggingEnabled()) {
             LOGGER.info(var1);
         }
+    }
+
+    public String getServerModName() {
+        return "vanilla";
     }
 
     public CrashReport populateCrashReport(CrashReport var1) {
@@ -871,13 +860,13 @@ public abstract class MinecraftServer implements CommandSource, Runnable, Thread
         return this.serverPort;
     }
 
-    public String getUserName() {
-        return this.userName;
-    }
-
     @Environment(EnvType.SERVER)
     public void setServerPort(int var1) {
         this.serverPort = var1;
+    }
+
+    public String getUserName() {
+        return this.userName;
     }
 
     public void setUserName(String var1) {
@@ -896,10 +885,6 @@ public abstract class MinecraftServer implements CommandSource, Runnable, Thread
         this.levelName = var1;
     }
 
-    public void setKeyPair(KeyPair var1) {
-        this.keyPair = var1;
-    }
-
     @Environment(EnvType.CLIENT)
     public void setServerName(String var1) {
         this.displayName = var1;
@@ -908,6 +893,10 @@ public abstract class MinecraftServer implements CommandSource, Runnable, Thread
     @Environment(EnvType.CLIENT)
     public String getServerName() {
         return this.displayName;
+    }
+
+    public void setKeyPair(KeyPair var1) {
+        this.keyPair = var1;
     }
 
     public void setDifficulty(Difficulty var1) {
@@ -1046,6 +1035,8 @@ public abstract class MinecraftServer implements CommandSource, Runnable, Thread
     public boolean shouldSpawnNpcs() {
         return this.spawnNpcs;
     }
+
+    public abstract boolean isUsingNativeTransport();
 
     public void setSpawnNpcs(boolean var1) {
         this.spawnNpcs = var1;

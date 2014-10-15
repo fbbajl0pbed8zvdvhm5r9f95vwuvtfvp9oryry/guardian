@@ -17,6 +17,7 @@ import net.minecraft.item.Items;
 import net.minecraft.state.StateManager;
 import net.minecraft.state.property.BooleanProperty;
 import net.minecraft.state.property.EnumProperty;
+import net.minecraft.util.CommonI18n;
 import net.minecraft.util.math.BlockPos;
 import net.minecraft.util.math.Box;
 import net.minecraft.util.math.Direction;
@@ -31,6 +32,11 @@ public class ComparatorBlock extends AbstractRedstoneGateBlock implements BlockE
         super(var1);
         this.setDefaultState(this.stateManager.getDefaultState().with(FACING, Direction.NORTH).with(POWERED, false).with(MODE, ComparatorMode.COMPARE));
         this.blockEntity = true;
+    }
+
+    @Override
+    public String getTranslatedName() {
+        return CommonI18n.translate("item.comparator.name");
     }
 
     @Override

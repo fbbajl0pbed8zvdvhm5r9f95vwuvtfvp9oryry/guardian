@@ -1,6 +1,5 @@
 package net.minecraft.entity.passive;
 
-import net.minecraft.class_4989;
 import net.minecraft.block.Block;
 import net.minecraft.block.Blocks;
 import net.minecraft.block.material.Material;
@@ -276,7 +275,7 @@ public class OcelotEntity extends TameableEntity {
     @Override
     protected void onTamedChanged() {
         if (this.field_11976 == null) {
-            this.field_11976 = new FleeEntityGoal(this, new class_4989(this), 16.0F, 0.8, 1.33);
+            this.field_11976 = new FleeEntityGoal(this, PlayerEntity.class, 16.0F, 0.8, 1.33);
         }
 
         this.goals.method_4497(this.field_11976);

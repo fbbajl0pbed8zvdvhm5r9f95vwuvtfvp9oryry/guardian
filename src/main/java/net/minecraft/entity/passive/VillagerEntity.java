@@ -9,7 +9,6 @@ import net.minecraft.class_2666;
 import net.minecraft.class_2667;
 import net.minecraft.class_2668;
 import net.minecraft.class_2669;
-import net.minecraft.class_4994;
 import net.minecraft.block.Blocks;
 import net.minecraft.client.particle.ParticleType;
 import net.minecraft.entity.Entity;
@@ -44,6 +43,7 @@ import net.minecraft.entity.effect.StatusEffectInstance;
 import net.minecraft.entity.mob.MobEntity;
 import net.minecraft.entity.mob.Monster;
 import net.minecraft.entity.mob.WitchEntity;
+import net.minecraft.entity.mob.ZombieEntity;
 import net.minecraft.entity.player.PlayerEntity;
 import net.minecraft.inventory.SimpleInventory;
 import net.minecraft.item.Item;
@@ -214,7 +214,7 @@ public class VillagerEntity extends PassiveEntity implements Tradable, Trader {
         ((MobNavigation)this.getNavigation()).setCanPathThroughDoors(true);
         ((MobNavigation)this.getNavigation()).method_11027(true);
         this.goals.add(0, new SwimGoal(this));
-        this.goals.add(1, new FleeEntityGoal(this, new class_4994(this), 8.0F, 0.6, 0.6));
+        this.goals.add(1, new FleeEntityGoal(this, ZombieEntity.class, 8.0F, 0.6, 0.6));
         this.goals.add(1, new StopFollowingCustomerGoal(this));
         this.goals.add(1, new LookAtCustomerGoal(this));
         this.goals.add(2, new StayIndoorsGoal(this));
@@ -585,7 +585,10 @@ public class VillagerEntity extends PassiveEntity implements Tradable, Trader {
     public Text getName() {
         String var1 = this.getCustomName();
         if (var1 != null && var1.length() > 0) {
-            return new LiteralText(var1);
+            LiteralText var4 = new LiteralText(var1);
+            var4.getStyle().setHoverEvent(this.getHoverEvent());
+            var4.getStyle().setInsertion(this.getUuid().toString());
+            return var4;
         }
 
         if (this.offers == null) {

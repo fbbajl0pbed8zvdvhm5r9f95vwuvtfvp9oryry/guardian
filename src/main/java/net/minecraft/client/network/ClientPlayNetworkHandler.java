@@ -463,7 +463,7 @@ public class ClientPlayNetworkHandler implements ClientPlayPacketListener {
             var2.trackedY = var1.getY();
             var2.trackedZ = var1.getZ();
             double var3 = var2.trackedX / 32.0;
-            double var5 = var2.trackedY / 32.0 + 0.015625;
+            double var5 = var2.trackedY / 32.0;
             double var7 = var2.trackedZ / 32.0;
             float var9 = var1.getYaw() * 360 / 256.0F;
             float var10 = var1.getPitch() * 360 / 256.0F;

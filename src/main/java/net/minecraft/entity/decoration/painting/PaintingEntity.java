@@ -89,7 +89,7 @@ public class PaintingEntity extends AbstractDecorationEntity {
 
     @Override
     public void onBreak(Entity var1) {
-        if (this.world.getGameRules().getBoolean("doTileDrops")) {
+        if (this.world.getGameRules().getBoolean("doEntityDrops")) {
             if (var1 instanceof PlayerEntity) {
                 PlayerEntity var2 = (PlayerEntity)var1;
                 if (var2.abilities.creativeMode) {

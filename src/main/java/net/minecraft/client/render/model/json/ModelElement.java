@@ -2,22 +2,22 @@ package net.minecraft.client.render.model.json;
 
 import java.util.Map;
 import java.util.Map.Entry;
-import javax.vecmath.Vector3f;
 import net.fabricmc.api.EnvType;
 import net.fabricmc.api.Environment;
 import net.minecraft.util.math.Direction;
+import org.lwjgl.util.vector.Vector3f;
 
 @Environment(EnvType.CLIENT)
 public class ModelElement {
-    public final Vector3f field_10910;
-    public final Vector3f field_10911;
+    public final Vector3f from;
+    public final Vector3f to;
     public final Map faces;
     public final ModelRotation rotation;
     public final boolean shade;
 
     public ModelElement(Vector3f var1, Vector3f var2, Map var3, ModelRotation var4, boolean var5) {
-        this.field_10910 = var1;
-        this.field_10911 = var2;
+        this.from = var1;
+        this.to = var2;
         this.faces = var3;
         this.rotation = var4;
         this.shade = var5;
@@ -36,15 +36,15 @@ public class ModelElement {
         switch (var1) {
             case DOWN:
             case UP:
-                var2 = new float[]{this.field_10910.x, this.field_10910.z, this.field_10911.x, this.field_10911.z};
+                var2 = new float[]{this.from.x, this.from.z, this.to.x, this.to.z};
                 break;
             case NORTH:
             case SOUTH:
-                var2 = new float[]{this.field_10910.x, 16.0F - this.field_10911.y, this.field_10911.x, 16.0F - this.field_10910.y};
+                var2 = new float[]{this.from.x, 16.0F - this.to.y, this.to.x, 16.0F - this.from.y};
                 break;
             case WEST:
             case EAST:
-                var2 = new float[]{this.field_10910.z, 16.0F - this.field_10911.y, this.field_10911.z, 16.0F - this.field_10910.y};
+                var2 = new float[]{this.from.z, 16.0F - this.to.y, this.to.z, 16.0F - this.from.y};
                 break;
             default:
                 throw new NullPointerException();

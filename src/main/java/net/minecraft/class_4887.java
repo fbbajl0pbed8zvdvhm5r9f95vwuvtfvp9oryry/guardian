@@ -28,12 +28,12 @@ final class class_4887 extends ChannelInitializer {
         }
 
         try {
-            var1.config().setOption(ChannelOption.TCP_NODELAY, false);
+            var1.config().setOption(ChannelOption.TCP_NODELAY, true);
         } catch (ChannelException var3) {
         }
 
         var1.pipeline()
-            .addLast("timeout", new ReadTimeoutHandler(20))
+            .addLast("timeout", new ReadTimeoutHandler(30))
             .addLast("splitter", new SplitterHandler())
             .addLast("decoder", new DecoderHandler(NetworkSide.CLIENTBOUND))
             .addLast("prepender", new SizePrepender())

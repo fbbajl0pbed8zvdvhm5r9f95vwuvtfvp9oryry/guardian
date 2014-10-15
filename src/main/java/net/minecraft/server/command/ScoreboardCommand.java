@@ -143,7 +143,11 @@ public class ScoreboardCommand extends AbstractCommand {
 
                     this.method_9650(var1, var2, 2);
                 }
-            } else if (var2[0].equalsIgnoreCase("teams")) {
+            } else {
+                if (!var2[0].equalsIgnoreCase("teams")) {
+                    throw new IncorrectUsageException("commands.scoreboard.usage");
+                }
+
                 if (var2.length == 1) {
                     throw new IncorrectUsageException("commands.scoreboard.teams.usage");
                 }
@@ -489,11 +493,11 @@ public class ScoreboardCommand extends AbstractCommand {
 
         if (!var6.isEmpty()) {
             var1.method_10786(class_2599.AFFECTED_ENTITIES, var6.size());
-            run(var1, this, "commands.scoreboard.teams.join.success", var6.size(), var5, concat(var6.toArray(new String[0])));
+            run(var1, this, "commands.scoreboard.teams.join.success", var6.size(), var5, concat(var6.toArray(new String[var6.size()])));
         }
 
         if (!var7.isEmpty()) {
-            throw new CommandException("commands.scoreboard.teams.join.failure", var7.size(), var5, concat(var7.toArray(new String[0])));
+            throw new CommandException("commands.scoreboard.teams.join.failure", var7.size(), var5, concat(var7.toArray(new String[var7.size()])));
         }
     }
 
@@ -533,11 +537,11 @@ public class ScoreboardCommand extends AbstractCommand {
 
         if (!var5.isEmpty()) {
             var1.method_10786(class_2599.AFFECTED_ENTITIES, var5.size());
-            run(var1, this, "commands.scoreboard.teams.leave.success", var5.size(), concat(var5.toArray(new String[0])));
+            run(var1, this, "commands.scoreboard.teams.leave.success", var5.size(), concat(var5.toArray(new String[var5.size()])));
         }
 
         if (!var6.isEmpty()) {
-            throw new CommandException("commands.scoreboard.teams.leave.failure", var6.size(), concat(var6.toArray(new String[0])));
+            throw new CommandException("commands.scoreboard.teams.leave.failure", var6.size(), concat(var6.toArray(new String[var6.size()])));
         }
     }
 

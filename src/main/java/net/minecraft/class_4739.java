@@ -32,7 +32,9 @@ class class_4739 extends Thread {
             }
 
             var1 = InetAddress.getByName(this.field_7756);
-            ConnectScreen.method_1208(this.field_7758, ClientConnection.method_10590(var1, this.field_7757));
+            ConnectScreen.method_1208(
+                this.field_7758, ClientConnection.connect(var1, this.field_7757, this.field_7758.client.options.shouldUseNativeTransport())
+            );
             ConnectScreen.method_1212(this.field_7758)
                 .setPacketListener(
                     new ClientLoginNetworkHandler(

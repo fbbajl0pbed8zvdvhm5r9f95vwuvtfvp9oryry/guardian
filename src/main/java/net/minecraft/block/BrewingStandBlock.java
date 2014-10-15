@@ -18,6 +18,7 @@ import net.minecraft.item.Items;
 import net.minecraft.screen.ScreenHandler;
 import net.minecraft.state.StateManager;
 import net.minecraft.state.property.BooleanProperty;
+import net.minecraft.util.CommonI18n;
 import net.minecraft.util.ItemScatterer;
 import net.minecraft.util.math.BlockPos;
 import net.minecraft.util.math.Box;
@@ -28,11 +29,15 @@ public class BrewingStandBlock extends BlockWithEntity {
     public static final BooleanProperty[] HAS_BOTTLES = new BooleanProperty[]{
         BooleanProperty.of("has_bottle_0"), BooleanProperty.of("has_bottle_1"), BooleanProperty.of("has_bottle_2")
     };
-    private final Random field_22428 = new Random();
 
     public BrewingStandBlock() {
         super(Material.IRON);
         this.setDefaultState(this.stateManager.getDefaultState().with(HAS_BOTTLES[0], false).with(HAS_BOTTLES[1], false).with(HAS_BOTTLES[2], false));
+    }
+
+    @Override
+    public String getTranslatedName() {
+        return CommonI18n.translate("item.brewingStand.name");
     }
 
     @Override

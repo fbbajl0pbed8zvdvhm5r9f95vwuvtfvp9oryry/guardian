@@ -12,19 +12,26 @@ import net.minecraft.util.math.BlockPos;
 import net.minecraft.util.math.Vec3d;
 import net.minecraft.world.World;
 
-@Environment(EnvType.SERVER)
 public class Console implements CommandSource {
     private static final Console INSTANCE = new Console();
     private StringBuffer text = new StringBuffer();
 
+    @Environment(EnvType.SERVER)
     public static Console getInstance() {
         return INSTANCE;
     }
 
+    @Override
+    public Text getName() {
+        return new LiteralText(this.getTranslationKey());
+    }
+
+    @Environment(EnvType.SERVER)
     public void destroy() {
         this.text.setLength(0);
     }
 
+    @Environment(EnvType.SERVER)
     public String getTextAsString() {
         return this.text.toString();
     }
@@ -35,8 +42,8 @@ public class Console implements CommandSource {
     }
 
     @Override
-    public Text getName() {
-        return new LiteralText(this.getTranslationKey());
+    public boolean canUseCommand(int var1, String var2) {
+        return true;
     }
 
     @Override
@@ -45,8 +52,8 @@ public class Console implements CommandSource {
     }
 
     @Override
-    public boolean canUseCommand(int var1, String var2) {
-        return true;
+    public Vec3d getPos() {
+        return new Vec3d(0.0, 0.0, 0.0);
     }
 
     @Override
@@ -55,8 +62,8 @@ public class Console implements CommandSource {
     }
 
     @Override
-    public Vec3d getPos() {
-        return new Vec3d(0.0, 0.0, 0.0);
+    public Entity getEntity() {
+        return null;
     }
 
     @Override
@@ -65,17 +72,12 @@ public class Console implements CommandSource {
     }
 
     @Override
-    public Entity getEntity() {
-        return null;
+    public void method_10786(class_2599 var1, int var2) {
     }
 
     @Override
     public boolean sendCommandFeedback() {
         return true;
-    }
-
-    @Override
-    public void method_10786(class_2599 var1, int var2) {
     }
 }
 

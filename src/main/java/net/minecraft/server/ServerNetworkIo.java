@@ -4,6 +4,8 @@ import com.google.common.collect.Lists;
 import io.netty.bootstrap.ServerBootstrap;
 import io.netty.channel.ChannelFuture;
 import io.netty.channel.EventLoopGroup;
+import io.netty.channel.epoll.Epoll;
+import io.netty.channel.epoll.EpollServerSocketChannel;
 import io.netty.channel.local.LocalAddress;
 import io.netty.channel.local.LocalServerChannel;
 import io.netty.channel.socket.nio.NioServerSocketChannel;
@@ -15,6 +17,7 @@ import java.util.List;
 import net.fabricmc.api.EnvType;
 import net.fabricmc.api.Environment;
 import net.minecraft.class_4944;
+import net.minecraft.class_4945;
 import net.minecraft.class_4946;
 import net.minecraft.class_4947;
 import net.minecraft.class_4948;
@@ -33,6 +36,7 @@ import org.apache.logging.log4j.Logger;
 public class ServerNetworkIo {
     private static final Logger LOGGER = LogManager.getLogger();
     public static final Lazy DEFAULT_CHANNEL = new class_4944();
+    public static final Lazy EPOLL_CHANNEL = new class_4945();
     public static final Lazy LOCAL_CHANNEL = new class_4946();
     private final MinecraftServer server;
     public volatile boolean active;
@@ -46,12 +50,24 @@ public class ServerNetworkIo {
 
     public void bind(InetAddress var1, int var2) {
         synchronized (this.channels) {
+            Class<EpollServerSocketChannel> var4;
+            Lazy var5;
+            if (Epoll.isAvailable() && this.server.isUsingNativeTransport()) {
+                var4 = EpollServerSocketChannel.class;
+                var5 = EPOLL_CHANNEL;
+                LOGGER.info("Using epoll channel type");
+            } else {
+                var4 = NioServerSocketChannel.class;
+                var5 = DEFAULT_CHANNEL;
+                LOGGER.info("Using default channel type");
+            }
+
             this.channels
                 .add(
                     new ServerBootstrap()
-                        .channel(NioServerSocketChannel.class)
+                        .channel(var4)
                         .childHandler(new class_4947(this))
-                        .group((EventLoopGroup)DEFAULT_CHANNEL.get())
+                        .group((EventLoopGroup)var5.get())
                         .localAddress(var1, var2)
                         .bind()
                         .syncUninterruptibly()

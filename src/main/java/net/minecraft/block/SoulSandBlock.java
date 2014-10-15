@@ -1,6 +1,7 @@
 package net.minecraft.block;
 
 import net.minecraft.block.material.Material;
+import net.minecraft.block.material.MaterialColor;
 import net.minecraft.entity.Entity;
 import net.minecraft.item.itemgroup.ItemGroup;
 import net.minecraft.util.math.BlockPos;
@@ -9,7 +10,7 @@ import net.minecraft.world.World;
 
 public class SoulSandBlock extends Block {
     public SoulSandBlock() {
-        super(Material.SAND);
+        super(Material.SAND, MaterialColor.BROWN);
         this.setItemGroup(ItemGroup.BUILDING_BLOCKS);
     }
 

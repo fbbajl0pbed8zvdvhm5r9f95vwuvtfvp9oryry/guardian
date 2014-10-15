@@ -61,6 +61,7 @@ public class Vec3d {
         return new Vec3d(this.x + var1, this.y + var3, this.z + var5);
     }
 
+    @Environment(EnvType.CLIENT)
     public double distanceTo(Vec3d var1) {
         double var2 = var1.x - this.x;
         double var4 = var1.y - this.y;

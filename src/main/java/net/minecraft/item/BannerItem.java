@@ -109,7 +109,13 @@ public class BannerItem extends BlockItem {
     @Override
     public void appendItemStacks(Item var1, ItemGroup var2, List var3) {
         for (DyeColor var7 : DyeColor.values()) {
-            var3.add(new ItemStack(var1, 1, var7.getSwappedId()));
+            NbtCompound var8 = new NbtCompound();
+            BannerBlockEntity.toNbt(var8, var7.getSwappedId(), null);
+            NbtCompound var9 = new NbtCompound();
+            var9.put("BlockEntityTag", var8);
+            ItemStack var10 = new ItemStack(var1, 1, var7.getSwappedId());
+            var10.setNbt(var9);
+            var3.add(var10);
         }
     }
 

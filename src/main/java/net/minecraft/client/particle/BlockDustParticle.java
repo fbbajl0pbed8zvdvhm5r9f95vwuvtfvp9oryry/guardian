@@ -14,6 +14,7 @@ import net.minecraft.world.World;
 @Environment(EnvType.CLIENT)
 public class BlockDustParticle extends Particle {
     private BlockState state;
+    private BlockPos pos;
 
     protected BlockDustParticle(World var1, double var2, double var4, double var6, double var8, double var10, double var12, BlockState var14) {
         super(var1, var2, var4, var6, var8, var10, var12);
@@ -25,6 +26,7 @@ public class BlockDustParticle extends Particle {
     }
 
     public BlockDustParticle setBlockPos(BlockPos var1) {
+        this.pos = var1;
         if (this.state.getBlock() == Blocks.GRASS) {
             return this;
         }
@@ -37,6 +39,7 @@ public class BlockDustParticle extends Particle {
     }
 
     public BlockDustParticle setBlockPosFromPosition() {
+        this.pos = new BlockPos(this.x, this.y, this.z);
         Block var1 = this.state.getBlock();
         if (var1 == Blocks.GRASS) {
             return this;
@@ -76,6 +79,17 @@ public class BlockDustParticle extends Particle {
         var1.method_9728(var14 - var4 * var13 + var7 * var13, var15 + var5 * var13, var16 - var6 * var13 + var8 * var13, var9, var11);
         var1.method_9728(var14 + var4 * var13 + var7 * var13, var15 + var5 * var13, var16 + var6 * var13 + var8 * var13, var10, var11);
         var1.method_9728(var14 + var4 * var13 - var7 * var13, var15 - var5 * var13, var16 + var6 * var13 - var8 * var13, var10, var12);
+    }
+
+    @Override
+    public int getLightmapCoordinates(float var1) {
+        int var2 = super.getLightmapCoordinates(var1);
+        int var3 = 0;
+        if (this.world.blockExists(this.pos)) {
+            var3 = this.world.getLight(this.pos, 0);
+        }
+
+        return var2 == 0 ? var3 : var2;
     }
 }
 

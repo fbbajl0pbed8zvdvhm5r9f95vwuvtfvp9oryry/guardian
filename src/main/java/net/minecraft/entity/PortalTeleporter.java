@@ -124,7 +124,7 @@ public class PortalTeleporter {
                 var18 = Direction.WEST;
             }
 
-            Direction var19 = Direction.fromHorizontal(var1.method_10941());
+            Direction var19 = var1.getLastNetherPortalDirection();
             if (var18 != null) {
                 Direction var20 = var18.rotateYCounterclockwise();
                 BlockPos var21 = var9.offset(var18);

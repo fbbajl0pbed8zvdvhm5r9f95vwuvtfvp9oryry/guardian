@@ -2,7 +2,7 @@ package net.minecraft;
 
 import net.minecraft.util.StringIdentifiable;
 
-enum class_2183 implements StringIdentifiable {
+public enum class_2183 implements StringIdentifiable {
     UPPER,
     LOWER;
 

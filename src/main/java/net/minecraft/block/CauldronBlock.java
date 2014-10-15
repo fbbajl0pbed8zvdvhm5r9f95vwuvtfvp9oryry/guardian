@@ -6,6 +6,7 @@ import net.fabricmc.api.EnvType;
 import net.fabricmc.api.Environment;
 import net.minecraft.block.entity.BannerBlockEntity;
 import net.minecraft.block.material.Material;
+import net.minecraft.block.material.MaterialColor;
 import net.minecraft.entity.Entity;
 import net.minecraft.entity.ItemEntity;
 import net.minecraft.entity.player.PlayerEntity;
@@ -28,7 +29,7 @@ public class CauldronBlock extends Block {
     public static final IntProperty LEVEL = IntProperty.of("level", 0, 3);
 
     public CauldronBlock() {
-        super(Material.IRON);
+        super(Material.IRON, MaterialColor.STONE);
         this.setDefaultState(this.stateManager.getDefaultState().with(LEVEL, 0));
     }
 

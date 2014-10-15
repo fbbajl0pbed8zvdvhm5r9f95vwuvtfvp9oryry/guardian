@@ -423,5 +423,9 @@ public class ClientPlayerInteractionManager {
     public GameMode method_9667() {
         return this.gameMode;
     }
+
+    public boolean isBreakingBlock() {
+        return this.breakingBlock;
+    }
 }
 

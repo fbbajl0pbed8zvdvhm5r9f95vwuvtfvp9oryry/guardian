@@ -15,6 +15,7 @@ import net.minecraft.state.property.IntProperty;
 import net.minecraft.util.math.BlockPos;
 import net.minecraft.util.math.Box;
 import net.minecraft.util.math.Direction;
+import net.minecraft.util.math.MathHelper;
 import net.minecraft.util.math.Vec3d;
 import net.minecraft.world.BlockView;
 import net.minecraft.world.World;
@@ -249,7 +250,7 @@ public abstract class AbstractFluidBlock extends Block {
     @Environment(EnvType.CLIENT)
     public static double getDirection(BlockView var0, BlockPos var1, Material var2) {
         Vec3d var3 = getFlowingFluidByMaterial(var2).getFluidVec(var0, var1);
-        return var3.x == 0.0 && var3.z == 0.0 ? -1000.0 : Math.atan2(var3.z, var3.x) - (Math.PI / 2);
+        return var3.x == 0.0 && var3.z == 0.0 ? -1000.0 : MathHelper.atan2(var3.z, var3.x) - (Math.PI / 2);
     }
 
     @Override

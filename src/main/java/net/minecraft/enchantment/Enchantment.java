@@ -4,6 +4,7 @@ import com.google.common.collect.Lists;
 import com.google.common.collect.Maps;
 import java.util.ArrayList;
 import java.util.Map;
+import java.util.Set;
 import net.minecraft.entity.Entity;
 import net.minecraft.entity.EntityGroup;
 import net.minecraft.entity.LivingEntity;
@@ -66,15 +67,8 @@ public abstract class Enchantment {
         return (Enchantment)ENCHANTMENT_MAP.get(new Identifier(var0));
     }
 
-    public static String[] method_8447() {
-        String[] var0 = new String[ENCHANTMENT_MAP.size()];
-        int var1 = 0;
-
-        for (Identifier var3 : ENCHANTMENT_MAP.keySet()) {
-            var0[var1++] = var3.toString();
-        }
-
-        return var0;
+    public static Set getSet() {
+        return ENCHANTMENT_MAP.keySet();
     }
 
     public int getEnchantmentType() {

@@ -135,23 +135,25 @@ public class ItemRenderer implements ResourceReloadListener {
     }
 
     public void renderItem(ItemStack var1, BakedModel var2) {
-        GlStateManager.pushMatrix();
-        GlStateManager.scale(0.5F, 0.5F, 0.5F);
-        if (var2.isBuiltin()) {
-            GlStateManager.rotate(180.0F, 0.0F, 1.0F, 0.0F);
-            GlStateManager.translate(-0.5F, -0.5F, -0.5F);
-            GlStateManager.color(1.0F, 1.0F, 1.0F, 1.0F);
-            GlStateManager.enableRescaleNormal();
-            BlockEntityItemStackRenderHelper.INSTANCE.renderItem(var1);
-        } else {
-            GlStateManager.translate(-0.5F, -0.5F, -0.5F);
-            this.renderBakedItemModel(var2, var1);
-            if (var1.hasEnchantmentGlint()) {
-                this.renderGlint(var2);
+        if (var1 != null) {
+            GlStateManager.pushMatrix();
+            GlStateManager.scale(0.5F, 0.5F, 0.5F);
+            if (var2.isBuiltin()) {
+                GlStateManager.rotate(180.0F, 0.0F, 1.0F, 0.0F);
+                GlStateManager.translate(-0.5F, -0.5F, -0.5F);
+                GlStateManager.color(1.0F, 1.0F, 1.0F, 1.0F);
+                GlStateManager.enableRescaleNormal();
+                BlockEntityItemStackRenderHelper.INSTANCE.renderItem(var1);
+            } else {
+                GlStateManager.translate(-0.5F, -0.5F, -0.5F);
+                this.renderBakedItemModel(var2, var1);
+                if (var1.hasEnchantmentGlint()) {
+                    this.renderGlint(var2);
+                }
             }
-        }
 
-        GlStateManager.popMatrix();
+            GlStateManager.popMatrix();
+        }
     }
 
     private void renderGlint(BakedModel var1) {
@@ -231,44 +233,48 @@ public class ItemRenderer implements ResourceReloadListener {
     }
 
     public void method_10242(ItemStack var1) {
-        BakedModel var2 = this.models.getModel(var1);
-        this.method_10244(var1, var2, class_2464.NONE);
+        if (var1 != null) {
+            BakedModel var2 = this.models.getModel(var1);
+            this.method_10244(var1, var2, class_2464.NONE);
+        }
     }
 
     public void method_10245(ItemStack var1, LivingEntity var2, class_2464 var3) {
-        BakedModel var4 = this.models.getModel(var1);
-        if (var2 instanceof PlayerEntity) {
-            PlayerEntity var5 = (PlayerEntity)var2;
-            Item var6 = var1.getItem();
-            ModelIdentifier var7 = null;
-            if (var6 == Items.FISHING_ROD && var5.fishHook != null) {
-                var7 = new ModelIdentifier("fishing_rod_cast", "inventory");
-            } else if (var6 == Items.BOW && var5.getUsedItem() != null) {
-                int var8 = var1.getMaxUseTime() - var5.getItemUseTicks();
-                if (var8 >= 18) {
-                    var7 = new ModelIdentifier("bow_pulling_2", "inventory");
-                } else if (var8 > 13) {
-                    var7 = new ModelIdentifier("bow_pulling_1", "inventory");
-                } else if (var8 > 0) {
-                    var7 = new ModelIdentifier("bow_pulling_0", "inventory");
+        if (var1 != null && var2 != null) {
+            BakedModel var4 = this.models.getModel(var1);
+            if (var2 instanceof PlayerEntity) {
+                PlayerEntity var5 = (PlayerEntity)var2;
+                Item var6 = var1.getItem();
+                ModelIdentifier var7 = null;
+                if (var6 == Items.FISHING_ROD && var5.fishHook != null) {
+                    var7 = new ModelIdentifier("fishing_rod_cast", "inventory");
+                } else if (var6 == Items.BOW && var5.getUsedItem() != null) {
+                    int var8 = var1.getMaxUseTime() - var5.getItemUseTicks();
+                    if (var8 >= 18) {
+                        var7 = new ModelIdentifier("bow_pulling_2", "inventory");
+                    } else if (var8 > 13) {
+                        var7 = new ModelIdentifier("bow_pulling_1", "inventory");
+                    } else if (var8 > 0) {
+                        var7 = new ModelIdentifier("bow_pulling_0", "inventory");
+                    }
+                }
+
+                if (var7 != null) {
+                    var4 = this.models.getModelManager().getByIdentifier(var7);
                 }
             }
 
-            if (var7 != null) {
-                var4 = this.models.getModelManager().getByIdentifier(var7);
-            }
+            this.method_10244(var1, var4, var3);
         }
-
-        this.method_10244(var1, var4, var3);
     }
 
     protected void method_21814(Transformation var1) {
         if (var1 != Transformation.DEFAULT) {
-            GlStateManager.translate(var1.field_10970.x + field_22377, var1.field_10970.y + field_22378, var1.field_10970.z + field_22379);
-            GlStateManager.rotate(var1.field_10969.y + field_22381, 0.0F, 1.0F, 0.0F);
-            GlStateManager.rotate(var1.field_10969.x + field_22380, 1.0F, 0.0F, 0.0F);
-            GlStateManager.rotate(var1.field_10969.z + field_22382, 0.0F, 0.0F, 1.0F);
-            GlStateManager.scale(var1.field_10971.x + field_22383, var1.field_10971.y + field_22384, var1.field_10971.z + field_22385);
+            GlStateManager.translate(var1.translation.x + field_22377, var1.translation.y + field_22378, var1.translation.z + field_22379);
+            GlStateManager.rotate(var1.rotation.y + field_22381, 0.0F, 1.0F, 0.0F);
+            GlStateManager.rotate(var1.rotation.x + field_22380, 1.0F, 0.0F, 0.0F);
+            GlStateManager.rotate(var1.rotation.z + field_22382, 0.0F, 0.0F, 1.0F);
+            GlStateManager.scale(var1.scale.x + field_22383, var1.scale.y + field_22384, var1.scale.z + field_22385);
         }
     }
 
@@ -346,7 +352,7 @@ public class ItemRenderer implements ResourceReloadListener {
     }
 
     public void renderInGuiWithOverrides(ItemStack var1, int var2, int var3) {
-        if (var1 != null) {
+        if (var1 != null && var1.getItem() != null) {
             this.zOffset += 50.0F;
 
             try {

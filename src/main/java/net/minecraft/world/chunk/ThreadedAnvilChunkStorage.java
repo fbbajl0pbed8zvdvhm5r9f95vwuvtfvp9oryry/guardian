@@ -69,13 +69,14 @@ public class ThreadedAnvilChunkStorage implements ChunkStorage, FileIoCallback {
             return null;
         }
 
-        if (!var4.getCompound("Level").contains("Sections", 9)) {
+        NbtCompound var5 = var4.getCompound("Level");
+        if (!var5.contains("Sections", 9)) {
             LOGGER.error("Chunk file at " + var2 + "," + var3 + " is missing block data, skipping");
             return null;
         }
 
-        Chunk var5 = this.getChunk(var1, var4.getCompound("Level"));
-        if (!var5.isChunkEqual(var2, var3)) {
+        Chunk var6 = this.getChunk(var1, var5);
+        if (!var6.isChunkEqual(var2, var3)) {
             LOGGER.error(
                 "Chunk file at "
                     + var2
@@ -86,17 +87,17 @@ public class ThreadedAnvilChunkStorage implements ChunkStorage, FileIoCallback {
                     + ", "
                     + var3
                     + ", got "
-                    + var5.chunkX
+                    + var6.chunkX
                     + ", "
-                    + var5.chunkZ
+                    + var6.chunkZ
                     + ")"
             );
-            var4.putInt("xPos", var2);
-            var4.putInt("zPos", var3);
-            var5 = this.getChunk(var1, var4.getCompound("Level"));
+            var5.putInt("xPos", var2);
+            var5.putInt("zPos", var3);
+            var6 = this.getChunk(var1, var5);
         }
 
-        return var5;
+        return var6;
     }
 
     @Override

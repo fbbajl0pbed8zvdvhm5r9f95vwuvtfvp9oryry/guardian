@@ -157,7 +157,9 @@ public class AchievementsAndCriterions {
     /**
      * Achieved when all kinds of entities have been killed
      */
-    public static Achievement OVERPOWERED = new Achievement("achievement.overpowered", "overpowered", 6, 4, Items.GOLDEN_APPLE, BUILD_BETTER_PICKAXE)
+    public static Achievement OVERPOWERED = new Achievement(
+            "achievement.overpowered", "overpowered", 6, 4, new ItemStack(Items.GOLDEN_APPLE, 1, 1), BUILD_BETTER_PICKAXE
+        )
         .challenge()
         .addStat();
 

@@ -5,11 +5,13 @@ import net.fabricmc.api.EnvType;
 import net.fabricmc.api.Environment;
 import net.minecraft.class_2204;
 import net.minecraft.block.material.Material;
+import net.minecraft.block.material.MaterialColor;
 import net.minecraft.item.Item;
 import net.minecraft.item.ItemStack;
 import net.minecraft.item.itemgroup.ItemGroup;
 import net.minecraft.state.StateManager;
 import net.minecraft.state.property.EnumProperty;
+import net.minecraft.util.CommonI18n;
 
 public class PrismarineBlock extends Block {
     public static final EnumProperty VARIANT = EnumProperty.of("variant", class_2204.class);
@@ -21,6 +23,16 @@ public class PrismarineBlock extends Block {
         super(Material.STONE);
         this.setDefaultState(this.stateManager.getDefaultState().with(VARIANT, class_2204.ROUGH));
         this.setItemGroup(ItemGroup.BUILDING_BLOCKS);
+    }
+
+    @Override
+    public String getTranslatedName() {
+        return CommonI18n.translate(this.getTranslationKey() + "." + class_2204.ROUGH.method_8859() + ".name");
+    }
+
+    @Override
+    public MaterialColor getMaterialColor(BlockState var1) {
+        return var1.get(VARIANT) == class_2204.ROUGH ? MaterialColor.CYAN : MaterialColor.DIAMOND;
     }
 
     @Override

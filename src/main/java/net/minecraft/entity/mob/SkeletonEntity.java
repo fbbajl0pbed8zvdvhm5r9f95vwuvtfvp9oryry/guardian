@@ -1,7 +1,6 @@
 package net.minecraft.entity.mob;
 
 import java.util.Calendar;
-import net.minecraft.class_4993;
 import net.minecraft.advancement.AchievementsAndCriterions;
 import net.minecraft.block.Block;
 import net.minecraft.block.Blocks;
@@ -29,6 +28,7 @@ import net.minecraft.entity.damage.DamageSource;
 import net.minecraft.entity.effect.StatusEffect;
 import net.minecraft.entity.effect.StatusEffectInstance;
 import net.minecraft.entity.passive.IronGolemEntity;
+import net.minecraft.entity.passive.WolfEntity;
 import net.minecraft.entity.player.PlayerEntity;
 import net.minecraft.entity.projectile.AbstractArrowEntity;
 import net.minecraft.item.Item;
@@ -48,9 +48,8 @@ public class SkeletonEntity extends HostileEntity implements RangedAttackMob {
         super(var1);
         this.goals.add(1, new SwimGoal(this));
         this.goals.add(2, new AvoidSunlightGoal(this));
-        this.goals.add(2, this.field_22424);
         this.goals.add(3, new EscapeSunlightGoal(this, 1.0));
-        this.goals.add(3, new FleeEntityGoal(this, new class_4993(this), 6.0F, 1.0, 1.2));
+        this.goals.add(3, new FleeEntityGoal(this, WolfEntity.class, 6.0F, 1.0, 1.2));
         this.goals.add(4, new WanderAroundGoal(this, 1.0));
         this.goals.add(6, new LookAtEntityGoal(this, PlayerEntity.class, 8.0F));
         this.goals.add(6, new LookAroundGoal(this));
@@ -318,7 +317,7 @@ public class SkeletonEntity extends HostileEntity implements RangedAttackMob {
 
     @Override
     public double getHeightOffset() {
-        return super.getHeightOffset() - 0.5;
+        return this.isBaby() ? 0.0 : -0.35;
     }
 }
 

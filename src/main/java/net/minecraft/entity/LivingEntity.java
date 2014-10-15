@@ -1,5 +1,6 @@
 package net.minecraft.entity;
 
+import com.google.common.base.Predicates;
 import com.google.common.collect.Maps;
 import java.util.Collection;
 import java.util.Iterator;
@@ -9,6 +10,7 @@ import java.util.Random;
 import java.util.UUID;
 import net.fabricmc.api.EnvType;
 import net.fabricmc.api.Environment;
+import net.minecraft.class_4984;
 import net.minecraft.block.Block;
 import net.minecraft.block.BlockState;
 import net.minecraft.block.Blocks;
@@ -29,6 +31,7 @@ import net.minecraft.entity.effect.StatusEffectStrings;
 import net.minecraft.entity.passive.WolfEntity;
 import net.minecraft.entity.player.PlayerEntity;
 import net.minecraft.entity.player.ServerPlayerEntity;
+import net.minecraft.entity.predicate.EntityPredicate;
 import net.minecraft.entity.projectile.AbstractArrowEntity;
 import net.minecraft.item.ArmorItem;
 import net.minecraft.item.Item;
@@ -193,29 +196,31 @@ public abstract class LivingEntity extends Entity {
         }
 
         boolean var7 = var1 && ((PlayerEntity)this).abilities.invulnerable;
-        if (this.isAlive() && this.isSubmergedIn(Material.WATER)) {
-            if (!this.method_2607() && !this.hasStatusEffect(StatusEffect.WATER_BREATHING.id) && !var7) {
-                this.setAir(this.getNextAirUnderwater(this.getAir()));
-                if (this.getAir() == -20) {
-                    this.setAir(0);
+        if (this.isAlive()) {
+            if (this.isSubmergedIn(Material.WATER)) {
+                if (!this.method_2607() && !this.hasStatusEffect(StatusEffect.WATER_BREATHING.id) && !var7) {
+                    this.setAir(this.getNextAirUnderwater(this.getAir()));
+                    if (this.getAir() == -20) {
+                        this.setAir(0);
 
-                    for (int var3 = 0; var3 < 8; var3++) {
-                        float var4 = this.random.nextFloat() - this.random.nextFloat();
-                        float var5 = this.random.nextFloat() - this.random.nextFloat();
-                        float var6 = this.random.nextFloat() - this.random.nextFloat();
-                        this.world
-                            .addParticle(ParticleType.BUBBLE, this.x + var4, this.y + var5, this.z + var6, this.velocityX, this.velocityY, this.velocityZ);
+                        for (int var3 = 0; var3 < 8; var3++) {
+                            float var4 = this.random.nextFloat() - this.random.nextFloat();
+                            float var5 = this.random.nextFloat() - this.random.nextFloat();
+                            float var6 = this.random.nextFloat() - this.random.nextFloat();
+                            this.world
+                                .addParticle(ParticleType.BUBBLE, this.x + var4, this.y + var5, this.z + var6, this.velocityX, this.velocityY, this.velocityZ);
+                        }
+
+                        this.damage(DamageSource.DROWN, 2.0F);
                     }
-
-                    this.damage(DamageSource.DROWN, 2.0F);
                 }
-            }
 
-            if (!this.world.isClient && this.hasVehicle() && this.vehicle instanceof LivingEntity) {
-                this.startRiding(null);
+                if (!this.world.isClient && this.hasVehicle() && this.vehicle instanceof LivingEntity) {
+                    this.startRiding(null);
+                }
+            } else {
+                this.setAir(300);
             }
-        } else {
-            this.setAir(300);
         }
 
         if (this.isAlive() && this.tickFire()) {
@@ -684,7 +689,7 @@ public abstract class LivingEntity extends Entity {
                     var9 = (Math.random() - Math.random()) * 0.01;
                 }
 
-                this.knockbackVelocity = (float)(Math.atan2(var7, var9) * 180.0 / (float) Math.PI - this.yaw);
+                this.knockbackVelocity = (float)(MathHelper.atan2(var7, var9) * 180.0 / (float) Math.PI - this.yaw);
                 this.method_6109(var4, var2, var9, var7);
             } else {
                 this.knockbackVelocity = (int)(Math.random() * 2.0) * 180;
@@ -1312,7 +1317,7 @@ public abstract class LivingEntity extends Entity {
         if (var5 > 0.0025000002F) {
             var8 = 1.0F;
             var7 = (float)Math.sqrt(var5) * 3.0F;
-            var6 = (float)Math.atan2(var10, var9) * 180.0F / (float) Math.PI - 90.0F;
+            var6 = (float)MathHelper.atan2(var10, var9) * 180.0F / (float) Math.PI - 90.0F;
         }
 
         if (this.handSwingProgress > 0.0F) {
@@ -1469,13 +1474,12 @@ public abstract class LivingEntity extends Entity {
     }
 
     protected void tickCramming() {
-        List var1 = this.world.getEntitiesIn(this, this.getBoundingBox().expand(0.2F, 0.0, 0.2F));
-        if (var1 != null && !var1.isEmpty()) {
+        List var1 = this.world
+            .getEntitiesIn(this, this.getBoundingBox().expand(0.2F, 0.0, 0.2F), Predicates.and(EntityPredicate.EXCEPT_SPECTATOR, new class_4984(this)));
+        if (!var1.isEmpty()) {
             for (int var2 = 0; var2 < var1.size(); var2++) {
                 Entity var3 = (Entity)var1.get(var2);
-                if (var3.isPushable()) {
-                    this.pushAway(var3);
-                }
+                this.pushAway(var3);
             }
         }
     }

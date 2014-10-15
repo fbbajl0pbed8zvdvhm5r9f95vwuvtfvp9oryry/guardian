@@ -67,5 +67,9 @@ public class Realms {
     public static int adventureId() {
         return GameMode.ADVENTURE.getGameModeId();
     }
+
+    public static int spectatorId() {
+        return GameMode.SPECTATOR.getGameModeId();
+    }
 }
 

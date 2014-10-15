@@ -506,18 +506,22 @@ public abstract class PlayerManager {
         }
     }
 
-    public String method_8226() {
-        String var1 = "";
+    public String method_8226(boolean var1) {
+        String var2 = "";
+        ArrayList var3 = Lists.newArrayList(this.players);
 
-        for (int var2 = 0; var2 < this.players.size(); var2++) {
-            if (var2 > 0) {
-                var1 = var1 + ", ";
+        for (int var4 = 0; var4 < var3.size(); var4++) {
+            if (var4 > 0) {
+                var2 = var2 + ", ";
             }
 
-            var1 = var1 + ((ServerPlayerEntity)this.players.get(var2)).getTranslationKey();
+            var2 = var2 + ((ServerPlayerEntity)var3.get(var4)).getTranslationKey();
+            if (var1) {
+                var2 = var2 + " (" + ((ServerPlayerEntity)var3.get(var4)).getUuid().toString() + ")";
+            }
         }
 
-        return var1;
+        return var2;
     }
 
     public String[] getPlayerNames() {

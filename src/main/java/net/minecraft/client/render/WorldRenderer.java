@@ -7,16 +7,13 @@ import com.google.gson.JsonSyntaxException;
 import com.mojang.blaze3d.platform.GLX;
 import com.mojang.blaze3d.platform.GlStateManager;
 import java.io.IOException;
+import java.util.Collection;
 import java.util.Iterator;
 import java.util.LinkedList;
 import java.util.List;
 import java.util.Map;
 import java.util.Random;
 import java.util.Set;
-import javax.vecmath.Matrix4f;
-import javax.vecmath.Vector3d;
-import javax.vecmath.Vector3f;
-import javax.vecmath.Vector4f;
 import net.fabricmc.api.EnvType;
 import net.fabricmc.api.Environment;
 import net.minecraft.class_2424;
@@ -57,6 +54,8 @@ import net.minecraft.client.texture.Sprite;
 import net.minecraft.client.texture.SpriteAtlasTexture;
 import net.minecraft.client.texture.TextureManager;
 import net.minecraft.client.util.GlAllocationUtils;
+import net.minecraft.client.util.math.Matrix4f;
+import net.minecraft.client.util.math.Vector3d;
 import net.minecraft.client.world.BuiltChunk;
 import net.minecraft.client.world.ChunkAssemblyHelper;
 import net.minecraft.client.world.ClientWorld;
@@ -87,6 +86,8 @@ import net.minecraft.world.chunk.Chunk;
 import org.apache.logging.log4j.LogManager;
 import org.apache.logging.log4j.Logger;
 import org.lwjgl.opengl.GL11;
+import org.lwjgl.util.vector.Vector3f;
+import org.lwjgl.util.vector.Vector4f;
 
 @Environment(EnvType.CLIENT)
 public class WorldRenderer implements WorldEventListener, ResourceReloadListener {
@@ -102,6 +103,7 @@ public class WorldRenderer implements WorldEventListener, ResourceReloadListener
     private ClientWorld world;
     private Set chunksToRebuild = Sets.newLinkedHashSet();
     private List visibleChunks = Lists.newArrayListWithCapacity(69696);
+    private final Set noCullingBlockEntities = Sets.newHashSet();
     private BuiltChunkStorage chunks;
     private int starsList = -1;
     private int lightSkyList = -1;
@@ -136,8 +138,8 @@ public class WorldRenderer implements WorldEventListener, ResourceReloadListener
     private int blockEntityCount;
     private boolean field_10813 = false;
     private BaseFrustum capturedFrustum;
-    private final Vector4f[] field_10815 = new Vector4f[8];
-    private final Vector3d field_10816 = new Vector3d();
+    private final Vector4f[] capturedFrustumOrientation = new Vector4f[8];
+    private final Vector3d capturedFrustumPosition = new Vector3d();
     private boolean vbo = false;
     ChunkRenderFactory chunkRenderFactory;
     private double lastTranslucentSortX;
@@ -427,11 +429,15 @@ public class WorldRenderer implements WorldEventListener, ResourceReloadListener
             }
 
             this.clearChunkRenderers();
+            synchronized (this.noCullingBlockEntities) {
+                this.noCullingBlockEntities.clear();
+            }
+
             this.chunks = new BuiltChunkStorage(this.world, this.client.options.viewDistance, this, this.chunkRenderFactory);
             if (this.world != null) {
-                Entity var2 = this.client.getCameraEntity();
-                if (var2 != null) {
-                    this.chunks.updateCameraPosition(var2.x, var2.z);
+                Entity var5 = this.client.getCameraEntity();
+                if (var5 != null) {
+                    this.chunks.updateCameraPosition(var5.x, var5.z);
                 }
             }
 
@@ -497,14 +503,14 @@ public class WorldRenderer implements WorldEventListener, ResourceReloadListener
                 DiffuseLighting.disable();
                 this.entityRenderDispatcher.method_10206(true);
 
-                for (int var25 = 0; var25 < var17.size(); var25++) {
-                    Entity var29 = (Entity)var17.get(var25);
+                for (int var27 = 0; var27 < var17.size(); var27++) {
+                    Entity var32 = (Entity)var17.get(var27);
                     boolean var20 = this.client.getCameraEntity() instanceof LivingEntity && ((LivingEntity)this.client.getCameraEntity()).isSleeping();
-                    boolean var21 = var29.shouldRender(var4, var6, var8)
-                        && (var29.ignoreCameraFrustum || var2.isBoxInFrustum(var29.getBoundingBox()) || var29.rider == this.client.player)
-                        && var29 instanceof PlayerEntity;
-                    if ((var29 != this.client.getCameraEntity() || this.client.options.perspective != 0 || var20) && var21) {
-                        this.entityRenderDispatcher.renderEntity(var29, var3);
+                    boolean var21 = var32.shouldRender(var4, var6, var8)
+                        && (var32.ignoreCameraFrustum || var2.isBoxInFrustum(var32.getBoundingBox()) || var32.rider == this.client.player)
+                        && var32 instanceof PlayerEntity;
+                    if ((var32 != this.client.getCameraEntity() || this.client.options.perspective != 0 || var20) && var21) {
+                        this.entityRenderDispatcher.renderEntity(var32, var3);
                     }
                 }
 
@@ -522,10 +528,10 @@ public class WorldRenderer implements WorldEventListener, ResourceReloadListener
 
             this.world.profiler.swap("entities");
 
-            for (class_2424 var30 : this.visibleChunks) {
-                Chunk var33 = this.world.getChunk(var30.field_10830.getPos());
+            for (class_2424 var33 : this.visibleChunks) {
+                Chunk var37 = this.world.getChunk(var33.field_10830.getPos());
 
-                for (Entity var22 : var33.getEntities()[var30.field_10830.getPos().getY() / 16]) {
+                for (Entity var22 : var37.getEntities()[var33.field_10830.getPos().getY() / 16]) {
                     boolean var23 = this.entityRenderDispatcher.shouldRender(var22, var2, var4, var6, var8) || var22.rider == this.client.player;
                     if (var23) {
                         boolean var24 = this.client.getCameraEntity() instanceof LivingEntity
@@ -549,32 +555,38 @@ public class WorldRenderer implements WorldEventListener, ResourceReloadListener
             this.world.profiler.swap("blockentities");
             DiffuseLighting.enableNormally();
 
-            for (class_2424 var31 : this.visibleChunks) {
-                for (BlockEntity var37 : var31.field_10830.method_10170().getBlockEntities()) {
-                    BlockEntityRenderDispatcher.INSTANCE.renderEntity(var37, var3, -1);
+            for (class_2424 var34 : this.visibleChunks) {
+                for (BlockEntity var42 : var34.field_10830.method_10170().getBlockEntities()) {
+                    BlockEntityRenderDispatcher.INSTANCE.renderEntity(var42, var3, -1);
+                }
+            }
+
+            synchronized (this.noCullingBlockEntities) {
+                for (BlockEntity var39 : this.noCullingBlockEntities) {
+                    BlockEntityRenderDispatcher.INSTANCE.renderEntity(var39, var3, -1);
                 }
             }
 
             this.preDrawBlockDamage();
 
-            for (BlockBreakingInfo var32 : this.blockBreakingInfos.values()) {
-                BlockPos var35 = var32.getPos();
-                BlockEntity var38 = this.world.getBlockEntity(var35);
-                if (var38 instanceof ChestBlockEntity) {
-                    ChestBlockEntity var39 = (ChestBlockEntity)var38;
-                    if (var39.neighborChestWest != null) {
-                        var35 = var35.offset(Direction.WEST);
-                        var38 = this.world.getBlockEntity(var35);
-                    } else if (var39.neighborChestNorth != null) {
-                        var35 = var35.offset(Direction.NORTH);
-                        var38 = this.world.getBlockEntity(var35);
+            for (BlockBreakingInfo var36 : this.blockBreakingInfos.values()) {
+                BlockPos var40 = var36.getPos();
+                BlockEntity var43 = this.world.getBlockEntity(var40);
+                if (var43 instanceof ChestBlockEntity) {
+                    ChestBlockEntity var44 = (ChestBlockEntity)var43;
+                    if (var44.neighborChestWest != null) {
+                        var40 = var40.offset(Direction.WEST);
+                        var43 = this.world.getBlockEntity(var40);
+                    } else if (var44.neighborChestNorth != null) {
+                        var40 = var40.offset(Direction.NORTH);
+                        var43 = this.world.getBlockEntity(var40);
                     }
                 }
 
-                Block var40 = this.world.getBlockState(var35).getBlock();
-                if (var38 != null
-                    && (var40 instanceof ChestBlock || var40 instanceof EnderChestBlock || var40 instanceof AbstractSignBlock || var40 instanceof SkullBlock)) {
-                    BlockEntityRenderDispatcher.INSTANCE.renderEntity(var38, var3, var32.getStage());
+                Block var45 = this.world.getBlockState(var40).getBlock();
+                if (var43 != null
+                    && (var45 instanceof ChestBlock || var45 instanceof EnderChestBlock || var45 instanceof AbstractSignBlock || var45 instanceof SkullBlock)) {
+                    BlockEntityRenderDispatcher.INSTANCE.renderEntity(var43, var3, var36.getStage());
                 }
             }
 
@@ -641,7 +653,7 @@ public class WorldRenderer implements WorldEventListener, ResourceReloadListener
         this.world.profiler.swap("cull");
         if (this.capturedFrustum != null) {
             CullingCameraView var19 = new CullingCameraView(this.capturedFrustum);
-            var19.setPos(this.field_10816.x, this.field_10816.y, this.field_10816.z);
+            var19.setPos(this.capturedFrustumPosition.x, this.capturedFrustumPosition.y, this.capturedFrustumPosition.z);
             var4 = var19;
         }
 
@@ -672,7 +684,7 @@ public class WorldRenderer implements WorldEventListener, ResourceReloadListener
                 class_2424 var41 = new class_2424(this, var20, null, 0, null);
                 Set var44 = this.getOpenChunkFaces(var35);
                 if (!var44.isEmpty() && var44.size() == 1) {
-                    Vector3f var46 = this.method_9905(var1, var2);
+                    Vector3f var46 = this.getFacing(var1, var2);
                     Direction var29 = Direction.getFacing(var46.x, var46.y, var46.z).getOpposite();
                     var44.remove(var29);
                 }
@@ -798,30 +810,30 @@ public class WorldRenderer implements WorldEventListener, ResourceReloadListener
         Matrix4f var8 = new Matrix4f(this.capturedFrustum.projectionMatrix);
         var8.transpose();
         Matrix4f var9 = new Matrix4f();
-        var9.mul(var8, var7);
+        Matrix4f.mul(var8, var7, var9);
         var9.invert();
-        this.field_10816.x = var1;
-        this.field_10816.y = var3;
-        this.field_10816.z = var5;
-        this.field_10815[0] = new Vector4f(-1.0F, -1.0F, -1.0F, 1.0F);
-        this.field_10815[1] = new Vector4f(1.0F, -1.0F, -1.0F, 1.0F);
-        this.field_10815[2] = new Vector4f(1.0F, 1.0F, -1.0F, 1.0F);
-        this.field_10815[3] = new Vector4f(-1.0F, 1.0F, -1.0F, 1.0F);
-        this.field_10815[4] = new Vector4f(-1.0F, -1.0F, 1.0F, 1.0F);
-        this.field_10815[5] = new Vector4f(1.0F, -1.0F, 1.0F, 1.0F);
-        this.field_10815[6] = new Vector4f(1.0F, 1.0F, 1.0F, 1.0F);
-        this.field_10815[7] = new Vector4f(-1.0F, 1.0F, 1.0F, 1.0F);
+        this.capturedFrustumPosition.x = var1;
+        this.capturedFrustumPosition.y = var3;
+        this.capturedFrustumPosition.z = var5;
+        this.capturedFrustumOrientation[0] = new Vector4f(-1.0F, -1.0F, -1.0F, 1.0F);
+        this.capturedFrustumOrientation[1] = new Vector4f(1.0F, -1.0F, -1.0F, 1.0F);
+        this.capturedFrustumOrientation[2] = new Vector4f(1.0F, 1.0F, -1.0F, 1.0F);
+        this.capturedFrustumOrientation[3] = new Vector4f(-1.0F, 1.0F, -1.0F, 1.0F);
+        this.capturedFrustumOrientation[4] = new Vector4f(-1.0F, -1.0F, 1.0F, 1.0F);
+        this.capturedFrustumOrientation[5] = new Vector4f(1.0F, -1.0F, 1.0F, 1.0F);
+        this.capturedFrustumOrientation[6] = new Vector4f(1.0F, 1.0F, 1.0F, 1.0F);
+        this.capturedFrustumOrientation[7] = new Vector4f(-1.0F, 1.0F, 1.0F, 1.0F);
 
         for (int var10 = 0; var10 < 8; var10++) {
-            var9.transform(this.field_10815[var10]);
-            this.field_10815[var10].x = this.field_10815[var10].x / this.field_10815[var10].w;
-            this.field_10815[var10].y = this.field_10815[var10].y / this.field_10815[var10].w;
-            this.field_10815[var10].z = this.field_10815[var10].z / this.field_10815[var10].w;
-            this.field_10815[var10].w = 1.0F;
+            Matrix4f.transform(var9, this.capturedFrustumOrientation[var10], this.capturedFrustumOrientation[var10]);
+            this.capturedFrustumOrientation[var10].x = this.capturedFrustumOrientation[var10].x / this.capturedFrustumOrientation[var10].w;
+            this.capturedFrustumOrientation[var10].y = this.capturedFrustumOrientation[var10].y / this.capturedFrustumOrientation[var10].w;
+            this.capturedFrustumOrientation[var10].z = this.capturedFrustumOrientation[var10].z / this.capturedFrustumOrientation[var10].w;
+            this.capturedFrustumOrientation[var10].w = 1.0F;
         }
     }
 
-    protected Vector3f method_9905(Entity var1, double var2) {
+    protected Vector3f getFacing(Entity var1, double var2) {
         float var4 = (float)(var1.prevPitch + (var1.pitch - var1.prevPitch) * var2);
         float var5 = (float)(var1.prevYaw + (var1.yaw - var1.prevYaw) * var2);
         if (MinecraftClient.getInstance().options.perspective == 2) {
@@ -2098,6 +2110,13 @@ public class WorldRenderer implements WorldEventListener, ResourceReloadListener
 
     public void scheduleTerrainUpdate() {
         this.needsTerrainUpdate = true;
+    }
+
+    public void updateNoCullingBlockEntities(Collection var1, Collection var2) {
+        synchronized (this.noCullingBlockEntities) {
+            this.noCullingBlockEntities.removeAll(var1);
+            this.noCullingBlockEntities.addAll(var2);
+        }
     }
 }
 

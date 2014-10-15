@@ -97,7 +97,7 @@ public class EnchantCommand extends AbstractCommand {
         if (var2.length == 1) {
             return method_2894(var2, this.method_4113());
         } else {
-            return var2.length == 2 ? method_2894(var2, Enchantment.method_8447()) : null;
+            return var2.length == 2 ? method_10708(var2, Enchantment.getSet()) : null;
         }
     }
 

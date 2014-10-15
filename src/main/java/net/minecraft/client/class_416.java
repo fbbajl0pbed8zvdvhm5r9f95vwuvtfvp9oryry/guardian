@@ -37,7 +37,7 @@ class class_416 extends ScreenHandler {
     }
 
     public void method_1152(float var1) {
-        int var2 = (this.field_1384.size() + 8) / 9 - 5;
+        int var2 = (this.field_1384.size() + 9 - 1) / 9 - 5;
         int var3 = (int)(var1 * var2 + 0.5);
         if (var3 < 0) {
             var3 = 0;

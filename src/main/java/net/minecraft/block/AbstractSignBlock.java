@@ -75,5 +75,10 @@ public class AbstractSignBlock extends BlockWithEntity {
     public Item getPickItem(World var1, BlockPos var2) {
         return Items.SIGN;
     }
+
+    @Override
+    public boolean canBePlacedAtPos(World var1, BlockPos var2) {
+        return !this.isAdjacentToCactus(var1, var2) && super.canBePlacedAtPos(var1, var2);
+    }
 }
 

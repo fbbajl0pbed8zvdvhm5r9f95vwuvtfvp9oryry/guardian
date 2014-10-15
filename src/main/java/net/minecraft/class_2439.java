@@ -11,7 +11,6 @@ import java.lang.reflect.Type;
 import java.util.EnumMap;
 import java.util.Map;
 import java.util.Map.Entry;
-import javax.vecmath.Vector3f;
 import net.fabricmc.api.EnvType;
 import net.fabricmc.api.Environment;
 import net.minecraft.client.render.model.json.ModelElement;
@@ -20,6 +19,7 @@ import net.minecraft.client.render.model.json.ModelRotation;
 import net.minecraft.util.JsonHelper;
 import net.minecraft.util.math.Direction;
 import net.minecraft.util.math.MathHelper;
+import org.lwjgl.util.vector.Vector3f;
 
 @Environment(EnvType.CLIENT)
 class class_2439 implements JsonDeserializer {
@@ -131,7 +131,7 @@ class class_2439 implements JsonDeserializer {
             var4[var5] = JsonHelper.asFloat(var3.get(var5), var2 + "[" + var5 + "]");
         }
 
-        return new Vector3f(var4);
+        return new Vector3f(var4[0], var4[1], var4[2]);
     }
 }
 

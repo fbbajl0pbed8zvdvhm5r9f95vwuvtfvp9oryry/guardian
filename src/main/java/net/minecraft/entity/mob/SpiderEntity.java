@@ -31,7 +31,6 @@ public class SpiderEntity extends HostileEntity {
         super(var1);
         this.setBounds(1.4F, 0.9F);
         this.goals.add(1, new SwimGoal(this));
-        this.goals.add(2, this.field_22424);
         this.goals.add(3, new PounceAtTargetGoal(this, 0.4F));
         this.goals.add(4, new class_2661(this, PlayerEntity.class));
         this.goals.add(4, new class_2661(this, IronGolemEntity.class));
@@ -41,6 +40,11 @@ public class SpiderEntity extends HostileEntity {
         this.attackGoals.add(1, new RevengeGoal(this, false));
         this.attackGoals.add(2, new class_2662(this, PlayerEntity.class));
         this.attackGoals.add(3, new class_2662(this, IronGolemEntity.class));
+    }
+
+    @Override
+    public double getMountedHeightOffset() {
+        return this.height * 0.5F;
     }
 
     @Override

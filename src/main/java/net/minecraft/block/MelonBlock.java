@@ -2,13 +2,14 @@ package net.minecraft.block;
 
 import java.util.Random;
 import net.minecraft.block.material.Material;
+import net.minecraft.block.material.MaterialColor;
 import net.minecraft.item.Item;
 import net.minecraft.item.Items;
 import net.minecraft.item.itemgroup.ItemGroup;
 
 public class MelonBlock extends Block {
     protected MelonBlock() {
-        super(Material.PUMPKIN);
+        super(Material.PUMPKIN, MaterialColor.LIME);
         this.setItemGroup(ItemGroup.BUILDING_BLOCKS);
     }
 

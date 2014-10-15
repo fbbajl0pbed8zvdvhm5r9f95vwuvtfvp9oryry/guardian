@@ -6,6 +6,7 @@ import java.nio.IntBuffer;
 import net.fabricmc.api.EnvType;
 import net.fabricmc.api.Environment;
 import net.minecraft.client.MinecraftClient;
+import net.minecraft.client.option.GameOption;
 import org.lwjgl.opengl.ARBFramebufferObject;
 import org.lwjgl.opengl.ARBMultitexture;
 import org.lwjgl.opengl.ARBShaderObjects;
@@ -25,6 +26,7 @@ import org.lwjgl.opengl.GLContext;
 @Environment(EnvType.CLIENT)
 public class GLX {
     public static boolean nvidia;
+    public static boolean amd;
     public static int framebuffer;
     public static int renderbuffer;
     public static int colorAttachment;
@@ -72,6 +74,7 @@ public class GLX {
     public static boolean shadersSupported;
     private static String contextDescription = "";
     public static boolean vboSupported;
+    public static boolean vboSupportedAmd;
     private static boolean vboShadersSupported;
     public static int arrayBuffer;
     public static int staticDraw;
@@ -214,7 +217,8 @@ public class GLX {
         }
 
         shadersSupported = advanced && shaders;
-        nvidia = GL11.glGetString(7936).toLowerCase().contains("nvidia");
+        String var1 = GL11.glGetString(7936).toLowerCase();
+        nvidia = var1.contains("nvidia");
         vboShadersSupported = !var0.OpenGL15 && var0.GL_ARB_vertex_buffer_object;
         vboSupported = var0.OpenGL15 || vboShadersSupported;
         contextDescription = contextDescription + "VBOs are " + (vboSupported ? "" : "not ") + "available because ";
@@ -227,6 +231,15 @@ public class GLX {
                 contextDescription = contextDescription + "OpenGL 1.5 is supported.\n";
                 staticDraw = 35044;
                 arrayBuffer = 34962;
+            }
+        }
+
+        amd = var1.contains("ati");
+        if (amd) {
+            if (vboSupported) {
+                vboSupportedAmd = true;
+            } else {
+                GameOption.RENDER_DISTANCE.method_6658(16.0F);
             }
         }
     }

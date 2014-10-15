@@ -11,6 +11,7 @@ import net.minecraft.item.itemgroup.ItemGroup;
 import net.minecraft.state.StateManager;
 import net.minecraft.state.property.EnumProperty;
 import net.minecraft.state.property.IntProperty;
+import net.minecraft.util.CommonI18n;
 import net.minecraft.util.math.BlockPos;
 import net.minecraft.world.World;
 import net.minecraft.world.gen.feature.AcaciaTreeFeature;
@@ -32,6 +33,11 @@ public class SaplingBlock extends PlantBlock implements Growable {
         float var1 = 0.4F;
         this.setBoundingBox(0.5F - var1, 0.0F, 0.5F - var1, 0.5F + var1, var1 * 2.0F, 0.5F + var1);
         this.setItemGroup(ItemGroup.DECORATIONS);
+    }
+
+    @Override
+    public String getTranslatedName() {
+        return CommonI18n.translate(this.getTranslationKey() + "." + class_2202.OAK.method_8845() + ".name");
     }
 
     @Override

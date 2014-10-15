@@ -6,6 +6,7 @@ import net.minecraft.class_4619;
 import net.minecraft.block.entity.BeaconBlockEntity;
 import net.minecraft.block.entity.BlockEntity;
 import net.minecraft.block.material.Material;
+import net.minecraft.block.material.MaterialColor;
 import net.minecraft.client.render.RenderLayer;
 import net.minecraft.client.util.NetworkUtils;
 import net.minecraft.entity.LivingEntity;
@@ -18,7 +19,7 @@ import net.minecraft.world.World;
 
 public class BeaconBlock extends BlockWithEntity {
     public BeaconBlock() {
-        super(Material.GLASS);
+        super(Material.GLASS, MaterialColor.DIAMOND);
         this.setStrength(3.0F);
         this.setItemGroup(ItemGroup.MISC);
     }

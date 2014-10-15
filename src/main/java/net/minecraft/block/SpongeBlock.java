@@ -15,6 +15,7 @@ import net.minecraft.item.ItemStack;
 import net.minecraft.item.itemgroup.ItemGroup;
 import net.minecraft.state.StateManager;
 import net.minecraft.state.property.BooleanProperty;
+import net.minecraft.util.CommonI18n;
 import net.minecraft.util.Pair;
 import net.minecraft.util.math.BlockPos;
 import net.minecraft.util.math.Direction;
@@ -27,6 +28,11 @@ public class SpongeBlock extends Block {
         super(Material.SPONGE);
         this.setDefaultState(this.stateManager.getDefaultState().with(WET, false));
         this.setItemGroup(ItemGroup.BUILDING_BLOCKS);
+    }
+
+    @Override
+    public String getTranslatedName() {
+        return CommonI18n.translate(this.getTranslationKey() + ".dry.name");
     }
 
     @Override

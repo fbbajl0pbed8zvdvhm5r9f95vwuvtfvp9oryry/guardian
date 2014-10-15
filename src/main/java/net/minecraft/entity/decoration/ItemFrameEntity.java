@@ -80,7 +80,7 @@ public class ItemFrameEntity extends AbstractDecorationEntity {
     }
 
     public void dropHeldStack(Entity var1, boolean var2) {
-        if (this.world.getGameRules().getBoolean("doTileDrops")) {
+        if (this.world.getGameRules().getBoolean("doEntityDrops")) {
             ItemStack var3 = this.getHeldItemStack();
             if (var1 instanceof PlayerEntity) {
                 PlayerEntity var4 = (PlayerEntity)var1;

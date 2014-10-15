@@ -42,37 +42,33 @@ public class LeverBlock extends Block {
 
     @Override
     public boolean canBePlacedAdjacent(World var1, BlockPos var2, Direction var3) {
-        return var3 == Direction.UP && World.isOpaque(var1, var2.down()) ? true : this.method_8808(var1, var2.offset(var3.getOpposite()));
+        return canHoldLever(var1, var2, var3.getOpposite());
     }
 
     @Override
     public boolean canBePlacedAtPos(World var1, BlockPos var2) {
-        if (this.method_8808(var1, var2.west())) {
-            return true;
-        } else if (this.method_8808(var1, var2.east())) {
-            return true;
-        } else if (this.method_8808(var1, var2.north())) {
-            return true;
-        } else if (this.method_8808(var1, var2.south())) {
-            return true;
-        } else {
-            return World.isOpaque(var1, var2.down()) ? true : this.method_8808(var1, var2.up());
+        for (Direction var6 : Direction.values()) {
+            if (canHoldLever(var1, var2, var6)) {
+                return true;
+            }
         }
+
+        return false;
     }
 
-    protected boolean method_8808(World var1, BlockPos var2) {
-        return var1.getBlockState(var2).getBlock().isFullCube();
+    protected static boolean canHoldLever(World var0, BlockPos var1, Direction var2) {
+        return AbstractButtonBlock.canHoldButton(var0, var1, var2);
     }
 
     @Override
     public BlockState getStateFromData(World var1, BlockPos var2, Direction var3, float var4, float var5, float var6, int var7, LivingEntity var8) {
         BlockState var9 = this.getDefaultState().with(POWERED, false);
-        if (this.method_8808(var1, var2.offset(var3.getOpposite()))) {
+        if (canHoldLever(var1, var2, var3.getOpposite())) {
             return var9.with(FACING, class_2196.method_8813(var3, var8.getHorizontalDirection()));
         }
 
         for (Direction var11 : class_2560.HORIZONTAL) {
-            if (var11 != var3 && this.method_8808(var1, var2.offset(var11.getOpposite()))) {
+            if (var11 != var3 && canHoldLever(var1, var2, var11.getOpposite())) {
                 return var9.with(FACING, class_2196.method_8813(var11, var8.getHorizontalDirection()));
             }
         }
@@ -101,18 +97,18 @@ public class LeverBlock extends Block {
 
     @Override
     public void neighborUpdate(World var1, BlockPos var2, BlockState var3, Block var4) {
-        if (this.method_8810(var1, var2) && !this.method_8808(var1, var2.offset(((class_2196)var3.get(FACING)).method_8814().getOpposite()))) {
+        if (this.placeLever(var1, var2, var3) && !canHoldLever(var1, var2, ((class_2196)var3.get(FACING)).method_8814().getOpposite())) {
             this.dropAsItem(var1, var2, var3, 0);
             var1.setAir(var2);
         }
     }
 
-    private boolean method_8810(World var1, BlockPos var2) {
+    private boolean placeLever(World var1, BlockPos var2, BlockState var3) {
         if (this.canBePlacedAtPos(var1, var2)) {
             return true;
         }
 
-        this.dropAsItem(var1, var2, var1.getBlockState(var2), 0);
+        this.dropAsItem(var1, var2, var3, 0);
         var1.setAir(var2);
         return false;
     }

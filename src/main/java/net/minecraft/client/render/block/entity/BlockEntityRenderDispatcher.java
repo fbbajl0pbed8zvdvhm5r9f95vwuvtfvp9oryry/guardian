@@ -70,10 +70,6 @@ public class BlockEntityRenderDispatcher {
         return var2;
     }
 
-    public boolean method_21840(BlockEntity var1) {
-        return this.getRenderer(var1) != null;
-    }
-
     public BlockEntityRenderer getRenderer(BlockEntity var1) {
         return var1 == null ? null : this.render(var1.getClass());
     }

@@ -101,7 +101,7 @@ public class ParticleCommand extends AbstractCommand {
         } else if (var2.length > 1 && var2.length <= 4) {
             return method_10707(var2, 1, var3);
         } else {
-            return var2.length == 9 ? method_2894(var2, "normal", "force") : null;
+            return var2.length == 10 ? method_2894(var2, "normal", "force") : null;
         }
     }
 }

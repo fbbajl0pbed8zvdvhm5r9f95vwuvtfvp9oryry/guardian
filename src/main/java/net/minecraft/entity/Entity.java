@@ -125,7 +125,8 @@ public abstract class Entity implements CommandSource {
     protected boolean changingDimension;
     protected int netherPortalTime;
     public int dimension;
-    protected int field_22434;
+    protected Direction teleportDirection;
+    protected BlockPos lastPortalBlockPos;
     private boolean invulnerable;
     protected UUID playerUuid;
     private final CommandStats commandStats;
@@ -207,9 +208,10 @@ public abstract class Entity implements CommandSource {
     }
 
     protected void setBounds(float var1, float var2) {
-        if (var1 != this.width || var2 != this.height) {
-            float var3 = this.width;
-            this.width = var1;
+        float var3 = var1 + (this.world.isClient ? 0.03125F : 0.0F);
+        if (var3 != this.width || var2 != this.height) {
+            float var4 = this.width;
+            this.width = var3;
             this.height = var2;
             this.setBoundingBox(
                 new Box(
@@ -221,8 +223,8 @@ public abstract class Entity implements CommandSource {
                     this.getBoundingBox().minZ + this.width
                 )
             );
-            if (this.width > var3 && !this.firstUpdate && !this.world.isClient) {
-                this.move(var3 - this.width, 0.0, var3 - this.width);
+            if (this.width > var4 && !this.firstUpdate && !this.world.isClient) {
+                this.move(var4 - this.width, 0.0, var4 - this.width);
             }
         }
     }
@@ -527,14 +529,14 @@ public abstract class Entity implements CommandSource {
                 if (var84 > var48) {
                     var1 = var75;
                     var5 = var76;
+                    var3 = -var33;
                     this.setBoundingBox(var31);
                 } else {
                     var1 = var82;
                     var5 = var83;
+                    var3 = -var81;
                     this.setBoundingBox(var77);
                 }
-
-                var3 = -this.stepHeight;
 
                 for (Box var51 : var30) {
                     var3 = var51.method_589(this.getBoundingBox(), var3);
@@ -1420,15 +1422,17 @@ public abstract class Entity implements CommandSource {
         } else {
             double var1 = this.prevX - this.x;
             double var3 = this.prevZ - this.z;
-            if (!this.world.isClient && !this.changingDimension) {
-                int var5;
+            BlockPos var5 = new BlockPos(this);
+            if (!this.world.isClient && !var5.equals(this.lastPortalBlockPos)) {
+                Direction var6;
                 if (MathHelper.abs((float)var1) > MathHelper.abs((float)var3)) {
-                    var5 = var1 > 0.0 ? Direction.WEST.getHorizontal() : Direction.EAST.getHorizontal();
+                    var6 = var1 > 0.0 ? Direction.WEST : Direction.EAST;
                 } else {
-                    var5 = var3 > 0.0 ? Direction.NORTH.getHorizontal() : Direction.SOUTH.getHorizontal();
+                    var6 = var3 > 0.0 ? Direction.NORTH : Direction.SOUTH;
                 }
 
-                this.field_22434 = var5;
+                this.teleportDirection = var6;
+                this.lastPortalBlockPos = var5;
             }
 
             this.changingDimension = true;
@@ -1670,7 +1674,8 @@ public abstract class Entity implements CommandSource {
         var1.writePlayerData(var2);
         this.fromNbt(var2);
         this.netherPortalCooldown = var1.netherPortalCooldown;
-        this.field_22434 = var1.field_22434;
+        this.teleportDirection = var1.teleportDirection;
+        this.lastPortalBlockPos = var1.lastPortalBlockPos;
     }
 
     public void teleportToDimension(int var1) {
@@ -1722,8 +1727,8 @@ public abstract class Entity implements CommandSource {
         return 3;
     }
 
-    public int method_10941() {
-        return this.field_22434;
+    public Direction getLastNetherPortalDirection() {
+        return this.teleportDirection;
     }
 
     public boolean canAvoidTraps() {

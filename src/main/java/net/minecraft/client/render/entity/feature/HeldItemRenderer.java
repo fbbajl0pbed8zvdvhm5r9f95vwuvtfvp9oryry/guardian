@@ -51,6 +51,10 @@ public class HeldItemRenderer implements FeatureRenderer {
                 GlStateManager.scale(-var12, -var12, var12);
             }
 
+            if (var1.isSneaking()) {
+                GlStateManager.translate(0.0F, 0.203125F, 0.0F);
+            }
+
             var11.getHeldItemRenderer().method_9872(var1, var9, class_2464.THIRD_PERSON);
             GlStateManager.popMatrix();
         }

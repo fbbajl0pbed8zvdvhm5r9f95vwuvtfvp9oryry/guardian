@@ -9,6 +9,9 @@ public class MathHelper {
     public static final float SQUARE_ROOT_OF_TWO = sqrt(2.0F);
     private static final float[] SINE_TABLE = new float[65536];
     private static final int[] MULTIPLY_DE_BRUIJN_BIT_POSITION;
+    private static final double SMALLEST_FRACTION_FREE_DOUBLE;
+    private static final double[] ARCSINE_TABLE;
+    private static final double[] COSINE_TABLE;
 
     public static float sin(float var0) {
         return SINE_TABLE[(int)(var0 * 10430.378F) & 65535];
@@ -283,6 +286,63 @@ public class MathHelper {
         return new UUID(var1, var3);
     }
 
+    public static double atan2(double var0, double var2) {
+        double var4 = var2 * var2 + var0 * var0;
+        if (Double.isNaN(var4)) {
+            return Double.NaN;
+        }
+
+        boolean var6 = var0 < 0.0;
+        if (var6) {
+            var0 = -var0;
+        }
+
+        boolean var7 = var2 < 0.0;
+        if (var7) {
+            var2 = -var2;
+        }
+
+        boolean var8 = var0 > var2;
+        if (var8) {
+            double var9 = var2;
+            var2 = var0;
+            var0 = var9;
+        }
+
+        double var28 = fastInverseSqrt(var4);
+        var2 *= var28;
+        var0 *= var28;
+        double var11 = SMALLEST_FRACTION_FREE_DOUBLE + var0;
+        int var13 = (int)Double.doubleToRawLongBits(var11);
+        double var14 = ARCSINE_TABLE[var13];
+        double var16 = COSINE_TABLE[var13];
+        double var18 = var11 - SMALLEST_FRACTION_FREE_DOUBLE;
+        double var20 = var0 * var16 - var2 * var18;
+        double var22 = (6.0 + var20 * var20) * var20 * 0.16666666666666666;
+        double var24 = var14 + var22;
+        if (var8) {
+            var24 = (Math.PI / 2) - var24;
+        }
+
+        if (var7) {
+            var24 = Math.PI - var24;
+        }
+
+        if (var6) {
+            var24 = -var24;
+        }
+
+        return var24;
+    }
+
+    public static double fastInverseSqrt(double var0) {
+        double var2 = 0.5 * var0;
+        long var4 = Double.doubleToRawLongBits(var0);
+        var4 = 6910469410427058090L - (var4 >> 1);
+        var0 = Double.longBitsToDouble(var4);
+        return var0 * (1.5 - var2 * var0 * var0);
+    }
+
     static {
         for (int var0 = 0; var0 < 65536; var0++) {
             SINE_TABLE[var0] = (float)Math.sin(var0 * Math.PI * 2.0 / 65536.0);
@@ -291,6 +351,16 @@ public class MathHelper {
         MULTIPLY_DE_BRUIJN_BIT_POSITION = new int[]{
             0, 1, 28, 2, 29, 14, 24, 3, 30, 22, 20, 15, 25, 17, 4, 8, 31, 27, 13, 23, 21, 19, 16, 7, 26, 12, 18, 6, 11, 5, 10, 9
         };
+        SMALLEST_FRACTION_FREE_DOUBLE = Double.longBitsToDouble(4805340802404319232L);
+        ARCSINE_TABLE = new double[257];
+        COSINE_TABLE = new double[257];
+
+        for (int var5 = 0; var5 < 257; var5++) {
+            double var1 = var5 / 256.0;
+            double var3 = Math.asin(var1);
+            COSINE_TABLE[var5] = Math.cos(var3);
+            ARCSINE_TABLE[var5] = var3;
+        }
     }
 }
 

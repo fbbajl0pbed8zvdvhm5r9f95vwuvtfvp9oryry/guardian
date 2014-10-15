@@ -2,6 +2,7 @@ package net.minecraft.block;
 
 import net.minecraft.class_2558;
 import net.minecraft.block.material.Material;
+import net.minecraft.block.material.MaterialColor;
 import net.minecraft.entity.LivingEntity;
 import net.minecraft.item.Item;
 import net.minecraft.item.ItemStack;
@@ -13,7 +14,7 @@ import net.minecraft.world.World;
 
 public class HayBlock extends PillarBlock {
     public HayBlock() {
-        super(Material.GRASS);
+        super(Material.GRASS, MaterialColor.YELLOW);
         this.setDefaultState(this.stateManager.getDefaultState().with(AXIS, class_2558.Y));
         this.setItemGroup(ItemGroup.BUILDING_BLOCKS);
     }

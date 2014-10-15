@@ -130,177 +130,181 @@ public class EnderDragonEntity extends MobEntity implements BossBarProvider, Mul
             }
 
             this.yaw = MathHelper.wrapDegrees(this.yaw);
-            if (this.latestSegment < 0) {
-                for (int var30 = 0; var30 < this.segmentCircularBuffer.length; var30++) {
-                    this.segmentCircularBuffer[var30][0] = this.yaw;
-                    this.segmentCircularBuffer[var30][1] = this.y;
-                }
-            }
-
-            if (++this.latestSegment == this.segmentCircularBuffer.length) {
-                this.latestSegment = 0;
-            }
-
-            this.segmentCircularBuffer[this.latestSegment][0] = this.yaw;
-            this.segmentCircularBuffer[this.latestSegment][1] = this.y;
-            if (this.world.isClient) {
-                if (this.bodyTrackingIncrements > 0) {
-                    double var31 = this.x + (this.serverX - this.x) / this.bodyTrackingIncrements;
-                    double var4 = this.y + (this.serverY - this.y) / this.bodyTrackingIncrements;
-                    double var6 = this.z + (this.serverZ - this.z) / this.bodyTrackingIncrements;
-                    double var8 = MathHelper.wrapDegrees(this.serverYaw - this.yaw);
-                    this.yaw = (float)(this.yaw + var8 / this.bodyTrackingIncrements);
-                    this.pitch = (float)(this.pitch + (this.serverPitch - this.pitch) / this.bodyTrackingIncrements);
-                    this.bodyTrackingIncrements--;
-                    this.updatePosition(var31, var4, var6);
-                    this.setRotation(this.yaw, this.pitch);
-                }
+            if (this.hasNoAi()) {
+                this.wingPosition = 0.5F;
             } else {
-                double var32 = this.field_3742 - this.x;
-                double var36 = this.field_3751 - this.y;
-                double var40 = this.field_3752 - this.z;
-                double var42 = var32 * var32 + var36 * var36 + var40 * var40;
-                if (this.target != null) {
-                    this.field_3742 = this.target.x;
-                    this.field_3752 = this.target.z;
-                    double var10 = this.field_3742 - this.x;
-                    double var12 = this.field_3752 - this.z;
-                    double var14 = Math.sqrt(var10 * var10 + var12 * var12);
-                    double var16 = 0.4F + var14 / 80.0 - 1.0;
-                    if (var16 > 10.0) {
-                        var16 = 10.0;
+                if (this.latestSegment < 0) {
+                    for (int var30 = 0; var30 < this.segmentCircularBuffer.length; var30++) {
+                        this.segmentCircularBuffer[var30][0] = this.yaw;
+                        this.segmentCircularBuffer[var30][1] = this.y;
+                    }
+                }
+
+                if (++this.latestSegment == this.segmentCircularBuffer.length) {
+                    this.latestSegment = 0;
+                }
+
+                this.segmentCircularBuffer[this.latestSegment][0] = this.yaw;
+                this.segmentCircularBuffer[this.latestSegment][1] = this.y;
+                if (this.world.isClient) {
+                    if (this.bodyTrackingIncrements > 0) {
+                        double var31 = this.x + (this.serverX - this.x) / this.bodyTrackingIncrements;
+                        double var4 = this.y + (this.serverY - this.y) / this.bodyTrackingIncrements;
+                        double var6 = this.z + (this.serverZ - this.z) / this.bodyTrackingIncrements;
+                        double var8 = MathHelper.wrapDegrees(this.serverYaw - this.yaw);
+                        this.yaw = (float)(this.yaw + var8 / this.bodyTrackingIncrements);
+                        this.pitch = (float)(this.pitch + (this.serverPitch - this.pitch) / this.bodyTrackingIncrements);
+                        this.bodyTrackingIncrements--;
+                        this.updatePosition(var31, var4, var6);
+                        this.setRotation(this.yaw, this.pitch);
+                    }
+                } else {
+                    double var32 = this.field_3742 - this.x;
+                    double var36 = this.field_3751 - this.y;
+                    double var40 = this.field_3752 - this.z;
+                    double var42 = var32 * var32 + var36 * var36 + var40 * var40;
+                    if (this.target != null) {
+                        this.field_3742 = this.target.x;
+                        this.field_3752 = this.target.z;
+                        double var10 = this.field_3742 - this.x;
+                        double var12 = this.field_3752 - this.z;
+                        double var14 = Math.sqrt(var10 * var10 + var12 * var12);
+                        double var16 = 0.4F + var14 / 80.0 - 1.0;
+                        if (var16 > 10.0) {
+                            var16 = 10.0;
+                        }
+
+                        this.field_3751 = this.target.getBoundingBox().minY + var16;
+                    } else {
+                        this.field_3742 = this.field_3742 + this.random.nextGaussian() * 2.0;
+                        this.field_3752 = this.field_3752 + this.random.nextGaussian() * 2.0;
                     }
 
-                    this.field_3751 = this.target.getBoundingBox().minY + var16;
-                } else {
-                    this.field_3742 = this.field_3742 + this.random.nextGaussian() * 2.0;
-                    this.field_3752 = this.field_3752 + this.random.nextGaussian() * 2.0;
+                    if (this.field_3744 || var42 < 100.0 || var42 > 22500.0 || this.horizontalCollision || this.verticalCollision) {
+                        this.method_2906();
+                    }
+
+                    var36 /= MathHelper.sqrt(var32 * var32 + var40 * var40);
+                    float var45 = 0.6F;
+                    var36 = MathHelper.clamp(var36, -var45, var45);
+                    this.velocityY += var36 * 0.1F;
+                    this.yaw = MathHelper.wrapDegrees(this.yaw);
+                    double var11 = 180.0 - MathHelper.atan2(var32, var40) * 180.0 / (float) Math.PI;
+                    double var13 = MathHelper.wrapDegrees(var11 - this.yaw);
+                    if (var13 > 50.0) {
+                        var13 = 50.0;
+                    }
+
+                    if (var13 < -50.0) {
+                        var13 = -50.0;
+                    }
+
+                    Vec3d var15 = new Vec3d(this.field_3742 - this.x, this.field_3751 - this.y, this.field_3752 - this.z).normalize();
+                    double var54 = -MathHelper.cos(this.yaw * (float) Math.PI / 180.0F);
+                    Vec3d var18 = new Vec3d(MathHelper.sin(this.yaw * (float) Math.PI / 180.0F), this.velocityY, var54).normalize();
+                    float var19 = ((float)var18.dotProduct(var15) + 0.5F) / 1.5F;
+                    if (var19 < 0.0F) {
+                        var19 = 0.0F;
+                    }
+
+                    this.field_6782 *= 0.8F;
+                    float var20 = MathHelper.sqrt(this.velocityX * this.velocityX + this.velocityZ * this.velocityZ) * 1.0F + 1.0F;
+                    double var21 = Math.sqrt(this.velocityX * this.velocityX + this.velocityZ * this.velocityZ) * 1.0 + 1.0;
+                    if (var21 > 40.0) {
+                        var21 = 40.0;
+                    }
+
+                    this.field_6782 = (float)(this.field_6782 + var13 * (0.7F / var21 / var20));
+                    this.yaw = this.yaw + this.field_6782 * 0.1F;
+                    float var23 = (float)(2.0 / (var21 + 1.0));
+                    float var24 = 0.06F;
+                    this.updateVelocity(0.0F, -1.0F, var24 * (var19 * var23 + (1.0F - var23)));
+                    if (this.field_3745) {
+                        this.move(this.velocityX * 0.8F, this.velocityY * 0.8F, this.velocityZ * 0.8F);
+                    } else {
+                        this.move(this.velocityX, this.velocityY, this.velocityZ);
+                    }
+
+                    Vec3d var25 = new Vec3d(this.velocityX, this.velocityY, this.velocityZ).normalize();
+                    float var26 = ((float)var25.dotProduct(var18) + 1.0F) / 2.0F;
+                    var26 = 0.8F + 0.15F * var26;
+                    this.velocityX *= var26;
+                    this.velocityZ *= var26;
+                    this.velocityY *= 0.91F;
                 }
 
-                if (this.field_3744 || var42 < 100.0 || var42 > 22500.0 || this.horizontalCollision || this.verticalCollision) {
-                    this.method_2906();
+                this.bodyYaw = this.yaw;
+                this.partHead.width = this.partHead.height = 3.0F;
+                this.partTail1.width = this.partTail1.height = 2.0F;
+                this.partTail2.width = this.partTail2.height = 2.0F;
+                this.partTail3.width = this.partTail3.height = 2.0F;
+                this.partBody.height = 3.0F;
+                this.partBody.width = 5.0F;
+                this.partWingRight.height = 2.0F;
+                this.partWingRight.width = 4.0F;
+                this.partWingLeft.height = 3.0F;
+                this.partWingLeft.width = 4.0F;
+                float var33 = (float)(this.getSegmentProperties(5, 1.0F)[1] - this.getSegmentProperties(10, 1.0F)[1]) * 10.0F / 180.0F * (float) Math.PI;
+                float var3 = MathHelper.cos(var33);
+                float var39 = -MathHelper.sin(var33);
+                float var5 = this.yaw * (float) Math.PI / 180.0F;
+                float var41 = MathHelper.sin(var5);
+                float var7 = MathHelper.cos(var5);
+                this.partBody.tick();
+                this.partBody.refreshPositionAndAngles(this.x + var41 * 0.5F, this.y, this.z - var7 * 0.5F, 0.0F, 0.0F);
+                this.partWingRight.tick();
+                this.partWingRight.refreshPositionAndAngles(this.x + var7 * 4.5F, this.y + 2.0, this.z + var41 * 4.5F, 0.0F, 0.0F);
+                this.partWingLeft.tick();
+                this.partWingLeft.refreshPositionAndAngles(this.x - var7 * 4.5F, this.y + 2.0, this.z - var41 * 4.5F, 0.0F, 0.0F);
+                if (!this.world.isClient && this.hurtTime == 0) {
+                    this.launchLivingEntities(this.world.getEntitiesIn(this, this.partWingRight.getBoundingBox().expand(4.0, 2.0, 4.0).offset(0.0, -2.0, 0.0)));
+                    this.launchLivingEntities(this.world.getEntitiesIn(this, this.partWingLeft.getBoundingBox().expand(4.0, 2.0, 4.0).offset(0.0, -2.0, 0.0)));
+                    this.damageLivingEntities(this.world.getEntitiesIn(this, this.partHead.getBoundingBox().expand(1.0, 1.0, 1.0)));
                 }
 
-                var36 /= MathHelper.sqrt(var32 * var32 + var40 * var40);
-                float var45 = 0.6F;
-                var36 = MathHelper.clamp(var36, -var45, var45);
-                this.velocityY += var36 * 0.1F;
-                this.yaw = MathHelper.wrapDegrees(this.yaw);
-                double var11 = 180.0 - Math.atan2(var32, var40) * 180.0 / (float) Math.PI;
-                double var13 = MathHelper.wrapDegrees(var11 - this.yaw);
-                if (var13 > 50.0) {
-                    var13 = 50.0;
+                double[] var43 = this.getSegmentProperties(5, 1.0F);
+                double[] var9 = this.getSegmentProperties(0, 1.0F);
+                float var46 = MathHelper.sin(this.yaw * (float) Math.PI / 180.0F - this.field_6782 * 0.01F);
+                float var48 = MathHelper.cos(this.yaw * (float) Math.PI / 180.0F - this.field_6782 * 0.01F);
+                this.partHead.tick();
+                this.partHead
+                    .refreshPositionAndAngles(
+                        this.x + var46 * 5.5F * var3, this.y + (var9[1] - var43[1]) * 1.0 + var39 * 5.5F, this.z - var48 * 5.5F * var3, 0.0F, 0.0F
+                    );
+
+                for (int var44 = 0; var44 < 3; var44++) {
+                    EnderDragonPart var47 = null;
+                    if (var44 == 0) {
+                        var47 = this.partTail1;
+                    }
+
+                    if (var44 == 1) {
+                        var47 = this.partTail2;
+                    }
+
+                    if (var44 == 2) {
+                        var47 = this.partTail3;
+                    }
+
+                    double[] var49 = this.getSegmentProperties(12 + var44 * 2, 1.0F);
+                    float var50 = this.yaw * (float) Math.PI / 180.0F + this.wrapYawChange(var49[0] - var43[0]) * (float) Math.PI / 180.0F * 1.0F;
+                    float var51 = MathHelper.sin(var50);
+                    float var52 = MathHelper.cos(var50);
+                    float var53 = 1.5F;
+                    float var55 = (var44 + 1) * 2.0F;
+                    var47.tick();
+                    var47.refreshPositionAndAngles(
+                        this.x - (var41 * var53 + var51 * var55) * var3,
+                        this.y + (var49[1] - var43[1]) * 1.0 - (var55 + var53) * var39 + 1.5,
+                        this.z + (var7 * var53 + var52 * var55) * var3,
+                        0.0F,
+                        0.0F
+                    );
                 }
 
-                if (var13 < -50.0) {
-                    var13 = -50.0;
+                if (!this.world.isClient) {
+                    this.field_3745 = this.destroyBlocks(this.partHead.getBoundingBox()) | this.destroyBlocks(this.partBody.getBoundingBox());
                 }
-
-                Vec3d var15 = new Vec3d(this.field_3742 - this.x, this.field_3751 - this.y, this.field_3752 - this.z).normalize();
-                double var54 = -MathHelper.cos(this.yaw * (float) Math.PI / 180.0F);
-                Vec3d var18 = new Vec3d(MathHelper.sin(this.yaw * (float) Math.PI / 180.0F), this.velocityY, var54).normalize();
-                float var19 = ((float)var18.dotProduct(var15) + 0.5F) / 1.5F;
-                if (var19 < 0.0F) {
-                    var19 = 0.0F;
-                }
-
-                this.field_6782 *= 0.8F;
-                float var20 = MathHelper.sqrt(this.velocityX * this.velocityX + this.velocityZ * this.velocityZ) * 1.0F + 1.0F;
-                double var21 = Math.sqrt(this.velocityX * this.velocityX + this.velocityZ * this.velocityZ) * 1.0 + 1.0;
-                if (var21 > 40.0) {
-                    var21 = 40.0;
-                }
-
-                this.field_6782 = (float)(this.field_6782 + var13 * (0.7F / var21 / var20));
-                this.yaw = this.yaw + this.field_6782 * 0.1F;
-                float var23 = (float)(2.0 / (var21 + 1.0));
-                float var24 = 0.06F;
-                this.updateVelocity(0.0F, -1.0F, var24 * (var19 * var23 + (1.0F - var23)));
-                if (this.field_3745) {
-                    this.move(this.velocityX * 0.8F, this.velocityY * 0.8F, this.velocityZ * 0.8F);
-                } else {
-                    this.move(this.velocityX, this.velocityY, this.velocityZ);
-                }
-
-                Vec3d var25 = new Vec3d(this.velocityX, this.velocityY, this.velocityZ).normalize();
-                float var26 = ((float)var25.dotProduct(var18) + 1.0F) / 2.0F;
-                var26 = 0.8F + 0.15F * var26;
-                this.velocityX *= var26;
-                this.velocityZ *= var26;
-                this.velocityY *= 0.91F;
-            }
-
-            this.bodyYaw = this.yaw;
-            this.partHead.width = this.partHead.height = 3.0F;
-            this.partTail1.width = this.partTail1.height = 2.0F;
-            this.partTail2.width = this.partTail2.height = 2.0F;
-            this.partTail3.width = this.partTail3.height = 2.0F;
-            this.partBody.height = 3.0F;
-            this.partBody.width = 5.0F;
-            this.partWingRight.height = 2.0F;
-            this.partWingRight.width = 4.0F;
-            this.partWingLeft.height = 3.0F;
-            this.partWingLeft.width = 4.0F;
-            float var33 = (float)(this.getSegmentProperties(5, 1.0F)[1] - this.getSegmentProperties(10, 1.0F)[1]) * 10.0F / 180.0F * (float) Math.PI;
-            float var3 = MathHelper.cos(var33);
-            float var39 = -MathHelper.sin(var33);
-            float var5 = this.yaw * (float) Math.PI / 180.0F;
-            float var41 = MathHelper.sin(var5);
-            float var7 = MathHelper.cos(var5);
-            this.partBody.tick();
-            this.partBody.refreshPositionAndAngles(this.x + var41 * 0.5F, this.y, this.z - var7 * 0.5F, 0.0F, 0.0F);
-            this.partWingRight.tick();
-            this.partWingRight.refreshPositionAndAngles(this.x + var7 * 4.5F, this.y + 2.0, this.z + var41 * 4.5F, 0.0F, 0.0F);
-            this.partWingLeft.tick();
-            this.partWingLeft.refreshPositionAndAngles(this.x - var7 * 4.5F, this.y + 2.0, this.z - var41 * 4.5F, 0.0F, 0.0F);
-            if (!this.world.isClient && this.hurtTime == 0) {
-                this.launchLivingEntities(this.world.getEntitiesIn(this, this.partWingRight.getBoundingBox().expand(4.0, 2.0, 4.0).offset(0.0, -2.0, 0.0)));
-                this.launchLivingEntities(this.world.getEntitiesIn(this, this.partWingLeft.getBoundingBox().expand(4.0, 2.0, 4.0).offset(0.0, -2.0, 0.0)));
-                this.damageLivingEntities(this.world.getEntitiesIn(this, this.partHead.getBoundingBox().expand(1.0, 1.0, 1.0)));
-            }
-
-            double[] var43 = this.getSegmentProperties(5, 1.0F);
-            double[] var9 = this.getSegmentProperties(0, 1.0F);
-            float var46 = MathHelper.sin(this.yaw * (float) Math.PI / 180.0F - this.field_6782 * 0.01F);
-            float var48 = MathHelper.cos(this.yaw * (float) Math.PI / 180.0F - this.field_6782 * 0.01F);
-            this.partHead.tick();
-            this.partHead
-                .refreshPositionAndAngles(
-                    this.x + var46 * 5.5F * var3, this.y + (var9[1] - var43[1]) * 1.0 + var39 * 5.5F, this.z - var48 * 5.5F * var3, 0.0F, 0.0F
-                );
-
-            for (int var44 = 0; var44 < 3; var44++) {
-                EnderDragonPart var47 = null;
-                if (var44 == 0) {
-                    var47 = this.partTail1;
-                }
-
-                if (var44 == 1) {
-                    var47 = this.partTail2;
-                }
-
-                if (var44 == 2) {
-                    var47 = this.partTail3;
-                }
-
-                double[] var49 = this.getSegmentProperties(12 + var44 * 2, 1.0F);
-                float var50 = this.yaw * (float) Math.PI / 180.0F + this.wrapYawChange(var49[0] - var43[0]) * (float) Math.PI / 180.0F * 1.0F;
-                float var51 = MathHelper.sin(var50);
-                float var52 = MathHelper.cos(var50);
-                float var53 = 1.5F;
-                float var55 = (var44 + 1) * 2.0F;
-                var47.tick();
-                var47.refreshPositionAndAngles(
-                    this.x - (var41 * var53 + var51 * var55) * var3,
-                    this.y + (var49[1] - var43[1]) * 1.0 - (var55 + var53) * var39 + 1.5,
-                    this.z + (var7 * var53 + var52 * var55) * var3,
-                    0.0F,
-                    0.0F
-                );
-            }
-
-            if (!this.world.isClient) {
-                this.field_3745 = this.destroyBlocks(this.partHead.getBoundingBox()) | this.destroyBlocks(this.partBody.getBoundingBox());
             }
         }
     }
@@ -490,14 +494,15 @@ public class EnderDragonEntity extends MobEntity implements BossBarProvider, Mul
             this.world.addParticle(ParticleType.HUGE_EXPLOSION, this.x + var1, this.y + 2.0 + var2, this.z + var3, 0.0, 0.0, 0.0);
         }
 
+        boolean var4 = this.world.getGameRules().getBoolean("doMobLoot");
         if (!this.world.isClient) {
-            if (this.field_3746 > 150 && this.field_3746 % 5 == 0 && this.world.getGameRules().getBoolean("doMobLoot")) {
-                int var4 = 1000;
+            if (this.field_3746 > 150 && this.field_3746 % 5 == 0 && var4) {
+                int var5 = 1000;
 
-                while (var4 > 0) {
-                    int var6 = ExperienceOrbEntity.roundToOrbSize(var4);
-                    var4 -= var6;
-                    this.world.spawnEntity(new ExperienceOrbEntity(this.world, this.x, this.y, this.z, var6));
+                while (var5 > 0) {
+                    int var7 = ExperienceOrbEntity.roundToOrbSize(var5);
+                    var5 -= var7;
+                    this.world.spawnEntity(new ExperienceOrbEntity(this.world, this.x, this.y, this.z, var7));
                 }
             }
 
@@ -509,12 +514,14 @@ public class EnderDragonEntity extends MobEntity implements BossBarProvider, Mul
         this.move(0.0, 0.1F, 0.0);
         this.bodyYaw = this.yaw += 20.0F;
         if (this.field_3746 == 200 && !this.world.isClient) {
-            int var5 = 2000;
+            if (var4) {
+                int var6 = 2000;
 
-            while (var5 > 0) {
-                int var7 = ExperienceOrbEntity.roundToOrbSize(var5);
-                var5 -= var7;
-                this.world.spawnEntity(new ExperienceOrbEntity(this.world, this.x, this.y, this.z, var7));
+                while (var6 > 0) {
+                    int var8 = ExperienceOrbEntity.roundToOrbSize(var6);
+                    var6 -= var8;
+                    this.world.spawnEntity(new ExperienceOrbEntity(this.world, this.x, this.y, this.z, var8));
+                }
             }
 
             this.method_11113(new BlockPos(this.x, 64.0, this.z));

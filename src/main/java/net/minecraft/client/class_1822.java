@@ -20,8 +20,8 @@ public class class_1822 implements class_1803 {
         this.field_7805 = var1;
         this.field_7806 = var2;
         this.field_7807 = I18n.translate(var2.getTranslationKey());
-        this.field_7808 = new ButtonWidget(0, 0, 0, 75, 18, I18n.translate(var2.getTranslationKey()));
-        this.field_7809 = new ButtonWidget(0, 0, 0, 50, 18, I18n.translate("controls.reset"));
+        this.field_7808 = new ButtonWidget(0, 0, 0, 75, 20, I18n.translate(var2.getTranslationKey()));
+        this.field_7809 = new ButtonWidget(0, 0, 0, 50, 20, I18n.translate("controls.reset"));
     }
 
     @Override

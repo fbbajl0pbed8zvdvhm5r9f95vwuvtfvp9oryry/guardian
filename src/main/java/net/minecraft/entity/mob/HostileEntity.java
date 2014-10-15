@@ -1,12 +1,9 @@
 package net.minecraft.entity.mob;
 
-import net.minecraft.class_4992;
 import net.minecraft.enchantment.EnchantmentHelper;
 import net.minecraft.entity.Entity;
 import net.minecraft.entity.LivingEntity;
 import net.minecraft.entity.PathAwareEntity;
-import net.minecraft.entity.ai.goal.FleeEntityGoal;
-import net.minecraft.entity.ai.goal.Goal;
 import net.minecraft.entity.attribute.EntityAttributes;
 import net.minecraft.entity.damage.DamageSource;
 import net.minecraft.util.math.BlockPos;
@@ -16,8 +13,6 @@ import net.minecraft.world.LightType;
 import net.minecraft.world.World;
 
 public abstract class HostileEntity extends PathAwareEntity implements Monster {
-    protected final Goal field_22424 = new FleeEntityGoal(this, new class_4992(this), 4.0F, 1.0, 2.0);
-
     public HostileEntity(World var1) {
         super(var1);
         this.experiencePoints = 5;

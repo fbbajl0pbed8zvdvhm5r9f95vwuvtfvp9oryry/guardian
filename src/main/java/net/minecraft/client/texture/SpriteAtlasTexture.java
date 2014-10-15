@@ -199,8 +199,6 @@ public class SpriteAtlasTexture extends AbstractTexture implements TickableTextu
         for (Sprite var33 : var28.values()) {
             var33.copyData(this.texture);
         }
-
-        TextureUtil.method_21841(this.name.replaceAll("/", "_"), this.getGlId(), this.maxTextureSize, var3.getWidth(), var3.getHeight());
     }
 
     private Identifier method_7003(Identifier var1, int var2) {

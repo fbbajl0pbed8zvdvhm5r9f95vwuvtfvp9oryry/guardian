@@ -150,8 +150,8 @@ public class FishingBobberEntity extends Entity {
         this.velocityY = var3;
         this.velocityZ = var5;
         float var10 = MathHelper.sqrt(var1 * var1 + var5 * var5);
-        this.prevYaw = this.yaw = (float)(Math.atan2(var1, var5) * 180.0 / (float) Math.PI);
-        this.prevPitch = this.pitch = (float)(Math.atan2(var3, var10) * 180.0 / (float) Math.PI);
+        this.prevYaw = this.yaw = (float)(MathHelper.atan2(var1, var5) * 180.0 / (float) Math.PI);
+        this.prevPitch = this.pitch = (float)(MathHelper.atan2(var3, var10) * 180.0 / (float) Math.PI);
         this.removalTimer = 0;
     }
 
@@ -238,7 +238,7 @@ public class FishingBobberEntity extends Entity {
                     Box var11 = var9.getBoundingBox().expand(var10, var10, var10);
                     BlockHitResult var12 = var11.method_585(var27, var2);
                     if (var12 != null) {
-                        double var13 = var27.distanceTo(var12.pos);
+                        double var13 = var27.squaredDistanceTo(var12.pos);
                         if (var13 < var6 || var6 == 0.0) {
                             var4 = var9;
                             var6 = var13;
@@ -264,8 +264,8 @@ public class FishingBobberEntity extends Entity {
             if (!this.inGround) {
                 this.move(this.velocityX, this.velocityY, this.velocityZ);
                 float var33 = MathHelper.sqrt(this.velocityX * this.velocityX + this.velocityZ * this.velocityZ);
-                this.yaw = (float)(Math.atan2(this.velocityX, this.velocityZ) * 180.0 / (float) Math.PI);
-                this.pitch = (float)(Math.atan2(this.velocityY, var33) * 180.0 / (float) Math.PI);
+                this.yaw = (float)(MathHelper.atan2(this.velocityX, this.velocityZ) * 180.0 / (float) Math.PI);
+                this.pitch = (float)(MathHelper.atan2(this.velocityY, var33) * 180.0 / (float) Math.PI);
 
                 while (this.pitch - this.prevPitch < -180.0F) {
                     this.prevPitch -= 360.0F;

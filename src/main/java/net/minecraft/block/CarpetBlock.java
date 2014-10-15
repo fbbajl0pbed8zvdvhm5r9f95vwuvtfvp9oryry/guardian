@@ -4,6 +4,7 @@ import java.util.List;
 import net.fabricmc.api.EnvType;
 import net.fabricmc.api.Environment;
 import net.minecraft.block.material.Material;
+import net.minecraft.block.material.MaterialColor;
 import net.minecraft.item.Item;
 import net.minecraft.item.ItemStack;
 import net.minecraft.item.itemgroup.ItemGroup;
@@ -25,6 +26,11 @@ public class CarpetBlock extends Block {
         this.setTickRandomly(true);
         this.setItemGroup(ItemGroup.DECORATIONS);
         this.setBoundingBoxWithData(0);
+    }
+
+    @Override
+    public MaterialColor getMaterialColor(BlockState var1) {
+        return ((DyeColor)var1.get(COLOR)).getMaterialColor();
     }
 
     @Override

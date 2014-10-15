@@ -8,10 +8,9 @@ import java.util.Iterator;
 import java.util.Set;
 import net.minecraft.class_4972;
 import net.minecraft.class_4986;
-import org.apache.commons.lang3.ClassUtils;
-import org.apache.commons.lang3.ClassUtils.Interfaces;
 
 public class TypeFilterableList extends AbstractSet {
+    private static final Set field_11829 = Sets.newHashSet();
     private final Multimap field_11830 = HashMultimap.create();
     private final Set field_11831 = Sets.newIdentityHashSet();
     private final Class elementType;
@@ -19,10 +18,16 @@ public class TypeFilterableList extends AbstractSet {
     public TypeFilterableList(Class var1) {
         this.elementType = var1;
         this.field_11831.add(var1);
+
+        for (Class var3 : field_11829) {
+            this.method_10802(var3);
+        }
     }
 
     public void method_10802(Class var1) {
-        for (Object var3 : this.field_11830.get(this.method_10805(var1, false))) {
+        field_11829.add(var1);
+
+        for (Object var3 : this.field_11830.get(this.elementType)) {
             if (var1.isAssignableFrom(var3.getClass())) {
                 this.field_11830.put(var1, var3);
             }
@@ -31,18 +36,16 @@ public class TypeFilterableList extends AbstractSet {
         this.field_11831.add(var1);
     }
 
-    protected Class method_10805(Class var1, boolean var2) {
-        for (Class var4 : ClassUtils.hierarchy(var1, Interfaces.INCLUDE)) {
-            if (this.field_11831.contains(var4)) {
-                if (var4 == this.elementType && var2) {
-                    this.method_10802(var1);
-                }
-
-                return var4;
+    protected Class method_10805(Class var1) {
+        if (this.elementType.isAssignableFrom(var1)) {
+            if (!this.field_11831.contains(var1)) {
+                this.method_10802(var1);
             }
-        }
 
-        throw new IllegalArgumentException("Don't know how to search for " + var1);
+            return var1;
+        } else {
+            throw new IllegalArgumentException("Don't know how to search for " + var1);
+        }
     }
 
     @Override

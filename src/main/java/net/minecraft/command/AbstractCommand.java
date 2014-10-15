@@ -344,7 +344,7 @@ public abstract class AbstractCommand implements Command {
         Identifier var2 = new Identifier(var1);
         Item var3 = (Item)Item.REGISTRY.get(var2);
         if (var3 == null) {
-            throw new InvalidNumberException("commands.give.notFound", var2);
+            throw new InvalidNumberException("commands.give.item.notFound", var2);
         } else {
             return var3;
         }
@@ -353,11 +353,11 @@ public abstract class AbstractCommand implements Command {
     public static Block getBlock(CommandSource var0, String var1) {
         Identifier var2 = new Identifier(var1);
         if (!Block.REGISTRY.containsKey(var2)) {
-            throw new InvalidNumberException("commands.give.notFound", var2);
+            throw new InvalidNumberException("commands.give.block.notFound", var2);
         } else {
             Block var3 = (Block)Block.REGISTRY.get(var2);
             if (var3 == null) {
-                throw new InvalidNumberException("commands.give.notFound", var2);
+                throw new InvalidNumberException("commands.give.block.notFound", var2);
             } else {
                 return var3;
             }
@@ -410,13 +410,34 @@ public abstract class AbstractCommand implements Command {
             return null;
         }
 
+        int var4 = var0.length - 1;
         String var3;
-        if (var0.length - 1 == var1) {
+        if (var4 == var1) {
             var3 = Integer.toString(var2.getX());
-        } else if (var0.length - 1 == var1 + 1) {
+        } else if (var4 == var1 + 1) {
             var3 = Integer.toString(var2.getY());
         } else {
-            if (var0.length - 1 != var1 + 2) {
+            if (var4 != var1 + 2) {
+                return null;
+            }
+
+            var3 = Integer.toString(var2.getZ());
+        }
+
+        return Lists.newArrayList(var3);
+    }
+
+    public static List method_10712(String[] var0, int var1, BlockPos var2) {
+        if (var2 == null) {
+            return null;
+        }
+
+        int var4 = var0.length - 1;
+        String var3;
+        if (var4 == var1) {
+            var3 = Integer.toString(var2.getX());
+        } else {
+            if (var4 != var1 + 1) {
                 return null;
             }
 

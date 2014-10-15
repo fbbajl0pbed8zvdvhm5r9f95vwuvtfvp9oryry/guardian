@@ -20,6 +20,7 @@ import net.minecraft.entity.player.PlayerEntity;
 import net.minecraft.network.NetworkEncryptionUtils;
 import net.minecraft.server.MinecraftServer;
 import net.minecraft.server.ServerConfigHandler;
+import net.minecraft.server.command.Console;
 import net.minecraft.server.dedicated.gui.DedicatedServerGui;
 import net.minecraft.server.rcon.QueryResponseHandler;
 import net.minecraft.server.rcon.RconServer;
@@ -57,7 +58,7 @@ public class MinecraftDedicatedServer extends MinecraftServer implements Dedicat
         class_4930 var1 = new class_4930(this, "Server console handler");
         var1.setDaemon(true);
         var1.start();
-        LOGGER.info("Starting minecraft server version 1.8");
+        LOGGER.info("Starting minecraft server version 1.8.1-pre1");
         if (Runtime.getRuntime().maxMemory() / 1024L / 1024L < 512L) {
             LOGGER.warn("To start the server with more ram, launch it as \"java -Xmx1024M -Xms1024M -jar minecraft_server.jar\"");
         }
@@ -227,14 +228,6 @@ public class MinecraftDedicatedServer extends MinecraftServer implements Dedicat
 
     @Override
     protected void setCrashReport(CrashReport var1) {
-        while (this.isRunning()) {
-            this.executeQueuedCommands();
-
-            try {
-                Thread.sleep(10L);
-            } catch (InterruptedException var3) {
-            }
-        }
     }
 
     @Override
@@ -292,6 +285,11 @@ public class MinecraftDedicatedServer extends MinecraftServer implements Dedicat
     @Override
     public boolean isDedicated() {
         return true;
+    }
+
+    @Override
+    public boolean isUsingNativeTransport() {
+        return this.abstractPropertiesHandler.getBooleanOrDefault("use-native-transport", true);
     }
 
     public DedicatedPlayerManager getPlayerManager() {
@@ -391,6 +389,11 @@ public class MinecraftDedicatedServer extends MinecraftServer implements Dedicat
     }
 
     @Override
+    public boolean shouldBroadcastRconToOps() {
+        return this.abstractPropertiesHandler.getBooleanOrDefault("broadcast-rcon-to-ops", true);
+    }
+
+    @Override
     public boolean shouldAnnouncePlayerAchievements() {
         return this.abstractPropertiesHandler.getBooleanOrDefault("announce-player-achievements", true);
     }
@@ -480,6 +483,18 @@ public class MinecraftDedicatedServer extends MinecraftServer implements Dedicat
 
     public long getMaxTickTime() {
         return this.abstractPropertiesHandler.getLongOrDefault("max-tick-time", TimeUnit.MINUTES.toMillis(1L));
+    }
+
+    @Override
+    public String getPlugins() {
+        return "";
+    }
+
+    @Override
+    public String executeRconCommand(String var1) {
+        Console.getInstance().destroy();
+        this.provider.execute(Console.getInstance(), var1);
+        return Console.getInstance().getTextAsString();
     }
 }
 

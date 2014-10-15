@@ -1,7 +1,9 @@
 package net.minecraft.client.gui.screen;
 
+import com.google.common.base.Predicate;
 import net.fabricmc.api.EnvType;
 import net.fabricmc.api.Environment;
+import net.minecraft.class_4741;
 import net.minecraft.client.gui.screen.multiplayer.ServerResourcePackMode;
 import net.minecraft.client.gui.widget.ButtonWidget;
 import net.minecraft.client.gui.widget.TextFieldWidget;
@@ -16,6 +18,7 @@ public class AddServerScreen extends Screen {
     private TextFieldWidget addressField;
     private TextFieldWidget serverNameField;
     private ButtonWidget resourcePackOptionButton;
+    private Predicate addressTextFilter = new class_4741(this);
 
     public AddServerScreen(Screen var1, ServerInfo var2) {
         this.parent = var1;
@@ -49,6 +52,7 @@ public class AddServerScreen extends Screen {
         this.addressField = new TextFieldWidget(1, this.textRenderer, this.width / 2 - 100, 106, 200, 20);
         this.addressField.setMaxLength(128);
         this.addressField.setText(this.server.address);
+        this.addressField.setTextPredicate(this.addressTextFilter);
         ((ButtonWidget)this.buttons.get(0)).active = this.addressField.getText().length() > 0
             && this.addressField.getText().split(":").length > 0
             && this.serverNameField.getText().length() > 0;

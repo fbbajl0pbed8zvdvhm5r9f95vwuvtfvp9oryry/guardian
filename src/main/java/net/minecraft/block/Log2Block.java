@@ -6,6 +6,7 @@ import net.fabricmc.api.Environment;
 import net.minecraft.class_2197;
 import net.minecraft.class_2202;
 import net.minecraft.class_4647;
+import net.minecraft.block.material.MaterialColor;
 import net.minecraft.item.Item;
 import net.minecraft.item.ItemStack;
 import net.minecraft.item.itemgroup.ItemGroup;
@@ -17,6 +18,26 @@ public class Log2Block extends LogBlock {
 
     public Log2Block() {
         this.setDefaultState(this.stateManager.getDefaultState().with(VARIANT, class_2202.ACACIA).with(LOG_AXIS, class_2197.Y));
+    }
+
+    @Override
+    public MaterialColor getMaterialColor(BlockState var1) {
+        class_2202 var2 = (class_2202)var1.get(VARIANT);
+        switch ((class_2197)var1.get(LOG_AXIS)) {
+            case X:
+            case Z:
+            case NONE:
+            default:
+                switch (var2) {
+                    case ACACIA:
+                    default:
+                        return MaterialColor.STONE;
+                    case DARK_OAK:
+                        return class_2202.DARK_OAK.method_8844();
+                }
+            case Y:
+                return var2.method_8844();
+        }
     }
 
     @Environment(EnvType.CLIENT)

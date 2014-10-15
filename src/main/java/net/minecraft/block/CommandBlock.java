@@ -4,6 +4,7 @@ import java.util.Random;
 import net.minecraft.block.entity.BlockEntity;
 import net.minecraft.block.entity.CommandBlockBlockEntity;
 import net.minecraft.block.material.Material;
+import net.minecraft.block.material.MaterialColor;
 import net.minecraft.entity.LivingEntity;
 import net.minecraft.entity.player.PlayerEntity;
 import net.minecraft.item.ItemStack;
@@ -18,7 +19,7 @@ public class CommandBlock extends BlockWithEntity {
     public static final BooleanProperty TRIGGERED = BooleanProperty.of("triggered");
 
     public CommandBlock() {
-        super(Material.IRON);
+        super(Material.IRON, MaterialColor.ORANGE);
         this.setDefaultState(this.stateManager.getDefaultState().with(TRIGGERED, false));
     }
 

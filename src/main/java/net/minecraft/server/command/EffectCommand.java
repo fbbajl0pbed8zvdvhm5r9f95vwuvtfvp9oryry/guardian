@@ -102,7 +102,7 @@ public class EffectCommand extends AbstractCommand {
         if (var2.length == 1) {
             return method_2894(var2, this.method_4729());
         } else if (var2.length == 2) {
-            return method_2894(var2, StatusEffect.method_10923());
+            return method_10708(var2, StatusEffect.method_10923());
         } else {
             return var2.length == 5 ? method_2894(var2, "true", "false") : null;
         }

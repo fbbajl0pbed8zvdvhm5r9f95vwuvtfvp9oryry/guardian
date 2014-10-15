@@ -177,8 +177,10 @@ public class FillCommand extends AbstractCommand {
             return method_10707(var2, 3, var3);
         } else if (var2.length == 7) {
             return method_10708(var2, Block.REGISTRY.keySet());
+        } else if (var2.length == 9) {
+            return method_2894(var2, "replace", "destroy", "keep", "hollow", "outline");
         } else {
-            return var2.length == 9 ? method_2894(var2, "replace", "destroy", "keep", "hollow", "outline") : null;
+            return var2.length == 10 && "replace".equals(var2[8]) ? method_10708(var2, Block.REGISTRY.keySet()) : null;
         }
     }
 }

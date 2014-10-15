@@ -10,7 +10,6 @@ import net.minecraft.class_2628;
 import net.minecraft.class_2629;
 import net.minecraft.class_2630;
 import net.minecraft.class_2631;
-import net.minecraft.class_4990;
 import net.minecraft.block.Block;
 import net.minecraft.block.Blocks;
 import net.minecraft.client.particle.ParticleType;
@@ -34,6 +33,7 @@ import net.minecraft.item.ItemStack;
 import net.minecraft.item.Items;
 import net.minecraft.nbt.NbtCompound;
 import net.minecraft.util.CommonI18n;
+import net.minecraft.util.math.MathHelper;
 import net.minecraft.util.math.Vec3d;
 import net.minecraft.world.LocalDifficulty;
 import net.minecraft.world.World;
@@ -59,11 +59,13 @@ public class RabbitEntity extends AnimalEntity {
         this.goals.add(1, new SwimGoal(this));
         this.goals.add(1, new class_2630(this, 1.33));
         this.goals.add(2, new TemptGoal(this, 1.0, Items.CARROT, false));
+        this.goals.add(2, new TemptGoal(this, 1.0, Items.GOLDEN_CARROT, false));
+        this.goals.add(2, new TemptGoal(this, 1.0, Item.fromBlock(Blocks.YELLOW_FLOWER), false));
         this.goals.add(3, new BreedGoal(this, 0.8));
         this.goals.add(5, new class_2631(this));
         this.goals.add(5, new WanderAroundGoal(this, 0.6));
         this.goals.add(11, new LookAtEntityGoal(this, PlayerEntity.class, 10.0F));
-        this.field_11977 = new class_2626(this, new class_4990(this), 16.0F, 1.33, 1.33);
+        this.field_11977 = new class_2626(this, WolfEntity.class, 16.0F, 1.33, 1.33);
         this.goals.add(4, this.field_11977);
         this.setSpeed(0.0);
     }
@@ -177,7 +179,7 @@ public class RabbitEntity extends AnimalEntity {
     }
 
     private void lookTowards(double var1, double var3) {
-        this.yaw = (float)(Math.atan2(var3 - this.z, var1 - this.x) * 180.0 / (float) Math.PI) - 90.0F;
+        this.yaw = (float)(MathHelper.atan2(var3 - this.z, var1 - this.x) * 180.0 / (float) Math.PI) - 90.0F;
     }
 
     private void method_11086() {

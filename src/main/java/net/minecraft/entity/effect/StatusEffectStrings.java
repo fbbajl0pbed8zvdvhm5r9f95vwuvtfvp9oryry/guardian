@@ -457,7 +457,7 @@ public class StatusEffectStrings {
         field_9162.put(StatusEffect.NIGHTVISION.getId(), "!0 & 1 & 2 & !3 & 2+6");
         field_9162.put(StatusEffect.INVISIBILITY.getId(), "!0 & 1 & 2 & 3 & 2+6");
         field_9162.put(StatusEffect.WATER_BREATHING.getId(), "0 & !1 & 2 & 3 & 2+6");
-        field_9162.put(StatusEffect.JUMP_BOOST.getId(), "0 & 1 & !2 & 3");
+        field_9162.put(StatusEffect.JUMP_BOOST.getId(), "0 & 1 & !2 & 3 & 3+6");
         field_9163.put(StatusEffect.SPEED.getId(), "5");
         field_9163.put(StatusEffect.HASTE.getId(), "5");
         field_9163.put(StatusEffect.STRENGTH.getId(), "5");

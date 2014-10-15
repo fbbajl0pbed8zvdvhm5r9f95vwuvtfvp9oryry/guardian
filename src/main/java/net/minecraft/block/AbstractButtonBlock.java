@@ -52,13 +52,13 @@ public abstract class AbstractButtonBlock extends Block {
 
     @Override
     public boolean canBePlacedAdjacent(World var1, BlockPos var2, Direction var3) {
-        return var1.getBlockState(var2.offset(var3.getOpposite())).getBlock().isFullCube();
+        return canHoldButton(var1, var2, var3.getOpposite());
     }
 
     @Override
     public boolean canBePlacedAtPos(World var1, BlockPos var2) {
         for (Direction var6 : Direction.values()) {
-            if (var1.getBlockState(var2.offset(var6)).getBlock().isFullCube()) {
+            if (canHoldButton(var1, var2, var6)) {
                 return true;
             }
         }
@@ -66,21 +66,26 @@ public abstract class AbstractButtonBlock extends Block {
         return false;
     }
 
+    /**
+     * Check if the button is placed on a side on which it is allowed to be placed.
+     */
+    protected static boolean canHoldButton(World var0, BlockPos var1, Direction var2) {
+        BlockPos var3 = var1.offset(var2);
+        return var2 == Direction.DOWN ? World.isOpaque(var0, var3) : var0.getBlockState(var3).getBlock().isFullCube();
+    }
+
     @Override
     public BlockState getStateFromData(World var1, BlockPos var2, Direction var3, float var4, float var5, float var6, int var7, LivingEntity var8) {
-        return var1.getBlockState(var2.offset(var3.getOpposite())).getBlock().isFullCube()
+        return canHoldButton(var1, var2, var3.getOpposite())
             ? this.getDefaultState().with(FACING, var3).with(POWERED, false)
             : this.getDefaultState().with(FACING, Direction.DOWN).with(POWERED, false);
     }
 
     @Override
     public void neighborUpdate(World var1, BlockPos var2, BlockState var3, Block var4) {
-        if (this.isButtonPlacementValid(var1, var2, var3)) {
-            Direction var5 = (Direction)var3.get(FACING);
-            if (!var1.getBlockState(var2.offset(var5.getOpposite())).getBlock().isFullCube()) {
-                this.dropAsItem(var1, var2, var3, 0);
-                var1.setAir(var2);
-            }
+        if (this.isButtonPlacementValid(var1, var2, var3) && !canHoldButton(var1, var2, ((Direction)var3.get(FACING)).getOpposite())) {
+            this.dropAsItem(var1, var2, var3, 0);
+            var1.setAir(var2);
         }
     }
 
@@ -90,13 +95,13 @@ public abstract class AbstractButtonBlock extends Block {
      * - Drop itself and replace block in world with air and return false else.
      */
     private boolean isButtonPlacementValid(World var1, BlockPos var2, BlockState var3) {
-        if (!this.canBePlacedAtPos(var1, var2)) {
-            this.dropAsItem(var1, var2, var3, 0);
-            var1.setAir(var2);
-            return false;
-        } else {
+        if (this.canBePlacedAtPos(var1, var2)) {
             return true;
         }
+
+        this.dropAsItem(var1, var2, var3, 0);
+        var1.setAir(var2);
+        return false;
     }
 
     @Override

@@ -1,9 +1,12 @@
 package net.minecraft.server.command;
 
+import java.util.List;
 import net.minecraft.command.AbstractCommand;
 import net.minecraft.command.CommandSource;
 import net.minecraft.entity.Entity;
 import net.minecraft.entity.player.ServerPlayerEntity;
+import net.minecraft.server.MinecraftServer;
+import net.minecraft.util.math.BlockPos;
 
 public class KillCommand extends AbstractCommand {
     @Override
@@ -37,6 +40,11 @@ public class KillCommand extends AbstractCommand {
     @Override
     public boolean isUsernameAtIndex(String[] var1, int var2) {
         return var2 == 0;
+    }
+
+    @Override
+    public List getAutoCompleteHints(CommandSource var1, String[] var2, BlockPos var3) {
+        return var2.length == 1 ? method_2894(var2, MinecraftServer.getServer().getPlayerNames()) : null;
     }
 }
 

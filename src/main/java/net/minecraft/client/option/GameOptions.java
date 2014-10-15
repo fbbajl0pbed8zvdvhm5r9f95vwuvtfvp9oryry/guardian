@@ -102,18 +102,19 @@ public class GameOptions {
     public int streamChatEnabled = 0;
     public int streamChatUserFilter = 0;
     public int streamMicToggleBehavior = 0;
+    public boolean useNativeTransport = true;
     public KeyBinding forwardKey = new KeyBinding("key.forward", 17, "key.categories.movement");
     public KeyBinding leftKey = new KeyBinding("key.left", 30, "key.categories.movement");
     public KeyBinding backKey = new KeyBinding("key.back", 31, "key.categories.movement");
     public KeyBinding rightKey = new KeyBinding("key.right", 32, "key.categories.movement");
     public KeyBinding jumpKey = new KeyBinding("key.jump", 57, "key.categories.movement");
     public KeyBinding sneakKey = new KeyBinding("key.sneak", 42, "key.categories.movement");
+    public KeyBinding sprintKey = new KeyBinding("key.sprint", 29, "key.categories.movement");
     public KeyBinding inventoryKey = new KeyBinding("key.inventory", 18, "key.categories.inventory");
     public KeyBinding useKey = new KeyBinding("key.use", -99, "key.categories.gameplay");
     public KeyBinding dropKey = new KeyBinding("key.drop", 16, "key.categories.gameplay");
     public KeyBinding attackKey = new KeyBinding("key.attack", -100, "key.categories.gameplay");
     public KeyBinding pickItemKey = new KeyBinding("key.pickItem", -98, "key.categories.gameplay");
-    public KeyBinding sprintKey = new KeyBinding("key.sprint", 29, "key.categories.gameplay");
     public KeyBinding chatKey = new KeyBinding("key.chat", 20, "key.categories.multiplayer");
     public KeyBinding playerListKey = new KeyBinding("key.playerlist", 15, "key.categories.multiplayer");
     public KeyBinding commandKey = new KeyBinding("key.command", 53, "key.categories.multiplayer");
@@ -147,6 +148,7 @@ public class GameOptions {
             this.rightKey,
             this.jumpKey,
             this.sneakKey,
+            this.sprintKey,
             this.dropKey,
             this.inventoryKey,
             this.chatKey,
@@ -156,7 +158,6 @@ public class GameOptions {
             this.screenshotKey,
             this.togglePerspectiveKey,
             this.smoothCameraKey,
-            this.sprintKey,
             this.streamStartStopKey,
             this.streamPauseUnpauseKey,
             this.streamCommercialKey,
@@ -861,6 +862,10 @@ public class GameOptions {
                         this.reducedDebugInfo = var3[1].equals("true");
                     }
 
+                    if (var3[0].equals("useNativeTransport")) {
+                        this.useNativeTransport = var3[1].equals("true");
+                    }
+
                     for (KeyBinding var7 : this.allKeys) {
                         if (var3[0].equals("key_" + var7.getTranslationKey())) {
                             var7.setCode(Integer.parseInt(var3[1]));
@@ -956,6 +961,7 @@ public class GameOptions {
             var1.println("forceUnicodeFont:" + this.forcesUnicodeFont);
             var1.println("allowBlockAlternatives:" + this.alternativeBlocks);
             var1.println("reducedDebugInfo:" + this.reducedDebugInfo);
+            var1.println("useNativeTransport:" + this.useNativeTransport);
 
             for (KeyBinding var5 : this.allKeys) {
                 var1.println("key_" + var5.getTranslationKey() + ":" + var5.getCode());
@@ -1024,6 +1030,10 @@ public class GameOptions {
 
     public boolean method_9414() {
         return this.viewDistance >= 4 && this.entityShadows;
+    }
+
+    public boolean shouldUseNativeTransport() {
+        return this.useNativeTransport;
     }
 }
 

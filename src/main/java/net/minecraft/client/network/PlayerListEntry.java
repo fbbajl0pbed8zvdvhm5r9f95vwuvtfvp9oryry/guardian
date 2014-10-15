@@ -37,6 +37,7 @@ public class PlayerListEntry {
         this.profile = var1.method_10671();
         this.gameMode = var1.method_10673();
         this.latency = var1.method_10672();
+        this.displayName = var1.method_10674();
     }
 
     public GameProfile getProfile() {

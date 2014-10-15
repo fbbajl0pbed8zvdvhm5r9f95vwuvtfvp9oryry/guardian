@@ -28,10 +28,9 @@ class class_4842 implements Runnable {
         }
 
         if (var1.isEmpty() && this.field_8126.getId().equals(MinecraftClient.getInstance().getSession().getProfile().getId())) {
-            var1.putAll(
-                PlayerSkinProvider.method_7041(this.field_8129)
-                    .getTextures(PlayerSkinProvider.method_7041(this.field_8129).fillProfileProperties(this.field_8126, false), false)
-            );
+            this.field_8126.getProperties().clear();
+            this.field_8126.getProperties().putAll(MinecraftClient.getInstance().getSessionProperties());
+            var1.putAll(PlayerSkinProvider.method_7041(this.field_8129).getTextures(this.field_8126, false));
         }
 
         MinecraftClient.getInstance().submit(new class_4843(this, var1));

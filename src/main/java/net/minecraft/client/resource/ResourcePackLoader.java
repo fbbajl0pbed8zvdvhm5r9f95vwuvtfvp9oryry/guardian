@@ -65,8 +65,12 @@ public class ResourcePackLoader {
     }
 
     private void initResourcePackDir() {
-        if (!this.resourcePackDir.isDirectory() && (!this.resourcePackDir.delete() || !this.resourcePackDir.mkdirs())) {
-            LOGGER.debug("Unable to create resourcepack folder: " + this.resourcePackDir);
+        if (this.resourcePackDir.exists()) {
+            if (!this.resourcePackDir.isDirectory() && (!this.resourcePackDir.delete() || !this.resourcePackDir.mkdirs())) {
+                LOGGER.warn("Unable to recreate resourcepack folder, it exists but is not a directory: " + this.resourcePackDir);
+            }
+        } else if (!this.resourcePackDir.mkdirs()) {
+            LOGGER.warn("Unable to create resourcepack folder: " + this.resourcePackDir);
         }
     }
 

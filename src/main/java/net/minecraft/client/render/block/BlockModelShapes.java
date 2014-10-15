@@ -185,7 +185,7 @@ public class BlockModelShapes {
         this.putBlock(Blocks.JUKEBOX, new class_2469().method_10095(JukeboxBlock.HAS_RECORD).method_10092());
         this.putBlock(Blocks.COMMAND_BLOCK, new class_2469().method_10095(CommandBlock.TRIGGERED).method_10092());
         this.putBlock(Blocks.COBBLESTONE_WALL, new class_2469().method_10093(WallBlock.VARIANT).method_10094("_wall").method_10092());
-        this.putBlock(Blocks.DOUBLE_PLANT, new class_2469().method_10093(DoublePlantBlock.VARIANT).method_10092());
+        this.putBlock(Blocks.DOUBLE_PLANT, new class_2469().method_10093(DoublePlantBlock.VARIANT).method_10095(DoublePlantBlock.FACING).method_10092());
         this.putBlock(Blocks.OAK_FENCE_GATE, new class_2469().method_10095(FenceGateBlock.POWERED).method_10092());
         this.putBlock(Blocks.SPRUCE_FENCE_GATE, new class_2469().method_10095(FenceGateBlock.POWERED).method_10092());
         this.putBlock(Blocks.BIRCH_FENCE_GATE, new class_2469().method_10095(FenceGateBlock.POWERED).method_10092());

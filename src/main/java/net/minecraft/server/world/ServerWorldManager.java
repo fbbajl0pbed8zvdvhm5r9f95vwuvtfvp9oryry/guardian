@@ -31,6 +31,7 @@ public class ServerWorldManager implements WorldEventListener {
     @Override
     public void onEntityRemoved(Entity var1) {
         this.world.getEntityTracker().method_2101(var1);
+        this.world.getScoreboard().resetEntityScore(var1);
     }
 
     @Override

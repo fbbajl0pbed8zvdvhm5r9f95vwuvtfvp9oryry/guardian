@@ -1,6 +1,5 @@
 package net.minecraft.block;
 
-import java.util.Random;
 import net.minecraft.class_2558;
 import net.minecraft.class_2560;
 import net.minecraft.block.entity.BlockEntity;
@@ -29,7 +28,6 @@ import net.minecraft.world.World;
 
 public class ChestBlock extends BlockWithEntity {
     public static final DirectionProperty FACING = DirectionProperty.of("facing", class_2560.HORIZONTAL);
-    private final Random field_22429 = new Random();
     /**
      * 0 = normal
      * 1 = trapped

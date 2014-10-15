@@ -19,7 +19,7 @@ public class ObsidianBlock extends Block {
 
     @Override
     public MaterialColor getMaterialColor(BlockState var1) {
-        return MaterialColor.SPRUCE;
+        return MaterialColor.BLACK;
     }
 }
 

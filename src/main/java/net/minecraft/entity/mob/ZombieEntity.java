@@ -62,7 +62,6 @@ public class ZombieEntity extends HostileEntity {
         ((MobNavigation)this.getNavigation()).setCanPathThroughDoors(true);
         this.goals.add(0, new SwimGoal(this));
         this.goals.add(2, new MeleeAttackGoal(this, PlayerEntity.class, 1.0, false));
-        this.goals.add(2, this.field_22424);
         this.goals.add(5, new GoToWalkTargetGoal(this, 1.0));
         this.goals.add(7, new WanderAroundGoal(this, 1.0));
         this.goals.add(8, new LookAtEntityGoal(this, PlayerEntity.class, 8.0F));
@@ -573,7 +572,7 @@ public class ZombieEntity extends HostileEntity {
 
     @Override
     public double getHeightOffset() {
-        return super.getHeightOffset() - 0.5;
+        return this.isBaby() ? 0.0 : -0.35;
     }
 
     @Override

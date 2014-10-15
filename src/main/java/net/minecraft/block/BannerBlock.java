@@ -14,6 +14,7 @@ import net.minecraft.item.Items;
 import net.minecraft.nbt.NbtCompound;
 import net.minecraft.state.property.DirectionProperty;
 import net.minecraft.state.property.IntProperty;
+import net.minecraft.util.CommonI18n;
 import net.minecraft.util.math.BlockPos;
 import net.minecraft.util.math.Box;
 import net.minecraft.world.BlockView;
@@ -28,6 +29,11 @@ public class BannerBlock extends BlockWithEntity {
         float var1 = 0.25F;
         float var2 = 1.0F;
         this.setBoundingBox(0.5F - var1, 0.0F, 0.5F - var1, 0.5F + var1, var2, 0.5F + var1);
+    }
+
+    @Override
+    public String getTranslatedName() {
+        return CommonI18n.translate("item.banner.white.name");
     }
 
     @Override
@@ -92,17 +98,19 @@ public class BannerBlock extends BlockWithEntity {
     }
 
     @Override
+    public boolean canBePlacedAtPos(World var1, BlockPos var2) {
+        return !this.isAdjacentToCactus(var1, var2) && super.canBePlacedAtPos(var1, var2);
+    }
+
+    @Override
     public void harvest(World var1, PlayerEntity var2, BlockPos var3, BlockState var4, BlockEntity var5) {
         if (var5 instanceof BannerBlockEntity) {
-            ItemStack var6 = new ItemStack(Items.BANNER, 1, ((BannerBlockEntity)var5).getBase());
-            NbtCompound var7 = new NbtCompound();
-            var5.toNbt(var7);
-            var7.remove("x");
-            var7.remove("y");
-            var7.remove("z");
-            var7.remove("id");
-            var6.putSubNbt("BlockEntityTag", var7);
-            onBlockBreak(var1, var3, var6);
+            BannerBlockEntity var6 = (BannerBlockEntity)var5;
+            ItemStack var7 = new ItemStack(Items.BANNER, 1, ((BannerBlockEntity)var5).getBase());
+            NbtCompound var8 = new NbtCompound();
+            BannerBlockEntity.toNbt(var8, var6.getBase(), var6.getPatternsNbt());
+            var7.putSubNbt("BlockEntityTag", var8);
+            onBlockBreak(var1, var3, var7);
         } else {
             super.harvest(var1, var2, var3, var4, null);
         }

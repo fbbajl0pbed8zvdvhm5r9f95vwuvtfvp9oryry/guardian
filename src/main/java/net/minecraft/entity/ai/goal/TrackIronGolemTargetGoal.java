@@ -1,6 +1,7 @@
 package net.minecraft.entity.ai.goal;
 
 import net.minecraft.entity.LivingEntity;
+import net.minecraft.entity.mob.CreeperEntity;
 import net.minecraft.entity.passive.IronGolemEntity;
 import net.minecraft.village.Village;
 
@@ -22,6 +23,10 @@ public class TrackIronGolemTargetGoal extends TrackTargetGoal {
         }
 
         this.field_6866 = var1.getClosestAttacker(this.field_3622);
+        if (this.field_6866 instanceof CreeperEntity) {
+            return false;
+        }
+
         if (!this.canTrack(this.field_6866, false)) {
             if (this.mob.getRandom().nextInt(20) == 0) {
                 this.field_6866 = var1.method_6229(this.field_3622);

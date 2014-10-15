@@ -112,5 +112,10 @@ public class BeaconBlockEntityRenderer extends BlockEntityRenderer {
             }
         }
     }
+
+    @Override
+    public boolean rendersOutsideBoundingBox() {
+        return true;
+    }
 }
 

@@ -20,6 +20,7 @@ import net.minecraft.item.Items;
 import net.minecraft.state.StateManager;
 import net.minecraft.state.property.EnumProperty;
 import net.minecraft.state.property.IntProperty;
+import net.minecraft.util.CommonI18n;
 import net.minecraft.util.math.BlockPos;
 import net.minecraft.util.math.Direction;
 import net.minecraft.world.BlockView;
@@ -33,6 +34,11 @@ public class FlowerPotBlock extends BlockWithEntity {
         super(Material.DECORATION);
         this.setDefaultState(this.stateManager.getDefaultState().with(CONTENTS, class_2187.EMPTY).with(LEGACY_DATA, 0));
         this.setBlockItemBounds();
+    }
+
+    @Override
+    public String getTranslatedName() {
+        return CommonI18n.translate("item.flowerPot.name");
     }
 
     @Override

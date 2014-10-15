@@ -577,7 +577,7 @@ public class ModelLoader {
     }
 
     private BakedQuad method_10384(ModelElement var1, ModelElementFace var2, Sprite var3, Direction var4, ModelRotation var5, boolean var6) {
-        return this.BAKED_QUAD_FACTORY.method_10055(var1.field_10910, var1.field_10911, var2, var3, var4, var5, var1.rotation, var6, var1.shade);
+        return this.BAKED_QUAD_FACTORY.bake(var1.from, var1.to, var2, var3, var4, var5, var1.rotation, var6, var1.shade);
     }
 
     private void method_10407() {

@@ -6,7 +6,6 @@ import net.fabricmc.api.Environment;
 import net.minecraft.block.Block;
 import net.minecraft.block.BlockState;
 import net.minecraft.block.Blocks;
-import net.minecraft.block.SnowLayerBlock;
 import net.minecraft.block.entity.BlockEntity;
 import net.minecraft.entity.player.PlayerEntity;
 import net.minecraft.item.itemgroup.ItemGroup;
@@ -31,9 +30,7 @@ public class BlockItem extends Item {
     public boolean use(ItemStack var1, PlayerEntity var2, World var3, BlockPos var4, Direction var5, float var6, float var7, float var8) {
         BlockState var9 = var3.getBlockState(var4);
         Block var10 = var9.getBlock();
-        if (var10 == Blocks.SNOW_LAYER && (Integer)var9.get(SnowLayerBlock.LAYERS) < 1) {
-            var5 = Direction.UP;
-        } else if (!var10.isReplaceable(var3, var4)) {
+        if (!var10.isReplaceable(var3, var4)) {
             var4 = var4.offset(var5);
         }
 

@@ -4,6 +4,7 @@ import java.util.Random;
 import net.fabricmc.api.EnvType;
 import net.fabricmc.api.Environment;
 import net.minecraft.block.material.Material;
+import net.minecraft.block.material.MaterialColor;
 import net.minecraft.client.render.RenderLayer;
 import net.minecraft.item.itemgroup.ItemGroup;
 import net.minecraft.util.math.BlockPos;
@@ -11,16 +12,20 @@ import net.minecraft.util.math.Box;
 import net.minecraft.world.World;
 
 public class PlantBlock extends Block {
-    protected PlantBlock(Material var1) {
-        super(var1);
-        this.setTickRandomly(true);
-        float var2 = 0.2F;
-        this.setBoundingBox(0.5F - var2, 0.0F, 0.5F - var2, 0.5F + var2, var2 * 3.0F, 0.5F + var2);
-        this.setItemGroup(ItemGroup.DECORATIONS);
-    }
-
     protected PlantBlock() {
         this(Material.PLANT);
+    }
+
+    protected PlantBlock(Material var1) {
+        this(var1, var1.getColor());
+    }
+
+    protected PlantBlock(Material var1, MaterialColor var2) {
+        super(var1, var2);
+        this.setTickRandomly(true);
+        float var3 = 0.2F;
+        this.setBoundingBox(0.5F - var3, 0.0F, 0.5F - var3, 0.5F + var3, var3 * 3.0F, 0.5F + var3);
+        this.setItemGroup(ItemGroup.DECORATIONS);
     }
 
     @Override

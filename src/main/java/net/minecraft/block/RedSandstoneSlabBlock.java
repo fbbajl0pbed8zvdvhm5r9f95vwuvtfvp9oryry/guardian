@@ -7,6 +7,7 @@ import net.fabricmc.api.Environment;
 import net.minecraft.class_2192;
 import net.minecraft.class_2201;
 import net.minecraft.block.material.Material;
+import net.minecraft.block.material.MaterialColor;
 import net.minecraft.item.Item;
 import net.minecraft.item.ItemStack;
 import net.minecraft.item.itemgroup.ItemGroup;
@@ -14,6 +15,7 @@ import net.minecraft.state.StateManager;
 import net.minecraft.state.property.BooleanProperty;
 import net.minecraft.state.property.EnumProperty;
 import net.minecraft.state.property.Property;
+import net.minecraft.util.CommonI18n;
 import net.minecraft.util.math.BlockPos;
 import net.minecraft.world.World;
 
@@ -32,6 +34,11 @@ public abstract class RedSandstoneSlabBlock extends SlabBlock {
 
         this.setDefaultState(var1.with(VARIANT, class_2201.RED_SANDSTONE));
         this.setItemGroup(ItemGroup.BUILDING_BLOCKS);
+    }
+
+    @Override
+    public String getTranslatedName() {
+        return CommonI18n.translate(this.getTranslationKey() + ".red_sandstone.name");
     }
 
     @Override
@@ -100,6 +107,11 @@ public abstract class RedSandstoneSlabBlock extends SlabBlock {
     @Override
     protected StateManager appendProperties() {
         return this.isDoubleSlab() ? new StateManager(this, SEAMLESS, VARIANT) : new StateManager(this, HALF, VARIANT);
+    }
+
+    @Override
+    public MaterialColor getMaterialColor(BlockState var1) {
+        return ((class_2201)var1.get(VARIANT)).method_8837();
     }
 
     @Override

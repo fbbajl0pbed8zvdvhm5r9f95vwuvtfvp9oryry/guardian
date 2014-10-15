@@ -157,7 +157,11 @@ public class WorldBorderCommand extends AbstractCommand {
                 var3.setWarningBlocks(var14);
                 run(var1, this, "commands.worldborder.warning.distance.success", var14, var17);
             }
-        } else if (var2[0].equals("get")) {
+        } else {
+            if (!var2[0].equals("get")) {
+                throw new IncorrectUsageException("commands.worldborder.usage");
+            }
+
             double var15 = var3.getOldSize();
             var1.method_10786(class_2599.QUERY_RESULT, MathHelper.floor(var15 + 0.5));
             var1.sendMessage(new TranslatableText("commands.worldborder.get.success", String.format("%.0f", var15)));
@@ -174,6 +178,8 @@ public class WorldBorderCommand extends AbstractCommand {
             return method_2894(var2, "set", "center", "damage", "warning", "add", "get");
         } else if (var2.length == 2 && var2[0].equals("damage")) {
             return method_2894(var2, "buffer", "amount");
+        } else if (var2.length >= 2 && var2.length <= 3 && var2[0].equals("center")) {
+            return method_10712(var2, 1, var3);
         } else {
             return var2.length == 2 && var2[0].equals("warning") ? method_2894(var2, "time", "distance") : null;
         }

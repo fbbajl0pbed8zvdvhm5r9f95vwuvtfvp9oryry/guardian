@@ -1,9 +1,5 @@
 package net.minecraft.client.render.model;
 
-import javax.vecmath.AxisAngle4d;
-import javax.vecmath.Matrix4d;
-import javax.vecmath.Vector3d;
-import javax.vecmath.Vector3f;
 import net.fabricmc.api.EnvType;
 import net.fabricmc.api.Environment;
 import net.minecraft.class_2401;
@@ -14,13 +10,16 @@ import net.minecraft.client.texture.Sprite;
 import net.minecraft.util.math.Direction;
 import net.minecraft.util.math.MathHelper;
 import net.minecraft.util.math.Vec3i;
+import org.lwjgl.util.vector.Matrix4f;
+import org.lwjgl.util.vector.Vector3f;
+import org.lwjgl.util.vector.Vector4f;
 
 @Environment(EnvType.CLIENT)
 public class BakedQuadFactory {
-    private static final double field_10950 = 1.0 / Math.cos(Math.PI / 8) - 1.0;
-    private static final double field_10951 = 1.0 / Math.cos(Math.PI / 4) - 1.0;
+    private static final float MIN_SCALE = 1.0F / (float)Math.cos((float) (Math.PI / 8)) - 1.0F;
+    private static final float MAX_SCALE = 1.0F / (float)Math.cos((float) (Math.PI / 4)) - 1.0F;
 
-    public BakedQuad method_10055(
+    public BakedQuad bake(
         Vector3f var1,
         Vector3f var2,
         ModelElementFace var3,
@@ -31,7 +30,7 @@ public class BakedQuadFactory {
         boolean var8,
         boolean var9
     ) {
-        int[] var10 = this.packVertexData(var3, var4, var5, this.method_10054(var1, var2), var6, var7, var8, var9);
+        int[] var10 = this.packVertexData(var3, var4, var5, this.getPositionMatrix(var1, var2), var6, var7, var8, var9);
         Direction var11 = decodeDirection(var10);
         if (var8) {
             this.uvLock(var10, var11, var3.textureReference, var4);
@@ -86,7 +85,7 @@ public class BakedQuadFactory {
         }
     }
 
-    private float[] method_10054(Vector3f var1, Vector3f var2) {
+    private float[] getPositionMatrix(Vector3f var1, Vector3f var2) {
         float[] var3 = new float[Direction.values().length];
         var3[class_2401.field_10691] = var1.x / 16.0F;
         var3[class_2401.field_10690] = var1.y / 16.0F;
@@ -112,82 +111,76 @@ public class BakedQuadFactory {
         Direction var11 = var7.rotate(var3);
         int var12 = var10 ? this.method_10051(var11) : -1;
         class_2402 var13 = CubeFace.getFace(var3).method_9773(var2);
-        Vector3d var14 = new Vector3d(var5[var13.field_10692], var5[var13.field_10693], var5[var13.field_10694]);
-        this.method_10052(var14, var8);
-        int var15 = this.method_10053(var14, var3, var2, var7, var9);
-        this.method_10058(var1, var15, var2, var14, var12, var6, var4.textureReference);
+        Vector3f var14 = new Vector3f(var5[var13.field_10692], var5[var13.field_10693], var5[var13.field_10694]);
+        this.rotateVertex(var14, var8);
+        int var15 = this.transformVertex(var14, var3, var2, var7, var9);
+        this.packVertexData(var1, var15, var2, var14, var12, var6, var4.textureReference);
     }
 
-    private void method_10058(int[] var1, int var2, int var3, Vector3d var4, int var5, Sprite var6, ModelElementTexture var7) {
+    private void packVertexData(int[] var1, int var2, int var3, Vector3f var4, int var5, Sprite var6, ModelElementTexture var7) {
         int var8 = var2 * 7;
-        var1[var8] = Float.floatToRawIntBits((float)var4.x);
-        var1[var8 + 1] = Float.floatToRawIntBits((float)var4.y);
-        var1[var8 + 2] = Float.floatToRawIntBits((float)var4.z);
+        var1[var8] = Float.floatToRawIntBits(var4.x);
+        var1[var8 + 1] = Float.floatToRawIntBits(var4.y);
+        var1[var8 + 2] = Float.floatToRawIntBits(var4.z);
         var1[var8 + 3] = var5;
         var1[var8 + 4] = Float.floatToRawIntBits(var6.getFrameU(var7.method_9999(var3)));
         var1[var8 + 4 + 1] = Float.floatToRawIntBits(var6.getFrameV(var7.method_10001(var3)));
     }
 
-    private void method_10052(Vector3d var1, net.minecraft.client.render.model.json.ModelRotation var2) {
+    private void rotateVertex(Vector3f var1, net.minecraft.client.render.model.json.ModelRotation var2) {
         if (var2 != null) {
-            Matrix4d var3 = this.method_21839();
-            Vector3d var4 = new Vector3d(0.0, 0.0, 0.0);
+            Matrix4f var3 = this.method_10048();
+            Vector3f var4 = new Vector3f(0.0F, 0.0F, 0.0F);
             switch (var2.field_10922) {
                 case X:
-                    var3.mul(this.method_10048(new AxisAngle4d(1.0, 0.0, 0.0, var2.angle * (Math.PI / 180.0))));
-                    var4.set(0.0, 1.0, 1.0);
+                    Matrix4f.rotate(var2.angle * (float) (Math.PI / 180.0), new Vector3f(1.0F, 0.0F, 0.0F), var3, var3);
+                    var4.set(0.0F, 1.0F, 1.0F);
                     break;
                 case Y:
-                    var3.mul(this.method_10048(new AxisAngle4d(0.0, 1.0, 0.0, var2.angle * (Math.PI / 180.0))));
-                    var4.set(1.0, 0.0, 1.0);
+                    Matrix4f.rotate(var2.angle * (float) (Math.PI / 180.0), new Vector3f(0.0F, 1.0F, 0.0F), var3, var3);
+                    var4.set(1.0F, 0.0F, 1.0F);
                     break;
                 case Z:
-                    var3.mul(this.method_10048(new AxisAngle4d(0.0, 0.0, 1.0, var2.angle * (Math.PI / 180.0))));
-                    var4.set(1.0, 1.0, 0.0);
+                    Matrix4f.rotate(var2.angle * (float) (Math.PI / 180.0), new Vector3f(0.0F, 0.0F, 1.0F), var3, var3);
+                    var4.set(1.0F, 1.0F, 0.0F);
             }
 
             if (var2.rescale) {
                 if (Math.abs(var2.angle) == 22.5F) {
-                    var4.scale(field_10950);
+                    var4.scale(MIN_SCALE);
                 } else {
-                    var4.scale(field_10951);
+                    var4.scale(MAX_SCALE);
                 }
 
-                var4.add(new Vector3d(1.0, 1.0, 1.0));
+                Vector3f.add(var4, new Vector3f(1.0F, 1.0F, 1.0F), var4);
             } else {
-                var4.set(new Vector3d(1.0, 1.0, 1.0));
+                var4.set(1.0F, 1.0F, 1.0F);
             }
 
-            this.method_10056(var1, new Vector3d(var2.field_10921), var3, var4);
+            this.transformVertex(var1, new Vector3f(var2.rotation), var3, var4);
         }
     }
 
-    public int method_10053(Vector3d var1, Direction var2, int var3, ModelRotation var4, boolean var5) {
+    public int transformVertex(Vector3f var1, Direction var2, int var3, ModelRotation var4, boolean var5) {
         if (var4 == ModelRotation.X0_Y0) {
             return var3;
         }
 
-        this.method_10056(var1, new Vector3d(0.5, 0.5, 0.5), var4.method_10378(), new Vector3d(1.0, 1.0, 1.0));
+        this.transformVertex(var1, new Vector3f(0.5F, 0.5F, 0.5F), var4.getMatrix(), new Vector3f(1.0F, 1.0F, 1.0F));
         return var4.rotate(var2, var3);
     }
 
-    private void method_10056(Vector3d var1, Vector3d var2, Matrix4d var3, Vector3d var4) {
-        var1.sub(var2);
-        var3.transform(var1);
-        var1.x = var1.x * var4.x;
-        var1.y = var1.y * var4.y;
-        var1.z = var1.z * var4.z;
-        var1.add(var2);
+    private void transformVertex(Vector3f var1, Vector3f var2, Matrix4f var3, Vector3f var4) {
+        Vector4f var5 = new Vector4f(var1.x - var2.x, var1.y - var2.y, var1.z - var2.z, 1.0F);
+        Matrix4f.transform(var3, var5, var5);
+        var5.x = var5.x * var4.x;
+        var5.y = var5.y * var4.y;
+        var5.z = var5.z * var4.z;
+        var1.set(var5.x + var2.x, var5.y + var2.y, var5.z + var2.z);
     }
 
-    private Matrix4d method_10048(AxisAngle4d var1) {
-        Matrix4d var2 = this.method_21839();
-        var2.setRotation(var1);
-        return var2;
-    }
-
-    private Matrix4d method_21839() {
-        Matrix4d var1 = new Matrix4d();
+    private Matrix4f method_10048() {
+        Matrix4f var1 = new Matrix4f();
         var1.setIdentity();
         return var1;
     }
@@ -199,24 +192,27 @@ public class BakedQuadFactory {
         Vector3f var4 = new Vector3f();
         Vector3f var5 = new Vector3f();
         Vector3f var6 = new Vector3f();
-        var4.sub(var1, var2);
-        var5.sub(var3, var2);
-        var6.cross(var5, var4);
-        var6.normalize();
-        Direction var7 = null;
-        float var8 = 0.0F;
+        Vector3f.sub(var1, var2, var4);
+        Vector3f.sub(var3, var2, var5);
+        Vector3f.cross(var5, var4, var6);
+        float var7 = (float)Math.sqrt(var6.x * var6.x + var6.y * var6.y + var6.z * var6.z);
+        var6.x /= var7;
+        var6.y /= var7;
+        var6.z /= var7;
+        Direction var8 = null;
+        float var9 = 0.0F;
 
-        for (Direction var12 : Direction.values()) {
-            Vec3i var13 = var12.getVector();
-            Vector3f var14 = new Vector3f(var13.getX(), var13.getY(), var13.getZ());
-            float var15 = var6.dot(var14);
-            if (var15 >= 0.0F && var15 > var8) {
-                var8 = var15;
-                var7 = var12;
+        for (Direction var13 : Direction.values()) {
+            Vec3i var14 = var13.getVector();
+            Vector3f var15 = new Vector3f(var14.getX(), var14.getY(), var14.getZ());
+            float var16 = Vector3f.dot(var6, var15);
+            if (var16 >= 0.0F && var16 > var9) {
+                var9 = var16;
+                var8 = var13;
             }
         }
 
-        return var7 == null ? Direction.UP : var7;
+        return var8 == null ? Direction.UP : var8;
     }
 
     public void uvLock(int[] var1, Direction var2, ModelElementTexture var3, Sprite var4) {

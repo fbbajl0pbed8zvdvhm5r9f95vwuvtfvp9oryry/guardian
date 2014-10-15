@@ -7,6 +7,7 @@ import net.minecraft.class_4634;
 import net.minecraft.block.entity.BlockEntity;
 import net.minecraft.block.entity.HopperBlockEntity;
 import net.minecraft.block.material.Material;
+import net.minecraft.block.material.MaterialColor;
 import net.minecraft.client.render.RenderLayer;
 import net.minecraft.entity.Entity;
 import net.minecraft.entity.LivingEntity;
@@ -29,7 +30,7 @@ public class HopperBlock extends BlockWithEntity {
     public static final BooleanProperty ENABLED = BooleanProperty.of("enabled");
 
     public HopperBlock() {
-        super(Material.IRON);
+        super(Material.IRON, MaterialColor.STONE);
         this.setDefaultState(this.stateManager.getDefaultState().with(FACING, Direction.DOWN).with(ENABLED, true));
         this.setItemGroup(ItemGroup.REDSTONE);
         this.setBoundingBox(0.0F, 0.0F, 0.0F, 1.0F, 1.0F, 1.0F);

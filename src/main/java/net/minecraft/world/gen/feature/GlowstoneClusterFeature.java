@@ -21,7 +21,7 @@ public class GlowstoneClusterFeature extends Feature {
         var1.setBlockState(var3, Blocks.GLOWSTONE.getDefaultState(), 2);
 
         for (int var4 = 0; var4 < 1500; var4++) {
-            BlockPos var5 = var3.add(var2.nextInt(8) - var2.nextInt(8), var2.nextInt(12), var2.nextInt(8) - var2.nextInt(8));
+            BlockPos var5 = var3.add(var2.nextInt(8) - var2.nextInt(8), -var2.nextInt(12), var2.nextInt(8) - var2.nextInt(8));
             if (var1.getBlockState(var5).getBlock().getMaterial() == Material.AIR) {
                 int var6 = 0;
 

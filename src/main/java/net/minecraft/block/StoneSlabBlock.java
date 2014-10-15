@@ -7,6 +7,7 @@ import net.fabricmc.api.Environment;
 import net.minecraft.class_2192;
 import net.minecraft.class_2219;
 import net.minecraft.block.material.Material;
+import net.minecraft.block.material.MaterialColor;
 import net.minecraft.item.Item;
 import net.minecraft.item.ItemStack;
 import net.minecraft.item.itemgroup.ItemGroup;
@@ -107,6 +108,11 @@ public abstract class StoneSlabBlock extends SlabBlock {
     @Override
     public int getMeta(BlockState var1) {
         return ((class_2219)var1.get(VARIANT)).method_8926();
+    }
+
+    @Override
+    public MaterialColor getMaterialColor(BlockState var1) {
+        return ((class_2219)var1.get(VARIANT)).method_8928();
     }
 }
 

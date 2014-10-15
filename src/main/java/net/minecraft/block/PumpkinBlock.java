@@ -1,7 +1,10 @@
 package net.minecraft.block;
 
+import com.google.common.base.Predicate;
 import net.minecraft.class_2238;
+import net.minecraft.class_4655;
 import net.minecraft.block.material.Material;
+import net.minecraft.block.material.MaterialColor;
 import net.minecraft.block.pattern.BlockPattern;
 import net.minecraft.block.pattern.BlockPatternBuilder;
 import net.minecraft.block.pattern.CachedBlockPosition;
@@ -21,9 +24,10 @@ public class PumpkinBlock extends FacingBlock {
     private BlockPattern snowGolemPattern;
     private BlockPattern ironGolemDispenserPattern;
     private BlockPattern ironGolemPattern;
+    private static final Predicate IS_GOLEM_HEAD_PREDICATE = new class_4655();
 
     protected PumpkinBlock() {
-        super(Material.PUMPKIN);
+        super(Material.PUMPKIN, MaterialColor.ORANGE);
         this.setDefaultState(this.stateManager.getDefaultState().with(FACING, Direction.NORTH));
         this.setTickRandomly(true);
         this.setItemGroup(ItemGroup.BUILDING_BLOCKS);
@@ -142,7 +146,7 @@ public class PumpkinBlock extends FacingBlock {
         if (this.snowGolemPattern == null) {
             this.snowGolemPattern = BlockPatternBuilder.start()
                 .aisle("^", "#", "#")
-                .where('^', CachedBlockPosition.matchesBlockState(BlockStatePredicate.create(Blocks.PUMPKIN)))
+                .where('^', CachedBlockPosition.matchesBlockState(IS_GOLEM_HEAD_PREDICATE))
                 .where('#', CachedBlockPosition.matchesBlockState(BlockStatePredicate.create(Blocks.SNOW)))
                 .build();
         }
@@ -166,7 +170,7 @@ public class PumpkinBlock extends FacingBlock {
         if (this.ironGolemPattern == null) {
             this.ironGolemPattern = BlockPatternBuilder.start()
                 .aisle("~^~", "###", "~#~")
-                .where('^', CachedBlockPosition.matchesBlockState(BlockStatePredicate.create(Blocks.PUMPKIN)))
+                .where('^', CachedBlockPosition.matchesBlockState(IS_GOLEM_HEAD_PREDICATE))
                 .where('#', CachedBlockPosition.matchesBlockState(BlockStatePredicate.create(Blocks.IRON_BLOCK)))
                 .where('~', CachedBlockPosition.matchesBlockState(BlockStatePredicate.create(Blocks.AIR)))
                 .build();

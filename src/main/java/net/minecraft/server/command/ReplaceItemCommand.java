@@ -150,6 +150,8 @@ public class ReplaceItemCommand extends AbstractCommand {
             return method_2894(var2, "entity", "block");
         } else if (var2.length == 2 && var2[0].equals("entity")) {
             return method_2894(var2, this.method_9548());
+        } else if (var2.length >= 2 && var2.length <= 4 && var2[0].equals("block")) {
+            return method_10707(var2, 1, var3);
         } else if ((var2.length != 3 || !var2[0].equals("entity")) && (var2.length != 5 || !var2[0].equals("block"))) {
             return (var2.length != 4 || !var2[0].equals("entity")) && (var2.length != 6 || !var2[0].equals("block"))
                 ? null

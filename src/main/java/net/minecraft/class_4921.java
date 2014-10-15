@@ -16,7 +16,7 @@ final class class_4921 extends ItemDispenserBehavior {
         Direction var3 = DispenserBlock.getDirection(var1.getBlockStateData());
         Position var4 = DispenserBlock.getPosition(var1);
         double var5 = var4.getX() + var3.getOffsetX() * 0.3F;
-        double var7 = var4.getY() + var3.getOffsetX() * 0.3F;
+        double var7 = var4.getY() + var3.getOffsetY() * 0.3F;
         double var9 = var4.getZ() + var3.getOffsetZ() * 0.3F;
         World var11 = var1.getWorld();
         Random var12 = var11.random;

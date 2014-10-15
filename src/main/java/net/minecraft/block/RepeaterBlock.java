@@ -10,6 +10,7 @@ import net.minecraft.item.Items;
 import net.minecraft.state.StateManager;
 import net.minecraft.state.property.BooleanProperty;
 import net.minecraft.state.property.IntProperty;
+import net.minecraft.util.CommonI18n;
 import net.minecraft.util.math.BlockPos;
 import net.minecraft.util.math.Direction;
 import net.minecraft.world.BlockView;
@@ -22,6 +23,11 @@ public class RepeaterBlock extends AbstractRedstoneGateBlock {
     protected RepeaterBlock(boolean var1) {
         super(var1);
         this.setDefaultState(this.stateManager.getDefaultState().with(FACING, Direction.NORTH).with(DELAY, 1).with(LOCKED, false));
+    }
+
+    @Override
+    public String getTranslatedName() {
+        return CommonI18n.translate("item.diode.name");
     }
 
     @Override

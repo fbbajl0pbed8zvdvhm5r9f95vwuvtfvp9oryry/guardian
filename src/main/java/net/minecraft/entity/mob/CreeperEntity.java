@@ -2,7 +2,6 @@ package net.minecraft.entity.mob;
 
 import net.fabricmc.api.EnvType;
 import net.fabricmc.api.Environment;
-import net.minecraft.class_4991;
 import net.minecraft.entity.Entity;
 import net.minecraft.entity.LightningBoltEntity;
 import net.minecraft.entity.ai.goal.CreeperIgniteGoal;
@@ -16,6 +15,7 @@ import net.minecraft.entity.ai.goal.SwimGoal;
 import net.minecraft.entity.ai.goal.WanderAroundGoal;
 import net.minecraft.entity.attribute.EntityAttributes;
 import net.minecraft.entity.damage.DamageSource;
+import net.minecraft.entity.passive.OcelotEntity;
 import net.minecraft.entity.player.PlayerEntity;
 import net.minecraft.item.Item;
 import net.minecraft.item.ItemStack;
@@ -34,8 +34,7 @@ public class CreeperEntity extends HostileEntity {
         super(var1);
         this.goals.add(1, new SwimGoal(this));
         this.goals.add(2, new CreeperIgniteGoal(this));
-        this.goals.add(2, this.field_22424);
-        this.goals.add(3, new FleeEntityGoal(this, new class_4991(this), 6.0F, 1.0, 1.2));
+        this.goals.add(3, new FleeEntityGoal(this, OcelotEntity.class, 6.0F, 1.0, 1.2));
         this.goals.add(4, new MeleeAttackGoal(this, 1.0, false));
         this.goals.add(5, new WanderAroundGoal(this, 0.8));
         this.goals.add(6, new LookAtEntityGoal(this, PlayerEntity.class, 8.0F));

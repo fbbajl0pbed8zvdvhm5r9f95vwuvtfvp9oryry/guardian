@@ -3,6 +3,7 @@ package net.minecraft.block;
 import net.minecraft.block.entity.BlockEntity;
 import net.minecraft.block.entity.JukeboxBlockEntity;
 import net.minecraft.block.material.Material;
+import net.minecraft.block.material.MaterialColor;
 import net.minecraft.entity.ItemEntity;
 import net.minecraft.entity.player.PlayerEntity;
 import net.minecraft.item.Item;
@@ -19,7 +20,7 @@ public class JukeboxBlock extends BlockWithEntity {
     public static final BooleanProperty HAS_RECORD = BooleanProperty.of("has_record");
 
     protected JukeboxBlock() {
-        super(Material.WOOD);
+        super(Material.WOOD, MaterialColor.DIRT);
         this.setDefaultState(this.stateManager.getDefaultState().with(HAS_RECORD, false));
         this.setItemGroup(ItemGroup.DECORATIONS);
     }

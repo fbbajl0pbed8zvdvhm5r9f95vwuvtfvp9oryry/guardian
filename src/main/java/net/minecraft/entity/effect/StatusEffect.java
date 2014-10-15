@@ -2,6 +2,7 @@ package net.minecraft.entity.effect;
 
 import com.google.common.collect.Maps;
 import java.util.Map;
+import java.util.Set;
 import java.util.UUID;
 import java.util.Map.Entry;
 import net.fabricmc.api.EnvType;
@@ -134,15 +135,8 @@ public class StatusEffect {
         return (StatusEffect)STATUS_EFFECTS_BY_ID.get(new Identifier(var0));
     }
 
-    public static String[] method_10923() {
-        String[] var0 = new String[STATUS_EFFECTS_BY_ID.size()];
-        int var1 = 0;
-
-        for (Identifier var3 : STATUS_EFFECTS_BY_ID.keySet()) {
-            var0[var1++] = var3.toString();
-        }
-
-        return var0;
+    public static Set method_10923() {
+        return STATUS_EFFECTS_BY_ID.keySet();
     }
 
     protected StatusEffect method_2440(int var1, int var2) {

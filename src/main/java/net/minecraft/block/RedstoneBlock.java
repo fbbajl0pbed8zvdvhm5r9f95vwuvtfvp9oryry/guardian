@@ -1,16 +1,14 @@
 package net.minecraft.block;
 
-import net.minecraft.class_4995;
+import net.minecraft.block.material.Material;
 import net.minecraft.block.material.MaterialColor;
-import net.minecraft.item.itemgroup.ItemGroup;
 import net.minecraft.util.math.BlockPos;
 import net.minecraft.util.math.Direction;
 import net.minecraft.world.BlockView;
 
-public class RedstoneBlock extends class_4995 {
-    public RedstoneBlock(MaterialColor var1) {
-        super(var1);
-        this.setItemGroup(ItemGroup.REDSTONE);
+public class RedstoneBlock extends Block {
+    public RedstoneBlock(Material var1, MaterialColor var2) {
+        super(var1, var2);
     }
 
     @Override

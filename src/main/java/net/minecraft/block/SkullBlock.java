@@ -27,6 +27,7 @@ import net.minecraft.predicate.block.BlockStatePredicate;
 import net.minecraft.state.StateManager;
 import net.minecraft.state.property.BooleanProperty;
 import net.minecraft.state.property.DirectionProperty;
+import net.minecraft.util.CommonI18n;
 import net.minecraft.util.math.BlockPos;
 import net.minecraft.util.math.Box;
 import net.minecraft.util.math.Direction;
@@ -45,6 +46,11 @@ public class SkullBlock extends BlockWithEntity {
         super(Material.DECORATION);
         this.setDefaultState(this.stateManager.getDefaultState().with(FACING, Direction.NORTH).with(NO_DROP, false));
         this.setBoundingBox(0.25F, 0.0F, 0.25F, 0.75F, 0.5F, 0.75F);
+    }
+
+    @Override
+    public String getTranslatedName() {
+        return CommonI18n.translate("tile.skull.skeleton.name");
     }
 
     @Override

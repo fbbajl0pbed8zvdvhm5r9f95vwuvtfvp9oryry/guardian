@@ -195,7 +195,7 @@ public class ServerEntry implements class_1803 {
                     Validate.validState(var1.getWidth() == 64, "Must be 64 pixels wide");
                     Validate.validState(var1.getHeight() == 64, "Must be 64 pixels high");
                     break label62;
-                } catch (Exception var8) {
+                } catch (Throwable var8) {
                     LOGGER.error("Invalid icon for server " + this.serverInfo.name + " (" + this.serverInfo.address + ")", var8);
                     this.serverInfo.setIcon(null);
                 } finally {

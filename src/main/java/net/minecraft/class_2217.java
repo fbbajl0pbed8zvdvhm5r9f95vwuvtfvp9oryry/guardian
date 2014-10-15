@@ -1,33 +1,40 @@
 package net.minecraft;
 
+import net.minecraft.block.material.MaterialColor;
 import net.minecraft.util.StringIdentifiable;
 
 public enum class_2217 implements StringIdentifiable {
-    STONE(0, "stone"),
-    GRANITE(1, "granite"),
-    GRANITE_SMOOTH(2, "smooth_granite", "graniteSmooth"),
-    DIORITE(3, "diorite"),
-    DIORITE_SMOOTH(4, "smooth_diorite", "dioriteSmooth"),
-    ANDESITE(5, "andesite"),
-    ANDESITE_SMOOTH(6, "smooth_andesite", "andesiteSmooth");
+    STONE(0, MaterialColor.STONE, "stone"),
+    GRANITE(1, MaterialColor.DIRT, "granite"),
+    GRANITE_SMOOTH(2, MaterialColor.DIRT, "smooth_granite", "graniteSmooth"),
+    DIORITE(3, MaterialColor.QUARTZ, "diorite"),
+    DIORITE_SMOOTH(4, MaterialColor.QUARTZ, "smooth_diorite", "dioriteSmooth"),
+    ANDESITE(5, MaterialColor.STONE, "andesite"),
+    ANDESITE_SMOOTH(6, MaterialColor.STONE, "smooth_andesite", "andesiteSmooth");
 
     private static final class_2217[] field_9699 = new class_2217[values().length];
     private final int field_9700;
     private final String field_9701;
     private final String field_9702;
+    private final MaterialColor field_9703;
 
-    class_2217(int var3, String var4) {
-        this(var3, var4, var4);
+    class_2217(int var3, MaterialColor var4, String var5) {
+        this(var3, var4, var5, var5);
     }
 
-    class_2217(int var3, String var4, String var5) {
+    class_2217(int var3, MaterialColor var4, String var5, String var6) {
         this.field_9700 = var3;
-        this.field_9701 = var4;
-        this.field_9702 = var5;
+        this.field_9701 = var5;
+        this.field_9702 = var6;
+        this.field_9703 = var4;
     }
 
     public int method_8919() {
         return this.field_9700;
+    }
+
+    public MaterialColor method_8921() {
+        return this.field_9703;
     }
 
     @Override

@@ -7,7 +7,6 @@ import net.minecraft.class_2177;
 import net.minecraft.class_2185;
 import net.minecraft.class_2186;
 import net.minecraft.class_4630;
-import net.minecraft.block.material.Material;
 import net.minecraft.item.Item;
 import net.minecraft.item.ItemStack;
 import net.minecraft.item.itemgroup.ItemGroup;
@@ -19,7 +18,6 @@ public abstract class FlowerBlock extends PlantBlock {
     protected EnumProperty flowerProperties;
 
     protected FlowerBlock() {
-        super(Material.PLANT);
         this.setDefaultState(
             this.stateManager
                 .getDefaultState()

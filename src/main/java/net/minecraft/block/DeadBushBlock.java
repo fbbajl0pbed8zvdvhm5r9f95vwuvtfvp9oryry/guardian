@@ -3,6 +3,7 @@ package net.minecraft.block;
 import java.util.Random;
 import net.minecraft.block.entity.BlockEntity;
 import net.minecraft.block.material.Material;
+import net.minecraft.block.material.MaterialColor;
 import net.minecraft.entity.player.PlayerEntity;
 import net.minecraft.item.Item;
 import net.minecraft.item.ItemStack;
@@ -16,6 +17,11 @@ public class DeadBushBlock extends PlantBlock {
         super(Material.REPLACEABLE_PLANT);
         float var1 = 0.4F;
         this.setBoundingBox(0.5F - var1, 0.0F, 0.5F - var1, 0.5F + var1, 0.8F, 0.5F + var1);
+    }
+
+    @Override
+    public MaterialColor getMaterialColor(BlockState var1) {
+        return MaterialColor.WOOD;
     }
 
     @Override

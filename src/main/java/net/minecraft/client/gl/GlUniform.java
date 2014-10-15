@@ -4,12 +4,12 @@ import com.mojang.blaze3d.platform.GLX;
 import java.nio.Buffer;
 import java.nio.FloatBuffer;
 import java.nio.IntBuffer;
-import javax.vecmath.Matrix4f;
 import net.fabricmc.api.EnvType;
 import net.fabricmc.api.Environment;
 import org.apache.logging.log4j.LogManager;
 import org.apache.logging.log4j.Logger;
 import org.lwjgl.BufferUtils;
+import org.lwjgl.util.vector.Matrix4f;
 
 @Environment(EnvType.CLIENT)
 public class GlUniform {
@@ -196,7 +196,7 @@ public class GlUniform {
         this.markStateDirty();
     }
 
-    public void method_10312(Matrix4f var1) {
+    public void set(Matrix4f var1) {
         this.set(
             var1.m00,
             var1.m01,

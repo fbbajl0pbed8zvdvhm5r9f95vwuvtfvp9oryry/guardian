@@ -3,13 +3,13 @@ package net.minecraft.client.gl;
 import com.google.common.collect.Lists;
 import com.mojang.blaze3d.platform.GlStateManager;
 import java.util.List;
-import javax.vecmath.Matrix4f;
 import net.fabricmc.api.EnvType;
 import net.fabricmc.api.Environment;
 import net.minecraft.client.MinecraftClient;
 import net.minecraft.client.render.BufferBuilder;
 import net.minecraft.client.render.Tessellator;
 import net.minecraft.resource.ResourceManager;
+import org.lwjgl.util.vector.Matrix4f;
 
 @Environment(EnvType.CLIENT)
 public class PostProcessShader {
@@ -20,7 +20,7 @@ public class PostProcessShader {
     private final List samplerNames = Lists.newArrayList();
     private final List samplerWidths = Lists.newArrayList();
     private final List samplerHeights = Lists.newArrayList();
-    private Matrix4f field_11187;
+    private Matrix4f projectionMatrix;
 
     public PostProcessShader(ResourceManager var1, String var2, Framebuffer var3, Framebuffer var4) {
         this.program = new JsonGlProgram(var1, var2);
@@ -51,8 +51,8 @@ public class PostProcessShader {
         GlStateManager.bindTexture(0);
     }
 
-    public void method_10310(Matrix4f var1) {
-        this.field_11187 = var1;
+    public void setProjectionMatrix(Matrix4f var1) {
+        this.projectionMatrix = var1;
     }
 
     public void render(float var1) {
@@ -70,7 +70,7 @@ public class PostProcessShader {
                 .set(((Integer)this.samplerWidths.get(var4)).intValue(), ((Integer)this.samplerHeights.get(var4)).intValue());
         }
 
-        this.program.getUniformByNameOrDummy("ProjMat").method_10312(this.field_11187);
+        this.program.getUniformByNameOrDummy("ProjMat").set(this.projectionMatrix);
         this.program.getUniformByNameOrDummy("InSize").set(this.input.textureWidth, this.input.textureHeight);
         this.program.getUniformByNameOrDummy("OutSize").set(var2, var3);
         this.program.getUniformByNameOrDummy("Time").set(var1);

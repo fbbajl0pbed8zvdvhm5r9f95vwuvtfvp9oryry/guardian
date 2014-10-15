@@ -34,7 +34,10 @@ public class class_4868 extends Thread {
                 return;
             }
 
-            RealmsConnect.access$102(this.field_8364, ClientConnection.method_10590(var1, this.field_8363));
+            RealmsConnect.access$102(
+                this.field_8364,
+                ClientConnection.connect(var1, this.field_8363, RealmsConnect.access$200(this.field_8364).minecraft.options.shouldUseNativeTransport())
+            );
             if (RealmsConnect.access$000(this.field_8364)) {
                 return;
             }

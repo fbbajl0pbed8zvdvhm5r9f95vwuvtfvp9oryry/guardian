@@ -1,5 +1,6 @@
 package net.minecraft.client.render;
 
+import com.google.common.base.Predicates;
 import com.google.gson.JsonSyntaxException;
 import com.mojang.blaze3d.platform.GLX;
 import com.mojang.blaze3d.platform.GlStateManager;
@@ -10,6 +11,7 @@ import java.util.List;
 import java.util.Random;
 import net.fabricmc.api.EnvType;
 import net.fabricmc.api.Environment;
+import net.minecraft.class_4779;
 import net.minecraft.class_4780;
 import net.minecraft.class_4781;
 import net.minecraft.class_4782;
@@ -43,6 +45,7 @@ import net.minecraft.entity.mob.EndermanEntity;
 import net.minecraft.entity.mob.SpiderEntity;
 import net.minecraft.entity.passive.AnimalEntity;
 import net.minecraft.entity.player.PlayerEntity;
+import net.minecraft.entity.predicate.EntityPredicate;
 import net.minecraft.inventory.Inventory;
 import net.minecraft.item.ItemStack;
 import net.minecraft.resource.ResourceManager;
@@ -192,6 +195,15 @@ public class GameRenderer implements ResourceReloadListener {
 
     public boolean areShadersSupported() {
         return GLX.shadersSupported && this.shader != null;
+    }
+
+    public void disableShader() {
+        if (this.shader != null) {
+            this.shader.disable();
+        }
+
+        this.shader = null;
+        this.forcedShaderIndex = SHADER_COUNT;
     }
 
     public void toggleShadersEnabled() {
@@ -356,34 +368,36 @@ public class GameRenderer implements ResourceReloadListener {
                 float var11 = 1.0F;
                 List var12 = this.client
                     .world
-                    .getEntitiesIn(var2, var2.getBoundingBox().stretch(var8.x * var3, var8.y * var3, var8.z * var3).expand(var11, var11, var11));
+                    .getEntitiesIn(
+                        var2,
+                        var2.getBoundingBox().stretch(var8.x * var3, var8.y * var3, var8.z * var3).expand(var11, var11, var11),
+                        Predicates.and(EntityPredicate.EXCEPT_SPECTATOR, new class_4779(this))
+                    );
                 double var13 = var5;
 
                 for (int var15 = 0; var15 < var12.size(); var15++) {
                     Entity var16 = (Entity)var12.get(var15);
-                    if (var16.collides()) {
-                        float var17 = var16.getTargetingMargin();
-                        Box var18 = var16.getBoundingBox().expand(var17, var17, var17);
-                        BlockHitResult var19 = var18.method_585(var7, var9);
-                        if (var18.contains(var7)) {
-                            if (0.0 < var13 || var13 == 0.0) {
-                                this.targetedEntity = var16;
-                                var10 = var19 == null ? var7 : var19.pos;
-                                var13 = 0.0;
-                            }
-                        } else if (var19 != null) {
-                            double var20 = var7.distanceTo(var19.pos);
-                            if (var20 < var13 || var13 == 0.0) {
-                                if (var16 == var2.vehicle) {
-                                    if (var13 == 0.0) {
-                                        this.targetedEntity = var16;
-                                        var10 = var19.pos;
-                                    }
-                                } else {
+                    float var17 = var16.getTargetingMargin();
+                    Box var18 = var16.getBoundingBox().expand(var17, var17, var17);
+                    BlockHitResult var19 = var18.method_585(var7, var9);
+                    if (var18.contains(var7)) {
+                        if (0.0 < var13 || var13 == 0.0) {
+                            this.targetedEntity = var16;
+                            var10 = var19 == null ? var7 : var19.pos;
+                            var13 = 0.0;
+                        }
+                    } else if (var19 != null) {
+                        double var20 = var7.distanceTo(var19.pos);
+                        if (var20 < var13 || var13 == 0.0) {
+                            if (var16 == var2.vehicle) {
+                                if (var13 == 0.0) {
                                     this.targetedEntity = var16;
                                     var10 = var19.pos;
-                                    var13 = var20;
                                 }
+                            } else {
+                                this.targetedEntity = var16;
+                                var10 = var19.pos;
+                                var13 = var20;
                             }
                         }
                     }
@@ -706,57 +720,55 @@ public class GameRenderer implements ResourceReloadListener {
             this.client.profiler.push("lightTex");
             ClientWorld var2 = this.client.world;
             if (var2 != null) {
-                for (int var3 = 0; var3 < 256; var3++) {
-                    float var4 = var2.method_3649(1.0F) * 0.95F + 0.05F;
-                    float var5 = var2.dimension.getLightLevelToBrightness()[var3 / 16] * var4;
-                    float var6 = var2.dimension.getLightLevelToBrightness()[var3 % 16] * (this.lightmapFlicker * 0.1F + 1.5F);
+                float var3 = var2.method_3649(1.0F);
+                float var4 = var3 * 0.95F + 0.05F;
+
+                for (int var5 = 0; var5 < 256; var5++) {
+                    float var6 = var2.dimension.getLightLevelToBrightness()[var5 / 16] * var4;
+                    float var7 = var2.dimension.getLightLevelToBrightness()[var5 % 16] * (this.lightmapFlicker * 0.1F + 1.5F);
                     if (var2.getLightningTicksLeft() > 0) {
-                        var5 = var2.dimension.getLightLevelToBrightness()[var3 / 16];
+                        var6 = var2.dimension.getLightLevelToBrightness()[var5 / 16];
                     }
 
-                    float var7 = var5 * (var2.method_3649(1.0F) * 0.65F + 0.35F);
-                    float var8 = var5 * (var2.method_3649(1.0F) * 0.65F + 0.35F);
-                    float var9 = var5;
+                    float var8 = var6 * (var3 * 0.65F + 0.35F);
+                    float var9 = var6 * (var3 * 0.65F + 0.35F);
                     float var10 = var6;
-                    float var11 = var6 * ((var6 * 0.6F + 0.4F) * 0.6F + 0.4F);
-                    float var12 = var6 * (var6 * var6 * 0.6F + 0.4F);
-                    float var13 = var7 + var10;
+                    float var11 = var7;
+                    float var12 = var7 * ((var7 * 0.6F + 0.4F) * 0.6F + 0.4F);
+                    float var13 = var7 * (var7 * var7 * 0.6F + 0.4F);
                     float var14 = var8 + var11;
                     float var15 = var9 + var12;
-                    var13 = var13 * 0.96F + 0.03F;
+                    float var16 = var10 + var13;
                     var14 = var14 * 0.96F + 0.03F;
                     var15 = var15 * 0.96F + 0.03F;
+                    var16 = var16 * 0.96F + 0.03F;
                     if (this.skyDarkness > 0.0F) {
-                        float var16 = this.lastSkyDarkness + (this.skyDarkness - this.lastSkyDarkness) * var1;
-                        var13 = var13 * (1.0F - var16) + var13 * 0.7F * var16;
-                        var14 = var14 * (1.0F - var16) + var14 * 0.6F * var16;
-                        var15 = var15 * (1.0F - var16) + var15 * 0.6F * var16;
+                        float var17 = this.lastSkyDarkness + (this.skyDarkness - this.lastSkyDarkness) * var1;
+                        var14 = var14 * (1.0F - var17) + var14 * 0.7F * var17;
+                        var15 = var15 * (1.0F - var17) + var15 * 0.6F * var17;
+                        var16 = var16 * (1.0F - var17) + var16 * 0.6F * var17;
                     }
 
                     if (var2.dimension.getType() == 1) {
-                        var13 = 0.22F + var10 * 0.75F;
-                        var14 = 0.28F + var11 * 0.75F;
-                        var15 = 0.25F + var12 * 0.75F;
+                        var14 = 0.22F + var11 * 0.75F;
+                        var15 = 0.28F + var12 * 0.75F;
+                        var16 = 0.25F + var13 * 0.75F;
                     }
 
                     if (this.client.player.hasStatusEffect(StatusEffect.NIGHTVISION)) {
-                        float var33 = this.getNightVisionStrength(this.client.player, var1);
-                        float var17 = 1.0F / var13;
-                        if (var17 > 1.0F / var14) {
-                            var17 = 1.0F / var14;
+                        float var34 = this.getNightVisionStrength(this.client.player, var1);
+                        float var18 = 1.0F / var14;
+                        if (var18 > 1.0F / var15) {
+                            var18 = 1.0F / var15;
                         }
 
-                        if (var17 > 1.0F / var15) {
-                            var17 = 1.0F / var15;
+                        if (var18 > 1.0F / var16) {
+                            var18 = 1.0F / var16;
                         }
 
-                        var13 = var13 * (1.0F - var33) + var13 * var17 * var33;
-                        var14 = var14 * (1.0F - var33) + var14 * var17 * var33;
-                        var15 = var15 * (1.0F - var33) + var15 * var17 * var33;
-                    }
-
-                    if (var13 > 1.0F) {
-                        var13 = 1.0F;
+                        var14 = var14 * (1.0F - var34) + var14 * var18 * var34;
+                        var15 = var15 * (1.0F - var34) + var15 * var18 * var34;
+                        var16 = var16 * (1.0F - var34) + var16 * var18 * var34;
                     }
 
                     if (var14 > 1.0F) {
@@ -767,23 +779,23 @@ public class GameRenderer implements ResourceReloadListener {
                         var15 = 1.0F;
                     }
 
-                    float var34 = this.client.options.gamma;
-                    float var35 = 1.0F - var13;
-                    float var18 = 1.0F - var14;
+                    if (var16 > 1.0F) {
+                        var16 = 1.0F;
+                    }
+
+                    float var35 = this.client.options.gamma;
+                    float var36 = 1.0F - var14;
                     float var19 = 1.0F - var15;
-                    var35 = 1.0F - var35 * var35 * var35 * var35;
-                    var18 = 1.0F - var18 * var18 * var18 * var18;
+                    float var20 = 1.0F - var16;
+                    var36 = 1.0F - var36 * var36 * var36 * var36;
                     var19 = 1.0F - var19 * var19 * var19 * var19;
-                    var13 = var13 * (1.0F - var34) + var35 * var34;
-                    var14 = var14 * (1.0F - var34) + var18 * var34;
-                    var15 = var15 * (1.0F - var34) + var19 * var34;
-                    var13 = var13 * 0.96F + 0.03F;
+                    var20 = 1.0F - var20 * var20 * var20 * var20;
+                    var14 = var14 * (1.0F - var35) + var36 * var35;
+                    var15 = var15 * (1.0F - var35) + var19 * var35;
+                    var16 = var16 * (1.0F - var35) + var20 * var35;
                     var14 = var14 * 0.96F + 0.03F;
                     var15 = var15 * 0.96F + 0.03F;
-                    if (var13 > 1.0F) {
-                        var13 = 1.0F;
-                    }
-
+                    var16 = var16 * 0.96F + 0.03F;
                     if (var14 > 1.0F) {
                         var14 = 1.0F;
                     }
@@ -792,8 +804,8 @@ public class GameRenderer implements ResourceReloadListener {
                         var15 = 1.0F;
                     }
 
-                    if (var13 < 0.0F) {
-                        var13 = 0.0F;
+                    if (var16 > 1.0F) {
+                        var16 = 1.0F;
                     }
 
                     if (var14 < 0.0F) {
@@ -804,11 +816,15 @@ public class GameRenderer implements ResourceReloadListener {
                         var15 = 0.0F;
                     }
 
-                    short var20 = 255;
-                    int var21 = (int)(var13 * 255.0F);
+                    if (var16 < 0.0F) {
+                        var16 = 0.0F;
+                    }
+
+                    short var21 = 255;
                     int var22 = (int)(var14 * 255.0F);
                     int var23 = (int)(var15 * 255.0F);
-                    this.lightmapTexturePixels[var3] = var20 << 24 | var21 << 16 | var22 << 8 | var23;
+                    int var24 = (int)(var16 * 255.0F);
+                    this.lightmapTexturePixels[var5] = var21 << 24 | var22 << 16 | var23 << 8 | var24;
                 }
 
                 this.lightmapTexture.upload();
@@ -1107,7 +1123,9 @@ public class GameRenderer implements ResourceReloadListener {
         this.client.profiler.swap("destroyProgress");
         GlStateManager.enableBlend();
         GlStateManager.blendFuncSeparate(770, 1, 1, 0);
+        this.client.getTextureManager().getTexture(SpriteAtlasTexture.BLOCK_ATLAS_TEX).pushFilter(false, false);
         var5.drawBlockDamage(Tessellator.getInstance(), Tessellator.getInstance().getBuffer(), var9, var2);
+        this.client.getTextureManager().getTexture(SpriteAtlasTexture.BLOCK_ATLAS_TEX).pop();
         GlStateManager.disableBlend();
         if (!this.renderingPanorama) {
             this.enableLightmap();

@@ -5,6 +5,7 @@ import net.fabricmc.api.EnvType;
 import net.fabricmc.api.Environment;
 import net.minecraft.class_2202;
 import net.minecraft.block.material.Material;
+import net.minecraft.block.material.MaterialColor;
 import net.minecraft.item.Item;
 import net.minecraft.item.ItemStack;
 import net.minecraft.item.itemgroup.ItemGroup;
@@ -36,6 +37,11 @@ public class PlanksBlock extends Block {
     @Override
     public BlockState stateFromData(int var1) {
         return this.getDefaultState().with(VARIANT, class_2202.method_8843(var1));
+    }
+
+    @Override
+    public MaterialColor getMaterialColor(BlockState var1) {
+        return ((class_2202)var1.get(VARIANT)).method_8844();
     }
 
     @Override

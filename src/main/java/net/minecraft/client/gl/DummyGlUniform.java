@@ -1,8 +1,8 @@
 package net.minecraft.client.gl;
 
-import javax.vecmath.Matrix4f;
 import net.fabricmc.api.EnvType;
 import net.fabricmc.api.Environment;
+import org.lwjgl.util.vector.Matrix4f;
 
 @Environment(EnvType.CLIENT)
 public class DummyGlUniform extends GlUniform {
@@ -60,7 +60,7 @@ public class DummyGlUniform extends GlUniform {
     }
 
     @Override
-    public void method_10312(Matrix4f var1) {
+    public void set(Matrix4f var1) {
     }
 }
 

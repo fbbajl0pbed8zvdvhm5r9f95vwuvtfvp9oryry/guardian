@@ -4,6 +4,7 @@ import java.util.List;
 import net.fabricmc.api.EnvType;
 import net.fabricmc.api.Environment;
 import net.minecraft.block.material.Material;
+import net.minecraft.block.material.MaterialColor;
 import net.minecraft.entity.Entity;
 import net.minecraft.entity.player.PlayerEntity;
 import net.minecraft.item.LeadItem;
@@ -23,7 +24,11 @@ public class FenceBlock extends Block {
     public static final BooleanProperty WEST = BooleanProperty.of("west");
 
     public FenceBlock(Material var1) {
-        super(var1);
+        this(var1, var1.getColor());
+    }
+
+    public FenceBlock(Material var1, MaterialColor var2) {
+        super(var1, var2);
         this.setDefaultState(this.stateManager.getDefaultState().with(NORTH, false).with(EAST, false).with(SOUTH, false).with(WEST, false));
         this.setItemGroup(ItemGroup.DECORATIONS);
     }

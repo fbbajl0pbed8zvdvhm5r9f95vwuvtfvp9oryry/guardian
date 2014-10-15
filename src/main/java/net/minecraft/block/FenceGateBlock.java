@@ -2,6 +2,7 @@ package net.minecraft.block;
 
 import net.fabricmc.api.EnvType;
 import net.fabricmc.api.Environment;
+import net.minecraft.class_2202;
 import net.minecraft.class_2558;
 import net.minecraft.block.material.Material;
 import net.minecraft.entity.LivingEntity;
@@ -20,8 +21,8 @@ public class FenceGateBlock extends FacingBlock {
     public static final BooleanProperty POWERED = BooleanProperty.of("powered");
     public static final BooleanProperty IN_WALL = BooleanProperty.of("in_wall");
 
-    public FenceGateBlock() {
-        super(Material.WOOD);
+    public FenceGateBlock(class_2202 var1) {
+        super(Material.WOOD, var1.method_8844());
         this.setDefaultState(this.stateManager.getDefaultState().with(OPEN, false).with(POWERED, false).with(IN_WALL, false));
         this.setItemGroup(ItemGroup.REDSTONE);
     }

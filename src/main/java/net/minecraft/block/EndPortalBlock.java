@@ -68,7 +68,7 @@ public class EndPortalBlock extends BlockWithEntity {
 
     @Override
     public MaterialColor getMaterialColor(BlockState var1) {
-        return MaterialColor.SPRUCE;
+        return MaterialColor.BLACK;
     }
 
     @Environment(EnvType.CLIENT)

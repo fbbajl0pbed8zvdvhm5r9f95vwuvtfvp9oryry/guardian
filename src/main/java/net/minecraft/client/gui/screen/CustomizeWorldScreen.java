@@ -60,6 +60,13 @@ public class CustomizeWorldScreen extends Screen implements class_2296, class_23
 
     @Override
     public void init() {
+        int var1 = 0;
+        int var2 = 0;
+        if (this.settingsWidget != null) {
+            var1 = this.settingsWidget.getCurrentPageId();
+            var2 = this.settingsWidget.getScrollAmount();
+        }
+
         this.title = I18n.translate("options.customizeTitle");
         this.buttons.clear();
         this.buttons.add(this.previousButton = new ButtonWidget(302, 20, 5, 80, 20, I18n.translate("createWorld.customize.custom.prev")));
@@ -81,13 +88,24 @@ public class CustomizeWorldScreen extends Screen implements class_2296, class_23
                 this.presetsButton = new ButtonWidget(305, this.width / 2 + 3, this.height - 27, 90, 20, I18n.translate("createWorld.customize.custom.presets"))
             );
         this.buttons.add(this.doneButton = new ButtonWidget(300, this.width / 2 + 98, this.height - 27, 90, 20, I18n.translate("gui.done")));
+        this.resetToDefaultsButton.active = this.modified;
         this.yesButton = new ButtonWidget(306, this.width / 2 - 55, 160, 50, 20, I18n.translate("gui.yes"));
         this.yesButton.visible = false;
         this.buttons.add(this.yesButton);
         this.noButton = new ButtonWidget(307, this.width / 2 + 5, 160, 50, 20, I18n.translate("gui.no"));
         this.noButton.visible = false;
         this.buttons.add(this.noButton);
+        if (this.buttonLastPushed != 0) {
+            this.yesButton.visible = true;
+            this.noButton.visible = true;
+        }
+
         this.initPages();
+        if (var1 != 0) {
+            this.settingsWidget.setCurrentPage(var1);
+            this.settingsWidget.scroll(var2);
+            this.initButtons();
+        }
     }
 
     @Override
@@ -324,8 +342,13 @@ public class CustomizeWorldScreen extends Screen implements class_2296, class_23
 
         ((SliderWidget)this.settingsWidget.getWidget(var1 - 132 + 100)).setSliderValue(var4, false);
         if (!this.field_10437.equals(this.field_10436)) {
-            this.modified = true;
+            this.setModified(true);
         }
+    }
+
+    private void setModified(boolean var1) {
+        this.modified = var1;
+        this.resetToDefaultsButton.active = var1;
     }
 
     @Override
@@ -452,7 +475,7 @@ public class CustomizeWorldScreen extends Screen implements class_2296, class_23
         }
 
         if (!this.field_10437.equals(this.field_10436)) {
-            this.modified = true;
+            this.setModified(true);
         }
     }
 
@@ -713,7 +736,7 @@ public class CustomizeWorldScreen extends Screen implements class_2296, class_23
         }
 
         if (!this.field_10437.equals(this.field_10436)) {
-            this.modified = true;
+            this.setModified(true);
         }
     }
 
@@ -782,11 +805,12 @@ public class CustomizeWorldScreen extends Screen implements class_2296, class_23
     private void resetToDefaults() {
         this.field_10437.method_9185();
         this.initPages();
+        this.setModified(false);
     }
 
     private void resetToDefaults(int var1) {
         this.buttonLastPushed = var1;
-        this.setModified(true);
+        this.setConfirmationButtons(true);
     }
 
     private void checkConfirmation() {
@@ -800,18 +824,19 @@ public class CustomizeWorldScreen extends Screen implements class_2296, class_23
 
         this.buttonLastPushed = 0;
         this.cancelled = true;
-        this.setModified(false);
+        this.setConfirmationButtons(false);
     }
 
-    private void setModified(boolean var1) {
+    private void setConfirmationButtons(boolean var1) {
         this.yesButton.visible = var1;
         this.noButton.visible = var1;
         this.randomizeButton.active = !var1;
         this.doneButton.active = !var1;
         this.previousButton.active = !var1;
         this.nextButton.active = !var1;
-        this.resetToDefaultsButton.active = !var1;
+        this.resetToDefaultsButton.active = this.modified && !var1;
         this.presetsButton.active = !var1;
+        this.settingsWidget.setActive(!var1);
     }
 
     private void initButtons() {

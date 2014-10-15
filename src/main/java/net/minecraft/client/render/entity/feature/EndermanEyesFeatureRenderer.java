@@ -23,12 +23,7 @@ public class EndermanEyesFeatureRenderer implements FeatureRenderer {
         GlStateManager.disableAlphaTest();
         GlStateManager.blendFunc(1, 1);
         GlStateManager.disableLighting();
-        if (var1.isInvisible()) {
-            GlStateManager.depthMask(false);
-        } else {
-            GlStateManager.depthMask(true);
-        }
-
+        GlStateManager.depthMask(!var1.isInvisible());
         char var9 = '\uf0f0';
         int var10 = var9 % 65536;
         int var11 = var9 / 65536;
@@ -37,6 +32,7 @@ public class EndermanEyesFeatureRenderer implements FeatureRenderer {
         GlStateManager.color(1.0F, 1.0F, 1.0F, 1.0F);
         this.endermanRenderer.getModel().render(var1, var2, var3, var5, var6, var7, var8);
         this.endermanRenderer.method_10261(var1, var4);
+        GlStateManager.depthMask(true);
         GlStateManager.disableBlend();
         GlStateManager.enableAlphaTest();
     }

@@ -4,6 +4,7 @@ import java.util.List;
 import net.fabricmc.api.EnvType;
 import net.fabricmc.api.Environment;
 import net.minecraft.block.material.Material;
+import net.minecraft.block.material.MaterialColor;
 import net.minecraft.client.render.RenderLayer;
 import net.minecraft.item.Item;
 import net.minecraft.item.ItemStack;
@@ -38,15 +39,20 @@ public class StainedGlassPaneBlock extends PaneBlock {
         }
     }
 
-    @Environment(EnvType.CLIENT)
     @Override
-    public RenderLayer getRenderLayerType() {
-        return RenderLayer.TRANSLUCENT;
+    public MaterialColor getMaterialColor(BlockState var1) {
+        return ((DyeColor)var1.get(COLOR)).getMaterialColor();
     }
 
     @Override
     public BlockState stateFromData(int var1) {
         return this.getDefaultState().with(COLOR, DyeColor.byId(var1));
+    }
+
+    @Environment(EnvType.CLIENT)
+    @Override
+    public RenderLayer getRenderLayerType() {
+        return RenderLayer.TRANSLUCENT;
     }
 
     @Override

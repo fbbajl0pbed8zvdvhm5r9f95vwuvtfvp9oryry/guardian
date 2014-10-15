@@ -68,8 +68,8 @@ public class AbstractArrowEntity extends Entity implements Projectile {
         double var10 = var3.z - var2.z;
         double var12 = MathHelper.sqrt(var6 * var6 + var10 * var10);
         if (!(var12 < 1.0E-7)) {
-            float var14 = (float)(Math.atan2(var10, var6) * 180.0 / (float) Math.PI) - 90.0F;
-            float var15 = (float)(-(Math.atan2(var8, var12) * 180.0 / (float) Math.PI));
+            float var14 = (float)(MathHelper.atan2(var10, var6) * 180.0 / (float) Math.PI) - 90.0F;
+            float var15 = (float)(-(MathHelper.atan2(var8, var12) * 180.0 / (float) Math.PI));
             double var16 = var6 / var12;
             double var18 = var10 / var12;
             this.refreshPositionAndAngles(var2.x + var16, this.y, var2.z + var18, var14, var15);
@@ -119,8 +119,8 @@ public class AbstractArrowEntity extends Entity implements Projectile {
         this.velocityY = var3;
         this.velocityZ = var5;
         float var10 = MathHelper.sqrt(var1 * var1 + var5 * var5);
-        this.prevYaw = this.yaw = (float)(Math.atan2(var1, var5) * 180.0 / (float) Math.PI);
-        this.prevPitch = this.pitch = (float)(Math.atan2(var3, var10) * 180.0 / (float) Math.PI);
+        this.prevYaw = this.yaw = (float)(MathHelper.atan2(var1, var5) * 180.0 / (float) Math.PI);
+        this.prevPitch = this.pitch = (float)(MathHelper.atan2(var3, var10) * 180.0 / (float) Math.PI);
         this.life = 0;
     }
 
@@ -139,8 +139,8 @@ public class AbstractArrowEntity extends Entity implements Projectile {
         this.velocityZ = var5;
         if (this.prevPitch == 0.0F && this.prevYaw == 0.0F) {
             float var7 = MathHelper.sqrt(var1 * var1 + var5 * var5);
-            this.prevYaw = this.yaw = (float)(Math.atan2(var1, var5) * 180.0 / (float) Math.PI);
-            this.prevPitch = this.pitch = (float)(Math.atan2(var3, var7) * 180.0 / (float) Math.PI);
+            this.prevYaw = this.yaw = (float)(MathHelper.atan2(var1, var5) * 180.0 / (float) Math.PI);
+            this.prevPitch = this.pitch = (float)(MathHelper.atan2(var3, var7) * 180.0 / (float) Math.PI);
             this.prevPitch = this.pitch;
             this.prevYaw = this.yaw;
             this.refreshPositionAndAngles(this.x, this.y, this.z, this.yaw, this.pitch);
@@ -153,8 +153,8 @@ public class AbstractArrowEntity extends Entity implements Projectile {
         super.tick();
         if (this.prevPitch == 0.0F && this.prevYaw == 0.0F) {
             float var1 = MathHelper.sqrt(this.velocityX * this.velocityX + this.velocityZ * this.velocityZ);
-            this.prevYaw = this.yaw = (float)(Math.atan2(this.velocityX, this.velocityZ) * 180.0 / (float) Math.PI);
-            this.prevPitch = this.pitch = (float)(Math.atan2(this.velocityY, var1) * 180.0 / (float) Math.PI);
+            this.prevYaw = this.yaw = (float)(MathHelper.atan2(this.velocityX, this.velocityZ) * 180.0 / (float) Math.PI);
+            this.prevPitch = this.pitch = (float)(MathHelper.atan2(this.velocityY, var1) * 180.0 / (float) Math.PI);
         }
 
         BlockPos var18 = new BlockPos(this.blockX, this.blockY, this.blockZ);
@@ -209,7 +209,7 @@ public class AbstractArrowEntity extends Entity implements Projectile {
                     Box var14 = var12.getBoundingBox().expand(var13, var13, var13);
                     BlockHitResult var15 = var14.method_585(var20, var5);
                     if (var15 != null) {
-                        double var16 = var20.distanceTo(var15.pos);
+                        double var16 = var20.squaredDistanceTo(var15.pos);
                         if (var16 < var9 || var9 == 0.0) {
                             var7 = var12;
                             var9 = var16;
@@ -331,8 +331,8 @@ public class AbstractArrowEntity extends Entity implements Projectile {
             this.y = this.y + this.velocityY;
             this.z = this.z + this.velocityZ;
             float var28 = MathHelper.sqrt(this.velocityX * this.velocityX + this.velocityZ * this.velocityZ);
-            this.yaw = (float)(Math.atan2(this.velocityX, this.velocityZ) * 180.0 / (float) Math.PI);
-            this.pitch = (float)(Math.atan2(this.velocityY, var28) * 180.0 / (float) Math.PI);
+            this.yaw = (float)(MathHelper.atan2(this.velocityX, this.velocityZ) * 180.0 / (float) Math.PI);
+            this.pitch = (float)(MathHelper.atan2(this.velocityY, var28) * 180.0 / (float) Math.PI);
 
             while (this.pitch - this.prevPitch < -180.0F) {
                 this.prevPitch -= 360.0F;

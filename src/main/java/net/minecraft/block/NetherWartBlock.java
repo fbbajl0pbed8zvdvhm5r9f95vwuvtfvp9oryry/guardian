@@ -3,6 +3,8 @@ package net.minecraft.block;
 import java.util.Random;
 import net.fabricmc.api.EnvType;
 import net.fabricmc.api.Environment;
+import net.minecraft.block.material.Material;
+import net.minecraft.block.material.MaterialColor;
 import net.minecraft.item.Item;
 import net.minecraft.item.ItemStack;
 import net.minecraft.item.Items;
@@ -15,6 +17,7 @@ public class NetherWartBlock extends PlantBlock {
     public static final IntProperty AGE = IntProperty.of("age", 0, 3);
 
     protected NetherWartBlock() {
+        super(Material.PLANT, MaterialColor.RED);
         this.setDefaultState(this.stateManager.getDefaultState().with(AGE, 0));
         this.setTickRandomly(true);
         float var1 = 0.5F;

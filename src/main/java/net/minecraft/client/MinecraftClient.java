@@ -8,6 +8,7 @@ import com.google.common.collect.Sets;
 import com.google.common.util.concurrent.Futures;
 import com.google.common.util.concurrent.ListenableFuture;
 import com.google.common.util.concurrent.ListenableFutureTask;
+import com.mojang.authlib.GameProfile;
 import com.mojang.authlib.minecraft.MinecraftSessionService;
 import com.mojang.authlib.properties.PropertyMap;
 import com.mojang.authlib.yggdrasil.YggdrasilAuthenticationService;
@@ -212,6 +213,7 @@ public class MinecraftClient implements ThreadExecutor, Snoopable {
     private static final List DISPLAY_MODES = Lists.newArrayList(new DisplayMode(2560, 1600), new DisplayMode(2880, 1800));
     private final File resourcePackDir;
     private final PropertyMap twitchPropertyMap;
+    private final PropertyMap sessionPropertyMap;
     private ServerInfo currentServerEntry;
     private TextureManager textureManager;
     private static MinecraftClient instance;
@@ -305,6 +307,7 @@ public class MinecraftClient implements ThreadExecutor, Snoopable {
         this.resourcePackDir = var1.field_10521.field_10529;
         this.gameVersion = var1.field_10522.field_10533;
         this.twitchPropertyMap = var1.field_10519.field_10537;
+        this.sessionPropertyMap = var1.field_10519.field_10538;
         this.defaultResourcePack = new DefaultResourcePack(new AssetsIndex(var1.field_10521.field_10530, var1.field_10521.field_10531).getIndex());
         this.networkProxy = var1.field_10519.field_10539 == null ? Proxy.NO_PROXY : var1.field_10519.field_10539;
         this.sessionService = new YggdrasilAuthenticationService(var1.field_10519.field_10539, UUID.randomUUID().toString()).createMinecraftSessionService();
@@ -498,7 +501,7 @@ public class MinecraftClient implements ThreadExecutor, Snoopable {
 
     private void setPixelFormat() {
         Display.setResizable(true);
-        Display.setTitle("Minecraft 1.8");
+        Display.setTitle("Minecraft 1.8.1-pre1");
 
         try {
             Display.create(new PixelFormat().withDepthBits(24));
@@ -1183,46 +1186,48 @@ public class MinecraftClient implements ThreadExecutor, Snoopable {
     }
 
     private void doUse() {
-        this.blockPlaceDelay = 4;
-        boolean var1 = true;
-        ItemStack var2 = this.player.inventory.getMainHandStack();
-        if (this.result == null) {
-            LOGGER.warn("Null returned as 'hitResult', this shouldn't happen!");
-        } else {
-            switch (this.result.hitResult) {
-                case ENTITY:
-                    if (this.interactionManager.interactEntityAtLocation(this.player, this.result.entity, this.result)) {
-                        var1 = false;
-                    } else if (this.interactionManager.interactEntity(this.player, this.result.entity)) {
-                        var1 = false;
-                    }
-                    break;
-                case BLOCK:
-                    BlockPos var3 = this.result.getBlockPos();
-                    if (this.world.getBlockState(var3).getBlock().getMaterial() != Material.AIR) {
-                        int var4 = var2 != null ? var2.count : 0;
-                        if (this.interactionManager.onRightClick(this.player, this.world, var2, var3, this.result.direction, this.result.pos)) {
+        if (!this.interactionManager.isBreakingBlock()) {
+            this.blockPlaceDelay = 4;
+            boolean var1 = true;
+            ItemStack var2 = this.player.inventory.getMainHandStack();
+            if (this.result == null) {
+                LOGGER.warn("Null returned as 'hitResult', this shouldn't happen!");
+            } else {
+                switch (this.result.hitResult) {
+                    case ENTITY:
+                        if (this.interactionManager.interactEntityAtLocation(this.player, this.result.entity, this.result)) {
                             var1 = false;
-                            this.player.swingHand();
+                        } else if (this.interactionManager.interactEntity(this.player, this.result.entity)) {
+                            var1 = false;
                         }
+                        break;
+                    case BLOCK:
+                        BlockPos var3 = this.result.getBlockPos();
+                        if (this.world.getBlockState(var3).getBlock().getMaterial() != Material.AIR) {
+                            int var4 = var2 != null ? var2.count : 0;
+                            if (this.interactionManager.onRightClick(this.player, this.world, var2, var3, this.result.direction, this.result.pos)) {
+                                var1 = false;
+                                this.player.swingHand();
+                            }
 
-                        if (var2 == null) {
-                            return;
-                        }
+                            if (var2 == null) {
+                                return;
+                            }
 
-                        if (var2.count == 0) {
-                            this.player.inventory.main[this.player.inventory.selectedSlot] = null;
-                        } else if (var2.count != var4 || this.interactionManager.hasCreativeInventory()) {
-                            this.gameRenderer.firstPersonRenderer.resetEquipProgress();
+                            if (var2.count == 0) {
+                                this.player.inventory.main[this.player.inventory.selectedSlot] = null;
+                            } else if (var2.count != var4 || this.interactionManager.hasCreativeInventory()) {
+                                this.gameRenderer.firstPersonRenderer.resetEquipProgress();
+                            }
                         }
-                    }
+                }
             }
-        }
 
-        if (var1) {
-            ItemStack var5 = this.player.inventory.getMainHandStack();
-            if (var5 != null && this.interactionManager.interactItem(this.player, this.world, var5)) {
-                this.gameRenderer.firstPersonRenderer.resetEquipProgress2();
+            if (var1) {
+                ItemStack var5 = this.player.inventory.getMainHandStack();
+                if (var5 != null && this.interactionManager.interactItem(this.player, this.world, var5)) {
+                    this.gameRenderer.firstPersonRenderer.resetEquipProgress2();
+                }
             }
         }
     }
@@ -1612,6 +1617,8 @@ public class MinecraftClient implements ThreadExecutor, Snoopable {
 
                 this.world.tickEntities();
             }
+        } else if (this.gameRenderer.areShadersSupported()) {
+            this.gameRenderer.disableShader();
         }
 
         if (!this.paused) {
@@ -1861,18 +1868,18 @@ public class MinecraftClient implements ThreadExecutor, Snoopable {
                 } else if (this.result.entity instanceof LeashKnotEntity) {
                     var2 = Items.LEAD;
                 } else if (this.result.entity instanceof ItemFrameEntity) {
-                    ItemFrameEntity var11 = (ItemFrameEntity)this.result.entity;
-                    ItemStack var14 = var11.getHeldItemStack();
-                    if (var14 == null) {
+                    ItemFrameEntity var9 = (ItemFrameEntity)this.result.entity;
+                    ItemStack var12 = var9.getHeldItemStack();
+                    if (var12 == null) {
                         var2 = Items.ITEM_FRAME;
                     } else {
-                        var2 = var14.getItem();
-                        var3 = var14.getData();
+                        var2 = var12.getItem();
+                        var3 = var12.getData();
                         var4 = true;
                     }
                 } else if (this.result.entity instanceof AbstractMinecartEntity) {
-                    AbstractMinecartEntity var12 = (AbstractMinecartEntity)this.result.entity;
-                    switch (var12.method_11169()) {
+                    AbstractMinecartEntity var10 = (AbstractMinecartEntity)this.result.entity;
+                    switch (var10.method_11169()) {
                         case FURNACE:
                             var2 = Items.MINECART_WITH_FURNACE;
                             break;
@@ -1905,26 +1912,39 @@ public class MinecraftClient implements ThreadExecutor, Snoopable {
                 }
             }
 
-            PlayerInventory var13 = this.player.inventory;
+            PlayerInventory var11 = this.player.inventory;
             if (var5 == null) {
-                var13.addPickBlock(var2, var3, var4, var1);
+                var11.addPickBlock(var2, var3, var4, var1);
             } else {
-                NbtCompound var15 = new NbtCompound();
-                var5.toNbt(var15);
-                ItemStack var17 = new ItemStack(var2, 1, var3);
-                var17.putSubNbt("BlockEntityTag", var15);
-                NbtCompound var9 = new NbtCompound();
-                NbtList var10 = new NbtList();
-                var10.add(new NbtString("(+NBT)"));
-                var9.put("Lore", var10);
-                var17.putSubNbt("display", var9);
-                var13.setInvStack(var13.selectedSlot, var17);
+                ItemStack var13 = this.addBlockEntityNbt(var2, var3, var5);
+                var11.setInvStack(var11.selectedSlot, var13);
             }
 
             if (var1) {
-                int var16 = this.player.playerScreenHandler.slots.size() - 9 + var13.selectedSlot;
-                this.interactionManager.clickCreativeStack(var13.getInvStack(var13.selectedSlot), var16);
+                int var14 = this.player.playerScreenHandler.slots.size() - 9 + var11.selectedSlot;
+                this.interactionManager.clickCreativeStack(var11.getInvStack(var11.selectedSlot), var14);
             }
+        }
+    }
+
+    private ItemStack addBlockEntityNbt(Item var1, int var2, BlockEntity var3) {
+        ItemStack var4 = new ItemStack(var1, 1, var2);
+        NbtCompound var5 = new NbtCompound();
+        var3.toNbt(var5);
+        if (var1 == Items.SKULL && var5.contains("Owner")) {
+            NbtCompound var8 = var5.getCompound("Owner");
+            NbtCompound var9 = new NbtCompound();
+            var9.put("SkullOwner", var8);
+            var4.setNbt(var9);
+            return var4;
+        } else {
+            var4.putSubNbt("BlockEntityTag", var5);
+            NbtCompound var6 = new NbtCompound();
+            NbtList var7 = new NbtList();
+            var7.add(new NbtString("(+NBT)"));
+            var6.put("Lore", var7);
+            var4.putSubNbt("display", var6);
+            return var4;
         }
     }
 
@@ -2154,6 +2174,15 @@ public class MinecraftClient implements ThreadExecutor, Snoopable {
         return this.twitchPropertyMap;
     }
 
+    public PropertyMap getSessionProperties() {
+        if (this.sessionPropertyMap.isEmpty()) {
+            GameProfile var1 = this.getSessionService().fillProfileProperties(this.session.getProfile(), false);
+            this.sessionPropertyMap.putAll(var1.getProperties());
+        }
+
+        return this.sessionPropertyMap;
+    }
+
     public Proxy getNetworkProxy() {
         return this.networkProxy;
     }
@@ -2322,7 +2351,7 @@ public class MinecraftClient implements ThreadExecutor, Snoopable {
         HashMap var0 = Maps.newHashMap();
         var0.put("X-Minecraft-Username", getInstance().getSession().getUsername());
         var0.put("X-Minecraft-UUID", getInstance().getSession().getUuid());
-        var0.put("X-Minecraft-Version", "1.8");
+        var0.put("X-Minecraft-Version", "1.8.1-pre1");
         return var0;
     }
 }

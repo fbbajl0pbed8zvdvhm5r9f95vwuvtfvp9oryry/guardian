@@ -2,8 +2,6 @@ package net.minecraft.client.texture;
 
 import com.mojang.blaze3d.platform.GlStateManager;
 import java.awt.image.BufferedImage;
-import java.io.File;
-import java.io.IOException;
 import java.io.InputStream;
 import java.nio.Buffer;
 import java.nio.IntBuffer;
@@ -17,7 +15,6 @@ import net.minecraft.util.Identifier;
 import org.apache.commons.io.IOUtils;
 import org.apache.logging.log4j.LogManager;
 import org.apache.logging.log4j.Logger;
-import org.lwjgl.BufferUtils;
 import org.lwjgl.opengl.GL11;
 
 @Environment(EnvType.CLIENT)
@@ -284,32 +281,6 @@ public class TextureUtil {
         int var6 = (var2 * 30 + var3 * 70) / 100;
         int var7 = (var2 * 30 + var4 * 70) / 100;
         return var1 << 24 | var5 << 16 | var6 << 8 | var7;
-    }
-
-    public static void method_21841(String var0, int var1, int var2, int var3, int var4) {
-        bindTexture(var1);
-        GL11.glPixelStorei(3333, 1);
-        GL11.glPixelStorei(3317, 1);
-
-        for (int var5 = 0; var5 <= var2; var5++) {
-            File var6 = new File(var0 + "_" + var5 + ".png");
-            int var7 = var3 >> var5;
-            int var8 = var4 >> var5;
-            int var9 = var7 * var8;
-            IntBuffer var10 = BufferUtils.createIntBuffer(var9);
-            int[] var11 = new int[var9];
-            GL11.glGetTexImage(3553, var5, 32993, 33639, var10);
-            var10.get(var11);
-            BufferedImage var12 = new BufferedImage(var7, var8, 2);
-            var12.setRGB(0, 0, var7, var8, var11, 0, var7);
-
-            try {
-                ImageIO.write(var12, "png", var6);
-                LOGGER.debug("Exported png to: {}", new Object[]{var6.getAbsolutePath()});
-            } catch (IOException var14) {
-                LOGGER.debug("Unable to write: ", var14);
-            }
-        }
     }
 
     public static void flipXY(int[] var0, int var1, int var2) {

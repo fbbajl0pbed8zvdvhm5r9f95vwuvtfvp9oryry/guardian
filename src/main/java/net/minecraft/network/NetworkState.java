@@ -3,8 +3,6 @@ package net.minecraft.network;
 import com.google.common.collect.BiMap;
 import com.google.common.collect.HashBiMap;
 import com.google.common.collect.Maps;
-import gnu.trove.map.TIntObjectMap;
-import gnu.trove.map.hash.TIntObjectHashMap;
 import java.util.Map;
 import org.apache.logging.log4j.LogManager;
 
@@ -14,7 +12,9 @@ public enum NetworkState {
     STATUS(1),
     LOGIN(2);
 
-    private static final TIntObjectMap field_22433 = new TIntObjectHashMap();
+    private static int field_11566 = -1;
+    private static int field_11567 = 2;
+    private static final NetworkState[] networkStates = new NetworkState[field_11567 - field_11566 + 1];
     private static final Map PACKET_TO_STATE = Maps.newHashMap();
     private final int stateId;
     private final Map packetClasses = Maps.newEnumMap(NetworkSide.class);
@@ -54,7 +54,7 @@ public enum NetworkState {
     }
 
     public static NetworkState byId(int var0) {
-        return (NetworkState)field_22433.get(var0);
+        return var0 >= field_11566 && var0 <= field_11567 ? networkStates[var0 - field_11566] : null;
     }
 
     public static NetworkState getPacketHandlerState(Packet var0) {
@@ -63,21 +63,26 @@ public enum NetworkState {
 
     static {
         for (NetworkState var3 : values()) {
-            field_22433.put(var3.getId(), var3);
+            int var4 = var3.getId();
+            if (var4 < field_11566 || var4 > field_11567) {
+                throw new Error("Invalid protocol ID " + Integer.toString(var4));
+            }
 
-            for (NetworkSide var5 : var3.packetClasses.keySet()) {
-                for (Class var7 : ((BiMap)var3.packetClasses.get(var5)).values()) {
-                    if (PACKET_TO_STATE.containsKey(var7) && PACKET_TO_STATE.get(var7) != var3) {
-                        throw new Error("Packet " + var7 + " is already assigned to protocol " + PACKET_TO_STATE.get(var7) + " - can't reassign to " + var3);
+            networkStates[var4 - field_11566] = var3;
+
+            for (NetworkSide var6 : var3.packetClasses.keySet()) {
+                for (Class var8 : ((BiMap)var3.packetClasses.get(var6)).values()) {
+                    if (PACKET_TO_STATE.containsKey(var8) && PACKET_TO_STATE.get(var8) != var3) {
+                        throw new Error("Packet " + var8 + " is already assigned to protocol " + PACKET_TO_STATE.get(var8) + " - can't reassign to " + var3);
                     }
 
                     try {
-                        var7.newInstance();
-                    } catch (Throwable var9) {
-                        throw new Error("Packet " + var7 + " fails instantiation checks! " + var7);
+                        var8.newInstance();
+                    } catch (Throwable var10) {
+                        throw new Error("Packet " + var8 + " fails instantiation checks! " + var8);
                     }
 
-                    PACKET_TO_STATE.put(var7, var3);
+                    PACKET_TO_STATE.put(var8, var3);
                 }
             }
         }

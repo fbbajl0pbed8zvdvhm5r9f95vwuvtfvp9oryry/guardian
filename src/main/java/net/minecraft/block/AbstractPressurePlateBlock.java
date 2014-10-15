@@ -2,6 +2,7 @@ package net.minecraft.block;
 
 import java.util.Random;
 import net.minecraft.block.material.Material;
+import net.minecraft.block.material.MaterialColor;
 import net.minecraft.entity.Entity;
 import net.minecraft.item.itemgroup.ItemGroup;
 import net.minecraft.util.math.BlockPos;
@@ -12,7 +13,11 @@ import net.minecraft.world.World;
 
 public abstract class AbstractPressurePlateBlock extends Block {
     protected AbstractPressurePlateBlock(Material var1) {
-        super(var1);
+        this(var1, var1.getColor());
+    }
+
+    protected AbstractPressurePlateBlock(Material var1, MaterialColor var2) {
+        super(var1, var2);
         this.setItemGroup(ItemGroup.REDSTONE);
         this.setTickRandomly(true);
     }

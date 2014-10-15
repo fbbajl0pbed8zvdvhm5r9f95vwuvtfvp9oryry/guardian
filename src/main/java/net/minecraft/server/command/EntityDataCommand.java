@@ -1,6 +1,5 @@
 package net.minecraft.server.command;
 
-import java.util.List;
 import net.minecraft.command.AbstractCommand;
 import net.minecraft.command.CommandException;
 import net.minecraft.command.CommandSource;
@@ -10,8 +9,6 @@ import net.minecraft.entity.player.PlayerEntity;
 import net.minecraft.nbt.NbtCompound;
 import net.minecraft.nbt.NbtException;
 import net.minecraft.nbt.StringNbtReader;
-import net.minecraft.server.MinecraftServer;
-import net.minecraft.util.math.BlockPos;
 
 public class EntityDataCommand extends AbstractCommand {
     @Override
@@ -60,11 +57,6 @@ public class EntityDataCommand extends AbstractCommand {
 
         var3.fromNbt(var4);
         run(var1, this, "commands.entitydata.success", var4.toString());
-    }
-
-    @Override
-    public List getAutoCompleteHints(CommandSource var1, String[] var2, BlockPos var3) {
-        return var2.length == 1 ? method_2894(var2, MinecraftServer.getServer().getPlayerNames()) : null;
     }
 
     @Override

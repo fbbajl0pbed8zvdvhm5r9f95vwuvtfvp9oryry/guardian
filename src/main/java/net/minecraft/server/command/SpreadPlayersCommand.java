@@ -228,5 +228,10 @@ public class SpreadPlayersCommand extends AbstractCommand {
 
         return var11;
     }
+
+    @Override
+    public List getAutoCompleteHints(CommandSource var1, String[] var2, BlockPos var3) {
+        return var2.length >= 1 && var2.length <= 2 ? method_10712(var2, 0, var3) : null;
+    }
 }
 

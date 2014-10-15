@@ -23,7 +23,7 @@ class class_2651 extends MoveControl {
             double var7 = var1 * var1 + var3 * var3 + var5 * var5;
             var7 = MathHelper.sqrt(var7);
             var3 /= var7;
-            float var9 = (float)(Math.atan2(var5, var1) * 180.0 / (float) Math.PI) - 90.0F;
+            float var9 = (float)(MathHelper.atan2(var5, var1) * 180.0 / (float) Math.PI) - 90.0F;
             this.field_12085.yaw = this.wrapDegrees(this.field_12085.yaw, var9, 30.0F);
             this.field_12085.bodyYaw = this.field_12085.yaw;
             float var10 = (float)(this.speed * this.field_12085.initializeAttribute(EntityAttributes.GENERIC_MOVEMENT_SPEED).getValue());

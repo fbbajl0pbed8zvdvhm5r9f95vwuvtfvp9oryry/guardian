@@ -16,7 +16,6 @@ import net.minecraft.class_4621;
 import net.minecraft.class_4622;
 import net.minecraft.class_4623;
 import net.minecraft.class_4624;
-import net.minecraft.class_4995;
 import net.minecraft.block.entity.BlockEntity;
 import net.minecraft.block.material.Material;
 import net.minecraft.block.material.MaterialColor;
@@ -152,6 +151,11 @@ public class Block {
      */
     protected final Material material;
     /**
+     * Stores the current block's material color
+     * @see net.minecraft.block.material.MaterialColor
+     */
+    protected final MaterialColor materialColor;
+    /**
      * Stores the current block's slipperiness
      * Used By Ice and Packed Ice
      */
@@ -186,7 +190,8 @@ public class Block {
      * @param state the BlockState for which the id is returned
      */
     public static int getByBlockState(BlockState var0) {
-        return getIdByBlock(var0.getBlock()) + (var0.getBlock().getData(var0) << 12);
+        Block var1 = var0.getBlock();
+        return getIdByBlock(var1) + (var1.getData(var0) << 12);
     }
 
     /**
@@ -297,7 +302,7 @@ public class Block {
      * @param state the BlockState for which the material color is returned
      */
     public MaterialColor getMaterialColor(BlockState var1) {
-        return this.getMaterial().getColor();
+        return this.materialColor;
     }
 
     /**
@@ -337,14 +342,19 @@ public class Block {
         return var1;
     }
 
-    protected Block(Material var1) {
+    public Block(Material var1, MaterialColor var2) {
         this.material = var1;
+        this.materialColor = var2;
         this.setBoundingBox(0.0F, 0.0F, 0.0F, 1.0F, 1.0F, 1.0F);
         this.fullBlock = this.hasTransparency();
         this.opacity = this.hasTransparency() ? 255 : 0;
         this.translucent = !var1.isTranslucent();
         this.stateManager = this.appendProperties();
         this.setDefaultState(this.stateManager.getDefaultState());
+    }
+
+    protected Block(Material var1) {
+        this(var1, var1.getColor());
     }
 
     protected Block setBlockSoundGroup(BlockSoundGroup var1) {
@@ -513,6 +523,10 @@ public class Block {
         this.boundingBoxMaxZ = var6;
     }
 
+    public boolean hasCollision(BlockView var1, BlockPos var2, Direction var3) {
+        return var1.getBlockState(var2).getBlock().getMaterial().isSolid();
+    }
+
     @Environment(EnvType.CLIENT)
     public int getBrightness(BlockView var1, BlockPos var2) {
         Block var3 = var1.getBlockState(var2).getBlock();
@@ -551,17 +565,6 @@ public class Block {
         }
     }
 
-    public boolean hasCollision(BlockView var1, BlockPos var2, Direction var3) {
-        return var1.getBlockState(var2).getBlock().getMaterial().isSolid();
-    }
-
-    public void appendCollisionBoxes(World var1, BlockPos var2, BlockState var3, Box var4, List var5, Entity var6) {
-        Box var7 = this.getCollisionBox(var1, var2, var3);
-        if (var7 != null && var4.intersects(var7)) {
-            var5.add(var7);
-        }
-    }
-
     @Environment(EnvType.CLIENT)
     public Box getSelectionBox(World var1, BlockPos var2) {
         return new Box(
@@ -572,6 +575,13 @@ public class Block {
             var2.getY() + this.boundingBoxMaxY,
             var2.getZ() + this.boundingBoxMaxZ
         );
+    }
+
+    public void appendCollisionBoxes(World var1, BlockPos var2, BlockState var3, Box var4, List var5, Entity var6) {
+        Box var7 = this.getCollisionBox(var1, var2, var3);
+        if (var7 != null && var4.intersects(var7)) {
+            var5.add(var7);
+        }
     }
 
     /**
@@ -639,6 +649,16 @@ public class Block {
     }
 
     /**
+     * Runs when the block is broken by the player
+     * 
+     * @param world the world that the block is placed in
+     * @param pos the block's position
+     * @param state the block's BlockState
+     */
+    public void onBreakByPlayer(World var1, BlockPos var2, BlockState var3) {
+    }
+
+    /**
      * Runs every random display Tick. Useful for displaying particles around a block, like Redstone Ore.
      * 
      * @param world the world that the block is placed in
@@ -648,16 +668,6 @@ public class Block {
      */
     @Environment(EnvType.CLIENT)
     public void randomDisplayTick(World var1, BlockPos var2, BlockState var3, Random var4) {
-    }
-
-    /**
-     * Runs when the block is broken by the player
-     * 
-     * @param world the world that the block is placed in
-     * @param pos the block's position
-     * @param state the block's BlockState
-     */
-    public void onBreakByPlayer(World var1, BlockPos var2, BlockState var3) {
     }
 
     /**
@@ -948,6 +958,16 @@ public class Block {
     }
 
     /**
+     * Returns the appropriate RenderLayer for a block.
+     * Only called on the client.
+     * @return The block's RenderLayer
+     */
+    @Environment(EnvType.CLIENT)
+    public RenderLayer getRenderLayerType() {
+        return RenderLayer.SOLID;
+    }
+
+    /**
      * Returns whether the current block can be replaced.
      * Useful for grass like blocks.
      * @return Whether the current block can be replaced
@@ -959,16 +979,6 @@ public class Block {
      */
     public boolean canBeReplaced(World var1, BlockPos var2, Direction var3, ItemStack var4) {
         return this.canBePlacedAdjacent(var1, var2, var3);
-    }
-
-    /**
-     * Returns the appropriate RenderLayer for a block.
-     * Only called on the client.
-     * @return The block's RenderLayer
-     */
-    @Environment(EnvType.CLIENT)
-    public RenderLayer getRenderLayerType() {
-        return RenderLayer.SOLID;
     }
 
     /**
@@ -1086,6 +1096,19 @@ public class Block {
         return this.boundingBoxMaxZ;
     }
 
+    /**
+     * Returns the block's weak redstone power.
+     * @return Block's weak redstone power
+     * 
+     * @param view blockView instance
+     * @param pos the block's position
+     * @param state the block's BlockState
+     * @param facing the block's direction
+     */
+    public int getWeakRedstonePower(BlockView var1, BlockPos var2, BlockState var3, Direction var4) {
+        return 0;
+    }
+
     @Environment(EnvType.CLIENT)
     public int getColor() {
         return 16777215;
@@ -1112,19 +1135,6 @@ public class Block {
     @Environment(EnvType.CLIENT)
     public final int getBlendColor(BlockView var1, BlockPos var2) {
         return this.getBlockColor(var1, var2, 0);
-    }
-
-    /**
-     * Returns the block's weak redstone power.
-     * @return Block's weak redstone power
-     * 
-     * @param view blockView instance
-     * @param pos the block's position
-     * @param state the block's BlockState
-     * @param facing the block's direction
-     */
-    public int getWeakRedstonePower(BlockView var1, BlockPos var2, BlockState var3, Direction var4) {
-        return 0;
     }
 
     /**
@@ -1298,6 +1308,16 @@ public class Block {
     }
 
     /**
+     * Returns the block's ambient occlusion light level on the basis of whether it is a normal block.
+     * Only called on the client.
+     * @return The block's ambient occlusion light level
+     */
+    @Environment(EnvType.CLIENT)
+    public float getAmbientOcclusionLightLevel() {
+        return this.isNormalBlock() ? 0.2F : 1.0F;
+    }
+
+    /**
      * Runs when an entity falls on the block.
      * 
      * @param world the world that the block is placed in
@@ -1310,16 +1330,6 @@ public class Block {
     }
 
     /**
-     * Returns the block's ambient occlusion light level on the basis of whether it is a normal block.
-     * Only called on the client.
-     * @return The block's ambient occlusion light level
-     */
-    @Environment(EnvType.CLIENT)
-    public float getAmbientOcclusionLightLevel() {
-        return this.isNormalBlock() ? 0.2F : 1.0F;
-    }
-
-    /**
      * Sets the speed of an entity moving on the block
      * 
      * @param world the world that the block is placed in
@@ -1327,6 +1337,16 @@ public class Block {
      */
     public void setEntityVelocity(World var1, Entity var2) {
         var2.velocityY = 0.0;
+    }
+
+    /**
+     * Called when a player presses the pick block key while facing the block.
+     * It returns the item that must be placed into the player's inventory.
+     * @return The Item that must be placed into the player's inventory
+     */
+    @Environment(EnvType.CLIENT)
+    public Item getPickItem(World var1, BlockPos var2) {
+        return Item.fromBlock(this);
     }
 
     /**
@@ -1341,13 +1361,14 @@ public class Block {
     }
 
     /**
-     * Called when a player presses the pick block key while facing the block.
-     * It returns the item that must be placed into the player's inventory.
-     * @return The Item that must be placed into the player's inventory
+     * Sets the block's ItemGroup. Used in registering blocks.
+     * @return The current block
+     * 
+     * @param group the itemgroup that the block must be added to
      */
-    @Environment(EnvType.CLIENT)
-    public Item getPickItem(World var1, BlockPos var2) {
-        return Item.fromBlock(this);
+    public Block setItemGroup(ItemGroup var1) {
+        this.itemGroup = var1;
+        return this;
     }
 
     /**
@@ -1374,17 +1395,6 @@ public class Block {
     }
 
     /**
-     * Sets the block's ItemGroup. Used in registering blocks.
-     * @return The current block
-     * 
-     * @param group the itemgroup that the block must be added to
-     */
-    public Block setItemGroup(ItemGroup var1) {
-        this.itemGroup = var1;
-        return this;
-    }
-
-    /**
      * Runs when the block is broken by a player.
      * 
      * @param world the world that the block is placed in
@@ -1405,17 +1415,17 @@ public class Block {
     public void onRainTick(World var1, BlockPos var2) {
     }
 
+    @Environment(EnvType.CLIENT)
+    public boolean isFlowerPot() {
+        return false;
+    }
+
     /**
      * Returns whether the block's onScheduledTick should be called directly if ServerWorld.immediateUpdates is true, or to schedule it and call it later.
      * Used by Fire (with false) for some reason.
      */
     public boolean doImmediateUpdates() {
         return true;
-    }
-
-    @Environment(EnvType.CLIENT)
-    public boolean isFlowerPot() {
-        return false;
     }
 
     /**
@@ -1468,17 +1478,17 @@ public class Block {
         return 0;
     }
 
+    @Environment(EnvType.CLIENT)
+    public BlockState getRenderState(BlockState var1) {
+        return var1;
+    }
+
     /**
      * Returns a new state manager with a property array.
      * @return New state manager
      */
     protected StateManager appendProperties() {
         return new StateManager(this);
-    }
-
-    @Environment(EnvType.CLIENT)
-    public BlockState getRenderState(BlockState var1) {
-        return var1;
     }
 
     /**
@@ -1504,6 +1514,16 @@ public class Block {
      */
     public final BlockState getDefaultState() {
         return this.defaultState;
+    }
+
+    @Environment(EnvType.CLIENT)
+    public class_2177 method_8634() {
+        return class_2177.NONE;
+    }
+
+    @Override
+    public String toString() {
+        return "Block{" + REGISTRY.getIdentifier(this) + "}";
     }
 
     /**
@@ -1552,7 +1572,7 @@ public class Block {
         register(
             22,
             "lapis_block",
-            new class_4995(MaterialColor.LAPIS)
+            new Block(Material.IRON, MaterialColor.LAPIS)
                 .setStrength(3.0F)
                 .setResistance(5.0F)
                 .setBlockSoundGroup(STONE_SOUND_GROUP)
@@ -1571,7 +1591,7 @@ public class Block {
         register(31, "tallgrass", new TallPlantBlock().setStrength(0.0F).setBlockSoundGroup(GRASS_SOUND_GROUP).setTranslationKey("tallgrass"));
         register(32, "deadbush", new DeadBushBlock().setStrength(0.0F).setBlockSoundGroup(GRASS_SOUND_GROUP).setTranslationKey("deadbush"));
         register(33, "piston", new PistonBlock(false).setTranslationKey("pistonBase"));
-        register(34, "piston_head", new PistonHeadBlock());
+        register(34, "piston_head", new PistonHeadBlock().setTranslationKey("pistonBase"));
         register(35, "wool", new WoolBlock(Material.WOOL).setStrength(0.8F).setBlockSoundGroup(CLOTH_SOUND_GROUP).setTranslationKey("cloth"));
         register(36, "piston_extension", new PistonExtensionBlock());
         register(37, "yellow_flower", new YellowFlowerBlock().setStrength(0.0F).setBlockSoundGroup(GRASS_SOUND_GROUP).setTranslationKey("flower1"));
@@ -1583,12 +1603,22 @@ public class Block {
         register(
             41,
             "gold_block",
-            new class_4995(MaterialColor.GOLD).setStrength(3.0F).setResistance(10.0F).setBlockSoundGroup(RAIL_SOUND_GROUP).setTranslationKey("blockGold")
+            new Block(Material.IRON, MaterialColor.GOLD)
+                .setStrength(3.0F)
+                .setResistance(10.0F)
+                .setBlockSoundGroup(RAIL_SOUND_GROUP)
+                .setTranslationKey("blockGold")
+                .setItemGroup(ItemGroup.BUILDING_BLOCKS)
         );
         register(
             42,
             "iron_block",
-            new class_4995(MaterialColor.IRON).setStrength(5.0F).setResistance(10.0F).setBlockSoundGroup(RAIL_SOUND_GROUP).setTranslationKey("blockIron")
+            new Block(Material.IRON, MaterialColor.IRON)
+                .setStrength(5.0F)
+                .setResistance(10.0F)
+                .setBlockSoundGroup(RAIL_SOUND_GROUP)
+                .setTranslationKey("blockIron")
+                .setItemGroup(ItemGroup.BUILDING_BLOCKS)
         );
         register(
             43,
@@ -1600,7 +1630,7 @@ public class Block {
             "stone_slab",
             new SingleStoneSlabBlock().setStrength(2.0F).setResistance(10.0F).setBlockSoundGroup(STONE_SOUND_GROUP).setTranslationKey("stoneSlab")
         );
-        Block var5 = new Block(Material.STONE)
+        Block var5 = new Block(Material.STONE, MaterialColor.RED)
             .setStrength(2.0F)
             .setResistance(10.0F)
             .setBlockSoundGroup(STONE_SOUND_GROUP)
@@ -1638,7 +1668,12 @@ public class Block {
         register(
             57,
             "diamond_block",
-            new class_4995(MaterialColor.DIAMOND).setStrength(5.0F).setResistance(10.0F).setBlockSoundGroup(RAIL_SOUND_GROUP).setTranslationKey("blockDiamond")
+            new Block(Material.IRON, MaterialColor.DIAMOND)
+                .setStrength(5.0F)
+                .setResistance(10.0F)
+                .setBlockSoundGroup(RAIL_SOUND_GROUP)
+                .setTranslationKey("blockDiamond")
+                .setItemGroup(ItemGroup.BUILDING_BLOCKS)
         );
         register(58, "crafting_table", new CraftingTableBlock().setStrength(2.5F).setBlockSoundGroup(WOOD_SOUND_GROUP).setTranslationKey("workbench"));
         register(59, "wheat", new CropBlock().setTranslationKey("crops"));
@@ -1722,7 +1757,13 @@ public class Block {
         register(83, "reeds", new SugarCaneBlock().setStrength(0.0F).setBlockSoundGroup(GRASS_SOUND_GROUP).setTranslationKey("reeds").disableStats());
         register(84, "jukebox", new JukeboxBlock().setStrength(2.0F).setResistance(10.0F).setBlockSoundGroup(STONE_SOUND_GROUP).setTranslationKey("jukebox"));
         register(
-            85, "fence", new FenceBlock(Material.WOOD).setStrength(2.0F).setResistance(5.0F).setBlockSoundGroup(WOOD_SOUND_GROUP).setTranslationKey("fence")
+            85,
+            "fence",
+            new FenceBlock(Material.WOOD, class_2202.OAK.method_8844())
+                .setStrength(2.0F)
+                .setResistance(5.0F)
+                .setBlockSoundGroup(WOOD_SOUND_GROUP)
+                .setTranslationKey("fence")
         );
         Block var7 = new PumpkinBlock().setStrength(1.0F).setBlockSoundGroup(WOOD_SOUND_GROUP).setTranslationKey("pumpkin");
         register(86, "pumpkin", var7);
@@ -1762,12 +1803,12 @@ public class Block {
         register(
             99,
             "brown_mushroom_block",
-            new MushroomBlock(Material.WOOD, var3).setStrength(0.2F).setBlockSoundGroup(WOOD_SOUND_GROUP).setTranslationKey("mushroom")
+            new MushroomBlock(Material.WOOD, MaterialColor.DIRT, var3).setStrength(0.2F).setBlockSoundGroup(WOOD_SOUND_GROUP).setTranslationKey("mushroom")
         );
         register(
             100,
             "red_mushroom_block",
-            new MushroomBlock(Material.WOOD, var4).setStrength(0.2F).setBlockSoundGroup(WOOD_SOUND_GROUP).setTranslationKey("mushroom")
+            new MushroomBlock(Material.WOOD, MaterialColor.RED, var4).setStrength(0.2F).setBlockSoundGroup(WOOD_SOUND_GROUP).setTranslationKey("mushroom")
         );
         register(
             101,
@@ -1781,7 +1822,9 @@ public class Block {
         register(105, "melon_stem", new StemBlock(var9).setStrength(0.0F).setBlockSoundGroup(WOOD_SOUND_GROUP).setTranslationKey("pumpkinStem"));
         register(106, "vine", new VineBlock().setStrength(0.2F).setBlockSoundGroup(GRASS_SOUND_GROUP).setTranslationKey("vine"));
         register(
-            107, "fence_gate", new FenceGateBlock().setStrength(2.0F).setResistance(5.0F).setBlockSoundGroup(WOOD_SOUND_GROUP).setTranslationKey("fenceGate")
+            107,
+            "fence_gate",
+            new FenceGateBlock(class_2202.OAK).setStrength(2.0F).setResistance(5.0F).setBlockSoundGroup(WOOD_SOUND_GROUP).setTranslationKey("fenceGate")
         );
         register(108, "brick_stairs", new StairsBlock(var5.getDefaultState()).setTranslationKey("stairsBrick"));
         register(
@@ -1801,7 +1844,11 @@ public class Block {
         register(
             113,
             "nether_brick_fence",
-            new FenceBlock(Material.STONE).setStrength(2.0F).setResistance(10.0F).setBlockSoundGroup(STONE_SOUND_GROUP).setTranslationKey("netherFence")
+            new FenceBlock(Material.STONE, MaterialColor.NETHER)
+                .setStrength(2.0F)
+                .setResistance(10.0F)
+                .setBlockSoundGroup(STONE_SOUND_GROUP)
+                .setTranslationKey("netherFence")
         );
         register(114, "nether_brick_stairs", new StairsBlock(var10.getDefaultState()).setTranslationKey("stairsNetherBrick"));
         register(115, "nether_wart", new NetherWartBlock().setTranslationKey("netherStalk"));
@@ -1823,7 +1870,7 @@ public class Block {
         register(
             121,
             "end_stone",
-            new Block(Material.STONE)
+            new Block(Material.STONE, MaterialColor.SAND)
                 .setStrength(3.0F)
                 .setResistance(15.0F)
                 .setBlockSoundGroup(STONE_SOUND_GROUP)
@@ -1884,7 +1931,12 @@ public class Block {
         register(
             133,
             "emerald_block",
-            new class_4995(MaterialColor.EMERALD).setStrength(5.0F).setResistance(10.0F).setBlockSoundGroup(RAIL_SOUND_GROUP).setTranslationKey("blockEmerald")
+            new Block(Material.IRON, MaterialColor.EMERALD)
+                .setStrength(5.0F)
+                .setResistance(10.0F)
+                .setBlockSoundGroup(RAIL_SOUND_GROUP)
+                .setTranslationKey("blockEmerald")
+                .setItemGroup(ItemGroup.BUILDING_BLOCKS)
         );
         register(
             134, "spruce_stairs", new StairsBlock(var1.getDefaultState().with(PlanksBlock.VARIANT, class_2202.SPRUCE)).setTranslationKey("stairsWoodSpruce")
@@ -1906,7 +1958,7 @@ public class Block {
         register(
             147,
             "light_weighted_pressure_plate",
-            new WeightedPressurePlateBlock("gold_block", Material.IRON, 15)
+            new WeightedPressurePlateBlock(Material.IRON, 15, MaterialColor.GOLD)
                 .setStrength(0.5F)
                 .setBlockSoundGroup(WOOD_SOUND_GROUP)
                 .setTranslationKey("weightedPlate_light")
@@ -1914,10 +1966,7 @@ public class Block {
         register(
             148,
             "heavy_weighted_pressure_plate",
-            new WeightedPressurePlateBlock("iron_block", Material.IRON, 150)
-                .setStrength(0.5F)
-                .setBlockSoundGroup(WOOD_SOUND_GROUP)
-                .setTranslationKey("weightedPlate_heavy")
+            new WeightedPressurePlateBlock(Material.IRON, 150).setStrength(0.5F).setBlockSoundGroup(WOOD_SOUND_GROUP).setTranslationKey("weightedPlate_heavy")
         );
         register(
             149,
@@ -1938,14 +1987,17 @@ public class Block {
         register(
             152,
             "redstone_block",
-            new RedstoneBlock(MaterialColor.LAVA)
+            new RedstoneBlock(Material.IRON, MaterialColor.LAVA)
                 .setStrength(5.0F)
                 .setResistance(10.0F)
                 .setBlockSoundGroup(RAIL_SOUND_GROUP)
                 .setTranslationKey("blockRedstone")
+                .setItemGroup(ItemGroup.REDSTONE)
         );
         register(
-            153, "quartz_ore", new OreBlock().setStrength(3.0F).setResistance(5.0F).setBlockSoundGroup(STONE_SOUND_GROUP).setTranslationKey("netherquartz")
+            153,
+            "quartz_ore",
+            new OreBlock(MaterialColor.NETHER).setStrength(3.0F).setResistance(5.0F).setBlockSoundGroup(STONE_SOUND_GROUP).setTranslationKey("netherquartz")
         );
         register(154, "hopper", new HopperBlock().setStrength(3.0F).setResistance(8.0F).setBlockSoundGroup(RAIL_SOUND_GROUP).setTranslationKey("hopper"));
         Block var11 = new QuartzBlock().setBlockSoundGroup(STONE_SOUND_GROUP).setStrength(0.8F).setTranslationKey("quartzBlock");
@@ -2004,7 +2056,7 @@ public class Block {
         register(
             173,
             "coal_block",
-            new Block(Material.STONE)
+            new Block(Material.STONE, MaterialColor.BLACK)
                 .setStrength(5.0F)
                 .setResistance(10.0F)
                 .setBlockSoundGroup(STONE_SOUND_GROUP)
@@ -2036,52 +2088,88 @@ public class Block {
         register(
             183,
             "spruce_fence_gate",
-            new FenceGateBlock().setStrength(2.0F).setResistance(5.0F).setBlockSoundGroup(WOOD_SOUND_GROUP).setTranslationKey("spruceFenceGate")
+            new FenceGateBlock(class_2202.SPRUCE)
+                .setStrength(2.0F)
+                .setResistance(5.0F)
+                .setBlockSoundGroup(WOOD_SOUND_GROUP)
+                .setTranslationKey("spruceFenceGate")
         );
         register(
             184,
             "birch_fence_gate",
-            new FenceGateBlock().setStrength(2.0F).setResistance(5.0F).setBlockSoundGroup(WOOD_SOUND_GROUP).setTranslationKey("birchFenceGate")
+            new FenceGateBlock(class_2202.BIRCH).setStrength(2.0F).setResistance(5.0F).setBlockSoundGroup(WOOD_SOUND_GROUP).setTranslationKey("birchFenceGate")
         );
         register(
             185,
             "jungle_fence_gate",
-            new FenceGateBlock().setStrength(2.0F).setResistance(5.0F).setBlockSoundGroup(WOOD_SOUND_GROUP).setTranslationKey("jungleFenceGate")
+            new FenceGateBlock(class_2202.JUNGLE)
+                .setStrength(2.0F)
+                .setResistance(5.0F)
+                .setBlockSoundGroup(WOOD_SOUND_GROUP)
+                .setTranslationKey("jungleFenceGate")
         );
         register(
             186,
             "dark_oak_fence_gate",
-            new FenceGateBlock().setStrength(2.0F).setResistance(5.0F).setBlockSoundGroup(WOOD_SOUND_GROUP).setTranslationKey("darkOakFenceGate")
+            new FenceGateBlock(class_2202.DARK_OAK)
+                .setStrength(2.0F)
+                .setResistance(5.0F)
+                .setBlockSoundGroup(WOOD_SOUND_GROUP)
+                .setTranslationKey("darkOakFenceGate")
         );
         register(
             187,
             "acacia_fence_gate",
-            new FenceGateBlock().setStrength(2.0F).setResistance(5.0F).setBlockSoundGroup(WOOD_SOUND_GROUP).setTranslationKey("acaciaFenceGate")
+            new FenceGateBlock(class_2202.ACACIA)
+                .setStrength(2.0F)
+                .setResistance(5.0F)
+                .setBlockSoundGroup(WOOD_SOUND_GROUP)
+                .setTranslationKey("acaciaFenceGate")
         );
         register(
             188,
             "spruce_fence",
-            new FenceBlock(Material.WOOD).setStrength(2.0F).setResistance(5.0F).setBlockSoundGroup(WOOD_SOUND_GROUP).setTranslationKey("spruceFence")
+            new FenceBlock(Material.WOOD, class_2202.SPRUCE.method_8844())
+                .setStrength(2.0F)
+                .setResistance(5.0F)
+                .setBlockSoundGroup(WOOD_SOUND_GROUP)
+                .setTranslationKey("spruceFence")
         );
         register(
             189,
             "birch_fence",
-            new FenceBlock(Material.WOOD).setStrength(2.0F).setResistance(5.0F).setBlockSoundGroup(WOOD_SOUND_GROUP).setTranslationKey("birchFence")
+            new FenceBlock(Material.WOOD, class_2202.BIRCH.method_8844())
+                .setStrength(2.0F)
+                .setResistance(5.0F)
+                .setBlockSoundGroup(WOOD_SOUND_GROUP)
+                .setTranslationKey("birchFence")
         );
         register(
             190,
             "jungle_fence",
-            new FenceBlock(Material.WOOD).setStrength(2.0F).setResistance(5.0F).setBlockSoundGroup(WOOD_SOUND_GROUP).setTranslationKey("jungleFence")
+            new FenceBlock(Material.WOOD, class_2202.JUNGLE.method_8844())
+                .setStrength(2.0F)
+                .setResistance(5.0F)
+                .setBlockSoundGroup(WOOD_SOUND_GROUP)
+                .setTranslationKey("jungleFence")
         );
         register(
             191,
             "dark_oak_fence",
-            new FenceBlock(Material.WOOD).setStrength(2.0F).setResistance(5.0F).setBlockSoundGroup(WOOD_SOUND_GROUP).setTranslationKey("darkOakFence")
+            new FenceBlock(Material.WOOD, class_2202.DARK_OAK.method_8844())
+                .setStrength(2.0F)
+                .setResistance(5.0F)
+                .setBlockSoundGroup(WOOD_SOUND_GROUP)
+                .setTranslationKey("darkOakFence")
         );
         register(
             192,
             "acacia_fence",
-            new FenceBlock(Material.WOOD).setStrength(2.0F).setResistance(5.0F).setBlockSoundGroup(WOOD_SOUND_GROUP).setTranslationKey("acaciaFence")
+            new FenceBlock(Material.WOOD, class_2202.ACACIA.method_8844())
+                .setStrength(2.0F)
+                .setResistance(5.0F)
+                .setBlockSoundGroup(WOOD_SOUND_GROUP)
+                .setTranslationKey("acaciaFence")
         );
         register(
             193,
@@ -2134,11 +2222,6 @@ public class Block {
                 BLOCK_STATES.set(var24, var25);
             }
         }
-    }
-
-    @Environment(EnvType.CLIENT)
-    public class_2177 method_8634() {
-        return class_2177.NONE;
     }
 
     /**

@@ -133,7 +133,9 @@ public class HopperMinecartEntity extends StorageMinecartEntity implements Hoppe
     @Override
     public void dropItems(DamageSource var1) {
         super.dropItems(var1);
-        this.dropItem(Item.fromBlock(Blocks.HOPPER), 1, 0.0F);
+        if (this.world.getGameRules().getBoolean("doEntityDrops")) {
+            this.dropItem(Item.fromBlock(Blocks.HOPPER), 1, 0.0F);
+        }
     }
 
     @Override

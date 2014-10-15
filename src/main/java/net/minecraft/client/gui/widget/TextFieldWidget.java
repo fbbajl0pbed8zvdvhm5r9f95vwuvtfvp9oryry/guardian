@@ -140,13 +140,15 @@ public class TextFieldWidget extends DrawableHelper {
                     var5 = var5 + this.text.substring(var4);
                 }
 
-                this.text = var5;
-                if (var2) {
-                    this.moveCursor(var1);
-                }
+                if (this.textPredicate.apply(var5)) {
+                    this.text = var5;
+                    if (var2) {
+                        this.moveCursor(var1);
+                    }
 
-                if (this.field_10356 != null) {
-                    this.field_10356.method_9495(this.id, this.text);
+                    if (this.field_10356 != null) {
+                        this.field_10356.method_9495(this.id, this.text);
+                    }
                 }
             }
         }

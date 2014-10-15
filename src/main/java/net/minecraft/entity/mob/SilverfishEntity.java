@@ -32,6 +32,11 @@ public class SilverfishEntity extends HostileEntity {
     }
 
     @Override
+    public double getHeightOffset() {
+        return 0.2;
+    }
+
+    @Override
     public float getEyeHeight() {
         return 0.1F;
     }

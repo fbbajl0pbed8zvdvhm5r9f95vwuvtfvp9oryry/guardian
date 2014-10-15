@@ -38,6 +38,7 @@ public class ArmorStandEntity extends LivingEntity {
     private boolean invisible;
     private long lastHitTime;
     private int disabledSlots;
+    private boolean marker;
     private EulerAngle headAngle = DEFAULT_HEAD_ANGLE;
     private EulerAngle bodyAngle = DEFAULT_BODY_ANGLE;
     private EulerAngle leftArmAngle = DEFAULT_LEFT_ARM_ANGLE;
@@ -145,6 +146,10 @@ public class ArmorStandEntity extends LivingEntity {
         var1.putInt("DisabledSlots", this.disabledSlots);
         var1.putBoolean("NoGravity", this.hasNoGravity());
         var1.putBoolean("NoBasePlate", this.hasNoBasePlate());
+        if (this.shouldShowName()) {
+            var1.putBoolean("Marker", this.shouldShowName());
+        }
+
         var1.put("Pose", this.getPose());
     }
 
@@ -165,6 +170,8 @@ public class ArmorStandEntity extends LivingEntity {
         this.disabledSlots = var1.getInt("DisabledSlots");
         this.setNoGravity(var1.getBoolean("NoGravity"));
         this.setNoBasePlate(var1.getBoolean("NoBasePlate"));
+        this.setShouldShowName(var1.getBoolean("Marker"));
+        this.marker = !this.shouldShowName();
         this.noClip = this.hasNoGravity();
         NbtCompound var4 = var1.getCompound("Pose");
         this.setPose(var4);
@@ -523,6 +530,21 @@ public class ArmorStandEntity extends LivingEntity {
         if (!this.rightLegAngle.equals(var6)) {
             this.setRightLegAngle(var6);
         }
+
+        if (this.world.isClient) {
+            boolean var7 = this.shouldShowName();
+            if (!this.marker && var7) {
+                this.setBounds(0.0F, 0.0F);
+            } else {
+                if (!this.marker || var7) {
+                    return;
+                }
+
+                this.setBounds(0.5F, 1.975F);
+            }
+
+            this.marker = var7;
+        }
     }
 
     @Override
@@ -609,6 +631,21 @@ public class ArmorStandEntity extends LivingEntity {
 
     public boolean hasNoBasePlate() {
         return (this.dataTracker.getByte(10) & 8) != 0;
+    }
+
+    private void setShouldShowName(boolean var1) {
+        byte var2 = this.dataTracker.getByte(10);
+        if (var1) {
+            var2 = (byte)(var2 | 16);
+        } else {
+            var2 = (byte)(var2 & -17);
+        }
+
+        this.dataTracker.setProperty(10, var2);
+    }
+
+    public boolean shouldShowName() {
+        return (this.dataTracker.getByte(10) & 16) != 0;
     }
 
     public void setHeadAngle(EulerAngle var1) {
