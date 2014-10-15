@@ -12,7 +12,7 @@ import net.minecraft.entity.living.mob.PathFinderMobEntity;
 import net.minecraft.util.math.Vec3d;
 
 public class FleeEntityGoal extends Goal {
-    public final Predicate entityFilter = new FleeEntityGoal__08596603(this);
+    private final Predicate entityFilter = new FleeEntityGoal__08596603(this);
     protected PathFinderMobEntity mob;
     private double speedWhenFar;
     private double speedWhenClose;
@@ -20,14 +20,20 @@ public class FleeEntityGoal extends Goal {
     private float range;
     private Path path;
     private PathNavigation navigation;
+    private Class targetType;
     private Predicate targetFilter;
 
-    public FleeEntityGoal(PathFinderMobEntity var1, Predicate var2, float var3, double var4, double var6) {
+    public FleeEntityGoal(PathFinderMobEntity var1, Class var2, float var3, double var4, double var6) {
+        this(var1, var2, Predicates.alwaysTrue(), var3, var4, var6);
+    }
+
+    public FleeEntityGoal(PathFinderMobEntity var1, Class var2, Predicate var3, float var4, double var5, double var7) {
         this.mob = var1;
-        this.targetFilter = var2;
-        this.range = var3;
-        this.speedWhenFar = var4;
-        this.speedWhenClose = var6;
+        this.targetType = var2;
+        this.targetFilter = var3;
+        this.range = var4;
+        this.speedWhenFar = var5;
+        this.speedWhenClose = var7;
         this.navigation = var1.getNavigation();
         this.setControls(1);
     }
@@ -36,8 +42,8 @@ public class FleeEntityGoal extends Goal {
     public boolean canStart() {
         List var1 = this.mob
             .world
-            .getEntities(
-                this.mob,
+            .getEntitiesOfType(
+                this.targetType,
                 this.mob.getShape().grown(this.range, 3.0, this.range),
                 Predicates.and(EntityFilter.NOT_SPECTATOR, this.entityFilter, this.targetFilter)
             );

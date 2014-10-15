@@ -2,13 +2,13 @@ package net.minecraft.client.resource.model;
 
 import com.google.common.collect.Maps;
 import java.util.Map;
-import javax.vecmath.AxisAngle4d;
-import javax.vecmath.Matrix4d;
 import net.fabricmc.api.EnvType;
 import net.fabricmc.api.Environment;
 import net.minecraft.util.math.Direction;
 import net.minecraft.util.math.Direction__Axis;
 import net.minecraft.util.math.MathHelper;
+import org.lwjgl.util.vector.Matrix4f;
+import org.lwjgl.util.vector.Vector3f;
 
 @Environment(EnvType.CLIENT)
 public enum ModelRotation {
@@ -31,7 +31,7 @@ public enum ModelRotation {
 
     private static final Map BY_INDEX = Maps.newHashMap();
     private final int index;
-    private final Matrix4d rotation;
+    private final Matrix4f rotation;
     private final int stepsX;
     private final int stepsY;
 
@@ -41,19 +41,19 @@ public enum ModelRotation {
 
     ModelRotation(int var3, int var4) {
         this.index = getIndex(var3, var4);
-        this.rotation = new Matrix4d();
-        Matrix4d var5 = new Matrix4d();
+        this.rotation = new Matrix4f();
+        Matrix4f var5 = new Matrix4f();
         var5.setIdentity();
-        var5.setRotation(new AxisAngle4d(1.0, 0.0, 0.0, -var3 * (float) (Math.PI / 180.0)));
+        Matrix4f.rotate(-var3 * (float) (Math.PI / 180.0), new Vector3f(1.0F, 0.0F, 0.0F), var5, var5);
         this.stepsX = MathHelper.abs(var3 / 90);
-        Matrix4d var6 = new Matrix4d();
+        Matrix4f var6 = new Matrix4f();
         var6.setIdentity();
-        var6.setRotation(new AxisAngle4d(0.0, 1.0, 0.0, -var4 * (float) (Math.PI / 180.0)));
+        Matrix4f.rotate(-var4 * (float) (Math.PI / 180.0), new Vector3f(0.0F, 1.0F, 0.0F), var6, var6);
         this.stepsY = MathHelper.abs(var4 / 90);
-        this.rotation.mul(var6, var5);
+        Matrix4f.mul(var6, var5, this.rotation);
     }
 
-    public Matrix4d getRotationVector() {
+    public Matrix4f getRotationVector() {
         return this.rotation;
     }
 

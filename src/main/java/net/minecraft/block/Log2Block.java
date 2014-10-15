@@ -3,6 +3,7 @@ package net.minecraft.block;
 import java.util.List;
 import net.fabricmc.api.EnvType;
 import net.fabricmc.api.Environment;
+import net.minecraft.block.material.MapColor;
 import net.minecraft.block.state.BlockState;
 import net.minecraft.block.state.StateDefinition;
 import net.minecraft.block.state.property.EnumProperty;
@@ -15,6 +16,26 @@ public class Log2Block extends AbstractLogBlock {
 
     public Log2Block() {
         this.setDefaultState(this.stateDefinition.any().set(VARIANT, PlanksBlock__Variant.ACACIA).set(LOG_AXIS, AbstractLogBlock__LogAxis.Y));
+    }
+
+    @Override
+    public MapColor getMapColor(BlockState var1) {
+        PlanksBlock__Variant var2 = (PlanksBlock__Variant)var1.get(VARIANT);
+        switch ((AbstractLogBlock__LogAxis)var1.get(LOG_AXIS)) {
+            case X:
+            case Z:
+            case NONE:
+            default:
+                switch (var2) {
+                    case ACACIA:
+                    default:
+                        return MapColor.STONE;
+                    case DARK_OAK:
+                        return PlanksBlock__Variant.DARK_OAK.getColor();
+                }
+            case Y:
+                return var2.getColor();
+        }
     }
 
     @Environment(EnvType.CLIENT)

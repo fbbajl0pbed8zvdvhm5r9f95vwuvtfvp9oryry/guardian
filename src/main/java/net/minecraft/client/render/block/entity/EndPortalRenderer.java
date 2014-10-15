@@ -104,6 +104,7 @@ public class EndPortalRenderer extends BlockEntityRenderer {
             var26.end();
             GlStateManager.popMatrix();
             GlStateManager.matrixMode(5888);
+            this.bindTexture(END_SKY_LOCATION);
         }
 
         GlStateManager.disableBlend();

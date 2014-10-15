@@ -6,6 +6,7 @@ import java.nio.IntBuffer;
 import net.fabricmc.api.EnvType;
 import net.fabricmc.api.Environment;
 import net.minecraft.client.Minecraft;
+import net.minecraft.client.options.GameOptions__Option;
 import org.lwjgl.opengl.ARBFramebufferObject;
 import org.lwjgl.opengl.ARBMultitexture;
 import org.lwjgl.opengl.ARBShaderObjects;
@@ -25,6 +26,7 @@ import org.lwjgl.opengl.GLContext;
 @Environment(EnvType.CLIENT)
 public class GLX {
     public static boolean isNvidia;
+    public static boolean isAmd;
     public static int GL_FRAMEBUFFER;
     public static int GL_RENDERBUFFER;
     public static int GL_COLOR_ATTACHMENT0;
@@ -72,6 +74,7 @@ public class GLX {
     public static boolean usePostProcess;
     private static String glCapsInfo = "";
     public static boolean useVbos;
+    public static boolean useVbosAmd;
     private static boolean useVboArb;
     public static int GL_ARRAY_BUFFER;
     public static int GL_STATIC_DRAW;
@@ -214,7 +217,8 @@ public class GLX {
         }
 
         usePostProcess = useFramebufferObjects && hasShaders;
-        isNvidia = GL11.glGetString(7936).toLowerCase().contains("nvidia");
+        String var1 = GL11.glGetString(7936).toLowerCase();
+        isNvidia = var1.contains("nvidia");
         useVboArb = !var0.OpenGL15 && var0.GL_ARB_vertex_buffer_object;
         useVbos = var0.OpenGL15 || useVboArb;
         glCapsInfo = glCapsInfo + "VBOs are " + (useVbos ? "" : "not ") + "available because ";
@@ -227,6 +231,15 @@ public class GLX {
                 glCapsInfo = glCapsInfo + "OpenGL 1.5 is supported.\n";
                 GL_STATIC_DRAW = 35044;
                 GL_ARRAY_BUFFER = 34962;
+            }
+        }
+
+        isAmd = var1.contains("ati");
+        if (isAmd) {
+            if (useVbos) {
+                useVbosAmd = true;
+            } else {
+                GameOptions__Option.RENDER_DISTANCE.setMax(16.0F);
             }
         }
     }

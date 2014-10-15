@@ -423,5 +423,9 @@ public class ClientPlayerInteractionManager {
     public WorldSettings__GameMode getGameMode() {
         return this.gameMode;
     }
+
+    public boolean isMiningBlock() {
+        return this.isMiningBlock;
+    }
 }
 

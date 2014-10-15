@@ -23,6 +23,8 @@ public class ConfirmChatLinkScreen extends ConfirmScreen {
 
     @Override
     public void init() {
+        super.init();
+        this.buttons.clear();
         this.buttons.add(new ButtonWidget(0, this.width / 2 - 50 - 105, this.height / 6 + 96, 100, 20, this.confirmText));
         this.buttons.add(new ButtonWidget(2, this.width / 2 - 50, this.height / 6 + 96, 100, 20, this.copy));
         this.buttons.add(new ButtonWidget(1, this.width / 2 - 50 + 105, this.height / 6 + 96, 100, 20, this.abortText));

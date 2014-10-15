@@ -1,6 +1,7 @@
 package net.minecraft.block;
 
 import java.util.Random;
+import net.minecraft.block.material.MapColor;
 import net.minecraft.block.material.Material;
 import net.minecraft.block.state.BlockState;
 import net.minecraft.item.CreativeModeTab;
@@ -9,7 +10,7 @@ import net.minecraft.item.Items;
 
 public class MelonBlock extends Block {
     protected MelonBlock() {
-        super(Material.PUMPKIN);
+        super(Material.PUMPKIN, MapColor.LIME);
         this.setCreativeModeTab(CreativeModeTab.BUILDING_BLOCKS);
     }
 

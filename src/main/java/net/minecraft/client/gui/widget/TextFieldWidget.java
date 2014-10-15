@@ -140,13 +140,15 @@ public class TextFieldWidget extends GuiElement {
                     var5 = var5 + this.text.substring(var4);
                 }
 
-                this.text = var5;
-                if (var2) {
-                    this.moveCursor(var1);
-                }
+                if (this.filter.apply(var5)) {
+                    this.text = var5;
+                    if (var2) {
+                        this.moveCursor(var1);
+                    }
 
-                if (this.controller != null) {
-                    this.controller.setValue(this.id, this.text);
+                    if (this.controller != null) {
+                        this.controller.setValue(this.id, this.text);
+                    }
                 }
             }
         }

@@ -26,7 +26,7 @@ class ConnectionListener__40061135 extends ChannelInitializer {
         }
 
         try {
-            var1.config().setOption(ChannelOption.TCP_NODELAY, false);
+            var1.config().setOption(ChannelOption.TCP_NODELAY, true);
         } catch (ChannelException var3) {
         }
 

@@ -16,6 +16,7 @@ import net.minecraft.item.BlockItem;
 import net.minecraft.item.Item;
 import net.minecraft.item.ItemStack;
 import net.minecraft.item.Items;
+import net.minecraft.locale.I18n;
 import net.minecraft.util.math.BlockPos;
 import net.minecraft.util.math.Direction;
 import net.minecraft.world.World;
@@ -29,6 +30,11 @@ public class FlowerPotBlock extends BlockWithBlockEntity {
         super(Material.DECORATION);
         this.setDefaultState(this.stateDefinition.any().set(CONTENTS, FlowerPotBlock__Contents.EMPTY).set(LEGACY_DATA, 0));
         this.resetShape();
+    }
+
+    @Override
+    public String getName() {
+        return I18n.translate("item.flowerPot.name");
     }
 
     @Override

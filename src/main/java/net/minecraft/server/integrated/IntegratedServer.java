@@ -108,7 +108,7 @@ public class IntegratedServer extends MinecraftServer {
 
     @Override
     protected boolean init() {
-        LOGGER.info("Starting integrated minecraft server version 1.8");
+        LOGGER.info("Starting integrated minecraft server version 1.8.1-pre1");
         this.setOnlineMode(true);
         this.setSpawnAnimals(true);
         this.setSpawnNpcs(true);
@@ -190,12 +190,22 @@ public class IntegratedServer extends MinecraftServer {
     }
 
     @Override
+    public boolean broadcastRconToOps() {
+        return false;
+    }
+
+    @Override
     public File getRunDir() {
         return this.minecraft.gameDir;
     }
 
     @Override
     public boolean isDedicated() {
+        return false;
+    }
+
+    @Override
+    public boolean useNativeTransport() {
         return false;
     }
 

@@ -1,8 +1,8 @@
 package net.minecraft.client.render.shaders;
 
-import javax.vecmath.Matrix4f;
 import net.fabricmc.api.EnvType;
 import net.fabricmc.api.Environment;
+import org.lwjgl.util.vector.Matrix4f;
 
 @Environment(EnvType.CLIENT)
 public class DummyUniform extends Uniform {

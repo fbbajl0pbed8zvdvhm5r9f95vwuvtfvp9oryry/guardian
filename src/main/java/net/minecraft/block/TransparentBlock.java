@@ -2,6 +2,7 @@ package net.minecraft.block;
 
 import net.fabricmc.api.EnvType;
 import net.fabricmc.api.Environment;
+import net.minecraft.block.material.MapColor;
 import net.minecraft.block.material.Material;
 import net.minecraft.block.state.BlockState;
 import net.minecraft.util.math.BlockPos;
@@ -12,7 +13,11 @@ public class TransparentBlock extends Block {
     private boolean culling;
 
     protected TransparentBlock(Material var1, boolean var2) {
-        super(var1);
+        this(var1, var2, var1.getColor());
+    }
+
+    protected TransparentBlock(Material var1, boolean var2, MapColor var3) {
+        super(var1, var3);
         this.culling = var2;
     }
 

@@ -27,6 +27,7 @@ import net.minecraft.item.ItemStack;
 import net.minecraft.item.Items;
 import net.minecraft.locale.I18n;
 import net.minecraft.nbt.NbtCompound;
+import net.minecraft.util.math.MathHelper;
 import net.minecraft.util.math.Vec3d;
 import net.minecraft.world.LocalDifficulty;
 import net.minecraft.world.World;
@@ -52,11 +53,13 @@ public class RabbitEntity extends AnimalEntity {
         this.goalSelector.addGoal(1, new SwimGoal(this));
         this.goalSelector.addGoal(1, new RabbitEntity__PanicGoal(this, 1.33));
         this.goalSelector.addGoal(2, new TemptGoal(this, 1.0, Items.CARROT, false));
+        this.goalSelector.addGoal(2, new TemptGoal(this, 1.0, Items.GOLDEN_CARROT, false));
+        this.goalSelector.addGoal(2, new TemptGoal(this, 1.0, Item.byBlock(Blocks.YELLOW_FLOWER), false));
         this.goalSelector.addGoal(3, new AnimalBreedGoal(this, 0.8));
         this.goalSelector.addGoal(5, new RabbitEntity__RaidFarmGoal(this));
         this.goalSelector.addGoal(5, new WanderAroundGoal(this, 0.6));
         this.goalSelector.addGoal(11, new LookAtEntityGoal(this, PlayerEntity.class, 10.0F));
-        this.fleeWolfGoal = new RabbitEntity__FleeEntityGoal(this, new RabbitEntity__20905053(this), 16.0F, 1.33, 1.33);
+        this.fleeWolfGoal = new RabbitEntity__FleeEntityGoal(this, WolfEntity.class, 16.0F, 1.33, 1.33);
         this.goalSelector.addGoal(4, this.fleeWolfGoal);
         this.setSpeed(0.0);
     }
@@ -170,7 +173,7 @@ public class RabbitEntity extends AnimalEntity {
     }
 
     private void lookTowards(double var1, double var3) {
-        this.yaw = (float)(Math.atan2(var3 - this.z, var1 - this.x) * 180.0 / (float) Math.PI) - 90.0F;
+        this.yaw = (float)(MathHelper.fastAtan2(var3 - this.z, var1 - this.x) * 180.0 / (float) Math.PI) - 90.0F;
     }
 
     private void enableJumping() {

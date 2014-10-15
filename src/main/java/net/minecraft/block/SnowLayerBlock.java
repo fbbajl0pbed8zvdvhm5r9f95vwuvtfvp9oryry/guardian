@@ -85,7 +85,7 @@ public class SnowLayerBlock extends Block {
             if (var4.getMaterial() == Material.LEAVES) {
                 return true;
             } else {
-                return var4 == this && var3.get(LAYERS) == 7 ? true : var4.isSolidRender() && var4.material.blocksMovement();
+                return var4 == this && var3.get(LAYERS) >= 7 ? true : var4.isSolidRender() && var4.material.blocksMovement();
             }
         } else {
             return false;

@@ -3,6 +3,7 @@ package net.minecraft.block;
 import java.util.List;
 import net.fabricmc.api.EnvType;
 import net.fabricmc.api.Environment;
+import net.minecraft.block.material.MapColor;
 import net.minecraft.block.material.Material;
 import net.minecraft.block.state.BlockState;
 import net.minecraft.block.state.StateDefinition;
@@ -37,15 +38,20 @@ public class StainedGlassPaneBlock extends PaneBlock {
         }
     }
 
-    @Environment(EnvType.CLIENT)
     @Override
-    public BlockLayer getRenderLayer() {
-        return BlockLayer.TRANSLUCENT;
+    public MapColor getMapColor(BlockState var1) {
+        return ((DyeColor)var1.get(COLOR)).getMapColor();
     }
 
     @Override
     public BlockState getStateFromMetadata(int var1) {
         return this.defaultState().set(COLOR, DyeColor.byId(var1));
+    }
+
+    @Environment(EnvType.CLIENT)
+    @Override
+    public BlockLayer getRenderLayer() {
+        return BlockLayer.TRANSLUCENT;
     }
 
     @Override

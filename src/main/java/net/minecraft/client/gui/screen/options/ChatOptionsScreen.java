@@ -27,8 +27,6 @@ public class ChatOptionsScreen extends Screen {
     private final Screen parent;
     private final GameOptions options;
     private String chatOptionsTitle;
-    private String multiplayerOptionsTitle;
-    private int seperatorWidth;
 
     public ChatOptionsScreen(Screen var1, GameOptions var2) {
         this.parent = var1;
@@ -39,7 +37,6 @@ public class ChatOptionsScreen extends Screen {
     public void init() {
         int var1 = 0;
         this.chatOptionsTitle = I18n.translate("options.chat.title");
-        this.multiplayerOptionsTitle = I18n.translate("options.multiplayer.title");
 
         for (GameOptions__Option var5 : CHAT_OPTIONS) {
             if (var5.isFloat()) {
@@ -56,11 +53,6 @@ public class ChatOptionsScreen extends Screen {
             var1++;
         }
 
-        if (var1 % 2 == 1) {
-            var1++;
-        }
-
-        this.seperatorWidth = this.height / 6 + 24 * (var1 >> 1);
         this.buttons.add(new ButtonWidget(200, this.width / 2 - 100, this.height / 6 + 120, I18n.translate("gui.done")));
     }
 
@@ -83,7 +75,6 @@ public class ChatOptionsScreen extends Screen {
     public void render(int var1, int var2, float var3) {
         this.renderBackground();
         this.drawCenteredString(this.textRenderer, this.chatOptionsTitle, this.width / 2, 20, 16777215);
-        this.drawCenteredString(this.textRenderer, this.multiplayerOptionsTitle, this.width / 2, this.seperatorWidth + 7, 16777215);
         super.render(var1, var2, var3);
     }
 }

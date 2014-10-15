@@ -1,5 +1,6 @@
 package net.minecraft.client.main;
 
+import com.google.gson.Gson;
 import com.google.gson.GsonBuilder;
 import com.mojang.authlib.properties.PropertyMap;
 import com.mojang.authlib.properties.PropertyMap.Serializer;
@@ -42,59 +43,59 @@ public class Main {
         ArgumentAcceptingOptionSpec var14 = var1.accepts("version").withRequiredArg().required();
         ArgumentAcceptingOptionSpec var15 = var1.accepts("width").withRequiredArg().ofType(Integer.class).defaultsTo(854);
         ArgumentAcceptingOptionSpec var16 = var1.accepts("height").withRequiredArg().ofType(Integer.class).defaultsTo(480);
-        ArgumentAcceptingOptionSpec var17 = var1.accepts("userProperties").withRequiredArg().required();
-        ArgumentAcceptingOptionSpec var18 = var1.accepts("assetIndex").withRequiredArg();
-        ArgumentAcceptingOptionSpec var19 = var1.accepts("userType").withRequiredArg().defaultsTo("legacy");
-        NonOptionArgumentSpec var20 = var1.nonOptions();
-        OptionSet var21 = var1.parse(var0);
-        List var22 = var21.valuesOf(var20);
-        if (!var22.isEmpty()) {
-            System.out.println("Completely ignored arguments: " + var22);
+        ArgumentAcceptingOptionSpec var17 = var1.accepts("userProperties").withRequiredArg().defaultsTo("{}");
+        ArgumentAcceptingOptionSpec var18 = var1.accepts("profileProperties").withRequiredArg().defaultsTo("{}");
+        ArgumentAcceptingOptionSpec var19 = var1.accepts("assetIndex").withRequiredArg();
+        ArgumentAcceptingOptionSpec var20 = var1.accepts("userType").withRequiredArg().defaultsTo("legacy");
+        NonOptionArgumentSpec var21 = var1.nonOptions();
+        OptionSet var22 = var1.parse(var0);
+        List var23 = var22.valuesOf(var21);
+        if (!var23.isEmpty()) {
+            System.out.println("Completely ignored arguments: " + var23);
         }
 
-        String var23 = var21.valueOf(var7);
-        Proxy var24 = Proxy.NO_PROXY;
-        if (var23 != null) {
+        String var24 = var22.valueOf(var7);
+        Proxy var25 = Proxy.NO_PROXY;
+        if (var24 != null) {
             try {
-                var24 = new Proxy(Type.SOCKS, new InetSocketAddress(var23, var21.valueOf(var8)));
-            } catch (Exception var43) {
+                var25 = new Proxy(Type.SOCKS, new InetSocketAddress(var24, var22.valueOf(var8)));
+            } catch (Exception var46) {
             }
         }
 
-        String var25 = var21.valueOf(var9);
-        String var26 = var21.valueOf(var10);
-        if (!var24.equals(Proxy.NO_PROXY) && isNotNullOrEmpty(var25) && isNotNullOrEmpty(var26)) {
-            Authenticator.setDefault(new Main__91666580(var25, var26));
+        String var26 = var22.valueOf(var9);
+        String var27 = var22.valueOf(var10);
+        if (!var25.equals(Proxy.NO_PROXY) && isNotNullOrEmpty(var26) && isNotNullOrEmpty(var27)) {
+            Authenticator.setDefault(new Main__91666580(var26, var27));
         }
 
-        int var27 = var21.valueOf(var15);
-        int var28 = var21.valueOf(var16);
-        boolean var29 = var21.has("fullscreen");
-        boolean var30 = var21.has("checkGlErrors");
-        boolean var31 = var21.has("demo");
-        String var32 = var21.valueOf(var14);
-        PropertyMap var33 = new GsonBuilder()
-            .registerTypeAdapter(PropertyMap.class, new Serializer())
-            .create()
-            .fromJson(var21.valueOf(var17), PropertyMap.class);
-        File var34 = var21.valueOf(var4);
-        File var35 = var21.has(var5) ? var21.valueOf(var5) : new File(var34, "assets/");
-        File var36 = var21.has(var6) ? var21.valueOf(var6) : new File(var34, "resourcepacks/");
-        String var37 = var21.has(var12) ? (String)var12.value(var21) : (String)var11.value(var21);
-        String var38 = var21.has(var18) ? (String)var18.value(var21) : null;
-        String var39 = var21.valueOf(var2);
-        Integer var40 = var21.valueOf(var3);
-        Session var41 = new Session((String)var11.value(var21), var37, (String)var13.value(var21), (String)var19.value(var21));
-        RunArgs var42 = new RunArgs(
-            new RunArgs__User(var41, var33, var24),
-            new RunArgs__Display(var27, var28, var29, var30),
-            new RunArgs__Directories(var34, var36, var35, var38),
-            new RunArgs__Game(var31, var32),
-            new RunArgs__Server(var39, var40)
+        int var28 = var22.valueOf(var15);
+        int var29 = var22.valueOf(var16);
+        boolean var30 = var22.has("fullscreen");
+        boolean var31 = var22.has("checkGlErrors");
+        boolean var32 = var22.has("demo");
+        String var33 = var22.valueOf(var14);
+        Gson var34 = new GsonBuilder().registerTypeAdapter(PropertyMap.class, new Serializer()).create();
+        PropertyMap var35 = var34.fromJson(var22.valueOf(var17), PropertyMap.class);
+        PropertyMap var36 = var34.fromJson(var22.valueOf(var18), PropertyMap.class);
+        File var37 = var22.valueOf(var4);
+        File var38 = var22.has(var5) ? var22.valueOf(var5) : new File(var37, "assets/");
+        File var39 = var22.has(var6) ? var22.valueOf(var6) : new File(var37, "resourcepacks/");
+        String var40 = var22.has(var12) ? (String)var12.value(var22) : (String)var11.value(var22);
+        String var41 = var22.has(var19) ? (String)var19.value(var22) : null;
+        String var42 = var22.valueOf(var2);
+        Integer var43 = var22.valueOf(var3);
+        Session var44 = new Session((String)var11.value(var22), var40, (String)var13.value(var22), (String)var20.value(var22));
+        RunArgs var45 = new RunArgs(
+            new RunArgs__User(var44, var35, var36, var25),
+            new RunArgs__Display(var28, var29, var30, var31),
+            new RunArgs__Directories(var37, var39, var38, var41),
+            new RunArgs__Game(var32, var33),
+            new RunArgs__Server(var42, var43)
         );
         Runtime.getRuntime().addShutdownHook(new Main__57888779("Client Shutdown Thread"));
         Thread.currentThread().setName("Client thread");
-        new Minecraft(var42).run();
+        new Minecraft(var45).run();
     }
 
     private static boolean isNotNullOrEmpty(String var0) {

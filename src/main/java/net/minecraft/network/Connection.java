@@ -8,9 +8,12 @@ import io.netty.channel.ChannelFutureListener;
 import io.netty.channel.ChannelHandlerContext;
 import io.netty.channel.EventLoopGroup;
 import io.netty.channel.SimpleChannelInboundHandler;
+import io.netty.channel.epoll.Epoll;
+import io.netty.channel.epoll.EpollSocketChannel;
 import io.netty.channel.local.LocalChannel;
 import io.netty.channel.local.LocalServerChannel;
 import io.netty.channel.socket.nio.NioSocketChannel;
+import io.netty.handler.timeout.TimeoutException;
 import io.netty.util.AttributeKey;
 import io.netty.util.concurrent.GenericFutureListener;
 import java.net.InetAddress;
@@ -42,6 +45,7 @@ public class Connection extends SimpleChannelInboundHandler {
     public static final Marker MARKER_NETWORK_PACKETS = MarkerManager.getMarker("NETWORK_PACKETS", MARKER_NETWORK);
     public static final AttributeKey PROTOCOL = AttributeKey.valueOf("protocol");
     public static final LazySupplier NETWORK_GROUP = new Connection__46881599();
+    public static final LazySupplier EPOLL_NETWORK_GROUP = new Connection__86470610();
     public static final LazySupplier LOCAL_NETWORK_GROUP = new Connection__25289945();
     private final PacketFlow flow;
     private final Queue sendQueue = Queues.newConcurrentLinkedQueue();
@@ -82,8 +86,14 @@ public class Connection extends SimpleChannelInboundHandler {
 
     @Override
     public void exceptionCaught(ChannelHandlerContext var1, Throwable var2) {
-        LOGGER.debug("Disconnecting " + this.getAddress(), var2);
-        this.disconnect(new TranslatableText("disconnect.genericReason", "Internal Exception: " + var2));
+        TranslatableText var3;
+        if (var2 instanceof TimeoutException) {
+            var3 = new TranslatableText("disconnect.timeout");
+        } else {
+            var3 = new TranslatableText("disconnect.genericReason", "Internal Exception: " + var2);
+        }
+
+        this.disconnect(var3);
     }
 
     protected void channelRead0(ChannelHandlerContext var1, Packet var2) {
@@ -102,7 +112,7 @@ public class Connection extends SimpleChannelInboundHandler {
     }
 
     public void send(Packet var1) {
-        if (this.channel != null && this.channel.isOpen()) {
+        if (this.isConnected()) {
             this.flushQueue();
             this.doSend(var1, null);
         } else {
@@ -111,7 +121,7 @@ public class Connection extends SimpleChannelInboundHandler {
     }
 
     public void send(Packet var1, GenericFutureListener var2, GenericFutureListener... var3) {
-        if (this.channel != null && this.channel.isOpen()) {
+        if (this.isConnected()) {
             this.flushQueue();
             this.doSend(var1, ArrayUtils.add(var3, 0, var2));
         } else {
@@ -177,15 +187,20 @@ public class Connection extends SimpleChannelInboundHandler {
     }
 
     @Environment(EnvType.CLIENT)
-    public static Connection connect(InetAddress var0, int var1) {
-        Connection var2 = new Connection(PacketFlow.CLIENTBOUND);
-        new Bootstrap()
-            .group((EventLoopGroup)NETWORK_GROUP.get())
-            .handler(new Connection__01284321(var2))
-            .channel(NioSocketChannel.class)
-            .connect(var0, var1)
-            .syncUninterruptibly();
-        return var2;
+    public static Connection connect(InetAddress var0, int var1, boolean var2) {
+        Connection var3 = new Connection(PacketFlow.CLIENTBOUND);
+        Class<EpollSocketChannel> var4;
+        LazySupplier var5;
+        if (Epoll.isAvailable() && var2) {
+            var4 = EpollSocketChannel.class;
+            var5 = EPOLL_NETWORK_GROUP;
+        } else {
+            var4 = NioSocketChannel.class;
+            var5 = NETWORK_GROUP;
+        }
+
+        new Bootstrap().group((EventLoopGroup)var5.get()).handler(new Connection__01284321(var3)).channel(var4).connect(var0, var1).syncUninterruptibly();
+        return var3;
     }
 
     @Environment(EnvType.CLIENT)
@@ -256,12 +271,16 @@ public class Connection extends SimpleChannelInboundHandler {
     }
 
     public void handleDisconnection() {
-        if (!this.isConnecting() && !this.isConnected() && !this.disconnected) {
-            this.disconnected = true;
-            if (this.getDisconnectReason() != null) {
-                this.getListener().onDisconnect(this.getDisconnectReason());
-            } else if (this.getListener() != null) {
-                this.getListener().onDisconnect(new LiteralText("Disconnected"));
+        if (this.channel != null && !this.channel.isOpen()) {
+            if (!this.disconnected) {
+                this.disconnected = true;
+                if (this.getDisconnectReason() != null) {
+                    this.getListener().onDisconnect(this.getDisconnectReason());
+                } else if (this.getListener() != null) {
+                    this.getListener().onDisconnect(new LiteralText("Disconnected"));
+                }
+            } else {
+                LOGGER.warn("handleDisconnection() called twice");
             }
         }
     }

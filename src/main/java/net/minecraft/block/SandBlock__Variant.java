@@ -5,7 +5,7 @@ import net.minecraft.util.StringSerializable;
 
 public enum SandBlock__Variant implements StringSerializable {
     SAND(0, "sand", "default", MapColor.SAND),
-    RED_SAND(1, "red_sand", "red", MapColor.DIRT);
+    RED_SAND(1, "red_sand", "red", MapColor.ORANGE);
 
     private static final SandBlock__Variant[] BY_ID = new SandBlock__Variant[values().length];
     private final int id;

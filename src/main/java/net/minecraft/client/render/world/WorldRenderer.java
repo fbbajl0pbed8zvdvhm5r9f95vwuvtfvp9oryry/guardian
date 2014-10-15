@@ -5,16 +5,13 @@ import com.google.common.collect.Maps;
 import com.google.common.collect.Sets;
 import com.google.gson.JsonSyntaxException;
 import java.io.IOException;
+import java.util.Collection;
 import java.util.Iterator;
 import java.util.LinkedList;
 import java.util.List;
 import java.util.Map;
 import java.util.Random;
 import java.util.Set;
-import javax.vecmath.Matrix4f;
-import javax.vecmath.Vector3d;
-import javax.vecmath.Vector3f;
-import javax.vecmath.Vector4f;
 import net.fabricmc.api.EnvType;
 import net.fabricmc.api.Environment;
 import net.minecraft.block.Block;
@@ -33,6 +30,7 @@ import net.minecraft.client.render.Culler;
 import net.minecraft.client.render.Frustum;
 import net.minecraft.client.render.FrustumCuller;
 import net.minecraft.client.render.FrustumData;
+import net.minecraft.client.render.FrustumMatrix;
 import net.minecraft.client.render.PostChain;
 import net.minecraft.client.render.block.BlockLayer;
 import net.minecraft.client.render.block.BlockRenderDispatcher;
@@ -79,6 +77,7 @@ import net.minecraft.util.math.Box;
 import net.minecraft.util.math.Direction;
 import net.minecraft.util.math.MathHelper;
 import net.minecraft.util.math.Vec3d;
+import net.minecraft.util.math.Vector3d;
 import net.minecraft.world.HitResult;
 import net.minecraft.world.HitResult__Type;
 import net.minecraft.world.WorldEventListener;
@@ -87,6 +86,8 @@ import net.minecraft.world.chunk.WorldChunk;
 import org.apache.logging.log4j.LogManager;
 import org.apache.logging.log4j.Logger;
 import org.lwjgl.opengl.GL11;
+import org.lwjgl.util.vector.Vector3f;
+import org.lwjgl.util.vector.Vector4f;
 
 @Environment(EnvType.CLIENT)
 public class WorldRenderer implements WorldEventListener, ResourceReloadListener {
@@ -102,6 +103,7 @@ public class WorldRenderer implements WorldEventListener, ResourceReloadListener
     private ClientWorld world;
     private Set dirtyChunks = Sets.newLinkedHashSet();
     private List compiledChunks = Lists.newArrayListWithCapacity(69696);
+    private final Set globalBlockEntities = Sets.newHashSet();
     private RenderChunkStorage chunkStorage;
     private int starsGlList = -1;
     private int lightSkyGlList = -1;
@@ -427,11 +429,15 @@ public class WorldRenderer implements WorldEventListener, ResourceReloadListener
             }
 
             this.resetDirtyChunks();
+            synchronized (this.globalBlockEntities) {
+                this.globalBlockEntities.clear();
+            }
+
             this.chunkStorage = new RenderChunkStorage(this.world, this.minecraft.options.viewDistance, this, this.chunkFactory);
             if (this.world != null) {
-                Entity var2 = this.minecraft.getCamera();
-                if (var2 != null) {
-                    this.chunkStorage.updateCameraPos(var2.x, var2.z);
+                Entity var5 = this.minecraft.getCamera();
+                if (var5 != null) {
+                    this.chunkStorage.updateCameraPos(var5.x, var5.z);
                 }
             }
 
@@ -497,14 +503,14 @@ public class WorldRenderer implements WorldEventListener, ResourceReloadListener
                 Lighting.turnOff();
                 this.entityRenderDispatcher.setSolidRender(true);
 
-                for (int var25 = 0; var25 < var17.size(); var25++) {
-                    Entity var29 = (Entity)var17.get(var25);
+                for (int var27 = 0; var27 < var17.size(); var27++) {
+                    Entity var32 = (Entity)var17.get(var27);
                     boolean var20 = this.minecraft.getCamera() instanceof LivingEntity && ((LivingEntity)this.minecraft.getCamera()).isSleeping();
-                    boolean var21 = var29.shouldRender(var4, var6, var8)
-                        && (var29.ignoreCameraFrustum || var2.isVisible(var29.getShape()) || var29.rider == this.minecraft.player)
-                        && var29 instanceof PlayerEntity;
-                    if ((var29 != this.minecraft.getCamera() || this.minecraft.options.perspective != 0 || var20) && var21) {
-                        this.entityRenderDispatcher.render(var29, var3);
+                    boolean var21 = var32.shouldRender(var4, var6, var8)
+                        && (var32.ignoreCameraFrustum || var2.isVisible(var32.getShape()) || var32.rider == this.minecraft.player)
+                        && var32 instanceof PlayerEntity;
+                    if ((var32 != this.minecraft.getCamera() || this.minecraft.options.perspective != 0 || var20) && var21) {
+                        this.entityRenderDispatcher.render(var32, var3);
                     }
                 }
 
@@ -522,10 +528,10 @@ public class WorldRenderer implements WorldEventListener, ResourceReloadListener
 
             this.world.profiler.swap("entities");
 
-            for (WorldRenderer__RenderChunkInfo var30 : this.compiledChunks) {
-                WorldChunk var33 = this.world.getChunk(var30.chunk.getOrigin());
+            for (WorldRenderer__RenderChunkInfo var33 : this.compiledChunks) {
+                WorldChunk var37 = this.world.getChunk(var33.chunk.getOrigin());
 
-                for (Entity var22 : var33.getEntities()[var30.chunk.getOrigin().getY() / 16]) {
+                for (Entity var22 : var37.getEntities()[var33.chunk.getOrigin().getY() / 16]) {
                     boolean var23 = this.entityRenderDispatcher.shouldRender(var22, var2, var4, var6, var8) || var22.rider == this.minecraft.player;
                     if (var23) {
                         boolean var24 = this.minecraft.getCamera() instanceof LivingEntity ? ((LivingEntity)this.minecraft.getCamera()).isSleeping() : false;
@@ -547,32 +553,38 @@ public class WorldRenderer implements WorldEventListener, ResourceReloadListener
             this.world.profiler.swap("blockentities");
             Lighting.turnOn();
 
-            for (WorldRenderer__RenderChunkInfo var31 : this.compiledChunks) {
-                for (BlockEntity var37 : var31.chunk.getCompiledChunk().getRenderableBlockEntities()) {
-                    BlockEntityRenderDispatcher.INSTANCE.render(var37, var3, -1);
+            for (WorldRenderer__RenderChunkInfo var34 : this.compiledChunks) {
+                for (BlockEntity var42 : var34.chunk.getCompiledChunk().getRenderableBlockEntities()) {
+                    BlockEntityRenderDispatcher.INSTANCE.render(var42, var3, -1);
+                }
+            }
+
+            synchronized (this.globalBlockEntities) {
+                for (BlockEntity var39 : this.globalBlockEntities) {
+                    BlockEntityRenderDispatcher.INSTANCE.render(var39, var3, -1);
                 }
             }
 
             this.setupMiningProgressState();
 
-            for (BlockMiningProgress var32 : this.miningProgress.values()) {
-                BlockPos var35 = var32.getPos();
-                BlockEntity var38 = this.world.getBlockEntity(var35);
-                if (var38 instanceof ChestBlockEntity) {
-                    ChestBlockEntity var39 = (ChestBlockEntity)var38;
-                    if (var39.westNeighbor != null) {
-                        var35 = var35.offset(Direction.WEST);
-                        var38 = this.world.getBlockEntity(var35);
-                    } else if (var39.northNeighbor != null) {
-                        var35 = var35.offset(Direction.NORTH);
-                        var38 = this.world.getBlockEntity(var35);
+            for (BlockMiningProgress var36 : this.miningProgress.values()) {
+                BlockPos var40 = var36.getPos();
+                BlockEntity var43 = this.world.getBlockEntity(var40);
+                if (var43 instanceof ChestBlockEntity) {
+                    ChestBlockEntity var44 = (ChestBlockEntity)var43;
+                    if (var44.westNeighbor != null) {
+                        var40 = var40.offset(Direction.WEST);
+                        var43 = this.world.getBlockEntity(var40);
+                    } else if (var44.northNeighbor != null) {
+                        var40 = var40.offset(Direction.NORTH);
+                        var43 = this.world.getBlockEntity(var40);
                     }
                 }
 
-                Block var40 = this.world.getBlockState(var35).getBlock();
-                if (var38 != null
-                    && (var40 instanceof ChestBlock || var40 instanceof EnderChestBlock || var40 instanceof SignBlock || var40 instanceof SkullBlock)) {
-                    BlockEntityRenderDispatcher.INSTANCE.render(var38, var3, var32.getProgress());
+                Block var45 = this.world.getBlockState(var40).getBlock();
+                if (var43 != null
+                    && (var45 instanceof ChestBlock || var45 instanceof EnderChestBlock || var45 instanceof SignBlock || var45 instanceof SkullBlock)) {
+                    BlockEntityRenderDispatcher.INSTANCE.render(var43, var3, var36.getProgress());
                 }
             }
 
@@ -791,12 +803,12 @@ public class WorldRenderer implements WorldEventListener, ResourceReloadListener
     private void captureFrustum(double var1, double var3, double var5) {
         this.capturedFrustum = new Frustum();
         ((Frustum)this.capturedFrustum).compute();
-        Matrix4f var7 = new Matrix4f(this.capturedFrustum.modelMatrix);
+        FrustumMatrix var7 = new FrustumMatrix(this.capturedFrustum.modelMatrix);
         var7.transpose();
-        Matrix4f var8 = new Matrix4f(this.capturedFrustum.projectionMatrix);
+        FrustumMatrix var8 = new FrustumMatrix(this.capturedFrustum.projectionMatrix);
         var8.transpose();
-        Matrix4f var9 = new Matrix4f();
-        var9.mul(var8, var7);
+        FrustumMatrix var9 = new FrustumMatrix();
+        FrustumMatrix.mul(var8, var7, var9);
         var9.invert();
         this.frustumPos.x = var1;
         this.frustumPos.y = var3;
@@ -811,7 +823,7 @@ public class WorldRenderer implements WorldEventListener, ResourceReloadListener
         this.frustumPoints[7] = new Vector4f(-1.0F, 1.0F, 1.0F, 1.0F);
 
         for (int var10 = 0; var10 < 8; var10++) {
-            var9.transform(this.frustumPoints[var10]);
+            FrustumMatrix.transform(var9, this.frustumPoints[var10], this.frustumPoints[var10]);
             this.frustumPoints[var10].x = this.frustumPoints[var10].x / this.frustumPoints[var10].w;
             this.frustumPoints[var10].y = this.frustumPoints[var10].y / this.frustumPoints[var10].w;
             this.frustumPoints[var10].z = this.frustumPoints[var10].z / this.frustumPoints[var10].w;
@@ -2085,6 +2097,13 @@ public class WorldRenderer implements WorldEventListener, ResourceReloadListener
 
     public void onViewChanged() {
         this.viewChanged = true;
+    }
+
+    public void updateGlobalBlockEntities(Collection var1, Collection var2) {
+        synchronized (this.globalBlockEntities) {
+            this.globalBlockEntities.removeAll(var1);
+            this.globalBlockEntities.addAll(var2);
+        }
     }
 }
 

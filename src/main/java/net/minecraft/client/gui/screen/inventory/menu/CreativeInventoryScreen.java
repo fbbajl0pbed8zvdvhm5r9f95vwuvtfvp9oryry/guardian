@@ -185,6 +185,15 @@ public class CreativeInventoryScreen extends PlayerInventoryScreen {
     }
 
     @Override
+    protected void checkStatusEffects() {
+        int var1 = this.x;
+        super.checkStatusEffects();
+        if (this.searchField != null && this.x != var1) {
+            this.searchField.x = this.x + 82;
+        }
+    }
+
+    @Override
     public void init() {
         if (this.minecraft.interactionManager.hasCreativeInventory()) {
             super.init();
@@ -398,7 +407,7 @@ public class CreativeInventoryScreen extends PlayerInventoryScreen {
         super.handleMouse();
         int var1 = Mouse.getEventDWheel();
         if (var1 != 0 && this.hasScrollbar()) {
-            int var2 = ((CreativeInventoryScreen__CreativePlayerMenu)this.menu).items.size() / 9 - 5 + 1;
+            int var2 = ((CreativeInventoryScreen__CreativePlayerMenu)this.menu).items.size() / 9 - 5;
             if (var1 > 0) {
                 var1 = 1;
             }

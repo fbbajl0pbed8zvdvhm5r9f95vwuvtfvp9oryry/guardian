@@ -20,7 +20,7 @@ public class ObsidianBlock extends Block {
 
     @Override
     public MapColor getMapColor(BlockState var1) {
-        return MapColor.SPRUCE;
+        return MapColor.BLACK;
     }
 }
 

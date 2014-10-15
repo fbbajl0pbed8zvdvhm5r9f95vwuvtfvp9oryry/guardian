@@ -21,8 +21,8 @@ public class FenceGateBlock extends HorizontalFacingBlock {
     public static final BooleanProperty POWERED = BooleanProperty.of("powered");
     public static final BooleanProperty IN_WALL = BooleanProperty.of("in_wall");
 
-    public FenceGateBlock() {
-        super(Material.WOOD);
+    public FenceGateBlock(PlanksBlock__Variant var1) {
+        super(Material.WOOD, var1.getColor());
         this.setDefaultState(this.stateDefinition.any().set(OPEN, false).set(POWERED, false).set(IN_WALL, false));
         this.setCreativeModeTab(CreativeModeTab.REDSTONE);
     }

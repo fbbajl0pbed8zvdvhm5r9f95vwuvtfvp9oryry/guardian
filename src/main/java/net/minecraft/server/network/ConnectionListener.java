@@ -4,6 +4,8 @@ import com.google.common.collect.Lists;
 import io.netty.bootstrap.ServerBootstrap;
 import io.netty.channel.ChannelFuture;
 import io.netty.channel.EventLoopGroup;
+import io.netty.channel.epoll.Epoll;
+import io.netty.channel.epoll.EpollServerSocketChannel;
 import io.netty.channel.local.LocalAddress;
 import io.netty.channel.local.LocalServerChannel;
 import io.netty.channel.socket.nio.NioServerSocketChannel;
@@ -28,6 +30,7 @@ import org.apache.logging.log4j.Logger;
 public class ConnectionListener {
     private static final Logger LOGGER = LogManager.getLogger();
     public static final LazySupplier NETWORK_GROUP = new ConnectionListener__71375587();
+    public static final LazySupplier EPOLL_EVENT_LOOP_GROUP = new ConnectionListener__75240841();
     public static final LazySupplier LOCAL_NETWORK_GROUP = new ConnectionListener__71807764();
     private final MinecraftServer server;
     public volatile boolean open;
@@ -41,12 +44,24 @@ public class ConnectionListener {
 
     public void bind(InetAddress var1, int var2) {
         synchronized (this.channels) {
+            Class<EpollServerSocketChannel> var4;
+            LazySupplier var5;
+            if (Epoll.isAvailable() && this.server.useNativeTransport()) {
+                var4 = EpollServerSocketChannel.class;
+                var5 = EPOLL_EVENT_LOOP_GROUP;
+                LOGGER.info("Using epoll channel type");
+            } else {
+                var4 = NioServerSocketChannel.class;
+                var5 = NETWORK_GROUP;
+                LOGGER.info("Using default channel type");
+            }
+
             this.channels
                 .add(
                     new ServerBootstrap()
-                        .channel(NioServerSocketChannel.class)
+                        .channel(var4)
                         .childHandler(new ConnectionListener__40061135(this))
-                        .group((EventLoopGroup)NETWORK_GROUP.get())
+                        .group((EventLoopGroup)var5.get())
                         .localAddress(var1, var2)
                         .bind()
                         .syncUninterruptibly()

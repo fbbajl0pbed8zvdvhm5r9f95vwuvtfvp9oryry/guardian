@@ -15,7 +15,7 @@ public class RedSandstoneBlock extends Block {
     public static final EnumProperty TYPE = EnumProperty.of("type", RedSandstoneBlock__Type.class);
 
     public RedSandstoneBlock() {
-        super(Material.STONE);
+        super(Material.STONE, SandBlock__Variant.RED_SAND.getColor());
         this.setDefaultState(this.stateDefinition.any().set(TYPE, RedSandstoneBlock__Type.DEFAULT));
         this.setCreativeModeTab(CreativeModeTab.BUILDING_BLOCKS);
     }

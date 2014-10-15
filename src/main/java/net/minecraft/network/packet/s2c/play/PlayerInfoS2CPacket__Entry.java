@@ -1,7 +1,9 @@
 package net.minecraft.network.packet.s2c.play;
 
+import com.google.common.base.Objects;
 import com.mojang.authlib.GameProfile;
 import net.minecraft.text.Text;
+import net.minecraft.text.Text__Serializer;
 import net.minecraft.world.WorldSettings__GameMode;
 
 public class PlayerInfoS2CPacket__Entry {
@@ -32,6 +34,16 @@ public class PlayerInfoS2CPacket__Entry {
 
     public Text getDisplayName() {
         return this.displayName;
+    }
+
+    @Override
+    public String toString() {
+        return Objects.toStringHelper(this)
+            .add("latency", this.ping)
+            .add("gameMode", this.gameMode)
+            .add("profile", this.profile)
+            .add("displayName", this.displayName == null ? null : Text__Serializer.toJson(this.displayName))
+            .toString();
     }
 }
 

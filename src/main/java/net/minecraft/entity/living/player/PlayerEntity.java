@@ -1552,7 +1552,8 @@ public abstract class PlayerEntity extends LivingEntity {
             this.xp = var1.xp;
             this.xpProgress = var1.xpProgress;
             this.setScore(var1.getScore());
-            this.facing = var1.facing;
+            this.lastPortalFacing = var1.lastPortalFacing;
+            this.lastPortalPos = var1.lastPortalPos;
         } else if (this.world.getGameRules().getBoolean("keepInventory")) {
             this.inventory.copy(var1.inventory);
             this.xpLevel = var1.xpLevel;
@@ -1561,6 +1562,7 @@ public abstract class PlayerEntity extends LivingEntity {
             this.setScore(var1.getScore());
         }
 
+        this.enchantmentTableSeed = var1.enchantmentTableSeed;
         this.enderchest = var1.enderchest;
         this.getSyncedData().update(10, var1.getSyncedData().getByte(10));
     }

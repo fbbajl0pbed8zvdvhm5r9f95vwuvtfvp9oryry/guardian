@@ -48,14 +48,14 @@ public class AchievementCommand extends AbstractCommand {
         if (var5 || var6) {
             if (var3 == null) {
                 if (var5) {
-                    for (AchievementStat var14 : Achievements.ALL) {
-                        var4.incrementStat(var14);
+                    for (AchievementStat var17 : Achievements.ALL) {
+                        var4.incrementStat(var17);
                     }
 
                     sendSuccess(var1, this, "commands.achievement.give.success.all", var4.getName());
                 } else if (var6) {
-                    for (AchievementStat var15 : Lists.reverse(Achievements.ALL)) {
-                        var4.clearStat(var15);
+                    for (AchievementStat var18 : Lists.reverse(Achievements.ALL)) {
+                        var4.clearStat(var18);
                     }
 
                     sendSuccess(var1, this, "commands.achievement.take.success.all", var4.getName());
@@ -83,15 +83,30 @@ public class AchievementCommand extends AbstractCommand {
                             throw new CommandException("commands.achievement.dontHave", var4.getName(), var3.getNameForChat());
                         }
 
-                        ArrayList var13 = Lists.newArrayList(Iterators.filter(Achievements.ALL.iterator(), new AchievementCommand__94457752(this, var4, var3)));
+                        ArrayList var16 = Lists.newArrayList(Iterators.filter(Achievements.ALL.iterator(), new AchievementCommand__94457752(this, var4, var3)));
+                        ArrayList var19 = Lists.newArrayList(var16);
 
-                        while (var7.parent != null && var4.getStats().hasAchievement(var7.parent)) {
-                            var13.remove(var7.parent);
-                            var7 = var7.parent;
+                        for (AchievementStat var11 : var16) {
+                            AchievementStat var12 = var11;
+                            boolean var13 = false;
+
+                            while (var12 != null) {
+                                if (var12 == var3) {
+                                    var13 = true;
+                                }
+
+                                var12 = var12.parent;
+                            }
+
+                            if (!var13) {
+                                for (AchievementStat var23 = var11; var23 != null; var23 = var23.parent) {
+                                    var19.remove(var11);
+                                }
+                            }
                         }
 
-                        for (AchievementStat var17 : var13) {
-                            var4.clearStat(var17);
+                        for (AchievementStat var22 : var19) {
+                            var4.clearStat(var22);
                         }
                     }
                 }

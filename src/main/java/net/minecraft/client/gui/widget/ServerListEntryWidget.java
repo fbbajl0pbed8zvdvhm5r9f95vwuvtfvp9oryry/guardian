@@ -193,7 +193,7 @@ public class ServerListEntryWidget implements EntryListWidget__Entry {
                     Validate.validState(var1.getWidth() == 64, "Must be 64 pixels wide");
                     Validate.validState(var1.getHeight() == 64, "Must be 64 pixels high");
                     break label62;
-                } catch (Exception var8) {
+                } catch (Throwable var8) {
                     LOGGER.error("Invalid icon for server " + this.entry.name + " (" + this.entry.ip + ")", var8);
                     this.entry.setIcon(null);
                 } finally {

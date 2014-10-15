@@ -4,6 +4,7 @@ import java.util.List;
 import java.util.Random;
 import net.fabricmc.api.EnvType;
 import net.fabricmc.api.Environment;
+import net.minecraft.block.material.MapColor;
 import net.minecraft.block.material.Material;
 import net.minecraft.block.state.BlockState;
 import net.minecraft.block.state.StateDefinition;
@@ -27,6 +28,11 @@ public abstract class WoodenSlabBlock extends SlabBlock {
 
         this.setDefaultState(var1.set(VARIANT, PlanksBlock__Variant.OAK));
         this.setCreativeModeTab(CreativeModeTab.BUILDING_BLOCKS);
+    }
+
+    @Override
+    public MapColor getMapColor(BlockState var1) {
+        return ((PlanksBlock__Variant)var1.get(VARIANT)).getColor();
     }
 
     @Override

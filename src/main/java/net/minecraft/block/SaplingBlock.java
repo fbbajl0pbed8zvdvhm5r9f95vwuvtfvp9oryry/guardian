@@ -11,6 +11,7 @@ import net.minecraft.block.state.property.IntegerProperty;
 import net.minecraft.item.CreativeModeTab;
 import net.minecraft.item.Item;
 import net.minecraft.item.ItemStack;
+import net.minecraft.locale.I18n;
 import net.minecraft.util.math.BlockPos;
 import net.minecraft.world.World;
 import net.minecraft.world.gen.feature.AbstractTreeFeature;
@@ -32,6 +33,11 @@ public class SaplingBlock extends PlantBlock implements Fertilizable {
         float var1 = 0.4F;
         this.setShape(0.5F - var1, 0.0F, 0.5F - var1, 0.5F + var1, var1 * 2.0F, 0.5F + var1);
         this.setCreativeModeTab(CreativeModeTab.DECORATIONS);
+    }
+
+    @Override
+    public String getName() {
+        return I18n.translate(this.getTranslationKey() + "." + PlanksBlock__Variant.OAK.getName() + ".name");
     }
 
     @Override

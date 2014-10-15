@@ -713,8 +713,8 @@ public class ServerWorld extends World implements BlockableEventLoop {
 
             this.chunkSource.save(var1, var2);
 
-            for (WorldChunk var5 : this.chunkCache.getChunks()) {
-                if (!this.chunkMap.hasChunk(var5.chunkX, var5.chunkZ)) {
+            for (WorldChunk var5 : Lists.newArrayList(this.chunkCache.getChunks())) {
+                if (var5 != null && !this.chunkMap.hasChunk(var5.chunkX, var5.chunkZ)) {
                     this.chunkCache.unloadChunk(var5.chunkX, var5.chunkZ);
                 }
             }

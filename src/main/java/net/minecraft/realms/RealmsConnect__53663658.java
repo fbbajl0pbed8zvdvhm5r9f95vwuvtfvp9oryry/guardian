@@ -31,7 +31,10 @@ public class RealmsConnect__53663658 extends Thread {
                 return;
             }
 
-            RealmsConnect.m_87014588(this.f_44474693, Connection.connect(var1, this.f_50769266));
+            RealmsConnect.m_87014588(
+                this.f_44474693,
+                Connection.connect(var1, this.f_50769266, RealmsConnect.m_84186703(this.f_44474693).f_17113912.options.shouldUseNativeTransport())
+            );
             if (RealmsConnect.m_54684347(this.f_44474693)) {
                 return;
             }

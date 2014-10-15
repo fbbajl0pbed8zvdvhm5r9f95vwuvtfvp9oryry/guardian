@@ -33,6 +33,7 @@ import net.minecraft.entity.living.effect.StatusEffectInstance;
 import net.minecraft.entity.living.mob.MobEntity;
 import net.minecraft.entity.living.mob.monster.Monster;
 import net.minecraft.entity.living.mob.monster.WitchEntity;
+import net.minecraft.entity.living.mob.monster.ZombieEntity;
 import net.minecraft.entity.living.player.PlayerEntity;
 import net.minecraft.entity.particle.ParticleType;
 import net.minecraft.inventory.SimpleInventory;
@@ -297,7 +298,7 @@ public class VillagerEntity extends PassiveEntity implements Npc, Trader {
         ((GroundPathNavigation)this.getNavigation()).setCanOpenDoors(true);
         ((GroundPathNavigation)this.getNavigation()).setCanSwim(true);
         this.goalSelector.addGoal(0, new SwimGoal(this));
-        this.goalSelector.addGoal(1, new FleeEntityGoal(this, new VillagerEntity__37862438(this), 8.0F, 0.6, 0.6));
+        this.goalSelector.addGoal(1, new FleeEntityGoal(this, ZombieEntity.class, 8.0F, 0.6, 0.6));
         this.goalSelector.addGoal(1, new StopFollowingCustomerGoal(this));
         this.goalSelector.addGoal(1, new LookAtCustomerGoal(this));
         this.goalSelector.addGoal(2, new StayIndoorsGoal(this));
@@ -668,7 +669,10 @@ public class VillagerEntity extends PassiveEntity implements Npc, Trader {
     public Text getDisplayName() {
         String var1 = this.getCustomName();
         if (var1 != null && var1.length() > 0) {
-            return new LiteralText(var1);
+            LiteralText var4 = new LiteralText(var1);
+            var4.getStyle().setHoverEvent(this.getHoverEvent());
+            var4.getStyle().setInsertion(this.getUuid().toString());
+            return var4;
         }
 
         if (this.traderOffers == null) {

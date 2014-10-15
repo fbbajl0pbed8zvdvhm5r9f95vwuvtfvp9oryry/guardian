@@ -149,6 +149,8 @@ public class ReplaceItemCommand extends AbstractCommand {
             return suggestMatching(var2, "entity", "block");
         } else if (var2.length == 2 && var2[0].equals("entity")) {
             return suggestMatching(var2, this.getPlayerNames());
+        } else if (var2.length >= 2 && var2.length <= 4 && var2[0].equals("block")) {
+            return suggestCoordinate(var2, 1, var3);
         } else if ((var2.length != 3 || !var2[0].equals("entity")) && (var2.length != 5 || !var2[0].equals("block"))) {
             return (var2.length != 4 || !var2[0].equals("entity")) && (var2.length != 6 || !var2[0].equals("block"))
                 ? null

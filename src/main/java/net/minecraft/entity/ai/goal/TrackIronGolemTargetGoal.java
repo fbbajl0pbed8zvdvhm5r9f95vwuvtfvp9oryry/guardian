@@ -2,6 +2,7 @@ package net.minecraft.entity.ai.goal;
 
 import net.minecraft.entity.living.LivingEntity;
 import net.minecraft.entity.living.mob.IronGolemEntity;
+import net.minecraft.entity.living.mob.monster.CreeperEntity;
 import net.minecraft.world.village.Village;
 
 public class TrackIronGolemTargetGoal extends TrackTargetGoal {
@@ -22,6 +23,10 @@ public class TrackIronGolemTargetGoal extends TrackTargetGoal {
         }
 
         this.target = var1.getNearestAttacker(this.golem);
+        if (this.target instanceof CreeperEntity) {
+            return false;
+        }
+
         if (!this.canTarget(this.target, false)) {
             if (this.mob.getRandom().nextInt(20) == 0) {
                 this.target = var1.getNearestPlayer(this.golem);

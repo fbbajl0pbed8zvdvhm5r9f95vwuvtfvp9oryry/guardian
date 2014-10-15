@@ -15,6 +15,7 @@ import net.minecraft.entity.particle.ParticleType;
 import net.minecraft.item.CreativeModeTab;
 import net.minecraft.item.Item;
 import net.minecraft.item.ItemStack;
+import net.minecraft.locale.I18n;
 import net.minecraft.util.Pair;
 import net.minecraft.util.math.BlockPos;
 import net.minecraft.util.math.Direction;
@@ -28,6 +29,11 @@ public class SpongeBlock extends Block {
         super(Material.SPONGE);
         this.setDefaultState(this.stateDefinition.any().set(WET, false));
         this.setCreativeModeTab(CreativeModeTab.BUILDING_BLOCKS);
+    }
+
+    @Override
+    public String getName() {
+        return I18n.translate(this.getTranslationKey() + ".dry.name");
     }
 
     @Override

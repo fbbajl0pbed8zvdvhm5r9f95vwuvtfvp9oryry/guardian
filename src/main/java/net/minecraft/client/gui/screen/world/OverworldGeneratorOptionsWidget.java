@@ -80,6 +80,16 @@ public class OverworldGeneratorOptionsWidget extends EntryListWidget {
         }
     }
 
+    public void selectPage(int var1) {
+        if (var1 != this.page) {
+            int var2 = this.page;
+            this.page = var1;
+            this.buildPage();
+            this.changePage(var2, var1);
+            this.scrollAmount = 0.0F;
+        }
+    }
+
     public int getPage() {
         return this.page;
     }
@@ -94,19 +104,13 @@ public class OverworldGeneratorOptionsWidget extends EntryListWidget {
 
     public void prevPage() {
         if (this.page > 0) {
-            int var1 = this.page--;
-            this.buildPage();
-            this.changePage(var1, this.page);
-            this.scrollAmount = 0.0F;
+            this.selectPage(this.page - 1);
         }
     }
 
     public void nextPage() {
         if (this.page < this.options.length - 1) {
-            int var1 = this.page++;
-            this.buildPage();
-            this.changePage(var1, this.page);
-            this.scrollAmount = 0.0F;
+            this.selectPage(this.page + 1);
         }
     }
 
@@ -149,6 +153,18 @@ public class OverworldGeneratorOptionsWidget extends EntryListWidget {
             return var1 instanceof OverworldGeneratorOptionsWidget__Label
                 ? this.createLabel(this.width / 2 - 155 + var2, 0, (OverworldGeneratorOptionsWidget__Label)var1, var3)
                 : null;
+        }
+    }
+
+    public void setActive(boolean var1) {
+        for (OverworldGeneratorOptionsWidget__GeneratorOptionsEntry var3 : this.entries) {
+            if (OverworldGeneratorOptionsWidget__GeneratorOptionsEntry.m_27507715(var3) instanceof ButtonWidget) {
+                ((ButtonWidget)OverworldGeneratorOptionsWidget__GeneratorOptionsEntry.m_27507715(var3)).active = var1;
+            }
+
+            if (OverworldGeneratorOptionsWidget__GeneratorOptionsEntry.m_85066825(var3) instanceof ButtonWidget) {
+                ((ButtonWidget)OverworldGeneratorOptionsWidget__GeneratorOptionsEntry.m_85066825(var3)).active = var1;
+            }
         }
     }
 

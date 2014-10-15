@@ -2,7 +2,6 @@ package net.minecraft.client.render;
 
 import com.google.common.collect.Lists;
 import java.util.List;
-import javax.vecmath.Matrix4f;
 import net.fabricmc.api.EnvType;
 import net.fabricmc.api.Environment;
 import net.minecraft.client.Minecraft;
@@ -11,6 +10,7 @@ import net.minecraft.client.render.platform.GlStateManager;
 import net.minecraft.client.render.vertex.BufferBuilder;
 import net.minecraft.client.render.vertex.Tesselator;
 import net.minecraft.client.resource.manager.ResourceManager;
+import org.lwjgl.util.vector.Matrix4f;
 
 @Environment(EnvType.CLIENT)
 public class PostPass {

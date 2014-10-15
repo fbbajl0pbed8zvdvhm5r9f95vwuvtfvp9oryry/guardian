@@ -31,6 +31,9 @@ public class ChestRenderer extends BlockEntityRenderer {
     }
 
     public void render(ChestBlockEntity var1, double var2, double var4, double var6, float var8, int var9) {
+        GlStateManager.enableDepthTest();
+        GlStateManager.depthFunc(515);
+        GlStateManager.depthMask(true);
         int var10;
         if (!var1.hasWorld()) {
             var10 = 0;

@@ -20,8 +20,8 @@ public class ControlsListWidget__KeyBindingEntry implements EntryListWidget__Ent
         this.controlListWidget = var1;
         this.keyBinding = var2;
         this.name = I18n.translate(var2.getName());
-        this.keyBindingButton = new ButtonWidget(0, 0, 0, 75, 18, I18n.translate(var2.getName()));
-        this.resetButton = new ButtonWidget(0, 0, 0, 50, 18, I18n.translate("controls.reset"));
+        this.keyBindingButton = new ButtonWidget(0, 0, 0, 75, 20, I18n.translate(var2.getName()));
+        this.resetButton = new ButtonWidget(0, 0, 0, 50, 20, I18n.translate("controls.reset"));
     }
 
     @Override

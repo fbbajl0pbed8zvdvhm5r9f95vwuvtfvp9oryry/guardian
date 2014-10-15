@@ -42,37 +42,33 @@ public class LeverBlock extends Block {
 
     @Override
     public boolean canBePlaced(World var1, BlockPos var2, Direction var3) {
-        return var3 == Direction.UP && World.hasSolidTop(var1, var2.down()) ? true : this.canAttachTo(var1, var2.offset(var3.getOpposite()));
+        return canSurvive(var1, var2, var3.getOpposite());
     }
 
     @Override
     public boolean canBePlaced(World var1, BlockPos var2) {
-        if (this.canAttachTo(var1, var2.west())) {
-            return true;
-        } else if (this.canAttachTo(var1, var2.east())) {
-            return true;
-        } else if (this.canAttachTo(var1, var2.north())) {
-            return true;
-        } else if (this.canAttachTo(var1, var2.south())) {
-            return true;
-        } else {
-            return World.hasSolidTop(var1, var2.down()) ? true : this.canAttachTo(var1, var2.up());
+        for (Direction var6 : Direction.values()) {
+            if (canSurvive(var1, var2, var6)) {
+                return true;
+            }
         }
+
+        return false;
     }
 
-    protected boolean canAttachTo(World var1, BlockPos var2) {
-        return var1.getBlockState(var2).getBlock().isSolid();
+    protected static boolean canSurvive(World var0, BlockPos var1, Direction var2) {
+        return ButtonBlock.canSurvive(var0, var1, var2);
     }
 
     @Override
     public BlockState getPlacementState(World var1, BlockPos var2, Direction var3, float var4, float var5, float var6, int var7, LivingEntity var8) {
         BlockState var9 = this.defaultState().set(POWERED, false);
-        if (this.canAttachTo(var1, var2.offset(var3.getOpposite()))) {
+        if (canSurvive(var1, var2, var3.getOpposite())) {
             return var9.set(FACING, LeverBlock__Facing.byAttachmentAndFacing(var3, var8.getHorizontalFacing()));
         }
 
         for (Direction var11 : Direction__Plane.HORIZONTAL) {
-            if (var11 != var3 && this.canAttachTo(var1, var2.offset(var11.getOpposite()))) {
+            if (var11 != var3 && canSurvive(var1, var2, var11.getOpposite())) {
                 return var9.set(FACING, LeverBlock__Facing.byAttachmentAndFacing(var11, var8.getHorizontalFacing()));
             }
         }
@@ -103,19 +99,18 @@ public class LeverBlock extends Block {
 
     @Override
     public void neighborChanged(World var1, BlockPos var2, BlockState var3, Block var4) {
-        if (this.canSurviveOrBreak(var1, var2)
-            && !this.canAttachTo(var1, var2.offset(((LeverBlock__Facing)var3.get(FACING)).getAttachmentDirection().getOpposite()))) {
+        if (this.canSurviveOrBreak(var1, var2, var3) && !canSurvive(var1, var2, ((LeverBlock__Facing)var3.get(FACING)).getAttachmentDirection().getOpposite())) {
             this.dropItems(var1, var2, var3, 0);
             var1.removeBlock(var2);
         }
     }
 
-    private boolean canSurviveOrBreak(World var1, BlockPos var2) {
+    private boolean canSurviveOrBreak(World var1, BlockPos var2, BlockState var3) {
         if (this.canBePlaced(var1, var2)) {
             return true;
         }
 
-        this.dropItems(var1, var2, var1.getBlockState(var2), 0);
+        this.dropItems(var1, var2, var3, 0);
         var1.removeBlock(var2);
         return false;
     }

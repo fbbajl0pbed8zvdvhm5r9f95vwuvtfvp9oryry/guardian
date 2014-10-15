@@ -123,7 +123,8 @@ public abstract class Entity implements CommandSource {
     protected boolean inPortal;
     protected int portalTime;
     public int dimension;
-    protected int facing;
+    protected Direction lastPortalFacing;
+    protected BlockPos lastPortalPos;
     private boolean invulnerable;
     protected UUID uuid;
     private final CommandResults commandResults;
@@ -205,9 +206,10 @@ public abstract class Entity implements CommandSource {
     }
 
     protected void setSize(float var1, float var2) {
-        if (var1 != this.width || var2 != this.height) {
-            float var3 = this.width;
-            this.width = var1;
+        float var3 = var1 + (this.world.isClient ? 0.03125F : 0.0F);
+        if (var3 != this.width || var2 != this.height) {
+            float var4 = this.width;
+            this.width = var3;
             this.height = var2;
             this.setShape(
                 new Box(
@@ -219,8 +221,8 @@ public abstract class Entity implements CommandSource {
                     this.getShape().minZ + this.width
                 )
             );
-            if (this.width > var3 && !this.firstTick && !this.world.isClient) {
-                this.move(var3 - this.width, 0.0, var3 - this.width);
+            if (this.width > var4 && !this.firstTick && !this.world.isClient) {
+                this.move(var4 - this.width, 0.0, var4 - this.width);
             }
         }
     }
@@ -525,14 +527,14 @@ public abstract class Entity implements CommandSource {
                 if (var84 > var48) {
                     var1 = var75;
                     var5 = var76;
+                    var3 = -var33;
                     this.setShape(var31);
                 } else {
                     var1 = var82;
                     var5 = var83;
+                    var3 = -var81;
                     this.setShape(var77);
                 }
-
-                var3 = -this.stepHeight;
 
                 for (Box var51 : var30) {
                     var3 = var51.intersectY(this.getShape(), var3);
@@ -1415,15 +1417,17 @@ public abstract class Entity implements CommandSource {
         } else {
             double var1 = this.lastX - this.x;
             double var3 = this.lastZ - this.z;
-            if (!this.world.isClient && !this.inPortal) {
-                int var5;
+            BlockPos var5 = new BlockPos(this);
+            if (!this.world.isClient && !var5.equals(this.lastPortalPos)) {
+                Direction var6;
                 if (MathHelper.abs((float)var1) > MathHelper.abs((float)var3)) {
-                    var5 = var1 > 0.0 ? Direction.WEST.getIdHorizontal() : Direction.EAST.getIdHorizontal();
+                    var6 = var1 > 0.0 ? Direction.WEST : Direction.EAST;
                 } else {
-                    var5 = var3 > 0.0 ? Direction.NORTH.getIdHorizontal() : Direction.SOUTH.getIdHorizontal();
+                    var6 = var3 > 0.0 ? Direction.NORTH : Direction.SOUTH;
                 }
 
-                this.facing = var5;
+                this.lastPortalFacing = var6;
+                this.lastPortalPos = var5;
             }
 
             this.inPortal = true;
@@ -1665,7 +1669,8 @@ public abstract class Entity implements CommandSource {
         var1.writeNbtWithoutId(var2);
         this.readNbt(var2);
         this.portalCooldown = var1.portalCooldown;
-        this.facing = var1.facing;
+        this.lastPortalFacing = var1.lastPortalFacing;
+        this.lastPortalPos = var1.lastPortalPos;
     }
 
     public void changeDimension(int var1) {
@@ -1717,8 +1722,8 @@ public abstract class Entity implements CommandSource {
         return 3;
     }
 
-    public int getLastPortalFacing() {
-        return this.facing;
+    public Direction getLastPortalFacing() {
+        return this.lastPortalFacing;
     }
 
     public boolean canAvoidTraps() {

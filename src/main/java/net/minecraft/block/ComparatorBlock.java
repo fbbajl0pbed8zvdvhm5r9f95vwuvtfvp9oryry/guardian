@@ -17,6 +17,7 @@ import net.minecraft.entity.living.LivingEntity;
 import net.minecraft.entity.living.player.PlayerEntity;
 import net.minecraft.item.Item;
 import net.minecraft.item.Items;
+import net.minecraft.locale.I18n;
 import net.minecraft.util.math.BlockPos;
 import net.minecraft.util.math.Box;
 import net.minecraft.util.math.Direction;
@@ -31,6 +32,11 @@ public class ComparatorBlock extends DiodeBlock implements BlockEntityProvider {
         super(var1);
         this.setDefaultState(this.stateDefinition.any().set(FACING, Direction.NORTH).set(POWERED, false).set(MODE, ComparatorBlock__Mode.COMPARE));
         this.hasBlockEntity = true;
+    }
+
+    @Override
+    public String getName() {
+        return I18n.translate("item.comparator.name");
     }
 
     @Override

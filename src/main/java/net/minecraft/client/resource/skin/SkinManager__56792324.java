@@ -27,10 +27,9 @@ class SkinManager__56792324 implements Runnable {
         }
 
         if (var1.isEmpty() && this.f_00985821.getId().equals(Minecraft.getInstance().getSession().getProfile().getId())) {
-            var1.putAll(
-                SkinManager.m_45186814(this.f_72147832)
-                    .getTextures(SkinManager.m_45186814(this.f_72147832).fillProfileProperties(this.f_00985821, false), false)
-            );
+            this.f_00985821.getProperties().clear();
+            this.f_00985821.getProperties().putAll(Minecraft.getInstance().getProfileProperties());
+            var1.putAll(SkinManager.m_45186814(this.f_72147832).getTextures(this.f_00985821, false));
         }
 
         Minecraft.getInstance().executeTask(new SkinManager__56792324__74311980(this, var1));

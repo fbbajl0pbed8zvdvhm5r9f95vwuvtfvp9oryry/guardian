@@ -4,6 +4,7 @@ import java.util.List;
 import java.util.Random;
 import net.fabricmc.api.EnvType;
 import net.fabricmc.api.Environment;
+import net.minecraft.block.material.MapColor;
 import net.minecraft.block.material.Material;
 import net.minecraft.block.state.BlockState;
 import net.minecraft.block.state.StateDefinition;
@@ -106,6 +107,11 @@ public abstract class StoneSlabBlock extends SlabBlock {
     @Override
     public int getDropItemMetadata(BlockState var1) {
         return ((StoneSlabBlock__Variant)var1.get(VARIANT)).getId();
+    }
+
+    @Override
+    public MapColor getMapColor(BlockState var1) {
+        return ((StoneSlabBlock__Variant)var1.get(VARIANT)).getColor();
     }
 }
 

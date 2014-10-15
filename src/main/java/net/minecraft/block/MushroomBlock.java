@@ -3,6 +3,7 @@ package net.minecraft.block;
 import java.util.Random;
 import net.fabricmc.api.EnvType;
 import net.fabricmc.api.Environment;
+import net.minecraft.block.material.MapColor;
 import net.minecraft.block.material.Material;
 import net.minecraft.block.state.BlockState;
 import net.minecraft.block.state.StateDefinition;
@@ -17,15 +18,29 @@ public class MushroomBlock extends Block {
     public static final EnumProperty VARIANT = EnumProperty.of("variant", MushroomBlock__Variant.class);
     private final Block plant;
 
-    public MushroomBlock(Material var1, Block var2) {
-        super(var1);
+    public MushroomBlock(Material var1, MapColor var2, Block var3) {
+        super(var1, var2);
         this.setDefaultState(this.stateDefinition.any().set(VARIANT, MushroomBlock__Variant.ALL_OUTSIDE));
-        this.plant = var2;
+        this.plant = var3;
     }
 
     @Override
     public int getBaseDropCount(Random var1) {
         return Math.max(0, var1.nextInt(10) - 7);
+    }
+
+    @Override
+    public MapColor getMapColor(BlockState var1) {
+        switch ((MushroomBlock__Variant)var1.get(VARIANT)) {
+            case ALL_STEM:
+                return MapColor.WEB;
+            case ALL_INSIDE:
+                return MapColor.SAND;
+            case STEM:
+                return MapColor.SAND;
+            default:
+                return super.getMapColor(var1);
+        }
     }
 
     @Override

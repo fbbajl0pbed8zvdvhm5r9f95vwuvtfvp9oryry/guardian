@@ -1,16 +1,13 @@
 package net.minecraft.server.command;
 
-import java.util.List;
 import net.minecraft.entity.Entity;
 import net.minecraft.entity.living.player.PlayerEntity;
 import net.minecraft.nbt.NbtCompound;
 import net.minecraft.nbt.NbtException;
 import net.minecraft.nbt.SnbtParser;
-import net.minecraft.server.MinecraftServer;
 import net.minecraft.server.command.exception.CommandException;
 import net.minecraft.server.command.exception.IncorrectUsageException;
 import net.minecraft.server.command.source.CommandSource;
-import net.minecraft.util.math.BlockPos;
 
 public class EntityDataCommand extends AbstractCommand {
     @Override
@@ -59,11 +56,6 @@ public class EntityDataCommand extends AbstractCommand {
 
         var3.readNbt(var4);
         sendSuccess(var1, this, "commands.entitydata.success", var4.toString());
-    }
-
-    @Override
-    public List getSuggestions(CommandSource var1, String[] var2, BlockPos var3) {
-        return var2.length == 1 ? suggestMatching(var2, MinecraftServer.getInstance().getPlayerNames()) : null;
     }
 
     @Override

@@ -53,13 +53,13 @@ public abstract class ButtonBlock extends Block {
 
     @Override
     public boolean canBePlaced(World var1, BlockPos var2, Direction var3) {
-        return var1.getBlockState(var2.offset(var3.getOpposite())).getBlock().isSolid();
+        return canSurvive(var1, var2, var3.getOpposite());
     }
 
     @Override
     public boolean canBePlaced(World var1, BlockPos var2) {
         for (Direction var6 : Direction.values()) {
-            if (var1.getBlockState(var2.offset(var6)).getBlock().isSolid()) {
+            if (canSurvive(var1, var2, var6)) {
                 return true;
             }
         }
@@ -67,32 +67,34 @@ public abstract class ButtonBlock extends Block {
         return false;
     }
 
+    protected static boolean canSurvive(World var0, BlockPos var1, Direction var2) {
+        BlockPos var3 = var1.offset(var2);
+        return var2 == Direction.DOWN ? World.hasSolidTop(var0, var3) : var0.getBlockState(var3).getBlock().isSolid();
+    }
+
     @Override
     public BlockState getPlacementState(World var1, BlockPos var2, Direction var3, float var4, float var5, float var6, int var7, LivingEntity var8) {
-        return var1.getBlockState(var2.offset(var3.getOpposite())).getBlock().isSolid()
+        return canSurvive(var1, var2, var3.getOpposite())
             ? this.defaultState().set(FACING, var3).set(POWERED, false)
             : this.defaultState().set(FACING, Direction.DOWN).set(POWERED, false);
     }
 
     @Override
     public void neighborChanged(World var1, BlockPos var2, BlockState var3, Block var4) {
-        if (this.canSurviveOrBreak(var1, var2, var3)) {
-            Direction var5 = (Direction)var3.get(FACING);
-            if (!var1.getBlockState(var2.offset(var5.getOpposite())).getBlock().isSolid()) {
-                this.dropItems(var1, var2, var3, 0);
-                var1.removeBlock(var2);
-            }
+        if (this.canSurviveOrBreak(var1, var2, var3) && !canSurvive(var1, var2, ((Direction)var3.get(FACING)).getOpposite())) {
+            this.dropItems(var1, var2, var3, 0);
+            var1.removeBlock(var2);
         }
     }
 
     private boolean canSurviveOrBreak(World var1, BlockPos var2, BlockState var3) {
-        if (!this.canBePlaced(var1, var2)) {
-            this.dropItems(var1, var2, var3, 0);
-            var1.removeBlock(var2);
-            return false;
-        } else {
+        if (this.canBePlaced(var1, var2)) {
             return true;
         }
+
+        this.dropItems(var1, var2, var3, 0);
+        var1.removeBlock(var2);
+        return false;
     }
 
     @Override

@@ -278,7 +278,7 @@ public class OcelotEntity extends TameableEntity {
     @Override
     protected void onTamedChanged() {
         if (this.fleeGoal == null) {
-            this.fleeGoal = new FleeEntityGoal(this, new OcelotEntity__12043182(this), 16.0F, 0.8, 1.33);
+            this.fleeGoal = new FleeEntityGoal(this, PlayerEntity.class, 16.0F, 0.8, 1.33);
         }
 
         this.goalSelector.removeGoal(this.fleeGoal);

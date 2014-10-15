@@ -132,7 +132,9 @@ public class HopperMinecartEntity extends InventoryMinecartEntity implements Hop
     @Override
     public void dropItems(DamageSource var1) {
         super.dropItems(var1);
-        this.dropItem(Item.byBlock(Blocks.HOPPER), 1, 0.0F);
+        if (this.world.getGameRules().getBoolean("doEntityDrops")) {
+            this.dropItem(Item.byBlock(Blocks.HOPPER), 1, 0.0F);
+        }
     }
 
     @Override

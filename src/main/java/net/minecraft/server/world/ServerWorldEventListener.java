@@ -31,6 +31,7 @@ public class ServerWorldEventListener implements WorldEventListener {
     @Override
     public void notifyEntityRemoved(Entity var1) {
         this.world.getEntityMap().onEntityRemoved(var1);
+        this.world.getScoreboard().onEntityRemoved(var1);
     }
 
     @Override

@@ -18,6 +18,7 @@ import net.minecraft.world.chunk.WorldChunk;
 public class DebugChunkGenerator implements ChunkSource {
     private static final List BLOCK_STATES = Lists.newArrayList();
     private static final int GRID_LENGTH;
+    private static final int GRID_WIDTH;
     private final World world;
 
     public DebugChunkGenerator(World var1) {
@@ -58,7 +59,7 @@ public class DebugChunkGenerator implements ChunkSource {
         if (var0 > 0 && var1 > 0 && var0 % 2 != 0 && var1 % 2 != 0) {
             var0 /= 2;
             var1 /= 2;
-            if (var0 <= GRID_LENGTH && var1 <= GRID_LENGTH) {
+            if (var0 <= GRID_LENGTH && var1 <= GRID_WIDTH) {
                 int var3 = MathHelper.abs(var0 * GRID_LENGTH + var1);
                 if (var3 < BLOCK_STATES.size()) {
                     var2 = (BlockState)BLOCK_STATES.get(var3);
@@ -138,6 +139,7 @@ public class DebugChunkGenerator implements ChunkSource {
         }
 
         GRID_LENGTH = MathHelper.ceil(MathHelper.sqrt(BLOCK_STATES.size()));
+        GRID_WIDTH = MathHelper.ceil((float)BLOCK_STATES.size() / GRID_LENGTH);
     }
 }
 

@@ -3,6 +3,7 @@ package net.minecraft.block;
 import java.util.Random;
 import net.fabricmc.api.EnvType;
 import net.fabricmc.api.Environment;
+import net.minecraft.block.material.MapColor;
 import net.minecraft.block.material.Material;
 import net.minecraft.block.state.BlockState;
 import net.minecraft.client.render.block.BlockLayer;
@@ -12,16 +13,20 @@ import net.minecraft.util.math.Box;
 import net.minecraft.world.World;
 
 public class PlantBlock extends Block {
-    protected PlantBlock(Material var1) {
-        super(var1);
-        this.setTicksRandomly(true);
-        float var2 = 0.2F;
-        this.setShape(0.5F - var2, 0.0F, 0.5F - var2, 0.5F + var2, var2 * 3.0F, 0.5F + var2);
-        this.setCreativeModeTab(CreativeModeTab.DECORATIONS);
-    }
-
     protected PlantBlock() {
         this(Material.PLANT);
+    }
+
+    protected PlantBlock(Material var1) {
+        this(var1, var1.getColor());
+    }
+
+    protected PlantBlock(Material var1, MapColor var2) {
+        super(var1, var2);
+        this.setTicksRandomly(true);
+        float var3 = 0.2F;
+        this.setShape(0.5F - var3, 0.0F, 0.5F - var3, 0.5F + var3, var3 * 3.0F, 0.5F + var3);
+        this.setCreativeModeTab(CreativeModeTab.DECORATIONS);
     }
 
     @Override

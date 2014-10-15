@@ -69,7 +69,7 @@ public class EndPortalBlock extends BlockWithBlockEntity {
 
     @Override
     public MapColor getMapColor(BlockState var1) {
-        return MapColor.SPRUCE;
+        return MapColor.BLACK;
     }
 
     @Environment(EnvType.CLIENT)

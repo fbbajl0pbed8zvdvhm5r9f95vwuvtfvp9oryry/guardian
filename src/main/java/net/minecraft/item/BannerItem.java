@@ -107,7 +107,13 @@ public class BannerItem extends BlockItem {
     @Override
     public void addToCreativeMenu(Item var1, CreativeModeTab var2, List var3) {
         for (DyeColor var7 : DyeColor.values()) {
-            var3.add(new ItemStack(var1, 1, var7.getMetadata()));
+            NbtCompound var8 = new NbtCompound();
+            BannerBlockEntity.writeNbt(var8, var7.getMetadata(), null);
+            NbtCompound var9 = new NbtCompound();
+            var9.put("BlockEntityTag", var8);
+            ItemStack var10 = new ItemStack(var1, 1, var7.getMetadata());
+            var10.setNbt(var9);
+            var3.add(var10);
         }
     }
 

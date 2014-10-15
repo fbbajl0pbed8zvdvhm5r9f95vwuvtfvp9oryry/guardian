@@ -1,6 +1,7 @@
 package net.minecraft.block;
 
 import net.minecraft.block.entity.BlockEntity;
+import net.minecraft.block.material.MapColor;
 import net.minecraft.block.material.Material;
 import net.minecraft.block.state.BlockState;
 import net.minecraft.block.state.StateDefinition;
@@ -19,7 +20,7 @@ public class JukeboxBlock extends BlockWithBlockEntity {
     public static final BooleanProperty HAS_RECORD = BooleanProperty.of("has_record");
 
     protected JukeboxBlock() {
-        super(Material.WOOD);
+        super(Material.WOOD, MapColor.DIRT);
         this.setDefaultState(this.stateDefinition.any().set(HAS_RECORD, false));
         this.setCreativeModeTab(CreativeModeTab.DECORATIONS);
     }

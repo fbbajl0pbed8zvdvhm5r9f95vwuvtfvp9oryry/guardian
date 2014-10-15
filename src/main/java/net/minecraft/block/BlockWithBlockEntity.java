@@ -2,15 +2,32 @@ package net.minecraft.block;
 
 import net.minecraft.block.entity.BlockEntity;
 import net.minecraft.block.entity.BlockEntityProvider;
+import net.minecraft.block.material.MapColor;
 import net.minecraft.block.material.Material;
 import net.minecraft.block.state.BlockState;
 import net.minecraft.util.math.BlockPos;
+import net.minecraft.util.math.Direction;
 import net.minecraft.world.World;
 
 public abstract class BlockWithBlockEntity extends Block implements BlockEntityProvider {
     protected BlockWithBlockEntity(Material var1) {
-        super(var1);
+        this(var1, var1.getColor());
+    }
+
+    protected BlockWithBlockEntity(Material var1, MapColor var2) {
+        super(var1, var2);
         this.hasBlockEntity = true;
+    }
+
+    protected boolean isNeighboringCactus(World var1, BlockPos var2, Direction var3) {
+        return var1.getBlockState(var2.offset(var3)).getBlock().getMaterial() == Material.CACTUS;
+    }
+
+    protected boolean isNeighboringCactus(World var1, BlockPos var2) {
+        return this.isNeighboringCactus(var1, var2, Direction.NORTH)
+            || this.isNeighboringCactus(var1, var2, Direction.SOUTH)
+            || this.isNeighboringCactus(var1, var2, Direction.WEST)
+            || this.isNeighboringCactus(var1, var2, Direction.EAST);
     }
 
     @Override

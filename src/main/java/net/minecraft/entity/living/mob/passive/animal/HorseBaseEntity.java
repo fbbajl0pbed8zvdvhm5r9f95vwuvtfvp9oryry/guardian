@@ -197,8 +197,7 @@ public class HorseBaseEntity extends AnimalEntity implements InventoryListener {
     }
 
     public float getSize() {
-        int var1 = this.getBreedingAge();
-        return var1 >= 0 ? 1.0F : 0.5F + (-24000 - var1) / -24000.0F * 0.5F;
+        return 0.5F;
     }
 
     @Override

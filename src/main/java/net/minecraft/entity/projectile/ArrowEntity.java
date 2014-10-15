@@ -69,8 +69,8 @@ public class ArrowEntity extends Entity implements Dispensable {
         double var10 = var3.z - var2.z;
         double var12 = MathHelper.sqrt(var6 * var6 + var10 * var10);
         if (!(var12 < 1.0E-7)) {
-            float var14 = (float)(Math.atan2(var10, var6) * 180.0 / (float) Math.PI) - 90.0F;
-            float var15 = (float)(-(Math.atan2(var8, var12) * 180.0 / (float) Math.PI));
+            float var14 = (float)(MathHelper.fastAtan2(var10, var6) * 180.0 / (float) Math.PI) - 90.0F;
+            float var15 = (float)(-(MathHelper.fastAtan2(var8, var12) * 180.0 / (float) Math.PI));
             double var16 = var6 / var12;
             double var18 = var10 / var12;
             this.setPositionAndAngles(var2.x + var16, this.y, var2.z + var18, var14, var15);
@@ -120,8 +120,8 @@ public class ArrowEntity extends Entity implements Dispensable {
         this.velocityY = var3;
         this.velocityZ = var5;
         float var10 = MathHelper.sqrt(var1 * var1 + var5 * var5);
-        this.lastYaw = this.yaw = (float)(Math.atan2(var1, var5) * 180.0 / (float) Math.PI);
-        this.lastPitch = this.pitch = (float)(Math.atan2(var3, var10) * 180.0 / (float) Math.PI);
+        this.lastYaw = this.yaw = (float)(MathHelper.fastAtan2(var1, var5) * 180.0 / (float) Math.PI);
+        this.lastPitch = this.pitch = (float)(MathHelper.fastAtan2(var3, var10) * 180.0 / (float) Math.PI);
         this.inBlockTicks = 0;
     }
 
@@ -140,8 +140,8 @@ public class ArrowEntity extends Entity implements Dispensable {
         this.velocityZ = var5;
         if (this.lastPitch == 0.0F && this.lastYaw == 0.0F) {
             float var7 = MathHelper.sqrt(var1 * var1 + var5 * var5);
-            this.lastYaw = this.yaw = (float)(Math.atan2(var1, var5) * 180.0 / (float) Math.PI);
-            this.lastPitch = this.pitch = (float)(Math.atan2(var3, var7) * 180.0 / (float) Math.PI);
+            this.lastYaw = this.yaw = (float)(MathHelper.fastAtan2(var1, var5) * 180.0 / (float) Math.PI);
+            this.lastPitch = this.pitch = (float)(MathHelper.fastAtan2(var3, var7) * 180.0 / (float) Math.PI);
             this.lastPitch = this.pitch;
             this.lastYaw = this.yaw;
             this.setPositionAndAngles(this.x, this.y, this.z, this.yaw, this.pitch);
@@ -154,8 +154,8 @@ public class ArrowEntity extends Entity implements Dispensable {
         super.tick();
         if (this.lastPitch == 0.0F && this.lastYaw == 0.0F) {
             float var1 = MathHelper.sqrt(this.velocityX * this.velocityX + this.velocityZ * this.velocityZ);
-            this.lastYaw = this.yaw = (float)(Math.atan2(this.velocityX, this.velocityZ) * 180.0 / (float) Math.PI);
-            this.lastPitch = this.pitch = (float)(Math.atan2(this.velocityY, var1) * 180.0 / (float) Math.PI);
+            this.lastYaw = this.yaw = (float)(MathHelper.fastAtan2(this.velocityX, this.velocityZ) * 180.0 / (float) Math.PI);
+            this.lastPitch = this.pitch = (float)(MathHelper.fastAtan2(this.velocityY, var1) * 180.0 / (float) Math.PI);
         }
 
         BlockPos var18 = new BlockPos(this.blockX, this.blockY, this.blockZ);
@@ -210,7 +210,7 @@ public class ArrowEntity extends Entity implements Dispensable {
                     Box var14 = var12.getShape().grown(var13, var13, var13);
                     HitResult var15 = var14.clip(var20, var5);
                     if (var15 != null) {
-                        double var16 = var20.distanceTo(var15.facePos);
+                        double var16 = var20.squaredDistanceTo(var15.facePos);
                         if (var16 < var9 || var9 == 0.0) {
                             var7 = var12;
                             var9 = var16;
@@ -333,8 +333,8 @@ public class ArrowEntity extends Entity implements Dispensable {
             this.y = this.y + this.velocityY;
             this.z = this.z + this.velocityZ;
             float var28 = MathHelper.sqrt(this.velocityX * this.velocityX + this.velocityZ * this.velocityZ);
-            this.yaw = (float)(Math.atan2(this.velocityX, this.velocityZ) * 180.0 / (float) Math.PI);
-            this.pitch = (float)(Math.atan2(this.velocityY, var28) * 180.0 / (float) Math.PI);
+            this.yaw = (float)(MathHelper.fastAtan2(this.velocityX, this.velocityZ) * 180.0 / (float) Math.PI);
+            this.pitch = (float)(MathHelper.fastAtan2(this.velocityY, var28) * 180.0 / (float) Math.PI);
 
             while (this.pitch - this.lastPitch < -180.0F) {
                 this.lastPitch -= 360.0F;

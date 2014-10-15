@@ -37,6 +37,7 @@ public class ArmorStandEntity extends LivingEntity {
     private boolean invisible;
     private long lastDamageTime;
     private int getDisabledSlots;
+    private boolean marker;
     private Rotation headRotation = DEFAULT_HEAD_ROTATION;
     private Rotation bodyRotation = DEFAULT_BODY_ROTATION;
     private Rotation leftArmRotation = DEFAULT_LEFT_ARM_ROTATION;
@@ -144,6 +145,10 @@ public class ArmorStandEntity extends LivingEntity {
         var1.putInt("DisabledSlots", this.getDisabledSlots);
         var1.putBoolean("NoGravity", this.isNoGravity());
         var1.putBoolean("NoBasePlate", this.isBasePlateVisible());
+        if (this.isMarker()) {
+            var1.putBoolean("Marker", this.isMarker());
+        }
+
         var1.put("Pose", this.getPose());
     }
 
@@ -164,6 +169,8 @@ public class ArmorStandEntity extends LivingEntity {
         this.getDisabledSlots = var1.getInt("DisabledSlots");
         this.setNoGravity(var1.getBoolean("NoGravity"));
         this.setArmsVisible(var1.getBoolean("NoBasePlate"));
+        this.setMarker(var1.getBoolean("Marker"));
+        this.marker = !this.isMarker();
         this.noClip = this.isNoGravity();
         NbtCompound var4 = var1.getCompound("Pose");
         this.setPose(var4);
@@ -522,6 +529,21 @@ public class ArmorStandEntity extends LivingEntity {
         if (!this.rightLegRotation.equals(var6)) {
             this.setRightLegRotation(var6);
         }
+
+        if (this.world.isClient) {
+            boolean var7 = this.isMarker();
+            if (!this.marker && var7) {
+                this.setSize(0.0F, 0.0F);
+            } else {
+                if (!this.marker || var7) {
+                    return;
+                }
+
+                this.setSize(0.5F, 1.975F);
+            }
+
+            this.marker = var7;
+        }
     }
 
     @Override
@@ -608,6 +630,21 @@ public class ArmorStandEntity extends LivingEntity {
 
     public boolean isBasePlateVisible() {
         return (this.syncedData.getByte(10) & 8) != 0;
+    }
+
+    private void setMarker(boolean var1) {
+        byte var2 = this.syncedData.getByte(10);
+        if (var1) {
+            var2 = (byte)(var2 | 16);
+        } else {
+            var2 = (byte)(var2 & -17);
+        }
+
+        this.syncedData.update(10, var2);
+    }
+
+    public boolean isMarker() {
+        return (this.syncedData.getByte(10) & 16) != 0;
     }
 
     public void setHeadRotation(Rotation var1) {

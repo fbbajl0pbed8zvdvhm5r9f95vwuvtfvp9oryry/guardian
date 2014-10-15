@@ -11,6 +11,7 @@ import net.minecraft.block.state.property.EnumProperty;
 import net.minecraft.item.CreativeModeTab;
 import net.minecraft.item.Item;
 import net.minecraft.item.ItemStack;
+import net.minecraft.locale.I18n;
 import net.minecraft.util.math.BlockPos;
 import net.minecraft.util.math.Box;
 import net.minecraft.util.math.Direction;
@@ -41,6 +42,11 @@ public class WallBlock extends Block {
         this.setBlastResistance(var1.blastResistance / 3.0F);
         this.setSounds(var1.sounds);
         this.setCreativeModeTab(CreativeModeTab.BUILDING_BLOCKS);
+    }
+
+    @Override
+    public String getName() {
+        return I18n.translate(this.getTranslationKey() + "." + WallBlock__Variant.NORMAL.getName() + ".name");
     }
 
     @Override

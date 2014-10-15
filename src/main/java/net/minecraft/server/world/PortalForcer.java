@@ -123,7 +123,7 @@ public class PortalForcer {
                 var18 = Direction.WEST;
             }
 
-            Direction var19 = Direction.byIdHorizontal(var1.getLastPortalFacing());
+            Direction var19 = var1.getLastPortalFacing();
             if (var18 != null) {
                 Direction var20 = var18.counterClockwiseY();
                 BlockPos var21 = var9.offset(var18);

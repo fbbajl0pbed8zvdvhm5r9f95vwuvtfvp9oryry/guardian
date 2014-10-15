@@ -6,10 +6,9 @@ import com.google.common.collect.Sets;
 import java.util.AbstractSet;
 import java.util.Iterator;
 import java.util.Set;
-import org.apache.commons.lang3.ClassUtils;
-import org.apache.commons.lang3.ClassUtils.Interfaces;
 
 public class TypeInstanceMultiMap extends AbstractSet {
+    private static final Set ALL_TYPES = Sets.newHashSet();
     private final Multimap byType = HashMultimap.create();
     private final Set types = Sets.newIdentityHashSet();
     private final Class baseType;
@@ -17,10 +16,16 @@ public class TypeInstanceMultiMap extends AbstractSet {
     public TypeInstanceMultiMap(Class var1) {
         this.baseType = var1;
         this.types.add(var1);
+
+        for (Class var3 : ALL_TYPES) {
+            this.addType(var3);
+        }
     }
 
     public void addType(Class var1) {
-        for (Object var3 : this.byType.get(this.findOrThrow(var1, false))) {
+        ALL_TYPES.add(var1);
+
+        for (Object var3 : this.byType.get(this.baseType)) {
             if (var1.isAssignableFrom(var3.getClass())) {
                 this.byType.put(var1, var3);
             }
@@ -29,18 +34,16 @@ public class TypeInstanceMultiMap extends AbstractSet {
         this.types.add(var1);
     }
 
-    protected Class findOrThrow(Class var1, boolean var2) {
-        for (Class var4 : ClassUtils.hierarchy(var1, Interfaces.INCLUDE)) {
-            if (this.types.contains(var4)) {
-                if (var4 == this.baseType && var2) {
-                    this.addType(var1);
-                }
-
-                return var4;
+    protected Class findOrThrow(Class var1) {
+        if (this.baseType.isAssignableFrom(var1)) {
+            if (!this.types.contains(var1)) {
+                this.addType(var1);
             }
-        }
 
-        throw new IllegalArgumentException("Don't know how to search for " + var1);
+            return var1;
+        } else {
+            throw new IllegalArgumentException("Don't know how to search for " + var1);
+        }
     }
 
     @Override

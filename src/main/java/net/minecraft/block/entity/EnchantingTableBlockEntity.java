@@ -51,7 +51,7 @@ public class EnchantingTableBlockEntity extends BlockEntity implements Tickable,
         if (var1 != null) {
             double var2 = var1.x - (this.pos.getX() + 0.5F);
             double var4 = var1.z - (this.pos.getZ() + 0.5F);
-            this.rotation = (float)Math.atan2(var4, var2);
+            this.rotation = (float)MathHelper.fastAtan2(var4, var2);
             this.pageTurningSpeed += 0.1F;
             if (this.pageTurningSpeed < 0.5F || RANDOM.nextInt(40) == 0) {
                 float var6 = this.flip;

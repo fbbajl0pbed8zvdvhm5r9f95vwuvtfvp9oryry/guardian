@@ -30,7 +30,7 @@ class ConnectScreen__04471202 extends Thread {
             }
 
             var1 = InetAddress.getByName(this.f_86280704);
-            ConnectScreen.m_48258290(this.f_42681527, Connection.connect(var1, this.f_76917871));
+            ConnectScreen.m_48258290(this.f_42681527, Connection.connect(var1, this.f_76917871, this.f_42681527.minecraft.options.shouldUseNativeTransport()));
             ConnectScreen.m_92869440(this.f_42681527)
                 .setListener(
                     new ClientLoginNetworkHandler(

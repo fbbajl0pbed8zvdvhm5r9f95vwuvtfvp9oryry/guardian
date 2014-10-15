@@ -16,7 +16,7 @@ final class Bootstrap__45763565 extends DispenseItemBehavior {
         Direction var3 = DispenserBlock.getDirection(var1.getBlockMetadata());
         IPosition var4 = DispenserBlock.getDispensePos(var1);
         double var5 = var4.getX() + var3.getOffsetX() * 0.3F;
-        double var7 = var4.getY() + var3.getOffsetX() * 0.3F;
+        double var7 = var4.getY() + var3.getOffsetY() * 0.3F;
         double var9 = var4.getZ() + var3.getOffsetZ() * 0.3F;
         World var11 = var1.getWorld();
         Random var12 = var11.random;

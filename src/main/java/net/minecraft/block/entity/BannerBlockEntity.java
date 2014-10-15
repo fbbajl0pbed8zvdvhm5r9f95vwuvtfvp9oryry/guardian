@@ -45,9 +45,13 @@ public class BannerBlockEntity extends BlockEntity {
     @Override
     public void writeNbt(NbtCompound var1) {
         super.writeNbt(var1);
-        var1.putInt("Base", this.baseColor);
-        if (this.patternsNbt != null) {
-            var1.put("Patterns", this.patternsNbt);
+        writeNbt(var1, this.baseColor, this.patternsNbt);
+    }
+
+    public static void writeNbt(NbtCompound var0, int var1, NbtList var2) {
+        var0.putInt("Base", var1);
+        if (var2 != null) {
+            var0.put("Patterns", var2);
         }
     }
 
@@ -89,6 +93,26 @@ public class BannerBlockEntity extends BlockEntity {
         return this.patterns;
     }
 
+    public NbtList getPatternsNbt() {
+        return this.patternsNbt;
+    }
+
+    public static void removeLastPattern(ItemStack var0) {
+        NbtCompound var1 = var0.getNbt("BlockEntityTag", false);
+        if (var1 != null && var1.contains("Patterns", 9)) {
+            NbtList var2 = var1.getList("Patterns", 10);
+            if (var2.size() > 0) {
+                var2.removeElement(var2.size() - 1);
+                if (var2.isEmpty()) {
+                    var0.getNbt().remove("BlockEntityTag");
+                    if (var0.getNbt().isEmpty()) {
+                        var0.setNbt(null);
+                    }
+                }
+            }
+        }
+    }
+
     @Environment(EnvType.CLIENT)
     public List getColors() {
         this.setPatterns();
@@ -122,22 +146,6 @@ public class BannerBlockEntity extends BlockEntity {
                             this.colors.add(DyeColor.byMetadata(var4));
                             this.texture = this.texture + var3.getHash() + var4;
                         }
-                    }
-                }
-            }
-        }
-    }
-
-    public static void removeLastPattern(ItemStack var0) {
-        NbtCompound var1 = var0.getNbt("BlockEntityTag", false);
-        if (var1 != null && var1.contains("Patterns", 9)) {
-            NbtList var2 = var1.getList("Patterns", 10);
-            if (var2.size() > 0) {
-                var2.removeElement(var2.size() - 1);
-                if (var2.isEmpty()) {
-                    var0.getNbt().remove("BlockEntityTag");
-                    if (var0.getNbt().isEmpty()) {
-                        var0.setNbt(null);
                     }
                 }
             }

@@ -134,10 +134,10 @@ public class SquidEntity extends WaterMobEntity {
             }
 
             float var2 = MathHelper.sqrt(this.velocityX * this.velocityX + this.velocityZ * this.velocityZ);
-            this.bodyYaw = this.bodyYaw + (-((float)Math.atan2(this.velocityX, this.velocityZ)) * 180.0F / (float) Math.PI - this.bodyYaw) * 0.1F;
+            this.bodyYaw = this.bodyYaw + (-((float)MathHelper.fastAtan2(this.velocityX, this.velocityZ)) * 180.0F / (float) Math.PI - this.bodyYaw) * 0.1F;
             this.yaw = this.bodyYaw;
             this.bodyRoll = (float)(this.bodyRoll + Math.PI * this.rotationSpeed * 1.5);
-            this.bodyPitch = this.bodyPitch + (-((float)Math.atan2(var2, this.velocityY)) * 180.0F / (float) Math.PI - this.bodyPitch) * 0.1F;
+            this.bodyPitch = this.bodyPitch + (-((float)MathHelper.fastAtan2(var2, this.velocityY)) * 180.0F / (float) Math.PI - this.bodyPitch) * 0.1F;
         } else {
             this.tentacleRotation = MathHelper.abs(MathHelper.sin(this.tentacleMovement)) * (float) Math.PI * 0.25F;
             if (!this.world.isClient) {

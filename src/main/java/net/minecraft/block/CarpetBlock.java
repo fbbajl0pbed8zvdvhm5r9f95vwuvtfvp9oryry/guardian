@@ -3,6 +3,7 @@ package net.minecraft.block;
 import java.util.List;
 import net.fabricmc.api.EnvType;
 import net.fabricmc.api.Environment;
+import net.minecraft.block.material.MapColor;
 import net.minecraft.block.material.Material;
 import net.minecraft.block.state.BlockState;
 import net.minecraft.block.state.StateDefinition;
@@ -26,6 +27,11 @@ public class CarpetBlock extends Block {
         this.setTicksRandomly(true);
         this.setCreativeModeTab(CreativeModeTab.DECORATIONS);
         this.updateShape(0);
+    }
+
+    @Override
+    public MapColor getMapColor(BlockState var1) {
+        return ((DyeColor)var1.get(COLOR)).getMapColor();
     }
 
     @Override

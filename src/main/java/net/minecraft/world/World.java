@@ -884,46 +884,46 @@ public abstract class World implements WorldView {
         int var7 = MathHelper.floor(var2.maxY + 1.0);
         int var8 = MathHelper.floor(var2.minZ);
         int var9 = MathHelper.floor(var2.maxZ + 1.0);
+        WorldBorder var10 = this.getWorldBorder();
+        boolean var11 = var1.isOutsideWorldBorder();
+        boolean var12 = this.isWithinBorder(var10, var1);
+        BlockState var13 = Blocks.STONE.defaultState();
 
-        for (int var10 = var4; var10 < var5; var10++) {
-            for (int var11 = var8; var11 < var9; var11++) {
-                if (this.isChunkLoaded(new BlockPos(var10, 64, var11))) {
-                    for (int var12 = var6 - 1; var12 < var7; var12++) {
-                        BlockPos var13 = new BlockPos(var10, var12, var11);
-                        boolean var14 = var1.isOutsideWorldBorder();
-                        boolean var15 = this.isWithinBorder(this.getWorldBorder(), var1);
-                        if (var14 && var15) {
+        for (int var14 = var4; var14 < var5; var14++) {
+            for (int var15 = var8; var15 < var9; var15++) {
+                if (this.isChunkLoaded(new BlockPos(var14, 64, var15))) {
+                    for (int var16 = var6 - 1; var16 < var7; var16++) {
+                        BlockPos var17 = new BlockPos(var14, var16, var15);
+                        if (var11 && var12) {
                             var1.setOutsideWorldBorder(false);
-                        } else if (!var14 && !var15) {
+                        } else if (!var11 && !var12) {
                             var1.setOutsideWorldBorder(true);
                         }
 
-                        BlockState var16;
-                        if (!this.getWorldBorder().contains(var13) && var15) {
-                            var16 = Blocks.STONE.defaultState();
-                        } else {
-                            var16 = this.getBlockState(var13);
+                        BlockState var18 = var13;
+                        if (var10.contains(var17) || !var12) {
+                            var18 = this.getBlockState(var17);
                         }
 
-                        var16.getBlock().addCollisions(this, var13, var16, var2, var3, var1);
+                        var18.getBlock().addCollisions(this, var17, var18, var2, var3, var1);
                     }
                 }
             }
         }
 
-        double var17 = 0.25;
-        List var18 = this.getEntities(var1, var2.grown(var17, var17, var17));
+        double var19 = 0.25;
+        List var20 = this.getEntities(var1, var2.grown(var19, var19, var19));
 
-        for (int var19 = 0; var19 < var18.size(); var19++) {
-            if (var1.rider != var18 && var1.vehicle != var18) {
-                Box var20 = ((Entity)var18.get(var19)).getCollisionShape();
-                if (var20 != null && var20.intersects(var2)) {
-                    var3.add(var20);
+        for (int var21 = 0; var21 < var20.size(); var21++) {
+            if (var1.rider != var20 && var1.vehicle != var20) {
+                Box var22 = ((Entity)var20.get(var21)).getCollisionShape();
+                if (var22 != null && var22.intersects(var2)) {
+                    var3.add(var22);
                 }
 
-                var20 = var1.getCollisionAgainstShape((Entity)var18.get(var19));
-                if (var20 != null && var20.intersects(var2)) {
-                    var3.add(var20);
+                var22 = var1.getCollisionAgainstShape((Entity)var20.get(var21));
+                if (var22 != null && var22.intersects(var2)) {
+                    var3.add(var22);
                 }
             }
         }

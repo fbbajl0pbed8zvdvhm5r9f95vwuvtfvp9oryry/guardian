@@ -7,6 +7,9 @@ import java.util.Collection;
 import java.util.Collections;
 import java.util.List;
 import java.util.Map;
+import java.util.UUID;
+import net.minecraft.entity.Entity;
+import net.minecraft.entity.living.player.PlayerEntity;
 import net.minecraft.scoreboard.criterion.ScoreboardCriterion;
 import net.minecraft.scoreboard.team.Team;
 import net.minecraft.text.Formatting;
@@ -320,6 +323,13 @@ public class Scoreboard {
         }
 
         return displayLocations;
+    }
+
+    public void onEntityRemoved(Entity var1) {
+        if (var1 != null && !(var1 instanceof PlayerEntity)) {
+            UUID var2 = var1.getUuid();
+            this.removeScore(var2.toString(), null);
+        }
     }
 }
 

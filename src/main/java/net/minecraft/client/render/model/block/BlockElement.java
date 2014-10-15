@@ -2,10 +2,10 @@ package net.minecraft.client.render.model.block;
 
 import java.util.Map;
 import java.util.Map.Entry;
-import javax.vecmath.Vector3f;
 import net.fabricmc.api.EnvType;
 import net.fabricmc.api.Environment;
 import net.minecraft.util.math.Direction;
+import org.lwjgl.util.vector.Vector3f;
 
 @Environment(EnvType.CLIENT)
 public class BlockElement {

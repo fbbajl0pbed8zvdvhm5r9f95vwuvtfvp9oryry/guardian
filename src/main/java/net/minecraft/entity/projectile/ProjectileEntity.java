@@ -120,7 +120,7 @@ public abstract class ProjectileEntity extends Entity {
                     Box var11 = var9.getShape().grown(var10, var10, var10);
                     HitResult var12 = var11.clip(var1, var2);
                     if (var12 != null) {
-                        double var13 = var1.distanceTo(var12.facePos);
+                        double var13 = var1.squaredDistanceTo(var12.facePos);
                         if (var13 < var6 || var6 == 0.0) {
                             var4 = var9;
                             var6 = var13;
@@ -141,8 +141,8 @@ public abstract class ProjectileEntity extends Entity {
             this.y = this.y + this.velocityY;
             this.z = this.z + this.velocityZ;
             float var17 = MathHelper.sqrt(this.velocityX * this.velocityX + this.velocityZ * this.velocityZ);
-            this.yaw = (float)(Math.atan2(this.velocityZ, this.velocityX) * 180.0 / (float) Math.PI) + 90.0F;
-            this.pitch = (float)(Math.atan2(var17, this.velocityY) * 180.0 / (float) Math.PI) - 90.0F;
+            this.yaw = (float)(MathHelper.fastAtan2(this.velocityZ, this.velocityX) * 180.0 / (float) Math.PI) + 90.0F;
+            this.pitch = (float)(MathHelper.fastAtan2(var17, this.velocityY) * 180.0 / (float) Math.PI) - 90.0F;
 
             while (this.pitch - this.lastPitch < -180.0F) {
                 this.lastPitch -= 360.0F;

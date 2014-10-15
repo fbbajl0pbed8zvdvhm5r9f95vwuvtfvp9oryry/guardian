@@ -27,7 +27,7 @@ public class ListCommand extends AbstractCommand {
     public void run(CommandSource var1, String[] var2) {
         int var3 = MinecraftServer.getInstance().getPlayerCount();
         var1.sendMessage(new TranslatableText("commands.players.list", var3, MinecraftServer.getInstance().getMaxPlayerCount()));
-        var1.sendMessage(new LiteralText(MinecraftServer.getInstance().getPlayerManager().listNames()));
+        var1.sendMessage(new LiteralText(MinecraftServer.getInstance().getPlayerManager().listNames(var2.length > 0 && "uuids".equalsIgnoreCase(var2[0]))));
         var1.addResult(CommandResults__Type.QUERY_RESULT, var3);
     }
 }

@@ -34,5 +34,10 @@ public class AirBlock extends Block {
     @Override
     public void dropItems(World var1, BlockPos var2, BlockState var3, float var4, int var5) {
     }
+
+    @Override
+    public boolean canBeReplaced(World var1, BlockPos var2) {
+        return true;
+    }
 }
 

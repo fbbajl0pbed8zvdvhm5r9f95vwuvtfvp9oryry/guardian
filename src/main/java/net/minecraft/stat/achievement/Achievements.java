@@ -93,7 +93,7 @@ public class Achievements {
         .setChallenge()
         .register();
     public static AchievementStat EAT_ENCHANTED_GOLDEN_APPLE = new AchievementStat(
-            "achievement.overpowered", "overpowered", 6, 4, Items.GOLDEN_APPLE, CRAFT_BETTER_PICKAXE
+            "achievement.overpowered", "overpowered", 6, 4, new ItemStack(Items.GOLDEN_APPLE, 1, 1), CRAFT_BETTER_PICKAXE
         )
         .setChallenge()
         .register();

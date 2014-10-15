@@ -13,7 +13,7 @@ public class Material {
     public static final Material LEAVES = new Material(MapColor.FOLIAGE).setFlammable().setTranslucent().setDestroyOnPistonMove();
     public static final Material PLANT = new PlantMaterial(MapColor.FOLIAGE).setDestroyOnPistonMove();
     public static final Material REPLACEABLE_PLANT = new PlantMaterial(MapColor.FOLIAGE).setFlammable().setDestroyOnPistonMove().setReplaceable();
-    public static final Material SPONGE = new Material(MapColor.WEB);
+    public static final Material SPONGE = new Material(MapColor.YELLOW);
     public static final Material WOOL = new Material(MapColor.WEB).setFlammable();
     public static final Material FIRE = new AirMaterial(MapColor.AIR).setDestroyOnPistonMove();
     public static final Material SAND = new Material(MapColor.SAND);
