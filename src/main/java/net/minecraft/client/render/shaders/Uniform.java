@@ -3,7 +3,6 @@ package net.minecraft.client.render.shaders;
 import java.nio.Buffer;
 import java.nio.FloatBuffer;
 import java.nio.IntBuffer;
-import javax.vecmath.Matrix4f;
 import net.fabricmc.api.EnvType;
 import net.fabricmc.api.Environment;
 import net.minecraft.client.render.Effect;
@@ -11,6 +10,7 @@ import net.minecraft.client.render.platform.GLX;
 import org.apache.logging.log4j.LogManager;
 import org.apache.logging.log4j.Logger;
 import org.lwjgl.BufferUtils;
+import org.lwjgl.util.vector.Matrix4f;
 
 @Environment(EnvType.CLIENT)
 public class Uniform {

@@ -18,16 +18,20 @@ import net.minecraft.item.ItemStack;
 import net.minecraft.item.Items;
 import net.minecraft.stat.Stats;
 import net.minecraft.util.math.BlockPos;
+import net.minecraft.util.math.Direction;
 import net.minecraft.world.World;
 import net.minecraft.world.WorldView;
 
 public class DoublePlantBlock extends PlantBlock implements Fertilizable {
     public static final EnumProperty VARIANT = EnumProperty.of("variant", DoublePlantBlock__Variant.class);
     public static final EnumProperty HALF = EnumProperty.of("half", DoublePlantBlock__Half.class);
+    public static final EnumProperty FACING = HorizontalFacingBlock.FACING;
 
     public DoublePlantBlock() {
         super(Material.REPLACEABLE_PLANT);
-        this.setDefaultState(this.stateDefinition.any().set(VARIANT, DoublePlantBlock__Variant.SUNFLOWER).set(HALF, DoublePlantBlock__Half.LOWER));
+        this.setDefaultState(
+            this.stateDefinition.any().set(VARIANT, DoublePlantBlock__Variant.SUNFLOWER).set(HALF, DoublePlantBlock__Half.LOWER).set(FACING, Direction.NORTH)
+        );
         this.setStrength(0.0F);
         this.setSounds(GRASS_SOUNDS);
         this.setKey("doublePlant");
@@ -73,7 +77,7 @@ public class DoublePlantBlock extends PlantBlock implements Fertilizable {
             Block var7 = var4 ? this : var1.getBlockState(var5).getBlock();
             Block var8 = var4 ? var1.getBlockState(var6).getBlock() : this;
             if (var7 == this) {
-                var1.setBlockState(var5, Blocks.AIR.defaultState(), 3);
+                var1.setBlockState(var5, Blocks.AIR.defaultState(), 2);
             }
 
             if (var8 == this) {
@@ -238,12 +242,14 @@ public class DoublePlantBlock extends PlantBlock implements Fertilizable {
 
     @Override
     public int getMetadataFromState(BlockState var1) {
-        return var1.get(HALF) == DoublePlantBlock__Half.UPPER ? 8 : ((DoublePlantBlock__Variant)var1.get(VARIANT)).getId();
+        return var1.get(HALF) == DoublePlantBlock__Half.UPPER
+            ? 8 | ((Direction)var1.get(FACING)).getIdHorizontal()
+            : ((DoublePlantBlock__Variant)var1.get(VARIANT)).getId();
     }
 
     @Override
     protected StateDefinition createStateDefinition() {
-        return new StateDefinition(this, HALF, VARIANT);
+        return new StateDefinition(this, HALF, VARIANT, FACING);
     }
 
     @Environment(EnvType.CLIENT)

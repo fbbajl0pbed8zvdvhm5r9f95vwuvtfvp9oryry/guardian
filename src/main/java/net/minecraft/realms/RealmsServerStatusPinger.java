@@ -23,7 +23,7 @@ public class RealmsServerStatusPinger {
     public void pingServer(String var1, RealmsServerPing var2) {
         if (var1 != null && !var1.startsWith("0.0.0.0") && !var1.isEmpty()) {
             RealmsServerAddress var3 = RealmsServerAddress.parseString(var1);
-            Connection var4 = Connection.connect(InetAddress.getByName(var3.getHost()), var3.getPort());
+            Connection var4 = Connection.connect(InetAddress.getByName(var3.getHost()), var3.getPort(), false);
             this.connections.add(var4);
             var4.setListener(new RealmsServerStatusPinger__3352951(this, var2, var4, var1));
 

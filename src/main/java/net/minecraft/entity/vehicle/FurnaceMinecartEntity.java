@@ -63,7 +63,7 @@ public class FurnaceMinecartEntity extends MinecartEntity {
     @Override
     public void dropItems(DamageSource var1) {
         super.dropItems(var1);
-        if (!var1.isExplosive()) {
+        if (!var1.isExplosive() && this.world.getGameRules().getBoolean("doEntityDrops")) {
             this.dropItem(new ItemStack(Blocks.FURNACE, 1), 0.0F);
         }
     }

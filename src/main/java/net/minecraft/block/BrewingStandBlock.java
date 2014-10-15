@@ -20,6 +20,7 @@ import net.minecraft.inventory.menu.InventoryMenu;
 import net.minecraft.item.Item;
 import net.minecraft.item.ItemStack;
 import net.minecraft.item.Items;
+import net.minecraft.locale.I18n;
 import net.minecraft.util.math.BlockPos;
 import net.minecraft.util.math.Box;
 import net.minecraft.util.math.Direction;
@@ -29,11 +30,15 @@ public class BrewingStandBlock extends BlockWithBlockEntity {
     public static final BooleanProperty[] HAS_BOTTLE = new BooleanProperty[]{
         BooleanProperty.of("has_bottle_0"), BooleanProperty.of("has_bottle_1"), BooleanProperty.of("has_bottle_2")
     };
-    private final Random random = new Random();
 
     public BrewingStandBlock() {
         super(Material.IRON);
         this.setDefaultState(this.stateDefinition.any().set(HAS_BOTTLE[0], false).set(HAS_BOTTLE[1], false).set(HAS_BOTTLE[2], false));
+    }
+
+    @Override
+    public String getName() {
+        return I18n.translate("item.brewingStand.name");
     }
 
     @Override

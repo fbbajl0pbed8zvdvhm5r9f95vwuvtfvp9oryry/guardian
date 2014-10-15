@@ -26,7 +26,9 @@ public abstract class InventoryMinecartEntity extends MinecartEntity implements 
     @Override
     public void dropItems(DamageSource var1) {
         super.dropItems(var1);
-        InventoryUtils.dropItems(this.world, this, this);
+        if (this.world.getGameRules().getBoolean("doEntityDrops")) {
+            InventoryUtils.dropItems(this.world, this, this);
+        }
     }
 
     @Override

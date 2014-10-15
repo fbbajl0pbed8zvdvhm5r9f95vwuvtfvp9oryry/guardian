@@ -1,6 +1,7 @@
 package net.minecraft.block;
 
 import java.util.Random;
+import net.minecraft.block.material.MapColor;
 import net.minecraft.block.material.Material;
 import net.minecraft.block.state.BlockState;
 import net.minecraft.entity.Entity;
@@ -13,7 +14,11 @@ import net.minecraft.world.WorldView;
 
 public abstract class AbstractPressurePlateBlock extends Block {
     protected AbstractPressurePlateBlock(Material var1) {
-        super(var1);
+        this(var1, var1.getColor());
+    }
+
+    protected AbstractPressurePlateBlock(Material var1, MapColor var2) {
+        super(var1, var2);
         this.setCreativeModeTab(CreativeModeTab.REDSTONE);
         this.setTicksRandomly(true);
     }

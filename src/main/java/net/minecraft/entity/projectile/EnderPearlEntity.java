@@ -12,6 +12,10 @@ import net.minecraft.world.HitResult;
 import net.minecraft.world.World;
 
 public class EnderPearlEntity extends ThrownEntity {
+    public EnderPearlEntity(World var1) {
+        super(var1);
+    }
+
     public EnderPearlEntity(World var1, LivingEntity var2) {
         super(var1, var2);
     }

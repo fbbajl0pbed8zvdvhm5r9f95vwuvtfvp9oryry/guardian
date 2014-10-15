@@ -1,8 +1,8 @@
 package net.minecraft.client.render.model.block;
 
-import javax.vecmath.Vector3f;
 import net.fabricmc.api.EnvType;
 import net.fabricmc.api.Environment;
+import org.lwjgl.util.vector.Vector3f;
 
 @Environment(EnvType.CLIENT)
 public class ModelTransformation {

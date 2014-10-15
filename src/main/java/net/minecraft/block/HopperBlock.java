@@ -5,6 +5,7 @@ import net.fabricmc.api.EnvType;
 import net.fabricmc.api.Environment;
 import net.minecraft.block.entity.BlockEntity;
 import net.minecraft.block.entity.HopperBlockEntity;
+import net.minecraft.block.material.MapColor;
 import net.minecraft.block.material.Material;
 import net.minecraft.block.state.BlockState;
 import net.minecraft.block.state.StateDefinition;
@@ -29,7 +30,7 @@ public class HopperBlock extends BlockWithBlockEntity {
     public static final BooleanProperty ENABLED = BooleanProperty.of("enabled");
 
     public HopperBlock() {
-        super(Material.IRON);
+        super(Material.IRON, MapColor.STONE);
         this.setDefaultState(this.stateDefinition.any().set(FACING, Direction.DOWN).set(ENABLED, true));
         this.setCreativeModeTab(CreativeModeTab.REDSTONE);
         this.setShape(0.0F, 0.0F, 0.0F, 1.0F, 1.0F, 1.0F);

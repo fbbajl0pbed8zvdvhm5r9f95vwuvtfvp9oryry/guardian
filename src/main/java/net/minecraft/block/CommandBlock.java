@@ -3,6 +3,7 @@ package net.minecraft.block;
 import java.util.Random;
 import net.minecraft.block.entity.BlockEntity;
 import net.minecraft.block.entity.CommandBlockBlockEntity;
+import net.minecraft.block.material.MapColor;
 import net.minecraft.block.material.Material;
 import net.minecraft.block.state.BlockState;
 import net.minecraft.block.state.StateDefinition;
@@ -19,7 +20,7 @@ public class CommandBlock extends BlockWithBlockEntity {
     public static final BooleanProperty TRIGGERED = BooleanProperty.of("triggered");
 
     public CommandBlock() {
-        super(Material.IRON);
+        super(Material.IRON, MapColor.ORANGE);
         this.setDefaultState(this.stateDefinition.any().set(TRIGGERED, false));
     }
 

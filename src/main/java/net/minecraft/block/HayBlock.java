@@ -1,5 +1,6 @@
 package net.minecraft.block;
 
+import net.minecraft.block.material.MapColor;
 import net.minecraft.block.material.Material;
 import net.minecraft.block.state.BlockState;
 import net.minecraft.block.state.StateDefinition;
@@ -14,7 +15,7 @@ import net.minecraft.world.World;
 
 public class HayBlock extends AxisBlock {
     public HayBlock() {
-        super(Material.GRASS);
+        super(Material.GRASS, MapColor.YELLOW);
         this.setDefaultState(this.stateDefinition.any().set(AXIS, Direction__Axis.Y));
         this.setCreativeModeTab(CreativeModeTab.BUILDING_BLOCKS);
     }

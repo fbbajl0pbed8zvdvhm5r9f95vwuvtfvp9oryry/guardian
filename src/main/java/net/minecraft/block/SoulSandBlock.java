@@ -1,5 +1,6 @@
 package net.minecraft.block;
 
+import net.minecraft.block.material.MapColor;
 import net.minecraft.block.material.Material;
 import net.minecraft.block.state.BlockState;
 import net.minecraft.entity.Entity;
@@ -10,7 +11,7 @@ import net.minecraft.world.World;
 
 public class SoulSandBlock extends Block {
     public SoulSandBlock() {
-        super(Material.SAND);
+        super(Material.SAND, MapColor.BROWN);
         this.setCreativeModeTab(CreativeModeTab.BUILDING_BLOCKS);
     }
 

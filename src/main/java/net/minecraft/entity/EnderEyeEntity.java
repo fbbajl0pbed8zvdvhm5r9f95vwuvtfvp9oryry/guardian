@@ -70,8 +70,8 @@ public class EnderEyeEntity extends Entity {
         this.velocityZ = var5;
         if (this.lastPitch == 0.0F && this.lastYaw == 0.0F) {
             float var7 = MathHelper.sqrt(var1 * var1 + var5 * var5);
-            this.lastYaw = this.yaw = (float)(Math.atan2(var1, var5) * 180.0 / (float) Math.PI);
-            this.lastPitch = this.pitch = (float)(Math.atan2(var3, var7) * 180.0 / (float) Math.PI);
+            this.lastYaw = this.yaw = (float)(MathHelper.fastAtan2(var1, var5) * 180.0 / (float) Math.PI);
+            this.lastPitch = this.pitch = (float)(MathHelper.fastAtan2(var3, var7) * 180.0 / (float) Math.PI);
         }
     }
 
@@ -85,8 +85,8 @@ public class EnderEyeEntity extends Entity {
         this.y = this.y + this.velocityY;
         this.z = this.z + this.velocityZ;
         float var1 = MathHelper.sqrt(this.velocityX * this.velocityX + this.velocityZ * this.velocityZ);
-        this.yaw = (float)(Math.atan2(this.velocityX, this.velocityZ) * 180.0 / (float) Math.PI);
-        this.pitch = (float)(Math.atan2(this.velocityY, var1) * 180.0 / (float) Math.PI);
+        this.yaw = (float)(MathHelper.fastAtan2(this.velocityX, this.velocityZ) * 180.0 / (float) Math.PI);
+        this.pitch = (float)(MathHelper.fastAtan2(this.velocityY, var1) * 180.0 / (float) Math.PI);
 
         while (this.pitch - this.lastPitch < -180.0F) {
             this.lastPitch -= 360.0F;
@@ -110,7 +110,7 @@ public class EnderEyeEntity extends Entity {
             double var2 = this.targetX - this.x;
             double var4 = this.targetZ - this.z;
             float var6 = (float)Math.sqrt(var2 * var2 + var4 * var4);
-            float var7 = (float)Math.atan2(var4, var2);
+            float var7 = (float)MathHelper.fastAtan2(var4, var2);
             double var8 = var1 + (var6 - var1) * 0.0025;
             if (var6 < 1.0F) {
                 var8 *= 0.8;

@@ -96,8 +96,8 @@ public abstract class ThrownEntity extends Entity implements Dispensable {
         this.velocityY = var3;
         this.velocityZ = var5;
         float var10 = MathHelper.sqrt(var1 * var1 + var5 * var5);
-        this.lastYaw = this.yaw = (float)(Math.atan2(var1, var5) * 180.0 / (float) Math.PI);
-        this.lastPitch = this.pitch = (float)(Math.atan2(var3, var10) * 180.0 / (float) Math.PI);
+        this.lastYaw = this.yaw = (float)(MathHelper.fastAtan2(var1, var5) * 180.0 / (float) Math.PI);
+        this.lastPitch = this.pitch = (float)(MathHelper.fastAtan2(var3, var10) * 180.0 / (float) Math.PI);
         this.ticksInBlock = 0;
     }
 
@@ -153,7 +153,7 @@ public abstract class ThrownEntity extends Entity implements Dispensable {
                     Box var12 = var10.getShape().grown(var11, var11, var11);
                     HitResult var13 = var12.clip(var1, var2);
                     if (var13 != null) {
-                        double var14 = var1.distanceTo(var13.facePos);
+                        double var14 = var1.squaredDistanceTo(var13.facePos);
                         if (var14 < var6 || var6 == 0.0) {
                             var4 = var10;
                             var6 = var14;
@@ -179,8 +179,8 @@ public abstract class ThrownEntity extends Entity implements Dispensable {
         this.y = this.y + this.velocityY;
         this.z = this.z + this.velocityZ;
         float var18 = MathHelper.sqrt(this.velocityX * this.velocityX + this.velocityZ * this.velocityZ);
-        this.yaw = (float)(Math.atan2(this.velocityX, this.velocityZ) * 180.0 / (float) Math.PI);
-        this.pitch = (float)(Math.atan2(this.velocityY, var18) * 180.0 / (float) Math.PI);
+        this.yaw = (float)(MathHelper.fastAtan2(this.velocityX, this.velocityZ) * 180.0 / (float) Math.PI);
+        this.pitch = (float)(MathHelper.fastAtan2(this.velocityY, var18) * 180.0 / (float) Math.PI);
 
         while (this.pitch - this.lastPitch < -180.0F) {
             this.lastPitch -= 360.0F;
@@ -235,8 +235,8 @@ public abstract class ThrownEntity extends Entity implements Dispensable {
         this.velocityZ = var5;
         if (this.lastPitch == 0.0F && this.lastYaw == 0.0F) {
             float var7 = MathHelper.sqrt(var1 * var1 + var5 * var5);
-            this.lastYaw = this.yaw = (float)(Math.atan2(var1, var5) * 180.0 / (float) Math.PI);
-            this.lastPitch = this.pitch = (float)(Math.atan2(var3, var7) * 180.0 / (float) Math.PI);
+            this.lastYaw = this.yaw = (float)(MathHelper.fastAtan2(var1, var5) * 180.0 / (float) Math.PI);
+            this.lastPitch = this.pitch = (float)(MathHelper.fastAtan2(var3, var7) * 180.0 / (float) Math.PI);
         }
     }
 

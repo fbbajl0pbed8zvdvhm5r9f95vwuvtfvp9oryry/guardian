@@ -13,6 +13,7 @@ import net.minecraft.entity.living.player.PlayerEntity;
 import net.minecraft.item.Item;
 import net.minecraft.item.ItemStack;
 import net.minecraft.item.Items;
+import net.minecraft.locale.I18n;
 import net.minecraft.nbt.NbtCompound;
 import net.minecraft.util.math.BlockPos;
 import net.minecraft.util.math.Box;
@@ -29,6 +30,11 @@ public class BannerBlock extends BlockWithBlockEntity {
         float var1 = 0.25F;
         float var2 = 1.0F;
         this.setShape(0.5F - var1, 0.0F, 0.5F - var1, 0.5F + var1, var2, 0.5F + var1);
+    }
+
+    @Override
+    public String getName() {
+        return I18n.translate("item.banner.white.name");
     }
 
     @Override
@@ -93,17 +99,19 @@ public class BannerBlock extends BlockWithBlockEntity {
     }
 
     @Override
+    public boolean canBePlaced(World var1, BlockPos var2) {
+        return !this.isNeighboringCactus(var1, var2) && super.canBePlaced(var1, var2);
+    }
+
+    @Override
     public void afterMinedByPlayer(World var1, PlayerEntity var2, BlockPos var3, BlockState var4, BlockEntity var5) {
         if (var5 instanceof BannerBlockEntity) {
-            ItemStack var6 = new ItemStack(Items.BANNER, 1, ((BannerBlockEntity)var5).getBase());
-            NbtCompound var7 = new NbtCompound();
-            var5.writeNbt(var7);
-            var7.remove("x");
-            var7.remove("y");
-            var7.remove("z");
-            var7.remove("id");
-            var6.addToNbt("BlockEntityTag", var7);
-            dropItem(var1, var3, var6);
+            BannerBlockEntity var6 = (BannerBlockEntity)var5;
+            ItemStack var7 = new ItemStack(Items.BANNER, 1, ((BannerBlockEntity)var5).getBase());
+            NbtCompound var8 = new NbtCompound();
+            BannerBlockEntity.writeNbt(var8, var6.getBase(), var6.getPatternsNbt());
+            var7.addToNbt("BlockEntityTag", var8);
+            dropItem(var1, var3, var7);
         } else {
             super.afterMinedByPlayer(var1, var2, var3, var4, null);
         }

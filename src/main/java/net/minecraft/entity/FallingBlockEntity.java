@@ -122,12 +122,12 @@ public class FallingBlockEntity extends Entity {
                                     var3.markDirty();
                                 }
                             }
-                        } else if (this.dropping && !this.brokeAnvil && this.world.getGameRules().getBoolean("doTileDrops")) {
+                        } else if (this.dropping && !this.brokeAnvil && this.world.getGameRules().getBoolean("doEntityDrops")) {
                             this.dropItem(new ItemStack(var1, 1, var1.getDropItemMetadata(this.state)), 0.0F);
                         }
                     }
                 } else if (this.fallingTicks > 100 && !this.world.isClient && (var8.getY() < 1 || var8.getY() > 256) || this.fallingTicks > 600) {
-                    if (this.dropping && this.world.getGameRules().getBoolean("doTileDrops")) {
+                    if (this.dropping && this.world.getGameRules().getBoolean("doEntityDrops")) {
                         this.dropItem(new ItemStack(var1, 1, var1.getDropItemMetadata(this.state)), 0.0F);
                     }
 

@@ -7,11 +7,11 @@ import com.google.gson.JsonElement;
 import com.google.gson.JsonObject;
 import com.google.gson.JsonParseException;
 import java.lang.reflect.Type;
-import javax.vecmath.Vector3f;
 import net.fabricmc.api.EnvType;
 import net.fabricmc.api.Environment;
 import net.minecraft.util.JsonUtils;
 import net.minecraft.util.math.MathHelper;
+import org.lwjgl.util.vector.Vector3f;
 
 @Environment(EnvType.CLIENT)
 class ModelTransformation__Serializer implements JsonDeserializer {
@@ -50,7 +50,7 @@ class ModelTransformation__Serializer implements JsonDeserializer {
             var5[var6] = JsonUtils.asFloat(var4.get(var6), var2 + "[" + var6 + "]");
         }
 
-        return new Vector3f(var5);
+        return new Vector3f(var5[0], var5[1], var5[2]);
     }
 }
 

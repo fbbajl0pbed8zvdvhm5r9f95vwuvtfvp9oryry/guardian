@@ -2,7 +2,7 @@ package net.minecraft.block;
 
 import net.minecraft.util.StringSerializable;
 
-enum DoublePlantBlock__Half implements StringSerializable {
+public enum DoublePlantBlock__Half implements StringSerializable {
     UPPER,
     LOWER;
 

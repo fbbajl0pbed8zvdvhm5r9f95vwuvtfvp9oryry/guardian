@@ -23,6 +23,7 @@ import net.minecraft.entity.particle.ParticleType;
 import net.minecraft.item.Item;
 import net.minecraft.item.ItemStack;
 import net.minecraft.item.Items;
+import net.minecraft.locale.I18n;
 import net.minecraft.nbt.NbtCompound;
 import net.minecraft.nbt.NbtUtils;
 import net.minecraft.stat.achievement.Achievements;
@@ -45,6 +46,11 @@ public class SkullBlock extends BlockWithBlockEntity {
         super(Material.DECORATION);
         this.setDefaultState(this.stateDefinition.any().set(FACING, Direction.NORTH).set(NODROP, false));
         this.setShape(0.25F, 0.0F, 0.25F, 0.75F, 0.5F, 0.75F);
+    }
+
+    @Override
+    public String getName() {
+        return I18n.translate("tile.skull.skeleton.name");
     }
 
     @Override

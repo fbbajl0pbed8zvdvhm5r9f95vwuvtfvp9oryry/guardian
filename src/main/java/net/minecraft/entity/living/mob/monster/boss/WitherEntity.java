@@ -130,7 +130,7 @@ public class WitherEntity extends MonsterEntity implements Boss, RangedAttackMob
         }
 
         if (this.velocityX * this.velocityX + this.velocityZ * this.velocityZ > 0.05F) {
-            this.yaw = (float)Math.atan2(this.velocityZ, this.velocityX) * (180.0F / (float)Math.PI) - 90.0F;
+            this.yaw = (float)MathHelper.fastAtan2(this.velocityZ, this.velocityX) * (180.0F / (float)Math.PI) - 90.0F;
         }
 
         super.mobTick();
@@ -155,8 +155,8 @@ public class WitherEntity extends MonsterEntity implements Boss, RangedAttackMob
                 double var12 = var3.y + var3.getEyeHeight() - var28;
                 double var14 = var3.z - var29;
                 double var16 = MathHelper.sqrt(var10 * var10 + var14 * var14);
-                float var18 = (float)(Math.atan2(var14, var10) * 180.0 / (float) Math.PI) - 90.0F;
-                float var19 = (float)(-(Math.atan2(var12, var16) * 180.0 / (float) Math.PI));
+                float var18 = (float)(MathHelper.fastAtan2(var14, var10) * 180.0 / (float) Math.PI) - 90.0F;
+                float var19 = (float)(-(MathHelper.fastAtan2(var12, var16) * 180.0 / (float) Math.PI));
                 this.sideHeadPitches[var21] = this.getNextAngle(this.sideHeadPitches[var21], var19, 40.0F);
                 this.sideHeadYaws[var21] = this.getNextAngle(this.sideHeadYaws[var21], var18, 10.0F);
             } else {

@@ -1,8 +1,11 @@
 package net.minecraft.server.command;
 
+import java.util.List;
 import net.minecraft.entity.Entity;
+import net.minecraft.server.MinecraftServer;
 import net.minecraft.server.command.source.CommandSource;
 import net.minecraft.server.entity.living.player.ServerPlayerEntity;
+import net.minecraft.util.math.BlockPos;
 
 public class KillCommand extends AbstractCommand {
     @Override
@@ -36,6 +39,11 @@ public class KillCommand extends AbstractCommand {
     @Override
     public boolean hasTargetSelectorAt(String[] var1, int var2) {
         return var2 == 0;
+    }
+
+    @Override
+    public List getSuggestions(CommandSource var1, String[] var2, BlockPos var3) {
+        return var2.length == 1 ? suggestMatching(var2, MinecraftServer.getInstance().getPlayerNames()) : null;
     }
 }
 

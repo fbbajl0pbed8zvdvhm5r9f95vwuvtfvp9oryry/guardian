@@ -22,6 +22,7 @@ import net.minecraft.entity.ai.pathing.GroundPathNavigation;
 import net.minecraft.entity.damage.DamageSource;
 import net.minecraft.entity.living.LivingEntity;
 import net.minecraft.entity.living.attribute.EntityAttributes;
+import net.minecraft.entity.living.mob.monster.CreeperEntity;
 import net.minecraft.entity.living.mob.monster.Monster;
 import net.minecraft.entity.living.player.PlayerEntity;
 import net.minecraft.entity.particle.ParticleType;
@@ -92,7 +93,7 @@ public class IronGolemEntity extends GolemEntity {
 
     @Override
     protected void pushAway(Entity var1) {
-        if (var1 instanceof Monster && this.getRandom().nextInt(20) == 0) {
+        if (var1 instanceof Monster && !(var1 instanceof CreeperEntity) && this.getRandom().nextInt(20) == 0) {
             this.setAttackTarget((LivingEntity)var1);
         }
 
@@ -134,7 +135,11 @@ public class IronGolemEntity extends GolemEntity {
 
     @Override
     public boolean canAttack(Class var1) {
-        return this.isPlayerCreated() && PlayerEntity.class.isAssignableFrom(var1) ? false : super.canAttack(var1);
+        if (this.isPlayerCreated() && PlayerEntity.class.isAssignableFrom(var1)) {
+            return false;
+        } else {
+            return var1 == CreeperEntity.class ? false : super.canAttack(var1);
+        }
     }
 
     @Override

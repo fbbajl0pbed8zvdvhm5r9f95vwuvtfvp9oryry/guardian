@@ -3,6 +3,7 @@ package net.minecraft.block;
 import java.util.Random;
 import net.fabricmc.api.EnvType;
 import net.fabricmc.api.Environment;
+import net.minecraft.block.material.MapColor;
 import net.minecraft.block.material.Material;
 import net.minecraft.block.state.BlockState;
 import net.minecraft.entity.FallingBlockEntity;
@@ -16,7 +17,7 @@ import net.minecraft.world.WorldView;
 
 public class DragonEggBlock extends Block {
     public DragonEggBlock() {
-        super(Material.EGG);
+        super(Material.EGG, MapColor.BLACK);
         this.setShape(0.0625F, 0.0F, 0.0625F, 0.9375F, 1.0F, 0.9375F);
     }
 

@@ -71,7 +71,7 @@ public class TntMinecartEntity extends MinecartEntity {
     public void dropItems(DamageSource var1) {
         super.dropItems(var1);
         double var2 = this.velocityX * this.velocityX + this.velocityZ * this.velocityZ;
-        if (!var1.isExplosive()) {
+        if (!var1.isExplosive() && this.world.getGameRules().getBoolean("doEntityDrops")) {
             this.dropItem(new ItemStack(Blocks.TNT, 1), 0.0F);
         }
 

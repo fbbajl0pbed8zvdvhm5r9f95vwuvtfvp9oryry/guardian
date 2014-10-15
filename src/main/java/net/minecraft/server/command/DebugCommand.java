@@ -49,7 +49,11 @@ public class DebugCommand extends AbstractCommand {
             MinecraftServer.getInstance().enableProfiling();
             this.startMillis = MinecraftServer.getTimeMillis();
             this.startTicks = MinecraftServer.getInstance().getTicks();
-        } else if (var2[0].equals("stop")) {
+        } else {
+            if (!var2[0].equals("stop")) {
+                throw new IncorrectUsageException("commands.debug.usage");
+            }
+
             if (var2.length != 1) {
                 throw new IncorrectUsageException("commands.debug.usage");
             }
@@ -65,12 +69,6 @@ public class DebugCommand extends AbstractCommand {
             this.stop(var6, var8);
             MinecraftServer.getInstance().profiler.profiling = false;
             sendSuccess(var1, this, "commands.debug.stop", (float)var6 / 1000.0F, var8);
-        } else if (var2[0].equals("chunk")) {
-            if (var2.length != 4) {
-                throw new IncorrectUsageException("commands.debug.usage");
-            }
-
-            BlockPos var9 = parseBlockPos(var1, var2, 1, true);
         }
     }
 

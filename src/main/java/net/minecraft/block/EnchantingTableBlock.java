@@ -5,6 +5,7 @@ import net.fabricmc.api.EnvType;
 import net.fabricmc.api.Environment;
 import net.minecraft.block.entity.BlockEntity;
 import net.minecraft.block.entity.EnchantingTableBlockEntity;
+import net.minecraft.block.material.MapColor;
 import net.minecraft.block.material.Material;
 import net.minecraft.block.state.BlockState;
 import net.minecraft.entity.living.LivingEntity;
@@ -18,7 +19,7 @@ import net.minecraft.world.World;
 
 public class EnchantingTableBlock extends BlockWithBlockEntity {
     protected EnchantingTableBlock() {
-        super(Material.STONE);
+        super(Material.STONE, MapColor.RED);
         this.setShape(0.0F, 0.0F, 0.0F, 1.0F, 0.75F, 1.0F);
         this.setOpacity(0);
         this.setCreativeModeTab(CreativeModeTab.DECORATIONS);

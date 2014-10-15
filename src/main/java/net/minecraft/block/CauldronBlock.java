@@ -5,6 +5,7 @@ import java.util.Random;
 import net.fabricmc.api.EnvType;
 import net.fabricmc.api.Environment;
 import net.minecraft.block.entity.BannerBlockEntity;
+import net.minecraft.block.material.MapColor;
 import net.minecraft.block.material.Material;
 import net.minecraft.block.state.BlockState;
 import net.minecraft.block.state.StateDefinition;
@@ -29,7 +30,7 @@ public class CauldronBlock extends Block {
     public static final IntegerProperty LEVEL = IntegerProperty.of("level", 0, 3);
 
     public CauldronBlock() {
-        super(Material.IRON);
+        super(Material.IRON, MapColor.STONE);
         this.setDefaultState(this.stateDefinition.any().set(LEVEL, 0));
     }
 

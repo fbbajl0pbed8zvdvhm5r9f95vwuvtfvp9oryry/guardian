@@ -17,7 +17,7 @@ public class TemplePieces__WitchHut extends TemplePieces__ScatteredStructurePiec
     }
 
     public TemplePieces__WitchHut(Random var1, int var2, int var3) {
-        super(var1, var2, 64, var3, 7, 5, 9);
+        super(var1, var2, 64, var3, 7, 7, 9);
     }
 
     @Override

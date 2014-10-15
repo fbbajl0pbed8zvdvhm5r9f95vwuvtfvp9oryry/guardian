@@ -60,8 +60,12 @@ public class ResourcePacks {
     }
 
     private void mkdirs() {
-        if (!this.dir.isDirectory() && (!this.dir.delete() || !this.dir.mkdirs())) {
-            LOGGER.debug("Unable to create resourcepack folder: " + this.dir);
+        if (this.dir.exists()) {
+            if (!this.dir.isDirectory() && (!this.dir.delete() || !this.dir.mkdirs())) {
+                LOGGER.warn("Unable to recreate resourcepack folder, it exists but is not a directory: " + this.dir);
+            }
+        } else if (!this.dir.mkdirs()) {
+            LOGGER.warn("Unable to create resourcepack folder: " + this.dir);
         }
     }
 

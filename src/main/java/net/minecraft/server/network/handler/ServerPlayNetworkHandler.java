@@ -862,7 +862,12 @@ public class ServerPlayNetworkHandler implements ServerPlayPacketHandler, Tickab
                 return;
             }
 
-            System.arraycopy(var1.getLines(), 0, var5.lines, 0, 4);
+            Text[] var6 = var1.getLines();
+
+            for (int var7 = 0; var7 < var6.length; var7++) {
+                var5.lines[var7] = new LiteralText(var6[var7].getString());
+            }
+
             var5.markDirty();
             var2.notifyBlockChanged(var3);
         }

@@ -3,6 +3,7 @@ package net.minecraft.block;
 import java.util.List;
 import net.fabricmc.api.EnvType;
 import net.fabricmc.api.Environment;
+import net.minecraft.block.material.MapColor;
 import net.minecraft.block.material.Material;
 import net.minecraft.block.state.BlockState;
 import net.minecraft.block.state.StateDefinition;
@@ -23,6 +24,11 @@ public class DirtBlock extends Block {
         super(Material.DIRT);
         this.setDefaultState(this.stateDefinition.any().set(VARIANT, DirtBlock__Variant.DIRT).set(SNOWY, false));
         this.setCreativeModeTab(CreativeModeTab.BUILDING_BLOCKS);
+    }
+
+    @Override
+    public MapColor getMapColor(BlockState var1) {
+        return ((DirtBlock__Variant)var1.get(VARIANT)).getColor();
     }
 
     @Override

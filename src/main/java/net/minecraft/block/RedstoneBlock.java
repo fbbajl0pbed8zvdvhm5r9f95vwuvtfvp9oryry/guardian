@@ -1,16 +1,15 @@
 package net.minecraft.block;
 
 import net.minecraft.block.material.MapColor;
+import net.minecraft.block.material.Material;
 import net.minecraft.block.state.BlockState;
-import net.minecraft.item.CreativeModeTab;
 import net.minecraft.util.math.BlockPos;
 import net.minecraft.util.math.Direction;
 import net.minecraft.world.WorldView;
 
-public class RedstoneBlock extends MineralBlock {
-    public RedstoneBlock(MapColor var1) {
-        super(var1);
-        this.setCreativeModeTab(CreativeModeTab.REDSTONE);
+public class RedstoneBlock extends Block {
+    public RedstoneBlock(Material var1, MapColor var2) {
+        super(var1, var2);
     }
 
     @Override

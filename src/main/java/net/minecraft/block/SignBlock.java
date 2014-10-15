@@ -76,5 +76,10 @@ public class SignBlock extends BlockWithBlockEntity {
     public Item getPickItem(World var1, BlockPos var2) {
         return Items.SIGN;
     }
+
+    @Override
+    public boolean canBePlaced(World var1, BlockPos var2) {
+        return !this.isNeighboringCactus(var1, var2) && super.canBePlaced(var1, var2);
+    }
 }
 

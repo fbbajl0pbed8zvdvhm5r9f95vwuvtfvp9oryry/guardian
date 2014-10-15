@@ -1,10 +1,12 @@
 package net.minecraft.entity.ai.pathing;
 
+import java.util.List;
 import net.minecraft.entity.Entity;
 import net.minecraft.entity.living.attribute.EntityAttributeInstance;
 import net.minecraft.entity.living.attribute.EntityAttributes;
 import net.minecraft.entity.living.mob.MobEntity;
 import net.minecraft.util.math.BlockPos;
+import net.minecraft.util.math.Box;
 import net.minecraft.util.math.MathHelper;
 import net.minecraft.util.math.Vec3d;
 import net.minecraft.world.World;
@@ -130,9 +132,18 @@ public abstract class PathNavigation {
             }
 
             if (!this.isDone()) {
-                Vec3d var3 = this.path.getCurrentPos(this.mob);
-                if (var3 != null) {
-                    this.mob.getMovementControl().update(var3.x, var3.y, var3.z, this.speed);
+                Vec3d var8 = this.path.getCurrentPos(this.mob);
+                if (var8 != null) {
+                    Box var9 = new Box(var8.x, var8.y, var8.z, var8.x, var8.y, var8.z).grown(0.5, 0.5, 0.5);
+                    List var3 = this.world.getCollisions(this.mob, var9.expanded(0.0, -1.0, 0.0));
+                    double var4 = -1.0;
+                    var9 = var9.moved(0.0, 1.0, 0.0);
+
+                    for (Box var7 : var3) {
+                        var4 = var7.intersectY(var9, var4);
+                    }
+
+                    this.mob.getMovementControl().update(var8.x, var8.y + var4, var8.z, this.speed);
                 }
             }
         }

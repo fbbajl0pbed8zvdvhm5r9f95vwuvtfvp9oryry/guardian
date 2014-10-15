@@ -38,7 +38,7 @@ public class SnooperScreen extends Screen {
             var2.add(var4);
         }
 
-        this.description = var2.toArray(new String[0]);
+        this.description = var2.toArray(new String[var2.size()]);
         this.snooperKeys.clear();
         this.snooperValues.clear();
         this.buttons

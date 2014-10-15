@@ -11,6 +11,7 @@ import net.minecraft.entity.living.player.PlayerEntity;
 import net.minecraft.entity.particle.ParticleType;
 import net.minecraft.item.Item;
 import net.minecraft.item.Items;
+import net.minecraft.locale.I18n;
 import net.minecraft.util.math.BlockPos;
 import net.minecraft.util.math.Direction;
 import net.minecraft.world.World;
@@ -23,6 +24,11 @@ public class RepeaterBlock extends DiodeBlock {
     protected RepeaterBlock(boolean var1) {
         super(var1);
         this.setDefaultState(this.stateDefinition.any().set(FACING, Direction.NORTH).set(DELAY, 1).set(LOCKED, false));
+    }
+
+    @Override
+    public String getName() {
+        return I18n.translate("item.diode.name");
     }
 
     @Override

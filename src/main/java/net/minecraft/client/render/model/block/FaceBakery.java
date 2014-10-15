@@ -1,9 +1,5 @@
 package net.minecraft.client.render.model.block;
 
-import javax.vecmath.AxisAngle4d;
-import javax.vecmath.Matrix4d;
-import javax.vecmath.Vector3d;
-import javax.vecmath.Vector3f;
 import net.fabricmc.api.EnvType;
 import net.fabricmc.api.Environment;
 import net.minecraft.client.render.block.BlockFace;
@@ -15,11 +11,14 @@ import net.minecraft.client.resource.model.ModelRotation;
 import net.minecraft.util.math.Direction;
 import net.minecraft.util.math.MathHelper;
 import net.minecraft.util.math.Vec3i;
+import org.lwjgl.util.vector.Matrix4f;
+import org.lwjgl.util.vector.Vector3f;
+import org.lwjgl.util.vector.Vector4f;
 
 @Environment(EnvType.CLIENT)
 public class FaceBakery {
-    private static final double SCALE_22_5_DEGREES = 1.0 / Math.cos(Math.PI / 8) - 1.0;
-    private static final double SCALE_45_DEGREES = 1.0 / Math.cos(Math.PI / 4) - 1.0;
+    private static final float SCALE_22_5_DEGREES = 1.0F / (float)Math.cos((float) (Math.PI / 8)) - 1.0F;
+    private static final float SCALE_45_DEGREES = 1.0F / (float)Math.cos((float) (Math.PI / 4)) - 1.0F;
 
     public BakedQuad bakeQuad(
         Vector3f var1,
@@ -106,38 +105,38 @@ public class FaceBakery {
         Direction var11 = var7.clockwise(var3);
         int var12 = var10 ? this.getShadeValue(var11) : -1;
         BlockFace__Vertex var13 = BlockFace.byDirection(var3).getVertex(var2);
-        Vector3d var14 = new Vector3d(var5[var13.x], var5[var13.y], var5[var13.z]);
+        Vector3f var14 = new Vector3f(var5[var13.x], var5[var13.y], var5[var13.z]);
         this.applyElementRotation(var14, var8);
         int var15 = this.applyModelRotation(var14, var3, var2, var7, var9);
         this.fillVertex(var1, var15, var2, var14, var12, var6, var4.textureCoords);
     }
 
-    private void fillVertex(int[] var1, int var2, int var3, Vector3d var4, int var5, TextureAtlasSprite var6, BlockElementTexture var7) {
+    private void fillVertex(int[] var1, int var2, int var3, Vector3f var4, int var5, TextureAtlasSprite var6, BlockElementTexture var7) {
         int var8 = var2 * 7;
-        var1[var8] = Float.floatToRawIntBits((float)var4.x);
-        var1[var8 + 1] = Float.floatToRawIntBits((float)var4.y);
-        var1[var8 + 2] = Float.floatToRawIntBits((float)var4.z);
+        var1[var8] = Float.floatToRawIntBits(var4.x);
+        var1[var8 + 1] = Float.floatToRawIntBits(var4.y);
+        var1[var8 + 2] = Float.floatToRawIntBits(var4.z);
         var1[var8 + 3] = var5;
         var1[var8 + 4] = Float.floatToRawIntBits(var6.getU(var7.getU(var3)));
         var1[var8 + 4 + 1] = Float.floatToRawIntBits(var6.getV(var7.getV(var3)));
     }
 
-    private void applyElementRotation(Vector3d var1, BlockElementRotation var2) {
+    private void applyElementRotation(Vector3f var1, BlockElementRotation var2) {
         if (var2 != null) {
-            Matrix4d var3 = this.identityMatrix();
-            Vector3d var4 = new Vector3d(0.0, 0.0, 0.0);
+            Matrix4f var3 = this.identityMatrix();
+            Vector3f var4 = new Vector3f(0.0F, 0.0F, 0.0F);
             switch (var2.axis) {
                 case X:
-                    var3.mul(this.getRotationMatrix(new AxisAngle4d(1.0, 0.0, 0.0, var2.angle * (Math.PI / 180.0))));
-                    var4.set(0.0, 1.0, 1.0);
+                    Matrix4f.rotate(var2.angle * (float) (Math.PI / 180.0), new Vector3f(1.0F, 0.0F, 0.0F), var3, var3);
+                    var4.set(0.0F, 1.0F, 1.0F);
                     break;
                 case Y:
-                    var3.mul(this.getRotationMatrix(new AxisAngle4d(0.0, 1.0, 0.0, var2.angle * (Math.PI / 180.0))));
-                    var4.set(1.0, 0.0, 1.0);
+                    Matrix4f.rotate(var2.angle * (float) (Math.PI / 180.0), new Vector3f(0.0F, 1.0F, 0.0F), var3, var3);
+                    var4.set(1.0F, 0.0F, 1.0F);
                     break;
                 case Z:
-                    var3.mul(this.getRotationMatrix(new AxisAngle4d(0.0, 0.0, 1.0, var2.angle * (Math.PI / 180.0))));
-                    var4.set(1.0, 1.0, 0.0);
+                    Matrix4f.rotate(var2.angle * (float) (Math.PI / 180.0), new Vector3f(0.0F, 0.0F, 1.0F), var3, var3);
+                    var4.set(1.0F, 1.0F, 0.0F);
             }
 
             if (var2.rescale) {
@@ -147,41 +146,35 @@ public class FaceBakery {
                     var4.scale(SCALE_45_DEGREES);
                 }
 
-                var4.add(new Vector3d(1.0, 1.0, 1.0));
+                Vector3f.add(var4, new Vector3f(1.0F, 1.0F, 1.0F), var4);
             } else {
-                var4.set(new Vector3d(1.0, 1.0, 1.0));
+                var4.set(1.0F, 1.0F, 1.0F);
             }
 
-            this.rotateVertex(var1, new Vector3d(var2.origin), var3, var4);
+            this.rotateVertex(var1, new Vector3f(var2.origin), var3, var4);
         }
     }
 
-    public int applyModelRotation(Vector3d var1, Direction var2, int var3, ModelRotation var4, boolean var5) {
+    public int applyModelRotation(Vector3f var1, Direction var2, int var3, ModelRotation var4, boolean var5) {
         if (var4 == ModelRotation.X0_Y0) {
             return var3;
         }
 
-        this.rotateVertex(var1, new Vector3d(0.5, 0.5, 0.5), var4.getRotationVector(), new Vector3d(1.0, 1.0, 1.0));
+        this.rotateVertex(var1, new Vector3f(0.5F, 0.5F, 0.5F), var4.getRotationVector(), new Vector3f(1.0F, 1.0F, 1.0F));
         return var4.apply(var2, var3);
     }
 
-    private void rotateVertex(Vector3d var1, Vector3d var2, Matrix4d var3, Vector3d var4) {
-        var1.sub(var2);
-        var3.transform(var1);
-        var1.x = var1.x * var4.x;
-        var1.y = var1.y * var4.y;
-        var1.z = var1.z * var4.z;
-        var1.add(var2);
+    private void rotateVertex(Vector3f var1, Vector3f var2, Matrix4f var3, Vector3f var4) {
+        Vector4f var5 = new Vector4f(var1.x - var2.x, var1.y - var2.y, var1.z - var2.z, 1.0F);
+        Matrix4f.transform(var3, var5, var5);
+        var5.x = var5.x * var4.x;
+        var5.y = var5.y * var4.y;
+        var5.z = var5.z * var4.z;
+        var1.set(var5.x + var2.x, var5.y + var2.y, var5.z + var2.z);
     }
 
-    private Matrix4d getRotationMatrix(AxisAngle4d var1) {
-        Matrix4d var2 = this.identityMatrix();
-        var2.setRotation(var1);
-        return var2;
-    }
-
-    private Matrix4d identityMatrix() {
-        Matrix4d var1 = new Matrix4d();
+    private Matrix4f identityMatrix() {
+        Matrix4f var1 = new Matrix4f();
         var1.setIdentity();
         return var1;
     }
@@ -193,24 +186,27 @@ public class FaceBakery {
         Vector3f var4 = new Vector3f();
         Vector3f var5 = new Vector3f();
         Vector3f var6 = new Vector3f();
-        var4.sub(var1, var2);
-        var5.sub(var3, var2);
-        var6.cross(var5, var4);
-        var6.normalize();
-        Direction var7 = null;
-        float var8 = 0.0F;
+        Vector3f.sub(var1, var2, var4);
+        Vector3f.sub(var3, var2, var5);
+        Vector3f.cross(var5, var4, var6);
+        float var7 = (float)Math.sqrt(var6.x * var6.x + var6.y * var6.y + var6.z * var6.z);
+        var6.x /= var7;
+        var6.y /= var7;
+        var6.z /= var7;
+        Direction var8 = null;
+        float var9 = 0.0F;
 
-        for (Direction var12 : Direction.values()) {
-            Vec3i var13 = var12.getNormal();
-            Vector3f var14 = new Vector3f(var13.getX(), var13.getY(), var13.getZ());
-            float var15 = var6.dot(var14);
-            if (var15 >= 0.0F && var15 > var8) {
-                var8 = var15;
-                var7 = var12;
+        for (Direction var13 : Direction.values()) {
+            Vec3i var14 = var13.getNormal();
+            Vector3f var15 = new Vector3f(var14.getX(), var14.getY(), var14.getZ());
+            float var16 = Vector3f.dot(var6, var15);
+            if (var16 >= 0.0F && var16 > var9) {
+                var9 = var16;
+                var8 = var13;
             }
         }
 
-        return var7 == null ? Direction.UP : var7;
+        return var8 == null ? Direction.UP : var8;
     }
 
     public void calculateTextureCoords(int[] var1, Direction var2, BlockElementTexture var3, TextureAtlasSprite var4) {

@@ -44,5 +44,9 @@ public abstract class BlockEntityRenderer {
     public TextRenderer getTextRenderer() {
         return this.dispatcher.getTextRenderer();
     }
+
+    public boolean shouldRenderOffScreen() {
+        return false;
+    }
 }
 

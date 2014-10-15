@@ -1,6 +1,5 @@
 package net.minecraft.block;
 
-import java.util.Random;
 import net.minecraft.block.entity.BlockEntity;
 import net.minecraft.block.entity.ChestBlockEntity;
 import net.minecraft.block.material.Material;
@@ -30,7 +29,6 @@ import net.minecraft.world.WorldView;
 
 public class ChestBlock extends BlockWithBlockEntity {
     public static final DirectionProperty FACING = DirectionProperty.of("facing", Direction__Plane.HORIZONTAL);
-    private final Random random = new Random();
     public final int type;
 
     protected ChestBlock(int var1) {

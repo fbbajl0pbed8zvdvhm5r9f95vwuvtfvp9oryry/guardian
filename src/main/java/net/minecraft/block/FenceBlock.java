@@ -3,6 +3,7 @@ package net.minecraft.block;
 import java.util.List;
 import net.fabricmc.api.EnvType;
 import net.fabricmc.api.Environment;
+import net.minecraft.block.material.MapColor;
 import net.minecraft.block.material.Material;
 import net.minecraft.block.state.BlockState;
 import net.minecraft.block.state.StateDefinition;
@@ -24,7 +25,11 @@ public class FenceBlock extends Block {
     public static final BooleanProperty WEST = BooleanProperty.of("west");
 
     public FenceBlock(Material var1) {
-        super(var1);
+        this(var1, var1.getColor());
+    }
+
+    public FenceBlock(Material var1, MapColor var2) {
+        super(var1, var2);
         this.setDefaultState(this.stateDefinition.any().set(NORTH, false).set(EAST, false).set(SOUTH, false).set(WEST, false));
         this.setCreativeModeTab(CreativeModeTab.DECORATIONS);
     }

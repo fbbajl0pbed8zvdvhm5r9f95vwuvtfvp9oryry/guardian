@@ -30,6 +30,11 @@ public class SilverfishEntity extends MonsterEntity {
     }
 
     @Override
+    public double getRideHeight() {
+        return 0.2;
+    }
+
+    @Override
     public float getEyeHeight() {
         return 0.1F;
     }

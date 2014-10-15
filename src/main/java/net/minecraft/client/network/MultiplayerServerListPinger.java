@@ -28,7 +28,7 @@ public class MultiplayerServerListPinger {
 
     public void add(ServerListEntry var1) {
         ServerAddress var2 = ServerAddress.parse(var1.ip);
-        Connection var3 = Connection.connect(InetAddress.getByName(var2.getAddress()), var2.getPort());
+        Connection var3 = Connection.connect(InetAddress.getByName(var2.getAddress()), var2.getPort(), false);
         this.clientConnectionList.add(var3);
         var1.motd = "Pinging...";
         var1.ping = -1L;

@@ -28,7 +28,6 @@ public class SpiderEntity extends MonsterEntity {
         super(var1);
         this.setSize(1.4F, 0.9F);
         this.goalSelector.addGoal(1, new SwimGoal(this));
-        this.goalSelector.addGoal(2, this.fleeExplodingCreeperGoal);
         this.goalSelector.addGoal(3, new PounceAtTargetGoal(this, 0.4F));
         this.goalSelector.addGoal(4, new SpiderEntity__SpiderAttackGoal(this, PlayerEntity.class));
         this.goalSelector.addGoal(4, new SpiderEntity__SpiderAttackGoal(this, IronGolemEntity.class));
@@ -38,6 +37,11 @@ public class SpiderEntity extends MonsterEntity {
         this.targetSelector.addGoal(1, new RevengeGoal(this, false));
         this.targetSelector.addGoal(2, new SpiderEntity__TargetGoal(this, PlayerEntity.class));
         this.targetSelector.addGoal(3, new SpiderEntity__TargetGoal(this, IronGolemEntity.class));
+    }
+
+    @Override
+    public double getMountHeight() {
+        return this.height * 0.5F;
     }
 
     @Override

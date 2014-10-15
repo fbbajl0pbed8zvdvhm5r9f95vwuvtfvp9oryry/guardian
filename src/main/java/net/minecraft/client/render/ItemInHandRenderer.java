@@ -128,8 +128,10 @@ public class ItemInHandRenderer {
         EntityRenderer var2 = this.dispatcher.getRenderer(this.minecraft.player);
         PlayerRenderer var3 = (PlayerRenderer)var2;
         if (!var1.isInvisible()) {
+            GlStateManager.disableCull();
             this.renderRightArm(var3);
             this.renderLeftArm(var3);
+            GlStateManager.enableCull();
         }
     }
 
@@ -193,8 +195,10 @@ public class ItemInHandRenderer {
         GlStateManager.scalef(1.0F, 1.0F, 1.0F);
         GlStateManager.translatef(5.6F, 0.0F, 0.0F);
         EntityRenderer var9 = this.dispatcher.getRenderer(this.minecraft.player);
+        GlStateManager.disableCull();
         PlayerRenderer var10 = (PlayerRenderer)var9;
         var10.renderRightHand(this.minecraft.player);
+        GlStateManager.enableCull();
     }
 
     private void applyArmSwing(float var1) {

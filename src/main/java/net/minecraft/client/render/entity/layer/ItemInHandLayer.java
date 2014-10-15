@@ -51,6 +51,10 @@ public class ItemInHandLayer implements EntityRenderLayer {
                 GlStateManager.scalef(-var12, -var12, var12);
             }
 
+            if (var1.isSneaking()) {
+                GlStateManager.translatef(0.0F, 0.203125F, 0.0F);
+            }
+
             var11.getItemInHandRenderer().render(var1, var9, ModelTransformations__Type.THIRD_PERSON);
             GlStateManager.popMatrix();
         }

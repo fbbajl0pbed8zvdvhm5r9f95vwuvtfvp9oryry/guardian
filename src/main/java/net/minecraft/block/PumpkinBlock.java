@@ -1,5 +1,7 @@
 package net.minecraft.block;
 
+import com.google.common.base.Predicate;
+import net.minecraft.block.material.MapColor;
 import net.minecraft.block.material.Material;
 import net.minecraft.block.pattern.BlockPattern;
 import net.minecraft.block.pattern.BlockPatternBuilder;
@@ -22,9 +24,10 @@ public class PumpkinBlock extends HorizontalFacingBlock {
     private BlockPattern snowGolemPattern;
     private BlockPattern ironGolemBodyPattern;
     private BlockPattern ironGolemPattern;
+    private static final Predicate IS_GOLEM_BLOCK = new PumpkinBlock__3280531();
 
     protected PumpkinBlock() {
-        super(Material.PUMPKIN);
+        super(Material.PUMPKIN, MapColor.ORANGE);
         this.setDefaultState(this.stateDefinition.any().set(FACING, Direction.NORTH));
         this.setTicksRandomly(true);
         this.setCreativeModeTab(CreativeModeTab.BUILDING_BLOCKS);
@@ -143,7 +146,7 @@ public class PumpkinBlock extends HorizontalFacingBlock {
         if (this.snowGolemPattern == null) {
             this.snowGolemPattern = BlockPatternBuilder.start()
                 .aisle("^", "#", "#")
-                .with('^', BlockPointer.hasState(BlockStatePredicate.of(Blocks.PUMPKIN)))
+                .with('^', BlockPointer.hasState(IS_GOLEM_BLOCK))
                 .with('#', BlockPointer.hasState(BlockStatePredicate.of(Blocks.SNOW)))
                 .build();
         }
@@ -167,7 +170,7 @@ public class PumpkinBlock extends HorizontalFacingBlock {
         if (this.ironGolemPattern == null) {
             this.ironGolemPattern = BlockPatternBuilder.start()
                 .aisle("~^~", "###", "~#~")
-                .with('^', BlockPointer.hasState(BlockStatePredicate.of(Blocks.PUMPKIN)))
+                .with('^', BlockPointer.hasState(IS_GOLEM_BLOCK))
                 .with('#', BlockPointer.hasState(BlockStatePredicate.of(Blocks.IRON_BLOCK)))
                 .with('~', BlockPointer.hasState(BlockStatePredicate.of(Blocks.AIR)))
                 .build();

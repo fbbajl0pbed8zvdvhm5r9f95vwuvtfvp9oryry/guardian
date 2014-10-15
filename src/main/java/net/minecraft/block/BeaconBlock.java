@@ -4,6 +4,7 @@ import net.fabricmc.api.EnvType;
 import net.fabricmc.api.Environment;
 import net.minecraft.block.entity.BeaconBlockEntity;
 import net.minecraft.block.entity.BlockEntity;
+import net.minecraft.block.material.MapColor;
 import net.minecraft.block.material.Material;
 import net.minecraft.block.state.BlockState;
 import net.minecraft.client.render.block.BlockLayer;
@@ -18,7 +19,7 @@ import net.minecraft.world.World;
 
 public class BeaconBlock extends BlockWithBlockEntity {
     public BeaconBlock() {
-        super(Material.GLASS);
+        super(Material.GLASS, MapColor.DIAMOND);
         this.setStrength(3.0F);
         this.setCreativeModeTab(CreativeModeTab.MISC);
     }

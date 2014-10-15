@@ -39,36 +39,37 @@ public class WitchItemInHandLayer implements EntityRenderLayer {
             Item var13 = var9.getItem();
             Minecraft var11 = Minecraft.getInstance();
             if (var13 instanceof BlockItem && var11.getBlockRenderDispatcher().isItem3d(Block.byItem(var13), var9.getMetadata())) {
-                GlStateManager.translatef(0.0F, 0.1875F, -0.3125F);
-                GlStateManager.rotatef(20.0F, 1.0F, 0.0F, 0.0F);
-                GlStateManager.rotatef(45.0F, 0.0F, 1.0F, 0.0F);
+                GlStateManager.translatef(0.0F, 0.0625F, -0.25F);
+                GlStateManager.rotatef(30.0F, 1.0F, 0.0F, 0.0F);
+                GlStateManager.rotatef(-5.0F, 0.0F, 1.0F, 0.0F);
                 float var16 = 0.375F;
                 GlStateManager.scalef(var16, -var16, var16);
             } else if (var13 == Items.BOW) {
-                GlStateManager.translatef(0.0F, 0.125F, 0.3125F);
-                GlStateManager.rotatef(-20.0F, 0.0F, 1.0F, 0.0F);
+                GlStateManager.translatef(0.0F, 0.125F, -0.125F);
+                GlStateManager.rotatef(-45.0F, 0.0F, 1.0F, 0.0F);
                 float var12 = 0.625F;
                 GlStateManager.scalef(var12, -var12, var12);
                 GlStateManager.rotatef(-100.0F, 1.0F, 0.0F, 0.0F);
-                GlStateManager.rotatef(45.0F, 0.0F, 1.0F, 0.0F);
+                GlStateManager.rotatef(-20.0F, 0.0F, 1.0F, 0.0F);
             } else if (var13.isHandheld()) {
                 if (var13.shouldRotate()) {
                     GlStateManager.rotatef(180.0F, 0.0F, 0.0F, 1.0F);
-                    GlStateManager.translatef(0.0F, -0.125F, 0.0F);
+                    GlStateManager.translatef(0.0F, -0.0625F, 0.0F);
                 }
 
                 this.parent.glTranslate();
+                GlStateManager.translatef(0.0625F, -0.125F, 0.0F);
                 float var14 = 0.625F;
                 GlStateManager.scalef(var14, -var14, var14);
-                GlStateManager.rotatef(-100.0F, 1.0F, 0.0F, 0.0F);
-                GlStateManager.rotatef(45.0F, 0.0F, 1.0F, 0.0F);
+                GlStateManager.rotatef(0.0F, 1.0F, 0.0F, 0.0F);
+                GlStateManager.rotatef(0.0F, 0.0F, 1.0F, 0.0F);
             } else {
-                GlStateManager.translatef(0.25F, 0.1875F, -0.1875F);
-                float var15 = 0.375F;
+                GlStateManager.translatef(0.1875F, 0.1875F, 0.0F);
+                float var15 = 0.875F;
                 GlStateManager.scalef(var15, var15, var15);
-                GlStateManager.rotatef(60.0F, 0.0F, 0.0F, 1.0F);
-                GlStateManager.rotatef(-90.0F, 1.0F, 0.0F, 0.0F);
-                GlStateManager.rotatef(20.0F, 0.0F, 0.0F, 1.0F);
+                GlStateManager.rotatef(-20.0F, 0.0F, 0.0F, 1.0F);
+                GlStateManager.rotatef(-60.0F, 1.0F, 0.0F, 0.0F);
+                GlStateManager.rotatef(-30.0F, 0.0F, 0.0F, 1.0F);
             }
 
             GlStateManager.rotatef(-15.0F, 1.0F, 0.0F, 0.0F);

@@ -5,16 +5,43 @@ class LogBlock__0124130 {
     static {
         try {
             f_6154135[AbstractLogBlock__LogAxis.X.ordinal()] = 1;
-        } catch (NoSuchFieldError var3) {
+        } catch (NoSuchFieldError var8) {
         }
 
         try {
             f_6154135[AbstractLogBlock__LogAxis.Z.ordinal()] = 2;
-        } catch (NoSuchFieldError var2) {
+        } catch (NoSuchFieldError var7) {
         }
 
         try {
             f_6154135[AbstractLogBlock__LogAxis.NONE.ordinal()] = 3;
+        } catch (NoSuchFieldError var6) {
+        }
+
+        try {
+            f_6154135[AbstractLogBlock__LogAxis.Y.ordinal()] = 4;
+        } catch (NoSuchFieldError var5) {
+        }
+
+        f_1884024 = new int[PlanksBlock__Variant.values().length];
+
+        try {
+            f_1884024[PlanksBlock__Variant.OAK.ordinal()] = 1;
+        } catch (NoSuchFieldError var4) {
+        }
+
+        try {
+            f_1884024[PlanksBlock__Variant.SPRUCE.ordinal()] = 2;
+        } catch (NoSuchFieldError var3) {
+        }
+
+        try {
+            f_1884024[PlanksBlock__Variant.BIRCH.ordinal()] = 3;
+        } catch (NoSuchFieldError var2) {
+        }
+
+        try {
+            f_1884024[PlanksBlock__Variant.JUNGLE.ordinal()] = 4;
         } catch (NoSuchFieldError var1) {
         }
     }

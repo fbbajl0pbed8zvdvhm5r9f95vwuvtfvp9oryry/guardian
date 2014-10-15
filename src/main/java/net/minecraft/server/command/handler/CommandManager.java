@@ -1,6 +1,7 @@
 package net.minecraft.server.command.handler;
 
 import net.minecraft.entity.living.player.PlayerEntity;
+import net.minecraft.server.Console;
 import net.minecraft.server.MinecraftServer;
 import net.minecraft.server.command.AbstractCommand;
 import net.minecraft.server.command.AchievementCommand;
@@ -149,7 +150,10 @@ public class CommandManager extends CommandRegistry implements CommandListener {
         var8.getStyle().setItalic(true);
         if (var6) {
             for (PlayerEntity var10 : var7.getPlayerManager().players) {
-                if (var10 != var1 && var7.getPlayerManager().isOp(var10.getGameProfile()) && var2.canUse(var1)) {
+                if (var10 != var1
+                    && var7.getPlayerManager().isOp(var10.getGameProfile())
+                    && var2.canUse(var1)
+                    && (!(var1 instanceof Console) || MinecraftServer.getInstance().broadcastRconToOps())) {
                     var10.sendMessage(var8);
                 }
             }

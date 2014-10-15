@@ -10,12 +10,14 @@ import net.minecraft.client.Session;
 public class RunArgs__User {
     public final Session session;
     public final PropertyMap userProperties;
+    public final PropertyMap profileProperties;
     public final Proxy proxy;
 
-    public RunArgs__User(Session var1, PropertyMap var2, Proxy var3) {
+    public RunArgs__User(Session var1, PropertyMap var2, PropertyMap var3, Proxy var4) {
         this.session = var1;
         this.userProperties = var2;
-        this.proxy = var3;
+        this.profileProperties = var3;
+        this.proxy = var4;
     }
 }
 

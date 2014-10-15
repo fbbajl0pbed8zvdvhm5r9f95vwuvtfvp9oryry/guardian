@@ -1,34 +1,41 @@
 package net.minecraft.block;
 
+import net.minecraft.block.material.MapColor;
 import net.minecraft.util.StringSerializable;
 
 public enum StoneSlabBlock__Variant implements StringSerializable {
-    STONE(0, "stone"),
-    SAND(1, "sandstone", "sand"),
-    WOOD(2, "wood_old", "wood"),
-    COBBLESTONE(3, "cobblestone", "cobble"),
-    BRICK(4, "brick"),
-    SMOOTHBRICK(5, "stone_brick", "smoothStoneBrick"),
-    NETHERBRICK(6, "nether_brick", "netherBrick"),
-    QUARTZ(7, "quartz");
+    STONE(0, MapColor.STONE, "stone"),
+    SAND(1, MapColor.SAND, "sandstone", "sand"),
+    WOOD(2, MapColor.WOOD, "wood_old", "wood"),
+    COBBLESTONE(3, MapColor.STONE, "cobblestone", "cobble"),
+    BRICK(4, MapColor.RED, "brick"),
+    SMOOTHBRICK(5, MapColor.STONE, "stone_brick", "smoothStoneBrick"),
+    NETHERBRICK(6, MapColor.NETHER, "nether_brick", "netherBrick"),
+    QUARTZ(7, MapColor.QUARTZ, "quartz");
 
     private static final StoneSlabBlock__Variant[] BY_ID = new StoneSlabBlock__Variant[values().length];
     private final int id;
+    private final MapColor color;
     private final String key;
     private final String name;
 
-    StoneSlabBlock__Variant(int var3, String var4) {
-        this(var3, var4, var4);
+    StoneSlabBlock__Variant(int var3, MapColor var4, String var5) {
+        this(var3, var4, var5, var5);
     }
 
-    StoneSlabBlock__Variant(int var3, String var4, String var5) {
+    StoneSlabBlock__Variant(int var3, MapColor var4, String var5, String var6) {
         this.id = var3;
-        this.key = var4;
-        this.name = var5;
+        this.color = var4;
+        this.key = var5;
+        this.name = var6;
     }
 
     public int getId() {
         return this.id;
+    }
+
+    public MapColor getColor() {
+        return this.color;
     }
 
     @Override

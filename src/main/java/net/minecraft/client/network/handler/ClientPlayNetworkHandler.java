@@ -461,7 +461,7 @@ public class ClientPlayNetworkHandler implements ClientPlayPacketHandler {
             var2.lastKnownY = var1.getY();
             var2.lastKnownZ = var1.getZ();
             double var3 = var2.lastKnownX / 32.0;
-            double var5 = var2.lastKnownY / 32.0 + 0.015625;
+            double var5 = var2.lastKnownY / 32.0;
             double var7 = var2.lastKnownZ / 32.0;
             float var9 = var1.getYaw() * 360 / 256.0F;
             float var10 = var1.getPitch() * 360 / 256.0F;

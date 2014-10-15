@@ -20,25 +20,24 @@ public class ClockSprite extends TextureAtlasSprite {
             Minecraft var1 = Minecraft.getInstance();
             double var2 = 0.0;
             if (var1.world != null && var1.player != null) {
-                float var4 = var1.world.getTimeOfDay(1.0F);
-                var2 = var4;
+                var2 = var1.world.getTimeOfDay(1.0F);
                 if (!var1.world.dimension.isNatural()) {
                     var2 = Math.random();
                 }
             }
 
-            double var7 = var2 - this.angle;
+            double var4 = var2 - this.angle;
 
-            while (var7 < -0.5) {
-                var7++;
+            while (var4 < -0.5) {
+                var4++;
             }
 
-            while (var7 >= 0.5) {
-                var7--;
+            while (var4 >= 0.5) {
+                var4--;
             }
 
-            var7 = MathHelper.clamp(var7, -1.0, 1.0);
-            this.angleDelta += var7 * 0.1;
+            var4 = MathHelper.clamp(var4, -1.0, 1.0);
+            this.angleDelta += var4 * 0.1;
             this.angleDelta *= 0.8;
             this.angle = this.angle + this.angleDelta;
             int var6 = (int)((this.angle + 1.0) * this.frames.size()) % this.frames.size();

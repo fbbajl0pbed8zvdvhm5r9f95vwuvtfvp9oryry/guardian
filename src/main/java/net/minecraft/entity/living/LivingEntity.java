@@ -1,5 +1,6 @@
 package net.minecraft.entity.living;
 
+import com.google.common.base.Predicates;
 import com.google.common.collect.Maps;
 import java.util.Collection;
 import java.util.Iterator;
@@ -16,6 +17,7 @@ import net.minecraft.block.material.Material;
 import net.minecraft.block.state.BlockState;
 import net.minecraft.enchantment.EnchantmentHelper;
 import net.minecraft.entity.Entity;
+import net.minecraft.entity.EntityFilter;
 import net.minecraft.entity.ExperienceOrbEntity;
 import net.minecraft.entity.ItemEntity;
 import net.minecraft.entity.MobType;
@@ -197,29 +199,33 @@ public abstract class LivingEntity extends Entity {
         }
 
         boolean var7 = var1 && ((PlayerEntity)this).abilities.invulnerable;
-        if (this.isAlive() && this.isSubmergedIn(Material.WATER)) {
-            if (!this.canBreatheUnderwater() && !this.hasStatusEffect(StatusEffect.WATER_BREATHING.id) && !var7) {
-                this.setBreath(this.updateBreathUnderwater(this.getBreath()));
-                if (this.getBreath() == -20) {
-                    this.setBreath(0);
+        if (this.isAlive()) {
+            if (this.isSubmergedIn(Material.WATER)) {
+                if (!this.canBreatheUnderwater() && !this.hasStatusEffect(StatusEffect.WATER_BREATHING.id) && !var7) {
+                    this.setBreath(this.updateBreathUnderwater(this.getBreath()));
+                    if (this.getBreath() == -20) {
+                        this.setBreath(0);
 
-                    for (int var3 = 0; var3 < 8; var3++) {
-                        float var4 = this.random.nextFloat() - this.random.nextFloat();
-                        float var5 = this.random.nextFloat() - this.random.nextFloat();
-                        float var6 = this.random.nextFloat() - this.random.nextFloat();
-                        this.world
-                            .addParticle(ParticleType.WATER_BUBBLE, this.x + var4, this.y + var5, this.z + var6, this.velocityX, this.velocityY, this.velocityZ);
+                        for (int var3 = 0; var3 < 8; var3++) {
+                            float var4 = this.random.nextFloat() - this.random.nextFloat();
+                            float var5 = this.random.nextFloat() - this.random.nextFloat();
+                            float var6 = this.random.nextFloat() - this.random.nextFloat();
+                            this.world
+                                .addParticle(
+                                    ParticleType.WATER_BUBBLE, this.x + var4, this.y + var5, this.z + var6, this.velocityX, this.velocityY, this.velocityZ
+                                );
+                        }
+
+                        this.takeDamage(DamageSource.DROWN, 2.0F);
                     }
-
-                    this.takeDamage(DamageSource.DROWN, 2.0F);
                 }
-            }
 
-            if (!this.world.isClient && this.isRiding() && this.vehicle instanceof LivingEntity) {
-                this.startRiding(null);
+                if (!this.world.isClient && this.isRiding() && this.vehicle instanceof LivingEntity) {
+                    this.startRiding(null);
+                }
+            } else {
+                this.setBreath(300);
             }
-        } else {
-            this.setBreath(300);
         }
 
         if (this.isAlive() && this.isInWaterOrRain()) {
@@ -685,7 +691,7 @@ public abstract class LivingEntity extends Entity {
                     var9 = (Math.random() - Math.random()) * 0.01;
                 }
 
-                this.damagedSwingDir = (float)(Math.atan2(var7, var9) * 180.0 / (float) Math.PI - this.yaw);
+                this.damagedSwingDir = (float)(MathHelper.fastAtan2(var7, var9) * 180.0 / (float) Math.PI - this.yaw);
                 this.applyKnockback(var4, var2, var9, var7);
             } else {
                 this.damagedSwingDir = (int)(Math.random() * 2.0) * 180;
@@ -1307,7 +1313,7 @@ public abstract class LivingEntity extends Entity {
         if (var5 > 0.0025000002F) {
             var8 = 1.0F;
             var7 = (float)Math.sqrt(var5) * 3.0F;
-            var6 = (float)Math.atan2(var10, var9) * 180.0F / (float) Math.PI - 90.0F;
+            var6 = (float)MathHelper.fastAtan2(var10, var9) * 180.0F / (float) Math.PI - 90.0F;
         }
 
         if (this.attackAnimationProgress > 0.0F) {
@@ -1464,13 +1470,12 @@ public abstract class LivingEntity extends Entity {
     }
 
     protected void pushAwayCollidingEntities() {
-        List var1 = this.world.getEntities(this, this.getShape().grown(0.2F, 0.0, 0.2F));
-        if (var1 != null && !var1.isEmpty()) {
+        List var1 = this.world
+            .getEntities(this, this.getShape().grown(0.2F, 0.0, 0.2F), Predicates.and(EntityFilter.NOT_SPECTATOR, new LivingEntity__4685640(this)));
+        if (!var1.isEmpty()) {
             for (int var2 = 0; var2 < var1.size(); var2++) {
                 Entity var3 = (Entity)var1.get(var2);
-                if (var3.isPushable()) {
-                    this.pushAway(var3);
-                }
+                this.pushAway(var3);
             }
         }
     }

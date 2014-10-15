@@ -1,6 +1,7 @@
 package net.minecraft.block;
 
 import java.util.Random;
+import net.minecraft.block.material.MapColor;
 import net.minecraft.block.material.Material;
 import net.minecraft.block.state.BlockState;
 import net.minecraft.item.CreativeModeTab;
@@ -13,7 +14,11 @@ import net.minecraft.world.World;
 
 public class OreBlock extends Block {
     public OreBlock() {
-        super(Material.STONE);
+        this(Material.STONE.getColor());
+    }
+
+    public OreBlock(MapColor var1) {
+        super(Material.STONE, var1);
         this.setCreativeModeTab(CreativeModeTab.BUILDING_BLOCKS);
     }
 

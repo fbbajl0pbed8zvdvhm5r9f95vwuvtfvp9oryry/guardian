@@ -1,6 +1,9 @@
 package net.minecraft.client.render.world;
 
+import com.google.common.collect.Sets;
 import java.nio.FloatBuffer;
+import java.util.HashSet;
+import java.util.Set;
 import java.util.concurrent.locks.ReentrantLock;
 import net.fabricmc.api.EnvType;
 import net.fabricmc.api.Environment;
@@ -10,6 +13,7 @@ import net.minecraft.block.state.BlockState;
 import net.minecraft.client.Minecraft;
 import net.minecraft.client.render.block.BlockLayer;
 import net.minecraft.client.render.block.entity.BlockEntityRenderDispatcher;
+import net.minecraft.client.render.block.entity.BlockEntityRenderer;
 import net.minecraft.client.render.platform.GLX;
 import net.minecraft.client.render.platform.GlStateManager;
 import net.minecraft.client.render.platform.MemoryTracker;
@@ -31,6 +35,7 @@ public class RenderChunk {
     private final ReentrantLock taskLock = new ReentrantLock();
     private final ReentrantLock compileLock = new ReentrantLock();
     private ChunkCompileTask pendingTask = null;
+    private final Set globalBlockEntities = Sets.newHashSet();
     private final int index;
     private final FloatBuffer matrix = MemoryTracker.createFloatBuffer(16);
     private final VertexBuffer[] buffers = new VertexBuffer[BlockLayer.values().length];
@@ -102,46 +107,64 @@ public class RenderChunk {
         }
 
         ChunkOcclusionGraph var10 = new ChunkOcclusionGraph();
+        HashSet var11 = Sets.newHashSet();
         if (!var9.isEmpty()) {
             updateCounter++;
 
-            for (BlockPos__Mutable var12 : BlockPos.iterateRegionMutable(var7, var8)) {
-                BlockState var13 = var9.getBlockState(var12);
-                Block var14 = var13.getBlock();
-                if (var14.isSolidRender()) {
-                    var10.close(var12);
+            for (BlockPos__Mutable var13 : BlockPos.iterateRegionMutable(var7, var8)) {
+                BlockState var14 = var9.getBlockState(var13);
+                Block var15 = var14.getBlock();
+                if (var15.isSolidRender()) {
+                    var10.close(var13);
                 }
 
-                if (var14.hasBlockEntity()) {
-                    BlockEntity var15 = var9.getBlockEntity(new BlockPos(var12));
-                    if (var15 != null && BlockEntityRenderDispatcher.INSTANCE.hasRenderer(var15)) {
-                        var5.addRenderableBlockEntity(var15);
+                if (var15.hasBlockEntity()) {
+                    BlockEntity var16 = var9.getBlockEntity(new BlockPos(var13));
+                    BlockEntityRenderer var17 = BlockEntityRenderDispatcher.INSTANCE.getRenderer(var16);
+                    if (var16 != null && var17 != null) {
+                        var5.addRenderableBlockEntity(var16);
+                        if (var17.shouldRenderOffScreen()) {
+                            var11.add(var16);
+                        }
                     }
                 }
 
-                BlockLayer var24 = var14.getRenderLayer();
-                int var16 = var24.ordinal();
-                if (var14.getRenderType() != -1) {
-                    BufferBuilder var17 = var4.getBuffers().get(var16);
-                    if (!var5.hasLayer(var24)) {
-                        var5.setLayer(var24);
-                        this.beginLayer(var17, var7);
+                BlockLayer var32 = var15.getRenderLayer();
+                int var33 = var32.ordinal();
+                if (var15.getRenderType() != -1) {
+                    BufferBuilder var18 = var4.getBuffers().get(var33);
+                    if (!var5.hasLayer(var32)) {
+                        var5.setLayer(var32);
+                        this.beginLayer(var18, var7);
                     }
 
-                    if (Minecraft.getInstance().getBlockRenderDispatcher().render(var13, var12, var9, var17)) {
-                        var5.setBlock(var24);
+                    if (Minecraft.getInstance().getBlockRenderDispatcher().render(var14, var13, var9, var18)) {
+                        var5.setBlock(var32);
                     }
                 }
             }
 
-            for (BlockLayer var23 : BlockLayer.values()) {
-                if (var5.hasLayer(var23)) {
-                    this.endLayer(var23, var1, var2, var3, var4.getBuffers().get(var23), var5);
+            for (BlockLayer var31 : BlockLayer.values()) {
+                if (var5.hasLayer(var31)) {
+                    this.endLayer(var31, var1, var2, var3, var4.getBuffers().get(var31), var5);
                 }
             }
         }
 
         var5.setOcclusionData(var10.resolve());
+        this.taskLock.lock();
+
+        try {
+            HashSet var27 = Sets.newHashSet(var11);
+            HashSet var29 = Sets.newHashSet(this.globalBlockEntities);
+            var27.removeAll(this.globalBlockEntities);
+            var29.removeAll(var11);
+            this.globalBlockEntities.clear();
+            this.globalBlockEntities.addAll(var11);
+            this.renderer.updateGlobalBlockEntities(var29, var27);
+        } finally {
+            this.taskLock.unlock();
+        }
     }
 
     protected void cancelCompile() {

@@ -36,6 +36,7 @@ public class PlayerInfo {
         this.profile = var1.getProfile();
         this.gameMode = var1.getGameMode();
         this.ping = var1.getPing();
+        this.displayName = var1.getDisplayName();
     }
 
     public GameProfile getProfile() {

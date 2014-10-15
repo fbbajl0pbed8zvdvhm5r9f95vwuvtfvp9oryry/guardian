@@ -112,5 +112,10 @@ public class BeaconRenderer extends BlockEntityRenderer {
             }
         }
     }
+
+    @Override
+    public boolean shouldRenderOffScreen() {
+        return true;
+    }
 }
 

@@ -11,7 +11,7 @@ class TypeInstanceMultiMap__0991367 implements Iterable {
 
     @Override
     public Iterator iterator() {
-        Iterator var1 = TypeInstanceMultiMap.m_0794911(this.f_0803954).get(this.f_0803954.findOrThrow(this.f_5643197, true)).iterator();
+        Iterator var1 = TypeInstanceMultiMap.m_0794911(this.f_0803954).get(this.f_0803954.findOrThrow(this.f_5643197)).iterator();
         return Iterators.filter(var1, this.f_5643197);
     }
 }

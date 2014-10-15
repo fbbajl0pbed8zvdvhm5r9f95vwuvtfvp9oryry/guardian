@@ -3,6 +3,7 @@ package net.minecraft.block;
 import java.util.Random;
 import net.fabricmc.api.EnvType;
 import net.fabricmc.api.Environment;
+import net.minecraft.block.material.MapColor;
 import net.minecraft.block.material.Material;
 import net.minecraft.block.state.BlockState;
 import net.minecraft.block.state.StateDefinition;
@@ -18,7 +19,7 @@ public class MyceliumBlock extends Block {
     public static final BooleanProperty SNOWY = BooleanProperty.of("snowy");
 
     protected MyceliumBlock() {
-        super(Material.GRASS);
+        super(Material.GRASS, MapColor.PURPLE);
         this.setDefaultState(this.stateDefinition.any().set(SNOWY, false));
         this.setTicksRandomly(true);
         this.setCreativeModeTab(CreativeModeTab.BUILDING_BLOCKS);

@@ -195,8 +195,6 @@ public class TextureAtlas extends AbstractTexture implements TickableTexture {
         for (TextureAtlasSprite var33 : var28.values()) {
             var33.set(this.missingSprite);
         }
-
-        TextureUtil.savePng(this.path.replaceAll("/", "_"), this.getGlId(), this.maxMipLevel, var3.getWidth(), var3.getHeight());
     }
 
     private Identifier getResourceId(Identifier var1, int var2) {

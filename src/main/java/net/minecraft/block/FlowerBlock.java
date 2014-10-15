@@ -3,7 +3,6 @@ package net.minecraft.block;
 import java.util.List;
 import net.fabricmc.api.EnvType;
 import net.fabricmc.api.Environment;
-import net.minecraft.block.material.Material;
 import net.minecraft.block.state.BlockState;
 import net.minecraft.block.state.StateDefinition;
 import net.minecraft.block.state.property.EnumProperty;
@@ -16,7 +15,6 @@ public abstract class FlowerBlock extends PlantBlock {
     protected EnumProperty type;
 
     protected FlowerBlock() {
-        super(Material.PLANT);
         this.setDefaultState(
             this.stateDefinition
                 .any()

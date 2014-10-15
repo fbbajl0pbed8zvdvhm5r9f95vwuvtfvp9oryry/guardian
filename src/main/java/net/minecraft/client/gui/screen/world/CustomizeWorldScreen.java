@@ -48,6 +48,13 @@ public class CustomizeWorldScreen extends Screen implements GeneratorOptionSlide
 
     @Override
     public void init() {
+        int var1 = 0;
+        int var2 = 0;
+        if (this.overworldGeneratorOptions != null) {
+            var1 = this.overworldGeneratorOptions.getPage();
+            var2 = this.overworldGeneratorOptions.getScrollAmount();
+        }
+
         this.title = I18n.translate("options.customizeTitle");
         this.buttons.clear();
         this.buttons.add(this.prevPageButton = new ButtonWidget(302, 20, 5, 80, 20, I18n.translate("createWorld.customize.custom.prev")));
@@ -69,13 +76,24 @@ public class CustomizeWorldScreen extends Screen implements GeneratorOptionSlide
                 this.presetsButton = new ButtonWidget(305, this.width / 2 + 3, this.height - 27, 90, 20, I18n.translate("createWorld.customize.custom.presets"))
             );
         this.buttons.add(this.doneButton = new ButtonWidget(300, this.width / 2 + 98, this.height - 27, 90, 20, I18n.translate("gui.done")));
+        this.defaultsButton.active = this.defaultsButtonActive;
         this.confirmYesButton = new ButtonWidget(306, this.width / 2 - 55, 160, 50, 20, I18n.translate("gui.yes"));
         this.confirmYesButton.visible = false;
         this.buttons.add(this.confirmYesButton);
         this.confirmNoButton = new ButtonWidget(307, this.width / 2 + 5, 160, 50, 20, I18n.translate("gui.no"));
         this.confirmNoButton.visible = false;
         this.buttons.add(this.confirmNoButton);
+        if (this.queuedButtonId != 0) {
+            this.confirmYesButton.visible = true;
+            this.confirmNoButton.visible = true;
+        }
+
         this.updateOverworldGeneratorOptions();
+        if (var1 != 0) {
+            this.overworldGeneratorOptions.selectPage(var1);
+            this.overworldGeneratorOptions.scroll(var2);
+            this.updatePageIndicators();
+        }
     }
 
     @Override
@@ -670,8 +688,13 @@ public class CustomizeWorldScreen extends Screen implements GeneratorOptionSlide
 
         ((GeneratorOptionSlider)this.overworldGeneratorOptions.getElement(var1 - 132 + 100)).setValue(var4, false);
         if (!this.selectedOverworldGeneratorOptions.equals(this.defaultOverworldGeneratorOptions)) {
-            this.defaultsButtonActive = true;
+            this.updateDefaultsButton(true);
         }
+    }
+
+    private void updateDefaultsButton(boolean var1) {
+        this.defaultsButtonActive = var1;
+        this.defaultsButton.active = var1;
     }
 
     @Override
@@ -798,7 +821,7 @@ public class CustomizeWorldScreen extends Screen implements GeneratorOptionSlide
         }
 
         if (!this.selectedOverworldGeneratorOptions.equals(this.defaultOverworldGeneratorOptions)) {
-            this.defaultsButtonActive = true;
+            this.updateDefaultsButton(true);
         }
     }
 
@@ -1059,7 +1082,7 @@ public class CustomizeWorldScreen extends Screen implements GeneratorOptionSlide
         }
 
         if (!this.selectedOverworldGeneratorOptions.equals(this.defaultOverworldGeneratorOptions)) {
-            this.defaultsButtonActive = true;
+            this.updateDefaultsButton(true);
         }
     }
 
@@ -1128,6 +1151,7 @@ public class CustomizeWorldScreen extends Screen implements GeneratorOptionSlide
     private void resetOverworldGeneratorOptions() {
         this.selectedOverworldGeneratorOptions.reset();
         this.updateOverworldGeneratorOptions();
+        this.updateDefaultsButton(false);
     }
 
     private void queueButtonClick(int var1) {
@@ -1156,8 +1180,9 @@ public class CustomizeWorldScreen extends Screen implements GeneratorOptionSlide
         this.doneButton.active = !var1;
         this.prevPageButton.active = !var1;
         this.nextPageButton.active = !var1;
-        this.defaultsButton.active = !var1;
+        this.defaultsButton.active = this.defaultsButtonActive && !var1;
         this.presetsButton.active = !var1;
+        this.overworldGeneratorOptions.setActive(!var1);
     }
 
     private void updatePageIndicators() {

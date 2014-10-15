@@ -176,8 +176,10 @@ public class FillCommand extends AbstractCommand {
             return suggestCoordinate(var2, 3, var3);
         } else if (var2.length == 7) {
             return suggestMatching(var2, Block.REGISTRY.keySet());
+        } else if (var2.length == 9) {
+            return suggestMatching(var2, "replace", "destroy", "keep", "hollow", "outline");
         } else {
-            return var2.length == 9 ? suggestMatching(var2, "replace", "destroy", "keep", "hollow", "outline") : null;
+            return var2.length == 10 && "replace".equals(var2[8]) ? suggestMatching(var2, Block.REGISTRY.keySet()) : null;
         }
     }
 }

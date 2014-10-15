@@ -1,5 +1,6 @@
 package net.minecraft.network.packet.s2c.play;
 
+import com.google.common.base.Objects;
 import com.google.common.collect.Lists;
 import com.mojang.authlib.GameProfile;
 import com.mojang.authlib.properties.Property;
@@ -159,6 +160,11 @@ public class PlayerInfoS2CPacket implements Packet {
     @Environment(EnvType.CLIENT)
     public PlayerInfoS2CPacket__Action getAction() {
         return this.action;
+    }
+
+    @Override
+    public String toString() {
+        return Objects.toStringHelper(this).add("action", this.action).add("entries", this.entries).toString();
     }
 }
 

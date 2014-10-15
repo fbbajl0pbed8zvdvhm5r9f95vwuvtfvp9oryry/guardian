@@ -2,6 +2,7 @@ package net.minecraft.block;
 
 import java.util.List;
 import java.util.Random;
+import net.minecraft.block.material.MapColor;
 import net.minecraft.block.material.Material;
 import net.minecraft.block.state.BlockState;
 import net.minecraft.block.state.StateDefinition;
@@ -21,7 +22,7 @@ public class EndPortalFrameBlock extends Block {
     public static final BooleanProperty EYE = BooleanProperty.of("eye");
 
     public EndPortalFrameBlock() {
-        super(Material.STONE);
+        super(Material.STONE, MapColor.GREEN);
         this.setDefaultState(this.stateDefinition.any().set(FACING, Direction.NORTH).set(EYE, false));
     }
 

@@ -126,23 +126,25 @@ public class ItemRenderer implements ResourceReloadListener {
     }
 
     public void renderItem(ItemStack var1, BakedModel var2) {
-        GlStateManager.pushMatrix();
-        GlStateManager.scalef(0.5F, 0.5F, 0.5F);
-        if (var2.isCustomRenderer()) {
-            GlStateManager.rotatef(180.0F, 0.0F, 1.0F, 0.0F);
-            GlStateManager.translatef(-0.5F, -0.5F, -0.5F);
-            GlStateManager.color4f(1.0F, 1.0F, 1.0F, 1.0F);
-            GlStateManager.enableRescaleNormal();
-            BlockEntityItemRenderer.INSTANCE.render(var1);
-        } else {
-            GlStateManager.translatef(-0.5F, -0.5F, -0.5F);
-            this.render(var2, var1);
-            if (var1.hasEnchantmentGlint()) {
-                this.renderEnchantmentGlint(var2);
+        if (var1 != null) {
+            GlStateManager.pushMatrix();
+            GlStateManager.scalef(0.5F, 0.5F, 0.5F);
+            if (var2.isCustomRenderer()) {
+                GlStateManager.rotatef(180.0F, 0.0F, 1.0F, 0.0F);
+                GlStateManager.translatef(-0.5F, -0.5F, -0.5F);
+                GlStateManager.color4f(1.0F, 1.0F, 1.0F, 1.0F);
+                GlStateManager.enableRescaleNormal();
+                BlockEntityItemRenderer.INSTANCE.render(var1);
+            } else {
+                GlStateManager.translatef(-0.5F, -0.5F, -0.5F);
+                this.render(var2, var1);
+                if (var1.hasEnchantmentGlint()) {
+                    this.renderEnchantmentGlint(var2);
+                }
             }
-        }
 
-        GlStateManager.popMatrix();
+            GlStateManager.popMatrix();
+        }
     }
 
     private void renderEnchantmentGlint(BakedModel var1) {
@@ -222,35 +224,39 @@ public class ItemRenderer implements ResourceReloadListener {
     }
 
     public void renderItemInHand(ItemStack var1) {
-        BakedModel var2 = this.modelShaper.getModel(var1);
-        this.renderItemInHand(var1, var2, ModelTransformations__Type.NONE);
+        if (var1 != null) {
+            BakedModel var2 = this.modelShaper.getModel(var1);
+            this.renderItemInHand(var1, var2, ModelTransformations__Type.NONE);
+        }
     }
 
     public void renderItemInHand(ItemStack var1, LivingEntity var2, ModelTransformations__Type var3) {
-        BakedModel var4 = this.modelShaper.getModel(var1);
-        if (var2 instanceof PlayerEntity) {
-            PlayerEntity var5 = (PlayerEntity)var2;
-            Item var6 = var1.getItem();
-            ModelIdentifier var7 = null;
-            if (var6 == Items.FISHING_ROD && var5.fishingBobber != null) {
-                var7 = new ModelIdentifier("fishing_rod_cast", "inventory");
-            } else if (var6 == Items.BOW && var5.getItemInUse() != null) {
-                int var8 = var1.getUseDuration() - var5.getItemUseTimer();
-                if (var8 >= 18) {
-                    var7 = new ModelIdentifier("bow_pulling_2", "inventory");
-                } else if (var8 > 13) {
-                    var7 = new ModelIdentifier("bow_pulling_1", "inventory");
-                } else if (var8 > 0) {
-                    var7 = new ModelIdentifier("bow_pulling_0", "inventory");
+        if (var1 != null && var2 != null) {
+            BakedModel var4 = this.modelShaper.getModel(var1);
+            if (var2 instanceof PlayerEntity) {
+                PlayerEntity var5 = (PlayerEntity)var2;
+                Item var6 = var1.getItem();
+                ModelIdentifier var7 = null;
+                if (var6 == Items.FISHING_ROD && var5.fishingBobber != null) {
+                    var7 = new ModelIdentifier("fishing_rod_cast", "inventory");
+                } else if (var6 == Items.BOW && var5.getItemInUse() != null) {
+                    int var8 = var1.getUseDuration() - var5.getItemUseTimer();
+                    if (var8 >= 18) {
+                        var7 = new ModelIdentifier("bow_pulling_2", "inventory");
+                    } else if (var8 > 13) {
+                        var7 = new ModelIdentifier("bow_pulling_1", "inventory");
+                    } else if (var8 > 0) {
+                        var7 = new ModelIdentifier("bow_pulling_0", "inventory");
+                    }
+                }
+
+                if (var7 != null) {
+                    var4 = this.modelShaper.getManager().getModel(var7);
                 }
             }
 
-            if (var7 != null) {
-                var4 = this.modelShaper.getManager().getModel(var7);
-            }
+            this.renderItemInHand(var1, var4, var3);
         }
-
-        this.renderItemInHand(var1, var4, var3);
     }
 
     protected void applyTransformation(ModelTransformation var1) {
@@ -337,7 +343,7 @@ public class ItemRenderer implements ResourceReloadListener {
     }
 
     public void renderGuiItem(ItemStack var1, int var2, int var3) {
-        if (var1 != null) {
+        if (var1 != null && var1.getItem() != null) {
             this.zOffset += 50.0F;
 
             try {

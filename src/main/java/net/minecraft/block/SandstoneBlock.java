@@ -3,6 +3,7 @@ package net.minecraft.block;
 import java.util.List;
 import net.fabricmc.api.EnvType;
 import net.fabricmc.api.Environment;
+import net.minecraft.block.material.MapColor;
 import net.minecraft.block.material.Material;
 import net.minecraft.block.state.BlockState;
 import net.minecraft.block.state.StateDefinition;
@@ -31,6 +32,11 @@ public class SandstoneBlock extends Block {
         for (SandstoneBlock__Type var7 : SandstoneBlock__Type.values()) {
             var3.add(new ItemStack(var1, 1, var7.getId()));
         }
+    }
+
+    @Override
+    public MapColor getMapColor(BlockState var1) {
+        return MapColor.SAND;
     }
 
     @Override

@@ -2,6 +2,7 @@ package net.minecraft.block;
 
 import net.fabricmc.api.EnvType;
 import net.fabricmc.api.Environment;
+import net.minecraft.block.material.MapColor;
 import net.minecraft.block.material.Material;
 import net.minecraft.client.render.block.BlockLayer;
 import net.minecraft.entity.Entity;
@@ -11,7 +12,7 @@ import net.minecraft.world.World;
 
 public class SlimeBlock extends TransparentBlock {
     public SlimeBlock() {
-        super(Material.CLAY, false);
+        super(Material.CLAY, false, MapColor.GRASS);
         this.setCreativeModeTab(CreativeModeTab.DECORATIONS);
         this.slipperiness = 0.8F;
     }

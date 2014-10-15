@@ -22,12 +22,12 @@ final class Connection__4500155 extends ChannelInitializer {
         }
 
         try {
-            var1.config().setOption(ChannelOption.TCP_NODELAY, false);
+            var1.config().setOption(ChannelOption.TCP_NODELAY, true);
         } catch (ChannelException var3) {
         }
 
         var1.pipeline()
-            .addLast("timeout", new ReadTimeoutHandler(20))
+            .addLast("timeout", new ReadTimeoutHandler(30))
             .addLast("splitter", new SplitterHandler())
             .addLast("decoder", new PacketDecoder(PacketFlow.CLIENTBOUND))
             .addLast("prepender", new SizePrepender())

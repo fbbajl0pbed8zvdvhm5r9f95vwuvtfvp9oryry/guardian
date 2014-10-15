@@ -2,6 +2,7 @@ package net.minecraft.server.world.chunk;
 
 import com.google.common.collect.Lists;
 import java.io.IOException;
+import java.util.ArrayList;
 import java.util.Collections;
 import java.util.List;
 import java.util.Set;
@@ -179,16 +180,17 @@ public class ServerChunkCache implements ChunkSource {
     @Override
     public boolean save(boolean var1, ProgressListener var2) {
         int var3 = 0;
+        ArrayList var4 = Lists.newArrayList(this.chunks);
 
-        for (int var4 = 0; var4 < this.chunks.size(); var4++) {
-            WorldChunk var5 = (WorldChunk)this.chunks.get(var4);
+        for (int var5 = 0; var5 < var4.size(); var5++) {
+            WorldChunk var6 = (WorldChunk)var4.get(var5);
             if (var1) {
-                this.saveEntities(var5);
+                this.saveEntities(var6);
             }
 
-            if (var5.shouldSave(var1)) {
-                this.saveChunk(var5);
-                var5.setDirty(false);
+            if (var6.shouldSave(var1)) {
+                this.saveChunk(var6);
+                var6.setDirty(false);
                 if (++var3 == 24 && !var1) {
                     return false;
                 }

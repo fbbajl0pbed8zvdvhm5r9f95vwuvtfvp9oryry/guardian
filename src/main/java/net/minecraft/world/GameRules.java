@@ -1,5 +1,6 @@
 package net.minecraft.world;
 
+import java.util.Set;
 import java.util.TreeMap;
 import net.minecraft.nbt.NbtCompound;
 
@@ -13,6 +14,7 @@ public class GameRules {
         this.add("doMobSpawning", "true", GameRules__Type.BOOLEAN_VALUE);
         this.add("doMobLoot", "true", GameRules__Type.BOOLEAN_VALUE);
         this.add("doTileDrops", "true", GameRules__Type.BOOLEAN_VALUE);
+        this.add("doEntityDrops", "true", GameRules__Type.BOOLEAN_VALUE);
         this.add("commandBlockOutput", "true", GameRules__Type.BOOLEAN_VALUE);
         this.add("naturalRegeneration", "true", GameRules__Type.BOOLEAN_VALUE);
         this.add("doDaylightCycle", "true", GameRules__Type.BOOLEAN_VALUE);
@@ -71,7 +73,8 @@ public class GameRules {
     }
 
     public String[] getAll() {
-        return this.values.keySet().toArray(new String[0]);
+        Set var1 = this.values.keySet();
+        return var1.toArray(new String[var1.size()]);
     }
 
     public boolean contains(String var1) {

@@ -4,6 +4,7 @@ import com.google.common.collect.Lists;
 import com.google.common.collect.Maps;
 import java.util.ArrayList;
 import java.util.Map;
+import java.util.Set;
 import net.minecraft.entity.Entity;
 import net.minecraft.entity.MobType;
 import net.minecraft.entity.damage.DamageSource;
@@ -66,15 +67,8 @@ public abstract class Enchantment {
         return (Enchantment)BY_KEY.get(new Identifier(var0));
     }
 
-    public static String[] getKeys() {
-        String[] var0 = new String[BY_KEY.size()];
-        int var1 = 0;
-
-        for (Identifier var3 : BY_KEY.keySet()) {
-            var0[var1++] = var3.toString();
-        }
-
-        return var0;
+    public static Set getKeys() {
+        return BY_KEY.keySet();
     }
 
     public int getType() {

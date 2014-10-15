@@ -2,6 +2,7 @@ package net.minecraft.entity.living.effect;
 
 import com.google.common.collect.Maps;
 import java.util.Map;
+import java.util.Set;
 import java.util.UUID;
 import java.util.Map.Entry;
 import net.fabricmc.api.EnvType;
@@ -125,15 +126,8 @@ public class StatusEffect {
         return (StatusEffect)REGISTRY.get(new Identifier(var0));
     }
 
-    public static String[] getKeys() {
-        String[] var0 = new String[REGISTRY.size()];
-        int var1 = 0;
-
-        for (Identifier var3 : REGISTRY.keySet()) {
-            var0[var1++] = var3.toString();
-        }
-
-        return var0;
+    public static Set getKeys() {
+        return REGISTRY.keySet();
     }
 
     protected StatusEffect setIcon(int var1, int var2) {

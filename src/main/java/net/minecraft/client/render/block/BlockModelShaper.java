@@ -178,7 +178,10 @@ public class BlockModelShaper {
         this.register(Blocks.JUKEBOX, new VariantBlockModelProvider__Builder().setUnusedProperties(JukeboxBlock.HAS_RECORD).build());
         this.register(Blocks.COMMAND_BLOCK, new VariantBlockModelProvider__Builder().setUnusedProperties(CommandBlock.TRIGGERED).build());
         this.register(Blocks.COBBLESTONE_WALL, new VariantBlockModelProvider__Builder().setProperty(WallBlock.VARIANT).setVariant("_wall").build());
-        this.register(Blocks.DOUBLE_PLANT, new VariantBlockModelProvider__Builder().setProperty(DoublePlantBlock.VARIANT).build());
+        this.register(
+            Blocks.DOUBLE_PLANT,
+            new VariantBlockModelProvider__Builder().setProperty(DoublePlantBlock.VARIANT).setUnusedProperties(DoublePlantBlock.FACING).build()
+        );
         this.register(Blocks.FENCE_GATE, new VariantBlockModelProvider__Builder().setUnusedProperties(FenceGateBlock.POWERED).build());
         this.register(Blocks.SPRUCE_FENCE_GATE, new VariantBlockModelProvider__Builder().setUnusedProperties(FenceGateBlock.POWERED).build());
         this.register(Blocks.BIRCH_FENCE_GATE, new VariantBlockModelProvider__Builder().setUnusedProperties(FenceGateBlock.POWERED).build());
