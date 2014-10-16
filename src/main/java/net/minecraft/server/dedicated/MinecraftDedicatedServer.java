@@ -58,7 +58,7 @@ public class MinecraftDedicatedServer extends MinecraftServer implements Dedicat
         class_4930 var1 = new class_4930(this, "Server console handler");
         var1.setDaemon(true);
         var1.start();
-        LOGGER.info("Starting minecraft server version 1.8.1-pre1");
+        LOGGER.info("Starting minecraft server version 1.8.1-pre2");
         if (Runtime.getRuntime().maxMemory() / 1024L / 1024L < 512L) {
             LOGGER.warn("To start the server with more ram, launch it as \"java -Xmx1024M -Xms1024M -jar minecraft_server.jar\"");
         }

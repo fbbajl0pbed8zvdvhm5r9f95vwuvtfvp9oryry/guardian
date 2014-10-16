@@ -13,15 +13,17 @@ public class ServerInfo {
     public String label;
     public long ping;
     public int protocolVersion = 47;
-    public String version = "1.8.1-pre1";
+    public String version = "1.8.1-pre2";
     public boolean online;
     public String playerListSummary;
     private ServerResourcePackMode field_7927 = ServerResourcePackMode.PROMPT;
     private String icon;
+    private boolean local;
 
-    public ServerInfo(String var1, String var2) {
+    public ServerInfo(String var1, String var2, boolean var3) {
         this.name = var1;
         this.address = var2;
+        this.local = var3;
     }
 
     public NbtCompound serialize() {
@@ -50,7 +52,7 @@ public class ServerInfo {
     }
 
     public static ServerInfo deserialize(NbtCompound var0) {
-        ServerInfo var1 = new ServerInfo(var0.getString("name"), var0.getString("ip"));
+        ServerInfo var1 = new ServerInfo(var0.getString("name"), var0.getString("ip"), false);
         if (var0.contains("icon", 8)) {
             var1.setIcon(var0.getString("icon"));
         }
@@ -76,11 +78,16 @@ public class ServerInfo {
         this.icon = var1;
     }
 
+    public boolean isLocal() {
+        return this.local;
+    }
+
     public void copyFrom(ServerInfo var1) {
         this.address = var1.address;
         this.name = var1.name;
         this.method_6846(var1.method_6849());
         this.icon = var1.icon;
+        this.local = var1.local;
     }
 }
 

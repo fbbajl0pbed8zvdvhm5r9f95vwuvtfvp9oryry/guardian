@@ -208,10 +208,9 @@ public abstract class Entity implements CommandSource {
     }
 
     protected void setBounds(float var1, float var2) {
-        float var3 = var1 + (this.world.isClient ? 0.03125F : 0.0F);
-        if (var3 != this.width || var2 != this.height) {
-            float var4 = this.width;
-            this.width = var3;
+        if (var1 != this.width || var2 != this.height) {
+            float var3 = this.width;
+            this.width = var1;
             this.height = var2;
             this.setBoundingBox(
                 new Box(
@@ -223,8 +222,8 @@ public abstract class Entity implements CommandSource {
                     this.getBoundingBox().minZ + this.width
                 )
             );
-            if (this.width > var4 && !this.firstUpdate && !this.world.isClient) {
-                this.move(var4 - this.width, 0.0, var4 - this.width);
+            if (this.width > var3 && !this.firstUpdate && !this.world.isClient) {
+                this.move(var3 - this.width, 0.0, var3 - this.width);
             }
         }
     }

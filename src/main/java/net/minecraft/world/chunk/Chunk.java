@@ -712,8 +712,11 @@ public class Chunk {
 
         for (int var7 = var5; var7 <= var6; var7++) {
             for (Entity var9 : this.entities[var7]) {
-                if (var9 != var1 && var9.getBoundingBox().intersects(var2) && (var4 == null || var4.apply(var9))) {
-                    var3.add(var9);
+                if (var9.getBoundingBox().intersects(var2) && var9 != var1) {
+                    if (var4 == null || var4.apply(var9)) {
+                        var3.add(var9);
+                    }
+
                     Entity[] var10 = var9.getParts();
                     if (var10 != null) {
                         for (int var11 = 0; var11 < var10.length; var11++) {

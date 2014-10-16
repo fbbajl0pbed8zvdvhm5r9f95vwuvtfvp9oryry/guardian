@@ -134,14 +134,15 @@ public class MultiplayerScreen extends Screen implements IdentifiableBooleanCons
                 this.connect();
             } else if (var1.id == 4) {
                 this.directSelected = true;
-                this.client.setScreen(new DirectConnectScreen(this, this.selectedEntry = new ServerInfo(I18n.translate("selectServer.defaultName"), "")));
+                this.client
+                    .setScreen(new DirectConnectScreen(this, this.selectedEntry = new ServerInfo(I18n.translate("selectServer.defaultName"), "", false)));
             } else if (var1.id == 3) {
                 this.addSelected = true;
-                this.client.setScreen(new AddServerScreen(this, this.selectedEntry = new ServerInfo(I18n.translate("selectServer.defaultName"), "")));
+                this.client.setScreen(new AddServerScreen(this, this.selectedEntry = new ServerInfo(I18n.translate("selectServer.defaultName"), "", false)));
             } else if (var1.id == 7 && var2 instanceof ServerEntry) {
                 this.editSelected = true;
                 ServerInfo var3 = ((ServerEntry)var2).getServer();
-                this.selectedEntry = new ServerInfo(var3.name, var3.address);
+                this.selectedEntry = new ServerInfo(var3.name, var3.address, false);
                 this.selectedEntry.copyFrom(var3);
                 this.client.setScreen(new AddServerScreen(this, this.selectedEntry));
             } else if (var1.id == 0) {
@@ -282,7 +283,7 @@ public class MultiplayerScreen extends Screen implements IdentifiableBooleanCons
             this.connect(((ServerEntry)var1).getServer());
         } else if (var1 instanceof LanServerEntry) {
             net.minecraft.client.network.ServerEntry var2 = ((LanServerEntry)var1).method_6786();
-            this.connect(new ServerInfo(var2.getName(), var2.getAddress()));
+            this.connect(new ServerInfo(var2.getName(), var2.getAddress(), true));
         }
     }
 
