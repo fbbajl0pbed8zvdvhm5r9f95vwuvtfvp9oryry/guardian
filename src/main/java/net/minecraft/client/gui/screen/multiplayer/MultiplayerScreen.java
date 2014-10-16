@@ -137,14 +137,16 @@ public class MultiplayerScreen extends Screen implements ConfirmationListener {
                 this.connect();
             } else if (var1.id == 4) {
                 this.serverOpen = true;
-                this.minecraft.openScreen(new DirectConnectScreen(this, this.newServer = new ServerListEntry(I18n.translate("selectServer.defaultName"), "")));
+                this.minecraft
+                    .openScreen(new DirectConnectScreen(this, this.newServer = new ServerListEntry(I18n.translate("selectServer.defaultName"), "", false)));
             } else if (var1.id == 3) {
                 this.addServerDialogOpen = true;
-                this.minecraft.openScreen(new AddServerScreen(this, this.newServer = new ServerListEntry(I18n.translate("selectServer.defaultName"), "")));
+                this.minecraft
+                    .openScreen(new AddServerScreen(this, this.newServer = new ServerListEntry(I18n.translate("selectServer.defaultName"), "", false)));
             } else if (var1.id == 7 && var2 instanceof ServerListEntryWidget) {
                 this.editServerDialogOpen = true;
                 ServerListEntry var3 = ((ServerListEntryWidget)var2).fetchServer();
-                this.newServer = new ServerListEntry(var3.name, var3.ip);
+                this.newServer = new ServerListEntry(var3.name, var3.ip, false);
                 this.newServer.set(var3);
                 this.minecraft.openScreen(new AddServerScreen(this, this.newServer));
             } else if (var1.id == 0) {
@@ -285,7 +287,7 @@ public class MultiplayerScreen extends Screen implements ConfirmationListener {
             this.connect(((ServerListEntryWidget)var1).fetchServer());
         } else if (var1 instanceof LanServerEntry) {
             LanServerQueryManager__LanServer var2 = ((LanServerEntry)var1).getLanServerInfo();
-            this.connect(new ServerListEntry(var2.getMotd(), var2.getPort()));
+            this.connect(new ServerListEntry(var2.getMotd(), var2.getPort(), true));
         }
     }
 
