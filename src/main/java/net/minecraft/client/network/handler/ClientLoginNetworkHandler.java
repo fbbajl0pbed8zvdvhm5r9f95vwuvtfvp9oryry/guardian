@@ -46,19 +46,27 @@ public class ClientLoginNetworkHandler implements ClientLoginPacketHandler {
         String var3 = var1.getServerKey();
         PublicKey var4 = var1.getPublicKey();
         String var5 = new BigInteger(EncryptionUtils.digest(var3, var4, var2)).toString(16);
-
-        try {
-            this.getSessionService().joinServer(this.minecraft.getSession().getProfile(), this.minecraft.getSession().getAccessToken(), var5);
-        } catch (AuthenticationUnavailableException var7) {
-            this.connection
-                .disconnect(new TranslatableText("disconnect.loginFailedInfo", new TranslatableText("disconnect.loginFailedInfo.serversUnavailable")));
-            return;
-        } catch (InvalidCredentialsException var8) {
-            this.connection.disconnect(new TranslatableText("disconnect.loginFailedInfo", new TranslatableText("disconnect.loginFailedInfo.invalidSession")));
-            return;
-        } catch (AuthenticationException var9) {
-            this.connection.disconnect(new TranslatableText("disconnect.loginFailedInfo", var9.getMessage()));
-            return;
+        if (this.minecraft.getCurrentServerEntry().isLocal()) {
+            try {
+                this.getSessionService().joinServer(this.minecraft.getSession().getProfile(), this.minecraft.getSession().getAccessToken(), var5);
+            } catch (AuthenticationException var10) {
+                LOGGER.warn("Couldn't connect to auth servers but will continue to join LAN");
+            }
+        } else {
+            try {
+                this.getSessionService().joinServer(this.minecraft.getSession().getProfile(), this.minecraft.getSession().getAccessToken(), var5);
+            } catch (AuthenticationUnavailableException var7) {
+                this.connection
+                    .disconnect(new TranslatableText("disconnect.loginFailedInfo", new TranslatableText("disconnect.loginFailedInfo.serversUnavailable")));
+                return;
+            } catch (InvalidCredentialsException var8) {
+                this.connection
+                    .disconnect(new TranslatableText("disconnect.loginFailedInfo", new TranslatableText("disconnect.loginFailedInfo.invalidSession")));
+                return;
+            } catch (AuthenticationException var9) {
+                this.connection.disconnect(new TranslatableText("disconnect.loginFailedInfo", var9.getMessage()));
+                return;
+            }
         }
 
         this.connection.send(new KeyC2SPacket(var2, var4, var1.getNonce()), new ClientLoginNetworkHandler__5473550(this, var2));
