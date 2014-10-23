@@ -928,5 +928,9 @@ public class GameGui extends GuiElement {
     public PlayerTabOverlay getPlayerTabOverlay() {
         return this.playerTabOverlay;
     }
+
+    public void resetPlayerTabOverlay() {
+        this.playerTabOverlay.reset();
+    }
 }
 

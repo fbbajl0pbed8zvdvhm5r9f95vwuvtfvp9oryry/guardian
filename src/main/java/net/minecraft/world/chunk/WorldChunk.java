@@ -22,6 +22,7 @@ import net.minecraft.util.crash.CrashException;
 import net.minecraft.util.crash.CrashReport;
 import net.minecraft.util.crash.CrashReportCategory;
 import net.minecraft.util.math.BlockPos;
+import net.minecraft.util.math.BlockPos__Mutable;
 import net.minecraft.util.math.Box;
 import net.minecraft.util.math.ChunkPos;
 import net.minecraft.util.math.Direction;
@@ -1075,30 +1076,27 @@ public class WorldChunk {
     }
 
     private boolean checkLightAt(int var1, int var2) {
-        BlockPos var3 = new BlockPos(this.chunkX << 4, 0, this.chunkZ << 4);
-        int var4 = this.getHighestSectionOffset();
+        int var3 = this.getHighestSectionOffset();
+        boolean var4 = false;
         boolean var5 = false;
-        boolean var6 = false;
+        BlockPos__Mutable var6 = new BlockPos__Mutable((this.chunkX << 4) + var1, 0, (this.chunkZ << 4) + var2);
 
-        int var7;
-        for (var7 = var4 + 16 - 1; var7 > 63 || var7 > 0 && !var6; var7--) {
-            BlockPos var8 = var3.add(var1, var7, var2);
-            int var9 = this.getOpacity(var8);
-            if (var9 == 255 && var7 < 63) {
-                var6 = true;
+        for (var6.posY = var3 + 16 - 1; var6.posY > 63 || var6.posY > 0 && !var5; var6.posY--) {
+            int var7 = this.getOpacity(var6);
+            if (var7 == 255 && var6.posY < 63) {
+                var5 = true;
             }
 
-            if (!var5 && var9 > 0) {
-                var5 = true;
-            } else if (var5 && var9 == 0 && !this.world.checkLight(var8)) {
+            if (!var4 && var7 > 0) {
+                var4 = true;
+            } else if (var4 && var7 == 0 && !this.world.checkLight(var6)) {
                 return false;
             }
         }
 
-        for (; var7 > 0; var7--) {
-            BlockPos var10 = var3.add(var1, var7, var2);
-            if (this.getBlock(var10).getLight() > 0) {
-                this.world.checkLight(var10);
+        for (; var6.posY > 0; var6.posY--) {
+            if (this.getBlock(var6).getLight() > 0) {
+                this.world.checkLight(var6);
             }
         }
 

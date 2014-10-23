@@ -169,7 +169,7 @@ public abstract class ThrownEntity extends Entity implements Dispensable {
 
         if (var3 != null) {
             if (var3.type == HitResult__Type.BLOCK && this.world.getBlockState(var3.getPos()).getBlock() == Blocks.NETHER_PORTAL) {
-                this.onPortalCollision();
+                this.onPortalCollision(var3.getPos());
             } else {
                 this.onCollision(var3);
             }

@@ -24,7 +24,7 @@ public class RealmsScreen {
     public static final int f_59588174 = 8;
     public static final int f_00426880 = 64;
     public static final int f_50815646 = 64;
-    public Minecraft f_17113912;
+    protected Minecraft f_17113912;
     public int f_73900211;
     public int f_88236273;
     private RealmsScreenProxy proxy = new RealmsScreenProxy(this);

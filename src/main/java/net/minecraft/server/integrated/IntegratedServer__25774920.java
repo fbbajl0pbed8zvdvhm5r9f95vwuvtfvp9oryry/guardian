@@ -13,7 +13,7 @@ class IntegratedServer__25774920 implements Runnable {
 
     @Override
     public void run() {
-        for (ServerPlayerEntity var3 : Lists.newArrayList(this.f_65083208.getPlayerManager().players)) {
+        for (ServerPlayerEntity var3 : Lists.newArrayList(this.f_65083208.getPlayerManager().getAll())) {
             this.f_65083208.getPlayerManager().remove(var3);
         }
     }

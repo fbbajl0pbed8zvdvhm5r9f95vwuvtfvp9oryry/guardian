@@ -1,5 +1,8 @@
 package net.minecraft.entity.ai.goal;
 
+import net.minecraft.block.Block;
+import net.minecraft.block.Blocks;
+import net.minecraft.block.state.BlockState;
 import net.minecraft.entity.ai.pathing.GroundPathNavigation;
 import net.minecraft.entity.ai.pathing.PathNavigation;
 import net.minecraft.entity.living.LivingEntity;
@@ -70,6 +73,12 @@ public class FollowOwnerGoal extends Goal {
         ((GroundPathNavigation)this.pet.getNavigation()).setCanSwim(true);
     }
 
+    private boolean canTeleportTo(BlockPos var1) {
+        BlockState var2 = this.world.getBlockState(var1);
+        Block var3 = var2.getBlock();
+        return var3 == Blocks.AIR ? true : !var3.isCube();
+    }
+
     @Override
     public void tick() {
         this.pet.getLookControl().setLookatValues(this.owner, 10.0F, this.pet.getLookPitchSpeed());
@@ -87,8 +96,8 @@ public class FollowOwnerGoal extends Goal {
                                 for (int var5 = 0; var5 <= 4; var5++) {
                                     if ((var4 < 1 || var5 < 1 || var4 > 3 || var5 > 3)
                                         && World.hasSolidTop(this.world, new BlockPos(var1 + var4, var3 - 1, var2 + var5))
-                                        && !this.world.getBlockState(new BlockPos(var1 + var4, var3, var2 + var5)).getBlock().isCube()
-                                        && !this.world.getBlockState(new BlockPos(var1 + var4, var3 + 1, var2 + var5)).getBlock().isCube()) {
+                                        && this.canTeleportTo(new BlockPos(var1 + var4, var3, var2 + var5))
+                                        && this.canTeleportTo(new BlockPos(var1 + var4, var3 + 1, var2 + var5))) {
                                         this.pet.setPositionAndAngles(var1 + var4 + 0.5F, var3, var2 + var5 + 0.5F, this.pet.yaw, this.pet.pitch);
                                         this.navigation.stop();
                                         return;

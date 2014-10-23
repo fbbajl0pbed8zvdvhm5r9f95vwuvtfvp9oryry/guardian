@@ -12,7 +12,7 @@ class BlockPos__15871338__62238112 extends AbstractIterator {
 
     protected BlockPos__Mutable computeNext() {
         if (this.pos == null) {
-            this.pos = new BlockPos__Mutable(this.f_06498827.f_59417740.getX(), this.f_06498827.f_59417740.getY(), this.f_06498827.f_59417740.getZ(), null);
+            this.pos = new BlockPos__Mutable(this.f_06498827.f_59417740.getX(), this.f_06498827.f_59417740.getY(), this.f_06498827.f_59417740.getZ());
             return this.pos;
         }
 

@@ -1552,8 +1552,9 @@ public abstract class PlayerEntity extends LivingEntity {
             this.xp = var1.xp;
             this.xpProgress = var1.xpProgress;
             this.setScore(var1.getScore());
-            this.lastPortalFacing = var1.lastPortalFacing;
             this.lastPortalPos = var1.lastPortalPos;
+            this.lastPortalOffset = var1.lastPortalOffset;
+            this.lastPortalFacing = var1.lastPortalFacing;
         } else if (this.world.getGameRules().getBoolean("keepInventory")) {
             this.inventory.copy(var1.inventory);
             this.xpLevel = var1.xpLevel;

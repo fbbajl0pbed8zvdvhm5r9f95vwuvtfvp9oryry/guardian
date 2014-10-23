@@ -870,11 +870,11 @@ public abstract class MobEntity extends LivingEntity {
         return super.isLocallyControlled() && !this.isNoAi();
     }
 
-    protected void setNoAi(boolean var1) {
+    public void setNoAi(boolean var1) {
         this.syncedData.update(15, Byte.valueOf((byte)(var1 ? 1 : 0)));
     }
 
-    protected boolean isNoAi() {
+    public boolean isNoAi() {
         return this.syncedData.getByte(15) != 0;
     }
 }
