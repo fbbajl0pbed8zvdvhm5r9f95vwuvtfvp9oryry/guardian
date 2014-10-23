@@ -37,6 +37,10 @@ public class Realms {
         return MinecraftClient.getInstance().getSession().getSessionId();
     }
 
+    public static String getUUID() {
+        return MinecraftClient.getInstance().getSession().getUuid();
+    }
+
     public static String getName() {
         return MinecraftClient.getInstance().getSession().getUsername();
     }

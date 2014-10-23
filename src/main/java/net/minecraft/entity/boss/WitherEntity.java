@@ -214,14 +214,14 @@ public class WitherEntity extends HostileEntity implements BossBarProvider, Rang
     @Override
     protected void creatureTick() {
         if (this.getInvulnerabilityTime() > 0) {
-            int var13 = this.getInvulnerabilityTime() - 1;
-            if (var13 <= 0) {
+            int var14 = this.getInvulnerabilityTime() - 1;
+            if (var14 <= 0) {
                 this.world
                     .createExplosion(this, this.x, this.y + this.getEyeHeight(), this.z, 7.0F, false, this.world.getGameRules().getBoolean("mobGriefing"));
                 this.world.method_4689(1013, new BlockPos(this), 0);
             }
 
-            this.setInvulnerabilityTime(var13);
+            this.setInvulnerabilityTime(var14);
             if (this.ticksAlive % 10 == 0) {
                 this.heal(10.0F);
             }
@@ -242,26 +242,26 @@ public class WitherEntity extends HostileEntity implements BossBarProvider, Rang
                         this.field_5377[var1 - 1] = 0;
                     }
 
-                    int var14 = this.getTrackedEntityId(var1);
-                    if (var14 > 0) {
-                        Entity var17 = this.world.getEntityById(var14);
-                        if (var17 != null && var17.isAlive() && !(this.squaredDistanceTo(var17) > 900.0) && this.canSee(var17)) {
-                            this.shootSkullAt(var1 + 1, (LivingEntity)var17);
+                    int var15 = this.getTrackedEntityId(var1);
+                    if (var15 > 0) {
+                        Entity var18 = this.world.getEntityById(var15);
+                        if (var18 != null && var18.isAlive() && !(this.squaredDistanceTo(var18) > 900.0) && this.canSee(var18)) {
+                            this.shootSkullAt(var1 + 1, (LivingEntity)var18);
                             this.field_5376[var1 - 1] = this.ticksAlive + 40 + this.random.nextInt(20);
                             this.field_5377[var1 - 1] = 0;
                         } else {
                             this.setTrackedEntityId(var1, 0);
                         }
                     } else {
-                        List var16 = this.world
+                        List var17 = this.world
                             .getEntitiesInBox(
                                 LivingEntity.class,
                                 this.getBoundingBox().expand(20.0, 8.0, 20.0),
                                 Predicates.and(CAN_ATTACK_PREDICATE, EntityPredicate.EXCEPT_SPECTATOR)
                             );
 
-                        for (int var19 = 0; var19 < 10 && !var16.isEmpty(); var19++) {
-                            LivingEntity var5 = (LivingEntity)var16.get(this.random.nextInt(var16.size()));
+                        for (int var20 = 0; var20 < 10 && !var17.isEmpty(); var20++) {
+                            LivingEntity var5 = (LivingEntity)var17.get(this.random.nextInt(var17.size()));
                             if (var5 != this && var5.isAlive() && this.canSee(var5)) {
                                 if (var5 instanceof PlayerEntity) {
                                     if (!((PlayerEntity)var5).abilities.invulnerable) {
@@ -273,7 +273,7 @@ public class WitherEntity extends HostileEntity implements BossBarProvider, Rang
                                 break;
                             }
 
-                            var16.remove(var5);
+                            var17.remove(var5);
                         }
                     }
                 }
@@ -288,31 +288,27 @@ public class WitherEntity extends HostileEntity implements BossBarProvider, Rang
             if (this.field_5378 > 0) {
                 this.field_5378--;
                 if (this.field_5378 == 0 && this.world.getGameRules().getBoolean("mobGriefing")) {
-                    int var12 = MathHelper.floor(this.y);
-                    int var15 = MathHelper.floor(this.x);
-                    int var18 = MathHelper.floor(this.z);
-                    boolean var20 = false;
+                    int var13 = MathHelper.floor(this.y);
+                    int var16 = MathHelper.floor(this.x);
+                    int var19 = MathHelper.floor(this.z);
+                    boolean var21 = false;
 
-                    for (int var21 = -1; var21 <= 1; var21++) {
-                        for (int var22 = -1; var22 <= 1; var22++) {
+                    for (int var22 = -1; var22 <= 1; var22++) {
+                        for (int var23 = -1; var23 <= 1; var23++) {
                             for (int var7 = 0; var7 <= 3; var7++) {
-                                int var23 = var15 + var21;
-                                int var9 = var12 + var7;
-                                int var10 = var18 + var22;
-                                Block var11 = this.world.getBlockState(new BlockPos(var23, var9, var10)).getBlock();
-                                if (var11.getMaterial() != Material.AIR
-                                    && var11 != Blocks.BEDROCK
-                                    && var11 != Blocks.END_PORTAL
-                                    && var11 != Blocks.END_PORTAL_FRAME
-                                    && var11 != Blocks.COMMAND_BLOCK
-                                    && var11 != Blocks.BARRIER) {
-                                    var20 = this.world.removeBlock(new BlockPos(var23, var9, var10), true) || var20;
+                                int var24 = var16 + var22;
+                                int var9 = var13 + var7;
+                                int var10 = var19 + var23;
+                                BlockPos var11 = new BlockPos(var24, var9, var10);
+                                Block var12 = this.world.getBlockState(var11).getBlock();
+                                if (var12.getMaterial() != Material.AIR && canDestroy(var12)) {
+                                    var21 = this.world.removeBlock(var11, true) || var21;
                                 }
                             }
                         }
                     }
 
-                    if (var20) {
+                    if (var21) {
                         this.world.syncWorldEvent(null, 1012, new BlockPos(this), 0);
                     }
                 }
@@ -322,6 +318,10 @@ public class WitherEntity extends HostileEntity implements BossBarProvider, Rang
                 this.heal(1.0F);
             }
         }
+    }
+
+    public static boolean canDestroy(Block var0) {
+        return var0 != Blocks.BEDROCK && var0 != Blocks.END_PORTAL && var0 != Blocks.END_PORTAL_FRAME && var0 != Blocks.COMMAND_BLOCK && var0 != Blocks.BARRIER;
     }
 
     public void onSummoned() {

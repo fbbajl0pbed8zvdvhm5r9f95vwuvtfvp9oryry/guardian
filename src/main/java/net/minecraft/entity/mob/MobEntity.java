@@ -869,11 +869,11 @@ public abstract class MobEntity extends LivingEntity {
         return super.canMoveVoluntarily() && !this.hasNoAi();
     }
 
-    protected void setAiDisabled(boolean var1) {
+    public void setAiDisabled(boolean var1) {
         this.dataTracker.setProperty(15, Byte.valueOf((byte)(var1 ? 1 : 0)));
     }
 
-    protected boolean hasNoAi() {
+    public boolean hasNoAi() {
         return this.dataTracker.getByte(15) != 0;
     }
 }

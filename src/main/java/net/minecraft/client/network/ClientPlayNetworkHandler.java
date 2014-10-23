@@ -370,7 +370,7 @@ public class ClientPlayNetworkHandler implements ClientPlayPacketListener {
     @Override
     public void onExperienceOrbSpawn(ExperienceOrbSpawnS2CPacket var1) {
         NetworkThreadUtils.forceMainThread(var1, this, this.client);
-        ExperienceOrbEntity var2 = new ExperienceOrbEntity(this.world, var1.getX(), var1.getY(), var1.getZ(), var1.getExperience());
+        ExperienceOrbEntity var2 = new ExperienceOrbEntity(this.world, var1.getX() / 32.0, var1.getY() / 32.0, var1.getZ() / 32.0, var1.getExperience());
         var2.trackedX = var1.getX();
         var2.trackedY = var1.getY();
         var2.trackedZ = var1.getZ();

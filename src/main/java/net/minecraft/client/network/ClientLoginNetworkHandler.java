@@ -48,7 +48,7 @@ public class ClientLoginNetworkHandler implements ClientLoginPacketListener {
         String var3 = var1.getServerId();
         PublicKey var4 = var1.getPublicKey();
         String var5 = new BigInteger(NetworkEncryptionUtils.generateServerId(var3, var4, var2)).toString(16);
-        if (this.client.getCurrentServerEntry().isLocal()) {
+        if (this.client.getCurrentServerEntry() != null && this.client.getCurrentServerEntry().isLocal()) {
             try {
                 this.getSessionService().joinServer(this.client.getSession().getProfile(), this.client.getSession().getAccessToken(), var5);
             } catch (AuthenticationException var10) {

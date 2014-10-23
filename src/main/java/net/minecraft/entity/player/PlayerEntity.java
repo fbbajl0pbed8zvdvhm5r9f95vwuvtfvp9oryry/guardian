@@ -1551,8 +1551,9 @@ public abstract class PlayerEntity extends LivingEntity {
             this.totalExperience = var1.totalExperience;
             this.experienceProgress = var1.experienceProgress;
             this.setScore(var1.getScore());
-            this.teleportDirection = var1.teleportDirection;
             this.lastPortalBlockPos = var1.lastPortalBlockPos;
+            this.lastPortalVec3d = var1.lastPortalVec3d;
+            this.teleportDirection = var1.teleportDirection;
         } else if (this.world.getGameRules().getBoolean("keepInventory")) {
             this.inventory.copy(var1.inventory);
             this.experienceLevel = var1.experienceLevel;

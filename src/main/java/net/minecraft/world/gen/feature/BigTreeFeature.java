@@ -187,7 +187,7 @@ public class BigTreeFeature extends FoliageFeature {
         for (class_2257 var2 : this.blockCoords) {
             int var3 = var2.method_9206();
             BlockPos var4 = new BlockPos(this.origin.getX(), var3, this.origin.getZ());
-            if (this.moreLogsRequired(var3 - this.origin.getY())) {
+            if (!var4.equals(var2) && this.moreLogsRequired(var3 - this.origin.getY())) {
                 this.setLogsAt(var4, var2, Blocks.LOG);
             }
         }

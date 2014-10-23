@@ -212,6 +212,21 @@ public enum Direction implements StringIdentifiable {
         return this.name;
     }
 
+    public static Direction method_10528(class_2559 var0, class_2558 var1) {
+        for (Direction var5 : values()) {
+            if (var5.method_10533() == var0 && var5.method_10538() == var1) {
+                return var5;
+            }
+        }
+
+        throw new IllegalArgumentException("No such direction: " + var0 + " " + var1);
+    }
+
+    @Environment(EnvType.CLIENT)
+    public Vec3i getVector() {
+        return this.vec;
+    }
+
     static {
         for (Direction var3 : values()) {
             ALL[var3.id] = var3;
@@ -221,11 +236,6 @@ public enum Direction implements StringIdentifiable {
 
             DIRECTION_MAP.put(var3.getName().toLowerCase(), var3);
         }
-    }
-
-    @Environment(EnvType.CLIENT)
-    public Vec3i getVector() {
-        return this.vec;
     }
 }
 

@@ -1,10 +1,15 @@
 package net.minecraft.block;
 
+import com.google.common.cache.LoadingCache;
 import java.util.Random;
 import net.fabricmc.api.EnvType;
 import net.fabricmc.api.Environment;
+import net.minecraft.class_2238;
 import net.minecraft.class_2558;
+import net.minecraft.class_2559;
 import net.minecraft.block.material.Material;
+import net.minecraft.block.pattern.BlockPattern;
+import net.minecraft.block.pattern.CachedBlockPosition;
 import net.minecraft.client.particle.ParticleType;
 import net.minecraft.client.render.RenderLayer;
 import net.minecraft.entity.Entity;
@@ -157,7 +162,7 @@ public class NetherPortalBlock extends TransparentBlock {
     @Override
     public void onEntityCollision(World var1, BlockPos var2, BlockState var3, Entity var4) {
         if (var4.vehicle == null && var4.rider == null) {
-            var4.method_10957();
+            var4.setInNetherPortal(var2);
         }
     }
 
@@ -213,6 +218,63 @@ public class NetherPortalBlock extends TransparentBlock {
     @Override
     protected StateManager appendProperties() {
         return new StateManager(this, AXIS);
+    }
+
+    public class_2238 method_8848(World var1, BlockPos var2) {
+        class_2558 var3 = class_2558.Z;
+        class_1763 var4 = new class_1763(var1, var2, class_2558.X);
+        LoadingCache var5 = BlockPattern.method_9044(var1);
+        if (!var4.method_6504()) {
+            var3 = class_2558.X;
+            var4 = new class_1763(var1, var2, class_2558.Z);
+        }
+
+        if (!var4.method_6504()) {
+            return new class_2238(var2, Direction.NORTH, Direction.UP, var5, 1, 1, 1);
+        }
+
+        int[] var6 = new int[class_2559.values().length];
+        Direction var7 = class_1763.method_8852(var4).rotateYCounterclockwise();
+        BlockPos var8 = class_1763.method_8853(var4).up(var4.method_8849() - 1);
+
+        for (class_2559 var12 : class_2559.values()) {
+            class_2238 var13 = new class_2238(
+                var7.method_10533() == var12 ? var8 : var8.offset(class_1763.method_8852(var4), var4.method_8851() - 1),
+                Direction.method_10528(var12, var3),
+                Direction.UP,
+                var5,
+                var4.method_8851(),
+                var4.method_8849(),
+                1
+            );
+
+            for (int var14 = 0; var14 < var4.method_8851(); var14++) {
+                for (int var15 = 0; var15 < var4.method_8849(); var15++) {
+                    CachedBlockPosition var16 = var13.method_9051(var14, var15, 1);
+                    if (var16.getBlockState().getBlock().getMaterial() != Material.AIR) {
+                        var6[var12.ordinal()]++;
+                    }
+                }
+            }
+        }
+
+        class_2559 var17 = class_2559.POSITIVE;
+
+        for (class_2559 var21 : class_2559.values()) {
+            if (var6[var21.ordinal()] < var6[var17.ordinal()]) {
+                var17 = var21;
+            }
+        }
+
+        return new class_2238(
+            var7.method_10533() == var17 ? var8 : var8.offset(class_1763.method_8852(var4), var4.method_8851() - 1),
+            Direction.method_10528(var17, var3),
+            Direction.UP,
+            var5,
+            var4.method_8851(),
+            var4.method_8849(),
+            1
+        );
     }
 }
 

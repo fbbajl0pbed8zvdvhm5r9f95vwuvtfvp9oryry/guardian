@@ -12,9 +12,7 @@ class class_4873 extends AbstractIterator {
 
     protected class_2553 computeNext() {
         if (this.field_11442 == null) {
-            this.field_11442 = new class_2553(
-                this.field_11441.field_11439.getX(), this.field_11441.field_11439.getY(), this.field_11441.field_11439.getZ(), null
-            );
+            this.field_11442 = new class_2553(this.field_11441.field_11439.getX(), this.field_11441.field_11439.getY(), this.field_11441.field_11439.getZ());
             return this.field_11442;
         }
 

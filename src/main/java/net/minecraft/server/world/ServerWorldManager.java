@@ -94,7 +94,7 @@ public class ServerWorldManager implements WorldEventListener {
 
     @Override
     public void setBlockBreakInfo(int var1, BlockPos var2, int var3) {
-        for (ServerPlayerEntity var5 : this.server.getPlayerManager().players) {
+        for (ServerPlayerEntity var5 : this.server.getPlayerManager().getPlayers()) {
             if (var5 != null && var5.world == this.world && var5.getEntityId() != var1) {
                 double var6 = var2.getX() - var5.x;
                 double var8 = var2.getY() - var5.y;

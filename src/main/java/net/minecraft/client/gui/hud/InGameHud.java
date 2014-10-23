@@ -926,5 +926,9 @@ public class InGameHud extends DrawableHelper {
     public PlayerListHud getPlayerListWidget() {
         return this.playerListHud;
     }
+
+    public void resetDebugHudChunk() {
+        this.playerListHud.clear();
+    }
 }
 

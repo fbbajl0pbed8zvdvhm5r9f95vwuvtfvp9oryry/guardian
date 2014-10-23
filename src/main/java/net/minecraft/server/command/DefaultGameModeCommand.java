@@ -33,7 +33,7 @@ public class DefaultGameModeCommand extends GameModeCommand {
         MinecraftServer var2 = MinecraftServer.getServer();
         var2.method_2999(var1);
         if (var2.shouldForceGameMode()) {
-            for (ServerPlayerEntity var4 : MinecraftServer.getServer().getPlayerManager().players) {
+            for (ServerPlayerEntity var4 : MinecraftServer.getServer().getPlayerManager().getPlayers()) {
                 var4.method_3170(var1);
                 var4.fallDistance = 0.0F;
             }

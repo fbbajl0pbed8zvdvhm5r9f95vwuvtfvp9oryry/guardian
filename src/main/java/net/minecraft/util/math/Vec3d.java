@@ -26,6 +26,10 @@ public class Vec3d {
         this.z = var5;
     }
 
+    public Vec3d(Vec3i var1) {
+        this(var1.getX(), var1.getY(), var1.getZ());
+    }
+
     @Environment(EnvType.CLIENT)
     public Vec3d reverseSubtract(Vec3d var1) {
         return new Vec3d(var1.x - this.x, var1.y - this.y, var1.z - this.z);

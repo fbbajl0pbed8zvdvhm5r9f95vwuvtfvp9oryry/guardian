@@ -13,7 +13,7 @@ public class class_4928 implements Callable {
             + " / "
             + MinecraftServer.method_2997(this.field_2704).getMaxPlayerCount()
             + "; "
-            + MinecraftServer.method_2997(this.field_2704).players;
+            + MinecraftServer.method_2997(this.field_2704).getPlayers();
     }
 }
 

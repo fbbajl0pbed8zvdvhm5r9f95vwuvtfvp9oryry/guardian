@@ -5,6 +5,9 @@ import java.util.Random;
 import java.util.UUID;
 import net.fabricmc.api.EnvType;
 import net.fabricmc.api.Environment;
+import net.minecraft.class_2238;
+import net.minecraft.class_2558;
+import net.minecraft.class_2559;
 import net.minecraft.class_2599;
 import net.minecraft.class_4976;
 import net.minecraft.class_4977;
@@ -125,8 +128,9 @@ public abstract class Entity implements CommandSource {
     protected boolean changingDimension;
     protected int netherPortalTime;
     public int dimension;
-    protected Direction teleportDirection;
     protected BlockPos lastPortalBlockPos;
+    protected Vec3d lastPortalVec3d;
+    protected Direction teleportDirection;
     private boolean invulnerable;
     protected UUID playerUuid;
     private final CommandStats commandStats;
@@ -1415,23 +1419,26 @@ public abstract class Entity implements CommandSource {
         return null;
     }
 
-    public void method_10957() {
+    public void setInNetherPortal(BlockPos var1) {
         if (this.netherPortalCooldown > 0) {
             this.netherPortalCooldown = this.getDefaultNetherPortalCooldown();
         } else {
-            double var1 = this.prevX - this.x;
-            double var3 = this.prevZ - this.z;
-            BlockPos var5 = new BlockPos(this);
-            if (!this.world.isClient && !var5.equals(this.lastPortalBlockPos)) {
-                Direction var6;
-                if (MathHelper.abs((float)var1) > MathHelper.abs((float)var3)) {
-                    var6 = var1 > 0.0 ? Direction.WEST : Direction.EAST;
+            if (!this.world.isClient && !var1.equals(this.lastPortalBlockPos)) {
+                this.lastPortalBlockPos = var1;
+                class_2238 var2 = Blocks.NETHER_PORTAL.method_8848(this.world, var1);
+                boolean var3 = var2.method_9052().rotateYClockwise().method_10533() == class_2559.NEGATIVE;
+                Vec3d var4 = var3 ? new Vec3d(var2.method_9050().offset(var2.method_9052().rotateYCounterclockwise())) : new Vec3d(var2.method_9050());
+                double var5;
+                if (var2.method_9052().method_10538() == class_2558.X) {
+                    var5 = this.z - var4.z;
                 } else {
-                    var6 = var3 > 0.0 ? Direction.NORTH : Direction.SOUTH;
+                    var5 = this.x - var4.x;
                 }
 
-                this.teleportDirection = var6;
-                this.lastPortalBlockPos = var5;
+                var5 /= var2.method_9054();
+                double var7 = (this.y - var2.method_9050().getY()) / var2.method_9055();
+                this.lastPortalVec3d = new Vec3d(Math.abs(var5), Math.abs(var7), 0.0);
+                this.teleportDirection = var2.method_9052();
             }
 
             this.changingDimension = true;
@@ -1673,8 +1680,9 @@ public abstract class Entity implements CommandSource {
         var1.writePlayerData(var2);
         this.fromNbt(var2);
         this.netherPortalCooldown = var1.netherPortalCooldown;
-        this.teleportDirection = var1.teleportDirection;
         this.lastPortalBlockPos = var1.lastPortalBlockPos;
+        this.lastPortalVec3d = var1.lastPortalVec3d;
+        this.teleportDirection = var1.teleportDirection;
     }
 
     public void teleportToDimension(int var1) {
@@ -1726,6 +1734,10 @@ public abstract class Entity implements CommandSource {
         return 3;
     }
 
+    public Vec3d getLastNetherPortalDirectionVector() {
+        return this.lastPortalVec3d;
+    }
+
     public Direction getLastNetherPortalDirection() {
         return this.teleportDirection;
     }
@@ -1747,13 +1759,13 @@ public abstract class Entity implements CommandSource {
         var1.add("Entity's Vehicle", new class_4979(this));
     }
 
+    public UUID getUuid() {
+        return this.playerUuid;
+    }
+
     @Environment(EnvType.CLIENT)
     public boolean doesRenderOnFire() {
         return this.isOnFire();
-    }
-
-    public UUID getUuid() {
-        return this.playerUuid;
     }
 
     public boolean canFly() {
@@ -1792,12 +1804,12 @@ public abstract class Entity implements CommandSource {
         this.refreshPositionAndAngles(var1, var3, var5, this.yaw, this.pitch);
     }
 
-    public void method_8364(int var1) {
-    }
-
     @Environment(EnvType.CLIENT)
     public boolean shouldRenderName() {
         return this.isCustomNameVisible();
+    }
+
+    public void method_8364(int var1) {
     }
 
     public Direction getHorizontalDirection() {
@@ -1895,12 +1907,12 @@ public abstract class Entity implements CommandSource {
         return null;
     }
 
-    @Environment(EnvType.CLIENT)
-    public void fromClientNbt(NbtCompound var1) {
-    }
-
     public boolean interactAt(PlayerEntity var1, Vec3d var2) {
         return false;
+    }
+
+    @Environment(EnvType.CLIENT)
+    public void fromClientNbt(NbtCompound var1) {
     }
 
     public boolean isImmuneToExplosion() {

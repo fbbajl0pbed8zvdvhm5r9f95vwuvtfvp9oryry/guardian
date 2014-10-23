@@ -25,7 +25,7 @@ public class RealmsScreen {
     public static final int SKIN_HAT_HEIGHT = 8;
     public static final int SKIN_TEX_WIDTH = 64;
     public static final int SKIN_TEX_HEIGHT = 64;
-    public MinecraftClient minecraft;
+    protected MinecraftClient minecraft;
     public int width;
     public int height;
     private RealmsScreenProxy proxy = new RealmsScreenProxy(this);

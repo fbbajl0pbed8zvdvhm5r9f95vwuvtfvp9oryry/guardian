@@ -11,6 +11,7 @@ import java.util.concurrent.ConcurrentLinkedQueue;
 import net.fabricmc.api.EnvType;
 import net.fabricmc.api.Environment;
 import net.minecraft.class_2251;
+import net.minecraft.class_2553;
 import net.minecraft.class_2559;
 import net.minecraft.class_2560;
 import net.minecraft.class_4682;
@@ -1081,30 +1082,27 @@ public class Chunk {
     }
 
     private boolean updateLight(int var1, int var2) {
-        BlockPos var3 = new BlockPos(this.chunkX << 4, 0, this.chunkZ << 4);
-        int var4 = this.getHighestNonEmptySectionYOffset();
+        int var3 = this.getHighestNonEmptySectionYOffset();
+        boolean var4 = false;
         boolean var5 = false;
-        boolean var6 = false;
+        class_2553 var6 = new class_2553((this.chunkX << 4) + var1, 0, (this.chunkZ << 4) + var2);
 
-        int var7;
-        for (var7 = var4 + 16 - 1; var7 > 63 || var7 > 0 && !var6; var7--) {
-            BlockPos var8 = var3.add(var1, var7, var2);
-            int var9 = this.getBlockOpacityAtPos(var8);
-            if (var9 == 255 && var7 < 63) {
-                var6 = true;
+        for (var6.field_11444 = var3 + 16 - 1; var6.field_11444 > 63 || var6.field_11444 > 0 && !var5; var6.field_11444--) {
+            int var7 = this.getBlockOpacityAtPos(var6);
+            if (var7 == 255 && var6.field_11444 < 63) {
+                var5 = true;
             }
 
-            if (!var5 && var9 > 0) {
-                var5 = true;
-            } else if (var5 && var9 == 0 && !this.world.method_8568(var8)) {
+            if (!var4 && var7 > 0) {
+                var4 = true;
+            } else if (var4 && var7 == 0 && !this.world.method_8568(var6)) {
                 return false;
             }
         }
 
-        for (; var7 > 0; var7--) {
-            BlockPos var10 = var3.add(var1, var7, var2);
-            if (this.getBlockAtPos(var10).getLightLevel() > 0) {
-                this.world.method_8568(var10);
+        for (; var6.field_11444 > 0; var6.field_11444--) {
+            if (this.getBlockAtPos(var6).getLightLevel() > 0) {
+                this.world.method_8568(var6);
             }
         }
 

@@ -21,11 +21,6 @@ class class_4768 extends ChannelInitializer {
     @Override
     protected void initChannel(Channel var1) {
         try {
-            var1.config().setOption(ChannelOption.IP_TOS, 24);
-        } catch (ChannelException var4) {
-        }
-
-        try {
             var1.config().setOption(ChannelOption.TCP_NODELAY, true);
         } catch (ChannelException var3) {
         }

@@ -166,7 +166,7 @@ public class ServerScoreboard extends Scoreboard {
     public void addScoreboardObjective(ScoreboardObjective var1) {
         List var2 = this.createChangePackets(var1);
 
-        for (ServerPlayerEntity var4 : this.server.getPlayerManager().players) {
+        for (ServerPlayerEntity var4 : this.server.getPlayerManager().getPlayers()) {
             for (Packet var6 : var2) {
                 var4.networkHandler.sendPacket(var6);
             }
@@ -191,7 +191,7 @@ public class ServerScoreboard extends Scoreboard {
     public void removeScoreboardObjective(ScoreboardObjective var1) {
         List var2 = this.method_5301(var1);
 
-        for (ServerPlayerEntity var4 : this.server.getPlayerManager().players) {
+        for (ServerPlayerEntity var4 : this.server.getPlayerManager().getPlayers()) {
             for (Packet var6 : var2) {
                 var4.networkHandler.sendPacket(var6);
             }

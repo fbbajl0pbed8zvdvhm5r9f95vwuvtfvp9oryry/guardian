@@ -14,7 +14,7 @@ class class_4849 implements Runnable {
 
     @Override
     public void run() {
-        for (ServerPlayerEntity var3 : Lists.newArrayList(this.field_11343.getPlayerManager().players)) {
+        for (ServerPlayerEntity var3 : Lists.newArrayList(this.field_11343.getPlayerManager().getPlayers())) {
             this.field_11343.getPlayerManager().remove(var3);
         }
     }

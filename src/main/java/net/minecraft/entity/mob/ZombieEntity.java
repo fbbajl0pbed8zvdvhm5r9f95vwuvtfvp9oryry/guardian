@@ -360,16 +360,23 @@ public class ZombieEntity extends HostileEntity {
                 return;
             }
 
-            ZombieEntity var2 = new ZombieEntity(this.world);
-            var2.copyPosition(var1);
+            MobEntity var2 = (MobEntity)var1;
+            ZombieEntity var3 = new ZombieEntity(this.world);
+            var3.copyPosition(var1);
             this.world.removeEntity(var1);
-            var2.initialize(this.world.getLocalDifficulty(new BlockPos(var2)), null);
-            var2.setVillager(true);
+            var3.initialize(this.world.getLocalDifficulty(new BlockPos(var3)), null);
+            var3.setVillager(true);
             if (var1.isBaby()) {
-                var2.setBaby(true);
+                var3.setBaby(true);
             }
 
-            this.world.spawnEntity(var2);
+            var3.setAiDisabled(var2.hasNoAi());
+            if (var2.hasCustomName()) {
+                var3.setCustomName(var2.getCustomName());
+                var3.setCustomNameVisible(var2.isCustomNameVisible());
+            }
+
+            this.world.spawnEntity(var3);
             this.world.syncWorldEvent(null, 1016, new BlockPos((int)this.x, (int)this.y, (int)this.z), 0);
         }
     }
@@ -523,6 +530,12 @@ public class ZombieEntity extends HostileEntity {
         }
 
         this.world.removeEntity(this);
+        var1.setAiDisabled(this.hasNoAi());
+        if (this.hasCustomName()) {
+            var1.setCustomName(this.getCustomName());
+            var1.setCustomNameVisible(this.isCustomNameVisible());
+        }
+
         this.world.spawnEntity(var1);
         var1.addStatusEffect(new StatusEffectInstance(StatusEffect.NAUSEA.id, 200, 0));
         this.world.syncWorldEvent(null, 1017, new BlockPos((int)this.x, (int)this.y, (int)this.z), 0);

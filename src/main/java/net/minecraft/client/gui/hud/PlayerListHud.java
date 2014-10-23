@@ -278,5 +278,10 @@ public class PlayerListHud extends DrawableHelper {
     public void setHeader(Text var1) {
         this.header = var1;
     }
+
+    public void clear() {
+        this.header = null;
+        this.footer = null;
+    }
 }
 

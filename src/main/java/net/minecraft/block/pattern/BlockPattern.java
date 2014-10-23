@@ -51,11 +51,11 @@ public class BlockPattern {
             }
         }
 
-        return new class_2238(var1, var2, var3, var4);
+        return new class_2238(var1, var2, var3, var4, this.width, this.height, this.depth);
     }
 
     public class_2238 method_9043(World var1, BlockPos var2) {
-        LoadingCache var3 = CacheBuilder.newBuilder().build(new class_2237(var1));
+        LoadingCache var3 = method_9044(var1);
         int var4 = Math.max(Math.max(this.width, this.height), this.depth);
 
         for (BlockPos var6 : BlockPos.iterate(var2, var2.add(var4 - 1, var4 - 1, var4 - 1))) {
@@ -72,6 +72,10 @@ public class BlockPattern {
         }
 
         return null;
+    }
+
+    public static LoadingCache method_9044(World var0) {
+        return CacheBuilder.newBuilder().build(new class_2237(var0));
     }
 
     protected static BlockPos translate(BlockPos var0, Direction var1, Direction var2, int var3, int var4, int var5) {

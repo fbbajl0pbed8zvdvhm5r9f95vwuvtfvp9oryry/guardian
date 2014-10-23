@@ -419,15 +419,16 @@ public class EnderDragonEntity extends MobEntity implements BossBarProvider, Mul
         for (int var10 = var2; var10 <= var5; var10++) {
             for (int var11 = var3; var11 <= var6; var11++) {
                 for (int var12 = var4; var12 <= var7; var12++) {
-                    Block var13 = this.world.getBlockState(new BlockPos(var10, var11, var12)).getBlock();
-                    if (var13.getMaterial() != Material.AIR) {
-                        if (var13 != Blocks.BARRIER
-                            && var13 != Blocks.OBSIDIAN
-                            && var13 != Blocks.END_STONE
-                            && var13 != Blocks.BEDROCK
-                            && var13 != Blocks.COMMAND_BLOCK
+                    BlockPos var13 = new BlockPos(var10, var11, var12);
+                    Block var14 = this.world.getBlockState(var13).getBlock();
+                    if (var14.getMaterial() != Material.AIR) {
+                        if (var14 != Blocks.BARRIER
+                            && var14 != Blocks.OBSIDIAN
+                            && var14 != Blocks.END_STONE
+                            && var14 != Blocks.BEDROCK
+                            && var14 != Blocks.COMMAND_BLOCK
                             && this.world.getGameRules().getBoolean("mobGriefing")) {
-                            var9 = this.world.setAir(new BlockPos(var10, var11, var12)) || var9;
+                            var9 = this.world.setAir(var13) || var9;
                         } else {
                             var8 = true;
                         }
@@ -439,8 +440,8 @@ public class EnderDragonEntity extends MobEntity implements BossBarProvider, Mul
         if (var9) {
             double var16 = var1.minX + (var1.maxX - var1.minX) * this.random.nextFloat();
             double var17 = var1.minY + (var1.maxY - var1.minY) * this.random.nextFloat();
-            double var14 = var1.minZ + (var1.maxZ - var1.minZ) * this.random.nextFloat();
-            this.world.addParticle(ParticleType.LARGE_EXPLOSION, var16, var17, var14, 0.0, 0.0, 0.0);
+            double var18 = var1.minZ + (var1.maxZ - var1.minZ) * this.random.nextFloat();
+            this.world.addParticle(ParticleType.LARGE_EXPLOSION, var16, var17, var18, 0.0, 0.0, 0.0);
         }
 
         return var8;

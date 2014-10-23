@@ -169,7 +169,7 @@ public abstract class ThrowableEntity extends Entity implements Projectile {
 
         if (var3 != null) {
             if (var3.hitResult == HitResultType.BLOCK && this.world.getBlockState(var3.getBlockPos()).getBlock() == Blocks.NETHER_PORTAL) {
-                this.method_10957();
+                this.setInNetherPortal(var3.getBlockPos());
             } else {
                 this.onCollision(var3);
             }

@@ -7,7 +7,6 @@ import java.util.Collection;
 import java.util.Collections;
 import java.util.List;
 import java.util.Map;
-import java.util.UUID;
 import net.minecraft.entity.Entity;
 import net.minecraft.entity.player.PlayerEntity;
 import net.minecraft.util.Formatting;
@@ -324,9 +323,10 @@ public class Scoreboard {
     }
 
     public void resetEntityScore(Entity var1) {
-        if (var1 != null && !(var1 instanceof PlayerEntity)) {
-            UUID var2 = var1.getUuid();
-            this.resetPlayerScore(var2.toString(), null);
+        if (var1 != null && !(var1 instanceof PlayerEntity) && !var1.isAlive()) {
+            String var2 = var1.getUuid().toString();
+            this.resetPlayerScore(var2, null);
+            this.clearPlayerTeam(var2);
         }
     }
 }

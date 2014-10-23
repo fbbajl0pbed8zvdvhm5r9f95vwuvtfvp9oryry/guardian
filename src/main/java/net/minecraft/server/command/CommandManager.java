@@ -103,7 +103,7 @@ public class CommandManager extends CommandRegistry implements CommandProvider {
         var8.getStyle().setFormatting(Formatting.GRAY);
         var8.getStyle().setItalic(true);
         if (var6) {
-            for (PlayerEntity var10 : var7.getPlayerManager().players) {
+            for (PlayerEntity var10 : var7.getPlayerManager().getPlayers()) {
                 if (var10 != var1
                     && var7.getPlayerManager().isOperator(var10.getGameProfile())
                     && var2.isAccessible(var1)

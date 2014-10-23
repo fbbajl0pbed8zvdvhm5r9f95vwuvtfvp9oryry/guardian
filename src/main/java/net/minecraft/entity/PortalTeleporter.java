@@ -4,7 +4,9 @@ import com.google.common.collect.Lists;
 import java.util.Iterator;
 import java.util.List;
 import java.util.Random;
+import net.minecraft.class_2238;
 import net.minecraft.class_2558;
+import net.minecraft.class_2559;
 import net.minecraft.block.BlockState;
 import net.minecraft.block.Blocks;
 import net.minecraft.block.NetherPortalBlock;
@@ -13,8 +15,8 @@ import net.minecraft.util.class_1441;
 import net.minecraft.util.collection.LongObjectStorage;
 import net.minecraft.util.math.BlockPos;
 import net.minecraft.util.math.ChunkPos;
-import net.minecraft.util.math.Direction;
 import net.minecraft.util.math.MathHelper;
+import net.minecraft.util.math.Vec3d;
 
 public class PortalTeleporter {
     private final ServerWorld world;
@@ -72,11 +74,11 @@ public class PortalTeleporter {
             var12.field_5474 = this.world.getLastUpdateTime();
             var8 = false;
         } else {
-            BlockPos var34 = new BlockPos(var1);
+            BlockPos var29 = new BlockPos(var1);
 
             for (int var13 = -128; var13 <= 128; var13++) {
                 for (int var14 = -128; var14 <= 128; var14++) {
-                    BlockPos var15 = var34.add(var13, this.world.getEffectiveHeight() - 1 - var34.getY(), var14);
+                    BlockPos var15 = var29.add(var13, this.world.getEffectiveHeight() - 1 - var29.getY(), var14);
 
                     while (var15.getY() >= 0) {
                         BlockPos var16 = var15.down();
@@ -85,7 +87,7 @@ public class PortalTeleporter {
                                 var15 = var16;
                             }
 
-                            double var17 = var15.getSquaredDistance(var34);
+                            double var17 = var15.getSquaredDistance(var29);
                             if (var4 < 0.0 || var17 < var4) {
                                 var4 = var17;
                                 var9 = var15;
@@ -104,92 +106,49 @@ public class PortalTeleporter {
                 this.field_5473.add(var10);
             }
 
-            double var35 = var9.getX() + 0.5;
-            double var37 = var9.getY() + 0.5;
-            double var38 = var9.getZ() + 0.5;
-            Direction var18 = null;
-            if (this.world.getBlockState(var9.west()).getBlock() == Blocks.NETHER_PORTAL) {
-                var18 = Direction.NORTH;
-            }
-
-            if (this.world.getBlockState(var9.east()).getBlock() == Blocks.NETHER_PORTAL) {
-                var18 = Direction.SOUTH;
-            }
-
-            if (this.world.getBlockState(var9.north()).getBlock() == Blocks.NETHER_PORTAL) {
-                var18 = Direction.EAST;
-            }
-
-            if (this.world.getBlockState(var9.south()).getBlock() == Blocks.NETHER_PORTAL) {
-                var18 = Direction.WEST;
-            }
-
-            Direction var19 = var1.getLastNetherPortalDirection();
-            if (var18 != null) {
-                Direction var20 = var18.rotateYCounterclockwise();
-                BlockPos var21 = var9.offset(var18);
-                boolean var22 = this.method_21832(var21);
-                boolean var23 = this.method_21832(var21.offset(var20));
-                if (var23 && var22) {
-                    var9 = var9.offset(var20);
-                    var18 = var18.getOpposite();
-                    var20 = var20.getOpposite();
-                    BlockPos var24 = var9.offset(var18);
-                    var22 = this.method_21832(var24);
-                    var23 = this.method_21832(var24.offset(var20));
-                }
-
-                float var40 = 0.5F;
-                float var25 = 0.5F;
-                if (!var23 && var22) {
-                    var40 = 1.0F;
-                } else if (var23 && !var22) {
-                    var40 = 0.0F;
-                } else if (var23) {
-                    var25 = 0.0F;
-                }
-
-                var35 = var9.getX() + 0.5;
-                var37 = var9.getY() + 0.5;
-                var38 = var9.getZ() + 0.5;
-                var35 += var20.getOffsetX() * var40 + var18.getOffsetX() * var25;
-                var38 += var20.getOffsetZ() * var40 + var18.getOffsetZ() * var25;
-                float var26 = 0.0F;
-                float var27 = 0.0F;
-                float var28 = 0.0F;
-                float var29 = 0.0F;
-                if (var18 == var19) {
-                    var26 = 1.0F;
-                    var27 = 1.0F;
-                } else if (var18 == var19.getOpposite()) {
-                    var26 = -1.0F;
-                    var27 = -1.0F;
-                } else if (var18 == var19.rotateYClockwise()) {
-                    var28 = 1.0F;
-                    var29 = -1.0F;
-                } else {
-                    var28 = -1.0F;
-                    var29 = 1.0F;
-                }
-
-                double var30 = var1.velocityX;
-                double var32 = var1.velocityZ;
-                var1.velocityX = var30 * var26 + var32 * var29;
-                var1.velocityZ = var30 * var28 + var32 * var27;
-                var1.yaw = var2 - var19.getHorizontal() * 90 + var18.getHorizontal() * 90;
+            double var30 = var9.getX() + 0.5;
+            double var32 = var9.getY() + 0.5;
+            double var34 = var9.getZ() + 0.5;
+            class_2238 var18 = Blocks.NETHER_PORTAL.method_8848(this.world, var9);
+            boolean var19 = var18.method_9052().rotateYClockwise().method_10533() == class_2559.NEGATIVE;
+            Vec3d var20 = var19 ? new Vec3d(var18.method_9050().offset(var18.method_9052().rotateYCounterclockwise())) : new Vec3d(var18.method_9050());
+            var32 = var18.method_9050().getY() - var1.getLastNetherPortalDirectionVector().y * var18.method_9055();
+            if (var18.method_9052().method_10538() == class_2558.X) {
+                var34 = var20.z - (1.0 - var1.getLastNetherPortalDirectionVector().z) * var18.method_9054();
+                var30 += var18.method_9052().getOffsetX();
             } else {
-                var1.velocityX = var1.velocityY = var1.velocityZ = 0.0;
+                var30 = var20.x - (1.0 - var1.getLastNetherPortalDirectionVector().x) * var18.method_9054();
+                var34 += var18.method_9052().getOffsetZ();
             }
 
-            var1.refreshPositionAndAngles(var35, var37, var38, var1.yaw, var1.pitch);
+            float var21 = 0.0F;
+            float var22 = 0.0F;
+            float var23 = 0.0F;
+            float var24 = 0.0F;
+            if (var18.method_9052().getOpposite() == var1.getLastNetherPortalDirection()) {
+                var21 = 1.0F;
+                var22 = 1.0F;
+            } else if (var18.method_9052().getOpposite() == var1.getLastNetherPortalDirection().getOpposite()) {
+                var21 = -1.0F;
+                var22 = -1.0F;
+            } else if (var18.method_9052().getOpposite() == var1.getLastNetherPortalDirection().rotateYClockwise()) {
+                var23 = 1.0F;
+                var24 = -1.0F;
+            } else {
+                var23 = -1.0F;
+                var24 = 1.0F;
+            }
+
+            double var25 = var1.velocityX;
+            double var27 = var1.velocityZ;
+            var1.velocityX = var25 * var21 + var27 * var24;
+            var1.velocityZ = var25 * var23 + var27 * var22;
+            var1.yaw = var2 - var1.getLastNetherPortalDirection().getOpposite().getHorizontal() * 90 + var18.method_9052().getHorizontal() * 90;
+            var1.refreshPositionAndAngles(var30, var32, var34, var1.yaw, var1.pitch);
             return true;
         } else {
             return false;
         }
-    }
-
-    private boolean method_21832(BlockPos var1) {
-        return !this.world.isAir(var1) || !this.world.isAir(var1.up());
     }
 
     public boolean method_3803(Entity var1) {

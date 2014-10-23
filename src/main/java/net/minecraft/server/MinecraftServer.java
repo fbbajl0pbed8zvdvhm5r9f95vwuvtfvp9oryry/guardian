@@ -397,7 +397,7 @@ public abstract class MinecraftServer implements CommandSource, Runnable, Thread
                 this.timeReference = getTimeMillis();
                 long var1 = 0L;
                 this.serverMetadata.setDescription(new LiteralText(this.motd));
-                this.serverMetadata.method_8073(new class_2085("1.8.1-pre2", 47));
+                this.serverMetadata.method_8073(new class_2085("1.8.1-pre3", 47));
                 this.setServerMeta(this.serverMetadata);
 
                 while (this.running) {
@@ -457,8 +457,8 @@ public abstract class MinecraftServer implements CommandSource, Runnable, Thread
             this.setCrashReport(var2);
         } finally {
             try {
-                this.stopServer();
                 this.stopped = true;
+                this.stopServer();
             } catch (Throwable var44) {
                 LOGGER.error("Exception stopping the server", var44);
             } finally {
@@ -515,7 +515,7 @@ public abstract class MinecraftServer implements CommandSource, Runnable, Thread
             int var4 = MathHelper.nextInt(this.random, 0, this.getCurrentPlayerCount() - var3.length);
 
             for (int var5 = 0; var5 < var3.length; var5++) {
-                var3[var5] = ((ServerPlayerEntity)this.playerManager.players.get(var4 + var5)).getGameProfile();
+                var3[var5] = ((ServerPlayerEntity)this.playerManager.getPlayers().get(var4 + var5)).getGameProfile();
             }
 
             Collections.shuffle(Arrays.asList(var3));
@@ -734,7 +734,7 @@ public abstract class MinecraftServer implements CommandSource, Runnable, Thread
     }
 
     public String getVersion() {
-        return "1.8.1-pre2";
+        return "1.8.1-pre3";
     }
 
     @Environment(EnvType.SERVER)
@@ -1076,7 +1076,6 @@ public abstract class MinecraftServer implements CommandSource, Runnable, Thread
         this.worldHeight = var1;
     }
 
-    @Environment(EnvType.SERVER)
     public boolean isStopped() {
         return this.stopped;
     }
@@ -1099,13 +1098,13 @@ public abstract class MinecraftServer implements CommandSource, Runnable, Thread
         return this.networkIo;
     }
 
-    public boolean hasGui() {
-        return false;
-    }
-
     @Environment(EnvType.CLIENT)
     public boolean isLoading() {
         return this.loading;
+    }
+
+    public boolean hasGui() {
+        return false;
     }
 
     public abstract String openToLAN(GameMode mode, boolean cheats);
@@ -1118,14 +1117,14 @@ public abstract class MinecraftServer implements CommandSource, Runnable, Thread
         this.profiling = true;
     }
 
-    @Override
-    public BlockPos getBlockPos() {
-        return BlockPos.ORIGIN;
-    }
-
     @Environment(EnvType.CLIENT)
     public Snooper getSnooper() {
         return this.snooper;
+    }
+
+    @Override
+    public BlockPos getBlockPos() {
+        return BlockPos.ORIGIN;
     }
 
     @Override
@@ -1233,7 +1232,7 @@ public abstract class MinecraftServer implements CommandSource, Runnable, Thread
 
     public ListenableFuture method_10815(Callable var1) {
         Validate.notNull(var1);
-        if (!this.isOnThread()) {
+        if (!this.isOnThread() && !this.isStopped()) {
             ListenableFutureTask var2 = ListenableFutureTask.create(var1);
             synchronized (this.queue) {
                 this.queue.add(var2);

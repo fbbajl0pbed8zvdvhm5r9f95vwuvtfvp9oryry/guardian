@@ -64,6 +64,14 @@ public class class_1763 {
         return var5 == Blocks.OBSIDIAN ? var3 : 0;
     }
 
+    public int method_8849() {
+        return this.field_7479;
+    }
+
+    public int method_8851() {
+        return this.field_7480;
+    }
+
     protected int method_6500() {
         label56:
         for (this.field_7479 = 0; this.field_7479 < 21; this.field_7479++) {

@@ -62,7 +62,7 @@ public class GameRuleCommand extends AbstractCommand {
         if ("reducedDebugInfo".equals(var1)) {
             int var2 = var0.getBoolean(var1) ? 22 : 23;
 
-            for (ServerPlayerEntity var4 : MinecraftServer.getServer().getPlayerManager().players) {
+            for (ServerPlayerEntity var4 : MinecraftServer.getServer().getPlayerManager().getPlayers()) {
                 var4.networkHandler.sendPacket(new EntityStatusS2CPacket(var4, (byte)var2));
             }
         }

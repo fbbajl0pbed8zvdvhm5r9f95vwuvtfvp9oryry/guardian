@@ -74,8 +74,8 @@ public abstract class PlayerManager {
     private static final Logger LOGGER = LogManager.getLogger();
     private static final SimpleDateFormat DATE_FORMATTER = new SimpleDateFormat("yyyy-MM-dd 'at' HH:mm:ss z");
     private final MinecraftServer server;
-    public final List players = Lists.newArrayList();
-    public final Map playerMap = Maps.newHashMap();
+    private final List players = Lists.newArrayList();
+    private final Map playerMap = Maps.newHashMap();
     private final BannedPlayerList bannedProfiles = new BannedPlayerList(BANNED_PLAYERS_FILE);
     private final BannedIpList bannedIps = new BannedIpList(BANNED_IPS_FILE);
     private final OperatorList ops = new OperatorList(OPERATORS_FILE);
@@ -261,8 +261,15 @@ public abstract class PlayerManager {
         var2.removeEntity(var1);
         var2.getPlayerWorldManager().method_2115(var1);
         this.players.remove(var1);
-        this.playerMap.remove(var1.getUuid());
-        this.advancementTrackers.remove(var1.getUuid());
+        UUID var3 = var1.getUuid();
+        ServerPlayerEntity var4 = (ServerPlayerEntity)this.playerMap.get(var3);
+        if (var4 == var1) {
+            this.playerMap.remove(var3);
+            this.advancementTrackers.remove(var3);
+        } else {
+            this.playerMap.put(var3, var1);
+        }
+
         this.sendToAll(new PlayerListS2CPacket(class_2578.REMOVE_PLAYER, var1));
     }
 
@@ -305,18 +312,23 @@ public abstract class PlayerManager {
             }
         }
 
-        for (ServerPlayerEntity var8 : var3) {
-            var8.networkHandler.disconnect("You logged in from another location");
+        ServerPlayerEntity var7 = (ServerPlayerEntity)this.playerMap.get(var1.getId());
+        if (var7 != null && !var3.contains(var7)) {
+            var3.add(var7);
         }
 
-        ServerPlayerInteractionManager var7;
+        for (ServerPlayerEntity var6 : var3) {
+            var6.networkHandler.disconnect("You logged in from another location");
+        }
+
+        ServerPlayerInteractionManager var9;
         if (this.server.isDemo()) {
-            var7 = new DemoServerPlayerInteractionManager(this.server.getWorld(0));
+            var9 = new DemoServerPlayerInteractionManager(this.server.getWorld(0));
         } else {
-            var7 = new ServerPlayerInteractionManager(this.server.getWorld(0));
+            var9 = new ServerPlayerInteractionManager(this.server.getWorld(0));
         }
 
-        return new ServerPlayerEntity(this.server, this.server.getWorld(0), var1, var7);
+        return new ServerPlayerEntity(this.server, this.server.getWorld(0), var1, var9);
     }
 
     public ServerPlayerEntity respawnPlayer(ServerPlayerEntity var1, int var2, boolean var3) {
@@ -762,6 +774,10 @@ public abstract class PlayerManager {
                 }
             }
         }
+    }
+
+    public List getPlayers() {
+        return this.players;
     }
 
     public ServerPlayerEntity getPlayer(UUID var1) {

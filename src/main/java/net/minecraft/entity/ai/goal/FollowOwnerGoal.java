@@ -1,5 +1,8 @@
 package net.minecraft.entity.ai.goal;
 
+import net.minecraft.block.Block;
+import net.minecraft.block.BlockState;
+import net.minecraft.block.Blocks;
 import net.minecraft.entity.LivingEntity;
 import net.minecraft.entity.ai.pathing.EntityNavigation;
 import net.minecraft.entity.ai.pathing.MobNavigation;
@@ -70,6 +73,12 @@ public class FollowOwnerGoal extends Goal {
         ((MobNavigation)this.tameable.getNavigation()).method_11027(true);
     }
 
+    private boolean canTeleportTo(BlockPos var1) {
+        BlockState var2 = this.world.getBlockState(var1);
+        Block var3 = var2.getBlock();
+        return var3 == Blocks.AIR ? true : !var3.renderAsNormalBlock();
+    }
+
     @Override
     public void tick() {
         this.tameable.getLookControl().lookAt(this.owner, 10.0F, this.tameable.getLookPitchSpeed());
@@ -87,8 +96,8 @@ public class FollowOwnerGoal extends Goal {
                                 for (int var5 = 0; var5 <= 4; var5++) {
                                     if ((var4 < 1 || var5 < 1 || var4 > 3 || var5 > 3)
                                         && World.isOpaque(this.world, new BlockPos(var1 + var4, var3 - 1, var2 + var5))
-                                        && !this.world.getBlockState(new BlockPos(var1 + var4, var3, var2 + var5)).getBlock().renderAsNormalBlock()
-                                        && !this.world.getBlockState(new BlockPos(var1 + var4, var3 + 1, var2 + var5)).getBlock().renderAsNormalBlock()) {
+                                        && this.canTeleportTo(new BlockPos(var1 + var4, var3, var2 + var5))
+                                        && this.canTeleportTo(new BlockPos(var1 + var4, var3 + 1, var2 + var5))) {
                                         this.tameable
                                             .refreshPositionAndAngles(var1 + var4 + 0.5F, var3, var2 + var5 + 0.5F, this.tameable.yaw, this.tameable.pitch);
                                         this.navigation.stop();
