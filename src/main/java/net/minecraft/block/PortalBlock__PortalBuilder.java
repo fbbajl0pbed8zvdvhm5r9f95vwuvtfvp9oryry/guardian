@@ -61,6 +61,14 @@ public class PortalBlock__PortalBuilder {
         return var5 == Blocks.OBSIDIAN ? var3 : 0;
     }
 
+    public int getHeight() {
+        return this.height;
+    }
+
+    public int getWidth() {
+        return this.width;
+    }
+
     protected int findHeight() {
         label56:
         for (this.height = 0; this.height < 21; this.height++) {

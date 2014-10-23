@@ -171,7 +171,7 @@ public class ServerScoreboard extends Scoreboard {
     public void startDisplayingObjective(ScoreboardObjective var1) {
         List var2 = this.createStartDisplayingObjectivePackets(var1);
 
-        for (ServerPlayerEntity var4 : this.server.getPlayerManager().players) {
+        for (ServerPlayerEntity var4 : this.server.getPlayerManager().getAll()) {
             for (Packet var6 : var2) {
                 var4.networkHandler.sendPacket(var6);
             }
@@ -196,7 +196,7 @@ public class ServerScoreboard extends Scoreboard {
     public void stopDisplayingObjective(ScoreboardObjective var1) {
         List var2 = this.createStopDisplayingObjectivePackets(var1);
 
-        for (ServerPlayerEntity var4 : this.server.getPlayerManager().players) {
+        for (ServerPlayerEntity var4 : this.server.getPlayerManager().getAll()) {
             for (Packet var6 : var2) {
                 var4.networkHandler.sendPacket(var6);
             }

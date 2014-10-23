@@ -368,7 +368,7 @@ public class ClientPlayNetworkHandler implements ClientPlayPacketHandler {
     @Override
     public void handleAddExperienceOrb(AddExperienceOrbS2CPacket var1) {
         PacketUtils.ensureOnSameThread(var1, this, this.minecraft);
-        ExperienceOrbEntity var2 = new ExperienceOrbEntity(this.world, var1.getX(), var1.getY(), var1.getZ(), var1.getXp());
+        ExperienceOrbEntity var2 = new ExperienceOrbEntity(this.world, var1.getX() / 32.0, var1.getY() / 32.0, var1.getZ() / 32.0, var1.getXp());
         var2.lastKnownX = var1.getX();
         var2.lastKnownY = var1.getY();
         var2.lastKnownZ = var1.getZ();

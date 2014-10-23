@@ -12,7 +12,7 @@ public class MinecraftServer__6199829 implements Callable {
             + " / "
             + MinecraftServer.m_0911164(this.f_0657502).getMaxCount()
             + "; "
-            + MinecraftServer.m_0911164(this.f_0657502).players;
+            + MinecraftServer.m_0911164(this.f_0657502).getAll();
     }
 }
 

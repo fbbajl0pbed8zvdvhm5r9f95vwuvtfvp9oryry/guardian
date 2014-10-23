@@ -31,9 +31,7 @@ public class RealmsConnect__8609806 extends Thread {
                 return;
             }
 
-            RealmsConnect.access$102(
-                this.f_2474510, Connection.connect(var1, this.f_5495839, RealmsConnect.access$200(this.f_2474510).minecraft.options.shouldUseNativeTransport())
-            );
+            RealmsConnect.access$102(this.f_2474510, Connection.connect(var1, this.f_5495839, Minecraft.getInstance().options.shouldUseNativeTransport()));
             if (RealmsConnect.access$000(this.f_2474510)) {
                 return;
             }

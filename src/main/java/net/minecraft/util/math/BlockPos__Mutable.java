@@ -5,7 +5,7 @@ public final class BlockPos__Mutable extends BlockPos {
     public int posY;
     public int posZ;
 
-    private BlockPos__Mutable(int var1, int var2, int var3) {
+    public BlockPos__Mutable(int var1, int var2, int var3) {
         super(0, 0, 0);
         this.posX = var1;
         this.posY = var2;

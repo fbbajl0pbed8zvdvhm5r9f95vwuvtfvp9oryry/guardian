@@ -89,7 +89,7 @@ public class ServerWorldEventListener implements WorldEventListener {
 
     @Override
     public void updateBlockMiningProgress(int var1, BlockPos var2, int var3) {
-        for (ServerPlayerEntity var5 : this.server.getPlayerManager().players) {
+        for (ServerPlayerEntity var5 : this.server.getPlayerManager().getAll()) {
             if (var5 != null && var5.world == this.world && var5.getNetworkId() != var1) {
                 double var6 = var2.getX() - var5.x;
                 double var8 = var2.getY() - var5.y;

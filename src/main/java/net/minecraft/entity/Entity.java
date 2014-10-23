@@ -13,6 +13,7 @@ import net.minecraft.block.FenceGateBlock;
 import net.minecraft.block.LiquidBlock;
 import net.minecraft.block.WallBlock;
 import net.minecraft.block.material.Material;
+import net.minecraft.block.pattern.BlockPattern__Match;
 import net.minecraft.block.state.BlockState;
 import net.minecraft.enchantment.EnchantmentHelper;
 import net.minecraft.enchantment.ProtectionEnchantment;
@@ -45,6 +46,8 @@ import net.minecraft.util.crash.CrashReportCategory;
 import net.minecraft.util.math.BlockPos;
 import net.minecraft.util.math.Box;
 import net.minecraft.util.math.Direction;
+import net.minecraft.util.math.Direction__Axis;
+import net.minecraft.util.math.Direction__AxisDirection;
 import net.minecraft.util.math.MathHelper;
 import net.minecraft.util.math.Vec3d;
 import net.minecraft.world.HitResult;
@@ -123,8 +126,9 @@ public abstract class Entity implements CommandSource {
     protected boolean inPortal;
     protected int portalTime;
     public int dimension;
-    protected Direction lastPortalFacing;
     protected BlockPos lastPortalPos;
+    protected Vec3d lastPortalOffset;
+    protected Direction lastPortalFacing;
     private boolean invulnerable;
     protected UUID uuid;
     private final CommandResults commandResults;
@@ -1410,23 +1414,26 @@ public abstract class Entity implements CommandSource {
         return null;
     }
 
-    public void onPortalCollision() {
+    public void onPortalCollision(BlockPos var1) {
         if (this.portalCooldown > 0) {
             this.portalCooldown = this.getPortalCooldown();
         } else {
-            double var1 = this.lastX - this.x;
-            double var3 = this.lastZ - this.z;
-            BlockPos var5 = new BlockPos(this);
-            if (!this.world.isClient && !var5.equals(this.lastPortalPos)) {
-                Direction var6;
-                if (MathHelper.abs((float)var1) > MathHelper.abs((float)var3)) {
-                    var6 = var1 > 0.0 ? Direction.WEST : Direction.EAST;
+            if (!this.world.isClient && !var1.equals(this.lastPortalPos)) {
+                this.lastPortalPos = var1;
+                BlockPattern__Match var2 = Blocks.NETHER_PORTAL.findPortalShape(this.world, var1);
+                boolean var3 = var2.getForward().clockwiseY().getAxisDirection() == Direction__AxisDirection.NEGATIVE;
+                Vec3d var4 = var3 ? new Vec3d(var2.getTopLeftFront().offset(var2.getForward().counterClockwiseY())) : new Vec3d(var2.getTopLeftFront());
+                double var5;
+                if (var2.getForward().getAxis() == Direction__Axis.X) {
+                    var5 = this.z - var4.z;
                 } else {
-                    var6 = var3 > 0.0 ? Direction.NORTH : Direction.SOUTH;
+                    var5 = this.x - var4.x;
                 }
 
-                this.lastPortalFacing = var6;
-                this.lastPortalPos = var5;
+                var5 /= var2.getWidth();
+                double var7 = (this.y - var2.getTopLeftFront().getY()) / var2.getHeight();
+                this.lastPortalOffset = new Vec3d(Math.abs(var5), Math.abs(var7), 0.0);
+                this.lastPortalFacing = var2.getForward();
             }
 
             this.inPortal = true;
@@ -1668,8 +1675,9 @@ public abstract class Entity implements CommandSource {
         var1.writeNbtWithoutId(var2);
         this.readNbt(var2);
         this.portalCooldown = var1.portalCooldown;
-        this.lastPortalFacing = var1.lastPortalFacing;
         this.lastPortalPos = var1.lastPortalPos;
+        this.lastPortalOffset = var1.lastPortalOffset;
+        this.lastPortalFacing = var1.lastPortalFacing;
     }
 
     public void changeDimension(int var1) {
@@ -1721,6 +1729,10 @@ public abstract class Entity implements CommandSource {
         return 3;
     }
 
+    public Vec3d getLastPortalOffset() {
+        return this.lastPortalOffset;
+    }
+
     public Direction getLastPortalFacing() {
         return this.lastPortalFacing;
     }
@@ -1740,13 +1752,13 @@ public abstract class Entity implements CommandSource {
         var1.add("Entity's Vehicle", new Entity__6522213(this));
     }
 
+    public UUID getUuid() {
+        return this.uuid;
+    }
+
     @Environment(EnvType.CLIENT)
     public boolean shouldRenderOnFire() {
         return this.isOnFire();
-    }
-
-    public UUID getUuid() {
-        return this.uuid;
     }
 
     public boolean hasLiquidCollision() {
@@ -1785,12 +1797,12 @@ public abstract class Entity implements CommandSource {
         this.setPositionAndAngles(var1, var3, var5, this.yaw, this.pitch);
     }
 
-    public void onDataValueChanged(int var1) {
-    }
-
     @Environment(EnvType.CLIENT)
     public boolean shouldShowNameTag() {
         return this.isCustomNameVisible();
+    }
+
+    public void onDataValueChanged(int var1) {
     }
 
     public Direction getHorizontalFacing() {
@@ -1888,12 +1900,12 @@ public abstract class Entity implements CommandSource {
         return null;
     }
 
-    @Environment(EnvType.CLIENT)
-    public void syncNbt(NbtCompound var1) {
-    }
-
     public boolean interactAt(PlayerEntity var1, Vec3d var2) {
         return false;
+    }
+
+    @Environment(EnvType.CLIENT)
+    public void syncNbt(NbtCompound var1) {
     }
 
     public boolean isImmuneToExplosions() {

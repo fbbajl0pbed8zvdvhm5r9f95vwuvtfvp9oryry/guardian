@@ -793,10 +793,16 @@ public class VillagerEntity extends PassiveEntity implements Npc, Trader {
 
     @Override
     public void struckByLightning(LightningBoltEntity var1) {
-        if (!this.world.isClient) {
+        if (!this.world.isClient && !this.removed) {
             WitchEntity var2 = new WitchEntity(this.world);
             var2.setPositionAndAngles(this.x, this.y, this.z, this.yaw, this.pitch);
             var2.initialize(this.world.getLocalDifficulty(new BlockPos(var2)), null);
+            var2.setNoAi(this.isNoAi());
+            if (this.hasCustomName()) {
+                var2.setCustomName(this.getCustomName());
+                var2.setCustomNameVisible(this.isCustomNameVisible());
+            }
+
             this.world.addEntity(var2);
             this.remove();
         }

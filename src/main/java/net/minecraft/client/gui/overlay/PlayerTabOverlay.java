@@ -282,5 +282,10 @@ public class PlayerTabOverlay extends GuiElement {
     public void setHeader(Text var1) {
         this.header = var1;
     }
+
+    public void reset() {
+        this.header = null;
+        this.footer = null;
+    }
 }
 

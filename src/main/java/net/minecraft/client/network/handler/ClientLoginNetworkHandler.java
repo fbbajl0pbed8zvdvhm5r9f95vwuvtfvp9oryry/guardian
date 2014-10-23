@@ -46,7 +46,7 @@ public class ClientLoginNetworkHandler implements ClientLoginPacketHandler {
         String var3 = var1.getServerKey();
         PublicKey var4 = var1.getPublicKey();
         String var5 = new BigInteger(EncryptionUtils.digest(var3, var4, var2)).toString(16);
-        if (this.minecraft.getCurrentServerEntry().isLocal()) {
+        if (this.minecraft.getCurrentServerEntry() != null && this.minecraft.getCurrentServerEntry().isLocal()) {
             try {
                 this.getSessionService().joinServer(this.minecraft.getSession().getProfile(), this.minecraft.getSession().getAccessToken(), var5);
             } catch (AuthenticationException var10) {

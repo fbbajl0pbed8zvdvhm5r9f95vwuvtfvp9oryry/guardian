@@ -149,7 +149,7 @@ public class CommandManager extends CommandRegistry implements CommandListener {
         var8.getStyle().setColor(Formatting.GRAY);
         var8.getStyle().setItalic(true);
         if (var6) {
-            for (PlayerEntity var10 : var7.getPlayerManager().players) {
+            for (PlayerEntity var10 : var7.getPlayerManager().getAll()) {
                 if (var10 != var1
                     && var7.getPlayerManager().isOp(var10.getGameProfile())
                     && var2.canUse(var1)

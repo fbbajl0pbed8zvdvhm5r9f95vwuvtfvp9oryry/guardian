@@ -391,7 +391,7 @@ public abstract class MinecraftServer implements CommandSource, Runnable, Blocka
                 this.nextTickTime = getTimeMillis();
                 long var1 = 0L;
                 this.status.setDescription(new LiteralText(this.motd));
-                this.status.setVersion(new ServerStatus__Version("1.8.1-pre2", 47));
+                this.status.setVersion(new ServerStatus__Version("1.8.1-pre3", 47));
                 this.setStatus(this.status);
 
                 while (this.running) {
@@ -451,8 +451,8 @@ public abstract class MinecraftServer implements CommandSource, Runnable, Blocka
             this.onServerCrashed(var2);
         } finally {
             try {
-                this.shutdown();
                 this.stopped = true;
+                this.shutdown();
             } catch (Throwable var44) {
                 LOGGER.error("Exception stopping the server", var44);
             } finally {
@@ -509,7 +509,7 @@ public abstract class MinecraftServer implements CommandSource, Runnable, Blocka
             int var4 = MathHelper.nextInt(this.random, 0, this.getPlayerCount() - var3.length);
 
             for (int var5 = 0; var5 < var3.length; var5++) {
-                var3[var5] = ((ServerPlayerEntity)this.playerManager.players.get(var4 + var5)).getGameProfile();
+                var3[var5] = ((ServerPlayerEntity)this.playerManager.getAll().get(var4 + var5)).getGameProfile();
             }
 
             Collections.shuffle(Arrays.asList(var3));
@@ -728,7 +728,7 @@ public abstract class MinecraftServer implements CommandSource, Runnable, Blocka
     }
 
     public String getGameVersion() {
-        return "1.8.1-pre2";
+        return "1.8.1-pre3";
     }
 
     @Environment(EnvType.SERVER)
@@ -1070,7 +1070,6 @@ public abstract class MinecraftServer implements CommandSource, Runnable, Blocka
         this.worldHeight = var1;
     }
 
-    @Environment(EnvType.SERVER)
     public boolean hasStopped() {
         return this.stopped;
     }
@@ -1093,13 +1092,13 @@ public abstract class MinecraftServer implements CommandSource, Runnable, Blocka
         return this.connection;
     }
 
-    public boolean hasGui() {
-        return false;
-    }
-
     @Environment(EnvType.CLIENT)
     public boolean isLoading() {
         return this.loading;
+    }
+
+    public boolean hasGui() {
+        return false;
     }
 
     public abstract String publish(WorldSettings__GameMode worldSettings__GameMode, boolean bl);
@@ -1112,14 +1111,14 @@ public abstract class MinecraftServer implements CommandSource, Runnable, Blocka
         this.profiling = true;
     }
 
-    @Override
-    public BlockPos getCommandSourceBlockPos() {
-        return BlockPos.ORIGIN;
-    }
-
     @Environment(EnvType.CLIENT)
     public Snooper getSnooper() {
         return this.snooper;
+    }
+
+    @Override
+    public BlockPos getCommandSourceBlockPos() {
+        return BlockPos.ORIGIN;
     }
 
     @Override
@@ -1227,7 +1226,7 @@ public abstract class MinecraftServer implements CommandSource, Runnable, Blocka
 
     public ListenableFuture execute(Callable var1) {
         Validate.notNull(var1);
-        if (!this.isOnSameThread()) {
+        if (!this.isOnSameThread() && !this.hasStopped()) {
             ListenableFutureTask var2 = ListenableFutureTask.create(var1);
             synchronized (this.pendingEvents) {
                 this.pendingEvents.add(var2);

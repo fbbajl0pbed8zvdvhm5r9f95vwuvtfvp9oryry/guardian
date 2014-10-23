@@ -144,10 +144,16 @@ public class PigEntity extends AnimalEntity {
 
     @Override
     public void struckByLightning(LightningBoltEntity var1) {
-        if (!this.world.isClient) {
+        if (!this.world.isClient && !this.removed) {
             ZombiePigmanEntity var2 = new ZombiePigmanEntity(this.world);
             var2.setEquipment(0, new ItemStack(Items.GOLDEN_SWORD));
             var2.setPositionAndAngles(this.x, this.y, this.z, this.yaw, this.pitch);
+            var2.setNoAi(this.isNoAi());
+            if (this.hasCustomName()) {
+                var2.setCustomName(this.getCustomName());
+                var2.setCustomNameVisible(this.isCustomNameVisible());
+            }
+
             this.world.addEntity(var2);
             this.remove();
         }

@@ -270,6 +270,11 @@ public class MathHelper {
     }
 
     @Environment(EnvType.CLIENT)
+    public static double floorDiff(double var0) {
+        return var0 - Math.floor(var0);
+    }
+
+    @Environment(EnvType.CLIENT)
     public static long hashCode(Vec3i var0) {
         return hashCode(var0.getX(), var0.getY(), var0.getZ());
     }

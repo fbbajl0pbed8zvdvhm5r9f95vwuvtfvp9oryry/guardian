@@ -210,6 +210,21 @@ public enum Direction implements StringSerializable {
         return this.key;
     }
 
+    public static Direction of(Direction__AxisDirection var0, Direction__Axis var1) {
+        for (Direction var5 : values()) {
+            if (var5.getAxisDirection() == var0 && var5.getAxis() == var1) {
+                return var5;
+            }
+        }
+
+        throw new IllegalArgumentException("No such direction: " + var0 + " " + var1);
+    }
+
+    @Environment(EnvType.CLIENT)
+    public Vec3i getNormal() {
+        return this.normal;
+    }
+
     static {
         for (Direction var3 : values()) {
             ALL[var3.id] = var3;
@@ -219,11 +234,6 @@ public enum Direction implements StringSerializable {
 
             BY_KEY.put(var3.getKey().toLowerCase(), var3);
         }
-    }
-
-    @Environment(EnvType.CLIENT)
-    public Vec3i getNormal() {
-        return this.normal;
     }
 }
 

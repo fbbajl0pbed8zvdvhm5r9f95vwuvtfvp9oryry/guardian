@@ -186,7 +186,7 @@ public class LargeOakTreeFeature extends AbstractTreeFeature {
         for (LargeOakTreeFeature__BranchPos var2 : this.branches) {
             int var3 = var2.getBaseY();
             BlockPos var4 = new BlockPos(this.origin.getX(), var3, this.origin.getZ());
-            if (this.shouldPlaceBranch(var3 - this.origin.getY())) {
+            if (!var4.equals(var2) && this.shouldPlaceBranch(var3 - this.origin.getY())) {
                 this.placeBranch(var4, var2, Blocks.LOG);
             }
         }

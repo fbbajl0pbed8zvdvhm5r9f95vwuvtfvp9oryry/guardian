@@ -1,9 +1,13 @@
 package net.minecraft.block;
 
+import com.google.common.cache.LoadingCache;
 import java.util.Random;
 import net.fabricmc.api.EnvType;
 import net.fabricmc.api.Environment;
 import net.minecraft.block.material.Material;
+import net.minecraft.block.pattern.BlockPattern;
+import net.minecraft.block.pattern.BlockPattern__Match;
+import net.minecraft.block.pattern.BlockPointer;
 import net.minecraft.block.state.BlockState;
 import net.minecraft.block.state.StateDefinition;
 import net.minecraft.block.state.property.EnumProperty;
@@ -16,6 +20,7 @@ import net.minecraft.util.math.BlockPos;
 import net.minecraft.util.math.Box;
 import net.minecraft.util.math.Direction;
 import net.minecraft.util.math.Direction__Axis;
+import net.minecraft.util.math.Direction__AxisDirection;
 import net.minecraft.world.World;
 import net.minecraft.world.WorldView;
 
@@ -161,7 +166,7 @@ public class PortalBlock extends TransparentBlock {
     @Override
     public void onEntityCollision(World var1, BlockPos var2, BlockState var3, Entity var4) {
         if (var4.vehicle == null && var4.rider == null) {
-            var4.onPortalCollision();
+            var4.onPortalCollision(var2);
         }
     }
 
@@ -217,6 +222,63 @@ public class PortalBlock extends TransparentBlock {
     @Override
     protected StateDefinition createStateDefinition() {
         return new StateDefinition(this, AXIS);
+    }
+
+    public BlockPattern__Match findPortalShape(World var1, BlockPos var2) {
+        Direction__Axis var3 = Direction__Axis.Z;
+        PortalBlock__PortalBuilder var4 = new PortalBlock__PortalBuilder(var1, var2, Direction__Axis.X);
+        LoadingCache var5 = BlockPattern.createBlockCache(var1);
+        if (!var4.isValid()) {
+            var3 = Direction__Axis.X;
+            var4 = new PortalBlock__PortalBuilder(var1, var2, Direction__Axis.Z);
+        }
+
+        if (!var4.isValid()) {
+            return new BlockPattern__Match(var2, Direction.NORTH, Direction.UP, var5, 1, 1, 1);
+        }
+
+        int[] var6 = new int[Direction__AxisDirection.values().length];
+        Direction var7 = PortalBlock__PortalBuilder.m_8263750(var4).counterClockwiseY();
+        BlockPos var8 = PortalBlock__PortalBuilder.m_8115575(var4).up(var4.getHeight() - 1);
+
+        for (Direction__AxisDirection var12 : Direction__AxisDirection.values()) {
+            BlockPattern__Match var13 = new BlockPattern__Match(
+                var7.getAxisDirection() == var12 ? var8 : var8.offset(PortalBlock__PortalBuilder.m_8263750(var4), var4.getWidth() - 1),
+                Direction.of(var12, var3),
+                Direction.UP,
+                var5,
+                var4.getWidth(),
+                var4.getHeight(),
+                1
+            );
+
+            for (int var14 = 0; var14 < var4.getWidth(); var14++) {
+                for (int var15 = 0; var15 < var4.getHeight(); var15++) {
+                    BlockPointer var16 = var13.getBlock(var14, var15, 1);
+                    if (var16.getState().getBlock().getMaterial() != Material.AIR) {
+                        var6[var12.ordinal()]++;
+                    }
+                }
+            }
+        }
+
+        Direction__AxisDirection var17 = Direction__AxisDirection.POSITIVE;
+
+        for (Direction__AxisDirection var21 : Direction__AxisDirection.values()) {
+            if (var6[var21.ordinal()] < var6[var17.ordinal()]) {
+                var17 = var21;
+            }
+        }
+
+        return new BlockPattern__Match(
+            var7.getAxisDirection() == var17 ? var8 : var8.offset(PortalBlock__PortalBuilder.m_8263750(var4), var4.getWidth() - 1),
+            Direction.of(var17, var3),
+            Direction.UP,
+            var5,
+            var4.getWidth(),
+            var4.getHeight(),
+            1
+        );
     }
 }
 
