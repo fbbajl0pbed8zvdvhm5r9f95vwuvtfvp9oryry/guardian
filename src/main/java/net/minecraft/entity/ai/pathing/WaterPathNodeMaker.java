@@ -1,9 +1,9 @@
 package net.minecraft.entity.ai.pathing;
 
+import net.minecraft.class_2553;
 import net.minecraft.block.Block;
 import net.minecraft.block.material.Material;
 import net.minecraft.entity.Entity;
-import net.minecraft.util.math.BlockPos;
 import net.minecraft.util.math.Direction;
 import net.minecraft.util.math.MathHelper;
 import net.minecraft.world.BlockView;
@@ -51,11 +51,12 @@ public class WaterPathNodeMaker extends PathNodeMaker {
     }
 
     private int getNodeType(Entity var1, int var2, int var3, int var4) {
-        for (int var5 = var2; var5 < var2 + this.entityBlockXSize; var5++) {
-            for (int var6 = var3; var6 < var3 + this.entityBlockYSize; var6++) {
-                for (int var7 = var4; var7 < var4 + this.entityBlockZSize; var7++) {
-                    BlockPos var8 = new BlockPos(var5, var6, var7);
-                    Block var9 = this.blockView.getBlockState(var8).getBlock();
+        class_2553 var5 = new class_2553();
+
+        for (int var6 = var2; var6 < var2 + this.entityBlockXSize; var6++) {
+            for (int var7 = var3; var7 < var3 + this.entityBlockYSize; var7++) {
+                for (int var8 = var4; var8 < var4 + this.entityBlockZSize; var8++) {
+                    Block var9 = this.blockView.getBlockState(var5.method_10512(var6, var7, var8)).getBlock();
                     if (var9.getMaterial() != Material.WATER) {
                         return 0;
                     }

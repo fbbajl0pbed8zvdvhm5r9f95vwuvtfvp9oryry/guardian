@@ -1,6 +1,7 @@
 package net.minecraft.world.gen.feature;
 
 import java.util.Random;
+import net.minecraft.class_2553;
 import net.minecraft.block.Block;
 import net.minecraft.block.Blocks;
 import net.minecraft.block.material.Material;
@@ -35,11 +36,13 @@ public class HugeMushroomFeature extends Feature {
                     var8 = 0;
                 }
 
-                for (int var9 = var3.getX() - var8; var9 <= var3.getX() + var8 && var6; var9++) {
-                    for (int var10 = var3.getZ() - var8; var10 <= var3.getZ() + var8 && var6; var10++) {
+                class_2553 var9 = new class_2553();
+
+                for (int var10 = var3.getX() - var8; var10 <= var3.getX() + var8 && var6; var10++) {
+                    for (int var11 = var3.getZ() - var8; var11 <= var3.getZ() + var8 && var6; var11++) {
                         if (var7 >= 0 && var7 < 256) {
-                            Block var11 = var1.getBlockState(new BlockPos(var9, var7, var10)).getBlock();
-                            if (var11.getMaterial() != Material.AIR && var11.getMaterial() != Material.FOLIAGE) {
+                            Block var12 = var1.getBlockState(var9.method_10512(var10, var7, var11)).getBlock();
+                            if (var12.getMaterial() != Material.AIR && var12.getMaterial() != Material.FOLIAGE) {
                                 var6 = false;
                             }
                         } else {
@@ -74,7 +77,7 @@ public class HugeMushroomFeature extends Feature {
                 }
 
                 for (int var21 = var3.getX() - var19; var21 <= var3.getX() + var19; var21++) {
-                    for (int var12 = var3.getZ() - var19; var12 <= var3.getZ() + var19; var12++) {
+                    for (int var22 = var3.getZ() - var19; var22 <= var3.getZ() + var19; var22++) {
                         int var13 = 5;
                         if (var21 == var3.getX() - var19) {
                             var13--;
@@ -84,49 +87,49 @@ public class HugeMushroomFeature extends Feature {
                             var13++;
                         }
 
-                        if (var12 == var3.getZ() - var19) {
+                        if (var22 == var3.getZ() - var19) {
                             var13 -= 3;
                         }
 
-                        if (var12 == var3.getZ() + var19) {
+                        if (var22 == var3.getZ() + var19) {
                             var13 += 3;
                         }
 
                         if (var4 == 0 || var17 < var3.getY() + var5) {
                             if ((var21 == var3.getX() - var19 || var21 == var3.getX() + var19)
-                                && (var12 == var3.getZ() - var19 || var12 == var3.getZ() + var19)) {
+                                && (var22 == var3.getZ() - var19 || var22 == var3.getZ() + var19)) {
                                 continue;
                             }
 
-                            if (var21 == var3.getX() - (var19 - 1) && var12 == var3.getZ() - var19) {
+                            if (var21 == var3.getX() - (var19 - 1) && var22 == var3.getZ() - var19) {
                                 var13 = 1;
                             }
 
-                            if (var21 == var3.getX() - var19 && var12 == var3.getZ() - (var19 - 1)) {
+                            if (var21 == var3.getX() - var19 && var22 == var3.getZ() - (var19 - 1)) {
                                 var13 = 1;
                             }
 
-                            if (var21 == var3.getX() + (var19 - 1) && var12 == var3.getZ() - var19) {
+                            if (var21 == var3.getX() + (var19 - 1) && var22 == var3.getZ() - var19) {
                                 var13 = 3;
                             }
 
-                            if (var21 == var3.getX() + var19 && var12 == var3.getZ() - (var19 - 1)) {
+                            if (var21 == var3.getX() + var19 && var22 == var3.getZ() - (var19 - 1)) {
                                 var13 = 3;
                             }
 
-                            if (var21 == var3.getX() - (var19 - 1) && var12 == var3.getZ() + var19) {
+                            if (var21 == var3.getX() - (var19 - 1) && var22 == var3.getZ() + var19) {
                                 var13 = 7;
                             }
 
-                            if (var21 == var3.getX() - var19 && var12 == var3.getZ() + (var19 - 1)) {
+                            if (var21 == var3.getX() - var19 && var22 == var3.getZ() + (var19 - 1)) {
                                 var13 = 7;
                             }
 
-                            if (var21 == var3.getX() + (var19 - 1) && var12 == var3.getZ() + var19) {
+                            if (var21 == var3.getX() + (var19 - 1) && var22 == var3.getZ() + var19) {
                                 var13 = 9;
                             }
 
-                            if (var21 == var3.getX() + var19 && var12 == var3.getZ() + (var19 - 1)) {
+                            if (var21 == var3.getX() + var19 && var22 == var3.getZ() + (var19 - 1)) {
                                 var13 = 9;
                             }
                         }
@@ -136,7 +139,7 @@ public class HugeMushroomFeature extends Feature {
                         }
 
                         if (var13 != 0 || var3.getY() >= var3.getY() + var5 - 1) {
-                            BlockPos var14 = new BlockPos(var21, var17, var12);
+                            BlockPos var14 = new BlockPos(var21, var17, var22);
                             if (!var1.getBlockState(var14).getBlock().isFullBlock()) {
                                 this.method_21822(var1, var14, Block.getById(Block.getIdByBlock(Blocks.BROWN_MUSHROOM_BLOCK) + var4), var13);
                             }

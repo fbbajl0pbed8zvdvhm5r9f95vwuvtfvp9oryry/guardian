@@ -425,7 +425,7 @@ public class TitleScreen extends Screen implements IdentifiableBooleanConsumer {
         GlStateManager.scale(var9, var9, var9);
         this.drawCenteredString(this.textRenderer, this.splashText, 0, -8, -256);
         GlStateManager.popMatrix();
-        String var10 = "Minecraft 1.8.1-pre3";
+        String var10 = "Minecraft 1.8.1-pre4";
         if (this.client.isDemo()) {
             var10 = var10 + " Demo";
         }

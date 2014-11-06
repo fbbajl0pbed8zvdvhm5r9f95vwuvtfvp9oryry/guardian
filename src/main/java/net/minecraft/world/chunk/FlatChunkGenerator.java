@@ -166,7 +166,7 @@ public class FlatChunkGenerator implements ChunkProvider {
         }
 
         if (this.field_4942) {
-            var7.decorate(this.world, this.random, new BlockPos(var4, 0, var5));
+            var7.decorate(this.world, this.random, var6);
         }
     }
 

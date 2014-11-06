@@ -1087,20 +1087,22 @@ public class Chunk {
         boolean var5 = false;
         class_2553 var6 = new class_2553((this.chunkX << 4) + var1, 0, (this.chunkZ << 4) + var2);
 
-        for (var6.field_11444 = var3 + 16 - 1; var6.field_11444 > 63 || var6.field_11444 > 0 && !var5; var6.field_11444--) {
-            int var7 = this.getBlockOpacityAtPos(var6);
-            if (var7 == 255 && var6.field_11444 < 63) {
+        for (int var7 = var3 + 16 - 1; var7 > 63 || var7 > 0 && !var5; var7--) {
+            var6.method_10512(var6.getX(), var7, var6.getZ());
+            int var8 = this.getBlockOpacityAtPos(var6);
+            if (var8 == 255 && var6.getY() < 63) {
                 var5 = true;
             }
 
-            if (!var4 && var7 > 0) {
+            if (!var4 && var8 > 0) {
                 var4 = true;
-            } else if (var4 && var7 == 0 && !this.world.method_8568(var6)) {
+            } else if (var4 && var8 == 0 && !this.world.method_8568(var6)) {
                 return false;
             }
         }
 
-        for (; var6.field_11444 > 0; var6.field_11444--) {
+        for (int var9 = var6.getY(); var9 > 0; var9--) {
+            var6.method_10512(var6.getX(), var9, var6.getZ());
             if (this.getBlockAtPos(var6).getLightLevel() > 0) {
                 this.world.method_8568(var6);
             }

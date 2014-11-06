@@ -185,6 +185,15 @@ public class class_1256 extends StructurePiece {
     }
 
     @Override
+    public void translate(int var1, int var2, int var3) {
+        super.translate(var1, var2, var3);
+
+        for (BlockBox var5 : this.field_4917) {
+            var5.move(var1, var2, var3);
+        }
+    }
+
+    @Override
     protected void serialize(NbtCompound var1) {
         NbtList var2 = new NbtList();
 

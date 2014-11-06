@@ -20,6 +20,7 @@ import net.minecraft.entity.Entity;
 import net.minecraft.entity.player.PlayerEntity;
 import net.minecraft.nbt.NbtCompound;
 import net.minecraft.nbt.NbtException;
+import net.minecraft.nbt.NbtHelper;
 import net.minecraft.nbt.StringNbtReader;
 import net.minecraft.scoreboard.Scoreboard;
 import net.minecraft.scoreboard.ScoreboardCriterion;
@@ -657,7 +658,7 @@ public class ScoreboardCommand extends AbstractCommand {
                 NbtCompound var10 = StringNbtReader.parse(method_10706(var2, var3));
                 NbtCompound var11 = new NbtCompound();
                 var9.writePlayerData(var11);
-                if (!TestForBlockCommand.method_21830(var10, var11, true)) {
+                if (!NbtHelper.matches(var10, var11, true)) {
                     throw new CommandException("commands.scoreboard.players.set.tagMismatch", var6);
                 }
             } catch (NbtException var12) {

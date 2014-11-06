@@ -103,17 +103,15 @@ public class PaintingEntity extends AbstractDecorationEntity {
 
     @Override
     public void refreshPositionAndAngles(double var1, double var3, double var5, float var7, float var8) {
-        BlockPos var9 = new BlockPos(var1 - this.x, var3 - this.y, var5 - this.z);
-        BlockPos var10 = this.pos.add(var9);
-        this.updatePosition(var10.getX(), var10.getY(), var10.getZ());
+        BlockPos var9 = this.pos.add(var1 - this.x, var3 - this.y, var5 - this.z);
+        this.updatePosition(var9.getX(), var9.getY(), var9.getZ());
     }
 
     @Environment(EnvType.CLIENT)
     @Override
     public void updateTrackedPositionAndAngles(double var1, double var3, double var5, float var7, float var8, int var9, boolean var10) {
-        BlockPos var11 = new BlockPos(var1 - this.x, var3 - this.y, var5 - this.z);
-        BlockPos var12 = this.pos.add(var11);
-        this.updatePosition(var12.getX(), var12.getY(), var12.getZ());
+        BlockPos var11 = this.pos.add(var1 - this.x, var3 - this.y, var5 - this.z);
+        this.updatePosition(var11.getX(), var11.getY(), var11.getZ());
     }
 }
 

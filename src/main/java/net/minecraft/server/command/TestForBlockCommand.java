@@ -11,9 +11,8 @@ import net.minecraft.command.CommandSource;
 import net.minecraft.command.IncorrectUsageException;
 import net.minecraft.command.InvalidNumberException;
 import net.minecraft.nbt.NbtCompound;
-import net.minecraft.nbt.NbtElement;
 import net.minecraft.nbt.NbtException;
-import net.minecraft.nbt.NbtList;
+import net.minecraft.nbt.NbtHelper;
 import net.minecraft.nbt.StringNbtReader;
 import net.minecraft.util.math.BlockPos;
 import net.minecraft.world.World;
@@ -93,71 +92,13 @@ public class TestForBlockCommand extends AbstractCommand {
 
             NbtCompound var12 = new NbtCompound();
             var15.toNbt(var12);
-            if (!method_21830(var7, var12, true)) {
+            if (!NbtHelper.matches(var7, var12, true)) {
                 throw new CommandException("commands.testforblock.failed.nbt", var3.getX(), var3.getY(), var3.getZ());
             }
         }
 
         var1.method_10786(class_2599.AFFECTED_BLOCKS, 1);
         run(var1, this, "commands.testforblock.success", var3.getX(), var3.getY(), var3.getZ());
-    }
-
-    public static boolean method_21830(NbtElement var0, NbtElement var1, boolean var2) {
-        if (var0 == var1) {
-            return true;
-        }
-
-        if (var0 == null) {
-            return true;
-        }
-
-        if (var1 == null) {
-            return false;
-        }
-
-        if (!var0.getClass().equals(var1.getClass())) {
-            return false;
-        }
-
-        if (var0 instanceof NbtCompound) {
-            NbtCompound var9 = (NbtCompound)var0;
-            NbtCompound var10 = (NbtCompound)var1;
-
-            for (String var12 : var9.getKeys()) {
-                NbtElement var13 = var9.get(var12);
-                if (!method_21830(var13, var10.get(var12), var2)) {
-                    return false;
-                }
-            }
-
-            return true;
-        } else if (var0 instanceof NbtList && var2) {
-            NbtList var3 = (NbtList)var0;
-            NbtList var4 = (NbtList)var1;
-            if (var3.size() == 0) {
-                return var4.size() == 0;
-            }
-
-            for (int var5 = 0; var5 < var3.size(); var5++) {
-                NbtElement var6 = var3.get(var5);
-                boolean var7 = false;
-
-                for (int var8 = 0; var8 < var4.size(); var8++) {
-                    if (method_21830(var6, var4.get(var8), var2)) {
-                        var7 = true;
-                        break;
-                    }
-                }
-
-                if (!var7) {
-                    return false;
-                }
-            }
-
-            return true;
-        } else {
-            return var0.equals(var1);
-        }
     }
 
     @Override

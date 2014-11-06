@@ -20,11 +20,11 @@ public class LightningBoltEntity extends WeatherEntity {
         this.ambientTick = 2;
         this.seed = this.random.nextLong();
         this.remainingActions = this.random.nextInt(3) + 1;
+        BlockPos var8 = new BlockPos(this);
         if (!var1.isClient
             && var1.getGameRules().getBoolean("doFireTick")
             && (var1.getGlobalDifficulty() == Difficulty.NORMAL || var1.getGlobalDifficulty() == Difficulty.HARD)
-            && var1.isRegionLoaded(new BlockPos(this), 10)) {
-            BlockPos var8 = new BlockPos(this);
+            && var1.isRegionLoaded(var8, 10)) {
             if (var1.getBlockState(var8).getBlock().getMaterial() == Material.AIR && Blocks.FIRE.canBePlacedAtPos(var1, var8)) {
                 var1.setBlockState(var8, Blocks.FIRE.getDefaultState());
             }

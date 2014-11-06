@@ -3,6 +3,7 @@ package net.minecraft.structure;
 import java.util.List;
 import java.util.Random;
 import net.minecraft.class_2211;
+import net.minecraft.class_2553;
 import net.minecraft.block.BlockState;
 import net.minecraft.block.Blocks;
 import net.minecraft.block.StairsBlock;
@@ -155,12 +156,13 @@ abstract class class_53 extends StructurePiece {
     protected int method_113(World var1, BlockBox var2) {
         int var3 = 0;
         int var4 = 0;
+        class_2553 var5 = new class_2553();
 
-        for (int var5 = this.boundingBox.minZ; var5 <= this.boundingBox.maxZ; var5++) {
-            for (int var6 = this.boundingBox.minX; var6 <= this.boundingBox.maxX; var6++) {
-                BlockPos var7 = new BlockPos(var6, 64, var5);
-                if (var2.contains(var7)) {
-                    var3 += Math.max(var1.getTopPosition(var7).getY(), var1.dimension.getAverageYLevel());
+        for (int var6 = this.boundingBox.minZ; var6 <= this.boundingBox.maxZ; var6++) {
+            for (int var7 = this.boundingBox.minX; var7 <= this.boundingBox.maxX; var7++) {
+                var5.method_10512(var7, 64, var6);
+                if (var2.contains(var5)) {
+                    var3 += Math.max(var1.getTopPosition(var5).getY(), var1.dimension.getAverageYLevel());
                     var4++;
                 }
             }

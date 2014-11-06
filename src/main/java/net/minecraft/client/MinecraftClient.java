@@ -501,7 +501,7 @@ public class MinecraftClient implements ThreadExecutor, Snoopable {
 
     private void setPixelFormat() {
         Display.setResizable(true);
-        Display.setTitle("Minecraft 1.8.1-pre3");
+        Display.setTitle("Minecraft 1.8.1-pre4");
 
         try {
             Display.create(new PixelFormat().withDepthBits(24));
@@ -905,7 +905,7 @@ public class MinecraftClient implements ThreadExecutor, Snoopable {
                 this.options.maxFramerate == GameOption.FRAMERATE_LIMIT.method_6663() ? "inf" : this.options.maxFramerate,
                 this.options.vsync ? " vsync" : "",
                 this.options.fancyGraphics ? "" : " fast",
-                this.options.entityShadows ? " clouds" : "",
+                this.options.cloudMode == 0 ? "" : (this.options.cloudMode == 1 ? " fast-clouds" : " fancy-clouds"),
                 GLX.supportsVbo() ? " vbo" : ""
             );
             BuiltChunk.chunkUpdates = 0;
@@ -2352,7 +2352,7 @@ public class MinecraftClient implements ThreadExecutor, Snoopable {
         HashMap var0 = Maps.newHashMap();
         var0.put("X-Minecraft-Username", getInstance().getSession().getUsername());
         var0.put("X-Minecraft-UUID", getInstance().getSession().getUuid());
-        var0.put("X-Minecraft-Version", "1.8.1-pre3");
+        var0.put("X-Minecraft-Version", "1.8.1-pre4");
         return var0;
     }
 }

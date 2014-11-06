@@ -102,7 +102,7 @@ public abstract class GeneratorConfig {
         this.boundingBox.move(0, var6, 0);
 
         for (StructurePiece var8 : this.children) {
-            var8.getBoundingBox().move(0, var6, 0);
+            var8.translate(0, var6, 0);
         }
     }
 
@@ -119,7 +119,7 @@ public abstract class GeneratorConfig {
         this.boundingBox.move(0, var7, 0);
 
         for (StructurePiece var9 : this.children) {
-            var9.getBoundingBox().move(0, var7, 0);
+            var9.translate(0, var7, 0);
         }
     }
 

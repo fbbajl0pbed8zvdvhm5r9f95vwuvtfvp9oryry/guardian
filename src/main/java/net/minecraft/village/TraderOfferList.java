@@ -5,6 +5,7 @@ import net.fabricmc.api.EnvType;
 import net.fabricmc.api.Environment;
 import net.minecraft.item.ItemStack;
 import net.minecraft.nbt.NbtCompound;
+import net.minecraft.nbt.NbtHelper;
 import net.minecraft.nbt.NbtList;
 import net.minecraft.util.PacketByteBuf;
 
@@ -19,8 +20,8 @@ public class TraderOfferList extends ArrayList {
     public TradeOffer getValidRecipe(ItemStack var1, ItemStack var2, int var3) {
         if (var3 > 0 && var3 < this.size()) {
             TradeOffer var6 = (TradeOffer)this.get(var3);
-            return !ItemStack.equalsIgnoreNbt(var1, var6.getFirstStack())
-                    || (var2 != null || var6.hasSecondStack()) && (!var6.hasSecondStack() || !ItemStack.equalsIgnoreNbt(var2, var6.getSecondStack()))
+            return !this.method_8454(var1, var6.getFirstStack())
+                    || (var2 != null || var6.hasSecondStack()) && (!var6.hasSecondStack() || !this.method_8454(var2, var6.getSecondStack()))
                     || var1.count < var6.getFirstStack().count
                     || var6.hasSecondStack() && var2.count < var6.getSecondStack().count
                 ? null
@@ -29,17 +30,21 @@ public class TraderOfferList extends ArrayList {
 
         for (int var4 = 0; var4 < this.size(); var4++) {
             TradeOffer var5 = (TradeOffer)this.get(var4);
-            if (ItemStack.equalsIgnoreNbt(var1, var5.getFirstStack())
+            if (this.method_8454(var1, var5.getFirstStack())
                 && var1.count >= var5.getFirstStack().count
                 && (
                     !var5.hasSecondStack() && var2 == null
-                        || var5.hasSecondStack() && ItemStack.equalsIgnoreNbt(var2, var5.getSecondStack()) && var2.count >= var5.getSecondStack().count
+                        || var5.hasSecondStack() && this.method_8454(var2, var5.getSecondStack()) && var2.count >= var5.getSecondStack().count
                 )) {
                 return var5;
             }
         }
 
         return null;
+    }
+
+    private boolean method_8454(ItemStack var1, ItemStack var2) {
+        return ItemStack.equalsIgnoreNbt(var1, var2) && (!var2.hasNbt() || var1.hasNbt() && NbtHelper.matches(var2.getNbt(), var1.getNbt(), false));
     }
 
     public void toPacket(PacketByteBuf var1) {

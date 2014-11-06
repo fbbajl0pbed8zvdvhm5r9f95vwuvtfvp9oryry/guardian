@@ -1604,6 +1604,11 @@ public abstract class LivingEntity extends Entity {
         this.headYaw = var1;
     }
 
+    @Override
+    public void setYaw(float var1) {
+        this.bodyYaw = var1;
+    }
+
     public float getAbsorption() {
         return this.absorptionAmount;
     }

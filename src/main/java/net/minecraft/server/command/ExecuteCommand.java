@@ -42,7 +42,7 @@ public class ExecuteCommand extends AbstractCommand {
         BlockPos var10 = new BlockPos(var4, var6, var8);
         byte var11 = 4;
         if ("detect".equals(var2[4]) && var2.length > 10) {
-            World var12 = var1.getWorld();
+            World var12 = var3.getWorld();
             double var13 = parseDouble(var4, var2[5], false);
             double var15 = parseDouble(var6, var2[6], false);
             double var17 = parseDouble(var8, var2[7], false);

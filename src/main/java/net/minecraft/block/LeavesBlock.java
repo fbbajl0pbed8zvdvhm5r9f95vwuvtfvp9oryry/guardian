@@ -4,6 +4,7 @@ import java.util.Random;
 import net.fabricmc.api.EnvType;
 import net.fabricmc.api.Environment;
 import net.minecraft.class_2202;
+import net.minecraft.class_2553;
 import net.minecraft.block.material.Material;
 import net.minecraft.client.color.world.BiomeColors;
 import net.minecraft.client.color.world.FoliageColors;
@@ -92,50 +93,52 @@ public abstract class LeavesBlock extends BaseLeavesBlock {
                 }
 
                 if (var1.isRegionLoaded(new BlockPos(var7 - var6, var8 - var6, var9 - var6), new BlockPos(var7 + var6, var8 + var6, var9 + var6))) {
-                    for (int var13 = -var5; var13 <= var5; var13++) {
-                        for (int var14 = -var5; var14 <= var5; var14++) {
-                            for (int var15 = -var5; var15 <= var5; var15++) {
-                                Block var16 = var1.getBlockState(new BlockPos(var7 + var13, var8 + var14, var9 + var15)).getBlock();
-                                if (var16 != Blocks.LOG && var16 != Blocks.LOG2) {
-                                    if (var16.getMaterial() == Material.FOLIAGE) {
-                                        this.neighborBlockDecayInfo[(var13 + var12) * var11 + (var14 + var12) * var10 + var15 + var12] = -2;
+                    class_2553 var13 = new class_2553();
+
+                    for (int var14 = -var5; var14 <= var5; var14++) {
+                        for (int var15 = -var5; var15 <= var5; var15++) {
+                            for (int var16 = -var5; var16 <= var5; var16++) {
+                                Block var17 = var1.getBlockState(var13.method_10512(var7 + var14, var8 + var15, var9 + var16)).getBlock();
+                                if (var17 != Blocks.LOG && var17 != Blocks.LOG2) {
+                                    if (var17.getMaterial() == Material.FOLIAGE) {
+                                        this.neighborBlockDecayInfo[(var14 + var12) * var11 + (var15 + var12) * var10 + var16 + var12] = -2;
                                     } else {
-                                        this.neighborBlockDecayInfo[(var13 + var12) * var11 + (var14 + var12) * var10 + var15 + var12] = -1;
+                                        this.neighborBlockDecayInfo[(var14 + var12) * var11 + (var15 + var12) * var10 + var16 + var12] = -1;
                                     }
                                 } else {
-                                    this.neighborBlockDecayInfo[(var13 + var12) * var11 + (var14 + var12) * var10 + var15 + var12] = 0;
+                                    this.neighborBlockDecayInfo[(var14 + var12) * var11 + (var15 + var12) * var10 + var16 + var12] = 0;
                                 }
                             }
                         }
                     }
 
-                    for (int var17 = 1; var17 <= 4; var17++) {
-                        for (int var19 = -var5; var19 <= var5; var19++) {
-                            for (int var20 = -var5; var20 <= var5; var20++) {
-                                for (int var21 = -var5; var21 <= var5; var21++) {
-                                    if (this.neighborBlockDecayInfo[(var19 + var12) * var11 + (var20 + var12) * var10 + var21 + var12] == var17 - 1) {
-                                        if (this.neighborBlockDecayInfo[(var19 + var12 - 1) * var11 + (var20 + var12) * var10 + var21 + var12] == -2) {
-                                            this.neighborBlockDecayInfo[(var19 + var12 - 1) * var11 + (var20 + var12) * var10 + var21 + var12] = var17;
+                    for (int var19 = 1; var19 <= 4; var19++) {
+                        for (int var20 = -var5; var20 <= var5; var20++) {
+                            for (int var21 = -var5; var21 <= var5; var21++) {
+                                for (int var22 = -var5; var22 <= var5; var22++) {
+                                    if (this.neighborBlockDecayInfo[(var20 + var12) * var11 + (var21 + var12) * var10 + var22 + var12] == var19 - 1) {
+                                        if (this.neighborBlockDecayInfo[(var20 + var12 - 1) * var11 + (var21 + var12) * var10 + var22 + var12] == -2) {
+                                            this.neighborBlockDecayInfo[(var20 + var12 - 1) * var11 + (var21 + var12) * var10 + var22 + var12] = var19;
                                         }
 
-                                        if (this.neighborBlockDecayInfo[(var19 + var12 + 1) * var11 + (var20 + var12) * var10 + var21 + var12] == -2) {
-                                            this.neighborBlockDecayInfo[(var19 + var12 + 1) * var11 + (var20 + var12) * var10 + var21 + var12] = var17;
+                                        if (this.neighborBlockDecayInfo[(var20 + var12 + 1) * var11 + (var21 + var12) * var10 + var22 + var12] == -2) {
+                                            this.neighborBlockDecayInfo[(var20 + var12 + 1) * var11 + (var21 + var12) * var10 + var22 + var12] = var19;
                                         }
 
-                                        if (this.neighborBlockDecayInfo[(var19 + var12) * var11 + (var20 + var12 - 1) * var10 + var21 + var12] == -2) {
-                                            this.neighborBlockDecayInfo[(var19 + var12) * var11 + (var20 + var12 - 1) * var10 + var21 + var12] = var17;
+                                        if (this.neighborBlockDecayInfo[(var20 + var12) * var11 + (var21 + var12 - 1) * var10 + var22 + var12] == -2) {
+                                            this.neighborBlockDecayInfo[(var20 + var12) * var11 + (var21 + var12 - 1) * var10 + var22 + var12] = var19;
                                         }
 
-                                        if (this.neighborBlockDecayInfo[(var19 + var12) * var11 + (var20 + var12 + 1) * var10 + var21 + var12] == -2) {
-                                            this.neighborBlockDecayInfo[(var19 + var12) * var11 + (var20 + var12 + 1) * var10 + var21 + var12] = var17;
+                                        if (this.neighborBlockDecayInfo[(var20 + var12) * var11 + (var21 + var12 + 1) * var10 + var22 + var12] == -2) {
+                                            this.neighborBlockDecayInfo[(var20 + var12) * var11 + (var21 + var12 + 1) * var10 + var22 + var12] = var19;
                                         }
 
-                                        if (this.neighborBlockDecayInfo[(var19 + var12) * var11 + (var20 + var12) * var10 + (var21 + var12 - 1)] == -2) {
-                                            this.neighborBlockDecayInfo[(var19 + var12) * var11 + (var20 + var12) * var10 + (var21 + var12 - 1)] = var17;
+                                        if (this.neighborBlockDecayInfo[(var20 + var12) * var11 + (var21 + var12) * var10 + (var22 + var12 - 1)] == -2) {
+                                            this.neighborBlockDecayInfo[(var20 + var12) * var11 + (var21 + var12) * var10 + (var22 + var12 - 1)] = var19;
                                         }
 
-                                        if (this.neighborBlockDecayInfo[(var19 + var12) * var11 + (var20 + var12) * var10 + var21 + var12 + 1] == -2) {
-                                            this.neighborBlockDecayInfo[(var19 + var12) * var11 + (var20 + var12) * var10 + var21 + var12 + 1] = var17;
+                                        if (this.neighborBlockDecayInfo[(var20 + var12) * var11 + (var21 + var12) * var10 + var22 + var12 + 1] == -2) {
+                                            this.neighborBlockDecayInfo[(var20 + var12) * var11 + (var21 + var12) * var10 + var22 + var12 + 1] = var19;
                                         }
                                     }
                                 }

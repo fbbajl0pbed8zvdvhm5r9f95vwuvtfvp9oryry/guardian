@@ -8,6 +8,7 @@ import net.minecraft.command.IncorrectUsageException;
 import net.minecraft.entity.Entity;
 import net.minecraft.nbt.NbtCompound;
 import net.minecraft.nbt.NbtException;
+import net.minecraft.nbt.NbtHelper;
 import net.minecraft.nbt.StringNbtReader;
 import net.minecraft.server.MinecraftServer;
 import net.minecraft.util.math.BlockPos;
@@ -47,7 +48,7 @@ public class TestForCommand extends AbstractCommand {
         if (var4 != null) {
             NbtCompound var5 = new NbtCompound();
             var3.writePlayerData(var5);
-            if (!TestForBlockCommand.method_21830(var4, var5, true)) {
+            if (!NbtHelper.matches(var4, var5, true)) {
                 throw new CommandException("commands.testfor.failure", var3.getTranslationKey());
             }
         }

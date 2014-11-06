@@ -294,7 +294,7 @@ public class Village {
             }
 
             if (!this.method_11058(var4.getPos1()) || Math.abs(this.ticks - var4.method_2805()) > 1200) {
-                this.max = this.max.add(var4.getPos1().method_21831(-1));
+                this.max = this.max.subtract(var4.getPos1());
                 var1 = true;
                 var4.method_11044(true);
                 var3.remove();

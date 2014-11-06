@@ -1,10 +1,10 @@
 package net.minecraft.structure;
 
 import java.util.Random;
+import net.minecraft.class_2553;
 import net.minecraft.class_2560;
 import net.minecraft.nbt.NbtCompound;
 import net.minecraft.util.math.BlockBox;
-import net.minecraft.util.math.BlockPos;
 import net.minecraft.world.World;
 
 abstract class class_8 extends StructurePiece {
@@ -57,12 +57,13 @@ abstract class class_8 extends StructurePiece {
 
         int var4 = 0;
         int var5 = 0;
+        class_2553 var6 = new class_2553();
 
-        for (int var6 = this.boundingBox.minZ; var6 <= this.boundingBox.maxZ; var6++) {
-            for (int var7 = this.boundingBox.minX; var7 <= this.boundingBox.maxX; var7++) {
-                BlockPos var8 = new BlockPos(var7, 64, var6);
-                if (var2.contains(var8)) {
-                    var4 += Math.max(var1.getTopPosition(var8).getY(), var1.dimension.getAverageYLevel());
+        for (int var7 = this.boundingBox.minZ; var7 <= this.boundingBox.maxZ; var7++) {
+            for (int var8 = this.boundingBox.minX; var8 <= this.boundingBox.maxX; var8++) {
+                var6.method_10512(var8, 64, var7);
+                if (var2.contains(var6)) {
+                    var4 += Math.max(var1.getTopPosition(var6).getY(), var1.dimension.getAverageYLevel());
                     var5++;
                 }
             }

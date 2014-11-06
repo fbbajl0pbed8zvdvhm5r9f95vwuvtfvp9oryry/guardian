@@ -266,8 +266,6 @@ public abstract class PlayerManager {
         if (var4 == var1) {
             this.playerMap.remove(var3);
             this.advancementTrackers.remove(var3);
-        } else {
-            this.playerMap.put(var3, var1);
         }
 
         this.sendToAll(new PlayerListS2CPacket(class_2578.REMOVE_PLAYER, var1));

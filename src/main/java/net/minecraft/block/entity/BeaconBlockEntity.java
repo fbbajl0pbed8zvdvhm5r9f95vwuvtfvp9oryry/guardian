@@ -6,6 +6,7 @@ import java.util.List;
 import net.fabricmc.api.EnvType;
 import net.fabricmc.api.Environment;
 import net.minecraft.class_2227;
+import net.minecraft.class_2553;
 import net.minecraft.advancement.AchievementsAndCriterions;
 import net.minecraft.block.Block;
 import net.minecraft.block.BlockState;
@@ -95,10 +96,10 @@ public class BeaconBlockEntity extends LockableContainerBlockEntity implements T
         class_2227 var5 = new class_2227(SheepEntity.getDyedColor(DyeColor.WHITE));
         this.beamSegments.add(var5);
         boolean var6 = true;
+        class_2553 var7 = new class_2553();
 
-        for (int var7 = var3 + 1; var7 < this.world.getEffectiveHeight(); var7++) {
-            BlockPos var8 = new BlockPos(var2, var7, var4);
-            BlockState var9 = this.world.getBlockState(var8);
+        for (int var8 = var3 + 1; var8 < this.world.getEffectiveHeight(); var8++) {
+            BlockState var9 = this.world.getBlockState(var7.method_10512(var2, var8, var4));
             float[] var10;
             if (var9.getBlock() == Blocks.STAINED_GLASS) {
                 var10 = SheepEntity.getDyedColor((DyeColor)var9.get(StainedGlassBlock.COLOR));
@@ -134,25 +135,25 @@ public class BeaconBlockEntity extends LockableContainerBlockEntity implements T
         }
 
         if (this.hasValidBase) {
-            for (int var13 = 1; var13 <= 4; this.levels = var13++) {
-                int var15 = var3 - var13;
-                if (var15 < 0) {
+            for (int var14 = 1; var14 <= 4; this.levels = var14++) {
+                int var16 = var3 - var14;
+                if (var16 < 0) {
                     break;
                 }
 
-                boolean var17 = true;
+                boolean var18 = true;
 
-                for (int var18 = var2 - var13; var18 <= var2 + var13 && var17; var18++) {
-                    for (int var11 = var4 - var13; var11 <= var4 + var13; var11++) {
-                        Block var12 = this.world.getBlockState(new BlockPos(var18, var15, var11)).getBlock();
-                        if (var12 != Blocks.EMERALD_BLOCK && var12 != Blocks.GOLD_BLOCK && var12 != Blocks.DIAMOND_BLOCK && var12 != Blocks.IRON_BLOCK) {
-                            var17 = false;
+                for (int var11 = var2 - var14; var11 <= var2 + var14 && var18; var11++) {
+                    for (int var12 = var4 - var14; var12 <= var4 + var14; var12++) {
+                        Block var13 = this.world.getBlockState(new BlockPos(var11, var16, var12)).getBlock();
+                        if (var13 != Blocks.EMERALD_BLOCK && var13 != Blocks.GOLD_BLOCK && var13 != Blocks.DIAMOND_BLOCK && var13 != Blocks.IRON_BLOCK) {
+                            var18 = false;
                             break;
                         }
                     }
                 }
 
-                if (!var17) {
+                if (!var18) {
                     break;
                 }
             }
@@ -163,8 +164,8 @@ public class BeaconBlockEntity extends LockableContainerBlockEntity implements T
         }
 
         if (!this.world.isClient && this.levels == 4 && var1 < this.levels) {
-            for (PlayerEntity var16 : this.world.getEntitiesInBox(PlayerEntity.class, new Box(var2, var3, var4, var2, var3 - 4, var4).expand(10.0, 5.0, 10.0))) {
-                var16.incrementStat(AchievementsAndCriterions.FULL_BEACON);
+            for (PlayerEntity var17 : this.world.getEntitiesInBox(PlayerEntity.class, new Box(var2, var3, var4, var2, var3 - 4, var4).expand(10.0, 5.0, 10.0))) {
+                var17.incrementStat(AchievementsAndCriterions.FULL_BEACON);
             }
         }
     }

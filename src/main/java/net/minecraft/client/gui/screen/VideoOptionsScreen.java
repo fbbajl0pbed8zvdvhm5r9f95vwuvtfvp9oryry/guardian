@@ -32,7 +32,8 @@ public class VideoOptionsScreen extends Screen {
         GameOption.ENABLE_VSYNC,
         GameOption.MIPMAP_LEVELS,
         GameOption.BLOCK_ALTERNATIVES,
-        GameOption.USE_VBO
+        GameOption.USE_VBO,
+        GameOption.ENTITY_SHADOWS
     };
 
     public VideoOptionsScreen(Screen var1, GameOptions var2) {

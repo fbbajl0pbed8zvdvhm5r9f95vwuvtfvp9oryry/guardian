@@ -1179,6 +1179,8 @@ public abstract class Entity implements CommandSource {
             this.prevZ = this.prevTickZ = this.z = var2.getDouble(2);
             this.prevYaw = this.yaw = var7.getFloat(0);
             this.prevPitch = this.pitch = var7.getFloat(1);
+            this.setHeadYaw(this.yaw);
+            this.setYaw(this.yaw);
             this.fallDistance = var1.getFloat("FallDistance");
             this.fireTicks = var1.getShort("Fire");
             this.setAir(var1.getShort("Air"));
@@ -1645,6 +1647,9 @@ public abstract class Entity implements CommandSource {
     public void setHeadYaw(float var1) {
     }
 
+    public void setYaw(float var1) {
+    }
+
     public boolean isAttackable() {
         return true;
     }
@@ -1759,13 +1764,13 @@ public abstract class Entity implements CommandSource {
         var1.add("Entity's Vehicle", new class_4979(this));
     }
 
-    public UUID getUuid() {
-        return this.playerUuid;
-    }
-
     @Environment(EnvType.CLIENT)
     public boolean doesRenderOnFire() {
         return this.isOnFire();
+    }
+
+    public UUID getUuid() {
+        return this.playerUuid;
     }
 
     public boolean canFly() {
@@ -1804,12 +1809,12 @@ public abstract class Entity implements CommandSource {
         this.refreshPositionAndAngles(var1, var3, var5, this.yaw, this.pitch);
     }
 
+    public void method_8364(int var1) {
+    }
+
     @Environment(EnvType.CLIENT)
     public boolean shouldRenderName() {
         return this.isCustomNameVisible();
-    }
-
-    public void method_8364(int var1) {
     }
 
     public Direction getHorizontalDirection() {
@@ -1907,12 +1912,12 @@ public abstract class Entity implements CommandSource {
         return null;
     }
 
-    public boolean interactAt(PlayerEntity var1, Vec3d var2) {
-        return false;
-    }
-
     @Environment(EnvType.CLIENT)
     public void fromClientNbt(NbtCompound var1) {
+    }
+
+    public boolean interactAt(PlayerEntity var1, Vec3d var2) {
+        return false;
     }
 
     public boolean isImmuneToExplosion() {

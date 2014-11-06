@@ -1189,7 +1189,7 @@ public class WorldRenderer implements WorldEventListener, ResourceReloadListener
 
     public void renderClouds(float var1, int var2) {
         if (this.client.world.dimension.canPlayersSleep()) {
-            if (this.client.options.fancyGraphics) {
+            if (this.client.options.getCloudMode() == 2) {
                 this.renderFancyClouds(var1, var2);
             } else {
                 GlStateManager.disableCull();

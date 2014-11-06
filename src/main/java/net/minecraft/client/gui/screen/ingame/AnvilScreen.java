@@ -44,7 +44,7 @@ public class AnvilScreen extends HandledScreen implements ScreenHandlerListener 
         this.renameTextField.setEditableColor(-1);
         this.renameTextField.setUneditableColor(-1);
         this.renameTextField.setHasBorder(false);
-        this.renameTextField.setMaxLength(40);
+        this.renameTextField.setMaxLength(30);
         this.screenHandler.removeListener(this);
         this.screenHandler.addListener(this);
     }

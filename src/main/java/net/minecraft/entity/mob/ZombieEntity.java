@@ -5,6 +5,7 @@ import java.util.List;
 import java.util.UUID;
 import net.fabricmc.api.EnvType;
 import net.fabricmc.api.Environment;
+import net.minecraft.class_2553;
 import net.minecraft.block.Block;
 import net.minecraft.block.Blocks;
 import net.minecraft.entity.Entity;
@@ -545,12 +546,13 @@ public class ZombieEntity extends HostileEntity {
         int var1 = 1;
         if (this.random.nextFloat() < 0.01F) {
             int var2 = 0;
+            class_2553 var3 = new class_2553();
 
-            for (int var3 = (int)this.x - 4; var3 < (int)this.x + 4 && var2 < 14; var3++) {
-                for (int var4 = (int)this.y - 4; var4 < (int)this.y + 4 && var2 < 14; var4++) {
-                    for (int var5 = (int)this.z - 4; var5 < (int)this.z + 4 && var2 < 14; var5++) {
-                        Block var6 = this.world.getBlockState(new BlockPos(var3, var4, var5)).getBlock();
-                        if (var6 == Blocks.IRON_BARS || var6 == Blocks.BED) {
+            for (int var4 = (int)this.x - 4; var4 < (int)this.x + 4 && var2 < 14; var4++) {
+                for (int var5 = (int)this.y - 4; var5 < (int)this.y + 4 && var2 < 14; var5++) {
+                    for (int var6 = (int)this.z - 4; var6 < (int)this.z + 4 && var2 < 14; var6++) {
+                        Block var7 = this.world.getBlockState(var3.method_10512(var4, var5, var6)).getBlock();
+                        if (var7 == Blocks.IRON_BARS || var7 == Blocks.BED) {
                             if (this.random.nextFloat() < 0.3F) {
                                 var1++;
                             }

@@ -34,9 +34,9 @@ class class_4873 extends AbstractIterator {
             var3++;
         }
 
-        this.field_11442.field_11443 = var1;
-        this.field_11442.field_11444 = var2;
-        this.field_11442.field_11445 = var3;
+        class_2553.method_10510(this.field_11442, var1);
+        class_2553.method_10511(this.field_11442, var2);
+        class_2553.method_10513(this.field_11442, var3);
         return this.field_11442;
     }
 }
