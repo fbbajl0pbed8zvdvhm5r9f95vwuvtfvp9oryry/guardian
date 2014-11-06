@@ -696,7 +696,7 @@ public class ClientPlayNetworkHandler implements ClientPlayPacketHandler {
         var10.lastKnownX = var1.getX();
         var10.lastKnownY = var1.getY();
         var10.lastKnownZ = var1.getZ();
-        var10.headYaw = var1.getHeadYaw() * 360 / 256.0F;
+        var10.bodyYaw = var10.headYaw = var1.getHeadYaw() * 360 / 256.0F;
         Entity[] var11 = var10.getParts();
         if (var11 != null) {
             int var12 = var1.getId() - var10.getNetworkId();

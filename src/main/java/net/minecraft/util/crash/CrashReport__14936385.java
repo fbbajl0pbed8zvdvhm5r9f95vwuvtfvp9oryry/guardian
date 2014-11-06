@@ -8,7 +8,7 @@ class CrashReport__14936385 implements Callable {
     }
 
     public String call() {
-        return "1.8.1-pre3";
+        return "1.8.1-pre4";
     }
 }
 

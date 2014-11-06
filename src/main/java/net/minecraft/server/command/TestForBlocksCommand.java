@@ -10,6 +10,7 @@ import net.minecraft.server.command.exception.IncorrectUsageException;
 import net.minecraft.server.command.source.CommandResults__Type;
 import net.minecraft.server.command.source.CommandSource;
 import net.minecraft.util.math.BlockPos;
+import net.minecraft.util.math.BlockPos__Mutable;
 import net.minecraft.world.World;
 import net.minecraft.world.gen.structure.StructureBox;
 
@@ -56,18 +57,20 @@ public class TestForBlocksCommand extends AbstractCommand {
 
                 var8 = 0;
                 BlockPos var11 = new BlockPos(var7.minX - var6.minX, var7.minY - var6.minY, var7.minZ - var6.minZ);
+                BlockPos__Mutable var12 = new BlockPos__Mutable();
+                BlockPos__Mutable var13 = new BlockPos__Mutable();
 
-                for (int var12 = var6.minZ; var12 <= var6.maxZ; var12++) {
-                    for (int var13 = var6.minY; var13 <= var6.maxY; var13++) {
-                        for (int var14 = var6.minX; var14 <= var6.maxX; var14++) {
-                            BlockPos var15 = new BlockPos(var14, var13, var12);
-                            BlockPos var16 = var15.add(var11);
+                for (int var14 = var6.minZ; var14 <= var6.maxZ; var14++) {
+                    for (int var15 = var6.minY; var15 <= var6.maxY; var15++) {
+                        for (int var16 = var6.minX; var16 <= var6.maxX; var16++) {
+                            var12.set(var16, var15, var14);
+                            var13.set(var16 + var11.getX(), var15 + var11.getY(), var14 + var11.getZ());
                             boolean var17 = false;
-                            BlockState var18 = var9.getBlockState(var15);
+                            BlockState var18 = var9.getBlockState(var12);
                             if (!var10 || var18.getBlock() != Blocks.AIR) {
-                                if (var18 == var9.getBlockState(var16)) {
-                                    BlockEntity var19 = var9.getBlockEntity(var15);
-                                    BlockEntity var20 = var9.getBlockEntity(var16);
+                                if (var18 == var9.getBlockState(var13)) {
+                                    BlockEntity var19 = var9.getBlockEntity(var12);
+                                    BlockEntity var20 = var9.getBlockEntity(var13);
                                     if (var19 != null && var20 != null) {
                                         NbtCompound var21 = new NbtCompound();
                                         var19.writeNbt(var21);

@@ -16,6 +16,7 @@ import net.minecraft.network.packet.s2c.login.HelloS2CPacket;
 import net.minecraft.network.packet.s2c.login.LoginFailS2CPacket;
 import net.minecraft.network.packet.s2c.login.LoginSuccessS2CPacket;
 import net.minecraft.server.MinecraftServer;
+import net.minecraft.server.entity.living.player.ServerPlayerEntity;
 import net.minecraft.text.LiteralText;
 import net.minecraft.text.Text;
 import net.minecraft.util.Tickable;
@@ -35,6 +36,7 @@ public class ServerLoginNetworkHandler implements ServerLoginPacketHandler, Tick
     private GameProfile profile;
     private String key = "";
     private SecretKey secretKey;
+    private ServerPlayerEntity player;
 
     public ServerLoginNetworkHandler(MinecraftServer var1, Connection var2) {
         this.server = var1;
@@ -46,6 +48,13 @@ public class ServerLoginNetworkHandler implements ServerLoginPacketHandler, Tick
     public void tick() {
         if (this.stage == ServerLoginNetworkHandler__Stage.READY_TO_ACCEPT) {
             this.acceptLogin();
+        } else if (this.stage == ServerLoginNetworkHandler__Stage.DELAY_ACCEPT) {
+            ServerPlayerEntity var1 = this.server.getPlayerManager().get(this.profile.getId());
+            if (var1 == null) {
+                this.stage = ServerLoginNetworkHandler__Stage.READY_TO_ACCEPT;
+                this.server.getPlayerManager().onLogin(this.connection, this.player);
+                this.player = null;
+            }
         }
 
         if (this.ticks++ == 600) {
@@ -80,7 +89,13 @@ public class ServerLoginNetworkHandler implements ServerLoginPacketHandler, Tick
             }
 
             this.connection.send(new LoginSuccessS2CPacket(this.profile));
-            this.server.getPlayerManager().onLogin(this.connection, this.server.getPlayerManager().createForLogin(this.profile));
+            ServerPlayerEntity var2 = this.server.getPlayerManager().get(this.profile.getId());
+            if (var2 != null) {
+                this.stage = ServerLoginNetworkHandler__Stage.DELAY_ACCEPT;
+                this.player = this.server.getPlayerManager().createForLogin(this.profile);
+            } else {
+                this.server.getPlayerManager().onLogin(this.connection, this.server.getPlayerManager().createForLogin(this.profile));
+            }
         }
     }
 

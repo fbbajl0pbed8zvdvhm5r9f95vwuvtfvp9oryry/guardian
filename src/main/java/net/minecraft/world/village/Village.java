@@ -294,7 +294,7 @@ public class Village {
             }
 
             if (!this.isWoodenDoor(var4.getPos()) || Math.abs(this.ticks - var4.getLastUpdateTick()) > 1200) {
-                this.combinedDoorPositions = this.combinedDoorPositions.add(var4.getPos().scale(-1));
+                this.combinedDoorPositions = this.combinedDoorPositions.subtract(var4.getPos());
                 var1 = true;
                 var4.setOutSideVillage(true);
                 var3.remove();

@@ -1187,7 +1187,7 @@ public class WorldRenderer implements WorldEventListener, ResourceReloadListener
 
     public void renderClouds(float var1, int var2) {
         if (this.minecraft.world.dimension.isNatural()) {
-            if (this.minecraft.options.fancyGraphics) {
+            if (this.minecraft.options.getCloudRenderMode() == 2) {
                 this.renderFancyClouds(var1, var2);
             } else {
                 GlStateManager.disableCull();

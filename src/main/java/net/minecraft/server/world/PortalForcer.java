@@ -11,6 +11,7 @@ import net.minecraft.block.state.BlockState;
 import net.minecraft.entity.Entity;
 import net.minecraft.util.Long2ObjectHashMap;
 import net.minecraft.util.math.BlockPos;
+import net.minecraft.util.math.BlockPos__Mutable;
 import net.minecraft.util.math.ChunkPos;
 import net.minecraft.util.math.Direction__Axis;
 import net.minecraft.util.math.Direction__AxisDirection;
@@ -161,50 +162,52 @@ public class PortalForcer {
         int var10 = var7;
         int var11 = 0;
         int var12 = this.random.nextInt(4);
+        BlockPos__Mutable var13 = new BlockPos__Mutable();
 
-        for (int var13 = var5 - var2; var13 <= var5 + var2; var13++) {
-            double var14 = var13 + 0.5 - var1.x;
+        for (int var14 = var5 - var2; var14 <= var5 + var2; var14++) {
+            double var15 = var14 + 0.5 - var1.x;
 
-            for (int var16 = var7 - var2; var16 <= var7 + var2; var16++) {
-                double var17 = var16 + 0.5 - var1.z;
+            for (int var17 = var7 - var2; var17 <= var7 + var2; var17++) {
+                double var18 = var17 + 0.5 - var1.z;
 
                 label296:
-                for (int var19 = this.world.getDimensionHeight() - 1; var19 >= 0; var19--) {
-                    if (this.world.isAir(new BlockPos(var13, var19, var16))) {
-                        while (var19 > 0 && this.world.isAir(new BlockPos(var13, var19 - 1, var16))) {
-                            var19--;
+                for (int var20 = this.world.getDimensionHeight() - 1; var20 >= 0; var20--) {
+                    if (this.world.isAir(var13.set(var14, var20, var17))) {
+                        while (var20 > 0 && this.world.isAir(var13.set(var14, var20 - 1, var17))) {
+                            var20--;
                         }
 
-                        for (int var20 = var12; var20 < var12 + 4; var20++) {
-                            int var21 = var20 % 2;
-                            int var22 = 1 - var21;
-                            if (var20 % 4 >= 2) {
-                                var21 = -var21;
+                        for (int var21 = var12; var21 < var12 + 4; var21++) {
+                            int var22 = var21 % 2;
+                            int var23 = 1 - var22;
+                            if (var21 % 4 >= 2) {
                                 var22 = -var22;
+                                var23 = -var23;
                             }
 
-                            for (int var23 = 0; var23 < 3; var23++) {
-                                for (int var24 = 0; var24 < 4; var24++) {
-                                    for (int var25 = -1; var25 < 4; var25++) {
-                                        int var26 = var13 + (var24 - 1) * var21 + var23 * var22;
-                                        int var27 = var19 + var25;
-                                        int var28 = var16 + (var24 - 1) * var22 - var23 * var21;
-                                        if (var25 < 0 && !this.world.getBlockState(new BlockPos(var26, var27, var28)).getBlock().getMaterial().isSolid()
-                                            || var25 >= 0 && !this.world.isAir(new BlockPos(var26, var27, var28))) {
+                            for (int var24 = 0; var24 < 3; var24++) {
+                                for (int var25 = 0; var25 < 4; var25++) {
+                                    for (int var26 = -1; var26 < 4; var26++) {
+                                        int var27 = var14 + (var25 - 1) * var22 + var24 * var23;
+                                        int var28 = var20 + var26;
+                                        int var29 = var17 + (var25 - 1) * var23 - var24 * var22;
+                                        var13.set(var27, var28, var29);
+                                        if (var26 < 0 && !this.world.getBlockState(var13).getBlock().getMaterial().isSolid()
+                                            || var26 >= 0 && !this.world.isAir(var13)) {
                                             continue label296;
                                         }
                                     }
                                 }
                             }
 
-                            double var52 = var19 + 0.5 - var1.y;
-                            double var62 = var14 * var14 + var52 * var52 + var17 * var17;
-                            if (var3 < 0.0 || var62 < var3) {
-                                var3 = var62;
-                                var8 = var13;
-                                var9 = var19;
-                                var10 = var16;
-                                var11 = var20 % 4;
+                            double var53 = var20 + 0.5 - var1.y;
+                            double var63 = var15 * var15 + var53 * var53 + var18 * var18;
+                            if (var3 < 0.0 || var63 < var3) {
+                                var3 = var63;
+                                var8 = var14;
+                                var9 = var20;
+                                var10 = var17;
+                                var11 = var21 % 4;
                             }
                         }
                     }
@@ -213,43 +216,44 @@ public class PortalForcer {
         }
 
         if (var3 < 0.0) {
-            for (int var30 = var5 - var2; var30 <= var5 + var2; var30++) {
-                double var32 = var30 + 0.5 - var1.x;
+            for (int var31 = var5 - var2; var31 <= var5 + var2; var31++) {
+                double var33 = var31 + 0.5 - var1.x;
 
-                for (int var34 = var7 - var2; var34 <= var7 + var2; var34++) {
-                    double var36 = var34 + 0.5 - var1.z;
+                for (int var35 = var7 - var2; var35 <= var7 + var2; var35++) {
+                    double var37 = var35 + 0.5 - var1.z;
 
                     label233:
-                    for (int var38 = this.world.getDimensionHeight() - 1; var38 >= 0; var38--) {
-                        if (this.world.isAir(new BlockPos(var30, var38, var34))) {
-                            while (var38 > 0 && this.world.isAir(new BlockPos(var30, var38 - 1, var34))) {
-                                var38--;
+                    for (int var39 = this.world.getDimensionHeight() - 1; var39 >= 0; var39--) {
+                        if (this.world.isAir(var13.set(var31, var39, var35))) {
+                            while (var39 > 0 && this.world.isAir(var13.set(var31, var39 - 1, var35))) {
+                                var39--;
                             }
 
-                            for (int var41 = var12; var41 < var12 + 2; var41++) {
-                                int var44 = var41 % 2;
-                                int var48 = 1 - var44;
+                            for (int var42 = var12; var42 < var12 + 2; var42++) {
+                                int var45 = var42 % 2;
+                                int var49 = 1 - var45;
 
-                                for (int var53 = 0; var53 < 4; var53++) {
-                                    for (int var58 = -1; var58 < 4; var58++) {
-                                        int var63 = var30 + (var53 - 1) * var44;
-                                        int var68 = var38 + var58;
-                                        int var70 = var34 + (var53 - 1) * var48;
-                                        if (var58 < 0 && !this.world.getBlockState(new BlockPos(var63, var68, var70)).getBlock().getMaterial().isSolid()
-                                            || var58 >= 0 && !this.world.isAir(new BlockPos(var63, var68, var70))) {
+                                for (int var54 = 0; var54 < 4; var54++) {
+                                    for (int var59 = -1; var59 < 4; var59++) {
+                                        int var64 = var31 + (var54 - 1) * var45;
+                                        int var69 = var39 + var59;
+                                        int var72 = var35 + (var54 - 1) * var49;
+                                        var13.set(var64, var69, var72);
+                                        if (var59 < 0 && !this.world.getBlockState(var13).getBlock().getMaterial().isSolid()
+                                            || var59 >= 0 && !this.world.isAir(var13)) {
                                             continue label233;
                                         }
                                     }
                                 }
 
-                                double var54 = var38 + 0.5 - var1.y;
-                                double var64 = var32 * var32 + var54 * var54 + var36 * var36;
-                                if (var3 < 0.0 || var64 < var3) {
-                                    var3 = var64;
-                                    var8 = var30;
-                                    var9 = var38;
-                                    var10 = var34;
-                                    var11 = var41 % 2;
+                                double var55 = var39 + 0.5 - var1.y;
+                                double var65 = var33 * var33 + var55 * var55 + var37 * var37;
+                                if (var3 < 0.0 || var65 < var3) {
+                                    var3 = var65;
+                                    var8 = var31;
+                                    var9 = var39;
+                                    var10 = var35;
+                                    var11 = var42 % 2;
                                 }
                             }
                         }
@@ -258,53 +262,54 @@ public class PortalForcer {
             }
         }
 
-        int var31 = var11;
-        int var33 = var8;
-        int var15 = var9;
-        int var35 = var10;
-        int var37 = var31 % 2;
-        int var18 = 1 - var37;
-        if (var31 % 4 >= 2) {
-            var37 = -var37;
-            var18 = -var18;
+        int var32 = var11;
+        int var34 = var8;
+        int var16 = var9;
+        int var36 = var10;
+        int var38 = var32 % 2;
+        int var19 = 1 - var38;
+        if (var32 % 4 >= 2) {
+            var38 = -var38;
+            var19 = -var19;
         }
 
         if (var3 < 0.0) {
             var9 = MathHelper.clamp(var9, 70, this.world.getDimensionHeight() - 10);
-            var15 = var9;
+            var16 = var9;
 
-            for (int var39 = -1; var39 <= 1; var39++) {
-                for (int var42 = 1; var42 < 3; var42++) {
-                    for (int var45 = -1; var45 < 3; var45++) {
-                        int var49 = var33 + (var42 - 1) * var37 + var39 * var18;
-                        int var55 = var15 + var45;
-                        int var59 = var35 + (var42 - 1) * var18 - var39 * var37;
-                        boolean var65 = var45 < 0;
-                        this.world.setBlockState(new BlockPos(var49, var55, var59), var65 ? Blocks.OBSIDIAN.defaultState() : Blocks.AIR.defaultState());
+            for (int var40 = -1; var40 <= 1; var40++) {
+                for (int var43 = 1; var43 < 3; var43++) {
+                    for (int var46 = -1; var46 < 3; var46++) {
+                        int var50 = var34 + (var43 - 1) * var38 + var40 * var19;
+                        int var56 = var16 + var46;
+                        int var60 = var36 + (var43 - 1) * var19 - var40 * var38;
+                        boolean var66 = var46 < 0;
+                        this.world.setBlockState(new BlockPos(var50, var56, var60), var66 ? Blocks.OBSIDIAN.defaultState() : Blocks.AIR.defaultState());
                     }
                 }
             }
         }
 
-        BlockState var40 = Blocks.NETHER_PORTAL.defaultState().set(PortalBlock.AXIS, var37 != 0 ? Direction__Axis.X : Direction__Axis.Z);
+        BlockState var41 = Blocks.NETHER_PORTAL.defaultState().set(PortalBlock.AXIS, var38 != 0 ? Direction__Axis.X : Direction__Axis.Z);
 
-        for (int var43 = 0; var43 < 4; var43++) {
-            for (int var46 = 0; var46 < 4; var46++) {
-                for (int var50 = -1; var50 < 4; var50++) {
-                    int var56 = var33 + (var46 - 1) * var37;
-                    int var60 = var15 + var50;
-                    int var66 = var35 + (var46 - 1) * var18;
-                    boolean var69 = var46 == 0 || var46 == 3 || var50 == -1 || var50 == 3;
-                    this.world.setBlockState(new BlockPos(var56, var60, var66), var69 ? Blocks.OBSIDIAN.defaultState() : var40, 2);
+        for (int var44 = 0; var44 < 4; var44++) {
+            for (int var47 = 0; var47 < 4; var47++) {
+                for (int var51 = -1; var51 < 4; var51++) {
+                    int var57 = var34 + (var47 - 1) * var38;
+                    int var61 = var16 + var51;
+                    int var67 = var36 + (var47 - 1) * var19;
+                    boolean var70 = var47 == 0 || var47 == 3 || var51 == -1 || var51 == 3;
+                    this.world.setBlockState(new BlockPos(var57, var61, var67), var70 ? Blocks.OBSIDIAN.defaultState() : var41, 2);
                 }
             }
 
-            for (int var47 = 0; var47 < 4; var47++) {
-                for (int var51 = -1; var51 < 4; var51++) {
-                    int var57 = var33 + (var47 - 1) * var37;
-                    int var61 = var15 + var51;
-                    int var67 = var35 + (var47 - 1) * var18;
-                    this.world.updateNeighbors(new BlockPos(var57, var61, var67), this.world.getBlockState(new BlockPos(var57, var61, var67)).getBlock());
+            for (int var48 = 0; var48 < 4; var48++) {
+                for (int var52 = -1; var52 < 4; var52++) {
+                    int var58 = var34 + (var48 - 1) * var38;
+                    int var62 = var16 + var52;
+                    int var68 = var36 + (var48 - 1) * var19;
+                    BlockPos var71 = new BlockPos(var58, var62, var68);
+                    this.world.updateNeighbors(var71, this.world.getBlockState(var71).getBlock());
                 }
             }
         }

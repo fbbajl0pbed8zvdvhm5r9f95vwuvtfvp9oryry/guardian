@@ -167,7 +167,7 @@ public class FlatChunkGenerator implements ChunkSource {
         }
 
         if (this.hasDecoration) {
-            var7.decorate(this.world, this.random, new BlockPos(var4, 0, var5));
+            var7.decorate(this.world, this.random, var6);
         }
     }
 

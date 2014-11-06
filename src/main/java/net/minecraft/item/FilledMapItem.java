@@ -18,6 +18,7 @@ import net.minecraft.entity.Entity;
 import net.minecraft.entity.living.player.PlayerEntity;
 import net.minecraft.network.packet.Packet;
 import net.minecraft.util.math.BlockPos;
+import net.minecraft.util.math.BlockPos__Mutable;
 import net.minecraft.util.math.MathHelper;
 import net.minecraft.world.World;
 import net.minecraft.world.chunk.WorldChunk;
@@ -104,62 +105,64 @@ public class FilledMapItem extends NetworkSyncedItem {
 
                                     var26 = 100.0;
                                 } else {
-                                    for (int var36 = 0; var36 < var4; var36++) {
-                                        for (int var29 = 0; var29 < var4; var29++) {
-                                            int var30 = var22.getHeight(var36 + var23, var29 + var24) + 1;
-                                            BlockState var31 = Blocks.AIR.defaultState();
-                                            if (var30 > 1) {
+                                    BlockPos__Mutable var37 = new BlockPos__Mutable();
+
+                                    for (int var29 = 0; var29 < var4; var29++) {
+                                        for (int var30 = 0; var30 < var4; var30++) {
+                                            int var31 = var22.getHeight(var29 + var23, var30 + var24) + 1;
+                                            BlockState var32 = Blocks.AIR.defaultState();
+                                            if (var31 > 1) {
                                                 do {
-                                                    var31 = var22.getBlockState(new BlockPos(var36 + var23, --var30, var29 + var24));
-                                                } while (var31.getBlock().getMapColor(var31) == MapColor.AIR && var30 > 0);
+                                                    var32 = var22.getBlockState(var37.set(var29 + var23, --var31, var30 + var24));
+                                                } while (var32.getBlock().getMapColor(var32) == MapColor.AIR && var31 > 0);
 
-                                                if (var30 > 0 && var31.getBlock().getMaterial().isLiquid()) {
-                                                    int var32 = var30 - 1;
+                                                if (var31 > 0 && var32.getBlock().getMaterial().isLiquid()) {
+                                                    int var33 = var31 - 1;
 
-                                                    Block var33;
+                                                    Block var34;
                                                     do {
-                                                        var33 = var22.getBlock(var36 + var23, var32--, var29 + var24);
+                                                        var34 = var22.getBlock(var29 + var23, var33--, var30 + var24);
                                                         var25++;
-                                                    } while (var32 > 0 && var33.getMaterial().isLiquid());
+                                                    } while (var33 > 0 && var34.getMaterial().isLiquid());
                                                 }
                                             }
 
-                                            var26 += (double)var30 / (var4 * var4);
-                                            var21.add(var31.getBlock().getMapColor(var31));
+                                            var26 += (double)var31 / (var4 * var4);
+                                            var21.add(var32.getBlock().getMapColor(var32));
                                         }
                                     }
                                 }
 
                                 var25 /= var4 * var4;
-                                double var37 = (var26 - var13) * 4.0 / (var4 + 4) + ((var12 + var15 & 1) - 0.5) * 0.4;
-                                byte var39 = 1;
-                                if (var37 > 0.6) {
-                                    var39 = 2;
+                                double var38 = (var26 - var13) * 4.0 / (var4 + 4) + ((var12 + var15 & 1) - 0.5) * 0.4;
+                                byte var40 = 1;
+                                if (var38 > 0.6) {
+                                    var40 = 2;
                                 }
 
-                                if (var37 < -0.6) {
-                                    var39 = 0;
+                                if (var38 < -0.6) {
+                                    var40 = 0;
                                 }
 
-                                MapColor var40 = Iterables.getFirst(Multisets.copyHighestCountFirst(var21), MapColor.AIR);
-                                if (var40 == MapColor.WATER) {
-                                    var37 = var25 * 0.1 + (var12 + var15 & 1) * 0.2;
-                                    var39 = 1;
-                                    if (var37 < 0.5) {
-                                        var39 = 2;
+                                MapColor var41 = Iterables.getFirst(Multisets.copyHighestCountFirst(var21), MapColor.AIR);
+                                if (var41 == MapColor.WATER) {
+                                    var38 = var25 * 0.1 + (var12 + var15 & 1) * 0.2;
+                                    var40 = 1;
+                                    if (var38 < 0.5) {
+                                        var40 = 2;
                                     }
 
-                                    if (var37 > 0.9) {
-                                        var39 = 0;
+                                    if (var38 > 0.9) {
+                                        var40 = 0;
                                     }
                                 }
 
                                 var13 = var26;
                                 if (var15 >= 0 && var16 * var16 + var17 * var17 < var9 * var9 && (!var18 || (var12 + var15 & 1) != 0)) {
-                                    byte var41 = var3.colors[var12 + var15 * 128];
-                                    byte var42 = (byte)(var40.id * 4 + var39);
-                                    if (var41 != var42) {
-                                        var3.colors[var12 + var15 * 128] = var42;
+                                    byte var42 = var3.colors[var12 + var15 * 128];
+                                    byte var43 = (byte)(var41.id * 4 + var40);
+                                    if (var42 != var43) {
+                                        var3.colors[var12 + var15 * 128] = var43;
                                         var3.markDirty(var12, var15);
                                         var11 = true;
                                     }

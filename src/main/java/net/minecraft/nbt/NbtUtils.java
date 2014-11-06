@@ -83,5 +83,63 @@ public final class NbtUtils {
 
         return var0;
     }
+
+    public static boolean matches(NbtElement var0, NbtElement var1, boolean var2) {
+        if (var0 == var1) {
+            return true;
+        }
+
+        if (var0 == null) {
+            return true;
+        }
+
+        if (var1 == null) {
+            return false;
+        }
+
+        if (!var0.getClass().equals(var1.getClass())) {
+            return false;
+        }
+
+        if (var0 instanceof NbtCompound) {
+            NbtCompound var9 = (NbtCompound)var0;
+            NbtCompound var10 = (NbtCompound)var1;
+
+            for (String var12 : var9.getKeys()) {
+                NbtElement var13 = var9.get(var12);
+                if (!matches(var13, var10.get(var12), var2)) {
+                    return false;
+                }
+            }
+
+            return true;
+        } else if (var0 instanceof NbtList && var2) {
+            NbtList var3 = (NbtList)var0;
+            NbtList var4 = (NbtList)var1;
+            if (var3.size() == 0) {
+                return var4.size() == 0;
+            }
+
+            for (int var5 = 0; var5 < var3.size(); var5++) {
+                NbtElement var6 = var3.getElement(var5);
+                boolean var7 = false;
+
+                for (int var8 = 0; var8 < var4.size(); var8++) {
+                    if (matches(var6, var4.getElement(var8), var2)) {
+                        var7 = true;
+                        break;
+                    }
+                }
+
+                if (!var7) {
+                    return false;
+                }
+            }
+
+            return true;
+        } else {
+            return var0.equals(var1);
+        }
+    }
 }
 

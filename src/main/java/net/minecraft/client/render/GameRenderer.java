@@ -52,6 +52,7 @@ import net.minecraft.util.crash.CrashException;
 import net.minecraft.util.crash.CrashReport;
 import net.minecraft.util.crash.CrashReportCategory;
 import net.minecraft.util.math.BlockPos;
+import net.minecraft.util.math.BlockPos__Mutable;
 import net.minecraft.util.math.Box;
 import net.minecraft.util.math.Direction;
 import net.minecraft.util.math.MathHelper;
@@ -1134,17 +1135,8 @@ public class GameRenderer implements ResourceReloadListener {
         GlStateManager.depthMask(false);
         this.minecraft.getTextureManager().bind(TextureAtlas.BLOCKS_LOCATION);
         GlStateManager.shadeModel(7425);
-        if (this.minecraft.options.fancyGraphics) {
-            this.minecraft.profiler.swap("translucent");
-            GlStateManager.enableBlend();
-            GlStateManager.blendFuncSeparate(770, 771, 1, 0);
-            var5.render(BlockLayer.TRANSLUCENT, var2, var1, var9);
-            GlStateManager.disableBlend();
-        } else {
-            this.minecraft.profiler.swap("translucent");
-            var5.render(BlockLayer.TRANSLUCENT, var2, var1, var9);
-        }
-
+        this.minecraft.profiler.swap("translucent");
+        var5.render(BlockLayer.TRANSLUCENT, var2, var1, var9);
         GlStateManager.shadeModel(7424);
         GlStateManager.depthMask(true);
         GlStateManager.enableCull();
@@ -1164,7 +1156,7 @@ public class GameRenderer implements ResourceReloadListener {
     }
 
     private void renderClouds(WorldRenderer var1, float var2, int var3) {
-        if (this.minecraft.options.renderClouds()) {
+        if (this.minecraft.options.getCloudRenderMode() != 0) {
             this.minecraft.profiler.swap("clouds");
             GlStateManager.matrixMode(5889);
             GlStateManager.loadIdentity();
@@ -1278,21 +1270,18 @@ public class GameRenderer implements ResourceReloadListener {
 
             byte var18 = -1;
             float var19 = this.ticks + var1;
-            if (this.minecraft.options.fancyGraphics) {
-                var17 = 10;
-            }
-
             GlStateManager.color4f(1.0F, 1.0F, 1.0F, 1.0F);
+            BlockPos__Mutable var20 = new BlockPos__Mutable();
 
-            for (int var20 = var7 - var17; var20 <= var7 + var17; var20++) {
-                for (int var21 = var5 - var17; var21 <= var5 + var17; var21++) {
-                    int var22 = (var20 - var7 + 16) * 32 + var21 - var5 + 16;
-                    float var23 = this.rainSizeX[var22] * 0.5F;
-                    float var24 = this.rainSizeZ[var22] * 0.5F;
-                    BlockPos var25 = new BlockPos(var21, 0, var20);
-                    Biome var26 = var4.getBiome(var25);
+            for (int var21 = var7 - var17; var21 <= var7 + var17; var21++) {
+                for (int var22 = var5 - var17; var22 <= var5 + var17; var22++) {
+                    int var23 = (var21 - var7 + 16) * 32 + var22 - var5 + 16;
+                    float var24 = this.rainSizeX[var23] * 0.5F;
+                    float var25 = this.rainSizeZ[var23] * 0.5F;
+                    var20.set(var22, 0, var21);
+                    Biome var26 = var4.getBiome(var20);
                     if (var26.isRainy() || var26.isSnowy()) {
-                        int var27 = var4.getPrecipitationHeight(var25).getY();
+                        int var27 = var4.getPrecipitationHeight(var20).getY();
                         int var28 = var6 - var17;
                         int var29 = var6 + var17;
                         if (var28 < var27) {
@@ -1310,8 +1299,9 @@ public class GameRenderer implements ResourceReloadListener {
                         }
 
                         if (var28 != var29) {
-                            this.random.setSeed(var21 * var21 * 3121 + var21 * 45238971 ^ var20 * var20 * 418711 + var20 * 13761);
-                            float var32 = var26.getTemperature(new BlockPos(var21, var28, var20));
+                            this.random.setSeed(var22 * var22 * 3121 + var22 * 45238971 ^ var21 * var21 * 418711 + var21 * 13761);
+                            var20.set(var22, var28, var21);
+                            float var32 = var26.getTemperature(var20);
                             if (var4.getBiomeSource().adjustTemperatureForHeight(var32, var27) >= 0.15F) {
                                 if (var18 != 0) {
                                     if (var18 >= 0) {
@@ -1323,20 +1313,21 @@ public class GameRenderer implements ResourceReloadListener {
                                     var9.begin();
                                 }
 
-                                float var33 = ((this.ticks + var21 * var21 * 3121 + var21 * 45238971 + var20 * var20 * 418711 + var20 * 13761 & 31) + var1)
+                                float var33 = ((this.ticks + var22 * var22 * 3121 + var22 * 45238971 + var21 * var21 * 418711 + var21 * 13761 & 31) + var1)
                                     / 32.0F
                                     * (3.0F + this.random.nextFloat());
-                                double var34 = var21 + 0.5F - var3.x;
-                                double var36 = var20 + 0.5F - var3.z;
+                                double var34 = var22 + 0.5F - var3.x;
+                                double var36 = var21 + 0.5F - var3.z;
                                 float var38 = MathHelper.sqrt(var34 * var34 + var36 * var36) / var17;
                                 float var39 = 1.0F;
-                                var9.brightness(var4.getLightColor(new BlockPos(var21, var31, var20), 0));
+                                var20.set(var22, var31, var21);
+                                var9.brightness(var4.getLightColor(var20, 0));
                                 var9.color(var39, var39, var39, ((1.0F - var38 * var38) * 0.5F + 0.5F) * var2);
                                 var9.offset(-var10 * 1.0, -var12 * 1.0, -var14 * 1.0);
-                                var9.vertex(var21 - var23 + 0.5, var28, var20 - var24 + 0.5, 0.0F * var30, var28 * var30 / 4.0F + var33 * var30);
-                                var9.vertex(var21 + var23 + 0.5, var28, var20 + var24 + 0.5, 1.0F * var30, var28 * var30 / 4.0F + var33 * var30);
-                                var9.vertex(var21 + var23 + 0.5, var29, var20 + var24 + 0.5, 1.0F * var30, var29 * var30 / 4.0F + var33 * var30);
-                                var9.vertex(var21 - var23 + 0.5, var29, var20 - var24 + 0.5, 0.0F * var30, var29 * var30 / 4.0F + var33 * var30);
+                                var9.vertex(var22 - var24 + 0.5, var28, var21 - var25 + 0.5, 0.0F * var30, var28 * var30 / 4.0F + var33 * var30);
+                                var9.vertex(var22 + var24 + 0.5, var28, var21 + var25 + 0.5, 1.0F * var30, var28 * var30 / 4.0F + var33 * var30);
+                                var9.vertex(var22 + var24 + 0.5, var29, var21 + var25 + 0.5, 1.0F * var30, var29 * var30 / 4.0F + var33 * var30);
+                                var9.vertex(var22 - var24 + 0.5, var29, var21 - var25 + 0.5, 0.0F * var30, var29 * var30 / 4.0F + var33 * var30);
                                 var9.offset(0.0, 0.0, 0.0);
                             } else {
                                 if (var18 != 1) {
@@ -1352,17 +1343,18 @@ public class GameRenderer implements ResourceReloadListener {
                                 float var42 = ((this.ticks & 511) + var1) / 512.0F;
                                 float var43 = this.random.nextFloat() + var19 * 0.01F * (float)this.random.nextGaussian();
                                 float var35 = this.random.nextFloat() + var19 * (float)this.random.nextGaussian() * 0.001F;
-                                double var44 = var21 + 0.5F - var3.x;
-                                double var45 = var20 + 0.5F - var3.z;
+                                double var44 = var22 + 0.5F - var3.x;
+                                double var45 = var21 + 0.5F - var3.z;
                                 float var40 = MathHelper.sqrt(var44 * var44 + var45 * var45) / var17;
                                 float var41 = 1.0F;
-                                var9.brightness((var4.getLightColor(new BlockPos(var21, var31, var20), 0) * 3 + 15728880) / 4);
+                                var20.set(var22, var31, var21);
+                                var9.brightness((var4.getLightColor(var20, 0) * 3 + 15728880) / 4);
                                 var9.color(var41, var41, var41, ((1.0F - var40 * var40) * 0.3F + 0.5F) * var2);
                                 var9.offset(-var10 * 1.0, -var12 * 1.0, -var14 * 1.0);
-                                var9.vertex(var21 - var23 + 0.5, var28, var20 - var24 + 0.5, 0.0F * var30 + var43, var28 * var30 / 4.0F + var42 * var30 + var35);
-                                var9.vertex(var21 + var23 + 0.5, var28, var20 + var24 + 0.5, 1.0F * var30 + var43, var28 * var30 / 4.0F + var42 * var30 + var35);
-                                var9.vertex(var21 + var23 + 0.5, var29, var20 + var24 + 0.5, 1.0F * var30 + var43, var29 * var30 / 4.0F + var42 * var30 + var35);
-                                var9.vertex(var21 - var23 + 0.5, var29, var20 - var24 + 0.5, 0.0F * var30 + var43, var29 * var30 / 4.0F + var42 * var30 + var35);
+                                var9.vertex(var22 - var24 + 0.5, var28, var21 - var25 + 0.5, 0.0F * var30 + var43, var28 * var30 / 4.0F + var42 * var30 + var35);
+                                var9.vertex(var22 + var24 + 0.5, var28, var21 + var25 + 0.5, 1.0F * var30 + var43, var28 * var30 / 4.0F + var42 * var30 + var35);
+                                var9.vertex(var22 + var24 + 0.5, var29, var21 + var25 + 0.5, 1.0F * var30 + var43, var29 * var30 / 4.0F + var42 * var30 + var35);
+                                var9.vertex(var22 - var24 + 0.5, var29, var21 - var25 + 0.5, 0.0F * var30 + var43, var29 * var30 / 4.0F + var42 * var30 + var35);
                                 var9.offset(0.0, 0.0, 0.0);
                             }
                         }

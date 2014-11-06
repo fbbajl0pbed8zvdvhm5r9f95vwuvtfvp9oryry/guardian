@@ -27,6 +27,7 @@ import net.minecraft.network.packet.s2c.play.BlockEntityUpdateS2CPacket;
 import net.minecraft.stat.achievement.Achievements;
 import net.minecraft.util.Tickable;
 import net.minecraft.util.math.BlockPos;
+import net.minecraft.util.math.BlockPos__Mutable;
 import net.minecraft.util.math.Box;
 
 public class BeaconBlockEntity extends InventoryBlockEntity implements Tickable, Inventory {
@@ -94,10 +95,10 @@ public class BeaconBlockEntity extends InventoryBlockEntity implements Tickable,
         BeaconBlockEntity__BeamSection var5 = new BeaconBlockEntity__BeamSection(SheepEntity.getColorRgb(DyeColor.WHITE));
         this.beamSections.add(var5);
         boolean var6 = true;
+        BlockPos__Mutable var7 = new BlockPos__Mutable();
 
-        for (int var7 = var3 + 1; var7 < this.world.getDimensionHeight(); var7++) {
-            BlockPos var8 = new BlockPos(var2, var7, var4);
-            BlockState var9 = this.world.getBlockState(var8);
+        for (int var8 = var3 + 1; var8 < this.world.getDimensionHeight(); var8++) {
+            BlockState var9 = this.world.getBlockState(var7.set(var2, var8, var4));
             float[] var10;
             if (var9.getBlock() == Blocks.STAINED_GLASS) {
                 var10 = SheepEntity.getColorRgb((DyeColor)var9.get(StainedGlassBlock.COLOR));
@@ -131,25 +132,25 @@ public class BeaconBlockEntity extends InventoryBlockEntity implements Tickable,
         }
 
         if (this.active) {
-            for (int var13 = 1; var13 <= 4; this.levels = var13++) {
-                int var15 = var3 - var13;
-                if (var15 < 0) {
+            for (int var14 = 1; var14 <= 4; this.levels = var14++) {
+                int var16 = var3 - var14;
+                if (var16 < 0) {
                     break;
                 }
 
-                boolean var17 = true;
+                boolean var18 = true;
 
-                for (int var18 = var2 - var13; var18 <= var2 + var13 && var17; var18++) {
-                    for (int var11 = var4 - var13; var11 <= var4 + var13; var11++) {
-                        Block var12 = this.world.getBlockState(new BlockPos(var18, var15, var11)).getBlock();
-                        if (var12 != Blocks.EMERALD_BLOCK && var12 != Blocks.GOLD_BLOCK && var12 != Blocks.DIAMOND_BLOCK && var12 != Blocks.IRON_BLOCK) {
-                            var17 = false;
+                for (int var11 = var2 - var14; var11 <= var2 + var14 && var18; var11++) {
+                    for (int var12 = var4 - var14; var12 <= var4 + var14; var12++) {
+                        Block var13 = this.world.getBlockState(new BlockPos(var11, var16, var12)).getBlock();
+                        if (var13 != Blocks.EMERALD_BLOCK && var13 != Blocks.GOLD_BLOCK && var13 != Blocks.DIAMOND_BLOCK && var13 != Blocks.IRON_BLOCK) {
+                            var18 = false;
                             break;
                         }
                     }
                 }
 
-                if (!var17) {
+                if (!var18) {
                     break;
                 }
             }
@@ -160,8 +161,8 @@ public class BeaconBlockEntity extends InventoryBlockEntity implements Tickable,
         }
 
         if (!this.world.isClient && this.levels == 4 && var1 < this.levels) {
-            for (PlayerEntity var16 : this.world.getEntitiesOfType(PlayerEntity.class, new Box(var2, var3, var4, var2, var3 - 4, var4).grown(10.0, 5.0, 10.0))) {
-                var16.incrementStat(Achievements.ACTIVATE_MAX_BEACON);
+            for (PlayerEntity var17 : this.world.getEntitiesOfType(PlayerEntity.class, new Box(var2, var3, var4, var2, var3 - 4, var4).grown(10.0, 5.0, 10.0))) {
+                var17.incrementStat(Achievements.ACTIVATE_MAX_BEACON);
             }
         }
     }

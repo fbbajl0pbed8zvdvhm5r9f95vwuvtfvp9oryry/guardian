@@ -28,67 +28,67 @@ class GameOptions__67871314 {
         }
 
         try {
-            f_94081458[GameOptions__Option.RENDER_CLOUDS.ordinal()] = 5;
+            f_94081458[GameOptions__Option.CHAT_COLOR.ordinal()] = 5;
         } catch (NoSuchFieldError var13) {
         }
 
         try {
-            f_94081458[GameOptions__Option.CHAT_COLOR.ordinal()] = 6;
+            f_94081458[GameOptions__Option.CHAT_LINKS.ordinal()] = 6;
         } catch (NoSuchFieldError var12) {
         }
 
         try {
-            f_94081458[GameOptions__Option.CHAT_LINKS.ordinal()] = 7;
+            f_94081458[GameOptions__Option.CHAT_LINKS_PROMPT.ordinal()] = 7;
         } catch (NoSuchFieldError var11) {
         }
 
         try {
-            f_94081458[GameOptions__Option.CHAT_LINKS_PROMPT.ordinal()] = 8;
+            f_94081458[GameOptions__Option.SNOOPER_ENABLED.ordinal()] = 8;
         } catch (NoSuchFieldError var10) {
         }
 
         try {
-            f_94081458[GameOptions__Option.SNOOPER_ENABLED.ordinal()] = 9;
+            f_94081458[GameOptions__Option.USE_FULLSCREEN.ordinal()] = 9;
         } catch (NoSuchFieldError var9) {
         }
 
         try {
-            f_94081458[GameOptions__Option.USE_FULLSCREEN.ordinal()] = 10;
+            f_94081458[GameOptions__Option.ENABLE_VSYNC.ordinal()] = 10;
         } catch (NoSuchFieldError var8) {
         }
 
         try {
-            f_94081458[GameOptions__Option.ENABLE_VSYNC.ordinal()] = 11;
+            f_94081458[GameOptions__Option.USE_VBO.ordinal()] = 11;
         } catch (NoSuchFieldError var7) {
         }
 
         try {
-            f_94081458[GameOptions__Option.USE_VBO.ordinal()] = 12;
+            f_94081458[GameOptions__Option.TOUCHSCREEN.ordinal()] = 12;
         } catch (NoSuchFieldError var6) {
         }
 
         try {
-            f_94081458[GameOptions__Option.TOUCHSCREEN.ordinal()] = 13;
+            f_94081458[GameOptions__Option.STREAM_SEND_METADATA.ordinal()] = 13;
         } catch (NoSuchFieldError var5) {
         }
 
         try {
-            f_94081458[GameOptions__Option.STREAM_SEND_METADATA.ordinal()] = 14;
+            f_94081458[GameOptions__Option.FORCE_UNICODE_FONT.ordinal()] = 14;
         } catch (NoSuchFieldError var4) {
         }
 
         try {
-            f_94081458[GameOptions__Option.FORCE_UNICODE_FONT.ordinal()] = 15;
+            f_94081458[GameOptions__Option.BLOCK_ALTERNATIVES.ordinal()] = 15;
         } catch (NoSuchFieldError var3) {
         }
 
         try {
-            f_94081458[GameOptions__Option.BLOCK_ALTERNATIVES.ordinal()] = 16;
+            f_94081458[GameOptions__Option.REDUCED_DEBUG_INFO.ordinal()] = 16;
         } catch (NoSuchFieldError var2) {
         }
 
         try {
-            f_94081458[GameOptions__Option.REDUCED_DEBUG_INFO.ordinal()] = 17;
+            f_94081458[GameOptions__Option.ENTITY_SHADOWS.ordinal()] = 17;
         } catch (NoSuchFieldError var1) {
         }
     }

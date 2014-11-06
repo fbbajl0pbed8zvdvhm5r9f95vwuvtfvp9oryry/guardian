@@ -21,11 +21,11 @@ public class LightningBoltEntity extends GlobalEntity {
         this.stage = 2;
         this.seed = this.random.nextLong();
         this.fireAttempts = this.random.nextInt(3) + 1;
+        BlockPos var8 = new BlockPos(this);
         if (!var1.isClient
             && var1.getGameRules().getBoolean("doFireTick")
             && (var1.getDifficulty() == Difficulty.NORMAL || var1.getDifficulty() == Difficulty.HARD)
-            && var1.isAreaLoaded(new BlockPos(this), 10)) {
-            BlockPos var8 = new BlockPos(this);
+            && var1.isAreaLoaded(var8, 10)) {
             if (var1.getBlockState(var8).getBlock().getMaterial() == Material.AIR && Blocks.FIRE.canBePlaced(var1, var8)) {
                 var1.setBlockState(var8, Blocks.FIRE.defaultState());
             }

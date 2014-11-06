@@ -36,6 +36,7 @@ import net.minecraft.entity.living.mob.passive.animal.RabbitEntity;
 import net.minecraft.entity.living.mob.passive.animal.SheepEntity;
 import net.minecraft.entity.living.mob.water.SquidEntity;
 import net.minecraft.util.math.BlockPos;
+import net.minecraft.util.math.BlockPos__Mutable;
 import net.minecraft.util.math.MathHelper;
 import net.minecraft.world.World;
 import net.minecraft.world.chunk.BlockStateStorage;
@@ -457,26 +458,27 @@ public abstract class Biome {
         int var12 = (int)(var6 / 3.0 + 3.0 + var2.nextDouble() * 0.25);
         int var13 = var4 & 15;
         int var14 = var5 & 15;
+        BlockPos__Mutable var15 = new BlockPos__Mutable();
 
-        for (int var15 = 255; var15 >= 0; var15--) {
-            if (var15 <= var2.nextInt(5)) {
-                var3.set(var14, var15, var13, Blocks.BEDROCK.defaultState());
+        for (int var16 = 255; var16 >= 0; var16--) {
+            if (var16 <= var2.nextInt(5)) {
+                var3.set(var14, var16, var13, Blocks.BEDROCK.defaultState());
             } else {
-                BlockState var16 = var3.get(var14, var15, var13);
-                if (var16.getBlock().getMaterial() == Material.AIR) {
+                BlockState var17 = var3.get(var14, var16, var13);
+                if (var17.getBlock().getMaterial() == Material.AIR) {
                     var11 = -1;
-                } else if (var16.getBlock() == Blocks.STONE) {
+                } else if (var17.getBlock() == Blocks.STONE) {
                     if (var11 == -1) {
                         if (var12 <= 0) {
                             var9 = null;
                             var10 = Blocks.STONE.defaultState();
-                        } else if (var15 >= 59 && var15 <= 64) {
+                        } else if (var16 >= 59 && var16 <= 64) {
                             var9 = this.surfaceBlock;
                             var10 = this.subsurfaceBlock;
                         }
 
-                        if (var15 < 63 && (var9 == null || var9.getBlock().getMaterial() == Material.AIR)) {
-                            if (this.getTemperature(new BlockPos(var4, var15, var5)) < 0.15F) {
+                        if (var16 < 63 && (var9 == null || var9.getBlock().getMaterial() == Material.AIR)) {
+                            if (this.getTemperature(var15.set(var4, var16, var5)) < 0.15F) {
                                 var9 = Blocks.ICE.defaultState();
                             } else {
                                 var9 = Blocks.WATER.defaultState();
@@ -484,20 +486,20 @@ public abstract class Biome {
                         }
 
                         var11 = var12;
-                        if (var15 >= 62) {
-                            var3.set(var14, var15, var13, var9);
-                        } else if (var15 < 56 - var12) {
+                        if (var16 >= 62) {
+                            var3.set(var14, var16, var13, var9);
+                        } else if (var16 < 56 - var12) {
                             var9 = null;
                             var10 = Blocks.STONE.defaultState();
-                            var3.set(var14, var15, var13, Blocks.GRAVEL.defaultState());
+                            var3.set(var14, var16, var13, Blocks.GRAVEL.defaultState());
                         } else {
-                            var3.set(var14, var15, var13, var10);
+                            var3.set(var14, var16, var13, var10);
                         }
                     } else if (var11 > 0) {
                         var11--;
-                        var3.set(var14, var15, var13, var10);
+                        var3.set(var14, var16, var13, var10);
                         if (var11 == 0 && var10.getBlock() == Blocks.SAND) {
-                            var11 = var2.nextInt(4) + Math.max(0, var15 - 63);
+                            var11 = var2.nextInt(4) + Math.max(0, var16 - 63);
                             var10 = var10.get(SandBlock.VARIANT) == SandBlock__Variant.RED_SAND
                                 ? Blocks.RED_SANDSTONE.defaultState()
                                 : Blocks.SANDSTONE.defaultState();

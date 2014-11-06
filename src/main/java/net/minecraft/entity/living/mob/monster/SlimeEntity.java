@@ -231,14 +231,15 @@ public class SlimeEntity extends MobEntity implements Monster {
 
     @Override
     public boolean canSpawn() {
-        WorldChunk var1 = this.world.getChunk(new BlockPos(MathHelper.floor(this.x), 0, MathHelper.floor(this.z)));
+        BlockPos var1 = new BlockPos(MathHelper.floor(this.x), 0, MathHelper.floor(this.z));
+        WorldChunk var2 = this.world.getChunk(var1);
         if (this.world.getData().getGeneratorType() == WorldGeneratorType.FLAT && this.random.nextInt(4) != 1) {
             return false;
         }
 
         if (this.world.getDifficulty() != Difficulty.PEACEFUL) {
-            Biome var2 = this.world.getBiome(new BlockPos(MathHelper.floor(this.x), 0, MathHelper.floor(this.z)));
-            if (var2 == Biome.SWAMPLAND
+            Biome var3 = this.world.getBiome(var1);
+            if (var3 == Biome.SWAMPLAND
                 && this.y > 50.0
                 && this.y < 70.0
                 && this.random.nextFloat() < 0.5F
@@ -247,7 +248,7 @@ public class SlimeEntity extends MobEntity implements Monster {
                 return super.canSpawn();
             }
 
-            if (this.random.nextInt(10) == 0 && var1.getRandomForSlime(987234911L).nextInt(10) == 0 && this.y < 40.0) {
+            if (this.random.nextInt(10) == 0 && var2.getRandomForSlime(987234911L).nextInt(10) == 0 && this.y < 40.0) {
                 return super.canSpawn();
             }
         }

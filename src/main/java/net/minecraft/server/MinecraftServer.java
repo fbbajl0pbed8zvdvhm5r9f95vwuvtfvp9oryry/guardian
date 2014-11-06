@@ -391,7 +391,7 @@ public abstract class MinecraftServer implements CommandSource, Runnable, Blocka
                 this.nextTickTime = getTimeMillis();
                 long var1 = 0L;
                 this.status.setDescription(new LiteralText(this.motd));
-                this.status.setVersion(new ServerStatus__Version("1.8.1-pre3", 47));
+                this.status.setVersion(new ServerStatus__Version("1.8.1-pre4", 47));
                 this.setStatus(this.status);
 
                 while (this.running) {
@@ -728,7 +728,7 @@ public abstract class MinecraftServer implements CommandSource, Runnable, Blocka
     }
 
     public String getGameVersion() {
-        return "1.8.1-pre3";
+        return "1.8.1-pre4";
     }
 
     @Environment(EnvType.SERVER)

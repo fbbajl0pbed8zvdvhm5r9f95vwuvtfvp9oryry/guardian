@@ -16,7 +16,7 @@ public enum GameOptions__Option {
     ANAGLYPH("options.anaglyph", false, true),
     FRAMERATE_LIMIT("options.framerateLimit", true, false, 10.0F, 260.0F, 10.0F),
     FBO_ENABLE("options.fboEnable", false, true),
-    RENDER_CLOUDS("options.renderClouds", false, true),
+    RENDER_CLOUDS("options.renderClouds", false, false),
     GRAPHICS("options.graphics", false, false),
     AMBIENT_OCCLUSION("options.ao", false, false),
     GUI_SCALE("options.guiScale", false, false),
@@ -48,7 +48,8 @@ public enum GameOptions__Option {
     STREAM_CHAT_USER_FILTER("options.stream.chat.userFilter", false, false),
     STREAM_MIC_TOGGLE_BEHAVIOR("options.stream.micToggleBehavior", false, false),
     BLOCK_ALTERNATIVES("options.blockAlternatives", false, true),
-    REDUCED_DEBUG_INFO("options.reducedDebugInfo", false, true);
+    REDUCED_DEBUG_INFO("options.reducedDebugInfo", false, true),
+    ENTITY_SHADOWS("options.entityShadows", false, true);
 
     private final boolean isFloat;
     private final boolean isBoolean;

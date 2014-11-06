@@ -2,7 +2,7 @@ package net.minecraft.world.gen.structure;
 
 import java.util.Random;
 import net.minecraft.nbt.NbtCompound;
-import net.minecraft.util.math.BlockPos;
+import net.minecraft.util.math.BlockPos__Mutable;
 import net.minecraft.util.math.Direction__Plane;
 import net.minecraft.world.World;
 
@@ -56,12 +56,13 @@ abstract class TemplePieces__ScatteredStructurePiece extends StructurePiece {
 
         int var4 = 0;
         int var5 = 0;
+        BlockPos__Mutable var6 = new BlockPos__Mutable();
 
-        for (int var6 = this.bounds.minZ; var6 <= this.bounds.maxZ; var6++) {
-            for (int var7 = this.bounds.minX; var7 <= this.bounds.maxX; var7++) {
-                BlockPos var8 = new BlockPos(var7, 64, var6);
-                if (var2.contains(var8)) {
-                    var4 += Math.max(var1.getSurfaceHeight(var8).getY(), var1.dimension.getMinSpawnY());
+        for (int var7 = this.bounds.minZ; var7 <= this.bounds.maxZ; var7++) {
+            for (int var8 = this.bounds.minX; var8 <= this.bounds.maxX; var8++) {
+                var6.set(var8, 64, var7);
+                if (var2.contains(var6)) {
+                    var4 += Math.max(var1.getSurfaceHeight(var6).getY(), var1.dimension.getMinSpawnY());
                     var5++;
                 }
             }

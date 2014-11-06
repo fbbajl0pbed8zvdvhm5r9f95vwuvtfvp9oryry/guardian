@@ -1174,6 +1174,8 @@ public abstract class Entity implements CommandSource {
             this.lastZ = this.prevZ = this.z = var2.getDouble(2);
             this.lastYaw = this.yaw = var7.getFloat(0);
             this.lastPitch = this.pitch = var7.getFloat(1);
+            this.setHeadYaw(this.yaw);
+            this.setBodyYaw(this.yaw);
             this.fallDistance = var1.getFloat("FallDistance");
             this.onFireTimer = var1.getShort("Fire");
             this.setBreath(var1.getShort("Air"));
@@ -1640,6 +1642,9 @@ public abstract class Entity implements CommandSource {
     public void setHeadYaw(float var1) {
     }
 
+    public void setBodyYaw(float var1) {
+    }
+
     public boolean canBePunched() {
         return true;
     }
@@ -1752,13 +1757,13 @@ public abstract class Entity implements CommandSource {
         var1.add("Entity's Vehicle", new Entity__60358241(this));
     }
 
-    public UUID getUuid() {
-        return this.uuid;
-    }
-
     @Environment(EnvType.CLIENT)
     public boolean shouldRenderOnFire() {
         return this.isOnFire();
+    }
+
+    public UUID getUuid() {
+        return this.uuid;
     }
 
     public boolean hasLiquidCollision() {
@@ -1797,12 +1802,12 @@ public abstract class Entity implements CommandSource {
         this.setPositionAndAngles(var1, var3, var5, this.yaw, this.pitch);
     }
 
+    public void onDataValueChanged(int var1) {
+    }
+
     @Environment(EnvType.CLIENT)
     public boolean shouldShowNameTag() {
         return this.isCustomNameVisible();
-    }
-
-    public void onDataValueChanged(int var1) {
     }
 
     public Direction getHorizontalFacing() {
@@ -1900,12 +1905,12 @@ public abstract class Entity implements CommandSource {
         return null;
     }
 
-    public boolean interactAt(PlayerEntity var1, Vec3d var2) {
-        return false;
-    }
-
     @Environment(EnvType.CLIENT)
     public void syncNbt(NbtCompound var1) {
+    }
+
+    public boolean interactAt(PlayerEntity var1, Vec3d var2) {
+        return false;
     }
 
     public boolean isImmuneToExplosions() {

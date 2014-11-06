@@ -6,6 +6,7 @@ import net.minecraft.block.Blocks;
 import net.minecraft.block.PlanksBlock__Variant;
 import net.minecraft.block.material.Material;
 import net.minecraft.util.math.BlockPos;
+import net.minecraft.util.math.BlockPos__Mutable;
 import net.minecraft.util.math.Direction;
 import net.minecraft.util.math.Direction__Plane;
 import net.minecraft.world.World;
@@ -30,13 +31,13 @@ public class AcaciaTreeFeature extends AbstractTreeFeature {
                     var7 = 2;
                 }
 
-                for (int var8 = var3.getX() - var7; var8 <= var3.getX() + var7 && var5; var8++) {
-                    for (int var9 = var3.getZ() - var7; var9 <= var3.getZ() + var7 && var5; var9++) {
-                        if (var6 >= 0 && var6 < 256) {
-                            if (!this.canReplace(var1.getBlockState(new BlockPos(var8, var6, var9)).getBlock())) {
-                                var5 = false;
-                            }
-                        } else {
+                BlockPos__Mutable var8 = new BlockPos__Mutable();
+
+                for (int var9 = var3.getX() - var7; var9 <= var3.getX() + var7 && var5; var9++) {
+                    for (int var10 = var3.getZ() - var7; var10 <= var3.getZ() + var7 && var5; var10++) {
+                        if (var6 < 0 || var6 >= 256) {
+                            var5 = false;
+                        } else if (!this.canReplace(var1.getBlockState(var8.set(var9, var6, var10)).getBlock())) {
                             var5 = false;
                         }
                     }
@@ -53,19 +54,19 @@ public class AcaciaTreeFeature extends AbstractTreeFeature {
                 Direction var21 = Direction__Plane.HORIZONTAL.pick(var2);
                 int var22 = var4 - var2.nextInt(4) - 1;
                 int var23 = 3 - var2.nextInt(3);
-                int var10 = var3.getX();
+                int var24 = var3.getX();
                 int var11 = var3.getZ();
                 int var12 = 0;
 
                 for (int var13 = 0; var13 < var4; var13++) {
                     int var14 = var3.getY() + var13;
                     if (var13 >= var22 && var23 > 0) {
-                        var10 += var21.getOffsetX();
+                        var24 += var21.getOffsetX();
                         var11 += var21.getOffsetZ();
                         var23--;
                     }
 
-                    BlockPos var15 = new BlockPos(var10, var14, var11);
+                    BlockPos var15 = new BlockPos(var24, var14, var11);
                     Material var16 = var1.getBlockState(var15).getBlock().getMaterial();
                     if (var16 == Material.AIR || var16 == Material.LEAVES) {
                         this.setBlockWithMetadata(var1, var15, Blocks.LOG2, PlanksBlock__Variant.ACACIA.getId() - 4);
@@ -73,42 +74,42 @@ public class AcaciaTreeFeature extends AbstractTreeFeature {
                     }
                 }
 
-                BlockPos var27 = new BlockPos(var10, var12, var11);
+                BlockPos var28 = new BlockPos(var24, var12, var11);
 
-                for (int var30 = -3; var30 <= 3; var30++) {
-                    for (int var33 = -3; var33 <= 3; var33++) {
-                        if (Math.abs(var30) != 3 || Math.abs(var33) != 3) {
-                            this.placeLeaves(var1, var27.add(var30, 0, var33));
+                for (int var31 = -3; var31 <= 3; var31++) {
+                    for (int var34 = -3; var34 <= 3; var34++) {
+                        if (Math.abs(var31) != 3 || Math.abs(var34) != 3) {
+                            this.placeLeaves(var1, var28.add(var31, 0, var34));
                         }
                     }
                 }
 
-                var27 = var27.up();
+                var28 = var28.up();
 
-                for (int var31 = -1; var31 <= 1; var31++) {
-                    for (int var34 = -1; var34 <= 1; var34++) {
-                        this.placeLeaves(var1, var27.add(var31, 0, var34));
+                for (int var32 = -1; var32 <= 1; var32++) {
+                    for (int var35 = -1; var35 <= 1; var35++) {
+                        this.placeLeaves(var1, var28.add(var32, 0, var35));
                     }
                 }
 
-                this.placeLeaves(var1, var27.east(2));
-                this.placeLeaves(var1, var27.west(2));
-                this.placeLeaves(var1, var27.south(2));
-                this.placeLeaves(var1, var27.north(2));
-                var10 = var3.getX();
+                this.placeLeaves(var1, var28.east(2));
+                this.placeLeaves(var1, var28.west(2));
+                this.placeLeaves(var1, var28.south(2));
+                this.placeLeaves(var1, var28.north(2));
+                var24 = var3.getX();
                 var11 = var3.getZ();
-                Direction var29 = Direction__Plane.HORIZONTAL.pick(var2);
-                if (var29 != var21) {
-                    int var32 = var22 - var2.nextInt(2) - 1;
-                    int var35 = 1 + var2.nextInt(3);
+                Direction var30 = Direction__Plane.HORIZONTAL.pick(var2);
+                if (var30 != var21) {
+                    int var33 = var22 - var2.nextInt(2) - 1;
+                    int var36 = 1 + var2.nextInt(3);
                     var12 = 0;
 
-                    for (int var36 = var32; var36 < var4 && var35 > 0; var35--) {
-                        if (var36 >= 1) {
-                            int var17 = var3.getY() + var36;
-                            var10 += var29.getOffsetX();
-                            var11 += var29.getOffsetZ();
-                            BlockPos var18 = new BlockPos(var10, var17, var11);
+                    for (int var37 = var33; var37 < var4 && var36 > 0; var36--) {
+                        if (var37 >= 1) {
+                            int var17 = var3.getY() + var37;
+                            var24 += var30.getOffsetX();
+                            var11 += var30.getOffsetZ();
+                            BlockPos var18 = new BlockPos(var24, var17, var11);
                             Material var19 = var1.getBlockState(var18).getBlock().getMaterial();
                             if (var19 == Material.AIR || var19 == Material.LEAVES) {
                                 this.setBlockWithMetadata(var1, var18, Blocks.LOG2, PlanksBlock__Variant.ACACIA.getId() - 4);
@@ -116,25 +117,25 @@ public class AcaciaTreeFeature extends AbstractTreeFeature {
                             }
                         }
 
-                        var36++;
+                        var37++;
                     }
 
                     if (var12 > 0) {
-                        BlockPos var37 = new BlockPos(var10, var12, var11);
+                        BlockPos var38 = new BlockPos(var24, var12, var11);
 
-                        for (int var39 = -2; var39 <= 2; var39++) {
-                            for (int var41 = -2; var41 <= 2; var41++) {
-                                if (Math.abs(var39) != 2 || Math.abs(var41) != 2) {
-                                    this.placeLeaves(var1, var37.add(var39, 0, var41));
+                        for (int var40 = -2; var40 <= 2; var40++) {
+                            for (int var42 = -2; var42 <= 2; var42++) {
+                                if (Math.abs(var40) != 2 || Math.abs(var42) != 2) {
+                                    this.placeLeaves(var1, var38.add(var40, 0, var42));
                                 }
                             }
                         }
 
-                        var37 = var37.up();
+                        var38 = var38.up();
 
-                        for (int var40 = -1; var40 <= 1; var40++) {
-                            for (int var42 = -1; var42 <= 1; var42++) {
-                                this.placeLeaves(var1, var37.add(var40, 0, var42));
+                        for (int var41 = -1; var41 <= 1; var41++) {
+                            for (int var43 = -1; var43 <= 1; var43++) {
+                                this.placeLeaves(var1, var38.add(var41, 0, var43));
                             }
                         }
                     }

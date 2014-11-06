@@ -6,6 +6,7 @@ import net.fabricmc.api.Environment;
 import net.minecraft.item.ItemStack;
 import net.minecraft.nbt.NbtCompound;
 import net.minecraft.nbt.NbtList;
+import net.minecraft.nbt.NbtUtils;
 import net.minecraft.network.PacketByteBuf;
 
 public class TradeOffers extends ArrayList {
@@ -19,9 +20,8 @@ public class TradeOffers extends ArrayList {
     public TradeOffer get(ItemStack var1, ItemStack var2, int var3) {
         if (var3 > 0 && var3 < this.size()) {
             TradeOffer var6 = (TradeOffer)this.get(var3);
-            return !ItemStack.matchesItem(var1, var6.getPrimaryPayment())
-                    || (var2 != null || var6.hasSecondaryPayment())
-                        && (!var6.hasSecondaryPayment() || !ItemStack.matchesItem(var2, var6.getSecondaryPayment()))
+            return !this.acceptsPayment(var1, var6.getPrimaryPayment())
+                    || (var2 != null || var6.hasSecondaryPayment()) && (!var6.hasSecondaryPayment() || !this.acceptsPayment(var2, var6.getSecondaryPayment()))
                     || var1.size < var6.getPrimaryPayment().size
                     || var6.hasSecondaryPayment() && var2.size < var6.getSecondaryPayment().size
                 ? null
@@ -30,19 +30,21 @@ public class TradeOffers extends ArrayList {
 
         for (int var4 = 0; var4 < this.size(); var4++) {
             TradeOffer var5 = (TradeOffer)this.get(var4);
-            if (ItemStack.matchesItem(var1, var5.getPrimaryPayment())
+            if (this.acceptsPayment(var1, var5.getPrimaryPayment())
                 && var1.size >= var5.getPrimaryPayment().size
                 && (
                     !var5.hasSecondaryPayment() && var2 == null
-                        || var5.hasSecondaryPayment()
-                            && ItemStack.matchesItem(var2, var5.getSecondaryPayment())
-                            && var2.size >= var5.getSecondaryPayment().size
+                        || var5.hasSecondaryPayment() && this.acceptsPayment(var2, var5.getSecondaryPayment()) && var2.size >= var5.getSecondaryPayment().size
                 )) {
                 return var5;
             }
         }
 
         return null;
+    }
+
+    private boolean acceptsPayment(ItemStack var1, ItemStack var2) {
+        return ItemStack.matchesItem(var1, var2) && (!var2.hasNbt() || var1.hasNbt() && NbtUtils.matches(var2.getNbt(), var1.getNbt(), false));
     }
 
     public void serialize(PacketByteBuf var1) {

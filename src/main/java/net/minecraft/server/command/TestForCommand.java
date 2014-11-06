@@ -4,6 +4,7 @@ import java.util.List;
 import net.minecraft.entity.Entity;
 import net.minecraft.nbt.NbtCompound;
 import net.minecraft.nbt.NbtException;
+import net.minecraft.nbt.NbtUtils;
 import net.minecraft.nbt.SnbtParser;
 import net.minecraft.server.MinecraftServer;
 import net.minecraft.server.command.exception.CommandException;
@@ -46,7 +47,7 @@ public class TestForCommand extends AbstractCommand {
         if (var4 != null) {
             NbtCompound var5 = new NbtCompound();
             var3.writeNbtWithoutId(var5);
-            if (!TestForBlockCommand.matchesNbt(var4, var5, true)) {
+            if (!NbtUtils.matches(var4, var5, true)) {
                 throw new CommandException("commands.testfor.failure", var3.getName());
             }
         }

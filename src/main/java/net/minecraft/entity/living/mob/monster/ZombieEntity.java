@@ -41,6 +41,7 @@ import net.minecraft.item.ItemStack;
 import net.minecraft.item.Items;
 import net.minecraft.nbt.NbtCompound;
 import net.minecraft.util.math.BlockPos;
+import net.minecraft.util.math.BlockPos__Mutable;
 import net.minecraft.util.math.MathHelper;
 import net.minecraft.world.Difficulty;
 import net.minecraft.world.LocalDifficulty;
@@ -540,12 +541,13 @@ public class ZombieEntity extends MonsterEntity {
         int var1 = 1;
         if (this.random.nextFloat() < 0.01F) {
             int var2 = 0;
+            BlockPos__Mutable var3 = new BlockPos__Mutable();
 
-            for (int var3 = (int)this.x - 4; var3 < (int)this.x + 4 && var2 < 14; var3++) {
-                for (int var4 = (int)this.y - 4; var4 < (int)this.y + 4 && var2 < 14; var4++) {
-                    for (int var5 = (int)this.z - 4; var5 < (int)this.z + 4 && var2 < 14; var5++) {
-                        Block var6 = this.world.getBlockState(new BlockPos(var3, var4, var5)).getBlock();
-                        if (var6 == Blocks.IRON_BARS || var6 == Blocks.BED) {
+            for (int var4 = (int)this.x - 4; var4 < (int)this.x + 4 && var2 < 14; var4++) {
+                for (int var5 = (int)this.y - 4; var5 < (int)this.y + 4 && var2 < 14; var5++) {
+                    for (int var6 = (int)this.z - 4; var6 < (int)this.z + 4 && var2 < 14; var6++) {
+                        Block var7 = this.world.getBlockState(var3.set(var4, var5, var6)).getBlock();
+                        if (var7 == Blocks.IRON_BARS || var7 == Blocks.BED) {
                             if (this.random.nextFloat() < 0.3F) {
                                 var1++;
                             }

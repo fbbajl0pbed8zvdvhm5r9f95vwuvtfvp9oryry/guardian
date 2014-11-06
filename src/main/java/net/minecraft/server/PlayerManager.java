@@ -260,8 +260,6 @@ public abstract class PlayerManager {
         if (var4 == var1) {
             this.playersByUuid.remove(var3);
             this.stats.remove(var3);
-        } else {
-            this.playersByUuid.put(var3, var1);
         }
 
         this.sendPacket(new PlayerInfoS2CPacket(PlayerInfoS2CPacket__Action.REMOVE_PLAYER, var1));

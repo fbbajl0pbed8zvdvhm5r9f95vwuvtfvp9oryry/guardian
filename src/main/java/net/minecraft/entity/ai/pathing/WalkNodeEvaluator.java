@@ -10,6 +10,7 @@ import net.minecraft.block.WallBlock;
 import net.minecraft.block.material.Material;
 import net.minecraft.entity.Entity;
 import net.minecraft.util.math.BlockPos;
+import net.minecraft.util.math.BlockPos__Mutable;
 import net.minecraft.util.math.MathHelper;
 import net.minecraft.world.WorldView;
 
@@ -37,10 +38,13 @@ public class WalkNodeEvaluator extends NodeEvaluator {
         int var2;
         if (this.canFloat && var1.isInWater()) {
             var2 = (int)var1.getShape().minY;
-            Block var3 = this.world.getBlockState(new BlockPos(MathHelper.floor(var1.x), var2, MathHelper.floor(var1.z))).getBlock();
+            BlockPos__Mutable var3 = new BlockPos__Mutable(MathHelper.floor(var1.x), var2, MathHelper.floor(var1.z));
 
-            while (var3 == Blocks.FLOWING_WATER || var3 == Blocks.WATER) {
-                var3 = this.world.getBlockState(new BlockPos(MathHelper.floor(var1.x), ++var2, MathHelper.floor(var1.z))).getBlock();
+            for (Block var4 = this.world.getBlockState(var3).getBlock();
+                var4 == Blocks.FLOWING_WATER || var4 == Blocks.WATER;
+                var4 = this.world.getBlockState(var3).getBlock()
+            ) {
+                var3.set(MathHelper.floor(var1.x), ++var2, MathHelper.floor(var1.z));
             }
 
             this.canSwim = false;
@@ -157,12 +161,13 @@ public class WalkNodeEvaluator extends NodeEvaluator {
     ) {
         boolean var11 = false;
         BlockPos var12 = new BlockPos(var1);
+        BlockPos__Mutable var13 = new BlockPos__Mutable();
 
-        for (int var13 = var2; var13 < var2 + var5; var13++) {
-            for (int var14 = var3; var14 < var3 + var6; var14++) {
-                for (int var15 = var4; var15 < var4 + var7; var15++) {
-                    BlockPos var16 = new BlockPos(var13, var14, var15);
-                    Block var17 = var0.getBlockState(var16).getBlock();
+        for (int var14 = var2; var14 < var2 + var5; var14++) {
+            for (int var15 = var3; var15 < var3 + var6; var15++) {
+                for (int var16 = var4; var16 < var4 + var7; var16++) {
+                    var13.set(var14, var15, var16);
+                    Block var17 = var0.getBlockState(var13).getBlock();
                     if (var17.getMaterial() != Material.AIR) {
                         if (var17 == Blocks.TRAPDOOR || var17 == Blocks.IRON_TRAPDOOR) {
                             var11 = true;
@@ -178,12 +183,12 @@ public class WalkNodeEvaluator extends NodeEvaluator {
                             var11 = true;
                         }
 
-                        if (var1.world.getBlockState(var16).getBlock() instanceof AbstractRailBlock) {
+                        if (var1.world.getBlockState(var13).getBlock() instanceof AbstractRailBlock) {
                             if (!(var1.world.getBlockState(var12).getBlock() instanceof AbstractRailBlock)
                                 && !(var1.world.getBlockState(var12.down()).getBlock() instanceof AbstractRailBlock)) {
                                 return -3;
                             }
-                        } else if (!var17.canWalkThrough(var0, var16) && (!var9 || !(var17 instanceof DoorBlock) || var17.getMaterial() != Material.WOOD)) {
+                        } else if (!var17.canWalkThrough(var0, var13) && (!var9 || !(var17 instanceof DoorBlock) || var17.getMaterial() != Material.WOOD)) {
                             if (var17 instanceof FenceBlock || var17 instanceof FenceGateBlock || var17 instanceof WallBlock) {
                                 return -3;
                             }
