@@ -160,6 +160,15 @@ public class MineshaftPieces__Room extends StructurePiece {
     }
 
     @Override
+    public void move(int var1, int var2, int var3) {
+        super.move(var1, var2, var3);
+
+        for (StructureBox var5 : this.entrances) {
+            var5.move(var1, var2, var3);
+        }
+    }
+
+    @Override
     protected void writeNbt(NbtCompound var1) {
         NbtList var2 = new NbtList();
 

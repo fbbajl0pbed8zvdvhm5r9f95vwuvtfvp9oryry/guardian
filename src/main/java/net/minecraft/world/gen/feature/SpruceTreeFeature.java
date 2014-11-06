@@ -6,6 +6,7 @@ import net.minecraft.block.Blocks;
 import net.minecraft.block.PlanksBlock__Variant;
 import net.minecraft.block.material.Material;
 import net.minecraft.util.math.BlockPos;
+import net.minecraft.util.math.BlockPos__Mutable;
 import net.minecraft.world.World;
 
 public class SpruceTreeFeature extends AbstractTreeFeature {
@@ -29,11 +30,13 @@ public class SpruceTreeFeature extends AbstractTreeFeature {
                     var10 = var7;
                 }
 
-                for (int var11 = var3.getX() - var10; var11 <= var3.getX() + var10 && var8; var11++) {
-                    for (int var12 = var3.getZ() - var10; var12 <= var3.getZ() + var10 && var8; var12++) {
+                BlockPos__Mutable var11 = new BlockPos__Mutable();
+
+                for (int var12 = var3.getX() - var10; var12 <= var3.getX() + var10 && var8; var12++) {
+                    for (int var13 = var3.getZ() - var10; var13 <= var3.getZ() + var10 && var8; var13++) {
                         if (var9 >= 0 && var9 < 256) {
-                            Block var13 = var1.getBlockState(new BlockPos(var11, var9, var12)).getBlock();
-                            if (var13.getMaterial() != Material.AIR && var13.getMaterial() != Material.LEAVES) {
+                            Block var14 = var1.getBlockState(var11.set(var12, var9, var13)).getBlock();
+                            if (var14.getMaterial() != Material.AIR && var14.getMaterial() != Material.LEAVES) {
                                 var8 = false;
                             }
                         } else {
@@ -55,7 +58,7 @@ public class SpruceTreeFeature extends AbstractTreeFeature {
                 byte var24 = 0;
 
                 for (int var25 = 0; var25 <= var6; var25++) {
-                    int var14 = var3.getY() + var4 - var25;
+                    int var27 = var3.getY() + var4 - var25;
 
                     for (int var15 = var3.getX() - var22; var15 <= var3.getX() + var22; var15++) {
                         int var16 = var15 - var3.getX();
@@ -63,7 +66,7 @@ public class SpruceTreeFeature extends AbstractTreeFeature {
                         for (int var17 = var3.getZ() - var22; var17 <= var3.getZ() + var22; var17++) {
                             int var18 = var17 - var3.getZ();
                             if (Math.abs(var16) != var22 || Math.abs(var18) != var22 || var22 <= 0) {
-                                BlockPos var19 = new BlockPos(var15, var14, var17);
+                                BlockPos var19 = new BlockPos(var15, var27, var17);
                                 if (!var1.getBlockState(var19).getBlock().isOpaque()) {
                                     this.setBlockWithMetadata(var1, var19, Blocks.LEAVES, PlanksBlock__Variant.SPRUCE.getId());
                                 }
@@ -84,10 +87,10 @@ public class SpruceTreeFeature extends AbstractTreeFeature {
 
                 int var26 = var2.nextInt(3);
 
-                for (int var27 = 0; var27 < var4 - var26; var27++) {
-                    Block var28 = var1.getBlockState(var3.up(var27)).getBlock();
-                    if (var28.getMaterial() == Material.AIR || var28.getMaterial() == Material.LEAVES) {
-                        this.setBlockWithMetadata(var1, var3.up(var27), Blocks.LOG, PlanksBlock__Variant.SPRUCE.getId());
+                for (int var28 = 0; var28 < var4 - var26; var28++) {
+                    Block var29 = var1.getBlockState(var3.up(var28)).getBlock();
+                    if (var29.getMaterial() == Material.AIR || var29.getMaterial() == Material.LEAVES) {
+                        this.setBlockWithMetadata(var1, var3.up(var28), Blocks.LOG, PlanksBlock__Variant.SPRUCE.getId());
                     }
                 }
 

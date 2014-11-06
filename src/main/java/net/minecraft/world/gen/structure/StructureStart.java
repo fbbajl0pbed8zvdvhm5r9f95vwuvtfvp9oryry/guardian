@@ -99,7 +99,7 @@ public abstract class StructureStart {
         this.bounds.move(0, var6, 0);
 
         for (StructurePiece var8 : this.pieces) {
-            var8.getBounds().move(0, var6, 0);
+            var8.move(0, var6, 0);
         }
     }
 
@@ -116,7 +116,7 @@ public abstract class StructureStart {
         this.bounds.move(0, var7, 0);
 
         for (StructurePiece var9 : this.pieces) {
-            var9.getBounds().move(0, var7, 0);
+            var9.move(0, var7, 0);
         }
     }
 

@@ -40,6 +40,7 @@ import net.minecraft.util.crash.CrashException;
 import net.minecraft.util.crash.CrashReport;
 import net.minecraft.util.crash.CrashReportCategory;
 import net.minecraft.util.math.BlockPos;
+import net.minecraft.util.math.BlockPos__Mutable;
 import net.minecraft.util.math.Box;
 import net.minecraft.util.math.ChunkPos;
 import net.minecraft.util.math.Direction;
@@ -632,119 +633,118 @@ public abstract class World implements WorldView {
             int var10 = MathHelper.floor(var1.y);
             int var11 = MathHelper.floor(var1.z);
             BlockPos var12 = new BlockPos(var9, var10, var11);
-            new BlockPos(var6, var7, var8);
-            BlockState var14 = this.getBlockState(var12);
-            Block var15 = var14.getBlock();
-            if ((!var4 || var15.getCollisionShape(this, var12, var14) != null) && var15.canRayTrace(var14, var3)) {
-                HitResult var16 = var15.rayTrace(this, var12, var1, var2);
-                if (var16 != null) {
-                    return var16;
+            BlockState var13 = this.getBlockState(var12);
+            Block var14 = var13.getBlock();
+            if ((!var4 || var14.getCollisionShape(this, var12, var13) != null) && var14.canRayTrace(var13, var3)) {
+                HitResult var15 = var14.rayTrace(this, var12, var1, var2);
+                if (var15 != null) {
+                    return var15;
                 }
             }
 
-            HitResult var42 = null;
-            int var43 = 200;
+            HitResult var41 = null;
+            int var42 = 200;
 
-            while (var43-- >= 0) {
+            while (var42-- >= 0) {
                 if (Double.isNaN(var1.x) || Double.isNaN(var1.y) || Double.isNaN(var1.z)) {
                     return null;
                 }
 
                 if (var9 == var6 && var10 == var7 && var11 == var8) {
-                    return var5 ? var42 : null;
+                    return var5 ? var41 : null;
                 }
 
-                boolean var44 = true;
+                boolean var43 = true;
+                boolean var16 = true;
                 boolean var17 = true;
-                boolean var18 = true;
-                double var19 = 999.0;
-                double var21 = 999.0;
-                double var23 = 999.0;
+                double var18 = 999.0;
+                double var20 = 999.0;
+                double var22 = 999.0;
                 if (var6 > var9) {
-                    var19 = var9 + 1.0;
+                    var18 = var9 + 1.0;
                 } else if (var6 < var9) {
-                    var19 = var9 + 0.0;
+                    var18 = var9 + 0.0;
                 } else {
-                    var44 = false;
+                    var43 = false;
                 }
 
                 if (var7 > var10) {
-                    var21 = var10 + 1.0;
+                    var20 = var10 + 1.0;
                 } else if (var7 < var10) {
-                    var21 = var10 + 0.0;
+                    var20 = var10 + 0.0;
+                } else {
+                    var16 = false;
+                }
+
+                if (var8 > var11) {
+                    var22 = var11 + 1.0;
+                } else if (var8 < var11) {
+                    var22 = var11 + 0.0;
                 } else {
                     var17 = false;
                 }
 
-                if (var8 > var11) {
-                    var23 = var11 + 1.0;
-                } else if (var8 < var11) {
-                    var23 = var11 + 0.0;
-                } else {
-                    var18 = false;
+                double var24 = 999.0;
+                double var26 = 999.0;
+                double var28 = 999.0;
+                double var30 = var2.x - var1.x;
+                double var32 = var2.y - var1.y;
+                double var34 = var2.z - var1.z;
+                if (var43) {
+                    var24 = (var18 - var1.x) / var30;
                 }
 
-                double var25 = 999.0;
-                double var27 = 999.0;
-                double var29 = 999.0;
-                double var31 = var2.x - var1.x;
-                double var33 = var2.y - var1.y;
-                double var35 = var2.z - var1.z;
-                if (var44) {
-                    var25 = (var19 - var1.x) / var31;
+                if (var16) {
+                    var26 = (var20 - var1.y) / var32;
                 }
 
                 if (var17) {
-                    var27 = (var21 - var1.y) / var33;
+                    var28 = (var22 - var1.z) / var34;
                 }
 
-                if (var18) {
-                    var29 = (var23 - var1.z) / var35;
+                if (var24 == -0.0) {
+                    var24 = -1.0E-4;
                 }
 
-                if (var25 == -0.0) {
-                    var25 = -1.0E-4;
+                if (var26 == -0.0) {
+                    var26 = -1.0E-4;
                 }
 
-                if (var27 == -0.0) {
-                    var27 = -1.0E-4;
+                if (var28 == -0.0) {
+                    var28 = -1.0E-4;
                 }
 
-                if (var29 == -0.0) {
-                    var29 = -1.0E-4;
-                }
-
-                Direction var37;
-                if (var25 < var27 && var25 < var29) {
-                    var37 = var6 > var9 ? Direction.WEST : Direction.EAST;
-                    var1 = new Vec3d(var19, var1.y + var33 * var25, var1.z + var35 * var25);
-                } else if (var27 < var29) {
-                    var37 = var7 > var10 ? Direction.DOWN : Direction.UP;
-                    var1 = new Vec3d(var1.x + var31 * var27, var21, var1.z + var35 * var27);
+                Direction var36;
+                if (var24 < var26 && var24 < var28) {
+                    var36 = var6 > var9 ? Direction.WEST : Direction.EAST;
+                    var1 = new Vec3d(var18, var1.y + var32 * var24, var1.z + var34 * var24);
+                } else if (var26 < var28) {
+                    var36 = var7 > var10 ? Direction.DOWN : Direction.UP;
+                    var1 = new Vec3d(var1.x + var30 * var26, var20, var1.z + var34 * var26);
                 } else {
-                    var37 = var8 > var11 ? Direction.NORTH : Direction.SOUTH;
-                    var1 = new Vec3d(var1.x + var31 * var29, var1.y + var33 * var29, var23);
+                    var36 = var8 > var11 ? Direction.NORTH : Direction.SOUTH;
+                    var1 = new Vec3d(var1.x + var30 * var28, var1.y + var32 * var28, var22);
                 }
 
-                var9 = MathHelper.floor(var1.x) - (var37 == Direction.EAST ? 1 : 0);
-                var10 = MathHelper.floor(var1.y) - (var37 == Direction.UP ? 1 : 0);
-                var11 = MathHelper.floor(var1.z) - (var37 == Direction.SOUTH ? 1 : 0);
+                var9 = MathHelper.floor(var1.x) - (var36 == Direction.EAST ? 1 : 0);
+                var10 = MathHelper.floor(var1.y) - (var36 == Direction.UP ? 1 : 0);
+                var11 = MathHelper.floor(var1.z) - (var36 == Direction.SOUTH ? 1 : 0);
                 var12 = new BlockPos(var9, var10, var11);
-                BlockState var38 = this.getBlockState(var12);
-                Block var39 = var38.getBlock();
-                if (!var4 || var39.getCollisionShape(this, var12, var38) != null) {
-                    if (var39.canRayTrace(var38, var3)) {
-                        HitResult var40 = var39.rayTrace(this, var12, var1, var2);
-                        if (var40 != null) {
-                            return var40;
+                BlockState var37 = this.getBlockState(var12);
+                Block var38 = var37.getBlock();
+                if (!var4 || var38.getCollisionShape(this, var12, var37) != null) {
+                    if (var38.canRayTrace(var37, var3)) {
+                        HitResult var39 = var38.rayTrace(this, var12, var1, var2);
+                        if (var39 != null) {
+                            return var39;
                         }
                     } else {
-                        var42 = new HitResult(HitResult__Type.MISS, var1, var37, var12);
+                        var41 = new HitResult(HitResult__Type.MISS, var1, var36, var12);
                     }
                 }
             }
 
-            return var5 ? var42 : null;
+            return var5 ? var41 : null;
         } else {
             return null;
         }
@@ -888,12 +888,13 @@ public abstract class World implements WorldView {
         boolean var11 = var1.isOutsideWorldBorder();
         boolean var12 = this.isWithinBorder(var10, var1);
         BlockState var13 = Blocks.STONE.defaultState();
+        BlockPos__Mutable var14 = new BlockPos__Mutable();
 
-        for (int var14 = var4; var14 < var5; var14++) {
-            for (int var15 = var8; var15 < var9; var15++) {
-                if (this.isChunkLoaded(new BlockPos(var14, 64, var15))) {
-                    for (int var16 = var6 - 1; var16 < var7; var16++) {
-                        BlockPos var17 = new BlockPos(var14, var16, var15);
+        for (int var15 = var4; var15 < var5; var15++) {
+            for (int var16 = var8; var16 < var9; var16++) {
+                if (this.isChunkLoaded(var14.set(var15, 64, var16))) {
+                    for (int var17 = var6 - 1; var17 < var7; var17++) {
+                        var14.set(var15, var17, var16);
                         if (var11 && var12) {
                             var1.setOutsideWorldBorder(false);
                         } else if (!var11 && !var12) {
@@ -901,29 +902,29 @@ public abstract class World implements WorldView {
                         }
 
                         BlockState var18 = var13;
-                        if (var10.contains(var17) || !var12) {
-                            var18 = this.getBlockState(var17);
+                        if (var10.contains(var14) || !var12) {
+                            var18 = this.getBlockState(var14);
                         }
 
-                        var18.getBlock().addCollisions(this, var17, var18, var2, var3, var1);
+                        var18.getBlock().addCollisions(this, var14, var18, var2, var3, var1);
                     }
                 }
             }
         }
 
-        double var19 = 0.25;
-        List var20 = this.getEntities(var1, var2.grown(var19, var19, var19));
+        double var20 = 0.25;
+        List var21 = this.getEntities(var1, var2.grown(var20, var20, var20));
 
-        for (int var21 = 0; var21 < var20.size(); var21++) {
-            if (var1.rider != var20 && var1.vehicle != var20) {
-                Box var22 = ((Entity)var20.get(var21)).getCollisionShape();
-                if (var22 != null && var22.intersects(var2)) {
-                    var3.add(var22);
+        for (int var22 = 0; var22 < var21.size(); var22++) {
+            if (var1.rider != var21 && var1.vehicle != var21) {
+                Box var19 = ((Entity)var21.get(var22)).getCollisionShape();
+                if (var19 != null && var19.intersects(var2)) {
+                    var3.add(var19);
                 }
 
-                var22 = var1.getCollisionAgainstShape((Entity)var20.get(var21));
-                if (var22 != null && var22.intersects(var2)) {
-                    var3.add(var22);
+                var19 = var1.getCollisionAgainstShape((Entity)var21.get(var22));
+                if (var19 != null && var19.intersects(var2)) {
+                    var3.add(var19);
                 }
             }
         }
@@ -959,20 +960,21 @@ public abstract class World implements WorldView {
         int var6 = MathHelper.floor(var1.maxY + 1.0);
         int var7 = MathHelper.floor(var1.minZ);
         int var8 = MathHelper.floor(var1.maxZ + 1.0);
+        BlockPos__Mutable var9 = new BlockPos__Mutable();
 
-        for (int var9 = var3; var9 < var4; var9++) {
-            for (int var10 = var7; var10 < var8; var10++) {
-                if (this.isChunkLoaded(new BlockPos(var9, 64, var10))) {
-                    for (int var11 = var5 - 1; var11 < var6; var11++) {
-                        BlockPos var13 = new BlockPos(var9, var11, var10);
-                        BlockState var12;
-                        if (var9 >= -30000000 && var9 < 30000000 && var10 >= -30000000 && var10 < 30000000) {
-                            var12 = this.getBlockState(var13);
+        for (int var10 = var3; var10 < var4; var10++) {
+            for (int var11 = var7; var11 < var8; var11++) {
+                if (this.isChunkLoaded(var9.set(var10, 64, var11))) {
+                    for (int var12 = var5 - 1; var12 < var6; var12++) {
+                        var9.set(var10, var12, var11);
+                        BlockState var13;
+                        if (var10 >= -30000000 && var10 < 30000000 && var11 >= -30000000 && var11 < 30000000) {
+                            var13 = this.getBlockState(var9);
                         } else {
-                            var12 = Blocks.BEDROCK.defaultState();
+                            var13 = Blocks.BEDROCK.defaultState();
                         }
 
-                        var12.getBlock().addCollisions(this, var13, var12, var1, var2, null);
+                        var13.getBlock().addCollisions(this, var9, var13, var1, var2, null);
                     }
                 }
             }
@@ -1411,12 +1413,13 @@ public abstract class World implements WorldView {
         int var5 = MathHelper.floor(var1.maxY);
         int var6 = MathHelper.floor(var1.minZ);
         int var7 = MathHelper.floor(var1.maxZ);
+        BlockPos__Mutable var8 = new BlockPos__Mutable();
 
-        for (int var8 = var2; var8 <= var3; var8++) {
-            for (int var9 = var4; var9 <= var5; var9++) {
-                for (int var10 = var6; var10 <= var7; var10++) {
-                    Block var11 = this.getBlockState(new BlockPos(var8, var9, var10)).getBlock();
-                    if (var11.getMaterial() != Material.AIR) {
+        for (int var9 = var2; var9 <= var3; var9++) {
+            for (int var10 = var4; var10 <= var5; var10++) {
+                for (int var11 = var6; var11 <= var7; var11++) {
+                    Block var12 = this.getBlockState(var8.set(var9, var10, var11)).getBlock();
+                    if (var12.getMaterial() != Material.AIR) {
                         return true;
                     }
                 }
@@ -1433,12 +1436,13 @@ public abstract class World implements WorldView {
         int var5 = MathHelper.floor(var1.maxY);
         int var6 = MathHelper.floor(var1.minZ);
         int var7 = MathHelper.floor(var1.maxZ);
+        BlockPos__Mutable var8 = new BlockPos__Mutable();
 
-        for (int var8 = var2; var8 <= var3; var8++) {
-            for (int var9 = var4; var9 <= var5; var9++) {
-                for (int var10 = var6; var10 <= var7; var10++) {
-                    Block var11 = this.getBlockState(new BlockPos(var8, var9, var10)).getBlock();
-                    if (var11.getMaterial().isLiquid()) {
+        for (int var9 = var2; var9 <= var3; var9++) {
+            for (int var10 = var4; var10 <= var5; var10++) {
+                for (int var11 = var6; var11 <= var7; var11++) {
+                    Block var12 = this.getBlockState(var8.set(var9, var10, var11)).getBlock();
+                    if (var12.getMaterial().isLiquid()) {
                         return true;
                     }
                 }
@@ -1456,11 +1460,13 @@ public abstract class World implements WorldView {
         int var6 = MathHelper.floor(var1.minZ);
         int var7 = MathHelper.floor(var1.maxZ + 1.0);
         if (this.isAreaLoaded(var2, var4, var6, var3, var5, var7, true)) {
-            for (int var8 = var2; var8 < var3; var8++) {
-                for (int var9 = var4; var9 < var5; var9++) {
-                    for (int var10 = var6; var10 < var7; var10++) {
-                        Block var11 = this.getBlockState(new BlockPos(var8, var9, var10)).getBlock();
-                        if (var11 == Blocks.FIRE || var11 == Blocks.FLOWING_LAVA || var11 == Blocks.LAVA) {
+            BlockPos__Mutable var8 = new BlockPos__Mutable();
+
+            for (int var9 = var2; var9 < var3; var9++) {
+                for (int var10 = var4; var10 < var5; var10++) {
+                    for (int var11 = var6; var11 < var7; var11++) {
+                        Block var12 = this.getBlockState(var8.set(var9, var10, var11)).getBlock();
+                        if (var12 == Blocks.FIRE || var12 == Blocks.FLOWING_LAVA || var12 == Blocks.LAVA) {
                             return true;
                         }
                     }
@@ -1484,18 +1490,19 @@ public abstract class World implements WorldView {
 
         boolean var10 = false;
         Vec3d var11 = new Vec3d(0.0, 0.0, 0.0);
+        BlockPos__Mutable var12 = new BlockPos__Mutable();
 
-        for (int var12 = var4; var12 < var5; var12++) {
-            for (int var13 = var6; var13 < var7; var13++) {
-                for (int var14 = var8; var14 < var9; var14++) {
-                    BlockPos var15 = new BlockPos(var12, var13, var14);
-                    BlockState var16 = this.getBlockState(var15);
+        for (int var13 = var4; var13 < var5; var13++) {
+            for (int var14 = var6; var14 < var7; var14++) {
+                for (int var15 = var8; var15 < var9; var15++) {
+                    var12.set(var13, var14, var15);
+                    BlockState var16 = this.getBlockState(var12);
                     Block var17 = var16.getBlock();
                     if (var17.getMaterial() == var2) {
-                        double var18 = var13 + 1 - LiquidBlock.getHeightLoss((Integer)var16.get(LiquidBlock.LEVEL));
+                        double var18 = var14 + 1 - LiquidBlock.getHeightLoss((Integer)var16.get(LiquidBlock.LEVEL));
                         if (var7 >= var18) {
                             var10 = true;
-                            var11 = var17.applyMaterialDrag(this, var15, var3, var11);
+                            var11 = var17.applyMaterialDrag(this, var12, var3, var11);
                         }
                     }
                 }
@@ -1520,11 +1527,12 @@ public abstract class World implements WorldView {
         int var6 = MathHelper.floor(var1.maxY + 1.0);
         int var7 = MathHelper.floor(var1.minZ);
         int var8 = MathHelper.floor(var1.maxZ + 1.0);
+        BlockPos__Mutable var9 = new BlockPos__Mutable();
 
-        for (int var9 = var3; var9 < var4; var9++) {
-            for (int var10 = var5; var10 < var6; var10++) {
-                for (int var11 = var7; var11 < var8; var11++) {
-                    if (this.getBlockState(new BlockPos(var9, var10, var11)).getBlock().getMaterial() == var2) {
+        for (int var10 = var3; var10 < var4; var10++) {
+            for (int var11 = var5; var11 < var6; var11++) {
+                for (int var12 = var7; var12 < var8; var12++) {
+                    if (this.getBlockState(var9.set(var10, var11, var12)).getBlock().getMaterial() == var2) {
                         return true;
                     }
                 }
@@ -1541,18 +1549,18 @@ public abstract class World implements WorldView {
         int var6 = MathHelper.floor(var1.maxY + 1.0);
         int var7 = MathHelper.floor(var1.minZ);
         int var8 = MathHelper.floor(var1.maxZ + 1.0);
+        BlockPos__Mutable var9 = new BlockPos__Mutable();
 
-        for (int var9 = var3; var9 < var4; var9++) {
-            for (int var10 = var5; var10 < var6; var10++) {
-                for (int var11 = var7; var11 < var8; var11++) {
-                    BlockPos var12 = new BlockPos(var9, var10, var11);
-                    BlockState var13 = this.getBlockState(var12);
+        for (int var10 = var3; var10 < var4; var10++) {
+            for (int var11 = var5; var11 < var6; var11++) {
+                for (int var12 = var7; var12 < var8; var12++) {
+                    BlockState var13 = this.getBlockState(var9.set(var10, var11, var12));
                     Block var14 = var13.getBlock();
                     if (var14.getMaterial() == var2) {
                         int var15 = (Integer)var13.get(LiquidBlock.LEVEL);
-                        double var16 = var10 + 1;
+                        double var16 = var11 + 1;
                         if (var15 < 8) {
-                            var16 = var10 + 1 - var15 / 8.0;
+                            var16 = var11 + 1 - var15 / 8.0;
                         }
 
                         if (var16 >= var1.minY) {
@@ -2033,15 +2041,17 @@ public abstract class World implements WorldView {
                         int var18 = MathHelper.abs(var12 - var8);
                         int var19 = MathHelper.abs(var13 - var9);
                         if (var17 + var18 + var19 < 17) {
-                            for (Direction var23 : Direction.values()) {
-                                int var24 = var11 + var23.getOffsetX();
-                                int var25 = var12 + var23.getOffsetY();
-                                int var26 = var13 + var23.getOffsetZ();
-                                BlockPos var27 = new BlockPos(var24, var25, var26);
-                                int var28 = Math.max(1, this.getBlockState(var27).getBlock().getOpacity());
-                                var16 = this.getLight(var1, var27);
+                            BlockPos__Mutable var20 = new BlockPos__Mutable();
+
+                            for (Direction var24 : Direction.values()) {
+                                int var25 = var11 + var24.getOffsetX();
+                                int var26 = var12 + var24.getOffsetY();
+                                int var27 = var13 + var24.getOffsetZ();
+                                var20.set(var25, var26, var27);
+                                int var28 = Math.max(1, this.getBlockState(var20).getBlock().getOpacity());
+                                var16 = this.getLight(var1, var20);
                                 if (var16 == var14 - var28 && var4 < this.lightPropagation.length) {
-                                    this.lightPropagation[var4++] = var24 - var7 + 32 | var25 - var8 + 32 << 6 | var26 - var9 + 32 << 12 | var14 - var28 << 18;
+                                    this.lightPropagation[var4++] = var25 - var7 + 32 | var26 - var8 + 32 << 6 | var27 - var9 + 32 << 12 | var14 - var28 << 18;
                                 }
                             }
                         }

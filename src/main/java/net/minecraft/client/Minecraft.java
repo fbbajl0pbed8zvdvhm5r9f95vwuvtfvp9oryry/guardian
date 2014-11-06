@@ -485,7 +485,7 @@ public class Minecraft implements BlockableEventLoop, SnooperPopulator {
 
     private void initDisplay() {
         Display.setResizable(true);
-        Display.setTitle("Minecraft 1.8.1-pre3");
+        Display.setTitle("Minecraft 1.8.1-pre4");
 
         try {
             Display.create(new PixelFormat().withDepthBits(24));
@@ -889,7 +889,7 @@ public class Minecraft implements BlockableEventLoop, SnooperPopulator {
                 this.options.fpsLimit == GameOptions__Option.FRAMERATE_LIMIT.getMax() ? "inf" : this.options.fpsLimit,
                 this.options.vsync ? " vsync" : "",
                 this.options.fancyGraphics ? "" : " fast",
-                this.options.renderClouds ? " clouds" : "",
+                this.options.cloudRenderMode == 0 ? "" : (this.options.cloudRenderMode == 1 ? " fast-clouds" : " fancy-clouds"),
                 GLX.useVbo() ? " vbo" : ""
             );
             RenderChunk.updateCounter = 0;
@@ -2338,7 +2338,7 @@ public class Minecraft implements BlockableEventLoop, SnooperPopulator {
         HashMap var0 = Maps.newHashMap();
         var0.put("X-Minecraft-Username", getInstance().getSession().getUsername());
         var0.put("X-Minecraft-UUID", getInstance().getSession().getUuid());
-        var0.put("X-Minecraft-Version", "1.8.1-pre3");
+        var0.put("X-Minecraft-Version", "1.8.1-pre4");
         return var0;
     }
 }

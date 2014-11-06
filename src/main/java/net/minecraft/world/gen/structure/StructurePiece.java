@@ -14,6 +14,7 @@ import net.minecraft.block.state.BlockState;
 import net.minecraft.item.DoorItem;
 import net.minecraft.nbt.NbtCompound;
 import net.minecraft.util.math.BlockPos;
+import net.minecraft.util.math.BlockPos__Mutable;
 import net.minecraft.util.math.Direction;
 import net.minecraft.world.World;
 
@@ -88,38 +89,39 @@ public abstract class StructurePiece {
         int var6 = Math.min(this.bounds.maxX + 1, var2.maxX);
         int var7 = Math.min(this.bounds.maxY + 1, var2.maxY);
         int var8 = Math.min(this.bounds.maxZ + 1, var2.maxZ);
+        BlockPos__Mutable var9 = new BlockPos__Mutable();
 
-        for (int var9 = var3; var9 <= var6; var9++) {
-            for (int var10 = var5; var10 <= var8; var10++) {
-                if (var1.getBlockState(new BlockPos(var9, var4, var10)).getBlock().getMaterial().isLiquid()) {
+        for (int var10 = var3; var10 <= var6; var10++) {
+            for (int var11 = var5; var11 <= var8; var11++) {
+                if (var1.getBlockState(var9.set(var10, var4, var11)).getBlock().getMaterial().isLiquid()) {
                     return true;
                 }
 
-                if (var1.getBlockState(new BlockPos(var9, var7, var10)).getBlock().getMaterial().isLiquid()) {
-                    return true;
-                }
-            }
-        }
-
-        for (int var11 = var3; var11 <= var6; var11++) {
-            for (int var13 = var4; var13 <= var7; var13++) {
-                if (var1.getBlockState(new BlockPos(var11, var13, var5)).getBlock().getMaterial().isLiquid()) {
-                    return true;
-                }
-
-                if (var1.getBlockState(new BlockPos(var11, var13, var8)).getBlock().getMaterial().isLiquid()) {
+                if (var1.getBlockState(var9.set(var10, var7, var11)).getBlock().getMaterial().isLiquid()) {
                     return true;
                 }
             }
         }
 
-        for (int var12 = var5; var12 <= var8; var12++) {
+        for (int var12 = var3; var12 <= var6; var12++) {
             for (int var14 = var4; var14 <= var7; var14++) {
-                if (var1.getBlockState(new BlockPos(var3, var14, var12)).getBlock().getMaterial().isLiquid()) {
+                if (var1.getBlockState(var9.set(var12, var14, var5)).getBlock().getMaterial().isLiquid()) {
                     return true;
                 }
 
-                if (var1.getBlockState(new BlockPos(var6, var14, var12)).getBlock().getMaterial().isLiquid()) {
+                if (var1.getBlockState(var9.set(var12, var14, var8)).getBlock().getMaterial().isLiquid()) {
+                    return true;
+                }
+            }
+        }
+
+        for (int var13 = var5; var13 <= var8; var13++) {
+            for (int var15 = var4; var15 <= var7; var15++) {
+                if (var1.getBlockState(var9.set(var3, var15, var13)).getBlock().getMaterial().isLiquid()) {
+                    return true;
+                }
+
+                if (var1.getBlockState(var9.set(var6, var15, var13)).getBlock().getMaterial().isLiquid()) {
                     return true;
                 }
             }
@@ -418,7 +420,8 @@ public abstract class StructurePiece {
         int var6 = this.transformX(var2, var4);
         int var7 = this.transformY(var3);
         int var8 = this.transformZ(var2, var4);
-        return !var5.contains(new BlockPos(var6, var7, var8)) ? Blocks.AIR.defaultState() : var1.getBlockState(new BlockPos(var6, var7, var8));
+        BlockPos var9 = new BlockPos(var6, var7, var8);
+        return !var5.contains(var9) ? Blocks.AIR.defaultState() : var1.getBlockState(var9);
     }
 
     protected void fillAir(World var1, StructureBox var2, int var3, int var4, int var5, int var6, int var7, int var8) {
@@ -601,6 +604,10 @@ public abstract class StructurePiece {
         if (var2.contains(var8)) {
             DoorItem.place(var1, var8, var7.counterClockwiseY(), Blocks.WOODEN_DOOR);
         }
+    }
+
+    public void move(int var1, int var2, int var3) {
+        this.bounds.move(var1, var2, var3);
     }
 }
 

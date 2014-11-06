@@ -5,6 +5,7 @@ enum ServerLoginNetworkHandler__Stage {
     KEY,
     AUTHENTICATING,
     READY_TO_ACCEPT,
+    DELAY_ACCEPT,
     ACCEPTED;
 }
 

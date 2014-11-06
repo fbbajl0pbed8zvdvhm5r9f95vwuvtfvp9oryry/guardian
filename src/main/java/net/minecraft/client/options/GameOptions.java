@@ -53,6 +53,7 @@ public class GameOptions {
         "options.stream.chat.userFilter.all", "options.stream.chat.userFilter.subs", "options.stream.chat.userFilter.mods"
     };
     private static final String[] STREAM_MIC_TOGGLE_SETTINGS = new String[]{"options.stream.mic_toggle.mute", "options.stream.mic_toggle.talk"};
+    private static final String[] GRAPHICS_SETTINGS = new String[]{"options.off", "options.graphics.fast", "options.graphics.fancy"};
     public float mouseSensitivity = 0.5F;
     public boolean invertMouseY;
     public int viewDistance = -1;
@@ -60,7 +61,7 @@ public class GameOptions {
     public boolean anaglyph;
     public boolean fboEnable = true;
     public int fpsLimit = 120;
-    public boolean renderClouds = true;
+    public int cloudRenderMode = 2;
     public boolean fancyGraphics = true;
     public int ambientOcclusion = 2;
     public List resourcePacks = Lists.newArrayList();
@@ -102,6 +103,7 @@ public class GameOptions {
     public int streamChatUserFilter = 0;
     public int streamMicToggleBehavior = 0;
     public boolean useNativeTransport = true;
+    public boolean renderClouds = true;
     public KeyBinding forwardKey = new KeyBinding("key.forward", 17, "key.categories.movement");
     public KeyBinding leftKey = new KeyBinding("key.left", 30, "key.categories.movement");
     public KeyBinding backKey = new KeyBinding("key.back", 31, "key.categories.movement");
@@ -325,7 +327,7 @@ public class GameOptions {
         }
 
         if (var1 == GameOptions__Option.RENDER_CLOUDS) {
-            this.renderClouds = !this.renderClouds;
+            this.cloudRenderMode = (this.cloudRenderMode + var2) % 3;
         }
 
         if (var1 == GameOptions__Option.FORCE_UNICODE_FONT) {
@@ -422,6 +424,10 @@ public class GameOptions {
             this.reducedDebugInfo = !this.reducedDebugInfo;
         }
 
+        if (var1 == GameOptions__Option.ENTITY_SHADOWS) {
+            this.renderClouds = !this.renderClouds;
+        }
+
         this.save();
     }
 
@@ -473,8 +479,6 @@ public class GameOptions {
                 return this.anaglyph;
             case FBO_ENABLE:
                 return this.fboEnable;
-            case RENDER_CLOUDS:
-                return this.renderClouds;
             case CHAT_COLOR:
                 return this.chatColors;
             case CHAT_LINKS:
@@ -499,6 +503,8 @@ public class GameOptions {
                 return this.allowBlockAlternatives;
             case REDUCED_DEBUG_INFO:
                 return this.reducedDebugInfo;
+            case ENTITY_SHADOWS:
+                return this.renderClouds;
             default:
                 return false;
         }
@@ -606,6 +612,10 @@ public class GameOptions {
                 return var2 + translateIntegerValue(STREAM_MIC_TOGGLE_SETTINGS, this.streamMicToggleBehavior);
             }
 
+            if (var1 == GameOptions__Option.RENDER_CLOUDS) {
+                return var2 + translateIntegerValue(GRAPHICS_SETTINGS, this.cloudRenderMode);
+            }
+
             if (var1 == GameOptions__Option.GRAPHICS) {
                 if (this.fancyGraphics) {
                     return var2 + I18n.translate("options.graphics.fancy");
@@ -699,7 +709,13 @@ public class GameOptions {
                     }
 
                     if (var3[0].equals("renderClouds")) {
-                        this.renderClouds = var3[1].equals("true");
+                        if (var3[1].equals("true")) {
+                            this.cloudRenderMode = 2;
+                        } else if (var3[1].equals("false")) {
+                            this.cloudRenderMode = 0;
+                        } else if (var3[1].equals("fast")) {
+                            this.cloudRenderMode = 1;
+                        }
                     }
 
                     if (var3[0].equals("resourcePacks")) {
@@ -865,6 +881,10 @@ public class GameOptions {
                         this.useNativeTransport = var3[1].equals("true");
                     }
 
+                    if (var3[0].equals("entityShadows")) {
+                        this.renderClouds = var3[1].equals("true");
+                    }
+
                     for (KeyBinding var7 : this.keyBindings) {
                         if (var3[0].equals("key_" + var7.getName())) {
                             var7.setKeyCode(Integer.parseInt(var3[1]));
@@ -920,7 +940,17 @@ public class GameOptions {
             var1.println("difficulty:" + this.difficulty.getId());
             var1.println("fancyGraphics:" + this.fancyGraphics);
             var1.println("ao:" + this.ambientOcclusion);
-            var1.println("renderClouds:" + this.renderClouds);
+            switch (this.cloudRenderMode) {
+                case 0:
+                    var1.println("renderClouds:false");
+                    break;
+                case 1:
+                    var1.println("renderClouds:fast");
+                    break;
+                case 2:
+                    var1.println("renderClouds:true");
+            }
+
             var1.println("resourcePacks:" + GSON.toJson(this.resourcePacks));
             var1.println("lastServer:" + this.lastServer);
             var1.println("lang:" + this.language);
@@ -961,6 +991,7 @@ public class GameOptions {
             var1.println("allowBlockAlternatives:" + this.allowBlockAlternatives);
             var1.println("reducedDebugInfo:" + this.reducedDebugInfo);
             var1.println("useNativeTransport:" + this.useNativeTransport);
+            var1.println("entityShadows:" + this.renderClouds);
 
             for (KeyBinding var5 : this.keyBindings) {
                 var1.println("key_" + var5.getName() + ":" + var5.getKeyCode());
@@ -1030,8 +1061,8 @@ public class GameOptions {
         this.syncClientSettings();
     }
 
-    public boolean renderClouds() {
-        return this.viewDistance >= 4 && this.renderClouds;
+    public int getCloudRenderMode() {
+        return this.viewDistance >= 4 ? this.cloudRenderMode : 0;
     }
 
     public boolean shouldUseNativeTransport() {

@@ -1081,20 +1081,22 @@ public class WorldChunk {
         boolean var5 = false;
         BlockPos__Mutable var6 = new BlockPos__Mutable((this.chunkX << 4) + var1, 0, (this.chunkZ << 4) + var2);
 
-        for (var6.posY = var3 + 16 - 1; var6.posY > 63 || var6.posY > 0 && !var5; var6.posY--) {
-            int var7 = this.getOpacity(var6);
-            if (var7 == 255 && var6.posY < 63) {
+        for (int var7 = var3 + 16 - 1; var7 > 63 || var7 > 0 && !var5; var7--) {
+            var6.set(var6.getX(), var7, var6.getZ());
+            int var8 = this.getOpacity(var6);
+            if (var8 == 255 && var6.getY() < 63) {
                 var5 = true;
             }
 
-            if (!var4 && var7 > 0) {
+            if (!var4 && var8 > 0) {
                 var4 = true;
-            } else if (var4 && var7 == 0 && !this.world.checkLight(var6)) {
+            } else if (var4 && var8 == 0 && !this.world.checkLight(var6)) {
                 return false;
             }
         }
 
-        for (; var6.posY > 0; var6.posY--) {
+        for (int var9 = var6.getY(); var9 > 0; var9--) {
+            var6.set(var6.getX(), var9, var6.getZ());
             if (this.getBlock(var6).getLight() > 0) {
                 this.world.checkLight(var6);
             }

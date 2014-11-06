@@ -9,6 +9,7 @@ import net.minecraft.block.state.BlockState;
 import net.minecraft.entity.living.mob.passive.VillagerEntity;
 import net.minecraft.nbt.NbtCompound;
 import net.minecraft.util.math.BlockPos;
+import net.minecraft.util.math.BlockPos__Mutable;
 import net.minecraft.util.math.Direction;
 import net.minecraft.world.World;
 
@@ -98,12 +99,13 @@ abstract class VillagePieces__VillagePiece extends StructurePiece {
     protected int updateHeight(World var1, StructureBox var2) {
         int var3 = 0;
         int var4 = 0;
+        BlockPos__Mutable var5 = new BlockPos__Mutable();
 
-        for (int var5 = this.bounds.minZ; var5 <= this.bounds.maxZ; var5++) {
-            for (int var6 = this.bounds.minX; var6 <= this.bounds.maxX; var6++) {
-                BlockPos var7 = new BlockPos(var6, 64, var5);
-                if (var2.contains(var7)) {
-                    var3 += Math.max(var1.getSurfaceHeight(var7).getY(), var1.dimension.getMinSpawnY());
+        for (int var6 = this.bounds.minZ; var6 <= this.bounds.maxZ; var6++) {
+            for (int var7 = this.bounds.minX; var7 <= this.bounds.maxX; var7++) {
+                var5.set(var7, 64, var6);
+                if (var2.contains(var5)) {
+                    var3 += Math.max(var1.getSurfaceHeight(var5).getY(), var1.dimension.getMinSpawnY());
                     var4++;
                 }
             }

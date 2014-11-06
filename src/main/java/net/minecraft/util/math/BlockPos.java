@@ -1,7 +1,5 @@
 package net.minecraft.util.math;
 
-import net.fabricmc.api.EnvType;
-import net.fabricmc.api.Environment;
 import net.minecraft.entity.Entity;
 
 public class BlockPos extends Vec3i {
@@ -47,13 +45,8 @@ public class BlockPos extends Vec3i {
         return new BlockPos(this.getX() + var1.getX(), this.getY() + var1.getY(), this.getZ() + var1.getZ());
     }
 
-    @Environment(EnvType.CLIENT)
     public BlockPos subtract(Vec3i var1) {
         return new BlockPos(this.getX() - var1.getX(), this.getY() - var1.getY(), this.getZ() - var1.getZ());
-    }
-
-    public BlockPos scale(int var1) {
-        return new BlockPos(this.getX() * var1, this.getY() * var1, this.getZ() * var1);
     }
 
     public BlockPos up() {

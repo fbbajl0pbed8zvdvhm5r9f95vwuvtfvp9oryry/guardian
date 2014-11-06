@@ -34,9 +34,9 @@ class BlockPos__15871338__8920728 extends AbstractIterator {
             var3++;
         }
 
-        this.pos.posX = var1;
-        this.pos.posY = var2;
-        this.pos.posZ = var3;
+        BlockPos__Mutable.m_6071165(this.pos, var1);
+        BlockPos__Mutable.m_0654535(this.pos, var2);
+        BlockPos__Mutable.m_2514869(this.pos, var3);
         return this.pos;
     }
 }

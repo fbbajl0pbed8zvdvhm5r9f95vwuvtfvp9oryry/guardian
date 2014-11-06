@@ -6,6 +6,7 @@ import net.minecraft.block.Blocks;
 import net.minecraft.block.PlanksBlock__Variant;
 import net.minecraft.block.material.Material;
 import net.minecraft.util.math.BlockPos;
+import net.minecraft.util.math.BlockPos__Mutable;
 import net.minecraft.world.World;
 
 public class BirchTreeFeature extends AbstractTreeFeature {
@@ -35,13 +36,13 @@ public class BirchTreeFeature extends AbstractTreeFeature {
                     var7 = 2;
                 }
 
-                for (int var8 = var3.getX() - var7; var8 <= var3.getX() + var7 && var5; var8++) {
-                    for (int var9 = var3.getZ() - var7; var9 <= var3.getZ() + var7 && var5; var9++) {
-                        if (var6 >= 0 && var6 < 256) {
-                            if (!this.canReplace(var1.getBlockState(new BlockPos(var8, var6, var9)).getBlock())) {
-                                var5 = false;
-                            }
-                        } else {
+                BlockPos__Mutable var8 = new BlockPos__Mutable();
+
+                for (int var9 = var3.getX() - var7; var9 <= var3.getX() + var7 && var5; var9++) {
+                    for (int var10 = var3.getZ() - var7; var10 <= var3.getZ() + var7 && var5; var10++) {
+                        if (var6 < 0 || var6 >= 256) {
+                            var5 = false;
+                        } else if (!this.canReplace(var1.getBlockState(var8.set(var9, var6, var10)).getBlock())) {
                             var5 = false;
                         }
                     }
@@ -60,13 +61,13 @@ public class BirchTreeFeature extends AbstractTreeFeature {
                     int var19 = var17 - (var3.getY() + var4);
                     int var21 = 1 - var19 / 2;
 
-                    for (int var10 = var3.getX() - var21; var10 <= var3.getX() + var21; var10++) {
-                        int var11 = var10 - var3.getX();
+                    for (int var22 = var3.getX() - var21; var22 <= var3.getX() + var21; var22++) {
+                        int var11 = var22 - var3.getX();
 
                         for (int var12 = var3.getZ() - var21; var12 <= var3.getZ() + var21; var12++) {
                             int var13 = var12 - var3.getZ();
                             if (Math.abs(var11) != var21 || Math.abs(var13) != var21 || var2.nextInt(2) != 0 && var19 != 0) {
-                                BlockPos var14 = new BlockPos(var10, var17, var12);
+                                BlockPos var14 = new BlockPos(var22, var17, var12);
                                 Block var15 = var1.getBlockState(var14).getBlock();
                                 if (var15.getMaterial() == Material.AIR || var15.getMaterial() == Material.LEAVES) {
                                     this.setBlockWithMetadata(var1, var14, Blocks.LEAVES, PlanksBlock__Variant.BIRCH.getId());

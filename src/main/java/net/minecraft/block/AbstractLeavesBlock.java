@@ -14,6 +14,7 @@ import net.minecraft.item.CreativeModeTab;
 import net.minecraft.item.Item;
 import net.minecraft.item.ItemStack;
 import net.minecraft.util.math.BlockPos;
+import net.minecraft.util.math.BlockPos__Mutable;
 import net.minecraft.world.World;
 import net.minecraft.world.WorldView;
 
@@ -92,50 +93,52 @@ public abstract class AbstractLeavesBlock extends TranslucentBlock {
                 }
 
                 if (var1.isAreaLoaded(new BlockPos(var7 - var6, var8 - var6, var9 - var6), new BlockPos(var7 + var6, var8 + var6, var9 + var6))) {
-                    for (int var13 = -var5; var13 <= var5; var13++) {
-                        for (int var14 = -var5; var14 <= var5; var14++) {
-                            for (int var15 = -var5; var15 <= var5; var15++) {
-                                Block var16 = var1.getBlockState(new BlockPos(var7 + var13, var8 + var14, var9 + var15)).getBlock();
-                                if (var16 != Blocks.LOG && var16 != Blocks.LOG2) {
-                                    if (var16.getMaterial() == Material.LEAVES) {
-                                        this.decayRegion[(var13 + var12) * var11 + (var14 + var12) * var10 + var15 + var12] = -2;
+                    BlockPos__Mutable var13 = new BlockPos__Mutable();
+
+                    for (int var14 = -var5; var14 <= var5; var14++) {
+                        for (int var15 = -var5; var15 <= var5; var15++) {
+                            for (int var16 = -var5; var16 <= var5; var16++) {
+                                Block var17 = var1.getBlockState(var13.set(var7 + var14, var8 + var15, var9 + var16)).getBlock();
+                                if (var17 != Blocks.LOG && var17 != Blocks.LOG2) {
+                                    if (var17.getMaterial() == Material.LEAVES) {
+                                        this.decayRegion[(var14 + var12) * var11 + (var15 + var12) * var10 + var16 + var12] = -2;
                                     } else {
-                                        this.decayRegion[(var13 + var12) * var11 + (var14 + var12) * var10 + var15 + var12] = -1;
+                                        this.decayRegion[(var14 + var12) * var11 + (var15 + var12) * var10 + var16 + var12] = -1;
                                     }
                                 } else {
-                                    this.decayRegion[(var13 + var12) * var11 + (var14 + var12) * var10 + var15 + var12] = 0;
+                                    this.decayRegion[(var14 + var12) * var11 + (var15 + var12) * var10 + var16 + var12] = 0;
                                 }
                             }
                         }
                     }
 
-                    for (int var17 = 1; var17 <= 4; var17++) {
-                        for (int var19 = -var5; var19 <= var5; var19++) {
-                            for (int var20 = -var5; var20 <= var5; var20++) {
-                                for (int var21 = -var5; var21 <= var5; var21++) {
-                                    if (this.decayRegion[(var19 + var12) * var11 + (var20 + var12) * var10 + var21 + var12] == var17 - 1) {
-                                        if (this.decayRegion[(var19 + var12 - 1) * var11 + (var20 + var12) * var10 + var21 + var12] == -2) {
-                                            this.decayRegion[(var19 + var12 - 1) * var11 + (var20 + var12) * var10 + var21 + var12] = var17;
+                    for (int var19 = 1; var19 <= 4; var19++) {
+                        for (int var20 = -var5; var20 <= var5; var20++) {
+                            for (int var21 = -var5; var21 <= var5; var21++) {
+                                for (int var22 = -var5; var22 <= var5; var22++) {
+                                    if (this.decayRegion[(var20 + var12) * var11 + (var21 + var12) * var10 + var22 + var12] == var19 - 1) {
+                                        if (this.decayRegion[(var20 + var12 - 1) * var11 + (var21 + var12) * var10 + var22 + var12] == -2) {
+                                            this.decayRegion[(var20 + var12 - 1) * var11 + (var21 + var12) * var10 + var22 + var12] = var19;
                                         }
 
-                                        if (this.decayRegion[(var19 + var12 + 1) * var11 + (var20 + var12) * var10 + var21 + var12] == -2) {
-                                            this.decayRegion[(var19 + var12 + 1) * var11 + (var20 + var12) * var10 + var21 + var12] = var17;
+                                        if (this.decayRegion[(var20 + var12 + 1) * var11 + (var21 + var12) * var10 + var22 + var12] == -2) {
+                                            this.decayRegion[(var20 + var12 + 1) * var11 + (var21 + var12) * var10 + var22 + var12] = var19;
                                         }
 
-                                        if (this.decayRegion[(var19 + var12) * var11 + (var20 + var12 - 1) * var10 + var21 + var12] == -2) {
-                                            this.decayRegion[(var19 + var12) * var11 + (var20 + var12 - 1) * var10 + var21 + var12] = var17;
+                                        if (this.decayRegion[(var20 + var12) * var11 + (var21 + var12 - 1) * var10 + var22 + var12] == -2) {
+                                            this.decayRegion[(var20 + var12) * var11 + (var21 + var12 - 1) * var10 + var22 + var12] = var19;
                                         }
 
-                                        if (this.decayRegion[(var19 + var12) * var11 + (var20 + var12 + 1) * var10 + var21 + var12] == -2) {
-                                            this.decayRegion[(var19 + var12) * var11 + (var20 + var12 + 1) * var10 + var21 + var12] = var17;
+                                        if (this.decayRegion[(var20 + var12) * var11 + (var21 + var12 + 1) * var10 + var22 + var12] == -2) {
+                                            this.decayRegion[(var20 + var12) * var11 + (var21 + var12 + 1) * var10 + var22 + var12] = var19;
                                         }
 
-                                        if (this.decayRegion[(var19 + var12) * var11 + (var20 + var12) * var10 + (var21 + var12 - 1)] == -2) {
-                                            this.decayRegion[(var19 + var12) * var11 + (var20 + var12) * var10 + (var21 + var12 - 1)] = var17;
+                                        if (this.decayRegion[(var20 + var12) * var11 + (var21 + var12) * var10 + (var22 + var12 - 1)] == -2) {
+                                            this.decayRegion[(var20 + var12) * var11 + (var21 + var12) * var10 + (var22 + var12 - 1)] = var19;
                                         }
 
-                                        if (this.decayRegion[(var19 + var12) * var11 + (var20 + var12) * var10 + var21 + var12 + 1] == -2) {
-                                            this.decayRegion[(var19 + var12) * var11 + (var20 + var12) * var10 + var21 + var12 + 1] = var17;
+                                        if (this.decayRegion[(var20 + var12) * var11 + (var21 + var12) * var10 + var22 + var12 + 1] == -2) {
+                                            this.decayRegion[(var20 + var12) * var11 + (var21 + var12) * var10 + var22 + var12 + 1] = var19;
                                         }
                                     }
                                 }

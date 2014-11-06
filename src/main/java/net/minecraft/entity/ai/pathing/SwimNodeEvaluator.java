@@ -3,7 +3,7 @@ package net.minecraft.entity.ai.pathing;
 import net.minecraft.block.Block;
 import net.minecraft.block.material.Material;
 import net.minecraft.entity.Entity;
-import net.minecraft.util.math.BlockPos;
+import net.minecraft.util.math.BlockPos__Mutable;
 import net.minecraft.util.math.Direction;
 import net.minecraft.util.math.MathHelper;
 import net.minecraft.world.WorldView;
@@ -49,11 +49,12 @@ public class SwimNodeEvaluator extends NodeEvaluator {
     }
 
     private int getBlockingType(Entity var1, int var2, int var3, int var4) {
-        for (int var5 = var2; var5 < var2 + this.entityWidth; var5++) {
-            for (int var6 = var3; var6 < var3 + this.entityHeight; var6++) {
-                for (int var7 = var4; var7 < var4 + this.entityDepth; var7++) {
-                    BlockPos var8 = new BlockPos(var5, var6, var7);
-                    Block var9 = this.world.getBlockState(var8).getBlock();
+        BlockPos__Mutable var5 = new BlockPos__Mutable();
+
+        for (int var6 = var2; var6 < var2 + this.entityWidth; var6++) {
+            for (int var7 = var3; var7 < var3 + this.entityHeight; var7++) {
+                for (int var8 = var4; var8 < var4 + this.entityDepth; var8++) {
+                    Block var9 = this.world.getBlockState(var5.set(var6, var7, var8)).getBlock();
                     if (var9.getMaterial() != Material.WATER) {
                         return 0;
                     }

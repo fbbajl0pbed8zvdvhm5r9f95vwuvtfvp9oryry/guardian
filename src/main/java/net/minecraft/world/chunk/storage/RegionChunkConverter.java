@@ -2,7 +2,7 @@ package net.minecraft.world.chunk.storage;
 
 import net.minecraft.nbt.NbtCompound;
 import net.minecraft.nbt.NbtList;
-import net.minecraft.util.math.BlockPos;
+import net.minecraft.util.math.BlockPos__Mutable;
 import net.minecraft.world.biome.Biome;
 import net.minecraft.world.biome.source.BiomeSource;
 import net.minecraft.world.chunk.ChunkNibbleStorage;
@@ -64,38 +64,40 @@ public class RegionChunkConverter {
             if (!var6) {
                 byte[] var19 = new byte[4096];
                 ChunkNibbleStorage var21 = new ChunkNibbleStorage();
-                ChunkNibbleStorage var22 = new ChunkNibbleStorage();
                 ChunkNibbleStorage var23 = new ChunkNibbleStorage();
+                ChunkNibbleStorage var24 = new ChunkNibbleStorage();
 
-                for (int var24 = 0; var24 < 16; var24++) {
+                for (int var25 = 0; var25 < 16; var25++) {
                     for (int var12 = 0; var12 < 16; var12++) {
                         for (int var13 = 0; var13 < 16; var13++) {
-                            int var14 = var24 << 11 | var13 << 7 | var12 + (var5 << 4);
+                            int var14 = var25 << 11 | var13 << 7 | var12 + (var5 << 4);
                             byte var15 = var0.blocks[var14];
-                            var19[var12 << 8 | var13 << 4 | var24] = (byte)(var15 & 0xFF);
-                            var21.set(var24, var12, var13, var0.data.get(var24, var12 + (var5 << 4), var13));
-                            var22.set(var24, var12, var13, var0.skyLight.get(var24, var12 + (var5 << 4), var13));
-                            var23.set(var24, var12, var13, var0.blockLight.get(var24, var12 + (var5 << 4), var13));
+                            var19[var12 << 8 | var13 << 4 | var25] = (byte)(var15 & 0xFF);
+                            var21.set(var25, var12, var13, var0.data.get(var25, var12 + (var5 << 4), var13));
+                            var23.set(var25, var12, var13, var0.skyLight.get(var25, var12 + (var5 << 4), var13));
+                            var24.set(var25, var12, var13, var0.blockLight.get(var25, var12 + (var5 << 4), var13));
                         }
                     }
                 }
 
-                NbtCompound var25 = new NbtCompound();
-                var25.putByte("Y", (byte)(var5 & 0xFF));
-                var25.putByteArray("Blocks", var19);
-                var25.putByteArray("Data", var21.getData());
-                var25.putByteArray("SkyLight", var22.getData());
-                var25.putByteArray("BlockLight", var23.getData());
-                var16.addElement(var25);
+                NbtCompound var26 = new NbtCompound();
+                var26.putByte("Y", (byte)(var5 & 0xFF));
+                var26.putByteArray("Blocks", var19);
+                var26.putByteArray("Data", var21.getData());
+                var26.putByteArray("SkyLight", var23.getData());
+                var26.putByteArray("BlockLight", var24.getData());
+                var16.addElement(var26);
             }
         }
 
         var1.put("Sections", var16);
         byte[] var17 = new byte[256];
+        BlockPos__Mutable var18 = new BlockPos__Mutable();
 
-        for (int var18 = 0; var18 < 16; var18++) {
-            for (int var20 = 0; var20 < 16; var20++) {
-                var17[var20 << 4 | var18] = (byte)(var2.getBiome(new BlockPos(var0.chunkX << 4 | var18, 0, var0.chunkZ << 4 | var20), Biome.DEFAULT).id & 0xFF);
+        for (int var20 = 0; var20 < 16; var20++) {
+            for (int var22 = 0; var22 < 16; var22++) {
+                var18.set(var0.chunkX << 4 | var20, 0, var0.chunkZ << 4 | var22);
+                var17[var22 << 4 | var20] = (byte)(var2.getBiome(var18, Biome.DEFAULT).id & 0xFF);
             }
         }
 
