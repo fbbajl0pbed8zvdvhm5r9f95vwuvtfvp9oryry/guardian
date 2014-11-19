@@ -291,6 +291,10 @@ public class MathHelper {
         return new UUID(var1, var3);
     }
 
+    public static double inverseLerp(double var0, double var2, double var4) {
+        return (var0 - var2) / (var4 - var2);
+    }
+
     public static double fastAtan2(double var0, double var2) {
         double var4 = var2 * var2 + var0 * var0;
         if (Double.isNaN(var4)) {

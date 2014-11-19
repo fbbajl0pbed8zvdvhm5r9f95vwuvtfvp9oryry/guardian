@@ -1423,18 +1423,15 @@ public abstract class Entity implements CommandSource {
             if (!this.world.isClient && !var1.equals(this.lastPortalPos)) {
                 this.lastPortalPos = var1;
                 BlockPattern__Match var2 = Blocks.NETHER_PORTAL.findPortalShape(this.world, var1);
-                boolean var3 = var2.getForward().clockwiseY().getAxisDirection() == Direction__AxisDirection.NEGATIVE;
-                Vec3d var4 = var3 ? new Vec3d(var2.getTopLeftFront().offset(var2.getForward().counterClockwiseY())) : new Vec3d(var2.getTopLeftFront());
-                double var5;
-                if (var2.getForward().getAxis() == Direction__Axis.X) {
-                    var5 = this.z - var4.z;
-                } else {
-                    var5 = this.x - var4.x;
-                }
-
-                var5 /= var2.getWidth();
-                double var7 = (this.y - var2.getTopLeftFront().getY()) / var2.getHeight();
-                this.lastPortalOffset = new Vec3d(Math.abs(var5), Math.abs(var7), 0.0);
+                double var3 = var2.getForward().getAxis() == Direction__Axis.X ? var2.getTopLeftFront().getZ() : var2.getTopLeftFront().getX();
+                double var5 = var2.getForward().getAxis() == Direction__Axis.X ? this.z : this.x;
+                var5 = Math.abs(
+                    MathHelper.inverseLerp(
+                        var5 - (var2.getForward().clockwiseY().getAxisDirection() == Direction__AxisDirection.NEGATIVE ? 1 : 0), var3, var3 - var2.getWidth()
+                    )
+                );
+                double var7 = MathHelper.inverseLerp(this.y - 1.0, var2.getTopLeftFront().getY(), var2.getTopLeftFront().getY() - var2.getHeight());
+                this.lastPortalOffset = new Vec3d(var5, var7, 0.0);
                 this.lastPortalFacing = var2.getForward();
             }
 
