@@ -1428,18 +1428,15 @@ public abstract class Entity implements CommandSource {
             if (!this.world.isClient && !var1.equals(this.lastPortalBlockPos)) {
                 this.lastPortalBlockPos = var1;
                 class_2238 var2 = Blocks.NETHER_PORTAL.method_8848(this.world, var1);
-                boolean var3 = var2.method_9052().rotateYClockwise().method_10533() == class_2559.NEGATIVE;
-                Vec3d var4 = var3 ? new Vec3d(var2.method_9050().offset(var2.method_9052().rotateYCounterclockwise())) : new Vec3d(var2.method_9050());
-                double var5;
-                if (var2.method_9052().method_10538() == class_2558.X) {
-                    var5 = this.z - var4.z;
-                } else {
-                    var5 = this.x - var4.x;
-                }
-
-                var5 /= var2.method_9054();
-                double var7 = (this.y - var2.method_9050().getY()) / var2.method_9055();
-                this.lastPortalVec3d = new Vec3d(Math.abs(var5), Math.abs(var7), 0.0);
+                double var3 = var2.method_9052().method_10538() == class_2558.X ? var2.method_9050().getZ() : var2.method_9050().getX();
+                double var5 = var2.method_9052().method_10538() == class_2558.X ? this.z : this.x;
+                var5 = Math.abs(
+                    MathHelper.minusDiv(
+                        var5 - (var2.method_9052().rotateYClockwise().method_10533() == class_2559.NEGATIVE ? 1 : 0), var3, var3 - var2.method_9054()
+                    )
+                );
+                double var7 = MathHelper.minusDiv(this.y - 1.0, var2.method_9050().getY(), var2.method_9050().getY() - var2.method_9055());
+                this.lastPortalVec3d = new Vec3d(var5, var7, 0.0);
                 this.teleportDirection = var2.method_9052();
             }
 

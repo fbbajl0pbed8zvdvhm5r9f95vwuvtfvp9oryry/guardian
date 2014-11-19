@@ -33,9 +33,9 @@ public class Particle extends Entity {
         super(var1);
         this.setBounds(0.2F, 0.2F);
         this.updatePosition(var2, var4, var6);
-        this.prevTickX = var2;
-        this.prevTickY = var4;
-        this.prevTickZ = var6;
+        this.prevTickX = this.prevX = var2;
+        this.prevTickY = this.prevY = var4;
+        this.prevTickZ = this.prevZ = var6;
         this.red = this.green = this.blue = 1.0F;
         this.field_1725 = this.random.nextFloat() * 3.0F;
         this.field_1726 = this.random.nextFloat() * 3.0F;
