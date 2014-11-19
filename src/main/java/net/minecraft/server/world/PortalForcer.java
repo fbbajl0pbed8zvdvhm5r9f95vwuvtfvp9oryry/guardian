@@ -16,7 +16,6 @@ import net.minecraft.util.math.ChunkPos;
 import net.minecraft.util.math.Direction__Axis;
 import net.minecraft.util.math.Direction__AxisDirection;
 import net.minecraft.util.math.MathHelper;
-import net.minecraft.util.math.Vec3d;
 
 public class PortalForcer {
     private final ServerWorld world;
@@ -74,11 +73,11 @@ public class PortalForcer {
             var12.lastUseTime = this.world.getTime();
             var8 = false;
         } else {
-            BlockPos var29 = new BlockPos(var1);
+            BlockPos var30 = new BlockPos(var1);
 
             for (int var13 = -128; var13 <= 128; var13++) {
                 for (int var14 = -128; var14 <= 128; var14++) {
-                    BlockPos var15 = var29.add(var13, this.world.getDimensionHeight() - 1 - var29.getY(), var14);
+                    BlockPos var15 = var30.add(var13, this.world.getDimensionHeight() - 1 - var30.getY(), var14);
 
                     while (var15.getY() >= 0) {
                         BlockPos var16 = var15.down();
@@ -87,7 +86,7 @@ public class PortalForcer {
                                 var15 = var16;
                             }
 
-                            double var17 = var15.squaredDistanceTo(var29);
+                            double var17 = var15.squaredDistanceTo(var30);
                             if (var4 < 0.0 || var17 < var4) {
                                 var4 = var17;
                                 var9 = var15;
@@ -106,45 +105,49 @@ public class PortalForcer {
                 this.portalCacheKeys.add(var10);
             }
 
-            double var30 = var9.getX() + 0.5;
-            double var32 = var9.getY() + 0.5;
-            double var34 = var9.getZ() + 0.5;
+            double var31 = var9.getX() + 0.5;
+            double var33 = var9.getY() + 0.5;
+            double var35 = var9.getZ() + 0.5;
             BlockPattern__Match var18 = Blocks.NETHER_PORTAL.findPortalShape(this.world, var9);
             boolean var19 = var18.getForward().clockwiseY().getAxisDirection() == Direction__AxisDirection.NEGATIVE;
-            Vec3d var20 = var19 ? new Vec3d(var18.getTopLeftFront().offset(var18.getForward().counterClockwiseY())) : new Vec3d(var18.getTopLeftFront());
-            var32 = var18.getTopLeftFront().getY() - var1.getLastPortalOffset().y * var18.getHeight();
-            if (var18.getForward().getAxis() == Direction__Axis.X) {
-                var34 = var20.z - (1.0 - var1.getLastPortalOffset().z) * var18.getWidth();
-                var30 += var18.getForward().getOffsetX();
-            } else {
-                var30 = var20.x - (1.0 - var1.getLastPortalOffset().x) * var18.getWidth();
-                var34 += var18.getForward().getOffsetZ();
+            double var20 = var18.getForward().getAxis() == Direction__Axis.X ? var18.getTopLeftFront().getZ() : var18.getTopLeftFront().getX();
+            var33 = var18.getTopLeftFront().getY() + 1 - var1.getLastPortalOffset().y * var18.getHeight();
+            if (var19) {
+                var20++;
             }
 
-            float var21 = 0.0F;
+            if (var18.getForward().getAxis() == Direction__Axis.X) {
+                var31 += var18.getForward().getOffsetX();
+                var35 = var20 + (1.0 - var1.getLastPortalOffset().x) * var18.getWidth() * var18.getForward().clockwiseY().getAxisDirection().getOffset();
+            } else {
+                var31 = var20 + (1.0 - var1.getLastPortalOffset().x) * var18.getWidth() * var18.getForward().clockwiseY().getAxisDirection().getOffset();
+                var35 += var18.getForward().getOffsetZ();
+            }
+
             float var22 = 0.0F;
             float var23 = 0.0F;
             float var24 = 0.0F;
+            float var25 = 0.0F;
             if (var18.getForward().getOpposite() == var1.getLastPortalFacing()) {
-                var21 = 1.0F;
                 var22 = 1.0F;
-            } else if (var18.getForward().getOpposite() == var1.getLastPortalFacing().getOpposite()) {
-                var21 = -1.0F;
-                var22 = -1.0F;
-            } else if (var18.getForward().getOpposite() == var1.getLastPortalFacing().clockwiseY()) {
                 var23 = 1.0F;
-                var24 = -1.0F;
-            } else {
+            } else if (var18.getForward().getOpposite() == var1.getLastPortalFacing().getOpposite()) {
+                var22 = -1.0F;
                 var23 = -1.0F;
+            } else if (var18.getForward().getOpposite() == var1.getLastPortalFacing().clockwiseY()) {
                 var24 = 1.0F;
+                var25 = -1.0F;
+            } else {
+                var24 = -1.0F;
+                var25 = 1.0F;
             }
 
-            double var25 = var1.velocityX;
-            double var27 = var1.velocityZ;
-            var1.velocityX = var25 * var21 + var27 * var24;
-            var1.velocityZ = var25 * var23 + var27 * var22;
+            double var26 = var1.velocityX;
+            double var28 = var1.velocityZ;
+            var1.velocityX = var26 * var22 + var28 * var25;
+            var1.velocityZ = var26 * var24 + var28 * var23;
             var1.yaw = var2 - var1.getLastPortalFacing().getOpposite().getIdHorizontal() * 90 + var18.getForward().getIdHorizontal() * 90;
-            var1.setPositionAndAngles(var30, var32, var34, var1.yaw, var1.pitch);
+            var1.setPositionAndAngles(var31, var33, var35, var1.yaw, var1.pitch);
             return true;
         } else {
             return false;
@@ -320,7 +323,7 @@ public class PortalForcer {
     public void tick(long var1) {
         if (var1 % 100L == 0L) {
             Iterator var3 = this.portalCacheKeys.iterator();
-            long var4 = var1 - 600L;
+            long var4 = var1 - 300L;
 
             while (var3.hasNext()) {
                 Long var6 = (Long)var3.next();
