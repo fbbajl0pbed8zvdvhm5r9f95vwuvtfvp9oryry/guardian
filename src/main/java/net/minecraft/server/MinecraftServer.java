@@ -397,7 +397,7 @@ public abstract class MinecraftServer implements CommandSource, Runnable, Thread
                 this.timeReference = getTimeMillis();
                 long var1 = 0L;
                 this.serverMetadata.setDescription(new LiteralText(this.motd));
-                this.serverMetadata.method_8073(new class_2085("1.8.1-pre5", 47));
+                this.serverMetadata.method_8073(new class_2085("1.8.1", 47));
                 this.setServerMeta(this.serverMetadata);
 
                 while (this.running) {
@@ -734,7 +734,7 @@ public abstract class MinecraftServer implements CommandSource, Runnable, Thread
     }
 
     public String getVersion() {
-        return "1.8.1-pre5";
+        return "1.8.1";
     }
 
     @Environment(EnvType.SERVER)
