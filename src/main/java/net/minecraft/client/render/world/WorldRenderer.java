@@ -1911,10 +1911,10 @@ public class WorldRenderer implements WorldEventListener, ResourceReloadListener
                 this.world.playSound(var3, "mob.ghast.charge", 10.0F, (var5.nextFloat() - var5.nextFloat()) * 0.2F + 1.0F, false);
                 break;
             case 1008:
-                this.world.playSound(var3, "mob.ghast.fireball4", 10.0F, (var5.nextFloat() - var5.nextFloat()) * 0.2F + 1.0F, false);
+                this.world.playSound(var3, "mob.ghast.fireball", 10.0F, (var5.nextFloat() - var5.nextFloat()) * 0.2F + 1.0F, false);
                 break;
             case 1009:
-                this.world.playSound(var3, "mob.ghast.fireball4", 2.0F, (var5.nextFloat() - var5.nextFloat()) * 0.2F + 1.0F, false);
+                this.world.playSound(var3, "mob.ghast.fireball", 2.0F, (var5.nextFloat() - var5.nextFloat()) * 0.2F + 1.0F, false);
                 break;
             case 1010:
                 this.world.playSound(var3, "mob.zombie.wood", 2.0F, (var5.nextFloat() - var5.nextFloat()) * 0.2F + 1.0F, false);
