@@ -25,7 +25,7 @@ public class SpawnPointCommand extends AbstractCommand {
 
     @Override
     public void run(CommandSource var1, String[] var2) {
-        if (var2.length > 0 && var2.length < 4) {
+        if (var2.length > 1 && var2.length < 4) {
             throw new IncorrectUsageException("commands.spawnpoint.usage");
         }
 
