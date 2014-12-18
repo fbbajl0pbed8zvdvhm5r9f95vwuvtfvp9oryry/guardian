@@ -101,7 +101,7 @@ public class PaintingEntityRenderer extends EntityRenderer {
                 var32.method_9728(var24, var26, -var8, var18, var20);
                 var32.method_9728(var24, var26, var8, var17, var20);
                 var32.method_9728(var24, var25, var8, var17, var19);
-                var31.method_9927();
+                var31.draw();
             }
         }
     }

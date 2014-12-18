@@ -60,6 +60,28 @@ public class Stats {
     public static Stat TREASURE_FISHED = new SimpleStat("stat.treasureFished", new TranslatableText("stat.treasureFished")).addStat();
     public static Stat TIMES_TALKED_TO_VILLAGER = new SimpleStat("stat.talkedToVillager", new TranslatableText("stat.talkedToVillager")).addStat();
     public static Stat TRADED_WITH_VILLAGER = new SimpleStat("stat.tradedWithVillager", new TranslatableText("stat.tradedWithVillager")).addStat();
+    public static Stat CAKE_SLICES_EATEN = new SimpleStat("stat.cakeSlicesEaten", new TranslatableText("stat.cakeSlicesEaten")).addStat();
+    public static Stat CAULDRONS_FILLED = new SimpleStat("stat.cauldronFilled", new TranslatableText("stat.cauldronFilled")).addStat();
+    public static Stat CAULDRONS_USED = new SimpleStat("stat.cauldronUsed", new TranslatableText("stat.cauldronUsed")).addStat();
+    public static Stat ARMOR_CLEANED = new SimpleStat("stat.armorCleaned", new TranslatableText("stat.armorCleaned")).addStat();
+    public static Stat BANNER_CLEANED = new SimpleStat("stat.bannerCleaned", new TranslatableText("stat.bannerCleaned")).addStat();
+    public static Stat INTERACTIONS_WITH_BREWING_STAND = new SimpleStat("stat.brewingstandInteraction", new TranslatableText("stat.brewingstandInteraction"))
+        .addStat();
+    public static Stat INTERACTIONS_WITH_BEACON = new SimpleStat("stat.beaconInteraction", new TranslatableText("stat.beaconInteraction")).addStat();
+    public static Stat INTERACTIONS_WITH_DROPPER = new SimpleStat("stat.dropperInspected", new TranslatableText("stat.dropperInspected")).addStat();
+    public static Stat INTERACTIONS_WITH_HOPPER = new SimpleStat("stat.hopperInspected", new TranslatableText("stat.hopperInspected")).addStat();
+    public static Stat INTERACTIONS_WITH_DISPENSER = new SimpleStat("stat.dispenserInspected", new TranslatableText("stat.dispenserInspected")).addStat();
+    public static Stat NOTEBLOCK_PLAYED = new SimpleStat("stat.noteblockPlayed", new TranslatableText("stat.noteblockPlayed")).addStat();
+    public static Stat NOTEBLOCK_TUNED = new SimpleStat("stat.noteblockTuned", new TranslatableText("stat.noteblockTuned")).addStat();
+    public static Stat FLOWER_POTTED = new SimpleStat("stat.flowerPotted", new TranslatableText("stat.flowerPotted")).addStat();
+    public static Stat TRAPPED_CHEST_TRIGGERED = new SimpleStat("stat.trappedChestTriggered", new TranslatableText("stat.trappedChestTriggered")).addStat();
+    public static Stat ENDERCHEST_OPENED = new SimpleStat("stat.enderchestOpened", new TranslatableText("stat.enderchestOpened")).addStat();
+    public static Stat ITEM_ENCHANTED = new SimpleStat("stat.itemEnchanted", new TranslatableText("stat.itemEnchanted")).addStat();
+    public static Stat RECORD_PLAYED = new SimpleStat("stat.recordPlayed", new TranslatableText("stat.recordPlayed")).addStat();
+    public static Stat FURNACE_INTERACTION = new SimpleStat("stat.furnaceInteraction", new TranslatableText("stat.furnaceInteraction")).addStat();
+    public static Stat INTERACT_WITH_CRAFTING_TABLE = new SimpleStat("stat.craftingTableInteraction", new TranslatableText("stat.workbenchInteraction"))
+        .addStat();
+    public static Stat CHEST_OPENED = new SimpleStat("stat.chestOpened", new TranslatableText("stat.chestOpened")).addStat();
     public static final Stat[] BLOCK_STATS = new Stat[4096];
     public static final Stat[] CRAFTING_STATS = new Stat[32000];
     public static final Stat[] USED = new Stat[32000];

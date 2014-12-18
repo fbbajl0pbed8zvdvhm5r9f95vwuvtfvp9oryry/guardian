@@ -353,7 +353,7 @@ public class TextRenderer implements ResourceReloadListener {
                     var10.method_9742(this.x + var8, this.y + this.fontHeight / 2, 0.0);
                     var10.method_9742(this.x + var8, this.y + this.fontHeight / 2 - 1.0F, 0.0);
                     var10.method_9742(this.x, this.y + this.fontHeight / 2 - 1.0F, 0.0);
-                    var9.method_9927();
+                    var9.draw();
                     GlStateManager.enableTexture();
                 }
 
@@ -367,7 +367,7 @@ public class TextRenderer implements ResourceReloadListener {
                     var16.method_9742(this.x + var8, this.y + this.fontHeight, 0.0);
                     var16.method_9742(this.x + var8, this.y + this.fontHeight - 1.0F, 0.0);
                     var16.method_9742(this.x + var11, this.y + this.fontHeight - 1.0F, 0.0);
-                    var15.method_9927();
+                    var15.draw();
                     GlStateManager.enableTexture();
                 }
 

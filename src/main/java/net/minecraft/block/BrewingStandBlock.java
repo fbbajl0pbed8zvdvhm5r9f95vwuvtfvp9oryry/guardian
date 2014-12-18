@@ -16,6 +16,7 @@ import net.minecraft.item.Item;
 import net.minecraft.item.ItemStack;
 import net.minecraft.item.Items;
 import net.minecraft.screen.ScreenHandler;
+import net.minecraft.stat.Stats;
 import net.minecraft.state.StateManager;
 import net.minecraft.state.property.BooleanProperty;
 import net.minecraft.util.CommonI18n;
@@ -82,6 +83,7 @@ public class BrewingStandBlock extends BlockWithEntity {
         BlockEntity var9 = var1.getBlockEntity(var2);
         if (var9 instanceof BrewingStandBlockEntity) {
             var4.openInventory((BrewingStandBlockEntity)var9);
+            var4.incrementStat(Stats.INTERACTIONS_WITH_BREWING_STAND);
         }
 
         return true;

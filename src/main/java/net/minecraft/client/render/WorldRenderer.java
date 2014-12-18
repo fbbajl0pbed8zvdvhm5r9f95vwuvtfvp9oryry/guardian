@@ -246,14 +246,14 @@ public class WorldRenderer implements WorldEventListener, ResourceReloadListener
         if (this.vbo) {
             this.darkSkyBuffer = new VertexBuffer(this.skyVertexFormat);
             this.renderSkyHalf(var2, -16.0F, true);
-            var2.method_9752();
+            var2.end();
             var2.reset();
-            this.darkSkyBuffer.method_10329(var2.getByteBuffer(), var2.method_9757());
+            this.darkSkyBuffer.data(var2.getByteBuffer());
         } else {
             this.darkSkyList = GlAllocationUtils.genLists(1);
             GL11.glNewList(this.darkSkyList, 4864);
             this.renderSkyHalf(var2, -16.0F, true);
-            var1.method_9927();
+            var1.draw();
             GL11.glEndList();
         }
     }
@@ -273,14 +273,14 @@ public class WorldRenderer implements WorldEventListener, ResourceReloadListener
         if (this.vbo) {
             this.lightSkyBuffer = new VertexBuffer(this.skyVertexFormat);
             this.renderSkyHalf(var2, 16.0F, false);
-            var2.method_9752();
+            var2.end();
             var2.reset();
-            this.lightSkyBuffer.method_10329(var2.getByteBuffer(), var2.method_9757());
+            this.lightSkyBuffer.data(var2.getByteBuffer());
         } else {
             this.lightSkyList = GlAllocationUtils.genLists(1);
             GL11.glNewList(this.lightSkyList, 4864);
             this.renderSkyHalf(var2, 16.0F, false);
-            var1.method_9927();
+            var1.draw();
             GL11.glEndList();
         }
     }
@@ -322,15 +322,15 @@ public class WorldRenderer implements WorldEventListener, ResourceReloadListener
         if (this.vbo) {
             this.starsBuffer = new VertexBuffer(this.skyVertexFormat);
             this.renderStars(var2);
-            var2.method_9752();
+            var2.end();
             var2.reset();
-            this.starsBuffer.method_10329(var2.getByteBuffer(), var2.method_9757());
+            this.starsBuffer.data(var2.getByteBuffer());
         } else {
             this.starsList = GlAllocationUtils.genLists(1);
             GlStateManager.pushMatrix();
             GL11.glNewList(this.starsList, 4864);
             this.renderStars(var2);
-            var1.method_9927();
+            var1.draw();
             GL11.glEndList();
             GlStateManager.popMatrix();
         }
@@ -663,7 +663,7 @@ public class WorldRenderer implements WorldEventListener, ResourceReloadListener
         this.client.profiler.swap("culling");
         BlockPos var35 = new BlockPos(var13, var15 + var1.getEyeHeight(), var17);
         BuiltChunk var20 = this.chunks.getRenderedChunk(var35);
-        BlockPos var21 = new BlockPos(MathHelper.floor(var13) / 16 * 16, MathHelper.floor(var15) / 16 * 16, MathHelper.floor(var17) / 16 * 16);
+        BlockPos var21 = new BlockPos(MathHelper.floor(var13 / 16.0) * 16, MathHelper.floor(var15 / 16.0) * 16, MathHelper.floor(var17 / 16.0) * 16);
         this.needsTerrainUpdate = this.needsTerrainUpdate
             || !this.chunksToRebuild.isEmpty()
             || var1.x != this.lastCameraX
@@ -754,7 +754,7 @@ public class WorldRenderer implements WorldEventListener, ResourceReloadListener
 
         for (class_2424 var40 : this.visibleChunks) {
             BuiltChunk var43 = var40.field_10830;
-            if (var43.method_10173() || var43.method_21827() || var36.contains(var43)) {
+            if (var43.method_10173() || var36.contains(var43)) {
                 this.needsTerrainUpdate = true;
                 if (this.isInChunk(var21, var40.field_10830)) {
                     this.client.profiler.push("build near");
@@ -986,7 +986,7 @@ public class WorldRenderer implements WorldEventListener, ResourceReloadListener
             var2.method_9728(-100.0, -100.0, 100.0, 0.0, 16.0);
             var2.method_9728(100.0, -100.0, 100.0, 16.0, 16.0);
             var2.method_9728(100.0, -100.0, -100.0, 16.0, 0.0);
-            var1.method_9927();
+            var1.draw();
             GlStateManager.popMatrix();
         }
 
@@ -1068,7 +1068,7 @@ public class WorldRenderer implements WorldEventListener, ResourceReloadListener
                     var24.method_9742(var16 * 120.0F, var17 * 120.0F, -var17 * 40.0F * var25[3]);
                 }
 
-                var23.method_9927();
+                var23.draw();
                 GlStateManager.popMatrix();
                 GlStateManager.shadeModel(7424);
             }
@@ -1091,7 +1091,7 @@ public class WorldRenderer implements WorldEventListener, ResourceReloadListener
             var24.method_9728(var35, 100.0, -var35, 1.0, 0.0);
             var24.method_9728(var35, 100.0, var35, 1.0, 1.0);
             var24.method_9728(-var35, 100.0, var35, 0.0, 1.0);
-            var23.method_9927();
+            var23.draw();
             var35 = 20.0F;
             this.textureManager.bindTexture(MOON_PHASES);
             int var39 = this.world.getMoonPhase();
@@ -1106,7 +1106,7 @@ public class WorldRenderer implements WorldEventListener, ResourceReloadListener
             var24.method_9728(var35, -100.0, var35, var18, var21);
             var24.method_9728(var35, -100.0, -var35, var18, var19);
             var24.method_9728(-var35, -100.0, -var35, var20, var19);
-            var23.method_9927();
+            var23.draw();
             GlStateManager.disableTexture();
             float var22 = this.world.method_3707(var1) * var26;
             if (var22 > 0.0F) {
@@ -1172,7 +1172,7 @@ public class WorldRenderer implements WorldEventListener, ResourceReloadListener
                 var24.method_9742(-1.0, -1.0, 1.0);
                 var24.method_9742(1.0, -1.0, 1.0);
                 var24.method_9742(1.0, -1.0, -1.0);
-                var23.method_9927();
+                var23.draw();
             }
 
             if (this.world.dimension.hasGround()) {
@@ -1244,7 +1244,7 @@ public class WorldRenderer implements WorldEventListener, ResourceReloadListener
                     }
                 }
 
-                var6.method_9927();
+                var6.draw();
                 GlStateManager.color(1.0F, 1.0F, 1.0F, 1.0F);
                 GlStateManager.disableBlend();
                 GlStateManager.enableCull();
@@ -1489,7 +1489,7 @@ public class WorldRenderer implements WorldEventListener, ResourceReloadListener
                         }
                     }
 
-                    var4.method_9927();
+                    var4.draw();
                 }
             }
         }
@@ -1501,16 +1501,18 @@ public class WorldRenderer implements WorldEventListener, ResourceReloadListener
 
     public void updateChunks(long var1) {
         this.needsTerrainUpdate = this.needsTerrainUpdate | this.chunkBuilder.upload(var1);
-        Iterator var3 = this.chunksToRebuild.iterator();
+        if (!this.chunksToRebuild.isEmpty()) {
+            Iterator var3 = this.chunksToRebuild.iterator();
 
-        while (var3.hasNext()) {
-            BuiltChunk var4 = (BuiltChunk)var3.next();
-            if (!this.chunkBuilder.send(var4)) {
-                break;
+            for (int var4 = Math.min(this.client.options.field_22365, 1); var3.hasNext() && var4 > 0; var4--) {
+                BuiltChunk var5 = (BuiltChunk)var3.next();
+                if (!this.chunkBuilder.send(var5)) {
+                    break;
+                }
+
+                var5.method_10162(false);
+                var3.remove();
             }
-
-            var4.method_10162(false);
-            var3.remove();
         }
     }
 
@@ -1610,7 +1612,7 @@ public class WorldRenderer implements WorldEventListener, ResourceReloadListener
                 }
             }
 
-            var3.method_9927();
+            var3.draw();
             var4.offset(0.0, 0.0, 0.0);
             GlStateManager.enableCull();
             GlStateManager.disableAlphaTest();
@@ -1681,7 +1683,7 @@ public class WorldRenderer implements WorldEventListener, ResourceReloadListener
                 }
             }
 
-            var1.method_9927();
+            var1.draw();
             var2.offset(0.0, 0.0, 0.0);
             this.postDrawBlockDamage();
         }
@@ -1725,7 +1727,7 @@ public class WorldRenderer implements WorldEventListener, ResourceReloadListener
         var3.method_9742(var0.maxX, var0.minY, var0.maxZ);
         var3.method_9742(var0.minX, var0.minY, var0.maxZ);
         var3.method_9742(var0.minX, var0.minY, var0.minZ);
-        var2.method_9927();
+        var2.draw();
         var3.method_9737(3);
         if (var1 != -1) {
             var3.method_21807(var1);
@@ -1736,7 +1738,7 @@ public class WorldRenderer implements WorldEventListener, ResourceReloadListener
         var3.method_9742(var0.maxX, var0.maxY, var0.maxZ);
         var3.method_9742(var0.minX, var0.maxY, var0.maxZ);
         var3.method_9742(var0.minX, var0.maxY, var0.minZ);
-        var2.method_9927();
+        var2.draw();
         var3.method_9737(1);
         if (var1 != -1) {
             var3.method_21807(var1);
@@ -1750,7 +1752,7 @@ public class WorldRenderer implements WorldEventListener, ResourceReloadListener
         var3.method_9742(var0.maxX, var0.maxY, var0.maxZ);
         var3.method_9742(var0.minX, var0.minY, var0.maxZ);
         var3.method_9742(var0.minX, var0.maxY, var0.maxZ);
-        var2.method_9927();
+        var2.draw();
     }
 
     private void updateBlock(int var1, int var2, int var3, int var4, int var5, int var6) {

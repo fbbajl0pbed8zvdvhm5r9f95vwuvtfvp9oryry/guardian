@@ -13,21 +13,21 @@ public class Window {
     private int height;
     private int scaleFactor;
 
-    public Window(MinecraftClient var1, int var2, int var3) {
-        this.width = var2;
-        this.height = var3;
+    public Window(MinecraftClient var1) {
+        this.width = var1.width;
+        this.height = var1.height;
         this.scaleFactor = 1;
-        boolean var4 = var1.forcesUnicodeFont();
-        int var5 = var1.options.guiScale;
-        if (var5 == 0) {
-            var5 = 1000;
+        boolean var2 = var1.forcesUnicodeFont();
+        int var3 = var1.options.guiScale;
+        if (var3 == 0) {
+            var3 = 1000;
         }
 
-        while (this.scaleFactor < var5 && this.width / (this.scaleFactor + 1) >= 320 && this.height / (this.scaleFactor + 1) >= 240) {
+        while (this.scaleFactor < var3 && this.width / (this.scaleFactor + 1) >= 320 && this.height / (this.scaleFactor + 1) >= 240) {
             this.scaleFactor++;
         }
 
-        if (var4 && this.scaleFactor % 2 != 0 && this.scaleFactor != 1) {
+        if (var2 && this.scaleFactor % 2 != 0 && this.scaleFactor != 1) {
             this.scaleFactor--;
         }
 

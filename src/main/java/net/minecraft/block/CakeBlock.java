@@ -8,6 +8,7 @@ import net.minecraft.client.render.RenderLayer;
 import net.minecraft.entity.player.PlayerEntity;
 import net.minecraft.item.Item;
 import net.minecraft.item.Items;
+import net.minecraft.stat.Stats;
 import net.minecraft.state.StateManager;
 import net.minecraft.state.property.IntProperty;
 import net.minecraft.util.math.BlockPos;
@@ -77,6 +78,7 @@ public class CakeBlock extends Block {
 
     private void onCakeConsuming(World var1, BlockPos var2, BlockState var3, PlayerEntity var4) {
         if (var4.canConsume(false)) {
+            var4.incrementStat(Stats.CAKE_SLICES_EATEN);
             var4.getHungerManager().add(2, 0.1F);
             int var5 = (Integer)var3.get(BITES);
             if (var5 < 6) {

@@ -445,7 +445,7 @@ public abstract class Screen extends DrawableHelper implements IdentifiableBoole
         var3.method_9728(this.width, this.height, 0.0, this.width / var4, this.height / var4 + var1);
         var3.method_9728(this.width, 0.0, 0.0, this.width / var4, var1);
         var3.method_9728(0.0, 0.0, 0.0, 0.0, var1);
-        var2.method_9927();
+        var2.draw();
     }
 
     public boolean shouldPauseGame() {

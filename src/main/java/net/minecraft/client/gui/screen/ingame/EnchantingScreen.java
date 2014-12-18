@@ -86,7 +86,7 @@ public class EnchantingScreen extends HandledScreen {
         GlStateManager.matrixMode(5889);
         GlStateManager.pushMatrix();
         GlStateManager.loadIdentity();
-        Window var6 = new Window(this.client, this.client.width, this.client.height);
+        Window var6 = new Window(this.client);
         GlStateManager.viewport(
             (var6.getWidth() - 320) / 2 * var6.getScaleFactor(),
             (var6.getHeight() - 240) / 2 * var6.getScaleFactor(),

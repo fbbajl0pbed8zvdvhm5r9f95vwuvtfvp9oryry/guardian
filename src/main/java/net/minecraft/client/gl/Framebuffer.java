@@ -205,7 +205,7 @@ public class Framebuffer {
             var9.method_9728(var4, var5, 0.0, var6, 0.0);
             var9.method_9728(var4, 0.0, 0.0, var6, var7);
             var9.method_9728(0.0, 0.0, 0.0, 0.0, var7);
-            var8.method_9927();
+            var8.draw();
             this.endRead();
             GlStateManager.depthMask(true);
             GlStateManager.colorMask(true, true, true, true);

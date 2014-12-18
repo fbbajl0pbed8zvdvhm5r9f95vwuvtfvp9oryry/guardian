@@ -20,7 +20,6 @@ import net.minecraft.class_2418;
 import net.minecraft.class_2419;
 import net.minecraft.class_2420;
 import net.minecraft.class_2421;
-import net.minecraft.class_4987;
 import org.lwjgl.opengl.GL11;
 
 /**
@@ -54,7 +53,6 @@ public class GlStateManager {
     private static class_2406 field_10725 = new class_2406(32826);
     private static class_2410 field_10726 = new class_2410(null);
     private static class_2408 field_10727 = new class_2408();
-    private static class_4987 field_22410 = new class_4987(null);
 
     /**
      * Pushes the attribute stack
@@ -478,13 +476,7 @@ public class GlStateManager {
      * Sets the viewport
      */
     public static void viewport(int var0, int var1, int var2, int var3) {
-        if (var0 != field_22410.field_22411 || var1 != field_22410.field_22412 || var2 != field_22410.field_22413 || var3 != field_22410.field_22414) {
-            field_22410.field_22411 = var0;
-            field_22410.field_22412 = var1;
-            field_22410.field_22413 = var2;
-            field_22410.field_22414 = var3;
-            GL11.glViewport(var0, var1, var2, var3);
-        }
+        GL11.glViewport(var0, var1, var2, var3);
     }
 
     /**

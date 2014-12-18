@@ -114,21 +114,21 @@ public class DelegatingRealmsSimpleScrolledSelectionListWidget extends ListWidge
                 var7.method_9728(var5, this.yEnd, 0.0, 1.0, 1.0);
                 var7.method_9728(var5, this.yStart, 0.0, 1.0, 0.0);
                 var7.method_9728(var4, this.yStart, 0.0, 0.0, 0.0);
-                var6.method_9927();
+                var6.draw();
                 var7.method_21806();
                 var7.method_21800(8421504, 255);
                 var7.method_9728(var4, var13 + var12, 0.0, 0.0, 1.0);
                 var7.method_9728(var5, var13 + var12, 0.0, 1.0, 1.0);
                 var7.method_9728(var5, var13, 0.0, 1.0, 0.0);
                 var7.method_9728(var4, var13, 0.0, 0.0, 0.0);
-                var6.method_9927();
+                var6.draw();
                 var7.method_21806();
                 var7.method_21800(12632256, 255);
                 var7.method_9728(var4, var13 + var12 - 1, 0.0, 0.0, 1.0);
                 var7.method_9728(var5 - 1, var13 + var12 - 1, 0.0, 1.0, 1.0);
                 var7.method_9728(var5 - 1, var13, 0.0, 1.0, 0.0);
                 var7.method_9728(var4, var13, 0.0, 0.0, 0.0);
-                var6.method_9927();
+                var6.draw();
             }
 
             this.renderDecorations(var1, var2);

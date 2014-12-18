@@ -33,7 +33,12 @@ public abstract class EntityRenderer {
     }
 
     public boolean shouldRender(Entity var1, CameraView var2, double var3, double var5, double var7) {
-        return var1.shouldRender(var3, var5, var7) && (var1.ignoreCameraFrustum || var2.isBoxInFrustum(var1.getBoundingBox()));
+        Box var9 = var1.getBoundingBox();
+        if (var9.isInvalid() || var9.getAverage() == 0.0) {
+            var9 = new Box(var1.x - 2.0, var1.y - 2.0, var1.z - 2.0, var1.x + 2.0, var1.y + 2.0, var1.z + 2.0);
+        }
+
+        return var1.shouldRender(var3, var5, var7) && (var1.ignoreCameraFrustum || var2.isBoxInFrustum(var9));
     }
 
     public void render(Entity var1, double var2, double var4, double var6, float var8, float var9) {
@@ -121,7 +126,7 @@ public abstract class EntityRenderer {
             var20++;
         }
 
-        var13.method_9927();
+        var13.draw();
         GlStateManager.popMatrix();
         GlStateManager.enableLighting();
     }
@@ -164,7 +169,7 @@ public abstract class EntityRenderer {
             }
         }
 
-        var30.method_9927();
+        var30.draw();
         GlStateManager.color(1.0F, 1.0F, 1.0F, 1.0F);
         GlStateManager.disableBlend();
         GlStateManager.depthMask(true);
@@ -242,7 +247,7 @@ public abstract class EntityRenderer {
         var8.method_9742(var0.maxX, var0.maxY, var0.maxZ);
         var8.method_9742(var0.maxX, var0.minY, var0.maxZ);
         var8.offset(0.0, 0.0, 0.0);
-        var7.method_9927();
+        var7.draw();
         GlStateManager.enableTexture();
     }
 
@@ -298,7 +303,7 @@ public abstract class EntityRenderer {
             var16.method_9742(-var18 - 1, 8 + var17, 0.0);
             var16.method_9742(var18 + 1, 8 + var17, 0.0);
             var16.method_9742(var18 + 1, -1 + var17, 0.0);
-            var15.method_9927();
+            var15.draw();
             GlStateManager.enableTexture();
             var12.draw(var2, -var12.getStringWidth(var2) / 2, var17, 553648127);
             GlStateManager.enableDepthTest();

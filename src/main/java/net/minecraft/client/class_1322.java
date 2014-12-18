@@ -49,7 +49,7 @@ class class_1322 extends ListWidget {
         var10.method_9728(var1 + 18, var2 + 18, SuperflatPresetScreen.method_6748(this.field_5089), (var3 + 18) * 0.0078125F, (var4 + 18) * 0.0078125F);
         var10.method_9728(var1 + 18, var2 + 0, SuperflatPresetScreen.method_6749(this.field_5089), (var3 + 18) * 0.0078125F, (var4 + 0) * 0.0078125F);
         var10.method_9728(var1 + 0, var2 + 0, SuperflatPresetScreen.method_6750(this.field_5089), (var3 + 0) * 0.0078125F, (var4 + 0) * 0.0078125F);
-        var9.method_9927();
+        var9.draw();
     }
 
     @Override

@@ -420,7 +420,7 @@ public abstract class LivingEntityRenderer extends EntityRenderer {
                     var15.method_9742(-var16 - 1, 8.0, 0.0);
                     var15.method_9742(var16 + 1, 8.0, 0.0);
                     var15.method_9742(var16 + 1, -1.0, 0.0);
-                    var14.method_9927();
+                    var14.draw();
                     GlStateManager.enableTexture();
                     GlStateManager.depthMask(true);
                     var13.draw(var11, -var13.getStringWidth(var11) / 2, 0, 553648127);

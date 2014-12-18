@@ -166,6 +166,7 @@ import net.minecraft.stat.StatHandler;
 import net.minecraft.text.LiteralText;
 import net.minecraft.util.Identifier;
 import net.minecraft.util.MetadataSerializer;
+import net.minecraft.util.MetricsData;
 import net.minecraft.util.ThreadExecutor;
 import net.minecraft.util.Util;
 import net.minecraft.util.crash.CrashException;
@@ -264,6 +265,8 @@ public class MinecraftClient implements ThreadExecutor, Snoopable {
     public boolean focused;
     long sysTime = getTime();
     private int joinPlayerCounter;
+    public final MetricsData metricsData = new MetricsData();
+    long nanoTime = System.nanoTime();
     private final boolean is64Bit;
     private final boolean isDemo;
     private ClientConnection clientConnection;
@@ -501,7 +504,7 @@ public class MinecraftClient implements ThreadExecutor, Snoopable {
 
     private void setPixelFormat() {
         Display.setResizable(true);
-        Display.setTitle("Minecraft 1.8.1");
+        Display.setTitle("Minecraft 1.8.2-pre1");
 
         try {
             Display.create(new PixelFormat().withDepthBits(24));
@@ -679,7 +682,7 @@ public class MinecraftClient implements ThreadExecutor, Snoopable {
     }
 
     private void loadLogo(TextureManager var1) {
-        Window var2 = new Window(this, this.width, this.height);
+        Window var2 = new Window(this);
         int var3 = var2.getScaleFactor();
         Framebuffer var4 = new Framebuffer(var2.getWidth() * var3, var2.getHeight() * var3, true);
         var4.bind(false);
@@ -713,7 +716,7 @@ public class MinecraftClient implements ThreadExecutor, Snoopable {
         var7.method_9728(this.width, this.height, 0.0, 0.0, 0.0);
         var7.method_9728(this.width, 0.0, 0.0, 0.0, 0.0);
         var7.method_9728(0.0, 0.0, 0.0, 0.0, 0.0);
-        var6.method_9927();
+        var6.draw();
         GlStateManager.color(1.0F, 1.0F, 1.0F, 1.0F);
         var7.method_21807(16777215);
         short var8 = 256;
@@ -737,7 +740,7 @@ public class MinecraftClient implements ThreadExecutor, Snoopable {
         var9.method_9728(var1 + var5, var2 + var6, 0.0, (var3 + var5) * var7, (var4 + var6) * var8);
         var9.method_9728(var1 + var5, var2 + 0, 0.0, (var3 + var5) * var7, (var4 + 0) * var8);
         var9.method_9728(var1 + 0, var2 + 0, 0.0, (var3 + 0) * var7, (var4 + 0) * var8);
-        Tessellator.getInstance().method_9927();
+        Tessellator.getInstance().draw();
     }
 
     public LevelStorageAccess getCurrentSave() {
@@ -763,7 +766,7 @@ public class MinecraftClient implements ThreadExecutor, Snoopable {
         this.currentScreen = var1;
         if (var1 != null) {
             this.grabMouse();
-            Window var2 = new Window(this, this.width, this.height);
+            Window var2 = new Window(this);
             int var3 = var2.getWidth();
             int var4 = var2.getHeight();
             var1.init(this, var3, var4);
@@ -824,12 +827,12 @@ public class MinecraftClient implements ThreadExecutor, Snoopable {
         this.profiler.push("scheduledExecutables");
         synchronized (this.tasks) {
             while (!this.tasks.isEmpty()) {
-                ((FutureTask)this.tasks.poll()).run();
+                Util.executeTask((FutureTask)this.tasks.poll(), LOGGER);
             }
         }
 
         this.profiler.pop();
-        long var7 = System.nanoTime();
+        long var9 = System.nanoTime();
         this.profiler.push("tick");
 
         for (int var3 = 0; var3 < this.ticker.ticksThisFrame; var3++) {
@@ -837,7 +840,7 @@ public class MinecraftClient implements ThreadExecutor, Snoopable {
         }
 
         this.profiler.swap("preRenderErrors");
-        long var8 = System.nanoTime() - var7;
+        long var10 = System.nanoTime() - var9;
         this.setGlErrorMessage("Pre render");
         this.profiler.swap("sound");
         this.soundManager.updateListenerPosition(this.player, this.ticker.tickDelta);
@@ -866,7 +869,7 @@ public class MinecraftClient implements ThreadExecutor, Snoopable {
             }
 
             this.profiler.enabled = true;
-            this.drawProfilerResults(var8);
+            this.drawProfilerResults(var10);
         } else {
             this.profiler.enabled = false;
             this.debugTime = System.nanoTime();
@@ -894,6 +897,9 @@ public class MinecraftClient implements ThreadExecutor, Snoopable {
         this.setGlErrorMessage("Post render");
         this.fpsCounter++;
         this.paused = this.isInSingleplayer() && this.currentScreen != null && this.currentScreen.shouldPauseGame() && !this.server.isPublished();
+        long var5 = System.nanoTime();
+        this.metricsData.pushSample(var5 - this.nanoTime);
+        this.nanoTime = var5;
 
         while (getTime() >= this.time + 1000L) {
             currentFps = this.fpsCounter;
@@ -1024,7 +1030,7 @@ public class MinecraftClient implements ThreadExecutor, Snoopable {
             var6.method_9742(var8 - var7 * 1.1F, var9 + var7 * 2, 0.0);
             var6.method_9742(var8 + var7 * 1.1F, var9 + var7 * 2, 0.0);
             var6.method_9742(var8 + var7 * 1.1F, var9 - var7 * 0.6F - 16.0F, 0.0);
-            var5.method_9927();
+            var5.draw();
             GlStateManager.disableBlend();
             double var10 = 0.0;
 
@@ -1042,7 +1048,7 @@ public class MinecraftClient implements ThreadExecutor, Snoopable {
                     var6.method_9742(var8 + var17, var9 - var18, 0.0);
                 }
 
-                var5.method_9927();
+                var5.draw();
                 var6.method_9737(5);
                 var6.method_21807((var13.method_2361() & 16711422) >> 1);
 
@@ -1054,7 +1060,7 @@ public class MinecraftClient implements ThreadExecutor, Snoopable {
                     var6.method_9742(var8 + var33, var9 - var34 + 10.0F, 0.0);
                 }
 
-                var5.method_9927();
+                var5.draw();
                 var10 += var13.field_3095;
             }
 
@@ -1278,7 +1284,7 @@ public class MinecraftClient implements ThreadExecutor, Snoopable {
         this.width = Math.max(1, var1);
         this.height = Math.max(1, var2);
         if (this.currentScreen != null) {
-            Window var3 = new Window(this, var1, var2);
+            Window var3 = new Window(this);
             this.currentScreen.resize(this, var3.getWidth(), var3.getHeight());
         }
 
@@ -1344,8 +1350,8 @@ public class MinecraftClient implements ThreadExecutor, Snoopable {
                     this.currentScreen.tick();
                 } catch (Throwable var6) {
                     CrashReport var12 = CrashReport.create(var6, "Ticking screen");
-                    CrashReportSection var17 = var12.addElement("Affected screen");
-                    var17.add("Screen name", new class_4727(this));
+                    CrashReportSection var16 = var12.addElement("Affected screen");
+                    var16.add("Screen name", new class_4727(this));
                     throw new CrashException(var12);
                 }
             }
@@ -1458,8 +1464,7 @@ public class MinecraftClient implements ThreadExecutor, Snoopable {
                         }
 
                         if (var9 == 33 && Keyboard.isKeyDown(61)) {
-                            boolean var14 = Keyboard.isKeyDown(42) | Keyboard.isKeyDown(54);
-                            this.options.setOption(GameOption.RENDER_DISTANCE, var14 ? -1 : 1);
+                            this.options.setOption(GameOption.RENDER_DISTANCE, Screen.hasShiftDown() ? -1 : 1);
                         }
 
                         if (var9 == 30 && Keyboard.isKeyDown(61)) {
@@ -1487,6 +1492,7 @@ public class MinecraftClient implements ThreadExecutor, Snoopable {
                         if (var9 == 61) {
                             this.options.debugEnabled = !this.options.debugEnabled;
                             this.options.debugProfilerEnabled = Screen.hasShiftDown();
+                            this.options.debugFpsEnabled = Screen.hasAltDown();
                         }
 
                         if (this.options.togglePerspectiveKey.wasPressed()) {
@@ -1500,6 +1506,8 @@ public class MinecraftClient implements ThreadExecutor, Snoopable {
                             } else if (this.options.perspective == 1) {
                                 this.gameRenderer.onCameraEntitySet(null);
                             }
+
+                            this.worldRenderer.scheduleTerrainUpdate();
                         }
 
                         if (this.options.smoothCameraKey.wasPressed()) {
@@ -1512,9 +1520,9 @@ public class MinecraftClient implements ThreadExecutor, Snoopable {
                             this.handleProfilerKeyPress(0);
                         }
 
-                        for (int var15 = 0; var15 < 9; var15++) {
-                            if (var9 == 2 + var15) {
-                                this.handleProfilerKeyPress(var15 + 1);
+                        for (int var14 = 0; var14 < 9; var14++) {
+                            if (var9 == 2 + var14) {
+                                this.handleProfilerKeyPress(var14 + 1);
                             }
                         }
                     }
@@ -1633,15 +1641,15 @@ public class MinecraftClient implements ThreadExecutor, Snoopable {
                 try {
                     this.world.tick();
                 } catch (Throwable var8) {
-                    CrashReport var16 = CrashReport.create(var8, "Exception in world tick");
+                    CrashReport var15 = CrashReport.create(var8, "Exception in world tick");
                     if (this.world == null) {
-                        CrashReportSection var18 = var16.addElement("Affected level");
-                        var18.add("Problem", "Level is null!");
+                        CrashReportSection var17 = var15.addElement("Affected level");
+                        var17.add("Problem", "Level is null!");
                     } else {
-                        this.world.addToCrashReport(var16);
+                        this.world.addToCrashReport(var15);
                     }
 
-                    throw new CrashException(var16);
+                    throw new CrashException(var15);
                 }
             }
 
@@ -2348,11 +2356,15 @@ public class MinecraftClient implements ThreadExecutor, Snoopable {
         return currentFps;
     }
 
+    public MetricsData getMetricsData() {
+        return this.metricsData;
+    }
+
     public static Map getSessionInfoMap() {
         HashMap var0 = Maps.newHashMap();
         var0.put("X-Minecraft-Username", getInstance().getSession().getUsername());
         var0.put("X-Minecraft-UUID", getInstance().getSession().getUuid());
-        var0.put("X-Minecraft-Version", "1.8.1");
+        var0.put("X-Minecraft-Version", "1.8.2-pre1");
         return var0;
     }
 }

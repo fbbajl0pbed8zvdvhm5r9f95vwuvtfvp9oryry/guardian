@@ -17,8 +17,9 @@ public class Tessellator {
         this.buffer = new BufferBuilder(var1);
     }
 
-    public int method_9927() {
-        return this.renderer.method_9763(this.buffer, this.buffer.method_9752());
+    public void draw() {
+        this.buffer.end();
+        this.renderer.draw(this.buffer);
     }
 
     public BufferBuilder getBuffer() {

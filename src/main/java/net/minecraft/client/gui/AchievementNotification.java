@@ -53,7 +53,7 @@ public class AchievementNotification extends DrawableHelper {
         GlStateManager.loadIdentity();
         this.width = this.client.width;
         this.height = this.client.height;
-        Window var1 = new Window(this.client, this.client.width, this.client.height);
+        Window var1 = new Window(this.client);
         this.width = var1.getWidth();
         this.height = var1.getHeight();
         GlStateManager.clear(256);

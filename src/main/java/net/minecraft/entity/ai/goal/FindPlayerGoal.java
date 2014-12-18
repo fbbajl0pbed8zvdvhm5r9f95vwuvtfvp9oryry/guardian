@@ -56,6 +56,10 @@ public class FindPlayerGoal extends Goal {
             return false;
         }
 
+        if (var1 instanceof PlayerEntity && ((PlayerEntity)var1).abilities.invulnerable) {
+            return false;
+        }
+
         AbstractTeam var2 = this.mob.getScoreboardTeam();
         AbstractTeam var3 = var1.getScoreboardTeam();
         if (var2 != null && var3 == var2) {

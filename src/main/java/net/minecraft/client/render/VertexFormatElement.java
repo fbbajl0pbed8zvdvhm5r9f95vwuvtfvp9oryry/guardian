@@ -14,7 +14,6 @@ public class VertexFormatElement {
     private final class_2525 field_11233;
     private int index;
     private int count;
-    private int field_22420;
 
     public VertexFormatElement(int var1, class_2524 var2, class_2525 var3, int var4) {
         if (!this.method_10348(var1, var3)) {
@@ -27,15 +26,6 @@ public class VertexFormatElement {
         this.field_11232 = var2;
         this.index = var1;
         this.count = var4;
-        this.field_22420 = 0;
-    }
-
-    public void method_21829(int var1) {
-        this.field_22420 = var1;
-    }
-
-    public int method_21828() {
-        return this.field_22420;
     }
 
     private final boolean method_10348(int var1, class_2525 var2) {
@@ -83,8 +73,6 @@ public class VertexFormatElement {
                 return false;
             } else if (this.index != var2.index) {
                 return false;
-            } else if (this.field_22420 != var2.field_22420) {
-                return false;
             } else {
                 return this.field_11232 != var2.field_11232 ? false : this.field_11233 == var2.field_11233;
             }
@@ -98,8 +86,7 @@ public class VertexFormatElement {
         int var1 = this.field_11232.hashCode();
         var1 = 31 * var1 + this.field_11233.hashCode();
         var1 = 31 * var1 + this.index;
-        var1 = 31 * var1 + this.count;
-        return 31 * var1 + this.field_22420;
+        return 31 * var1 + this.count;
     }
 }
 

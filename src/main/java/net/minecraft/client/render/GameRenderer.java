@@ -886,7 +886,7 @@ public class GameRenderer implements ResourceReloadListener {
         this.client.profiler.pop();
         if (!this.client.skipGameRender) {
             anaglyphEnabled = this.client.options.anaglyph3d;
-            Window var13 = new Window(this.client, this.client.width, this.client.height);
+            Window var13 = new Window(this.client);
             int var14 = var13.getWidth();
             int var16 = var13.getHeight();
             int var18 = Mouse.getX() * var14 / this.client.width;
@@ -946,7 +946,7 @@ public class GameRenderer implements ResourceReloadListener {
 
     public void renderStreamIndicator(float var1) {
         this.setupHudMatrixMode();
-        this.client.inGameHud.renderStreamIndicator(new Window(this.client, this.client.width, this.client.height));
+        this.client.inGameHud.renderStreamIndicator(new Window(this.client));
     }
 
     private boolean shouldRenderBlockOutline() {
@@ -1322,7 +1322,7 @@ public class GameRenderer implements ResourceReloadListener {
                             if (var4.getBiomeSource().method_3852(var32, var27) >= 0.15F) {
                                 if (var18 != 0) {
                                     if (var18 >= 0) {
-                                        var8.method_9927();
+                                        var8.draw();
                                     }
 
                                     var18 = 0;
@@ -1349,7 +1349,7 @@ public class GameRenderer implements ResourceReloadListener {
                             } else {
                                 if (var18 != 1) {
                                     if (var18 >= 0) {
-                                        var8.method_9927();
+                                        var8.draw();
                                     }
 
                                     var18 = 1;
@@ -1388,7 +1388,7 @@ public class GameRenderer implements ResourceReloadListener {
             }
 
             if (var18 >= 0) {
-                var8.method_9927();
+                var8.draw();
             }
 
             GlStateManager.enableCull();
@@ -1399,7 +1399,7 @@ public class GameRenderer implements ResourceReloadListener {
     }
 
     public void setupHudMatrixMode() {
-        Window var1 = new Window(this.client, this.client.width, this.client.height);
+        Window var1 = new Window(this.client);
         GlStateManager.clear(256);
         GlStateManager.matrixMode(5889);
         GlStateManager.loadIdentity();

@@ -173,7 +173,7 @@ public abstract class ListWidget {
             var7.method_9728(this.xEnd, this.yEnd, 0.0, this.xEnd / var8, (this.yEnd + (int)this.scrollAmount) / var8);
             var7.method_9728(this.xEnd, this.yStart, 0.0, this.xEnd / var8, (this.yStart + (int)this.scrollAmount) / var8);
             var7.method_9728(this.xStart, this.yStart, 0.0, this.xStart / var8, (this.yStart + (int)this.scrollAmount) / var8);
-            var6.method_9927();
+            var6.draw();
             int var9 = this.xStart + this.width / 2 - this.getRowWidth() / 2 + 2;
             int var10 = this.yStart + 4 - (int)this.scrollAmount;
             if (this.renderHeader) {
@@ -197,7 +197,7 @@ public abstract class ListWidget {
             var7.method_21800(0, 255);
             var7.method_9728(this.xEnd, this.yStart, 0.0, 1.0, 0.0);
             var7.method_9728(this.xStart, this.yStart, 0.0, 0.0, 0.0);
-            var6.method_9927();
+            var6.draw();
             var7.method_21806();
             var7.method_21800(0, 255);
             var7.method_9728(this.xStart, this.yEnd, 0.0, 0.0, 1.0);
@@ -205,7 +205,7 @@ public abstract class ListWidget {
             var7.method_21800(0, 0);
             var7.method_9728(this.xEnd, this.yEnd - var11, 0.0, 1.0, 0.0);
             var7.method_9728(this.xStart, this.yEnd - var11, 0.0, 0.0, 0.0);
-            var6.method_9927();
+            var6.draw();
             int var12 = this.getMaxScroll();
             if (var12 > 0) {
                 int var13 = (this.yEnd - this.yStart) * (this.yEnd - this.yStart) / this.getMaxPosition();
@@ -221,21 +221,21 @@ public abstract class ListWidget {
                 var7.method_9728(var5, this.yEnd, 0.0, 1.0, 1.0);
                 var7.method_9728(var5, this.yStart, 0.0, 1.0, 0.0);
                 var7.method_9728(var4, this.yStart, 0.0, 0.0, 0.0);
-                var6.method_9927();
+                var6.draw();
                 var7.method_21806();
                 var7.method_21800(8421504, 255);
                 var7.method_9728(var4, var14 + var13, 0.0, 0.0, 1.0);
                 var7.method_9728(var5, var14 + var13, 0.0, 1.0, 1.0);
                 var7.method_9728(var5, var14, 0.0, 1.0, 0.0);
                 var7.method_9728(var4, var14, 0.0, 0.0, 0.0);
-                var6.method_9927();
+                var6.draw();
                 var7.method_21806();
                 var7.method_21800(12632256, 255);
                 var7.method_9728(var4, var14 + var13 - 1, 0.0, 0.0, 1.0);
                 var7.method_9728(var5 - 1, var14 + var13 - 1, 0.0, 1.0, 1.0);
                 var7.method_9728(var5 - 1, var14, 0.0, 1.0, 0.0);
                 var7.method_9728(var4, var14, 0.0, 0.0, 0.0);
-                var6.method_9927();
+                var6.draw();
             }
 
             this.renderDecorations(var1, var2);
@@ -349,7 +349,7 @@ public abstract class ListWidget {
                 var7.method_9728(var12 - 1, var9 + var10 + 1, 0.0, 1.0, 1.0);
                 var7.method_9728(var12 - 1, var9 - 1, 0.0, 1.0, 0.0);
                 var7.method_9728(var11 + 1, var9 - 1, 0.0, 0.0, 0.0);
-                var6.method_9927();
+                var6.draw();
                 GlStateManager.enableTexture();
             }
 
@@ -374,7 +374,7 @@ public abstract class ListWidget {
         var6.method_21800(4210752, var3);
         var6.method_9728(this.xStart + this.width, var1, 0.0, this.width / var7, var1 / var7);
         var6.method_9728(this.xStart, var1, 0.0, 0.0, var1 / var7);
-        var5.method_9927();
+        var5.draw();
     }
 
     public void setXPos(int var1) {

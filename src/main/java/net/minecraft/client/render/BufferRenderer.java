@@ -12,53 +12,51 @@ import org.lwjgl.opengl.GL11;
 
 @Environment(EnvType.CLIENT)
 public class BufferRenderer {
-    public int method_9763(BufferBuilder var1, int var2) {
-        if (var2 > 0) {
-            VertexFormat var3 = var1.getFormat();
-            int var4 = var3.getVertexSize();
-            ByteBuffer var5 = var1.getByteBuffer();
-            List var6 = var3.getElements();
+    public void draw(BufferBuilder var1) {
+        if (var1.getVertexCount() > 0) {
+            VertexFormat var2 = var1.getFormat();
+            int var3 = var2.getVertexSize();
+            ByteBuffer var4 = var1.getByteBuffer();
+            List var5 = var2.getElements();
 
-            for (VertexFormatElement var8 : var6) {
-                class_2525 var9 = var8.method_10349();
-                int var10 = var8.method_10347().method_10356();
-                int var11 = var8.getIndex();
-                switch (var9) {
+            for (int var6 = 0; var6 < var5.size(); var6++) {
+                VertexFormatElement var7 = (VertexFormatElement)var5.get(var6);
+                class_2525 var8 = var7.method_10349();
+                int var9 = var7.method_10347().method_10356();
+                int var10 = var7.getIndex();
+                ((Buffer)var4).position(var2.getIndex(var6));
+                switch (var8) {
                     case POSITION:
-                        ((Buffer)var5).position(var8.method_21828());
-                        GL11.glVertexPointer(var8.getCount(), var10, var4, var5);
+                        GL11.glVertexPointer(var7.getCount(), var9, var3, var4);
                         GL11.glEnableClientState(GL11.GL_VERTEX_ARRAY);
                         break;
                     case UV:
-                        ((Buffer)var5).position(var8.method_21828());
-                        GLX.gl13ClientActiveTexture(GLX.textureUnit + var11);
-                        GL11.glTexCoordPointer(var8.getCount(), var10, var4, var5);
+                        GLX.gl13ClientActiveTexture(GLX.textureUnit + var10);
+                        GL11.glTexCoordPointer(var7.getCount(), var9, var3, var4);
                         GL11.glEnableClientState(GL11.GL_TEXTURE_COORD_ARRAY);
                         GLX.gl13ClientActiveTexture(GLX.textureUnit);
                         break;
                     case COLOR:
-                        ((Buffer)var5).position(var8.method_21828());
-                        GL11.glColorPointer(var8.getCount(), var10, var4, var5);
+                        GL11.glColorPointer(var7.getCount(), var9, var3, var4);
                         GL11.glEnableClientState(GL11.GL_COLOR_ARRAY);
                         break;
                     case NORMAL:
-                        ((Buffer)var5).position(var8.method_21828());
-                        GL11.glNormalPointer(var10, var4, var5);
+                        GL11.glNormalPointer(var9, var3, var4);
                         GL11.glEnableClientState(GL11.GL_NORMAL_ARRAY);
                 }
             }
 
             GL11.glDrawArrays(var1.getDrawMode(), 0, var1.getVertexCount());
 
-            for (VertexFormatElement var13 : var6) {
-                class_2525 var14 = var13.method_10349();
-                int var15 = var13.getIndex();
-                switch (var14) {
+            for (VertexFormatElement var12 : var5) {
+                class_2525 var13 = var12.method_10349();
+                int var14 = var12.getIndex();
+                switch (var13) {
                     case POSITION:
                         GL11.glDisableClientState(GL11.GL_VERTEX_ARRAY);
                         break;
                     case UV:
-                        GLX.gl13ClientActiveTexture(GLX.textureUnit + var15);
+                        GLX.gl13ClientActiveTexture(GLX.textureUnit + var14);
                         GL11.glDisableClientState(GL11.GL_TEXTURE_COORD_ARRAY);
                         GLX.gl13ClientActiveTexture(GLX.textureUnit);
                         break;
@@ -73,7 +71,6 @@ public class BufferRenderer {
         }
 
         var1.reset();
-        return var2;
     }
 }
 

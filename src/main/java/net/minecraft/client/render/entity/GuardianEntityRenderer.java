@@ -133,7 +133,7 @@ public class GuardianEntityRenderer extends MobEntityRenderer {
             var13.method_9728(var37, var65, var39, 1.0, var75 + 0.5);
             var13.method_9728(var45, var65, var47, 1.0, var75);
             var13.method_9728(var41, var65, var43, 0.5, var75);
-            var12.method_9927();
+            var12.draw();
             GlStateManager.popMatrix();
         }
     }

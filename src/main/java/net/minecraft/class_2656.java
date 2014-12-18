@@ -3,6 +3,7 @@ package net.minecraft;
 import net.minecraft.entity.LivingEntity;
 import net.minecraft.entity.ai.goal.Goal;
 import net.minecraft.entity.mob.SlimeEntity;
+import net.minecraft.entity.player.PlayerEntity;
 
 class class_2656 extends Goal {
     private SlimeEntity field_12094;
@@ -16,7 +17,11 @@ class class_2656 extends Goal {
     @Override
     public boolean canStart() {
         LivingEntity var1 = this.field_12094.getTarget();
-        return var1 == null ? false : var1.isAlive();
+        if (var1 == null) {
+            return false;
+        } else {
+            return !var1.isAlive() ? false : !(var1 instanceof PlayerEntity) || !((PlayerEntity)var1).abilities.invulnerable;
+        }
     }
 
     @Override
@@ -30,8 +35,10 @@ class class_2656 extends Goal {
         LivingEntity var1 = this.field_12094.getTarget();
         if (var1 == null) {
             return false;
+        } else if (!var1.isAlive()) {
+            return false;
         } else {
-            return !var1.isAlive() ? false : --this.field_12095 > 0;
+            return var1 instanceof PlayerEntity && ((PlayerEntity)var1).abilities.invulnerable ? false : --this.field_12095 > 0;
         }
     }
 

@@ -59,7 +59,7 @@ class class_1800 {
         var5.method_9728(var2 + 128 - var6, var3 + 128 - var6, -0.01F, 1.0, 1.0);
         var5.method_9728(var2 + 128 - var6, var3 + 0 + var6, -0.01F, 1.0, 0.0);
         var5.method_9728(var2 + 0 + var6, var3 + 0 + var6, -0.01F, 0.0, 0.0);
-        var4.method_9927();
+        var4.draw();
         GlStateManager.enableAlphaTest();
         GlStateManager.disableBlend();
         MapRenderer.method_6679(this.field_7709).bindTexture(MapRenderer.method_6680());
@@ -82,7 +82,7 @@ class class_1800 {
                 var5.method_9728(1.0, 1.0, var7 * 0.001F, var13, var12);
                 var5.method_9728(1.0, -1.0, var7 * 0.001F, var13, var14);
                 var5.method_9728(-1.0, -1.0, var7 * 0.001F, var11, var14);
-                var4.method_9927();
+                var4.draw();
                 GlStateManager.popMatrix();
                 var7++;
             }

@@ -63,7 +63,7 @@ class class_2316 extends ListWidget {
         var9.method_9728(var4 + 32, var5 + 32, 0.0, 1.0, 1.0);
         var9.method_9728(var4 + 32, var5 + 0, 0.0, 1.0, 0.0);
         var9.method_9728(var4 + 0, var5 + 0, 0.0, 0.0, 0.0);
-        var8.method_9927();
+        var8.draw();
     }
 
     @Override

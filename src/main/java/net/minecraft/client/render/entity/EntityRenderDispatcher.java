@@ -395,7 +395,7 @@ public class EntityRenderDispatcher {
         var14.method_21807(255);
         var14.method_9742(var2, var4 + var1.getEyeHeight(), var6);
         var14.method_9742(var2 + var15.x * 2.0, var4 + var1.getEyeHeight() + var15.y * 2.0, var6 + var15.z * 2.0);
-        var16.method_9927();
+        var16.draw();
         GlStateManager.enableTexture();
         GlStateManager.enableLighting();
         GlStateManager.enableCull();

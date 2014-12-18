@@ -16,6 +16,7 @@ import net.minecraft.inventory.Inventory;
 import net.minecraft.inventory.slot.Slot;
 import net.minecraft.item.ItemStack;
 import net.minecraft.item.Items;
+import net.minecraft.stat.Stats;
 import net.minecraft.util.DyeColor;
 import net.minecraft.util.math.BlockPos;
 import net.minecraft.world.World;
@@ -202,6 +203,7 @@ public class EnchantingScreenHandler extends ScreenHandler {
                         }
                     }
 
+                    var1.incrementStat(Stats.ITEM_ENCHANTED);
                     this.inventory.markDirty();
                     this.enchantmentPower = var1.getEnchantmentTableSeed();
                     this.onContentChanged(this.inventory);

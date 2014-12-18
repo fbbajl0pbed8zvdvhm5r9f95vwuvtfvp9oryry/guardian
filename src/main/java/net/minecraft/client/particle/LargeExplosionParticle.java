@@ -51,7 +51,7 @@ public class LargeExplosionParticle extends Particle {
             var1.method_9728(var15 - var4 * var14 + var7 * var14, var16 + var5 * var14, var17 - var6 * var14 + var8 * var14, var11, var12);
             var1.method_9728(var15 + var4 * var14 + var7 * var14, var16 + var5 * var14, var17 + var6 * var14 + var8 * var14, var10, var12);
             var1.method_9728(var15 + var4 * var14 - var7 * var14, var16 - var5 * var14, var17 + var6 * var14 - var8 * var14, var10, var13);
-            Tessellator.getInstance().method_9927();
+            Tessellator.getInstance().draw();
             GlStateManager.polygonOffset(0.0F, 0.0F);
             GlStateManager.enableLighting();
         }

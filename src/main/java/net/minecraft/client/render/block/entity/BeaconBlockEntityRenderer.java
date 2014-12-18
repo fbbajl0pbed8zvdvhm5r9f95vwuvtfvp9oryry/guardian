@@ -70,7 +70,7 @@ public class BeaconBlockEntityRenderer extends BlockEntityRenderer {
                 var12.method_9728(var2 + var34, var4 + var14, var6 + var36, var44, var46);
                 var12.method_9728(var2 + var26, var4 + var14, var6 + var28, var42, var46);
                 var12.method_9728(var2 + var26, var4 + var17, var6 + var28, var42, var48);
-                var11.method_9927();
+                var11.draw();
                 GlStateManager.enableBlend();
                 GlStateManager.blendFuncSeparate(770, 771, 1, 0);
                 GlStateManager.depthMask(false);
@@ -104,7 +104,7 @@ public class BeaconBlockEntityRenderer extends BlockEntityRenderer {
                 var12.method_9728(var2 + var30, var4 + var14, var6 + var32, var40, var42);
                 var12.method_9728(var2 + var22, var4 + var14, var6 + var24, var38, var42);
                 var12.method_9728(var2 + var22, var4 + var17, var6 + var24, var38, var44);
-                var11.method_9927();
+                var11.draw();
                 GlStateManager.enableLighting();
                 GlStateManager.enableTexture();
                 GlStateManager.depthMask(true);

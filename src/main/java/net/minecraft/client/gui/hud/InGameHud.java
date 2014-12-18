@@ -96,7 +96,7 @@ public class InGameHud extends DrawableHelper {
     }
 
     public void render(float var1) {
-        Window var2 = new Window(this.client, this.client.width, this.client.height);
+        Window var2 = new Window(this.client);
         int var3 = var2.getWidth();
         int var4 = var2.getHeight();
         this.client.gameRenderer.setupHudMatrixMode();
@@ -699,7 +699,7 @@ public class InGameHud extends DrawableHelper {
         if (BossBar.name != null && BossBar.framesToLive > 0) {
             BossBar.framesToLive--;
             TextRenderer var1 = this.client.textRenderer;
-            Window var2 = new Window(this.client, this.client.width, this.client.height);
+            Window var2 = new Window(this.client);
             int var3 = var2.getWidth();
             short var4 = 182;
             int var5 = var3 / 2 - var4 / 2;
@@ -732,7 +732,7 @@ public class InGameHud extends DrawableHelper {
         var3.method_9728(var1.getWidth(), var1.getHeight(), -90.0, 1.0, 1.0);
         var3.method_9728(var1.getWidth(), 0.0, -90.0, 1.0, 0.0);
         var3.method_9728(0.0, 0.0, -90.0, 0.0, 0.0);
-        var2.method_9927();
+        var2.draw();
         GlStateManager.depthMask(true);
         GlStateManager.enableDepthTest();
         GlStateManager.enableAlphaTest();
@@ -770,7 +770,7 @@ public class InGameHud extends DrawableHelper {
         var10.method_9728(var2.getWidth(), var2.getHeight(), -90.0, 1.0, 1.0);
         var10.method_9728(var2.getWidth(), 0.0, -90.0, 1.0, 0.0);
         var10.method_9728(0.0, 0.0, -90.0, 0.0, 0.0);
-        var9.method_9927();
+        var9.draw();
         GlStateManager.depthMask(true);
         GlStateManager.enableDepthTest();
         GlStateManager.color(1.0F, 1.0F, 1.0F, 1.0F);
@@ -802,7 +802,7 @@ public class InGameHud extends DrawableHelper {
         var9.method_9728(var2.getWidth(), var2.getHeight(), -90.0, var6, var7);
         var9.method_9728(var2.getWidth(), 0.0, -90.0, var6, var5);
         var9.method_9728(0.0, 0.0, -90.0, var4, var5);
-        var8.method_9927();
+        var8.draw();
         GlStateManager.depthMask(true);
         GlStateManager.enableDepthTest();
         GlStateManager.enableAlphaTest();

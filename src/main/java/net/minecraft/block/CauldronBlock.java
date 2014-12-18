@@ -17,6 +17,7 @@ import net.minecraft.item.BannerItem;
 import net.minecraft.item.Item;
 import net.minecraft.item.ItemStack;
 import net.minecraft.item.Items;
+import net.minecraft.stat.Stats;
 import net.minecraft.state.StateManager;
 import net.minecraft.state.property.IntProperty;
 import net.minecraft.util.math.BlockPos;
@@ -93,6 +94,7 @@ public class CauldronBlock extends Block {
                     var4.inventory.setInvStack(var4.inventory.selectedSlot, new ItemStack(Items.BUCKET));
                 }
 
+                var4.incrementStat(Stats.CAULDRONS_FILLED);
                 this.setLevel(var1, var2, var3, 3);
             }
 
@@ -107,6 +109,7 @@ public class CauldronBlock extends Block {
                         ((ServerPlayerEntity)var4).refreshScreenHandler(var4.playerScreenHandler);
                     }
 
+                    var4.incrementStat(Stats.CAULDRONS_USED);
                     var9.count--;
                     if (var9.count <= 0) {
                         var4.inventory.setInvStack(var4.inventory.selectedSlot, null);
@@ -123,6 +126,7 @@ public class CauldronBlock extends Block {
                 if (var12.method_4602() == ArmorMaterial.LEATHER && var12.hasColor(var9)) {
                     var12.removeColor(var9);
                     this.setLevel(var1, var2, var3, var10 - 1);
+                    var4.incrementStat(Stats.ARMOR_CLEANED);
                     return true;
                 }
             }
@@ -140,6 +144,7 @@ public class CauldronBlock extends Block {
                         ((ServerPlayerEntity)var4).refreshScreenHandler(var4.playerScreenHandler);
                     }
 
+                    var4.incrementStat(Stats.BANNER_CLEANED);
                     if (!var4.abilities.creativeMode) {
                         var9.count--;
                     }

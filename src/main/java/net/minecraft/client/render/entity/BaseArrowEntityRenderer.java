@@ -53,14 +53,14 @@ public class BaseArrowEntityRenderer extends EntityRenderer {
         var11.method_9728(-7.0, -2.0, 2.0, var18, var19);
         var11.method_9728(-7.0, 2.0, 2.0, var18, var20);
         var11.method_9728(-7.0, 2.0, -2.0, var17, var20);
-        var10.method_9927();
+        var10.draw();
         GL11.glNormal3f(-var21, 0.0F, 0.0F);
         var11.method_21806();
         var11.method_9728(-7.0, 2.0, -2.0, var17, var19);
         var11.method_9728(-7.0, 2.0, 2.0, var18, var19);
         var11.method_9728(-7.0, -2.0, 2.0, var18, var20);
         var11.method_9728(-7.0, -2.0, -2.0, var17, var20);
-        var10.method_9927();
+        var10.draw();
 
         for (int var24 = 0; var24 < 4; var24++) {
             GlStateManager.rotate(90.0F, 1.0F, 0.0F, 0.0F);
@@ -70,7 +70,7 @@ public class BaseArrowEntityRenderer extends EntityRenderer {
             var11.method_9728(8.0, -2.0, 0.0, var14, var15);
             var11.method_9728(8.0, 2.0, 0.0, var14, var16);
             var11.method_9728(-8.0, 2.0, 0.0, var13, var16);
-            var10.method_9927();
+            var10.draw();
         }
 
         GlStateManager.disableRescaleNormal();

@@ -181,7 +181,7 @@ public class TwitchAuth implements class_1922, class_1926, class_1929, TwitchStr
                 var15.method_9728(var10, var11, 0.0, var12, var13);
                 var15.method_9728(var10, 0.0, 0.0, var12, 0.0);
                 var15.method_9728(0.0, 0.0, 0.0, 0.0, 0.0);
-                var14.method_9927();
+                var14.draw();
                 var9.endRead();
                 GlStateManager.popMatrix();
                 GlStateManager.matrixMode(5889);

@@ -1089,6 +1089,10 @@ public abstract class Entity implements CommandSource {
     @Environment(EnvType.CLIENT)
     public boolean shouldRender(double var1) {
         double var3 = this.getBoundingBox().getAverage();
+        if (Double.isNaN(var3)) {
+            var3 = 1.0;
+        }
+
         var3 *= 64.0 * this.renderDistanceMultiplier;
         return var1 < var3 * var3;
     }

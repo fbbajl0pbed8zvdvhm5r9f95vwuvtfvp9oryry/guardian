@@ -18,6 +18,7 @@ import net.minecraft.server.MinecraftServer;
 import net.minecraft.server.command.CommandManager;
 import net.minecraft.server.world.ServerWorld;
 import net.minecraft.server.world.ServerWorldManager;
+import net.minecraft.util.Util;
 import net.minecraft.util.crash.CrashReport;
 import net.minecraft.util.snooper.Snooper;
 import net.minecraft.world.DemoServerWorld;
@@ -113,7 +114,7 @@ public class IntegratedServer extends MinecraftServer {
 
     @Override
     protected boolean setupServer() {
-        LOGGER.info("Starting integrated minecraft server version 1.8.1");
+        LOGGER.info("Starting integrated minecraft server version 1.8.2-pre1");
         this.setOnlineMode(true);
         this.setSpawnAnimals(true);
         this.setSpawnNpcs(true);
@@ -141,11 +142,7 @@ public class IntegratedServer extends MinecraftServer {
         if (this.paused) {
             synchronized (this.queue) {
                 while (!this.queue.isEmpty()) {
-                    try {
-                        ((FutureTask)this.queue.poll()).run();
-                    } catch (Throwable var8) {
-                        LOGGER.fatal(var8);
-                    }
+                    Util.executeTask((FutureTask)this.queue.poll(), LOGGER);
                 }
             }
         } else {
@@ -156,12 +153,12 @@ public class IntegratedServer extends MinecraftServer {
             }
 
             if (this.client.world != null) {
-                LevelProperties var10 = this.worlds[0].getLevelProperties();
+                LevelProperties var9 = this.worlds[0].getLevelProperties();
                 LevelProperties var3 = this.client.world.getLevelProperties();
-                if (!var10.isDifficultyLocked() && var3.getDifficulty() != var10.getDifficulty()) {
-                    LOGGER.info("Changing difficulty to {}, from {}", var3.getDifficulty(), var10.getDifficulty());
+                if (!var9.isDifficultyLocked() && var3.getDifficulty() != var9.getDifficulty()) {
+                    LOGGER.info("Changing difficulty to {}, from {}", var3.getDifficulty(), var9.getDifficulty());
                     this.setDifficulty(var3.getDifficulty());
-                } else if (var3.isDifficultyLocked() && !var10.isDifficultyLocked()) {
+                } else if (var3.isDifficultyLocked() && !var9.isDifficultyLocked()) {
                     LOGGER.info("Locking difficulty to {}", new Object[]{var3.getDifficulty()});
 
                     for (ServerWorld var7 : this.worlds) {

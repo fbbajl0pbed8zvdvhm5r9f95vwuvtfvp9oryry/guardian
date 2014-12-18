@@ -16,6 +16,7 @@ import net.minecraft.item.ItemStack;
 import net.minecraft.item.itemgroup.ItemGroup;
 import net.minecraft.screen.NamedScreenHandlerFactory;
 import net.minecraft.screen.ScreenHandler;
+import net.minecraft.stat.Stats;
 import net.minecraft.state.StateManager;
 import net.minecraft.state.property.DirectionProperty;
 import net.minecraft.util.ItemScatterer;
@@ -331,6 +332,11 @@ public class ChestBlock extends BlockWithEntity {
         LockableScreenHandlerFactory var9 = this.createScreenHandlerFactory(var1, var2);
         if (var9 != null) {
             var4.openInventory(var9);
+            if (this.type == 0) {
+                var4.incrementStat(Stats.CHEST_OPENED);
+            } else if (this.type == 1) {
+                var4.incrementStat(Stats.TRAPPED_CHEST_TRIGGERED);
+            }
         }
 
         return true;

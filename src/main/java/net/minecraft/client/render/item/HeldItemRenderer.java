@@ -167,7 +167,7 @@ public class HeldItemRenderer {
         var12.method_9728(135.0, 135.0, 0.0, 1.0, 1.0);
         var12.method_9728(135.0, -7.0, 0.0, 1.0, 0.0);
         var12.method_9728(-7.0, -7.0, 0.0, 0.0, 0.0);
-        var11.method_9927();
+        var11.draw();
         MapState var13 = Items.FILLED_MAP.getMapState(this.mainHand, this.client.world);
         if (var13 != null) {
             this.client.gameRenderer.getMapRenderer().draw(var13, false);
@@ -369,7 +369,7 @@ public class HeldItemRenderer {
         var4.method_9728(var7, var8, var10, var11, var14);
         var4.method_9728(var7, var9, var10, var11, var13);
         var4.method_9728(var6, var9, var10, var12, var13);
-        var3.method_9927();
+        var3.draw();
         GlStateManager.popMatrix();
         GlStateManager.color(1.0F, 1.0F, 1.0F, 1.0F);
     }
@@ -396,7 +396,7 @@ public class HeldItemRenderer {
         var3.method_9728(var7, var8, var10, 0.0F + var11, var5 + var12);
         var3.method_9728(var7, var9, var10, 0.0F + var11, 0.0F + var12);
         var3.method_9728(var6, var9, var10, var5 + var11, 0.0F + var12);
-        var2.method_9927();
+        var2.draw();
         GlStateManager.popMatrix();
         GlStateManager.color(1.0F, 1.0F, 1.0F, 1.0F);
         GlStateManager.disableBlend();
@@ -432,7 +432,7 @@ public class HeldItemRenderer {
             var3.method_9728(var12, var13, var15, var7, var10);
             var3.method_9728(var12, var14, var15, var7, var9);
             var3.method_9728(var11, var14, var15, var8, var9);
-            var2.method_9927();
+            var2.draw();
             GlStateManager.popMatrix();
         }
 

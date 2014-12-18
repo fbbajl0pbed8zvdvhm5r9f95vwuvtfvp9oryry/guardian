@@ -189,7 +189,7 @@ public class ChatHud extends DrawableHelper {
             return null;
         }
 
-        Window var3 = new Window(this.client, this.client.width, this.client.height);
+        Window var3 = new Window(this.client);
         int var4 = var3.getScaleFactor();
         float var5 = this.getChatScale();
         int var6 = var1 / var4 - 3;

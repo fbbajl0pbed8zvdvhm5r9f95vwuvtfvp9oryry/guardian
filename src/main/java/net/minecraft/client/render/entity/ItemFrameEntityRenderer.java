@@ -169,7 +169,7 @@ public class ItemFrameEntityRenderer extends EntityRenderer {
                     var16.method_9742(-var17 - 1, 8.0, 0.0);
                     var16.method_9742(var17 + 1, 8.0, 0.0);
                     var16.method_9742(var17 + 1, -1.0, 0.0);
-                    var15.method_9927();
+                    var15.draw();
                     GlStateManager.enableTexture();
                     GlStateManager.depthMask(true);
                     var14.draw(var13, -var14.getStringWidth(var13) / 2, 0, 553648127);

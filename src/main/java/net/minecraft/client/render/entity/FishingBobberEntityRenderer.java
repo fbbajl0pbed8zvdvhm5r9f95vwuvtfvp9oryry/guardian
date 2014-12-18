@@ -44,7 +44,7 @@ public class FishingBobberEntityRenderer extends EntityRenderer {
         var11.method_9728(var18 - var19, 0.0F - var20, 0.0, var15, var17);
         var11.method_9728(var18 - var19, 1.0F - var20, 0.0, var15, var16);
         var11.method_9728(0.0F - var19, 1.0F - var20, 0.0, var14, var16);
-        var10.method_9927();
+        var10.draw();
         GlStateManager.disableRescaleNormal();
         GlStateManager.popMatrix();
         if (var1.thrower != null) {
@@ -88,7 +88,7 @@ public class FishingBobberEntityRenderer extends EntityRenderer {
                 var11.method_9742(var2 + var38 * var46, var4 + var40 * (var46 * var46 + var46) * 0.5 + 0.25, var6 + var42 * var46);
             }
 
-            var10.method_9927();
+            var10.draw();
             GlStateManager.enableLighting();
             GlStateManager.enableTexture();
             super.render(var1, var2, var4, var6, var8, var9);

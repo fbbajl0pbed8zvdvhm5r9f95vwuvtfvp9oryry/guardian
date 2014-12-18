@@ -245,12 +245,14 @@ public class WitherEntity extends HostileEntity implements BossBarProvider, Rang
                     int var15 = this.getTrackedEntityId(var1);
                     if (var15 > 0) {
                         Entity var18 = this.world.getEntityById(var15);
-                        if (var18 != null && var18.isAlive() && !(this.squaredDistanceTo(var18) > 900.0) && this.canSee(var18)) {
+                        if (var18 == null || !var18.isAlive() || this.squaredDistanceTo(var18) > 900.0 || !this.canSee(var18)) {
+                            this.setTrackedEntityId(var1, 0);
+                        } else if (var18 instanceof PlayerEntity && ((PlayerEntity)var18).abilities.invulnerable) {
+                            this.setTrackedEntityId(var1, 0);
+                        } else {
                             this.shootSkullAt(var1 + 1, (LivingEntity)var18);
                             this.field_5376[var1 - 1] = this.ticksAlive + 40 + this.random.nextInt(20);
                             this.field_5377[var1 - 1] = 0;
-                        } else {
-                            this.setTrackedEntityId(var1, 0);
                         }
                     } else {
                         List var17 = this.world

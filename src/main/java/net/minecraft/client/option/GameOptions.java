@@ -105,6 +105,7 @@ public class GameOptions {
     public int streamMicToggleBehavior = 0;
     public boolean useNativeTransport = true;
     public boolean entityShadows = true;
+    public int field_22365 = 2;
     public KeyBinding forwardKey = new KeyBinding("key.forward", 17, "key.categories.movement");
     public KeyBinding leftKey = new KeyBinding("key.left", 30, "key.categories.movement");
     public KeyBinding backKey = new KeyBinding("key.back", 31, "key.categories.movement");
@@ -176,6 +177,7 @@ public class GameOptions {
     public int perspective;
     public boolean debugEnabled;
     public boolean debugProfilerEnabled;
+    public boolean debugFpsEnabled;
     public String lastServer = "";
     public boolean smoothCameraEnabled;
     public boolean field_955;
@@ -886,6 +888,10 @@ public class GameOptions {
                         this.entityShadows = var3[1].equals("true");
                     }
 
+                    if (var3[0].equals("chunksPerFrame")) {
+                        this.field_22365 = Integer.parseInt(var3[1]);
+                    }
+
                     for (KeyBinding var7 : this.allKeys) {
                         if (var3[0].equals("key_" + var7.getTranslationKey())) {
                             var7.setCode(Integer.parseInt(var3[1]));
@@ -993,6 +999,7 @@ public class GameOptions {
             var1.println("reducedDebugInfo:" + this.reducedDebugInfo);
             var1.println("useNativeTransport:" + this.useNativeTransport);
             var1.println("entityShadows:" + this.entityShadows);
+            var1.println("chunksPerFrame:" + this.field_22365);
 
             for (KeyBinding var5 : this.allKeys) {
                 var1.println("key_" + var5.getTranslationKey() + ":" + var5.getCode());

@@ -15,6 +15,7 @@ import net.minecraft.inventory.EnderChestInventory;
 import net.minecraft.item.Item;
 import net.minecraft.item.ItemStack;
 import net.minecraft.item.itemgroup.ItemGroup;
+import net.minecraft.stat.Stats;
 import net.minecraft.state.StateManager;
 import net.minecraft.state.property.DirectionProperty;
 import net.minecraft.util.math.BlockPos;
@@ -89,6 +90,7 @@ public class EnderChestBlock extends BlockWithEntity {
 
         var9.setBlockEntity((EnderChestBlockEntity)var10);
         var4.openInventory(var9);
+        var4.incrementStat(Stats.ENDERCHEST_OPENED);
         return true;
     }
 

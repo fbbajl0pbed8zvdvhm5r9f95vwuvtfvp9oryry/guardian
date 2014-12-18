@@ -131,7 +131,7 @@ public class ItemRenderer implements ResourceReloadListener {
         }
 
         this.renderBakedItemQuads(var5, var1.getQuads(), var2, var3);
-        var4.method_9927();
+        var4.draw();
     }
 
     public void renderItem(ItemStack var1, BakedModel var2) {
@@ -422,7 +422,7 @@ public class ItemRenderer implements ResourceReloadListener {
         var1.method_9742(var2 + 0, var3 + var5, 0.0);
         var1.method_9742(var2 + var4, var3 + var5, 0.0);
         var1.method_9742(var2 + var4, var3 + 0, 0.0);
-        Tessellator.getInstance().method_9927();
+        Tessellator.getInstance().draw();
     }
 
     private void initModels() {

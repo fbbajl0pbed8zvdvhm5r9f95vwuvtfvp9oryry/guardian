@@ -21,11 +21,11 @@ public class VertexBuffer {
         GLX.gl15BindBuffer(GLX.arrayBuffer, this.id);
     }
 
-    public void method_10329(ByteBuffer var1, int var2) {
+    public void data(ByteBuffer var1) {
         this.bind();
         GLX.gl15BufferData(GLX.arrayBuffer, var1, 35044);
         this.unbind();
-        this.size = var2 / this.format.getVertexSize();
+        this.size = var1.limit() / this.format.getVertexSize();
     }
 
     public void draw(int var1) {

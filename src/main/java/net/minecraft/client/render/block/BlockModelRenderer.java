@@ -297,7 +297,7 @@ public class BlockModelRenderer {
 
             Vec3i var10 = var9.getFace().getVector();
             var7.putNormal(var10.getX(), var10.getY(), var10.getZ());
-            var6.method_9927();
+            var6.draw();
         }
     }
 }

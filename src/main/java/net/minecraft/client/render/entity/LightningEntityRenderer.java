@@ -101,7 +101,7 @@ public class LightningEntityRenderer extends EntityRenderer {
                         var11.method_9742(var38 + var28, var4 + (var27 + 1) * 16, var40 + var30);
                     }
 
-                    var10.method_9927();
+                    var10.draw();
                 }
             }
         }

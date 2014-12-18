@@ -23,7 +23,7 @@ public class LoadingScreenRenderer implements ProgressListener {
 
     public LoadingScreenRenderer(MinecraftClient var1) {
         this.client = var1;
-        this.window = new Window(var1, var1.width, var1.height);
+        this.window = new Window(var1);
         this.framebuffer = new Framebuffer(var1.width, var1.height, false);
         this.framebuffer.setTexFilter(9728);
     }
@@ -54,7 +54,7 @@ public class LoadingScreenRenderer implements ProgressListener {
                 int var2 = this.window.getScaleFactor();
                 GlStateManager.ortho(0.0, this.window.getWidth() * var2, this.window.getHeight() * var2, 0.0, 100.0, 300.0);
             } else {
-                Window var3 = new Window(this.client, this.client.width, this.client.height);
+                Window var3 = new Window(this.client);
                 GlStateManager.ortho(0.0, var3.getScaledWidth(), var3.getScaledHeight(), 0.0, 100.0, 300.0);
             }
 
@@ -88,7 +88,7 @@ public class LoadingScreenRenderer implements ProgressListener {
             long var2 = MinecraftClient.getTime();
             if (var2 - this.field_1031 >= 100L) {
                 this.field_1031 = var2;
-                Window var4 = new Window(this.client, this.client.width, this.client.height);
+                Window var4 = new Window(this.client);
                 int var5 = var4.getScaleFactor();
                 int var6 = var4.getWidth();
                 int var7 = var4.getHeight();
@@ -119,7 +119,7 @@ public class LoadingScreenRenderer implements ProgressListener {
                 var9.method_9728(var6, var7, 0.0, var6 / var10, var7 / var10);
                 var9.method_9728(var6, 0.0, 0.0, var6 / var10, 0.0);
                 var9.method_9728(0.0, 0.0, 0.0, 0.0, 0.0);
-                var8.method_9927();
+                var8.draw();
                 if (var1 >= 0) {
                     byte var11 = 100;
                     byte var12 = 2;
@@ -137,7 +137,7 @@ public class LoadingScreenRenderer implements ProgressListener {
                     var9.method_9742(var13, var14 + var12, 0.0);
                     var9.method_9742(var13 + var1, var14 + var12, 0.0);
                     var9.method_9742(var13 + var1, var14, 0.0);
-                    var8.method_9927();
+                    var8.draw();
                     GlStateManager.enableTexture();
                 }
 

@@ -20,6 +20,7 @@ import net.minecraft.entity.Entity;
 import net.minecraft.entity.player.ServerPlayerEntity;
 import net.minecraft.state.property.Property;
 import net.minecraft.util.Formatting;
+import net.minecraft.util.MetricsData;
 import net.minecraft.util.hit.HitResultType;
 import net.minecraft.util.math.BlockPos;
 import net.minecraft.util.math.Direction;
@@ -47,6 +48,10 @@ public class DebugHud extends DrawableHelper {
         this.renderLeftText();
         this.renderRightText(var1);
         GlStateManager.popMatrix();
+        if (this.client.options.debugFpsEnabled) {
+            this.drawMetricsData();
+        }
+
         this.client.profiler.pop();
     }
 
@@ -90,7 +95,7 @@ public class DebugHud extends DrawableHelper {
         BlockPos var1 = new BlockPos(this.client.getCameraEntity().x, this.client.getCameraEntity().getBoundingBox().minY, this.client.getCameraEntity().z);
         if (this.hasReducedDebugInfo()) {
             return Lists.newArrayList(
-                "Minecraft 1.8.1 (" + this.client.getGameVersion() + "/" + ClientBrandRetriever.getClientModName() + ")",
+                "Minecraft 1.8.2-pre1 (" + this.client.getGameVersion() + "/" + ClientBrandRetriever.getClientModName() + ")",
                 this.client.fpsDebugString,
                 this.client.worldRenderer.getChunksDebugString(),
                 this.client.worldRenderer.getEntitiesDebugString(),
@@ -119,7 +124,7 @@ public class DebugHud extends DrawableHelper {
         }
 
         ArrayList var5 = Lists.newArrayList(
-            "Minecraft 1.8.1 (" + this.client.getGameVersion() + "/" + ClientBrandRetriever.getClientModName() + ")",
+            "Minecraft 1.8.2-pre1 (" + this.client.getGameVersion() + "/" + ClientBrandRetriever.getClientModName() + ")",
             this.client.fpsDebugString,
             this.client.worldRenderer.getChunksDebugString(),
             this.client.worldRenderer.getEntitiesDebugString(),
@@ -214,6 +219,63 @@ public class DebugHud extends DrawableHelper {
         }
 
         return var9;
+    }
+
+    private void drawMetricsData() {
+        GlStateManager.disableDepthTest();
+        MetricsData var1 = this.client.getMetricsData();
+        int var2 = var1.getStartIndex();
+        int var3 = var1.getCurrentIndex();
+        long[] var4 = var1.getSamples();
+        Window var5 = new Window(this.client);
+        int var6 = var2;
+        int var7 = 0;
+        fill(0, var5.getHeight() - 60, 240, var5.getHeight(), -1873784752);
+
+        while (var6 != var3) {
+            int var8 = var1.getFps(var4[var6], 30);
+            int var9 = this.getMetricsLineColor(MathHelper.clamp(var8, 0, 60), 0, 30, 60);
+            this.drawVerticalLine(var7, var5.getHeight(), var5.getHeight() - var8, var9);
+            var7++;
+            var6 = var1.wrapIndex(var6 + 1);
+        }
+
+        fill(1, var5.getHeight() - 30 + 1, 14, var5.getHeight() - 30 + 10, -1873784752);
+        this.renderer.draw("60", 2, var5.getHeight() - 30 + 2, 14737632);
+        this.drawHorizontalLine(0, 239, var5.getHeight() - 30, -1);
+        fill(1, var5.getHeight() - 60 + 1, 14, var5.getHeight() - 60 + 10, -1873784752);
+        this.renderer.draw("30", 2, var5.getHeight() - 60 + 2, 14737632);
+        this.drawHorizontalLine(0, 239, var5.getHeight() - 60, -1);
+        this.drawHorizontalLine(0, 239, var5.getHeight() - 1, -1);
+        this.drawVerticalLine(0, var5.getHeight() - 60, var5.getHeight(), -1);
+        this.drawVerticalLine(239, var5.getHeight() - 60, var5.getHeight(), -1);
+        if (this.client.options.maxFramerate <= 120) {
+            this.drawHorizontalLine(0, 239, var5.getHeight() - 60 + this.client.options.maxFramerate / 2, -16711681);
+        }
+
+        GlStateManager.enableDepthTest();
+    }
+
+    private int getMetricsLineColor(int var1, int var2, int var3, int var4) {
+        return var1 < var3
+            ? this.interpolateColor(-16711936, -256, (float)var1 / var3)
+            : this.interpolateColor(-256, -65536, (float)(var1 - var3) / (var4 - var3));
+    }
+
+    private int interpolateColor(int var1, int var2, float var3) {
+        int var4 = var1 >> 24 & 0xFF;
+        int var5 = var1 >> 16 & 0xFF;
+        int var6 = var1 >> 8 & 0xFF;
+        int var7 = var1 & 0xFF;
+        int var8 = var2 >> 24 & 0xFF;
+        int var9 = var2 >> 16 & 0xFF;
+        int var10 = var2 >> 8 & 0xFF;
+        int var11 = var2 & 0xFF;
+        int var12 = MathHelper.clamp((int)(var4 + (var8 - var4) * var3), 0, 255);
+        int var13 = MathHelper.clamp((int)(var5 + (var9 - var5) * var3), 0, 255);
+        int var14 = MathHelper.clamp((int)(var6 + (var10 - var6) * var3), 0, 255);
+        int var15 = MathHelper.clamp((int)(var7 + (var11 - var7) * var3), 0, 255);
+        return var12 << 24 | var13 << 16 | var14 << 8 | var15;
     }
 
     private static long toMiB(long var0) {

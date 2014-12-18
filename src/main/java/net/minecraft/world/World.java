@@ -1593,26 +1593,28 @@ public abstract class World implements BlockView {
         double var3 = 1.0 / ((var2.maxX - var2.minX) * 2.0 + 1.0);
         double var5 = 1.0 / ((var2.maxY - var2.minY) * 2.0 + 1.0);
         double var7 = 1.0 / ((var2.maxZ - var2.minZ) * 2.0 + 1.0);
+        double var9 = (1.0 - Math.floor(1.0 / var3) * var3) / 2.0;
+        double var11 = (1.0 - Math.floor(1.0 / var7) * var7) / 2.0;
         if (!(var3 < 0.0) && !(var5 < 0.0) && !(var7 < 0.0)) {
-            int var9 = 0;
-            int var10 = 0;
+            int var13 = 0;
+            int var14 = 0;
 
-            for (float var11 = 0.0F; var11 <= 1.0F; var11 = (float)(var11 + var3)) {
-                for (float var12 = 0.0F; var12 <= 1.0F; var12 = (float)(var12 + var5)) {
-                    for (float var13 = 0.0F; var13 <= 1.0F; var13 = (float)(var13 + var7)) {
-                        double var14 = var2.minX + (var2.maxX - var2.minX) * var11;
-                        double var16 = var2.minY + (var2.maxY - var2.minY) * var12;
-                        double var18 = var2.minZ + (var2.maxZ - var2.minZ) * var13;
-                        if (this.rayTrace(new Vec3d(var14, var16, var18), var1) == null) {
-                            var9++;
+            for (float var15 = 0.0F; var15 <= 1.0F; var15 = (float)(var15 + var3)) {
+                for (float var16 = 0.0F; var16 <= 1.0F; var16 = (float)(var16 + var5)) {
+                    for (float var17 = 0.0F; var17 <= 1.0F; var17 = (float)(var17 + var7)) {
+                        double var18 = var2.minX + (var2.maxX - var2.minX) * var15;
+                        double var20 = var2.minY + (var2.maxY - var2.minY) * var16;
+                        double var22 = var2.minZ + (var2.maxZ - var2.minZ) * var17;
+                        if (this.rayTrace(new Vec3d(var18 + var9, var20, var22 + var11), var1) == null) {
+                            var13++;
                         }
 
-                        var10++;
+                        var14++;
                     }
                 }
             }
 
-            return (float)var9 / var10;
+            return (float)var13 / var14;
         } else {
             return 0.0F;
         }

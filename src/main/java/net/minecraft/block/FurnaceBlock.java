@@ -14,6 +14,7 @@ import net.minecraft.entity.player.PlayerEntity;
 import net.minecraft.item.Item;
 import net.minecraft.item.ItemStack;
 import net.minecraft.screen.ScreenHandler;
+import net.minecraft.stat.Stats;
 import net.minecraft.state.StateManager;
 import net.minecraft.state.property.DirectionProperty;
 import net.minecraft.util.ItemScatterer;
@@ -102,6 +103,7 @@ public class FurnaceBlock extends BlockWithEntity {
         BlockEntity var9 = var1.getBlockEntity(var2);
         if (var9 instanceof FurnaceBlockEntity) {
             var4.openInventory((FurnaceBlockEntity)var9);
+            var4.incrementStat(Stats.FURNACE_INTERACTION);
         }
 
         return true;

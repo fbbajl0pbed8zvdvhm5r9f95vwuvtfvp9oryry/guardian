@@ -426,7 +426,7 @@ public class TextFieldWidget extends DrawableHelper {
         var6.method_9742(var3, var4, 0.0);
         var6.method_9742(var3, var2, 0.0);
         var6.method_9742(var1, var2, 0.0);
-        var8.method_9927();
+        var8.draw();
         GlStateManager.disableColorLogic();
         GlStateManager.enableTexture();
     }

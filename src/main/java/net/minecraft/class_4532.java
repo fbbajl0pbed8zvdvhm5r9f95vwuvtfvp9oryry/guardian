@@ -17,6 +17,10 @@ class class_4532 implements Predicate {
             return false;
         }
 
+        if (((PlayerEntity)var1).abilities.invulnerable) {
+            return false;
+        }
+
         double var2 = this.field_11962.method_11022();
         if (var1.isSneaking()) {
             var2 *= 0.8F;

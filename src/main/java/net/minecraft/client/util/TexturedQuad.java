@@ -54,7 +54,7 @@ public class TexturedQuad {
             var1.method_9728(var7.position.x * var2, var7.position.y * var2, var7.position.z * var2, var7.u, var7.v);
         }
 
-        Tessellator.getInstance().method_9927();
+        Tessellator.getInstance().draw();
     }
 }
 

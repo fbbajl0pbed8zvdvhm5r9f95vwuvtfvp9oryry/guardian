@@ -89,7 +89,7 @@ public class PostProcessShader {
         var6.method_9742(var2, var3, 500.0);
         var6.method_9742(var2, 0.0, 500.0);
         var6.method_9742(0.0, 0.0, 500.0);
-        var5.method_9927();
+        var5.draw();
         GlStateManager.depthMask(true);
         GlStateManager.colorMask(true, true, true, true);
         this.program.disable();

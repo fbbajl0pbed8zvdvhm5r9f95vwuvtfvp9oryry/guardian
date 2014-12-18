@@ -73,7 +73,7 @@ public class DrawableHelper {
         var10.method_9742(var2, var3, 0.0);
         var10.method_9742(var2, var1, 0.0);
         var10.method_9742(var0, var1, 0.0);
-        var9.method_9927();
+        var9.draw();
         GlStateManager.enableTexture();
         GlStateManager.disableBlend();
     }
@@ -101,7 +101,7 @@ public class DrawableHelper {
         var16.method_9731(var12, var13, var14, var11);
         var16.method_9742(var1, var4, this.zOffset);
         var16.method_9742(var3, var4, this.zOffset);
-        var15.method_9927();
+        var15.draw();
         GlStateManager.shadeModel(7424);
         GlStateManager.disableBlend();
         GlStateManager.enableAlphaTest();
@@ -126,7 +126,7 @@ public class DrawableHelper {
         var10.method_9728(var1 + var5, var2 + var6, this.zOffset, (var3 + var5) * var7, (var4 + var6) * var8);
         var10.method_9728(var1 + var5, var2 + 0, this.zOffset, (var3 + var5) * var7, (var4 + 0) * var8);
         var10.method_9728(var1 + 0, var2 + 0, this.zOffset, (var3 + 0) * var7, (var4 + 0) * var8);
-        var9.method_9927();
+        var9.draw();
     }
 
     public void drawTexture(float var1, float var2, int var3, int var4, int var5, int var6) {
@@ -139,7 +139,7 @@ public class DrawableHelper {
         var10.method_9728(var1 + var5, var2 + var6, this.zOffset, (var3 + var5) * var7, (var4 + var6) * var8);
         var10.method_9728(var1 + var5, var2 + 0.0F, this.zOffset, (var3 + var5) * var7, (var4 + 0) * var8);
         var10.method_9728(var1 + 0.0F, var2 + 0.0F, this.zOffset, (var3 + 0) * var7, (var4 + 0) * var8);
-        var9.method_9927();
+        var9.draw();
     }
 
     public void drawSprite(int var1, int var2, Sprite var3, int var4, int var5) {
@@ -150,7 +150,7 @@ public class DrawableHelper {
         var7.method_9728(var1 + var4, var2 + var5, this.zOffset, var3.getMaxU(), var3.getMaxV());
         var7.method_9728(var1 + var4, var2 + 0, this.zOffset, var3.getMaxU(), var3.getMinV());
         var7.method_9728(var1 + 0, var2 + 0, this.zOffset, var3.getMinU(), var3.getMinV());
-        var6.method_9927();
+        var6.draw();
     }
 
     public static void drawTexture(int var0, int var1, float var2, float var3, int var4, int var5, float var6, float var7) {
@@ -163,7 +163,7 @@ public class DrawableHelper {
         var11.method_9728(var0 + var4, var1 + var5, 0.0, (var2 + var4) * var8, (var3 + var5) * var9);
         var11.method_9728(var0 + var4, var1, 0.0, (var2 + var4) * var8, var3 * var9);
         var11.method_9728(var0, var1, 0.0, var2 * var8, var3 * var9);
-        var10.method_9927();
+        var10.draw();
     }
 
     public static void drawTexture(int var0, int var1, float var2, float var3, int var4, int var5, int var6, int var7, float var8, float var9) {
@@ -176,7 +176,7 @@ public class DrawableHelper {
         var13.method_9728(var0 + var6, var1 + var7, 0.0, (var2 + var4) * var10, (var3 + var5) * var11);
         var13.method_9728(var0 + var6, var1, 0.0, (var2 + var4) * var10, var3 * var11);
         var13.method_9728(var0, var1, 0.0, var2 * var10, var3 * var11);
-        var12.method_9927();
+        var12.draw();
     }
 }
 

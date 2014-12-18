@@ -46,7 +46,7 @@ public class FireballEntityRenderer extends EntityRenderer {
         var13.method_9728(var18 - var19, 0.0F - var20, 0.0, var15, var17);
         var13.method_9728(var18 - var19, 1.0F - var20, 0.0, var15, var16);
         var13.method_9728(0.0F - var19, 1.0F - var20, 0.0, var14, var16);
-        var12.method_9927();
+        var12.draw();
         GlStateManager.disableRescaleNormal();
         GlStateManager.popMatrix();
         super.render(var1, var2, var4, var6, var8, var9);

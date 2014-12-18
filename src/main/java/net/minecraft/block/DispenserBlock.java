@@ -7,12 +7,14 @@ import net.minecraft.block.dispenser.DispenserBehavior;
 import net.minecraft.block.dispenser.ItemDispenserBehavior;
 import net.minecraft.block.entity.BlockEntity;
 import net.minecraft.block.entity.DispenserBlockEntity;
+import net.minecraft.block.entity.DropperBlockEntity;
 import net.minecraft.block.material.Material;
 import net.minecraft.entity.LivingEntity;
 import net.minecraft.entity.player.PlayerEntity;
 import net.minecraft.item.ItemStack;
 import net.minecraft.item.itemgroup.ItemGroup;
 import net.minecraft.screen.ScreenHandler;
+import net.minecraft.stat.Stats;
 import net.minecraft.state.StateManager;
 import net.minecraft.state.property.BooleanProperty;
 import net.minecraft.state.property.DirectionProperty;
@@ -81,6 +83,11 @@ public class DispenserBlock extends BlockWithEntity {
         BlockEntity var9 = var1.getBlockEntity(var2);
         if (var9 instanceof DispenserBlockEntity) {
             var4.openInventory((DispenserBlockEntity)var9);
+            if (var9 instanceof DropperBlockEntity) {
+                var4.incrementStat(Stats.INTERACTIONS_WITH_DROPPER);
+            } else {
+                var4.incrementStat(Stats.INTERACTIONS_WITH_DISPENSER);
+            }
         }
 
         return true;

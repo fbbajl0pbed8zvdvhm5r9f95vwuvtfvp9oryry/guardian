@@ -59,7 +59,7 @@ public class LanguageOptionsScreen extends Screen {
                     if (var1 instanceof OptionButtonWidget) {
                         this.options.setOption(((OptionButtonWidget)var1).method_1088(), 1);
                         var1.message = this.options.getStringOption(GameOption.FORCE_UNICODE_FONT);
-                        Window var2 = new Window(this.client, this.client.width, this.client.height);
+                        Window var2 = new Window(this.client);
                         int var3 = var2.getWidth();
                         int var4 = var2.getHeight();
                         this.init(this.client, var3, var4);

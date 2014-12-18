@@ -87,7 +87,7 @@ public class VideoOptionsScreen extends Screen {
         super.mouseClicked(var1, var2, var3);
         this.list.mouseClicked(var1, var2, var3);
         if (this.options.guiScale != var4) {
-            Window var5 = new Window(this.client, this.client.width, this.client.height);
+            Window var5 = new Window(this.client);
             int var6 = var5.getWidth();
             int var7 = var5.getHeight();
             this.init(this.client, var6, var7);
@@ -100,7 +100,7 @@ public class VideoOptionsScreen extends Screen {
         super.mouseReleased(var1, var2, var3);
         this.list.mouseReleased(var1, var2, var3);
         if (this.options.guiScale != var4) {
-            Window var5 = new Window(this.client, this.client.width, this.client.height);
+            Window var5 = new Window(this.client);
             int var6 = var5.getWidth();
             int var7 = var5.getHeight();
             this.init(this.client, var6, var7);

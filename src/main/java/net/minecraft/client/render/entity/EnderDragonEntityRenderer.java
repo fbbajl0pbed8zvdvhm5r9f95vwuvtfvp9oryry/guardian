@@ -113,7 +113,7 @@ public class EnderDragonEntityRenderer extends MobEntityRenderer {
             var17.method_9728(var22, var23, var15, var24, var18);
         }
 
-        var16.method_9927();
+        var16.draw();
         GlStateManager.enableCull();
         GlStateManager.shadeModel(7424);
         DiffuseLighting.enableNormally();

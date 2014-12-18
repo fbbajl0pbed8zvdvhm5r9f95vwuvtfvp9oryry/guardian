@@ -48,7 +48,7 @@ public class FallingBlockEntityRenderer extends EntityRenderer {
                     BakedModel var20 = var19.getModel(var10, var13, null);
                     var19.getModelRenderer().render(var13, var20, var10, var12, var15, false);
                     var15.offset(0.0, 0.0, 0.0);
-                    var14.method_9927();
+                    var14.draw();
                     GlStateManager.enableLighting();
                     GlStateManager.popMatrix();
                     super.render(var1, var2, var4, var6, var8, var9);

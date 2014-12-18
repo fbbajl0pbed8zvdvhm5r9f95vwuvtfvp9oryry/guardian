@@ -50,7 +50,7 @@ public class FootstepParticle extends Particle {
         var1.method_9728(var12 + var11, var13, var14 + var11, 1.0, 1.0);
         var1.method_9728(var12 + var11, var13, var14 - var11, 1.0, 0.0);
         var1.method_9728(var12 - var11, var13, var14 - var11, 0.0, 0.0);
-        Tessellator.getInstance().method_9927();
+        Tessellator.getInstance().draw();
         GlStateManager.disableBlend();
         GlStateManager.enableLighting();
     }

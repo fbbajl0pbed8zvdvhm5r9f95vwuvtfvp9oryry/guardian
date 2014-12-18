@@ -88,7 +88,7 @@ public class PistonBlock extends Block {
             }
         }
 
-        if (var1.isEmittingRedstonePower(var2, Direction.NORTH)) {
+        if (var1.isEmittingRedstonePower(var2, Direction.DOWN)) {
             return true;
         }
 

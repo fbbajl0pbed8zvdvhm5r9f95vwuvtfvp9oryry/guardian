@@ -21,6 +21,7 @@ import net.minecraft.client.render.RenderLayer;
 import net.minecraft.client.render.VertexBuffer;
 import net.minecraft.client.render.VertexFormats;
 import net.minecraft.client.render.WorldRenderer;
+import net.minecraft.client.render.block.BlockRenderManager;
 import net.minecraft.client.render.block.entity.BlockEntityRenderDispatcher;
 import net.minecraft.client.render.block.entity.BlockEntityRenderer;
 import net.minecraft.client.render.chunk.ChunkOcclusionDataBuilder;
@@ -114,43 +115,47 @@ public class BuiltChunk {
         HashSet var11 = Sets.newHashSet();
         if (!var9.isEmpty()) {
             chunkUpdates++;
+            boolean[] var12 = new boolean[RenderLayer.values().length];
+            BlockRenderManager var13 = MinecraftClient.getInstance().getBlockRenderManager();
 
-            for (class_2553 var13 : BlockPos.mutableIterate(var7, var8)) {
-                BlockState var14 = var9.getBlockState(var13);
-                Block var15 = var14.getBlock();
-                if (var15.hasTransparency()) {
-                    var10.markClosed(var13);
+            for (class_2553 var15 : BlockPos.mutableIterate(var7, var8)) {
+                BlockState var16 = var9.getBlockState(var15);
+                Block var17 = var16.getBlock();
+                if (var17.hasTransparency()) {
+                    var10.markClosed(var15);
                 }
 
-                if (var15.hasBlockEntity()) {
-                    BlockEntity var16 = var9.getBlockEntity(new BlockPos(var13));
-                    BlockEntityRenderer var17 = BlockEntityRenderDispatcher.INSTANCE.getRenderer(var16);
-                    if (var16 != null && var17 != null) {
-                        var5.addBlockEntity(var16);
-                        if (var17.rendersOutsideBoundingBox()) {
-                            var11.add(var16);
+                if (var17.hasBlockEntity()) {
+                    BlockEntity var18 = var9.getBlockEntity(new BlockPos(var15));
+                    BlockEntityRenderer var19 = BlockEntityRenderDispatcher.INSTANCE.getRenderer(var18);
+                    if (var18 != null && var19 != null) {
+                        var5.addBlockEntity(var18);
+                        if (var19.rendersOutsideBoundingBox()) {
+                            var11.add(var18);
                         }
                     }
                 }
 
-                RenderLayer var32 = var15.getRenderLayerType();
-                int var33 = var32.ordinal();
-                if (var15.getBlockType() != -1) {
-                    BufferBuilder var18 = var4.getRenderLaterBuffers().get(var33);
-                    if (!var5.isUnused(var32)) {
-                        var5.setUnused(var32);
-                        this.method_10158(var18, var7);
+                RenderLayer var34 = var17.getRenderLayerType();
+                int var35 = var34.ordinal();
+                if (var17.getBlockType() != -1) {
+                    BufferBuilder var20 = var4.getRenderLaterBuffers().get(var35);
+                    if (!var5.isUnused(var34)) {
+                        var5.setUnused(var34);
+                        this.method_10158(var20, var7);
                     }
 
-                    if (MinecraftClient.getInstance().getBlockRenderManager().renderBlock(var14, var13, var9, var18)) {
-                        var5.setUsed(var32);
-                    }
+                    var12[var35] |= var13.renderBlock(var16, var15, var9, var20);
                 }
             }
 
-            for (RenderLayer var31 : RenderLayer.values()) {
-                if (var5.isUnused(var31)) {
-                    this.method_10157(var31, var1, var2, var3, var4.getRenderLaterBuffers().get(var31), var5);
+            for (RenderLayer var33 : RenderLayer.values()) {
+                if (var12[var33.ordinal()]) {
+                    var5.setUsed(var33);
+                }
+
+                if (var5.isUnused(var33)) {
+                    this.method_10157(var33, var1, var2, var3, var4.getRenderLaterBuffers().get(var33), var5);
                 }
             }
         }
@@ -159,13 +164,13 @@ public class BuiltChunk {
         this.field_11075.lock();
 
         try {
-            HashSet var27 = Sets.newHashSet(var11);
+            HashSet var28 = Sets.newHashSet(var11);
             HashSet var29 = Sets.newHashSet(this.field_11078);
-            var27.removeAll(this.field_11078);
+            var28.removeAll(this.field_11078);
             var29.removeAll(var11);
             this.field_11078.clear();
             this.field_11078.addAll(var11);
-            this.renderer.updateNoCullingBlockEntities(var29, var27);
+            this.renderer.updateNoCullingBlockEntities(var29, var28);
         } finally {
             this.field_11075.unlock();
         }
@@ -229,10 +234,11 @@ public class BuiltChunk {
 
     private void method_10157(RenderLayer var1, float var2, float var3, float var4, BufferBuilder var5, ChunkAssemblyHelper var6) {
         if (var1 == RenderLayer.TRANSLUCENT && !var6.method_10149(var1)) {
-            var6.method_10145(var5.method_9730(var2, var3, var4));
+            var5.sortQuads(var2, var3, var4);
+            var6.method_10145(var5.method_9727());
         }
 
-        var5.method_9752();
+        var5.end();
     }
 
     private void method_10174() {
@@ -282,16 +288,6 @@ public class BuiltChunk {
 
     public BlockPos getPos() {
         return this.pos;
-    }
-
-    public boolean method_21827() {
-        this.field_11075.lock();
-
-        try {
-            return this.field_11077 == null || this.field_11077.method_10110() == class_2474.PENDING;
-        } finally {
-            this.field_11075.unlock();
-        }
     }
 
     public void method_10162(boolean var1) {

@@ -56,7 +56,7 @@ public class ExperienceOrbEntityRenderer extends EntityRenderer {
         var26.method_9728(var15 - var16, 0.0F - var17, 0.0, var12, var14);
         var26.method_9728(var15 - var16, 1.0F - var17, 0.0, var12, var13);
         var26.method_9728(0.0F - var16, 1.0F - var17, 0.0, var11, var13);
-        var25.method_9927();
+        var25.draw();
         GlStateManager.disableBlend();
         GlStateManager.disableRescaleNormal();
         GlStateManager.popMatrix();

@@ -17,6 +17,7 @@ import net.minecraft.item.BlockItem;
 import net.minecraft.item.Item;
 import net.minecraft.item.ItemStack;
 import net.minecraft.item.Items;
+import net.minecraft.stat.Stats;
 import net.minecraft.state.StateManager;
 import net.minecraft.state.property.EnumProperty;
 import net.minecraft.state.property.IntProperty;
@@ -98,6 +99,7 @@ public class FlowerPotBlock extends BlockWithEntity {
             var10.setFlower(var9.getItem(), var9.getData());
             var10.markDirty();
             var1.onBlockUpdate(var2);
+            var4.incrementStat(Stats.FLOWER_POTTED);
             if (!var4.abilities.creativeMode && --var9.count <= 0) {
                 var4.inventory.setInvStack(var4.inventory.selectedSlot, null);
             }

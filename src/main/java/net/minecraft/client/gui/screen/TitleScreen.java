@@ -313,7 +313,7 @@ public class TitleScreen extends Screen implements IdentifiableBooleanConsumer {
                 var5.method_9728(1.0, -1.0, 1.0, 1.0F - var12, 0.0F + var12);
                 var5.method_9728(1.0, 1.0, 1.0, 1.0F - var12, 1.0F - var12);
                 var5.method_9728(-1.0, 1.0, 1.0, 0.0F + var12, 1.0F - var12);
-                var4.method_9927();
+                var4.draw();
                 GlStateManager.popMatrix();
             }
 
@@ -357,7 +357,7 @@ public class TitleScreen extends Screen implements IdentifiableBooleanConsumer {
             var3.method_9728(0.0, var7, this.zOffset, 0.0F + var8, 0.0);
         }
 
-        var2.method_9927();
+        var2.draw();
         GlStateManager.enableAlphaTest();
         GlStateManager.colorMask(true, true, true, true);
     }
@@ -388,7 +388,7 @@ public class TitleScreen extends Screen implements IdentifiableBooleanConsumer {
         var5.method_9728(var9, var10, this.zOffset, 0.5F - var7, 0.5F - var8);
         var5.method_9728(var9, 0.0, this.zOffset, 0.5F + var7, 0.5F - var8);
         var5.method_9728(0.0, 0.0, this.zOffset, 0.5F + var7, 0.5F + var8);
-        var4.method_9927();
+        var4.draw();
     }
 
     @Override
@@ -425,7 +425,7 @@ public class TitleScreen extends Screen implements IdentifiableBooleanConsumer {
         GlStateManager.scale(var9, var9, var9);
         this.drawCenteredString(this.textRenderer, this.splashText, 0, -8, -256);
         GlStateManager.popMatrix();
-        String var10 = "Minecraft 1.8.1";
+        String var10 = "Minecraft 1.8.2-pre1";
         if (this.client.isDemo()) {
             var10 = var10 + " Demo";
         }

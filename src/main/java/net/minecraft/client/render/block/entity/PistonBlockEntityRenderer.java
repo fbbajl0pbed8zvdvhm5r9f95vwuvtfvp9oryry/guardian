@@ -71,7 +71,7 @@ public class PistonBlockEntityRenderer extends BlockEntityRenderer {
             }
 
             var14.offset(0.0, 0.0, 0.0);
-            var13.method_9927();
+            var13.draw();
             DiffuseLighting.enableNormally();
         }
     }

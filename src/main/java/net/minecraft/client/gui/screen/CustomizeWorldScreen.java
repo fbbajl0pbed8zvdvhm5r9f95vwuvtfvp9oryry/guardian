@@ -939,7 +939,7 @@ public class CustomizeWorldScreen extends Screen implements class_2296, class_23
             var7.method_9728(this.width / 2 + 90, 185.0, 0.0, 5.625, 2.65625);
             var7.method_9728(this.width / 2 + 90, 100.0, 0.0, 5.625, 0.0);
             var7.method_9728(this.width / 2 - 90, 100.0, 0.0, 0.0, 0.0);
-            var6.method_9927();
+            var6.draw();
             this.drawCenteredString(this.textRenderer, I18n.translate("createWorld.customize.custom.confirmTitle"), this.width / 2, 105, 16777215);
             this.drawCenteredString(this.textRenderer, I18n.translate("createWorld.customize.custom.confirm1"), this.width / 2, 125, 16777215);
             this.drawCenteredString(this.textRenderer, I18n.translate("createWorld.customize.custom.confirm2"), this.width / 2, 135, 16777215);

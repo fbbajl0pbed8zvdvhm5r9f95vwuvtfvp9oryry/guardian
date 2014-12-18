@@ -40,7 +40,7 @@ public class StreamIndicatorHud {
                 var12.method_9742(var9, var10, 0.0);
                 var12.method_9742(var9, var8, 0.0);
                 var12.method_9742(var7, var8, 0.0);
-                var11.method_9927();
+                var11.draw();
                 GlStateManager.enableTexture();
                 this.client.textRenderer.draw(var4, var1 - var5, var2 + 20, 16777215);
             }
@@ -65,7 +65,7 @@ public class StreamIndicatorHud {
         var11.method_9728(var1 - var4, var2 + 16, var5, var8, var9);
         var11.method_9728(var1 - var4, var2 + 0, var5, var8, var7);
         var11.method_9728(var1 - 16 - var4, var2 + 0, var5, var6, var7);
-        var10.method_9927();
+        var10.draw();
         GlStateManager.color(1.0F, 1.0F, 1.0F, 1.0F);
     }
 

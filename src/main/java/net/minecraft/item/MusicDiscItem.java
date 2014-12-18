@@ -10,6 +10,7 @@ import net.minecraft.block.Blocks;
 import net.minecraft.block.JukeboxBlock;
 import net.minecraft.entity.player.PlayerEntity;
 import net.minecraft.item.itemgroup.ItemGroup;
+import net.minecraft.stat.Stats;
 import net.minecraft.util.CommonI18n;
 import net.minecraft.util.Rarity;
 import net.minecraft.util.math.BlockPos;
@@ -41,6 +42,7 @@ public class MusicDiscItem extends Item {
         ((JukeboxBlock)Blocks.JUKEBOX).setRecord(var3, var4, var9, var1);
         var3.syncWorldEvent(null, 1005, var4, Item.getRawId(this));
         var1.count--;
+        var2.incrementStat(Stats.RECORD_PLAYED);
         return true;
     }
 

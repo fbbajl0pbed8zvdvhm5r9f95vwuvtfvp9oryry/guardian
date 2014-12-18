@@ -58,6 +58,7 @@ import net.minecraft.text.Text;
 import net.minecraft.util.ThreadExecutor;
 import net.minecraft.util.Tickable;
 import net.minecraft.util.UserCache;
+import net.minecraft.util.Util;
 import net.minecraft.util.crash.CrashException;
 import net.minecraft.util.crash.CrashReport;
 import net.minecraft.util.math.BlockPos;
@@ -397,7 +398,7 @@ public abstract class MinecraftServer implements CommandSource, Runnable, Thread
                 this.timeReference = getTimeMillis();
                 long var1 = 0L;
                 this.serverMetadata.setDescription(new LiteralText(this.motd));
-                this.serverMetadata.method_8073(new class_2085("1.8.1", 47));
+                this.serverMetadata.method_8073(new class_2085("1.8.2-pre1", 47));
                 this.setServerMeta(this.serverMetadata);
 
                 while (this.running) {
@@ -549,20 +550,16 @@ public abstract class MinecraftServer implements CommandSource, Runnable, Thread
         this.profiler.push("jobs");
         synchronized (this.queue) {
             while (!this.queue.isEmpty()) {
-                try {
-                    ((FutureTask)this.queue.poll()).run();
-                } catch (Throwable var9) {
-                    LOGGER.fatal(var9);
-                }
+                Util.executeTask((FutureTask)this.queue.poll(), LOGGER);
             }
         }
 
         this.profiler.swap("levels");
 
-        for (int var11 = 0; var11 < this.worlds.length; var11++) {
+        for (int var10 = 0; var10 < this.worlds.length; var10++) {
             long var2 = System.nanoTime();
-            if (var11 == 0 || this.isNetherAllowed()) {
-                ServerWorld var4 = this.worlds[var11];
+            if (var10 == 0 || this.isNetherAllowed()) {
+                ServerWorld var4 = this.worlds[var10];
                 this.profiler.push(var4.getLevelProperties().getLevelName());
                 if (this.ticks % 20 == 0) {
                     this.profiler.push("timeSync");
@@ -587,9 +584,9 @@ public abstract class MinecraftServer implements CommandSource, Runnable, Thread
                 try {
                     var4.tickEntities();
                 } catch (Throwable var7) {
-                    CrashReport var13 = CrashReport.create(var7, "Exception ticking world entities");
-                    var4.addToCrashReport(var13);
-                    throw new CrashException(var13);
+                    CrashReport var12 = CrashReport.create(var7, "Exception ticking world entities");
+                    var4.addToCrashReport(var12);
+                    throw new CrashException(var12);
                 }
 
                 this.profiler.pop();
@@ -599,7 +596,7 @@ public abstract class MinecraftServer implements CommandSource, Runnable, Thread
                 this.profiler.pop();
             }
 
-            this.field_3858[var11][this.ticks % 100] = System.nanoTime() - var2;
+            this.field_3858[var10][this.ticks % 100] = System.nanoTime() - var2;
         }
 
         this.profiler.swap("connection");
@@ -608,8 +605,8 @@ public abstract class MinecraftServer implements CommandSource, Runnable, Thread
         this.playerManager.updatePlayerLatency();
         this.profiler.swap("tickables");
 
-        for (int var12 = 0; var12 < this.tickables.size(); var12++) {
-            ((Tickable)this.tickables.get(var12)).tick();
+        for (int var11 = 0; var11 < this.tickables.size(); var11++) {
+            ((Tickable)this.tickables.get(var11)).tick();
         }
 
         this.profiler.pop();
@@ -734,7 +731,7 @@ public abstract class MinecraftServer implements CommandSource, Runnable, Thread
     }
 
     public String getVersion() {
-        return "1.8.1";
+        return "1.8.2-pre1";
     }
 
     @Environment(EnvType.SERVER)

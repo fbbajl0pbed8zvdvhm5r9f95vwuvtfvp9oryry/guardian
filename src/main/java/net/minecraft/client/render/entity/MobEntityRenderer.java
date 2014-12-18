@@ -106,7 +106,7 @@ public abstract class MobEntityRenderer extends LivingEntityRenderer {
                 );
             }
 
-            var11.method_9927();
+            var11.draw();
             var12.method_9737(5);
 
             for (int var55 = 0; var55 <= 24; var55++) {
@@ -127,7 +127,7 @@ public abstract class MobEntityRenderer extends LivingEntityRenderer {
                 );
             }
 
-            var11.method_9927();
+            var11.draw();
             GlStateManager.enableLighting();
             GlStateManager.enableTexture();
             GlStateManager.enableCull();

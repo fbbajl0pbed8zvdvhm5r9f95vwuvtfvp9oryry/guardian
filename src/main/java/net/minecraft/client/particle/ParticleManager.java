@@ -275,7 +275,7 @@ public class ParticleManager {
                         }
                     }
 
-                    var10.method_9927();
+                    var10.draw();
                 }
             }
         }

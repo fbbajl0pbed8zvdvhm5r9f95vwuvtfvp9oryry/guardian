@@ -63,6 +63,10 @@ public class ChunkBuilder {
         this.lock.lock();
 
         try {
+            if (this.field_11022 == class_2475.REBUILD_CHUNK && this.field_11025 != class_2474.DONE) {
+                this.builtChunk.method_10162(true);
+            }
+
             this.field_11026 = true;
             this.field_11025 = class_2474.DONE;
 

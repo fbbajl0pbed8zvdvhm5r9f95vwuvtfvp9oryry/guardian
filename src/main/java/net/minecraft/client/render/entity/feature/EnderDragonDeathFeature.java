@@ -50,7 +50,7 @@ public class EnderDragonDeathFeature implements FeatureRenderer {
                 var10.method_9742(0.866 * var16, var15, -0.5F * var16);
                 var10.method_9742(0.0, var15, 1.0F * var16);
                 var10.method_9742(-0.866 * var16, var15, -0.5F * var16);
-                var9.method_9927();
+                var9.draw();
             }
 
             GlStateManager.popMatrix();

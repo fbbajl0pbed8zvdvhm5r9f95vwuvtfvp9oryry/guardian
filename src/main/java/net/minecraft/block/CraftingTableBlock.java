@@ -4,6 +4,7 @@ import net.minecraft.class_2179;
 import net.minecraft.block.material.Material;
 import net.minecraft.entity.player.PlayerEntity;
 import net.minecraft.item.itemgroup.ItemGroup;
+import net.minecraft.stat.Stats;
 import net.minecraft.util.math.BlockPos;
 import net.minecraft.util.math.Direction;
 import net.minecraft.world.World;
@@ -21,6 +22,7 @@ public class CraftingTableBlock extends Block {
         }
 
         var4.openHandledScreen(new class_2179(var1, var2));
+        var4.incrementStat(Stats.INTERACT_WITH_CRAFTING_TABLE);
         return true;
     }
 }

@@ -15,6 +15,7 @@ import net.minecraft.entity.player.PlayerEntity;
 import net.minecraft.item.ItemStack;
 import net.minecraft.item.itemgroup.ItemGroup;
 import net.minecraft.screen.ScreenHandler;
+import net.minecraft.stat.Stats;
 import net.minecraft.state.StateManager;
 import net.minecraft.state.property.BooleanProperty;
 import net.minecraft.state.property.DirectionProperty;
@@ -97,6 +98,7 @@ public class HopperBlock extends BlockWithEntity {
         BlockEntity var9 = var1.getBlockEntity(var2);
         if (var9 instanceof HopperBlockEntity) {
             var4.openInventory((HopperBlockEntity)var9);
+            var4.incrementStat(Stats.INTERACTIONS_WITH_HOPPER);
         }
 
         return true;

@@ -134,7 +134,7 @@ public class CreditsScreen extends Screen {
         var5.method_9728(var6, this.height, this.zOffset, var6 * var9, var7 * var9);
         var5.method_9728(var6, 0.0, this.zOffset, var6 * var9, var8 * var9);
         var5.method_9728(0.0, 0.0, this.zOffset, 0.0, var8 * var9);
-        var4.method_9927();
+        var4.draw();
     }
 
     @Override
@@ -189,7 +189,7 @@ public class CreditsScreen extends Screen {
         var5.method_9728(var13, var15, this.zOffset, 1.0, 1.0);
         var5.method_9728(var13, 0.0, this.zOffset, 1.0, 0.0);
         var5.method_9728(0.0, 0.0, this.zOffset, 0.0, 0.0);
-        var4.method_9927();
+        var4.draw();
         GlStateManager.disableBlend();
         super.render(var1, var2, var3);
     }

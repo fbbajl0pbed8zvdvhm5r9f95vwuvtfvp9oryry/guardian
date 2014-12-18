@@ -191,18 +191,23 @@ public class ChunkBuilder {
         GL11.glNewList(var2, 4864);
         GlStateManager.pushMatrix();
         var3.method_10169();
-        this.bufferRenderer.method_9763(var1, var1.method_9757());
+        this.bufferRenderer.draw(var1);
         GlStateManager.popMatrix();
         GL11.glEndList();
     }
 
     private void uploadVertexBuffer(BufferBuilder var1, VertexBuffer var2) {
         this.vertexUploader.setBuffer(var2);
-        this.vertexUploader.method_9763(var1, var1.method_9757());
+        this.vertexUploader.draw(var1);
     }
 
     public void clear() {
-        this.rebuildQueue.clear();
+        while (!this.rebuildQueue.isEmpty()) {
+            net.minecraft.client.world.ChunkBuilder var1 = (net.minecraft.client.world.ChunkBuilder)this.rebuildQueue.poll();
+            if (var1 != null) {
+                var1.method_10118();
+            }
+        }
     }
 }
 
