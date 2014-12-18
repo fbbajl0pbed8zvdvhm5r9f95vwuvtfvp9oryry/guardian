@@ -11,6 +11,7 @@ import net.minecraft.client.render.block.BlockLayer;
 import net.minecraft.entity.living.player.PlayerEntity;
 import net.minecraft.item.Item;
 import net.minecraft.item.Items;
+import net.minecraft.stat.Stats;
 import net.minecraft.util.math.BlockPos;
 import net.minecraft.util.math.Box;
 import net.minecraft.util.math.Direction;
@@ -78,6 +79,7 @@ public class CakeBlock extends Block {
 
     private void eat(World var1, BlockPos var2, BlockState var3, PlayerEntity var4) {
         if (var4.canEat(false)) {
+            var4.incrementStat(Stats.CAKE_SLICES_EATEN);
             var4.getHungerManager().add(2, 0.1F);
             int var5 = (Integer)var3.get(BITES);
             if (var5 < 6) {

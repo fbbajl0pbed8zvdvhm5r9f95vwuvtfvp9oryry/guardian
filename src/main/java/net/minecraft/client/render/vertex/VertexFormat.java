@@ -45,18 +45,18 @@ public class VertexFormat {
         } else {
             this.elements.add(var1);
             this.offsets.add(this.size);
-            var1.setFormatSize(this.size);
-            this.size = this.size + var1.getByteSize();
             switch (var1.getUsage()) {
                 case NORMAL:
-                    this.normalOffset = var1.getFormatSize();
+                    this.normalOffset = this.size;
                     break;
                 case COLOR:
-                    this.colorOffset = var1.getFormatSize();
+                    this.colorOffset = this.size;
                     break;
                 case UV:
-                    this.offsetsUv.add(var1.getIndex(), var1.getFormatSize());
+                    this.offsetsUv.add(var1.getIndex(), this.size);
             }
+
+            this.size = this.size + var1.getByteSize();
         }
     }
 
@@ -108,6 +108,10 @@ public class VertexFormat {
         return false;
     }
 
+    public int getIntSize() {
+        return this.getVertexSize() / 4;
+    }
+
     public int getVertexSize() {
         return this.size;
     }
@@ -122,6 +126,10 @@ public class VertexFormat {
 
     public VertexFormatElement getElement(int var1) {
         return (VertexFormatElement)this.elements.get(var1);
+    }
+
+    public int getOffset(int var1) {
+        return (Integer)this.offsets.get(var1);
     }
 
     @Override

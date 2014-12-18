@@ -33,7 +33,12 @@ public abstract class EntityRenderer {
     }
 
     public boolean shouldRender(Entity var1, Culler var2, double var3, double var5, double var7) {
-        return var1.shouldRender(var3, var5, var7) && (var1.ignoreCameraFrustum || var2.isVisible(var1.getShape()));
+        Box var9 = var1.getShape();
+        if (var9.isInvalid() || var9.getAverageSideLength() == 0.0) {
+            var9 = new Box(var1.x - 2.0, var1.y - 2.0, var1.z - 2.0, var1.x + 2.0, var1.y + 2.0, var1.z + 2.0);
+        }
+
+        return var1.shouldRender(var3, var5, var7) && (var1.ignoreCameraFrustum || var2.isVisible(var9));
     }
 
     public void render(Entity var1, double var2, double var4, double var6, float var8, float var9) {

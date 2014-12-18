@@ -12,6 +12,7 @@ import net.minecraft.block.entity.BlockEntity;
 import net.minecraft.block.state.BlockState;
 import net.minecraft.client.Minecraft;
 import net.minecraft.client.render.block.BlockLayer;
+import net.minecraft.client.render.block.BlockRenderDispatcher;
 import net.minecraft.client.render.block.entity.BlockEntityRenderDispatcher;
 import net.minecraft.client.render.block.entity.BlockEntityRenderer;
 import net.minecraft.client.render.platform.GLX;
@@ -110,43 +111,47 @@ public class RenderChunk {
         HashSet var11 = Sets.newHashSet();
         if (!var9.isEmpty()) {
             updateCounter++;
+            boolean[] var12 = new boolean[BlockLayer.values().length];
+            BlockRenderDispatcher var13 = Minecraft.getInstance().getBlockRenderDispatcher();
 
-            for (BlockPos__Mutable var13 : BlockPos.iterateRegionMutable(var7, var8)) {
-                BlockState var14 = var9.getBlockState(var13);
-                Block var15 = var14.getBlock();
-                if (var15.isSolidRender()) {
-                    var10.close(var13);
+            for (BlockPos__Mutable var15 : BlockPos.iterateRegionMutable(var7, var8)) {
+                BlockState var16 = var9.getBlockState(var15);
+                Block var17 = var16.getBlock();
+                if (var17.isSolidRender()) {
+                    var10.close(var15);
                 }
 
-                if (var15.hasBlockEntity()) {
-                    BlockEntity var16 = var9.getBlockEntity(new BlockPos(var13));
-                    BlockEntityRenderer var17 = BlockEntityRenderDispatcher.INSTANCE.getRenderer(var16);
-                    if (var16 != null && var17 != null) {
-                        var5.addRenderableBlockEntity(var16);
-                        if (var17.shouldRenderOffScreen()) {
-                            var11.add(var16);
+                if (var17.hasBlockEntity()) {
+                    BlockEntity var18 = var9.getBlockEntity(new BlockPos(var15));
+                    BlockEntityRenderer var19 = BlockEntityRenderDispatcher.INSTANCE.getRenderer(var18);
+                    if (var18 != null && var19 != null) {
+                        var5.addRenderableBlockEntity(var18);
+                        if (var19.shouldRenderOffScreen()) {
+                            var11.add(var18);
                         }
                     }
                 }
 
-                BlockLayer var32 = var15.getRenderLayer();
-                int var33 = var32.ordinal();
-                if (var15.getRenderType() != -1) {
-                    BufferBuilder var18 = var4.getBuffers().get(var33);
-                    if (!var5.hasLayer(var32)) {
-                        var5.setLayer(var32);
-                        this.beginLayer(var18, var7);
+                BlockLayer var34 = var17.getRenderLayer();
+                int var35 = var34.ordinal();
+                if (var17.getRenderType() != -1) {
+                    BufferBuilder var20 = var4.getBuffers().get(var35);
+                    if (!var5.hasLayer(var34)) {
+                        var5.setLayer(var34);
+                        this.beginLayer(var20, var7);
                     }
 
-                    if (Minecraft.getInstance().getBlockRenderDispatcher().render(var14, var13, var9, var18)) {
-                        var5.setBlock(var32);
-                    }
+                    var12[var35] |= var13.render(var16, var15, var9, var20);
                 }
             }
 
-            for (BlockLayer var31 : BlockLayer.values()) {
-                if (var5.hasLayer(var31)) {
-                    this.endLayer(var31, var1, var2, var3, var4.getBuffers().get(var31), var5);
+            for (BlockLayer var33 : BlockLayer.values()) {
+                if (var12[var33.ordinal()]) {
+                    var5.setBlock(var33);
+                }
+
+                if (var5.hasLayer(var33)) {
+                    this.endLayer(var33, var1, var2, var3, var4.getBuffers().get(var33), var5);
                 }
             }
         }
@@ -155,13 +160,13 @@ public class RenderChunk {
         this.taskLock.lock();
 
         try {
-            HashSet var27 = Sets.newHashSet(var11);
+            HashSet var28 = Sets.newHashSet(var11);
             HashSet var29 = Sets.newHashSet(this.globalBlockEntities);
-            var27.removeAll(this.globalBlockEntities);
+            var28.removeAll(this.globalBlockEntities);
             var29.removeAll(var11);
             this.globalBlockEntities.clear();
             this.globalBlockEntities.addAll(var11);
-            this.renderer.updateGlobalBlockEntities(var29, var27);
+            this.renderer.updateGlobalBlockEntities(var29, var28);
         } finally {
             this.taskLock.unlock();
         }
@@ -225,7 +230,8 @@ public class RenderChunk {
 
     private void endLayer(BlockLayer var1, float var2, float var3, float var4, BufferBuilder var5, CompiledChunk var6) {
         if (var1 == BlockLayer.TRANSLUCENT && !var6.hasBlock(var1)) {
-            var6.setTransparencyState(var5.buildState(var2, var3, var4));
+            var5.sortQuads(var2, var3, var4);
+            var6.setTransparencyState(var5.getState());
         }
 
         var5.end();
@@ -278,16 +284,6 @@ public class RenderChunk {
 
     public BlockPos getOrigin() {
         return this.origin;
-    }
-
-    public boolean isPending() {
-        this.taskLock.lock();
-
-        try {
-            return this.pendingTask == null || this.pendingTask.getStatus() == ChunkCompileTask__Status.PENDING;
-        } finally {
-            this.taskLock.unlock();
-        }
     }
 
     public void setDirty(boolean var1) {

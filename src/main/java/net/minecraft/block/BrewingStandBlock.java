@@ -21,6 +21,7 @@ import net.minecraft.item.Item;
 import net.minecraft.item.ItemStack;
 import net.minecraft.item.Items;
 import net.minecraft.locale.I18n;
+import net.minecraft.stat.Stats;
 import net.minecraft.util.math.BlockPos;
 import net.minecraft.util.math.Box;
 import net.minecraft.util.math.Direction;
@@ -83,6 +84,7 @@ public class BrewingStandBlock extends BlockWithBlockEntity {
         BlockEntity var9 = var1.getBlockEntity(var2);
         if (var9 instanceof BrewingStandBlockEntity) {
             var4.openChestMenu((BrewingStandBlockEntity)var9);
+            var4.incrementStat(Stats.BREWING_STAND_INTERACTIONS);
         }
 
         return true;

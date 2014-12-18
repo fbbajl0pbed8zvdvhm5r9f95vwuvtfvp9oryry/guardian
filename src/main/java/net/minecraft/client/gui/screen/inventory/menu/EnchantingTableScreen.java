@@ -85,7 +85,7 @@ public class EnchantingTableScreen extends InventoryMenuScreen {
         GlStateManager.matrixMode(5889);
         GlStateManager.pushMatrix();
         GlStateManager.loadIdentity();
-        Window var6 = new Window(this.minecraft, this.minecraft.width, this.minecraft.height);
+        Window var6 = new Window(this.minecraft);
         GlStateManager.viewport(
             (var6.getWidth() - 320) / 2 * var6.getScale(), (var6.getHeight() - 240) / 2 * var6.getScale(), 320 * var6.getScale(), 240 * var6.getScale()
         );

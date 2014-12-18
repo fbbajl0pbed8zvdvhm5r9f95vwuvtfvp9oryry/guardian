@@ -27,7 +27,6 @@ public class GlStateManager {
     private static GlStateManager__GlState RESCALE_NORMAL = new GlStateManager__GlState(32826);
     private static GlStateManager__ColorMask COLOR_MASK = new GlStateManager__ColorMask(null);
     private static GlStateManager__Color COLOR = new GlStateManager__Color();
-    private static GlStateManager__Viewport VIEWPORT = new GlStateManager__Viewport(null);
 
     public static void pushLightingAttributes() {
         GL11.glPushAttrib(8256);
@@ -310,13 +309,7 @@ public class GlStateManager {
     }
 
     public static void viewport(int var0, int var1, int var2, int var3) {
-        if (var0 != VIEWPORT.x || var1 != VIEWPORT.y || var2 != VIEWPORT.width || var3 != VIEWPORT.height) {
-            VIEWPORT.x = var0;
-            VIEWPORT.y = var1;
-            VIEWPORT.width = var2;
-            VIEWPORT.height = var3;
-            GL11.glViewport(var0, var1, var2, var3);
-        }
+        GL11.glViewport(var0, var1, var2, var3);
     }
 
     public static void colorMask(boolean var0, boolean var1, boolean var2, boolean var3) {

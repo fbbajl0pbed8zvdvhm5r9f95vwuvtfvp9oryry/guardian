@@ -16,6 +16,7 @@ import net.minecraft.inventory.InventoryUtils;
 import net.minecraft.inventory.menu.InventoryMenu;
 import net.minecraft.item.Item;
 import net.minecraft.item.ItemStack;
+import net.minecraft.stat.Stats;
 import net.minecraft.util.math.BlockPos;
 import net.minecraft.util.math.Direction;
 import net.minecraft.util.math.Direction__Axis;
@@ -103,6 +104,7 @@ public class FurnaceBlock extends BlockWithBlockEntity {
         BlockEntity var9 = var1.getBlockEntity(var2);
         if (var9 instanceof FurnaceBlockEntity) {
             var4.openChestMenu((FurnaceBlockEntity)var9);
+            var4.incrementStat(Stats.FURNACE_INTERACTIONS);
         }
 
         return true;

@@ -14,6 +14,7 @@ import net.minecraft.inventory.slot.InventorySlot;
 import net.minecraft.item.DyeColor;
 import net.minecraft.item.ItemStack;
 import net.minecraft.item.Items;
+import net.minecraft.stat.Stats;
 import net.minecraft.util.math.BlockPos;
 import net.minecraft.world.World;
 
@@ -199,6 +200,7 @@ public class EnchantingTableMenu extends InventoryMenu {
                         }
                     }
 
+                    var1.incrementStat(Stats.ITEMS_ENCHANTED);
                     this.inventory.markDirty();
                     this.seed = var1.getEnchantingSeed();
                     this.onContentsChanged(this.inventory);

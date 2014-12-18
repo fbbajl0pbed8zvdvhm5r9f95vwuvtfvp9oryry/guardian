@@ -2,6 +2,7 @@ package net.minecraft.entity.living.mob.monster;
 
 import net.minecraft.entity.ai.goal.Goal;
 import net.minecraft.entity.living.LivingEntity;
+import net.minecraft.entity.living.player.PlayerEntity;
 
 class SlimeEntity__AttackGoal extends Goal {
     private SlimeEntity slime;
@@ -15,7 +16,11 @@ class SlimeEntity__AttackGoal extends Goal {
     @Override
     public boolean canStart() {
         LivingEntity var1 = this.slime.getAttackTarget();
-        return var1 == null ? false : var1.isAlive();
+        if (var1 == null) {
+            return false;
+        } else {
+            return !var1.isAlive() ? false : !(var1 instanceof PlayerEntity) || !((PlayerEntity)var1).abilities.invulnerable;
+        }
     }
 
     @Override
@@ -29,8 +34,10 @@ class SlimeEntity__AttackGoal extends Goal {
         LivingEntity var1 = this.slime.getAttackTarget();
         if (var1 == null) {
             return false;
+        } else if (!var1.isAlive()) {
+            return false;
         } else {
-            return !var1.isAlive() ? false : --this.stopTimer > 0;
+            return var1 instanceof PlayerEntity && ((PlayerEntity)var1).abilities.invulnerable ? false : --this.stopTimer > 0;
         }
     }
 

@@ -243,12 +243,14 @@ public class WitherEntity extends MonsterEntity implements Boss, RangedAttackMob
                     int var15 = this.getTrackedEntityId(var1);
                     if (var15 > 0) {
                         Entity var18 = this.world.getEntity(var15);
-                        if (var18 != null && var18.isAlive() && !(this.squaredDistanceTo(var18) > 900.0) && this.canSee(var18)) {
+                        if (var18 == null || !var18.isAlive() || this.squaredDistanceTo(var18) > 900.0 || !this.canSee(var18)) {
+                            this.setTrackedEntityId(var1, 0);
+                        } else if (var18 instanceof PlayerEntity && ((PlayerEntity)var18).abilities.invulnerable) {
+                            this.setTrackedEntityId(var1, 0);
+                        } else {
                             this.shootSkullAt(var1 + 1, (LivingEntity)var18);
                             this.skullCooldowns[var1 - 1] = this.ticks + 40 + this.random.nextInt(20);
                             this.chargedSkullCooldowns[var1 - 1] = 0;
-                        } else {
-                            this.setTrackedEntityId(var1, 0);
                         }
                     } else {
                         List var17 = this.world

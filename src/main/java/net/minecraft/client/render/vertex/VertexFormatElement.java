@@ -12,7 +12,6 @@ public class VertexFormatElement {
     private final VertexFormatElement__Usage usage;
     private int index;
     private int count;
-    private int formatSize;
 
     public VertexFormatElement(int var1, VertexFormatElement__Type var2, VertexFormatElement__Usage var3, int var4) {
         if (!this.supportsUsage(var1, var3)) {
@@ -25,15 +24,6 @@ public class VertexFormatElement {
         this.type = var2;
         this.index = var1;
         this.count = var4;
-        this.formatSize = 0;
-    }
-
-    public void setFormatSize(int var1) {
-        this.formatSize = var1;
-    }
-
-    public int getFormatSize() {
-        return this.formatSize;
     }
 
     private final boolean supportsUsage(int var1, VertexFormatElement__Usage var2) {
@@ -81,8 +71,6 @@ public class VertexFormatElement {
                 return false;
             } else if (this.index != var2.index) {
                 return false;
-            } else if (this.formatSize != var2.formatSize) {
-                return false;
             } else {
                 return this.type != var2.type ? false : this.usage == var2.usage;
             }
@@ -96,8 +84,7 @@ public class VertexFormatElement {
         int var1 = this.type.hashCode();
         var1 = 31 * var1 + this.usage.hashCode();
         var1 = 31 * var1 + this.index;
-        var1 = 31 * var1 + this.count;
-        return 31 * var1 + this.formatSize;
+        return 31 * var1 + this.count;
     }
 }
 

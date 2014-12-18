@@ -17,8 +17,9 @@ public class Tesselator {
         this.bufferBuilder = new BufferBuilder(var1);
     }
 
-    public int end() {
-        return this.uploader.end(this.bufferBuilder, this.bufferBuilder.end());
+    public void end() {
+        this.bufferBuilder.end();
+        this.uploader.end(this.bufferBuilder);
     }
 
     public BufferBuilder getBuffer() {

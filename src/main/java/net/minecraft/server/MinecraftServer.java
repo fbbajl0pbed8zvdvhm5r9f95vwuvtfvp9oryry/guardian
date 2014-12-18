@@ -56,6 +56,7 @@ import net.minecraft.text.LiteralText;
 import net.minecraft.text.Text;
 import net.minecraft.util.BlockableEventLoop;
 import net.minecraft.util.Tickable;
+import net.minecraft.util.Utils;
 import net.minecraft.util.crash.CrashException;
 import net.minecraft.util.crash.CrashReport;
 import net.minecraft.util.math.BlockPos;
@@ -391,7 +392,7 @@ public abstract class MinecraftServer implements CommandSource, Runnable, Blocka
                 this.nextTickTime = getTimeMillis();
                 long var1 = 0L;
                 this.status.setDescription(new LiteralText(this.motd));
-                this.status.setVersion(new ServerStatus__Version("1.8.1", 47));
+                this.status.setVersion(new ServerStatus__Version("1.8.2-pre1", 47));
                 this.setStatus(this.status);
 
                 while (this.running) {
@@ -543,20 +544,16 @@ public abstract class MinecraftServer implements CommandSource, Runnable, Blocka
         this.profiler.push("jobs");
         synchronized (this.pendingEvents) {
             while (!this.pendingEvents.isEmpty()) {
-                try {
-                    ((FutureTask)this.pendingEvents.poll()).run();
-                } catch (Throwable var9) {
-                    LOGGER.fatal(var9);
-                }
+                Utils.run((FutureTask)this.pendingEvents.poll(), LOGGER);
             }
         }
 
         this.profiler.swap("levels");
 
-        for (int var11 = 0; var11 < this.worlds.length; var11++) {
+        for (int var10 = 0; var10 < this.worlds.length; var10++) {
             long var2 = System.nanoTime();
-            if (var11 == 0 || this.isNetherAllowed()) {
-                ServerWorld var4 = this.worlds[var11];
+            if (var10 == 0 || this.isNetherAllowed()) {
+                ServerWorld var4 = this.worlds[var10];
                 this.profiler.push(var4.getData().getName());
                 if (this.ticks % 20 == 0) {
                     this.profiler.push("timeSync");
@@ -581,9 +578,9 @@ public abstract class MinecraftServer implements CommandSource, Runnable, Blocka
                 try {
                     var4.tickEntities();
                 } catch (Throwable var7) {
-                    CrashReport var13 = CrashReport.of(var7, "Exception ticking world entities");
-                    var4.populateCrashReport(var13);
-                    throw new CrashException(var13);
+                    CrashReport var12 = CrashReport.of(var7, "Exception ticking world entities");
+                    var4.populateCrashReport(var12);
+                    throw new CrashException(var12);
                 }
 
                 this.profiler.pop();
@@ -593,7 +590,7 @@ public abstract class MinecraftServer implements CommandSource, Runnable, Blocka
                 this.profiler.pop();
             }
 
-            this.worldTickTimes[var11][this.ticks % 100] = System.nanoTime() - var2;
+            this.worldTickTimes[var10][this.ticks % 100] = System.nanoTime() - var2;
         }
 
         this.profiler.swap("connection");
@@ -602,8 +599,8 @@ public abstract class MinecraftServer implements CommandSource, Runnable, Blocka
         this.playerManager.tick();
         this.profiler.swap("tickables");
 
-        for (int var12 = 0; var12 < this.tickables.size(); var12++) {
-            ((Tickable)this.tickables.get(var12)).tick();
+        for (int var11 = 0; var11 < this.tickables.size(); var11++) {
+            ((Tickable)this.tickables.get(var11)).tick();
         }
 
         this.profiler.pop();
@@ -728,7 +725,7 @@ public abstract class MinecraftServer implements CommandSource, Runnable, Blocka
     }
 
     public String getGameVersion() {
-        return "1.8.1";
+        return "1.8.2-pre1";
     }
 
     @Environment(EnvType.SERVER)

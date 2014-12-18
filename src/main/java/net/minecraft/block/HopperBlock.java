@@ -19,6 +19,7 @@ import net.minecraft.inventory.InventoryUtils;
 import net.minecraft.inventory.menu.InventoryMenu;
 import net.minecraft.item.CreativeModeTab;
 import net.minecraft.item.ItemStack;
+import net.minecraft.stat.Stats;
 import net.minecraft.util.math.BlockPos;
 import net.minecraft.util.math.Box;
 import net.minecraft.util.math.Direction;
@@ -97,6 +98,7 @@ public class HopperBlock extends BlockWithBlockEntity {
         BlockEntity var9 = var1.getBlockEntity(var2);
         if (var9 instanceof HopperBlockEntity) {
             var4.openChestMenu((HopperBlockEntity)var9);
+            var4.incrementStat(Stats.HOPPERS_INSPECTED);
         }
 
         return true;

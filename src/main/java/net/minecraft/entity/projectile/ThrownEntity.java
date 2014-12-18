@@ -45,6 +45,10 @@ public abstract class ThrownEntity extends Entity implements Dispensable {
     @Override
     public boolean shouldRender(double var1) {
         double var3 = this.getShape().getAverageSideLength() * 4.0;
+        if (Double.isNaN(var3)) {
+            var3 = 4.0;
+        }
+
         var3 *= 64.0;
         return var1 < var3 * var3;
     }

@@ -12,6 +12,7 @@ import net.minecraft.block.Block;
 import net.minecraft.block.state.BlockState;
 import net.minecraft.block.state.property.Property;
 import net.minecraft.client.ClientBrandRetriever;
+import net.minecraft.client.FrameTimeLogger;
 import net.minecraft.client.Minecraft;
 import net.minecraft.client.gui.GuiElement;
 import net.minecraft.client.render.TextRenderer;
@@ -47,6 +48,10 @@ public class DebugOverlay extends GuiElement {
         this.drawGameInfo();
         this.drawSystemInfo(var1);
         GlStateManager.popMatrix();
+        if (this.minecraft.options.debugTpsEnabled) {
+            this.drawTpsChart();
+        }
+
         this.minecraft.profiler.pop();
     }
 
@@ -90,7 +95,7 @@ public class DebugOverlay extends GuiElement {
         BlockPos var1 = new BlockPos(this.minecraft.getCamera().x, this.minecraft.getCamera().getShape().minY, this.minecraft.getCamera().z);
         if (this.showReducedInfo()) {
             return Lists.newArrayList(
-                "Minecraft 1.8.1 (" + this.minecraft.getGameVersion() + "/" + ClientBrandRetriever.getClientModName() + ")",
+                "Minecraft 1.8.2-pre1 (" + this.minecraft.getGameVersion() + "/" + ClientBrandRetriever.getClientModName() + ")",
                 this.minecraft.fpsDebugInfo,
                 this.minecraft.worldRenderer.getChunkDebugInfo(),
                 this.minecraft.worldRenderer.getEntityDebugInfo(),
@@ -119,7 +124,7 @@ public class DebugOverlay extends GuiElement {
         }
 
         ArrayList var5 = Lists.newArrayList(
-            "Minecraft 1.8.1 (" + this.minecraft.getGameVersion() + "/" + ClientBrandRetriever.getClientModName() + ")",
+            "Minecraft 1.8.2-pre1 (" + this.minecraft.getGameVersion() + "/" + ClientBrandRetriever.getClientModName() + ")",
             this.minecraft.fpsDebugInfo,
             this.minecraft.worldRenderer.getChunkDebugInfo(),
             this.minecraft.worldRenderer.getEntityDebugInfo(),
@@ -207,6 +212,61 @@ public class DebugOverlay extends GuiElement {
         }
 
         return var9;
+    }
+
+    private void drawTpsChart() {
+        GlStateManager.disableDepthTest();
+        FrameTimeLogger var1 = this.minecraft.getFrameTimeLogger();
+        int var2 = var1.getStartTime();
+        int var3 = var1.getEndTime();
+        long[] var4 = var1.getFrameTimes();
+        Window var5 = new Window(this.minecraft);
+        int var6 = var2;
+        int var7 = 0;
+        fill(0, var5.getHeight() - 60, 240, var5.getHeight(), -1873784752);
+
+        while (var6 != var3) {
+            int var8 = var1.scaleFrameTime(var4[var6], 30);
+            int var9 = this.getFrameColor(MathHelper.clamp(var8, 0, 60), 0, 30, 60);
+            this.drawVerticalLine(var7, var5.getHeight(), var5.getHeight() - var8, var9);
+            var7++;
+            var6 = var1.wrapIndex(var6 + 1);
+        }
+
+        fill(1, var5.getHeight() - 30 + 1, 14, var5.getHeight() - 30 + 10, -1873784752);
+        this.textRenderer.draw("60", 2, var5.getHeight() - 30 + 2, 14737632);
+        this.drawHorizontalLine(0, 239, var5.getHeight() - 30, -1);
+        fill(1, var5.getHeight() - 60 + 1, 14, var5.getHeight() - 60 + 10, -1873784752);
+        this.textRenderer.draw("30", 2, var5.getHeight() - 60 + 2, 14737632);
+        this.drawHorizontalLine(0, 239, var5.getHeight() - 60, -1);
+        this.drawHorizontalLine(0, 239, var5.getHeight() - 1, -1);
+        this.drawVerticalLine(0, var5.getHeight() - 60, var5.getHeight(), -1);
+        this.drawVerticalLine(239, var5.getHeight() - 60, var5.getHeight(), -1);
+        if (this.minecraft.options.fpsLimit <= 120) {
+            this.drawHorizontalLine(0, 239, var5.getHeight() - 60 + this.minecraft.options.fpsLimit / 2, -16711681);
+        }
+
+        GlStateManager.enableDepthTest();
+    }
+
+    private int getFrameColor(int var1, int var2, int var3, int var4) {
+        return var1 < var3 ? this.lerpColor(-16711936, -256, (float)var1 / var3) : this.lerpColor(-256, -65536, (float)(var1 - var3) / (var4 - var3));
+    }
+
+    private int lerpColor(int var1, int var2, float var3) {
+        int var4 = var1 >> 24 & 0xFF;
+        int var5 = var1 >> 16 & 0xFF;
+        int var6 = var1 >> 8 & 0xFF;
+        int var7 = var1 & 0xFF;
+        int var8 = var2 >> 24 & 0xFF;
+        int var9 = var2 >> 16 & 0xFF;
+        int var10 = var2 >> 8 & 0xFF;
+        int var11 = var2 & 0xFF;
+        int var12 = MathHelper.clamp((int)(var4 + (var8 - var4) * var3), 0, 255);
+        int var13 = MathHelper.clamp((int)(var5 + (var9 - var5) * var3), 0, 255);
+        int var14 = MathHelper.clamp((int)(var6 + (var10 - var6) * var3), 0, 255);
+        int var15 = MathHelper.clamp((int)(var7 + (var11 - var7) * var3), 0, 255);
+        return var12 << 24 | var13 << 16 | var14 << 8 | var15;
     }
 
     private static long convertBytesToMegaBytes(long var0) {

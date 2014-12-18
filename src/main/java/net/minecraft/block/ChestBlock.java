@@ -18,6 +18,7 @@ import net.minecraft.inventory.menu.LockableMenuProvider;
 import net.minecraft.inventory.menu.MenuProvider;
 import net.minecraft.item.CreativeModeTab;
 import net.minecraft.item.ItemStack;
+import net.minecraft.stat.Stats;
 import net.minecraft.util.math.BlockPos;
 import net.minecraft.util.math.Box;
 import net.minecraft.util.math.Direction;
@@ -328,6 +329,11 @@ public class ChestBlock extends BlockWithBlockEntity {
         LockableMenuProvider var9 = this.getInventory(var1, var2);
         if (var9 != null) {
             var4.openChestMenu(var9);
+            if (this.type == 0) {
+                var4.incrementStat(Stats.CHESTS_OPENED);
+            } else if (this.type == 1) {
+                var4.incrementStat(Stats.TRAPPED_CHESTS_TRIGGERED);
+            }
         }
 
         return true;

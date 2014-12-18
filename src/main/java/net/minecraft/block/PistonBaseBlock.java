@@ -89,7 +89,7 @@ public class PistonBaseBlock extends Block {
             }
         }
 
-        if (var1.hasSignal(var2, Direction.NORTH)) {
+        if (var1.hasSignal(var2, Direction.DOWN)) {
             return true;
         }
 

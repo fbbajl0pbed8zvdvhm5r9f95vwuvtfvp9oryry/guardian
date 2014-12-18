@@ -1,5 +1,7 @@
 package net.minecraft.util.math;
 
+import net.fabricmc.api.EnvType;
+import net.fabricmc.api.Environment;
 import net.minecraft.world.HitResult;
 
 public class Box {
@@ -276,6 +278,16 @@ public class Box {
     @Override
     public String toString() {
         return "box[" + this.minX + ", " + this.minY + ", " + this.minZ + " -> " + this.maxX + ", " + this.maxY + ", " + this.maxZ + "]";
+    }
+
+    @Environment(EnvType.CLIENT)
+    public boolean isInvalid() {
+        return Double.isNaN(this.minX)
+            || Double.isNaN(this.minY)
+            || Double.isNaN(this.minZ)
+            || Double.isNaN(this.maxX)
+            || Double.isNaN(this.maxY)
+            || Double.isNaN(this.maxZ);
     }
 }
 
