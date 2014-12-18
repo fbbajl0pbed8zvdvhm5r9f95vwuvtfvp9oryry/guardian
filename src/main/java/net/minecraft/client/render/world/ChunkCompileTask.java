@@ -60,6 +60,10 @@ public class ChunkCompileTask {
         this.lock.lock();
 
         try {
+            if (this.type == ChunkCompileTask__Type.REBUILD_CHUNK && this.status != ChunkCompileTask__Status.DONE) {
+                this.chunk.setDirty(true);
+            }
+
             this.cancelled = true;
             this.status = ChunkCompileTask__Status.DONE;
 

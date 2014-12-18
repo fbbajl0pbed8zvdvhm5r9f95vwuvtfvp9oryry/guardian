@@ -98,7 +98,7 @@ public class GameGui extends GuiElement {
     }
 
     public void render(float var1) {
-        Window var2 = new Window(this.minecraft, this.minecraft.width, this.minecraft.height);
+        Window var2 = new Window(this.minecraft);
         int var3 = var2.getWidth();
         int var4 = var2.getHeight();
         this.minecraft.gameRenderer.setupGuiState();
@@ -701,7 +701,7 @@ public class GameGui extends GuiElement {
         if (BossBar.name != null && BossBar.timer > 0) {
             BossBar.timer--;
             TextRenderer var1 = this.minecraft.textRenderer;
-            Window var2 = new Window(this.minecraft, this.minecraft.width, this.minecraft.height);
+            Window var2 = new Window(this.minecraft);
             int var3 = var2.getWidth();
             short var4 = 182;
             int var5 = var3 / 2 - var4 / 2;

@@ -12,6 +12,7 @@ import net.minecraft.entity.living.LivingEntity;
 import net.minecraft.entity.living.player.PlayerEntity;
 import net.minecraft.item.CreativeModeTab;
 import net.minecraft.item.ItemStack;
+import net.minecraft.stat.Stats;
 import net.minecraft.util.HttpUtil;
 import net.minecraft.util.math.BlockPos;
 import net.minecraft.util.math.Direction;
@@ -38,6 +39,7 @@ public class BeaconBlock extends BlockWithBlockEntity {
         BlockEntity var9 = var1.getBlockEntity(var2);
         if (var9 instanceof BeaconBlockEntity) {
             var4.openChestMenu((BeaconBlockEntity)var9);
+            var4.incrementStat(Stats.BEACON_INTERACTIONS);
         }
 
         return true;

@@ -10,8 +10,8 @@ public class Tezzelator {
     public static Tesselator tesselator = Tesselator.getInstance();
     public static final Tezzelator instance = new Tezzelator();
 
-    public int end() {
-        return tesselator.end();
+    public void end() {
+        tesselator.end();
     }
 
     public void vertex(double var1, double var3, double var5) {
@@ -46,8 +46,8 @@ public class Tezzelator {
         tesselator.getBuffer().color(var1, var2, var3);
     }
 
-    public BufferBuilder__State sortQuads(float var1, float var2, float var3) {
-        return tesselator.getBuffer().buildState(var1, var2, var3);
+    public void sortQuads(float var1, float var2, float var3) {
+        tesselator.getBuffer().sortQuads(var1, var2, var3);
     }
 
     public void restoreState(BufferBuilder__State var1) {
@@ -80,10 +80,6 @@ public class Tezzelator {
 
     public void tex(double var1, double var3) {
         tesselator.getBuffer().texture(var1, var3);
-    }
-
-    public void color(byte var1, byte var2, byte var3) {
-        tesselator.getBuffer().color(var1, var2, var3);
     }
 }
 

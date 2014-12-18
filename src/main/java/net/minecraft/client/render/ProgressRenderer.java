@@ -23,7 +23,7 @@ public class ProgressRenderer implements ProgressListener {
 
     public ProgressRenderer(Minecraft var1) {
         this.minecraft = var1;
-        this.window = new Window(var1, var1.width, var1.height);
+        this.window = new Window(var1);
         this.target = new RenderTarget(var1.width, var1.height, false);
         this.target.setFilterMode(9728);
     }
@@ -54,7 +54,7 @@ public class ProgressRenderer implements ProgressListener {
                 int var2 = this.window.getScale();
                 GlStateManager.ortho(0.0, this.window.getWidth() * var2, this.window.getHeight() * var2, 0.0, 100.0, 300.0);
             } else {
-                Window var3 = new Window(this.minecraft, this.minecraft.width, this.minecraft.height);
+                Window var3 = new Window(this.minecraft);
                 GlStateManager.ortho(0.0, var3.getScaledWidth(), var3.getScaledHeight(), 0.0, 100.0, 300.0);
             }
 
@@ -88,7 +88,7 @@ public class ProgressRenderer implements ProgressListener {
             long var2 = Minecraft.getTime();
             if (var2 - this.lastTime >= 100L) {
                 this.lastTime = var2;
-                Window var4 = new Window(this.minecraft, this.minecraft.width, this.minecraft.height);
+                Window var4 = new Window(this.minecraft);
                 int var5 = var4.getScale();
                 int var6 = var4.getWidth();
                 int var7 = var4.getHeight();

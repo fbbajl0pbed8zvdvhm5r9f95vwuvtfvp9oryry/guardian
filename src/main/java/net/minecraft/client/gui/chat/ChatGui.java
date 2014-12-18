@@ -191,7 +191,7 @@ public class ChatGui extends GuiElement {
             return null;
         }
 
-        Window var3 = new Window(this.minecraft, this.minecraft.width, this.minecraft.height);
+        Window var3 = new Window(this.minecraft);
         int var4 = var3.getScale();
         float var5 = this.getChatScale();
         int var6 = var1 / var4 - 3;

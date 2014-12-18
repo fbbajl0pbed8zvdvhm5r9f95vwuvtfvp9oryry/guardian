@@ -867,7 +867,7 @@ public class GameRenderer implements ResourceReloadListener {
         this.minecraft.profiler.pop();
         if (!this.minecraft.skipGameRender) {
             anaglyphEnabled = this.minecraft.options.anaglyph;
-            Window var13 = new Window(this.minecraft, this.minecraft.width, this.minecraft.height);
+            Window var13 = new Window(this.minecraft);
             int var14 = var13.getWidth();
             int var16 = var13.getHeight();
             int var18 = Mouse.getX() * var14 / this.minecraft.width;
@@ -927,7 +927,7 @@ public class GameRenderer implements ResourceReloadListener {
 
     public void renderStreamOverlay(float var1) {
         this.setupGuiState();
-        this.minecraft.gui.renderStreamOverlay(new Window(this.minecraft, this.minecraft.width, this.minecraft.height));
+        this.minecraft.gui.renderStreamOverlay(new Window(this.minecraft));
     }
 
     private boolean shouldRenderBlockOutline() {
@@ -1374,7 +1374,7 @@ public class GameRenderer implements ResourceReloadListener {
     }
 
     public void setupGuiState() {
-        Window var1 = new Window(this.minecraft, this.minecraft.width, this.minecraft.height);
+        Window var1 = new Window(this.minecraft);
         GlStateManager.clear(256);
         GlStateManager.matrixMode(5889);
         GlStateManager.loadIdentity();

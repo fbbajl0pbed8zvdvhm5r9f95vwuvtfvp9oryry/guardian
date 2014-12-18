@@ -20,6 +20,7 @@ import net.minecraft.item.Item;
 import net.minecraft.item.ItemStack;
 import net.minecraft.item.Items;
 import net.minecraft.server.entity.living.player.ServerPlayerEntity;
+import net.minecraft.stat.Stats;
 import net.minecraft.util.math.BlockPos;
 import net.minecraft.util.math.Box;
 import net.minecraft.util.math.Direction;
@@ -94,6 +95,7 @@ public class CauldronBlock extends Block {
                     var4.inventory.setItem(var4.inventory.selectedSlot, new ItemStack(Items.BUCKET));
                 }
 
+                var4.incrementStat(Stats.CAULDRONS_FILLED);
                 this.setLevel(var1, var2, var3, 3);
             }
 
@@ -108,6 +110,7 @@ public class CauldronBlock extends Block {
                         ((ServerPlayerEntity)var4).setMenu(var4.playerMenu);
                     }
 
+                    var4.incrementStat(Stats.CAULDRONS_USED);
                     var9.size--;
                     if (var9.size <= 0) {
                         var4.inventory.setItem(var4.inventory.selectedSlot, null);
@@ -124,6 +127,7 @@ public class CauldronBlock extends Block {
                 if (var12.getTier() == ArmorItem__Tier.CLOTH && var12.hasColor(var9)) {
                     var12.removeColor(var9);
                     this.setLevel(var1, var2, var3, var10 - 1);
+                    var4.incrementStat(Stats.ARMOR_CLEANED);
                     return true;
                 }
             }
@@ -141,6 +145,7 @@ public class CauldronBlock extends Block {
                         ((ServerPlayerEntity)var4).setMenu(var4.playerMenu);
                     }
 
+                    var4.incrementStat(Stats.BANNER_CLEANED);
                     if (!var4.abilities.creativeMode) {
                         var9.size--;
                     }

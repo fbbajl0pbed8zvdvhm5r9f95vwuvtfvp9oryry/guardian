@@ -9,6 +9,7 @@ import net.minecraft.block.state.BlockState;
 import net.minecraft.entity.living.player.PlayerEntity;
 import net.minecraft.entity.particle.ParticleType;
 import net.minecraft.item.CreativeModeTab;
+import net.minecraft.stat.Stats;
 import net.minecraft.util.math.BlockPos;
 import net.minecraft.util.math.Direction;
 import net.minecraft.world.World;
@@ -48,6 +49,7 @@ public class NoteBlock extends BlockWithBlockEntity {
             NoteBlockBlockEntity var10 = (NoteBlockBlockEntity)var9;
             var10.tunePitch();
             var10.playNote(var1, var2);
+            var4.incrementStat(Stats.NOTE_BLOCKS_TUNED);
         }
 
         return true;
@@ -59,6 +61,7 @@ public class NoteBlock extends BlockWithBlockEntity {
             BlockEntity var4 = var1.getBlockEntity(var2);
             if (var4 instanceof NoteBlockBlockEntity) {
                 ((NoteBlockBlockEntity)var4).playNote(var1, var2);
+                var3.incrementStat(Stats.NOTE_BLOCKS_PLAYED);
             }
         }
     }

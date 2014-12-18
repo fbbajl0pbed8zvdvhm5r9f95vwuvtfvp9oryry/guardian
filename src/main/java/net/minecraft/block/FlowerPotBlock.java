@@ -17,6 +17,7 @@ import net.minecraft.item.Item;
 import net.minecraft.item.ItemStack;
 import net.minecraft.item.Items;
 import net.minecraft.locale.I18n;
+import net.minecraft.stat.Stats;
 import net.minecraft.util.math.BlockPos;
 import net.minecraft.util.math.Direction;
 import net.minecraft.world.World;
@@ -94,6 +95,7 @@ public class FlowerPotBlock extends BlockWithBlockEntity {
             var10.setPlant(var9.getItem(), var9.getMetadata());
             var10.markDirty();
             var1.notifyBlockChanged(var2);
+            var4.incrementStat(Stats.FLOWERS_POTTED);
             if (!var4.abilities.creativeMode && --var9.size <= 0) {
                 var4.inventory.setItem(var4.inventory.selectedSlot, null);
             }

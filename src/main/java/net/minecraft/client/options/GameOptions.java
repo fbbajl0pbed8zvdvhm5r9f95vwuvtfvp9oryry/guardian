@@ -104,6 +104,7 @@ public class GameOptions {
     public int streamMicToggleBehavior = 0;
     public boolean useNativeTransport = true;
     public boolean renderClouds = true;
+    public int chunksPerFrame = 2;
     public KeyBinding forwardKey = new KeyBinding("key.forward", 17, "key.categories.movement");
     public KeyBinding leftKey = new KeyBinding("key.left", 30, "key.categories.movement");
     public KeyBinding backKey = new KeyBinding("key.back", 31, "key.categories.movement");
@@ -175,6 +176,7 @@ public class GameOptions {
     public int perspective;
     public boolean debugEnabled;
     public boolean debugProfilerEnabled;
+    public boolean debugTpsEnabled;
     public String lastServer = "";
     public boolean smoothCamera;
     public boolean debugCamera;
@@ -885,6 +887,10 @@ public class GameOptions {
                         this.renderClouds = var3[1].equals("true");
                     }
 
+                    if (var3[0].equals("chunksPerFrame")) {
+                        this.chunksPerFrame = Integer.parseInt(var3[1]);
+                    }
+
                     for (KeyBinding var7 : this.keyBindings) {
                         if (var3[0].equals("key_" + var7.getName())) {
                             var7.setKeyCode(Integer.parseInt(var3[1]));
@@ -992,6 +998,7 @@ public class GameOptions {
             var1.println("reducedDebugInfo:" + this.reducedDebugInfo);
             var1.println("useNativeTransport:" + this.useNativeTransport);
             var1.println("entityShadows:" + this.renderClouds);
+            var1.println("chunksPerFrame:" + this.chunksPerFrame);
 
             for (KeyBinding var5 : this.keyBindings) {
                 var1.println("key_" + var5.getName() + ":" + var5.getKeyCode());

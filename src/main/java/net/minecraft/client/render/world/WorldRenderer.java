@@ -248,7 +248,7 @@ public class WorldRenderer implements WorldEventListener, ResourceReloadListener
             this.renderSkyHemisphere(var2, -16.0F, true);
             var2.end();
             var2.clear();
-            this.darkSkyBuffer.upload(var2.getBuffer(), var2.getLimit());
+            this.darkSkyBuffer.upload(var2.getBuffer());
         } else {
             this.darkSkyGlList = MemoryTracker.getLists(1);
             GL11.glNewList(this.darkSkyGlList, 4864);
@@ -275,7 +275,7 @@ public class WorldRenderer implements WorldEventListener, ResourceReloadListener
             this.renderSkyHemisphere(var2, 16.0F, false);
             var2.end();
             var2.clear();
-            this.lightSkyBuffer.upload(var2.getBuffer(), var2.getLimit());
+            this.lightSkyBuffer.upload(var2.getBuffer());
         } else {
             this.lightSkyGlList = MemoryTracker.getLists(1);
             GL11.glNewList(this.lightSkyGlList, 4864);
@@ -324,7 +324,7 @@ public class WorldRenderer implements WorldEventListener, ResourceReloadListener
             this.renderStars(var2);
             var2.end();
             var2.clear();
-            this.starsBuffer.upload(var2.getBuffer(), var2.getLimit());
+            this.starsBuffer.upload(var2.getBuffer());
         } else {
             this.starsGlList = MemoryTracker.getLists(1);
             GlStateManager.pushMatrix();
@@ -661,7 +661,7 @@ public class WorldRenderer implements WorldEventListener, ResourceReloadListener
         this.minecraft.profiler.swap("culling");
         BlockPos var35 = new BlockPos(var13, var15 + var1.getEyeHeight(), var17);
         RenderChunk var20 = this.chunkStorage.getChunk(var35);
-        BlockPos var21 = new BlockPos(MathHelper.floor(var13) / 16 * 16, MathHelper.floor(var15) / 16 * 16, MathHelper.floor(var17) / 16 * 16);
+        BlockPos var21 = new BlockPos(MathHelper.floor(var13 / 16.0) * 16, MathHelper.floor(var15 / 16.0) * 16, MathHelper.floor(var17 / 16.0) * 16);
         this.viewChanged = this.viewChanged
             || !this.dirtyChunks.isEmpty()
             || var1.x != this.cameraX
@@ -752,7 +752,7 @@ public class WorldRenderer implements WorldEventListener, ResourceReloadListener
 
         for (WorldRenderer__RenderChunkInfo var40 : this.compiledChunks) {
             RenderChunk var43 = var40.chunk;
-            if (var43.isDirty() || var43.isPending() || var36.contains(var43)) {
+            if (var43.isDirty() || var36.contains(var43)) {
                 this.viewChanged = true;
                 if (this.isNear(var21, var40.chunk)) {
                     this.minecraft.profiler.push("build near");
@@ -1494,16 +1494,18 @@ public class WorldRenderer implements WorldEventListener, ResourceReloadListener
 
     public void compileChunksUntil(long var1) {
         this.viewChanged = this.viewChanged | this.chunkRenderDispatcher.runTasksUntil(var1);
-        Iterator var3 = this.dirtyChunks.iterator();
+        if (!this.dirtyChunks.isEmpty()) {
+            Iterator var3 = this.dirtyChunks.iterator();
 
-        while (var3.hasNext()) {
-            RenderChunk var4 = (RenderChunk)var3.next();
-            if (!this.chunkRenderDispatcher.rebuildAsync(var4)) {
-                break;
+            for (int var4 = Math.min(this.minecraft.options.chunksPerFrame, 1); var3.hasNext() && var4 > 0; var4--) {
+                RenderChunk var5 = (RenderChunk)var3.next();
+                if (!this.chunkRenderDispatcher.rebuildAsync(var5)) {
+                    break;
+                }
+
+                var5.setDirty(false);
+                var3.remove();
             }
-
-            var4.setDirty(false);
-            var3.remove();
         }
     }
 

@@ -10,6 +10,7 @@ import net.minecraft.block.JukeboxBlock;
 import net.minecraft.block.state.BlockState;
 import net.minecraft.entity.living.player.PlayerEntity;
 import net.minecraft.locale.I18n;
+import net.minecraft.stat.Stats;
 import net.minecraft.util.math.BlockPos;
 import net.minecraft.util.math.Direction;
 import net.minecraft.world.World;
@@ -39,6 +40,7 @@ public class MusicDiscItem extends Item {
         ((JukeboxBlock)Blocks.JUKEBOX).setRecord(var3, var4, var9, var1);
         var3.doEvent(null, 1005, var4, Item.getId(this));
         var1.size--;
+        var2.incrementStat(Stats.RECORDS_PLAYED);
         return true;
     }
 

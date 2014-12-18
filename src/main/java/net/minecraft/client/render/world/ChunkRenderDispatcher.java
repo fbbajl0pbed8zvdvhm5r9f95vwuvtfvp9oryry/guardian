@@ -183,18 +183,23 @@ public class ChunkRenderDispatcher {
         GL11.glNewList(var2, 4864);
         GlStateManager.pushMatrix();
         var3.glMultMatrix();
-        this.bufferUploader.end(var1, var1.getLimit());
+        this.bufferUploader.end(var1);
         GlStateManager.popMatrix();
         GL11.glEndList();
     }
 
     private void uploadBuffer(BufferBuilder var1, VertexBuffer var2) {
         this.vertexBufferUploader.setBuffer(var2);
-        this.vertexBufferUploader.end(var1, var1.getLimit());
+        this.vertexBufferUploader.end(var1);
     }
 
     public void clear() {
-        this.pendingTasks.clear();
+        while (!this.pendingTasks.isEmpty()) {
+            ChunkCompileTask var1 = (ChunkCompileTask)this.pendingTasks.poll();
+            if (var1 != null) {
+                var1.cancel();
+            }
+        }
     }
 }
 

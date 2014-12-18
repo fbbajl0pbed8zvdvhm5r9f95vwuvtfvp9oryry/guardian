@@ -7,6 +7,7 @@ import net.minecraft.block.dispenser.DispenseBehavior;
 import net.minecraft.block.dispenser.DispenseItemBehavior;
 import net.minecraft.block.entity.BlockEntity;
 import net.minecraft.block.entity.DispenserBlockEntity;
+import net.minecraft.block.entity.DropperBlockEntity;
 import net.minecraft.block.material.Material;
 import net.minecraft.block.state.BlockState;
 import net.minecraft.block.state.StateDefinition;
@@ -18,6 +19,7 @@ import net.minecraft.inventory.InventoryUtils;
 import net.minecraft.inventory.menu.InventoryMenu;
 import net.minecraft.item.CreativeModeTab;
 import net.minecraft.item.ItemStack;
+import net.minecraft.stat.Stats;
 import net.minecraft.util.math.BlockPos;
 import net.minecraft.util.math.Direction;
 import net.minecraft.util.math.IPosition;
@@ -82,6 +84,11 @@ public class DispenserBlock extends BlockWithBlockEntity {
         BlockEntity var9 = var1.getBlockEntity(var2);
         if (var9 instanceof DispenserBlockEntity) {
             var4.openChestMenu((DispenserBlockEntity)var9);
+            if (var9 instanceof DropperBlockEntity) {
+                var4.incrementStat(Stats.DROPPERS_INSPECTED);
+            } else {
+                var4.incrementStat(Stats.DISPENSERS_INSPECTED);
+            }
         }
 
         return true;

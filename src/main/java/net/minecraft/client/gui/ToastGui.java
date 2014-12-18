@@ -53,7 +53,7 @@ public class ToastGui extends GuiElement {
         GlStateManager.loadIdentity();
         this.width = this.minecraft.width;
         this.height = this.minecraft.height;
-        Window var1 = new Window(this.minecraft, this.minecraft.width, this.minecraft.height);
+        Window var1 = new Window(this.minecraft);
         this.width = var1.getWidth();
         this.height = var1.getHeight();
         GlStateManager.clear(256);

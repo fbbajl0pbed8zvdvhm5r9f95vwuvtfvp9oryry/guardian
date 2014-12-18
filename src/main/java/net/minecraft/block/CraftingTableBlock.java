@@ -4,6 +4,7 @@ import net.minecraft.block.material.Material;
 import net.minecraft.block.state.BlockState;
 import net.minecraft.entity.living.player.PlayerEntity;
 import net.minecraft.item.CreativeModeTab;
+import net.minecraft.stat.Stats;
 import net.minecraft.util.math.BlockPos;
 import net.minecraft.util.math.Direction;
 import net.minecraft.world.World;
@@ -21,6 +22,7 @@ public class CraftingTableBlock extends Block {
         }
 
         var4.openMenu(new CraftingTableBlock__MenuProvider(var1, var2));
+        var4.incrementStat(Stats.CRAFTING_TABLE_INTERACTIONS);
         return true;
     }
 }

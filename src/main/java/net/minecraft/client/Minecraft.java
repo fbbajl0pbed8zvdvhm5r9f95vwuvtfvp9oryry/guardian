@@ -244,6 +244,8 @@ public class Minecraft implements BlockableEventLoop, SnooperPopulator {
     public boolean focused;
     long lastTickTime = getTime();
     private int joinPlayerCounter;
+    public final FrameTimeLogger frameTimeLogger = new FrameTimeLogger();
+    long lastNanoTime = System.nanoTime();
     private final boolean is64Bit;
     private final boolean demo;
     private Connection connection;
@@ -485,7 +487,7 @@ public class Minecraft implements BlockableEventLoop, SnooperPopulator {
 
     private void initDisplay() {
         Display.setResizable(true);
-        Display.setTitle("Minecraft 1.8.1");
+        Display.setTitle("Minecraft 1.8.2-pre1");
 
         try {
             Display.create(new PixelFormat().withDepthBits(24));
@@ -663,7 +665,7 @@ public class Minecraft implements BlockableEventLoop, SnooperPopulator {
     }
 
     private void renderLoadingScreen(TextureManager var1) {
-        Window var2 = new Window(this, this.width, this.height);
+        Window var2 = new Window(this);
         int var3 = var2.getScale();
         RenderTarget var4 = new RenderTarget(var2.getWidth() * var3, var2.getHeight() * var3, true);
         var4.bindWrite(false);
@@ -747,7 +749,7 @@ public class Minecraft implements BlockableEventLoop, SnooperPopulator {
         this.screen = var1;
         if (var1 != null) {
             this.unlockMouse();
-            Window var2 = new Window(this, this.width, this.height);
+            Window var2 = new Window(this);
             int var3 = var2.getWidth();
             int var4 = var2.getHeight();
             var1.init(this, var3, var4);
@@ -808,12 +810,12 @@ public class Minecraft implements BlockableEventLoop, SnooperPopulator {
         this.profiler.push("scheduledExecutables");
         synchronized (this.tasks) {
             while (!this.tasks.isEmpty()) {
-                ((FutureTask)this.tasks.poll()).run();
+                Utils.run((FutureTask)this.tasks.poll(), LOGGER);
             }
         }
 
         this.profiler.pop();
-        long var7 = System.nanoTime();
+        long var9 = System.nanoTime();
         this.profiler.push("tick");
 
         for (int var3 = 0; var3 < this.timer.ticksThisFrame; var3++) {
@@ -821,7 +823,7 @@ public class Minecraft implements BlockableEventLoop, SnooperPopulator {
         }
 
         this.profiler.swap("preRenderErrors");
-        long var8 = System.nanoTime() - var7;
+        long var10 = System.nanoTime() - var9;
         this.logGlError("Pre render");
         this.profiler.swap("sound");
         this.soundManager.updateListener(this.player, this.timer.partialTick);
@@ -850,7 +852,7 @@ public class Minecraft implements BlockableEventLoop, SnooperPopulator {
             }
 
             this.profiler.profiling = true;
-            this.renderProfilerChart(var8);
+            this.renderProfilerChart(var10);
         } else {
             this.profiler.profiling = false;
             this.timeAfterLastTick = System.nanoTime();
@@ -878,6 +880,9 @@ public class Minecraft implements BlockableEventLoop, SnooperPopulator {
         this.logGlError("Post render");
         this.fpsCounter++;
         this.paused = this.isSingleplayer() && this.screen != null && this.screen.shouldPauseGame() && !this.server.isPublished();
+        long var5 = System.nanoTime();
+        this.frameTimeLogger.log(var5 - this.lastNanoTime);
+        this.lastNanoTime = var5;
 
         while (getTime() >= this.timeAtLastSecond + 1000L) {
             currentFps = this.fpsCounter;
@@ -1264,7 +1269,7 @@ public class Minecraft implements BlockableEventLoop, SnooperPopulator {
         this.width = Math.max(1, var1);
         this.height = Math.max(1, var2);
         if (this.screen != null) {
-            Window var3 = new Window(this, var1, var2);
+            Window var3 = new Window(this);
             this.screen.resize(this, var3.getWidth(), var3.getHeight());
         }
 
@@ -1330,8 +1335,8 @@ public class Minecraft implements BlockableEventLoop, SnooperPopulator {
                     this.screen.tick();
                 } catch (Throwable var6) {
                     CrashReport var12 = CrashReport.of(var6, "Ticking screen");
-                    CrashReportCategory var17 = var12.addCategory("Affected screen");
-                    var17.add("Screen name", new Minecraft__5160100(this));
+                    CrashReportCategory var16 = var12.addCategory("Affected screen");
+                    var16.add("Screen name", new Minecraft__5160100(this));
                     throw new CrashException(var12);
                 }
             }
@@ -1444,8 +1449,7 @@ public class Minecraft implements BlockableEventLoop, SnooperPopulator {
                         }
 
                         if (var9 == 33 && Keyboard.isKeyDown(61)) {
-                            boolean var14 = Keyboard.isKeyDown(42) | Keyboard.isKeyDown(54);
-                            this.options.set(GameOptions__Option.RENDER_DISTANCE, var14 ? -1 : 1);
+                            this.options.set(GameOptions__Option.RENDER_DISTANCE, Screen.isShiftDown() ? -1 : 1);
                         }
 
                         if (var9 == 30 && Keyboard.isKeyDown(61)) {
@@ -1473,6 +1477,7 @@ public class Minecraft implements BlockableEventLoop, SnooperPopulator {
                         if (var9 == 61) {
                             this.options.debugEnabled = !this.options.debugEnabled;
                             this.options.debugProfilerEnabled = Screen.isShiftDown();
+                            this.options.debugTpsEnabled = Screen.isAltDown();
                         }
 
                         if (this.options.togglePerspectiveKey.consumeClick()) {
@@ -1486,6 +1491,8 @@ public class Minecraft implements BlockableEventLoop, SnooperPopulator {
                             } else if (this.options.perspective == 1) {
                                 this.gameRenderer.updateShader(null);
                             }
+
+                            this.worldRenderer.onViewChanged();
                         }
 
                         if (this.options.smoothCameraKey.consumeClick()) {
@@ -1498,9 +1505,9 @@ public class Minecraft implements BlockableEventLoop, SnooperPopulator {
                             this.selectProfilerChartSection(0);
                         }
 
-                        for (int var15 = 0; var15 < 9; var15++) {
-                            if (var9 == 2 + var15) {
-                                this.selectProfilerChartSection(var15 + 1);
+                        for (int var14 = 0; var14 < 9; var14++) {
+                            if (var9 == 2 + var14) {
+                                this.selectProfilerChartSection(var14 + 1);
                             }
                         }
                     }
@@ -1619,15 +1626,15 @@ public class Minecraft implements BlockableEventLoop, SnooperPopulator {
                 try {
                     this.world.tick();
                 } catch (Throwable var8) {
-                    CrashReport var16 = CrashReport.of(var8, "Exception in world tick");
+                    CrashReport var15 = CrashReport.of(var8, "Exception in world tick");
                     if (this.world == null) {
-                        CrashReportCategory var18 = var16.addCategory("Affected level");
-                        var18.add("Problem", "Level is null!");
+                        CrashReportCategory var17 = var15.addCategory("Affected level");
+                        var17.add("Problem", "Level is null!");
                     } else {
-                        this.world.populateCrashReport(var16);
+                        this.world.populateCrashReport(var15);
                     }
 
-                    throw new CrashException(var16);
+                    throw new CrashException(var15);
                 }
             }
 
@@ -2334,11 +2341,15 @@ public class Minecraft implements BlockableEventLoop, SnooperPopulator {
         return currentFps;
     }
 
+    public FrameTimeLogger getFrameTimeLogger() {
+        return this.frameTimeLogger;
+    }
+
     public static Map getHttpRequestProperties() {
         HashMap var0 = Maps.newHashMap();
         var0.put("X-Minecraft-Username", getInstance().getSession().getUsername());
         var0.put("X-Minecraft-UUID", getInstance().getSession().getUuid());
-        var0.put("X-Minecraft-Version", "1.8.1");
+        var0.put("X-Minecraft-Version", "1.8.2-pre1");
         return var0;
     }
 }

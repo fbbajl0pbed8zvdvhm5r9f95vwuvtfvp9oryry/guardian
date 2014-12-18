@@ -275,6 +275,10 @@ public class ArmorStandEntity extends LivingEntity {
 
     @Override
     public boolean interactAt(PlayerEntity var1, Vec3d var2) {
+        if (this.isMarker()) {
+            return false;
+        }
+
         if (!this.world.isClient && !var1.isSpectator()) {
             byte var3 = 0;
             ItemStack var4 = var1.getItemInHand();
@@ -450,6 +454,18 @@ public class ArmorStandEntity extends LivingEntity {
         }
     }
 
+    @Environment(EnvType.CLIENT)
+    @Override
+    public boolean shouldRender(double var1) {
+        double var3 = this.getShape().getAverageSideLength() * 4.0;
+        if (Double.isNaN(var3) || var3 == 0.0) {
+            var3 = 4.0;
+        }
+
+        var3 *= 64.0;
+        return var1 < var3 * var3;
+    }
+
     private void takeFireDamage(float var1) {
         float var2 = this.getHealth();
         var2 -= var1;
@@ -530,20 +546,19 @@ public class ArmorStandEntity extends LivingEntity {
             this.setRightLegRotation(var6);
         }
 
-        if (this.world.isClient) {
-            boolean var7 = this.isMarker();
-            if (!this.marker && var7) {
-                this.setSize(0.0F, 0.0F);
-            } else {
-                if (!this.marker || var7) {
-                    return;
-                }
-
-                this.setSize(0.5F, 1.975F);
+        boolean var7 = this.isMarker();
+        if (!this.marker && var7) {
+            this.setSize(0.0F, 0.0F);
+            this.setPosition(this.x, this.y, this.z);
+        } else {
+            if (!this.marker || var7) {
+                return;
             }
 
-            this.marker = var7;
+            this.setSize(0.5F, 1.975F);
         }
+
+        this.marker = var7;
     }
 
     @Override

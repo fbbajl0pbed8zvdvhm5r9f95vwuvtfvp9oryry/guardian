@@ -16,6 +16,7 @@ import net.minecraft.inventory.EnderChestInventory;
 import net.minecraft.item.CreativeModeTab;
 import net.minecraft.item.Item;
 import net.minecraft.item.ItemStack;
+import net.minecraft.stat.Stats;
 import net.minecraft.util.math.BlockPos;
 import net.minecraft.util.math.Direction;
 import net.minecraft.util.math.Direction__Axis;
@@ -90,6 +91,7 @@ public class EnderChestBlock extends BlockWithBlockEntity {
 
         var9.setCurrentBlockEntity((EnderChestBlockEntity)var10);
         var4.openChestMenu(var9);
+        var4.incrementStat(Stats.ENDER_CHESTS_OPENED);
         return true;
     }
 

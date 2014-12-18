@@ -8,10 +8,9 @@ public class VertexBufferUploader extends BufferUploader {
     private VertexBuffer buffer = null;
 
     @Override
-    public int end(BufferBuilder var1, int var2) {
+    public void end(BufferBuilder var1) {
         var1.clear();
-        this.buffer.upload(var1.getBuffer(), var1.getLimit());
-        return var2;
+        this.buffer.upload(var1.getBuffer());
     }
 
     public void setBuffer(VertexBuffer var1) {

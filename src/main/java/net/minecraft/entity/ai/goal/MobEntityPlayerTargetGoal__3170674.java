@@ -15,6 +15,10 @@ class MobEntityPlayerTargetGoal__3170674 implements Predicate {
             return false;
         }
 
+        if (((PlayerEntity)var1).abilities.invulnerable) {
+            return false;
+        }
+
         double var2 = this.f_2802027.getFollowRange();
         if (var1.isSneaking()) {
             var2 *= 0.8F;
