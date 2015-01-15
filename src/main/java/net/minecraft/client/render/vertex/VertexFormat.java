@@ -99,8 +99,11 @@ public class VertexFormat {
     }
 
     private boolean hasPositionElement() {
-        for (VertexFormatElement var2 : this.elements) {
-            if (var2.isPosition()) {
+        int var1 = 0;
+
+        for (int var2 = this.elements.size(); var1 < var2; var1++) {
+            VertexFormatElement var3 = (VertexFormatElement)this.elements.get(var1);
+            if (var3.isPosition()) {
                 return true;
             }
         }

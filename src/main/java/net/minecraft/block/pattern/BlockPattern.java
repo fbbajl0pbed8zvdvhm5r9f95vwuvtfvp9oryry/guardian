@@ -53,7 +53,7 @@ public class BlockPattern {
     }
 
     public BlockPattern__Match find(World var1, BlockPos var2) {
-        LoadingCache var3 = createBlockCache(var1);
+        LoadingCache var3 = createBlockCache(var1, false);
         int var4 = Math.max(Math.max(this.height, this.width), this.depth);
 
         for (BlockPos var6 : BlockPos.iterateRegion(var2, var2.add(var4 - 1, var4 - 1, var4 - 1))) {
@@ -72,8 +72,8 @@ public class BlockPattern {
         return null;
     }
 
-    public static LoadingCache createBlockCache(World var0) {
-        return CacheBuilder.newBuilder().build(new BlockPattern__BlockCacheLoader(var0));
+    public static LoadingCache createBlockCache(World var0, boolean var1) {
+        return CacheBuilder.newBuilder().build(new BlockPattern__BlockCacheLoader(var0, var1));
     }
 
     protected static BlockPos transform(BlockPos var0, Direction var1, Direction var2, int var3, int var4, int var5) {

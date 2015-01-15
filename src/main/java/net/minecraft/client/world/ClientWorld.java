@@ -26,6 +26,7 @@ import net.minecraft.text.LiteralText;
 import net.minecraft.util.crash.CrashReport;
 import net.minecraft.util.crash.CrashReportCategory;
 import net.minecraft.util.math.BlockPos;
+import net.minecraft.util.math.BlockPos__Mutable;
 import net.minecraft.util.math.ChunkPos;
 import net.minecraft.util.profiler.Profiler;
 import net.minecraft.world.Difficulty;
@@ -231,16 +232,17 @@ public class ClientWorld extends World {
         boolean var7 = this.minecraft.interactionManager.getGameMode() == WorldSettings__GameMode.CREATIVE
             && var6 != null
             && Block.byItem(var6.getItem()) == Blocks.BARRIER;
+        BlockPos__Mutable var8 = new BlockPos__Mutable();
 
-        for (int var8 = 0; var8 < 1000; var8++) {
-            int var9 = var1 + this.random.nextInt(var4) - this.random.nextInt(var4);
-            int var10 = var2 + this.random.nextInt(var4) - this.random.nextInt(var4);
-            int var11 = var3 + this.random.nextInt(var4) - this.random.nextInt(var4);
-            BlockPos var12 = new BlockPos(var9, var10, var11);
-            BlockState var13 = this.getBlockState(var12);
-            var13.getBlock().randomDisplayTick(this, var12, var13, var5);
+        for (int var9 = 0; var9 < 1000; var9++) {
+            int var10 = var1 + this.random.nextInt(var4) - this.random.nextInt(var4);
+            int var11 = var2 + this.random.nextInt(var4) - this.random.nextInt(var4);
+            int var12 = var3 + this.random.nextInt(var4) - this.random.nextInt(var4);
+            var8.set(var10, var11, var12);
+            BlockState var13 = this.getBlockState(var8);
+            var13.getBlock().randomDisplayTick(this, var8, var13, var5);
             if (var7 && var13.getBlock() == Blocks.BARRIER) {
-                this.addParticle(ParticleType.BARRIER, var9 + 0.5F, var10 + 0.5F, var11 + 0.5F, 0.0, 0.0, 0.0);
+                this.addParticle(ParticleType.BARRIER, var10 + 0.5F, var11 + 0.5F, var12 + 0.5F, 0.0, 0.0, 0.0);
             }
         }
     }

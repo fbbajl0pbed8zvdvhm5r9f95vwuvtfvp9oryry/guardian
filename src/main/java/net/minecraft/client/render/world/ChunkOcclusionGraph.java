@@ -7,6 +7,7 @@ import java.util.LinkedList;
 import java.util.Set;
 import net.fabricmc.api.EnvType;
 import net.fabricmc.api.Environment;
+import net.minecraft.client.util.IntegerBuffer;
 import net.minecraft.util.math.BlockPos;
 import net.minecraft.util.math.Direction;
 
@@ -56,7 +57,7 @@ public class ChunkOcclusionGraph {
     private Set getFaces(int var1) {
         EnumSet var2 = EnumSet.noneOf(Direction.class);
         LinkedList var3 = Lists.newLinkedList();
-        var3.add(var1);
+        var3.add(IntegerBuffer.get(var1));
         this.closed.set(var1, true);
 
         while (!var3.isEmpty()) {
@@ -67,7 +68,7 @@ public class ChunkOcclusionGraph {
                 int var9 = this.offset(var4, var8);
                 if (var9 >= 0 && !this.closed.get(var9)) {
                     this.closed.set(var9, true);
-                    var3.add(var9);
+                    var3.add(IntegerBuffer.get(var9));
                 }
             }
         }

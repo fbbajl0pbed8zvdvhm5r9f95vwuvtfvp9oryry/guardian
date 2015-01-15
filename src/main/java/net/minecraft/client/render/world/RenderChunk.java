@@ -1,7 +1,9 @@
 package net.minecraft.client.render.world;
 
+import com.google.common.collect.Maps;
 import com.google.common.collect.Sets;
 import java.nio.FloatBuffer;
+import java.util.EnumMap;
 import java.util.HashSet;
 import java.util.Set;
 import java.util.concurrent.locks.ReentrantLock;
@@ -24,6 +26,7 @@ import net.minecraft.client.render.vertex.VertexBuffer;
 import net.minecraft.util.math.BlockPos;
 import net.minecraft.util.math.BlockPos__Mutable;
 import net.minecraft.util.math.Box;
+import net.minecraft.util.math.Direction;
 import net.minecraft.world.World;
 
 @Environment(EnvType.CLIENT)
@@ -43,6 +46,7 @@ public class RenderChunk {
     public Box bounds;
     private int lastFrame = -1;
     private boolean dirty = true;
+    private EnumMap relativeOrigins = Maps.newEnumMap(Direction.class);
 
     public RenderChunk(World var1, WorldRenderer var2, BlockPos var3, int var4) {
         this.world = var1;
@@ -76,6 +80,11 @@ public class RenderChunk {
         this.reset();
         this.origin = var1;
         this.bounds = new Box(var1, var1.add(16, 16, 16));
+
+        for (Direction var5 : Direction.values()) {
+            this.relativeOrigins.put(var5, var1.offset(var5, 16));
+        }
+
         this.glTransform();
     }
 
@@ -292,6 +301,10 @@ public class RenderChunk {
 
     public boolean isDirty() {
         return this.dirty;
+    }
+
+    public BlockPos getRelativeOrigin(Direction var1) {
+        return (BlockPos)this.relativeOrigins.get(var1);
     }
 }
 

@@ -227,7 +227,7 @@ public class PortalBlock extends TransparentBlock {
     public BlockPattern__Match findPortalShape(World var1, BlockPos var2) {
         Direction__Axis var3 = Direction__Axis.Z;
         PortalBlock__PortalBuilder var4 = new PortalBlock__PortalBuilder(var1, var2, Direction__Axis.X);
-        LoadingCache var5 = BlockPattern.createBlockCache(var1);
+        LoadingCache var5 = BlockPattern.createBlockCache(var1, true);
         if (!var4.isValid()) {
             var3 = Direction__Axis.X;
             var4 = new PortalBlock__PortalBuilder(var1, var2, Direction__Axis.Z);

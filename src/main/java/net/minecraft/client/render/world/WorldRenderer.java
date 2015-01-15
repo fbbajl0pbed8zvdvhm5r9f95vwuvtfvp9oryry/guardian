@@ -68,6 +68,7 @@ import net.minecraft.item.Item;
 import net.minecraft.item.Items;
 import net.minecraft.item.MusicDiscItem;
 import net.minecraft.resource.Identifier;
+import net.minecraft.util.TypeInstanceMultiMap;
 import net.minecraft.util.crash.CrashException;
 import net.minecraft.util.crash.CrashReport;
 import net.minecraft.util.crash.CrashReportCategory;
@@ -503,14 +504,14 @@ public class WorldRenderer implements WorldEventListener, ResourceReloadListener
                 Lighting.turnOff();
                 this.entityRenderDispatcher.setSolidRender(true);
 
-                for (int var27 = 0; var27 < var17.size(); var27++) {
-                    Entity var32 = (Entity)var17.get(var27);
+                for (int var28 = 0; var28 < var17.size(); var28++) {
+                    Entity var33 = (Entity)var17.get(var28);
                     boolean var20 = this.minecraft.getCamera() instanceof LivingEntity && ((LivingEntity)this.minecraft.getCamera()).isSleeping();
-                    boolean var21 = var32.shouldRender(var4, var6, var8)
-                        && (var32.ignoreCameraFrustum || var2.isVisible(var32.getShape()) || var32.rider == this.minecraft.player)
-                        && var32 instanceof PlayerEntity;
-                    if ((var32 != this.minecraft.getCamera() || this.minecraft.options.perspective != 0 || var20) && var21) {
-                        this.entityRenderDispatcher.render(var32, var3);
+                    boolean var21 = var33.shouldRender(var4, var6, var8)
+                        && (var33.ignoreCameraFrustum || var2.isVisible(var33.getShape()) || var33.rider == this.minecraft.player)
+                        && var33 instanceof PlayerEntity;
+                    if ((var33 != this.minecraft.getCamera() || this.minecraft.options.perspective != 0 || var20) && var21) {
+                        this.entityRenderDispatcher.render(var33, var3);
                     }
                 }
 
@@ -531,24 +532,28 @@ public class WorldRenderer implements WorldEventListener, ResourceReloadListener
 
             this.world.profiler.swap("entities");
 
-            for (WorldRenderer__RenderChunkInfo var33 : this.compiledChunks) {
-                WorldChunk var37 = this.world.getChunk(var33.chunk.getOrigin());
+            for (WorldRenderer__RenderChunkInfo var34 : this.compiledChunks) {
+                WorldChunk var38 = this.world.getChunk(var34.chunk.getOrigin());
+                TypeInstanceMultiMap var42 = var38.getEntities()[var34.chunk.getOrigin().getY() / 16];
+                if (!var42.isEmpty()) {
+                    for (Entity var23 : var42) {
+                        boolean var24 = this.entityRenderDispatcher.shouldRender(var23, var2, var4, var6, var8) || var23.rider == this.minecraft.player;
+                        if (var24) {
+                            boolean var25 = this.minecraft.getCamera() instanceof LivingEntity
+                                ? ((LivingEntity)this.minecraft.getCamera()).isSleeping()
+                                : false;
+                            if (var23 == this.minecraft.getCamera() && this.minecraft.options.perspective == 0 && !var25
+                                || var23.y >= 0.0 && var23.y < 256.0 && !this.world.isChunkLoaded(new BlockPos(var23))) {
+                                continue;
+                            }
 
-                for (Entity var22 : var37.getEntities()[var33.chunk.getOrigin().getY() / 16]) {
-                    boolean var23 = this.entityRenderDispatcher.shouldRender(var22, var2, var4, var6, var8) || var22.rider == this.minecraft.player;
-                    if (var23) {
-                        boolean var24 = this.minecraft.getCamera() instanceof LivingEntity ? ((LivingEntity)this.minecraft.getCamera()).isSleeping() : false;
-                        if (var22 == this.minecraft.getCamera() && this.minecraft.options.perspective == 0 && !var24
-                            || var22.y >= 0.0 && var22.y < 256.0 && !this.world.isChunkLoaded(new BlockPos(var22))) {
-                            continue;
+                            this.renderedEntityCount++;
+                            this.entityRenderDispatcher.render(var23, var3);
                         }
 
-                        this.renderedEntityCount++;
-                        this.entityRenderDispatcher.render(var22, var3);
-                    }
-
-                    if (!var23 && var22 instanceof WitherSkullEntity) {
-                        this.minecraft.getEntityRenderDispatcher().renderNameTag(var22, var3);
+                        if (!var24 && var23 instanceof WitherSkullEntity) {
+                            this.minecraft.getEntityRenderDispatcher().renderNameTag(var23, var3);
+                        }
                     }
                 }
             }
@@ -556,38 +561,41 @@ public class WorldRenderer implements WorldEventListener, ResourceReloadListener
             this.world.profiler.swap("blockentities");
             Lighting.turnOn();
 
-            for (WorldRenderer__RenderChunkInfo var34 : this.compiledChunks) {
-                for (BlockEntity var42 : var34.chunk.getCompiledChunk().getRenderableBlockEntities()) {
-                    BlockEntityRenderDispatcher.INSTANCE.render(var42, var3, -1);
+            for (WorldRenderer__RenderChunkInfo var35 : this.compiledChunks) {
+                List var39 = var35.chunk.getCompiledChunk().getRenderableBlockEntities();
+                if (!var39.isEmpty()) {
+                    for (BlockEntity var45 : var39) {
+                        BlockEntityRenderDispatcher.INSTANCE.render(var45, var3, -1);
+                    }
                 }
             }
 
             synchronized (this.globalBlockEntities) {
-                for (BlockEntity var39 : this.globalBlockEntities) {
-                    BlockEntityRenderDispatcher.INSTANCE.render(var39, var3, -1);
+                for (BlockEntity var40 : this.globalBlockEntities) {
+                    BlockEntityRenderDispatcher.INSTANCE.render(var40, var3, -1);
                 }
             }
 
             this.setupMiningProgressState();
 
-            for (BlockMiningProgress var36 : this.miningProgress.values()) {
-                BlockPos var40 = var36.getPos();
-                BlockEntity var43 = this.world.getBlockEntity(var40);
-                if (var43 instanceof ChestBlockEntity) {
-                    ChestBlockEntity var44 = (ChestBlockEntity)var43;
-                    if (var44.westNeighbor != null) {
-                        var40 = var40.offset(Direction.WEST);
-                        var43 = this.world.getBlockEntity(var40);
-                    } else if (var44.northNeighbor != null) {
-                        var40 = var40.offset(Direction.NORTH);
-                        var43 = this.world.getBlockEntity(var40);
+            for (BlockMiningProgress var37 : this.miningProgress.values()) {
+                BlockPos var41 = var37.getPos();
+                BlockEntity var44 = this.world.getBlockEntity(var41);
+                if (var44 instanceof ChestBlockEntity) {
+                    ChestBlockEntity var46 = (ChestBlockEntity)var44;
+                    if (var46.westNeighbor != null) {
+                        var41 = var41.offset(Direction.WEST);
+                        var44 = this.world.getBlockEntity(var41);
+                    } else if (var46.northNeighbor != null) {
+                        var41 = var41.offset(Direction.NORTH);
+                        var44 = this.world.getBlockEntity(var41);
                     }
                 }
 
-                Block var45 = this.world.getBlockState(var40).getBlock();
-                if (var43 != null
-                    && (var45 instanceof ChestBlock || var45 instanceof EnderChestBlock || var45 instanceof SignBlock || var45 instanceof SkullBlock)) {
-                    BlockEntityRenderDispatcher.INSTANCE.render(var43, var3, var36.getProgress());
+                Block var47 = this.world.getBlockState(var41).getBlock();
+                if (var44 != null
+                    && (var47 instanceof ChestBlock || var47 instanceof EnderChestBlock || var47 instanceof SignBlock || var47 instanceof SkullBlock)) {
+                    BlockEntityRenderDispatcher.INSTANCE.render(var44, var3, var37.getProgress());
                 }
             }
 
@@ -726,7 +734,7 @@ public class WorldRenderer implements WorldEventListener, ResourceReloadListener
                 this.compiledChunks.add(var39);
 
                 for (Direction var32 : Direction.values()) {
-                    RenderChunk var33 = this.getNeighborChunk(var35, var47, var32);
+                    RenderChunk var33 = this.getNeighborChunk(var35, var42, var32);
                     if ((!var24 || !var39.culling.contains(var32.getOpposite()))
                         && (!var24 || var45 == null || var42.getCompiledChunk().isVisible(var45.getOpposite(), var32))
                         && var33 != null
@@ -792,8 +800,8 @@ public class WorldRenderer implements WorldEventListener, ResourceReloadListener
         return var2.getFaces(var1);
     }
 
-    private RenderChunk getNeighborChunk(BlockPos var1, BlockPos var2, Direction var3) {
-        BlockPos var4 = var2.offset(var3, 16);
+    private RenderChunk getNeighborChunk(BlockPos var1, RenderChunk var2, Direction var3) {
+        BlockPos var4 = var2.getRelativeOrigin(var3);
         if (MathHelper.abs(var1.getX() - var4.getX()) > this.lastViewDistance * 16) {
             return null;
         } else if (var4.getY() < 0 || var4.getY() >= 256) {
@@ -1497,7 +1505,7 @@ public class WorldRenderer implements WorldEventListener, ResourceReloadListener
         if (!this.dirtyChunks.isEmpty()) {
             Iterator var3 = this.dirtyChunks.iterator();
 
-            for (int var4 = Math.min(this.minecraft.options.chunksPerFrame, 1); var3.hasNext() && var4 > 0; var4--) {
+            for (int var4 = Math.max(this.minecraft.options.chunksPerFrame, 1); var3.hasNext() && var4 > 0; var4--) {
                 RenderChunk var5 = (RenderChunk)var3.next();
                 if (!this.chunkRenderDispatcher.rebuildAsync(var5)) {
                     break;
@@ -1505,6 +1513,10 @@ public class WorldRenderer implements WorldEventListener, ResourceReloadListener
 
                 var5.setDirty(false);
                 var3.remove();
+                long var6 = var1 - System.nanoTime();
+                if (var6 < 0L) {
+                    break;
+                }
             }
         }
     }
