@@ -504,7 +504,7 @@ public class MinecraftClient implements ThreadExecutor, Snoopable {
 
     private void setPixelFormat() {
         Display.setResizable(true);
-        Display.setTitle("Minecraft 1.8.2-pre1");
+        Display.setTitle("Minecraft 1.8.2-pre2");
 
         try {
             Display.create(new PixelFormat().withDepthBits(24));
@@ -811,15 +811,16 @@ public class MinecraftClient implements ThreadExecutor, Snoopable {
     }
 
     private void runGameLoop() {
+        long var1 = System.nanoTime();
         this.profiler.push("root");
         if (Display.isCreated() && Display.isCloseRequested()) {
             this.scheduleStop();
         }
 
         if (this.paused && this.world != null) {
-            float var1 = this.ticker.tickDelta;
+            float var3 = this.ticker.tickDelta;
             this.ticker.tick();
-            this.ticker.tickDelta = var1;
+            this.ticker.tickDelta = var3;
         } else {
             this.ticker.tick();
         }
@@ -832,15 +833,15 @@ public class MinecraftClient implements ThreadExecutor, Snoopable {
         }
 
         this.profiler.pop();
-        long var9 = System.nanoTime();
+        long var11 = System.nanoTime();
         this.profiler.push("tick");
 
-        for (int var3 = 0; var3 < this.ticker.ticksThisFrame; var3++) {
+        for (int var5 = 0; var5 < this.ticker.ticksThisFrame; var5++) {
             this.tick();
         }
 
         this.profiler.swap("preRenderErrors");
-        long var10 = System.nanoTime() - var9;
+        long var12 = System.nanoTime() - var11;
         this.setGlErrorMessage("Pre render");
         this.profiler.swap("sound");
         this.soundManager.updateListenerPosition(this.player, this.ticker.tickDelta);
@@ -858,7 +859,7 @@ public class MinecraftClient implements ThreadExecutor, Snoopable {
         this.profiler.pop();
         if (!this.skipGameRender) {
             this.profiler.swap("gameRenderer");
-            this.gameRenderer.method_9775(this.ticker.tickDelta);
+            this.gameRenderer.render(this.ticker.tickDelta, var1);
             this.profiler.pop();
         }
 
@@ -869,7 +870,7 @@ public class MinecraftClient implements ThreadExecutor, Snoopable {
             }
 
             this.profiler.enabled = true;
-            this.drawProfilerResults(var10);
+            this.drawProfilerResults(var12);
         } else {
             this.profiler.enabled = false;
             this.debugTime = System.nanoTime();
@@ -897,9 +898,9 @@ public class MinecraftClient implements ThreadExecutor, Snoopable {
         this.setGlErrorMessage("Post render");
         this.fpsCounter++;
         this.paused = this.isInSingleplayer() && this.currentScreen != null && this.currentScreen.shouldPauseGame() && !this.server.isPublished();
-        long var5 = System.nanoTime();
-        this.metricsData.pushSample(var5 - this.nanoTime);
-        this.nanoTime = var5;
+        long var7 = System.nanoTime();
+        this.metricsData.pushSample(var7 - this.nanoTime);
+        this.nanoTime = var7;
 
         while (getTime() >= this.time + 1000L) {
             currentFps = this.fpsCounter;
@@ -2364,7 +2365,7 @@ public class MinecraftClient implements ThreadExecutor, Snoopable {
         HashMap var0 = Maps.newHashMap();
         var0.put("X-Minecraft-Username", getInstance().getSession().getUsername());
         var0.put("X-Minecraft-UUID", getInstance().getSession().getUuid());
-        var0.put("X-Minecraft-Version", "1.8.2-pre1");
+        var0.put("X-Minecraft-Version", "1.8.2-pre2");
         return var0;
     }
 }

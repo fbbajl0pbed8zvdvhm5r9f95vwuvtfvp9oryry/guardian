@@ -1,9 +1,11 @@
 package net.minecraft.client.world;
 
+import com.google.common.collect.Maps;
 import com.google.common.collect.Sets;
 import com.mojang.blaze3d.platform.GLX;
 import com.mojang.blaze3d.platform.GlStateManager;
 import java.nio.FloatBuffer;
+import java.util.EnumMap;
 import java.util.HashSet;
 import java.util.Set;
 import java.util.concurrent.locks.ReentrantLock;
@@ -28,6 +30,7 @@ import net.minecraft.client.render.chunk.ChunkOcclusionDataBuilder;
 import net.minecraft.client.util.GlAllocationUtils;
 import net.minecraft.util.math.BlockPos;
 import net.minecraft.util.math.Box;
+import net.minecraft.util.math.Direction;
 import net.minecraft.world.World;
 
 @Environment(EnvType.CLIENT)
@@ -47,6 +50,7 @@ public class BuiltChunk {
     public Box field_11071;
     private int field_11082 = -1;
     private boolean field_11083 = true;
+    private EnumMap field_11084 = Maps.newEnumMap(Direction.class);
 
     public BuiltChunk(World var1, WorldRenderer var2, BlockPos var3, int var4) {
         this.world = var1;
@@ -80,6 +84,11 @@ public class BuiltChunk {
         this.method_10171();
         this.pos = var1;
         this.field_11071 = new Box(var1, var1.add(16, 16, 16));
+
+        for (Direction var5 : Direction.values()) {
+            this.field_11084.put(var5, var1.offset(var5, 16));
+        }
+
         this.method_10174();
     }
 
@@ -296,6 +305,10 @@ public class BuiltChunk {
 
     public boolean method_10173() {
         return this.field_11083;
+    }
+
+    public BlockPos method_10161(Direction var1) {
+        return (BlockPos)this.field_11084.get(var1);
     }
 }
 

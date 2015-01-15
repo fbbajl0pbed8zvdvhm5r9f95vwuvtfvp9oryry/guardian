@@ -8,6 +8,7 @@ import java.util.List;
 import java.util.Map;
 import net.fabricmc.api.EnvType;
 import net.fabricmc.api.Environment;
+import net.minecraft.util.collection.IntegerStorage;
 
 public class StatusEffectStrings {
     public static final String UNCRAFTABLE = null;
@@ -124,16 +125,17 @@ public class StatusEffectStrings {
 
     @Environment(EnvType.CLIENT)
     public static int getColor(int var0, boolean var1) {
+        Integer var2 = IntegerStorage.get(var0);
         if (!var1) {
-            if (field_9164.containsKey(var0)) {
-                return (Integer)field_9164.get(var0);
+            if (field_9164.containsKey(var2)) {
+                return (Integer)field_9164.get(var2);
             }
 
-            int var2 = method_3475(getPotionEffects(var0, false));
-            field_9164.put(var0, var2);
-            return var2;
+            int var3 = method_3475(getPotionEffects(var2, false));
+            field_9164.put(var2, var3);
+            return var3;
         } else {
-            return method_3475(getPotionEffects(var0, true));
+            return method_3475(getPotionEffects(var2, true));
         }
     }
 

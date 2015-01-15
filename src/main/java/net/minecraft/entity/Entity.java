@@ -6,6 +6,7 @@ import java.util.UUID;
 import net.fabricmc.api.EnvType;
 import net.fabricmc.api.Environment;
 import net.minecraft.class_2238;
+import net.minecraft.class_2553;
 import net.minecraft.class_2558;
 import net.minecraft.class_2559;
 import net.minecraft.class_2599;
@@ -878,26 +879,14 @@ public abstract class Entity implements CommandSource {
     }
 
     public float getBrightnessAtEyes(float var1) {
-        BlockPos var2 = new BlockPos(this.x, 0.0, this.z);
-        if (this.world.blockExists(var2)) {
-            double var3 = (this.getBoundingBox().maxY - this.getBoundingBox().minY) * 0.66;
-            int var5 = MathHelper.floor(this.y + var3);
-            return this.world.getBrightness(var2.up(var5));
-        } else {
-            return 0.0F;
-        }
+        BlockPos var2 = new BlockPos(this.x, this.y + this.getEyeHeight(), this.z);
+        return this.world.blockExists(var2) ? this.world.getBrightness(var2) : 0.0F;
     }
 
     @Environment(EnvType.CLIENT)
     public int getLightmapCoordinates(float var1) {
-        BlockPos var2 = new BlockPos(this.x, 0.0, this.z);
-        if (this.world.blockExists(var2)) {
-            double var3 = (this.getBoundingBox().maxY - this.getBoundingBox().minY) * 0.66;
-            int var5 = MathHelper.floor(this.y + var3);
-            return this.world.getLight(var2.up(var5), 0);
-        } else {
-            return 0;
-        }
+        BlockPos var2 = new BlockPos(this.x, this.y + this.getEyeHeight(), this.z);
+        return this.world.blockExists(var2) ? this.world.getLight(var2, 0) : 0;
     }
 
     public void setWorld(World var1) {
@@ -1282,12 +1271,17 @@ public abstract class Entity implements CommandSource {
             return false;
         }
 
-        for (int var1 = 0; var1 < 8; var1++) {
-            double var2 = this.x + ((var1 >> 0) % 2 - 0.5F) * this.width * 0.8F;
-            double var4 = this.y + ((var1 >> 1) % 2 - 0.5F) * 0.1F;
-            double var6 = this.z + ((var1 >> 2) % 2 - 0.5F) * this.width * 0.8F;
-            if (this.world.getBlockState(new BlockPos(var2, var4 + this.getEyeHeight(), var6)).getBlock().isLeafBlock()) {
-                return true;
+        class_2553 var1 = new class_2553(Integer.MIN_VALUE, Integer.MIN_VALUE, Integer.MIN_VALUE);
+
+        for (int var2 = 0; var2 < 8; var2++) {
+            int var3 = MathHelper.floor(this.y + ((var2 >> 0) % 2 - 0.5F) * 0.1F + this.getEyeHeight());
+            int var4 = MathHelper.floor(this.x + ((var2 >> 1) % 2 - 0.5F) * this.width * 0.8F);
+            int var5 = MathHelper.floor(this.z + ((var2 >> 2) % 2 - 0.5F) * this.width * 0.8F);
+            if (var1.getX() != var4 || var1.getY() != var3 || var1.getZ() != var5) {
+                var1.method_10512(var4, var3, var5);
+                if (this.world.getBlockState(var1).getBlock().isLeafBlock()) {
+                    return true;
+                }
             }
         }
 
@@ -1847,7 +1841,7 @@ public abstract class Entity implements CommandSource {
     }
 
     public float getEyeHeight() {
-        return this.height * 0.85F;
+        return 0.0F;
     }
 
     public boolean isOutsideWorldBorder() {

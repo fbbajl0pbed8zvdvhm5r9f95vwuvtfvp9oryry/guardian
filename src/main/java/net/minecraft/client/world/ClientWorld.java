@@ -5,6 +5,7 @@ import java.util.Random;
 import java.util.Set;
 import net.fabricmc.api.EnvType;
 import net.fabricmc.api.Environment;
+import net.minecraft.class_2553;
 import net.minecraft.class_4761;
 import net.minecraft.class_4762;
 import net.minecraft.class_4763;
@@ -235,16 +236,17 @@ public class ClientWorld extends World {
         boolean var7 = this.client.interactionManager.method_9667() == GameMode.CREATIVE
             && var6 != null
             && Block.getBlockFromItem(var6.getItem()) == Blocks.BARRIER;
+        class_2553 var8 = new class_2553();
 
-        for (int var8 = 0; var8 < 1000; var8++) {
-            int var9 = var1 + this.random.nextInt(var4) - this.random.nextInt(var4);
-            int var10 = var2 + this.random.nextInt(var4) - this.random.nextInt(var4);
-            int var11 = var3 + this.random.nextInt(var4) - this.random.nextInt(var4);
-            BlockPos var12 = new BlockPos(var9, var10, var11);
-            BlockState var13 = this.getBlockState(var12);
-            var13.getBlock().randomDisplayTick(this, var12, var13, var5);
+        for (int var9 = 0; var9 < 1000; var9++) {
+            int var10 = var1 + this.random.nextInt(var4) - this.random.nextInt(var4);
+            int var11 = var2 + this.random.nextInt(var4) - this.random.nextInt(var4);
+            int var12 = var3 + this.random.nextInt(var4) - this.random.nextInt(var4);
+            var8.method_10512(var10, var11, var12);
+            BlockState var13 = this.getBlockState(var8);
+            var13.getBlock().randomDisplayTick(this, var8, var13, var5);
             if (var7 && var13.getBlock() == Blocks.BARRIER) {
-                this.addParticle(ParticleType.BARRIER, var9 + 0.5F, var10 + 0.5F, var11 + 0.5F, 0.0, 0.0, 0.0);
+                this.addParticle(ParticleType.BARRIER, var10 + 0.5F, var11 + 0.5F, var12 + 0.5F, 0.0, 0.0, 0.0);
             }
         }
     }

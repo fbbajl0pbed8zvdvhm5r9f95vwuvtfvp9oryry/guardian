@@ -88,7 +88,7 @@ public class HopperMinecartEntity extends StorageMinecartEntity implements Hoppe
 
     @Override
     public double getY() {
-        return this.y;
+        return this.y + 0.5;
     }
 
     @Override

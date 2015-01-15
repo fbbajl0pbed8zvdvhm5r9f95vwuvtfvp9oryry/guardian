@@ -158,28 +158,32 @@ public class TrackedEntityInstance {
                 boolean var11 = Math.abs(var32) >= 4 || Math.abs(var33) >= 4 || Math.abs(var9) >= 4 || this.field_2871 % 60 == 0;
                 boolean var12 = Math.abs(var30 - this.serializedYaw) >= 4 || Math.abs(var31 - this.serializedPitch) >= 4;
                 if (this.field_2871 > 0 || this.trackedEntity instanceof AbstractArrowEntity) {
-                    if (var32 < -128
-                        || var32 >= 128
-                        || var33 < -128
-                        || var33 >= 128
-                        || var9 < -128
-                        || var9 >= 128
-                        || this.field_2879 > 400
-                        || this.field_5303
-                        || this.onGround != this.trackedEntity.onGround) {
+                    if (var32 >= -128
+                        && var32 < 128
+                        && var33 >= -128
+                        && var33 < 128
+                        && var9 >= -128
+                        && var9 < 128
+                        && this.field_2879 <= 400
+                        && !this.field_5303
+                        && this.onGround == this.trackedEntity.onGround) {
+                        if ((!var11 || !var12) && !(this.trackedEntity instanceof AbstractArrowEntity)) {
+                            if (var11) {
+                                var10 = new class_2028(this.trackedEntity.getEntityId(), (byte)var32, (byte)var33, (byte)var9, this.trackedEntity.onGround);
+                            } else if (var12) {
+                                var10 = new class_2030(this.trackedEntity.getEntityId(), (byte)var30, (byte)var31, this.trackedEntity.onGround);
+                            }
+                        } else {
+                            var10 = new class_2029(
+                                this.trackedEntity.getEntityId(), (byte)var32, (byte)var33, (byte)var9, (byte)var30, (byte)var31, this.trackedEntity.onGround
+                            );
+                        }
+                    } else {
                         this.onGround = this.trackedEntity.onGround;
                         this.field_2879 = 0;
                         var10 = new EntityPositionS2CPacket(
                             this.trackedEntity.getEntityId(), var24, var27, var29, (byte)var30, (byte)var31, this.trackedEntity.onGround
                         );
-                    } else if (var11 && var12) {
-                        var10 = new class_2029(
-                            this.trackedEntity.getEntityId(), (byte)var32, (byte)var33, (byte)var9, (byte)var30, (byte)var31, this.trackedEntity.onGround
-                        );
-                    } else if (var11) {
-                        var10 = new class_2028(this.trackedEntity.getEntityId(), (byte)var32, (byte)var33, (byte)var9, this.trackedEntity.onGround);
-                    } else if (var12) {
-                        var10 = new class_2030(this.trackedEntity.getEntityId(), (byte)var30, (byte)var31, this.trackedEntity.onGround);
                     }
                 }
 

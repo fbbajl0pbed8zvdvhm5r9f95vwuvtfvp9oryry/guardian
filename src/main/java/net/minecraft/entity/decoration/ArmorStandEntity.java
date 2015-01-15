@@ -371,7 +371,7 @@ public class ArmorStandEntity extends LivingEntity {
 
     @Override
     public boolean damage(DamageSource var1, float var2) {
-        if (this.world.isClient || this.invisible) {
+        if (this.world.isClient) {
             return false;
         }
 
@@ -380,7 +380,7 @@ public class ArmorStandEntity extends LivingEntity {
             return false;
         }
 
-        if (this.isInvulnerableTo(var1)) {
+        if (this.isInvulnerableTo(var1) || this.invisible || this.shouldShowName()) {
             return false;
         }
 
@@ -549,17 +549,29 @@ public class ArmorStandEntity extends LivingEntity {
 
         boolean var7 = this.shouldShowName();
         if (!this.marker && var7) {
-            this.setBounds(0.0F, 0.0F);
-            this.updatePosition(this.x, this.y, this.z);
+            this.method_11122(false);
         } else {
             if (!this.marker || var7) {
                 return;
             }
 
-            this.setBounds(0.5F, 1.975F);
+            this.method_11122(true);
         }
 
         this.marker = var7;
+    }
+
+    private void method_11122(boolean var1) {
+        double var2 = this.x;
+        double var4 = this.y;
+        double var6 = this.z;
+        if (var1) {
+            this.setBounds(0.5F, 1.975F);
+        } else {
+            this.setBounds(0.0F, 0.0F);
+        }
+
+        this.updatePosition(var2, var4, var6);
     }
 
     @Override

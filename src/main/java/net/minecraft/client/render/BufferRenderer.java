@@ -47,16 +47,18 @@ public class BufferRenderer {
             }
 
             GL11.glDrawArrays(var1.getDrawMode(), 0, var1.getVertexCount());
+            int var11 = 0;
 
-            for (VertexFormatElement var12 : var5) {
-                class_2525 var13 = var12.method_10349();
-                int var14 = var12.getIndex();
-                switch (var13) {
+            for (int var12 = var5.size(); var11 < var12; var11++) {
+                VertexFormatElement var13 = (VertexFormatElement)var5.get(var11);
+                class_2525 var14 = var13.method_10349();
+                int var15 = var13.getIndex();
+                switch (var14) {
                     case POSITION:
                         GL11.glDisableClientState(GL11.GL_VERTEX_ARRAY);
                         break;
                     case UV:
-                        GLX.gl13ClientActiveTexture(GLX.textureUnit + var14);
+                        GLX.gl13ClientActiveTexture(GLX.textureUnit + var15);
                         GL11.glDisableClientState(GL11.GL_TEXTURE_COORD_ARRAY);
                         GLX.gl13ClientActiveTexture(GLX.textureUnit);
                         break;

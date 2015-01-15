@@ -162,7 +162,7 @@ public abstract class EntityRenderer {
         BufferBuilder var31 = var30.getBuffer();
         var31.method_21806();
 
-        for (BlockPos var33 : BlockPos.iterate(new BlockPos(var18, var20, var22), new BlockPos(var19, var21, var23))) {
+        for (BlockPos var33 : BlockPos.mutableIterate(new BlockPos(var18, var20, var22), new BlockPos(var19, var21, var23))) {
             Block var34 = var10.getBlockState(var33.down()).getBlock();
             if (var34.getBlockType() != -1 && var10.getLightLevelWithNeighbours(var33) > 3) {
                 this.method_10207(var34, var2, var4, var6, var33, var8, var11, var24, var26, var28);

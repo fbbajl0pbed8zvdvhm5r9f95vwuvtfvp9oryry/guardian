@@ -2,6 +2,7 @@ package net.minecraft;
 
 import com.google.common.collect.Iterators;
 import java.util.Iterator;
+import java.util.List;
 import net.minecraft.util.TypeFilterableList;
 
 class class_4972 implements Iterable {
@@ -12,8 +13,13 @@ class class_4972 implements Iterable {
 
     @Override
     public Iterator iterator() {
-        Iterator var1 = TypeFilterableList.method_10804(this.field_11835).get(this.field_11835.method_10805(this.field_11834)).iterator();
-        return Iterators.filter(var1, this.field_11834);
+        List var1 = (List)TypeFilterableList.method_10804(this.field_11835).get(this.field_11835.method_10805(this.field_11834));
+        if (var1 == null) {
+            return Iterators.emptyIterator();
+        }
+
+        Iterator var2 = var1.iterator();
+        return Iterators.filter(var2, this.field_11834);
     }
 }
 

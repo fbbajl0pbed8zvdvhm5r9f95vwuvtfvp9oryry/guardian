@@ -223,7 +223,7 @@ public class NetherPortalBlock extends TransparentBlock {
     public class_2238 method_8848(World var1, BlockPos var2) {
         class_2558 var3 = class_2558.Z;
         class_1763 var4 = new class_1763(var1, var2, class_2558.X);
-        LoadingCache var5 = BlockPattern.method_9044(var1);
+        LoadingCache var5 = BlockPattern.createLoadingCache(var1, true);
         if (!var4.method_6504()) {
             var3 = class_2558.X;
             var4 = new class_1763(var1, var2, class_2558.Z);

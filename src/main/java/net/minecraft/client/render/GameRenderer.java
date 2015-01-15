@@ -840,9 +840,9 @@ public class GameRenderer implements ResourceReloadListener {
         return var3 > 200 ? 1.0F : 0.7F + MathHelper.sin((var3 - var2) * (float) Math.PI * 0.2F) * 0.3F;
     }
 
-    public void method_9775(float var1) {
-        boolean var2 = Display.isActive();
-        if (!var2 && this.client.options.pauseOnLostFocus && (!this.client.options.touchscreen || !Mouse.isButtonDown(1))) {
+    public void render(float var1, long var2) {
+        boolean var4 = Display.isActive();
+        if (!var4 && this.client.options.pauseOnLostFocus && (!this.client.options.touchscreen || !Mouse.isButtonDown(1))) {
             if (MinecraftClient.getTime() - this.lastWindowFocusedTime > 500L) {
                 this.client.openGameMenuScreen();
             }
@@ -851,51 +851,54 @@ public class GameRenderer implements ResourceReloadListener {
         }
 
         this.client.profiler.push("mouse");
-        if (var2 && MinecraftClient.IS_MAC && this.client.focused && !Mouse.isInsideWindow()) {
+        if (var4 && MinecraftClient.IS_MAC && this.client.focused && !Mouse.isInsideWindow()) {
             Mouse.setGrabbed(false);
             Mouse.setCursorPosition(Display.getWidth() / 2, Display.getHeight() / 2);
             Mouse.setGrabbed(true);
         }
 
-        if (this.client.focused && var2) {
+        if (this.client.focused && var4) {
             this.client.mouse.updateMouse();
-            float var3 = this.client.options.sensitivity * 0.6F + 0.2F;
-            float var4 = var3 * var3 * var3 * 8.0F;
-            float var5 = this.client.mouse.x * var4;
-            float var6 = this.client.mouse.y * var4;
-            byte var7 = 1;
+            float var5 = this.client.options.sensitivity * 0.6F + 0.2F;
+            float var6 = var5 * var5 * var5 * 8.0F;
+            float var7 = this.client.mouse.x * var6;
+            float var8 = this.client.mouse.y * var6;
+            byte var9 = 1;
             if (this.client.options.invertYMouse) {
-                var7 = -1;
+                var9 = -1;
             }
 
             if (this.client.options.smoothCameraEnabled) {
-                this.cursorDeltaX += var5;
-                this.cursorDeltaY += var6;
-                float var8 = var1 - this.lastTickDelta;
+                this.cursorDeltaX += var7;
+                this.cursorDeltaY += var8;
+                float var10 = var1 - this.lastTickDelta;
                 this.lastTickDelta = var1;
-                var5 = this.smoothedCursorDeltaX * var8;
-                var6 = this.smoothedCursorDeltaY * var8;
-                this.client.player.increaseTransforms(var5, var6 * var7);
+                var7 = this.smoothedCursorDeltaX * var10;
+                var8 = this.smoothedCursorDeltaY * var10;
+                this.client.player.increaseTransforms(var7, var8 * var9);
             } else {
                 this.cursorDeltaX = 0.0F;
                 this.cursorDeltaY = 0.0F;
-                this.client.player.increaseTransforms(var5, var6 * var7);
+                this.client.player.increaseTransforms(var7, var8 * var9);
             }
         }
 
         this.client.profiler.pop();
         if (!this.client.skipGameRender) {
             anaglyphEnabled = this.client.options.anaglyph3d;
-            Window var13 = new Window(this.client);
-            int var14 = var13.getWidth();
-            int var16 = var13.getHeight();
-            int var18 = Mouse.getX() * var14 / this.client.width;
-            int var19 = var16 - Mouse.getY() * var16 / this.client.height - 1;
-            int var20 = this.client.options.maxFramerate;
+            Window var17 = new Window(this.client);
+            int var18 = var17.getWidth();
+            int var20 = var17.getHeight();
+            int var22 = Mouse.getX() * var18 / this.client.width;
+            int var23 = var20 - Mouse.getY() * var20 / this.client.height - 1;
+            int var24 = this.client.options.maxFramerate;
             if (this.client.world != null) {
                 this.client.profiler.push("level");
-                int var9 = Math.max(MinecraftClient.getCurrentFps(), 30);
-                this.renderWorld(var1, this.lastWorldRenderNanoTime + 1000000000 / var9);
+                int var11 = Math.min(MinecraftClient.getCurrentFps(), var24);
+                var11 = Math.max(var11, 60);
+                long var12 = System.nanoTime() - var2;
+                long var14 = Math.max(1000000000 / var11 / 4 - var12, 0L);
+                this.renderWorld(var1, System.nanoTime() + var14);
                 if (GLX.shadersSupported) {
                     this.client.worldRenderer.drawEntityOutlineFramebuffer();
                     if (this.shader != null && this.shadersEnabled) {
@@ -931,14 +934,14 @@ public class GameRenderer implements ResourceReloadListener {
                 GlStateManager.clear(256);
 
                 try {
-                    this.client.currentScreen.render(var18, var19, var1);
-                } catch (Throwable var12) {
-                    CrashReport var10 = CrashReport.create(var12, "Rendering screen");
-                    CrashReportSection var11 = var10.addElement("Screen render details");
-                    var11.add("Screen name", new class_4780(this));
-                    var11.add("Mouse location", new class_4781(this, var18, var19));
-                    var11.add("Screen size", new class_4782(this, var13));
-                    throw new CrashException(var10);
+                    this.client.currentScreen.render(var22, var23, var1);
+                } catch (Throwable var16) {
+                    CrashReport var26 = CrashReport.create(var16, "Rendering screen");
+                    CrashReportSection var13 = var26.addElement("Screen render details");
+                    var13.add("Screen name", new class_4780(this));
+                    var13.add("Mouse location", new class_4781(this, var22, var23));
+                    var13.add("Screen size", new class_4782(this, var17));
+                    throw new CrashException(var26);
                 }
             }
         }

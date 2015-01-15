@@ -10,17 +10,19 @@ import net.minecraft.world.World;
 public class CachedBlockPosition {
     private final World world;
     private final BlockPos pos;
+    private final boolean forceLoad;
     private BlockState state;
     private BlockEntity blockEntity;
     private boolean cachedEntity;
 
-    public CachedBlockPosition(World var1, BlockPos var2) {
+    public CachedBlockPosition(World var1, BlockPos var2, boolean var3) {
         this.world = var1;
         this.pos = var2;
+        this.forceLoad = var3;
     }
 
     public BlockState getBlockState() {
-        if (this.state == null && this.world.blockExists(this.pos)) {
+        if (this.state == null && (this.forceLoad || this.world.blockExists(this.pos))) {
             this.state = this.world.getBlockState(this.pos);
         }
 
