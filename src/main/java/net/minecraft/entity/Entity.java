@@ -1841,7 +1841,7 @@ public abstract class Entity implements CommandSource {
     }
 
     public float getEyeHeight() {
-        return 0.0F;
+        return this.height * 0.85F;
     }
 
     public boolean isOutsideWorldBorder() {

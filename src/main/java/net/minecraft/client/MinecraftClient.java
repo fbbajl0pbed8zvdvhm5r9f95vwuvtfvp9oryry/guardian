@@ -504,7 +504,7 @@ public class MinecraftClient implements ThreadExecutor, Snoopable {
 
     private void setPixelFormat() {
         Display.setResizable(true);
-        Display.setTitle("Minecraft 1.8.2-pre2");
+        Display.setTitle("Minecraft 1.8.2-pre3");
 
         try {
             Display.create(new PixelFormat().withDepthBits(24));
@@ -2365,7 +2365,7 @@ public class MinecraftClient implements ThreadExecutor, Snoopable {
         HashMap var0 = Maps.newHashMap();
         var0.put("X-Minecraft-Username", getInstance().getSession().getUsername());
         var0.put("X-Minecraft-UUID", getInstance().getSession().getUuid());
-        var0.put("X-Minecraft-Version", "1.8.2-pre2");
+        var0.put("X-Minecraft-Version", "1.8.2-pre3");
         return var0;
     }
 }

@@ -464,6 +464,11 @@ public class AbstractArrowEntity extends Entity implements Projectile {
         return false;
     }
 
+    @Override
+    public float getEyeHeight() {
+        return 0.0F;
+    }
+
     public void setCritical(boolean var1) {
         byte var2 = this.dataTracker.getByte(16);
         if (var1) {
