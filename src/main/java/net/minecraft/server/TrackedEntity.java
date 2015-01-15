@@ -167,26 +167,32 @@ public class TrackedEntity {
                 boolean var11 = Math.abs(var32) >= 4 || Math.abs(var33) >= 4 || Math.abs(var9) >= 4 || this.ticks % 60 == 0;
                 boolean var12 = Math.abs(var30 - this.lastYaw) >= 4 || Math.abs(var31 - this.lastPitch) >= 4;
                 if (this.ticks > 0 || this.entity instanceof ArrowEntity) {
-                    if (var32 < -128
-                        || var32 >= 128
-                        || var33 < -128
-                        || var33 >= 128
-                        || var9 < -128
-                        || var9 >= 128
-                        || this.ticksWithoutVehicle > 400
-                        || this.riding
-                        || this.onGround != this.entity.onGround) {
+                    if (var32 >= -128
+                        && var32 < 128
+                        && var33 >= -128
+                        && var33 < 128
+                        && var9 >= -128
+                        && var9 < 128
+                        && this.ticksWithoutVehicle <= 400
+                        && !this.riding
+                        && this.onGround == this.entity.onGround) {
+                        if ((!var11 || !var12) && !(this.entity instanceof ArrowEntity)) {
+                            if (var11) {
+                                var10 = new EntityMoveS2CPacket__Position(
+                                    this.entity.getNetworkId(), (byte)var32, (byte)var33, (byte)var9, this.entity.onGround
+                                );
+                            } else if (var12) {
+                                var10 = new EntityMoveS2CPacket__Angles(this.entity.getNetworkId(), (byte)var30, (byte)var31, this.entity.onGround);
+                            }
+                        } else {
+                            var10 = new EntityMoveS2CPacket__PositionAndAngles(
+                                this.entity.getNetworkId(), (byte)var32, (byte)var33, (byte)var9, (byte)var30, (byte)var31, this.entity.onGround
+                            );
+                        }
+                    } else {
                         this.onGround = this.entity.onGround;
                         this.ticksWithoutVehicle = 0;
                         var10 = new EntityTeleportS2CPacket(this.entity.getNetworkId(), var24, var27, var29, (byte)var30, (byte)var31, this.entity.onGround);
-                    } else if (var11 && var12) {
-                        var10 = new EntityMoveS2CPacket__PositionAndAngles(
-                            this.entity.getNetworkId(), (byte)var32, (byte)var33, (byte)var9, (byte)var30, (byte)var31, this.entity.onGround
-                        );
-                    } else if (var11) {
-                        var10 = new EntityMoveS2CPacket__Position(this.entity.getNetworkId(), (byte)var32, (byte)var33, (byte)var9, this.entity.onGround);
-                    } else if (var12) {
-                        var10 = new EntityMoveS2CPacket__Angles(this.entity.getNetworkId(), (byte)var30, (byte)var31, this.entity.onGround);
                     }
                 }
 

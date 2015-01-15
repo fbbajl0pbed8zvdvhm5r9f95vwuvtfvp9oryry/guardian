@@ -268,7 +268,7 @@ public class BoatEntity extends Entity {
             }
 
             this.move(this.velocityX, this.velocityY, this.velocityZ);
-            if (!this.collidingHorizontally || !(var19 > 0.2)) {
+            if (!this.collidingHorizontally || !(var19 > 0.2975)) {
                 this.velocityX *= 0.99F;
                 this.velocityY *= 0.95F;
                 this.velocityZ *= 0.99F;

@@ -8,6 +8,7 @@ import java.util.List;
 import java.util.Map;
 import net.fabricmc.api.EnvType;
 import net.fabricmc.api.Environment;
+import net.minecraft.client.util.IntegerBuffer;
 
 public class PotionHelper {
     public static final String NONE = null;
@@ -124,16 +125,17 @@ public class PotionHelper {
 
     @Environment(EnvType.CLIENT)
     public static int getColor(int var0, boolean var1) {
+        Integer var2 = IntegerBuffer.get(var0);
         if (!var1) {
-            if (COLOR_CACHE.containsKey(var0)) {
-                return (Integer)COLOR_CACHE.get(var0);
+            if (COLOR_CACHE.containsKey(var2)) {
+                return (Integer)COLOR_CACHE.get(var2);
             }
 
-            int var2 = getColor(getStatusEffects(var0, false));
-            COLOR_CACHE.put(var0, var2);
-            return var2;
+            int var3 = getColor(getStatusEffects(var2, false));
+            COLOR_CACHE.put(var2, var3);
+            return var3;
         } else {
-            return getColor(getStatusEffects(var0, true));
+            return getColor(getStatusEffects(var2, true));
         }
     }
 

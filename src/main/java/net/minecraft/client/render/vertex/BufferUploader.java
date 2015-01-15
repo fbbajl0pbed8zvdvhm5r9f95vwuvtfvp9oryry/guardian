@@ -46,16 +46,18 @@ public class BufferUploader {
             }
 
             GL11.glDrawArrays(var1.getDrawMode(), 0, var1.getVertexCount());
+            int var11 = 0;
 
-            for (VertexFormatElement var12 : var5) {
-                VertexFormatElement__Usage var13 = var12.getUsage();
-                int var14 = var12.getIndex();
-                switch (var13) {
+            for (int var12 = var5.size(); var11 < var12; var11++) {
+                VertexFormatElement var13 = (VertexFormatElement)var5.get(var11);
+                VertexFormatElement__Usage var14 = var13.getUsage();
+                int var15 = var13.getIndex();
+                switch (var14) {
                     case POSITION:
                         GL11.glDisableClientState(32884);
                         break;
                     case UV:
-                        GLX.clientActiveTexture(GLX.GL_TEXTURE0 + var14);
+                        GLX.clientActiveTexture(GLX.GL_TEXTURE0 + var15);
                         GL11.glDisableClientState(32888);
                         GLX.clientActiveTexture(GLX.GL_TEXTURE0);
                         break;

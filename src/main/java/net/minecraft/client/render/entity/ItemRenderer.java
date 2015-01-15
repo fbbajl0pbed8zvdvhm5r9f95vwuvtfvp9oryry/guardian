@@ -189,19 +189,21 @@ public class ItemRenderer implements ResourceReloadListener {
 
     private void renderQuads(BufferBuilder var1, List var2, int var3, ItemStack var4) {
         boolean var5 = var3 == -1 && var4 != null;
+        int var6 = 0;
 
-        for (BakedQuad var7 : var2) {
-            int var8 = var3;
-            if (var5 && var7.hasTint()) {
-                var8 = var4.getItem().getDisplayColor(var4, var7.getTintIndex());
+        for (int var7 = var2.size(); var6 < var7; var6++) {
+            BakedQuad var8 = (BakedQuad)var2.get(var6);
+            int var9 = var3;
+            if (var5 && var8.hasTint()) {
+                var9 = var4.getItem().getDisplayColor(var4, var8.getTintIndex());
                 if (GameRenderer.anaglyphEnabled) {
-                    var8 = TextureUtil.getAnaglyphColor(var8);
+                    var9 = TextureUtil.getAnaglyphColor(var9);
                 }
 
-                var8 |= -16777216;
+                var9 |= -16777216;
             }
 
-            this.renderQuad(var1, var7, var8);
+            this.renderQuad(var1, var8, var9);
         }
     }
 

@@ -75,7 +75,7 @@ public class ChunkRenderDispatcher {
             }
 
             var8 = var1 - System.nanoTime();
-        } while (var8 >= 0L && var8 <= 1000000000L);
+        } while (var8 >= 0L);
 
         return var3;
     }

@@ -9,17 +9,19 @@ import net.minecraft.world.World;
 public class BlockPointer {
     private final World world;
     private final BlockPos pos;
+    private final boolean loadChunks;
     private BlockState state;
     private BlockEntity blockEntity;
     private boolean hasBlockEntity;
 
-    public BlockPointer(World var1, BlockPos var2) {
+    public BlockPointer(World var1, BlockPos var2, boolean var3) {
         this.world = var1;
         this.pos = var2;
+        this.loadChunks = var3;
     }
 
     public BlockState getState() {
-        if (this.state == null && this.world.isChunkLoaded(this.pos)) {
+        if (this.state == null && (this.loadChunks || this.world.isChunkLoaded(this.pos))) {
             this.state = this.world.getBlockState(this.pos);
         }
 

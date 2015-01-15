@@ -706,18 +706,20 @@ public class WorldChunk {
         var6 = MathHelper.clamp(var6, 0, this.entities.length - 1);
 
         for (int var7 = var5; var7 <= var6; var7++) {
-            for (Entity var9 : this.entities[var7]) {
-                if (var9.getShape().intersects(var2) && var9 != var1) {
-                    if (var4 == null || var4.apply(var9)) {
-                        var3.add(var9);
-                    }
+            if (!this.entities[var7].isEmpty()) {
+                for (Entity var9 : this.entities[var7]) {
+                    if (var9.getShape().intersects(var2) && var9 != var1) {
+                        if (var4 == null || var4.apply(var9)) {
+                            var3.add(var9);
+                        }
 
-                    Entity[] var10 = var9.getParts();
-                    if (var10 != null) {
-                        for (int var11 = 0; var11 < var10.length; var11++) {
-                            var9 = var10[var11];
-                            if (var9 != var1 && var9.getShape().intersects(var2) && (var4 == null || var4.apply(var9))) {
-                                var3.add(var9);
+                        Entity[] var10 = var9.getParts();
+                        if (var10 != null) {
+                            for (int var11 = 0; var11 < var10.length; var11++) {
+                                var9 = var10[var11];
+                                if (var9 != var1 && var9.getShape().intersects(var2) && (var4 == null || var4.apply(var9))) {
+                                    var3.add(var9);
+                                }
                             }
                         }
                     }

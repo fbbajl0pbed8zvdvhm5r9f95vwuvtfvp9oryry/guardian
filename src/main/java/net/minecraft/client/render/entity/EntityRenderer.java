@@ -157,7 +157,7 @@ public abstract class EntityRenderer {
         BufferBuilder var31 = var30.getBuffer();
         var31.begin();
 
-        for (BlockPos var33 : BlockPos.iterateRegion(new BlockPos(var18, var20, var22), new BlockPos(var19, var21, var23))) {
+        for (BlockPos var33 : BlockPos.iterateRegionMutable(new BlockPos(var18, var20, var22), new BlockPos(var19, var21, var23))) {
             Block var34 = var10.getBlockState(var33.down()).getBlock();
             if (var34.getRenderType() != -1 && var10.getRawBrightness(var33) > 3) {
                 this.renderShadowOnBlock(var34, var2, var4, var6, var33, var8, var11, var24, var26, var28);
