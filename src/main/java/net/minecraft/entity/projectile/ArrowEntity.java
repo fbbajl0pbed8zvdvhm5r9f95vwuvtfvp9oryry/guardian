@@ -466,6 +466,11 @@ public class ArrowEntity extends Entity implements Dispensable {
         return false;
     }
 
+    @Override
+    public float getEyeHeight() {
+        return 0.0F;
+    }
+
     public void setCritical(boolean var1) {
         byte var2 = this.syncedData.getByte(16);
         if (var1) {
