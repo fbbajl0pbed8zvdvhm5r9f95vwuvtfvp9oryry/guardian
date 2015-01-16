@@ -4,17 +4,18 @@ import java.util.Random;
 import net.minecraft.block.Block;
 import net.minecraft.block.Blocks;
 import net.minecraft.block.material.Material;
+import net.minecraft.block.state.BlockState;
 import net.minecraft.util.math.BlockPos;
 import net.minecraft.world.World;
 
 public class BushFeature extends TreeFeature {
-    private int leavesVariant;
-    private int logVariant;
+    private final BlockState leaves;
+    private final BlockState log;
 
-    public BushFeature(int var1, int var2) {
+    public BushFeature(BlockState var1, BlockState var2) {
         super(false);
-        this.logVariant = var1;
-        this.leavesVariant = var2;
+        this.log = var1;
+        this.leaves = var2;
     }
 
     @Override
@@ -27,7 +28,7 @@ public class BushFeature extends TreeFeature {
         Block var5 = var1.getBlockState(var3).getBlock();
         if (var5 == Blocks.DIRT || var5 == Blocks.GRASS) {
             var3 = var3.up();
-            this.setBlockWithMetadata(var1, var3, Blocks.LOG, this.logVariant);
+            this.setBlockState(var1, var3, this.log);
 
             for (int var6 = var3.getY(); var6 <= var3.getY() + 2; var6++) {
                 int var7 = var6 - var3.getY();
@@ -41,7 +42,7 @@ public class BushFeature extends TreeFeature {
                         if (Math.abs(var10) != var8 || Math.abs(var12) != var8 || var2.nextInt(2) != 0) {
                             BlockPos var13 = new BlockPos(var9, var6, var11);
                             if (!var1.getBlockState(var13).getBlock().isOpaque()) {
-                                this.setBlockWithMetadata(var1, var13, Blocks.LEAVES, this.leavesVariant);
+                                this.setBlockState(var1, var13, this.leaves);
                             }
                         }
                     }

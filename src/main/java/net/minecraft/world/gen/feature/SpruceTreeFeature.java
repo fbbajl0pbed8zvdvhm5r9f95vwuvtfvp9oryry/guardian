@@ -3,13 +3,19 @@ package net.minecraft.world.gen.feature;
 import java.util.Random;
 import net.minecraft.block.Block;
 import net.minecraft.block.Blocks;
+import net.minecraft.block.LeavesBlock;
+import net.minecraft.block.LogBlock;
 import net.minecraft.block.PlanksBlock__Variant;
 import net.minecraft.block.material.Material;
+import net.minecraft.block.state.BlockState;
 import net.minecraft.util.math.BlockPos;
 import net.minecraft.util.math.BlockPos__Mutable;
 import net.minecraft.world.World;
 
 public class SpruceTreeFeature extends AbstractTreeFeature {
+    private static final BlockState LOG = Blocks.LOG.defaultState().set(LogBlock.VARIANT, PlanksBlock__Variant.SPRUCE);
+    private static final BlockState LEAVES = Blocks.LEAVES.defaultState().set(LeavesBlock.VARIANT, PlanksBlock__Variant.SPRUCE);
+
     public SpruceTreeFeature(boolean var1) {
         super(var1);
     }
@@ -68,7 +74,7 @@ public class SpruceTreeFeature extends AbstractTreeFeature {
                             if (Math.abs(var16) != var22 || Math.abs(var18) != var22 || var22 <= 0) {
                                 BlockPos var19 = new BlockPos(var15, var27, var17);
                                 if (!var1.getBlockState(var19).getBlock().isOpaque()) {
-                                    this.setBlockWithMetadata(var1, var19, Blocks.LEAVES, PlanksBlock__Variant.SPRUCE.getId());
+                                    this.setBlockState(var1, var19, LEAVES);
                                 }
                             }
                         }
@@ -90,7 +96,7 @@ public class SpruceTreeFeature extends AbstractTreeFeature {
                 for (int var28 = 0; var28 < var4 - var26; var28++) {
                     Block var29 = var1.getBlockState(var3.up(var28)).getBlock();
                     if (var29.getMaterial() == Material.AIR || var29.getMaterial() == Material.LEAVES) {
-                        this.setBlockWithMetadata(var1, var3.up(var28), Blocks.LOG, PlanksBlock__Variant.SPRUCE.getId());
+                        this.setBlockState(var1, var3.up(var28), LOG);
                     }
                 }
 

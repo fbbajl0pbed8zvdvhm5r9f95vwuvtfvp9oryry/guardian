@@ -8,6 +8,7 @@ import net.minecraft.block.AbstractLogBlock__LogAxis;
 import net.minecraft.block.Block;
 import net.minecraft.block.Blocks;
 import net.minecraft.block.material.Material;
+import net.minecraft.block.state.BlockState;
 import net.minecraft.util.math.BlockPos;
 import net.minecraft.util.math.MathHelper;
 import net.minecraft.world.World;
@@ -72,7 +73,7 @@ public class LargeOakTreeFeature extends AbstractTreeFeature {
         }
     }
 
-    void placeCluster(BlockPos var1, float var2, Block var3) {
+    void placeCluster(BlockPos var1, float var2, BlockState var3) {
         int var4 = (int)(var2 + 0.618);
 
         for (int var5 = -var4; var5 <= var4; var5++) {
@@ -81,7 +82,7 @@ public class LargeOakTreeFeature extends AbstractTreeFeature {
                     BlockPos var7 = var1.add(var5, 0, var6);
                     Material var8 = this.world.getBlockState(var7).getBlock().getMaterial();
                     if (var8 == Material.AIR || var8 == Material.LEAVES) {
-                        this.setBlockWithMetadata(this.world, var7, var3, 0);
+                        this.setBlockState(this.world, var7, var3);
                     }
                 }
             }
@@ -115,7 +116,7 @@ public class LargeOakTreeFeature extends AbstractTreeFeature {
 
     void placeFoliageCluster(BlockPos var1) {
         for (int var2 = 0; var2 < this.foliageClusterHeight; var2++) {
-            this.placeCluster(var1.up(var2), this.getClusterShape(var2), Blocks.LEAVES);
+            this.placeCluster(var1.up(var2), this.getClusterShape(var2), Blocks.LEAVES.defaultState());
         }
     }
 

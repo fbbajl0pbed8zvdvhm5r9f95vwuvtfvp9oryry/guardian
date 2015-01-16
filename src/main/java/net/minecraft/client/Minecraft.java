@@ -50,7 +50,6 @@ import net.minecraft.client.gui.ToastGui;
 import net.minecraft.client.gui.screen.ChatScreen;
 import net.minecraft.client.gui.screen.ConfirmScreen;
 import net.minecraft.client.gui.screen.ConnectScreen;
-import net.minecraft.client.gui.screen.CreditsScreen;
 import net.minecraft.client.gui.screen.DeathScreen;
 import net.minecraft.client.gui.screen.GameMenuScreen;
 import net.minecraft.client.gui.screen.OutOfMemoryScreen;
@@ -487,7 +486,7 @@ public class Minecraft implements BlockableEventLoop, SnooperPopulator {
 
     private void initDisplay() {
         Display.setResizable(true);
-        Display.setTitle("Minecraft 1.8.2-pre3");
+        Display.setTitle("Minecraft 1.8.2-pre4");
 
         try {
             Display.create(new PixelFormat().withDepthBits(24));
@@ -1283,6 +1282,10 @@ public class Minecraft implements BlockableEventLoop, SnooperPopulator {
         if (this.gameRenderer != null) {
             this.gameRenderer.onResolutionChanged(this.width, this.height);
         }
+    }
+
+    public MusicManager getMusicManager() {
+        return this.musicManager;
     }
 
     public void tick() {
@@ -2215,10 +2218,6 @@ public class Minecraft implements BlockableEventLoop, SnooperPopulator {
     }
 
     public MusicManager__Music getMusicEnvironment() {
-        if (this.screen instanceof CreditsScreen) {
-            return MusicManager__Music.CREDITS;
-        }
-
         if (this.player != null) {
             if (this.player.world.dimension instanceof NetherDimension) {
                 return MusicManager__Music.NETHER;
@@ -2350,7 +2349,7 @@ public class Minecraft implements BlockableEventLoop, SnooperPopulator {
         HashMap var0 = Maps.newHashMap();
         var0.put("X-Minecraft-Username", getInstance().getSession().getUsername());
         var0.put("X-Minecraft-UUID", getInstance().getSession().getUuid());
-        var0.put("X-Minecraft-Version", "1.8.2-pre3");
+        var0.put("X-Minecraft-Version", "1.8.2-pre4");
         return var0;
     }
 }

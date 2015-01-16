@@ -65,16 +65,13 @@ public class SaplingBlock extends PlantBlock implements Fertilizable {
         boolean var8 = false;
         switch ((PlanksBlock__Variant)var3.get(TYPE)) {
             case SPRUCE:
-                label80:
+                label68:
                 for (var6 = 0; var6 >= -1; var6--) {
                     for (var7 = 0; var7 >= -1; var7--) {
-                        if (this.isSapling(var1, var2.add(var6, 0, var7), PlanksBlock__Variant.SPRUCE)
-                            && this.isSapling(var1, var2.add(var6 + 1, 0, var7), PlanksBlock__Variant.SPRUCE)
-                            && this.isSapling(var1, var2.add(var6, 0, var7 + 1), PlanksBlock__Variant.SPRUCE)
-                            && this.isSapling(var1, var2.add(var6 + 1, 0, var7 + 1), PlanksBlock__Variant.SPRUCE)) {
+                        if (this.isSapling(var1, var2, var6, var7, PlanksBlock__Variant.SPRUCE)) {
                             var5 = new GiantSpruceTreeFeature(false, var4.nextBoolean());
                             var8 = true;
-                            break label80;
+                            break label68;
                         }
                     }
                 }
@@ -89,16 +86,19 @@ public class SaplingBlock extends PlantBlock implements Fertilizable {
                 var5 = new BirchTreeFeature(true, false);
                 break;
             case JUNGLE:
-                label97:
+                label82:
                 for (var6 = 0; var6 >= -1; var6--) {
                     for (var7 = 0; var7 >= -1; var7--) {
-                        if (this.isSapling(var1, var2.add(var6, 0, var7), PlanksBlock__Variant.JUNGLE)
-                            && this.isSapling(var1, var2.add(var6 + 1, 0, var7), PlanksBlock__Variant.JUNGLE)
-                            && this.isSapling(var1, var2.add(var6, 0, var7 + 1), PlanksBlock__Variant.JUNGLE)
-                            && this.isSapling(var1, var2.add(var6 + 1, 0, var7 + 1), PlanksBlock__Variant.JUNGLE)) {
-                            var5 = new GiantJungleTreeFeature(true, 10, 20, PlanksBlock__Variant.JUNGLE.getId(), PlanksBlock__Variant.JUNGLE.getId());
+                        if (this.isSapling(var1, var2, var6, var7, PlanksBlock__Variant.JUNGLE)) {
+                            var5 = new GiantJungleTreeFeature(
+                                true,
+                                10,
+                                20,
+                                Blocks.LOG.defaultState().set(LogBlock.VARIANT, PlanksBlock__Variant.JUNGLE),
+                                Blocks.LEAVES.defaultState().set(LeavesBlock.VARIANT, PlanksBlock__Variant.JUNGLE)
+                            );
                             var8 = true;
-                            break label97;
+                            break label82;
                         }
                     }
                 }
@@ -106,23 +106,26 @@ public class SaplingBlock extends PlantBlock implements Fertilizable {
                 if (!var8) {
                     var7 = 0;
                     var6 = 0;
-                    var5 = new TreeFeature(true, 4 + var4.nextInt(7), PlanksBlock__Variant.JUNGLE.getId(), PlanksBlock__Variant.JUNGLE.getId(), false);
+                    var5 = new TreeFeature(
+                        true,
+                        4 + var4.nextInt(7),
+                        Blocks.LOG.defaultState().set(LogBlock.VARIANT, PlanksBlock__Variant.JUNGLE),
+                        Blocks.LEAVES.defaultState().set(LeavesBlock.VARIANT, PlanksBlock__Variant.JUNGLE),
+                        false
+                    );
                 }
                 break;
             case ACACIA:
                 var5 = new AcaciaTreeFeature(true);
                 break;
             case DARK_OAK:
-                label114:
+                label96:
                 for (var6 = 0; var6 >= -1; var6--) {
                     for (var7 = 0; var7 >= -1; var7--) {
-                        if (this.isSapling(var1, var2.add(var6, 0, var7), PlanksBlock__Variant.DARK_OAK)
-                            && this.isSapling(var1, var2.add(var6 + 1, 0, var7), PlanksBlock__Variant.DARK_OAK)
-                            && this.isSapling(var1, var2.add(var6, 0, var7 + 1), PlanksBlock__Variant.DARK_OAK)
-                            && this.isSapling(var1, var2.add(var6 + 1, 0, var7 + 1), PlanksBlock__Variant.DARK_OAK)) {
+                        if (this.isSapling(var1, var2, var6, var7, PlanksBlock__Variant.DARK_OAK)) {
                             var5 = new DarkOakTreeFeature(true);
                             var8 = true;
-                            break label114;
+                            break label96;
                         }
                     }
                 }
@@ -153,6 +156,13 @@ public class SaplingBlock extends PlantBlock implements Fertilizable {
                 var1.setBlockState(var2, var3, 4);
             }
         }
+    }
+
+    private boolean isSapling(World var1, BlockPos var2, int var3, int var4, PlanksBlock__Variant var5) {
+        return this.isSapling(var1, var2.add(var3, 0, var4), var5)
+            && this.isSapling(var1, var2.add(var3 + 1, 0, var4), var5)
+            && this.isSapling(var1, var2.add(var3, 0, var4 + 1), var5)
+            && this.isSapling(var1, var2.add(var3 + 1, 0, var4 + 1), var5);
     }
 
     public boolean isSapling(World var1, BlockPos var2, PlanksBlock__Variant var3) {

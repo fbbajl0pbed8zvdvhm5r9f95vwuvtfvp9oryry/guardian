@@ -3,13 +3,21 @@ package net.minecraft.world.gen.feature;
 import java.util.Random;
 import net.minecraft.block.Block;
 import net.minecraft.block.Blocks;
+import net.minecraft.block.LeavesBlock;
+import net.minecraft.block.LogBlock;
+import net.minecraft.block.PlanksBlock__Variant;
 import net.minecraft.block.VineBlock;
 import net.minecraft.block.material.Material;
+import net.minecraft.block.state.BlockState;
+import net.minecraft.block.state.property.BooleanProperty;
 import net.minecraft.util.math.BlockPos;
 import net.minecraft.util.math.BlockPos__Mutable;
 import net.minecraft.world.World;
 
 public class SwampTreeFeature extends AbstractTreeFeature {
+    private static final BlockState LOG = Blocks.LOG.defaultState().set(LogBlock.VARIANT, PlanksBlock__Variant.OAK);
+    private static final BlockState LEAVES = Blocks.LEAVES.defaultState().set(LeavesBlock.VARIANT, PlanksBlock__Variant.OAK);
+
     public SwampTreeFeature() {
         super(false);
     }
@@ -74,7 +82,7 @@ public class SwampTreeFeature extends AbstractTreeFeature {
                             if (Math.abs(var28) != var24 || Math.abs(var13) != var24 || var2.nextInt(2) != 0 && var21 != 0) {
                                 BlockPos var14 = new BlockPos(var26, var18, var12);
                                 if (!var1.getBlockState(var14).getBlock().isOpaque()) {
-                                    this.setBlock(var1, var14, Blocks.LEAVES);
+                                    this.setBlockState(var1, var14, LEAVES);
                                 }
                             }
                         }
@@ -86,7 +94,7 @@ public class SwampTreeFeature extends AbstractTreeFeature {
                     if (var22.getMaterial() == Material.AIR || var22.getMaterial() == Material.LEAVES || var22 == Blocks.FLOWING_WATER || var22 == Blocks.WATER
                         )
                      {
-                        this.setBlock(var1, var3.up(var19), Blocks.LOG);
+                        this.setBlockState(var1, var3.up(var19), LOG);
                     }
                 }
 
@@ -104,19 +112,19 @@ public class SwampTreeFeature extends AbstractTreeFeature {
                                 BlockPos var15 = var27.north();
                                 BlockPos var16 = var27.south();
                                 if (var2.nextInt(4) == 0 && var1.getBlockState(var31).getBlock().getMaterial() == Material.AIR) {
-                                    this.placeVines(var1, var31, VineBlock.EAST_METADATA);
+                                    this.placeVines(var1, var31, VineBlock.EAST);
                                 }
 
                                 if (var2.nextInt(4) == 0 && var1.getBlockState(var32).getBlock().getMaterial() == Material.AIR) {
-                                    this.placeVines(var1, var32, VineBlock.WEST_METADATA);
+                                    this.placeVines(var1, var32, VineBlock.WEST);
                                 }
 
                                 if (var2.nextInt(4) == 0 && var1.getBlockState(var15).getBlock().getMaterial() == Material.AIR) {
-                                    this.placeVines(var1, var15, VineBlock.SOUTH_METADATA);
+                                    this.placeVines(var1, var15, VineBlock.SOUTH);
                                 }
 
                                 if (var2.nextInt(4) == 0 && var1.getBlockState(var16).getBlock().getMaterial() == Material.AIR) {
-                                    this.placeVines(var1, var16, VineBlock.NORTH_METADATA);
+                                    this.placeVines(var1, var16, VineBlock.NORTH);
                                 }
                             }
                         }
@@ -132,13 +140,14 @@ public class SwampTreeFeature extends AbstractTreeFeature {
         }
     }
 
-    private void placeVines(World var1, BlockPos var2, int var3) {
-        this.setBlockWithMetadata(var1, var2, Blocks.VINE, var3);
-        int var4 = 4;
+    private void placeVines(World var1, BlockPos var2, BooleanProperty var3) {
+        BlockState var4 = Blocks.VINE.defaultState().set(var3, true);
+        this.setBlockState(var1, var2, var4);
+        int var5 = 4;
 
-        for (BlockPos var5 = var2.down(); var1.getBlockState(var5).getBlock().getMaterial() == Material.AIR && var4 > 0; var4--) {
-            this.setBlockWithMetadata(var1, var5, Blocks.VINE, var3);
-            var5 = var5.down();
+        for (BlockPos var6 = var2.down(); var1.getBlockState(var6).getBlock().getMaterial() == Material.AIR && var5 > 0; var5--) {
+            this.setBlockState(var1, var6, var4);
+            var6 = var6.down();
         }
     }
 }

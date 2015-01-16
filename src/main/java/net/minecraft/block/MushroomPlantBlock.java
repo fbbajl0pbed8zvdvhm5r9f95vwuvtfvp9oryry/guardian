@@ -71,9 +71,9 @@ public class MushroomPlantBlock extends PlantBlock implements Fertilizable {
         var1.removeBlock(var2);
         HugeMushroomFeature var5 = null;
         if (this == Blocks.BROWN_MUSHROOM) {
-            var5 = new HugeMushroomFeature(0);
+            var5 = new HugeMushroomFeature(Blocks.BROWN_MUSHROOM_BLOCK);
         } else if (this == Blocks.RED_MUSHROOM) {
-            var5 = new HugeMushroomFeature(1);
+            var5 = new HugeMushroomFeature(Blocks.RED_MUSHROOM_BLOCK);
         }
 
         if (var5 != null && var5.place(var1, var4, var2)) {
