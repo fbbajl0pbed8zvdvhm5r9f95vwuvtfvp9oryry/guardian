@@ -1,8 +1,12 @@
 package net.minecraft.world.biome;
 
 import java.util.Random;
+import net.minecraft.block.Blocks;
+import net.minecraft.block.LeavesBlock;
+import net.minecraft.block.LogBlock;
 import net.minecraft.block.PlanksBlock__Variant;
 import net.minecraft.block.TallPlantBlock__Type;
+import net.minecraft.block.state.BlockState;
 import net.minecraft.entity.living.mob.passive.animal.ChickenEntity;
 import net.minecraft.entity.living.mob.passive.animal.tameable.OcelotEntity;
 import net.minecraft.util.math.BlockPos;
@@ -18,6 +22,9 @@ import net.minecraft.world.gen.feature.VineFeature;
 
 public class JungleBiome extends Biome {
     private boolean edge;
+    private static final BlockState LOG = Blocks.LOG.defaultState().set(LogBlock.VARIANT, PlanksBlock__Variant.JUNGLE);
+    private static final BlockState JUNGLE_LEAVES = Blocks.LEAVES.defaultState().set(LeavesBlock.VARIANT, PlanksBlock__Variant.JUNGLE);
+    private static final BlockState OAK_LEAVES = Blocks.LEAVES.defaultState().set(LeavesBlock.VARIANT, PlanksBlock__Variant.OAK);
 
     public JungleBiome(int var1, boolean var2) {
         super(var1);
@@ -42,11 +49,11 @@ public class JungleBiome extends Biome {
         if (var1.nextInt(10) == 0) {
             return this.largeTree;
         } else if (var1.nextInt(2) == 0) {
-            return new BushFeature(PlanksBlock__Variant.JUNGLE.getId(), PlanksBlock__Variant.OAK.getId());
+            return new BushFeature(LOG, OAK_LEAVES);
         } else {
             return !this.edge && var1.nextInt(3) == 0
-                ? new GiantJungleTreeFeature(false, 10, 20, PlanksBlock__Variant.JUNGLE.getId(), PlanksBlock__Variant.JUNGLE.getId())
-                : new TreeFeature(false, 4 + var1.nextInt(7), PlanksBlock__Variant.JUNGLE.getId(), PlanksBlock__Variant.JUNGLE.getId(), true);
+                ? new GiantJungleTreeFeature(false, 10, 20, LOG, JUNGLE_LEAVES)
+                : new TreeFeature(false, 4 + var1.nextInt(7), LOG, JUNGLE_LEAVES, true);
         }
     }
 

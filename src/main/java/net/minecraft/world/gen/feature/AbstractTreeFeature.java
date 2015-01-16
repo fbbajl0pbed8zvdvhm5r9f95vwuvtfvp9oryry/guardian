@@ -13,8 +13,9 @@ public abstract class AbstractTreeFeature extends Feature {
     }
 
     protected boolean canReplace(Block var1) {
-        return var1.getMaterial() == Material.AIR
-            || var1.getMaterial() == Material.LEAVES
+        Material var2 = var1.getMaterial();
+        return var2 == Material.AIR
+            || var2 == Material.LEAVES
             || var1 == Blocks.GRASS
             || var1 == Blocks.DIRT
             || var1 == Blocks.LOG

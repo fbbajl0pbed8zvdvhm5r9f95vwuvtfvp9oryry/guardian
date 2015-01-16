@@ -12,6 +12,9 @@ import net.minecraft.client.gui.GuiElement;
 import net.minecraft.client.render.platform.GlStateManager;
 import net.minecraft.client.render.vertex.BufferBuilder;
 import net.minecraft.client.render.vertex.Tesselator;
+import net.minecraft.client.sound.MusicManager;
+import net.minecraft.client.sound.MusicManager__Music;
+import net.minecraft.client.sound.system.SoundManager;
 import net.minecraft.network.packet.c2s.play.ClientStatusC2SPacket;
 import net.minecraft.network.packet.c2s.play.ClientStatusC2SPacket__Status;
 import net.minecraft.resource.Identifier;
@@ -32,9 +35,18 @@ public class CreditsScreen extends Screen {
 
     @Override
     public void tick() {
+        MusicManager var1 = this.minecraft.getMusicManager();
+        SoundManager var2 = this.minecraft.getSoundManager();
+        if (this.ticksOpen == 0) {
+            var1.stopPlaying();
+            var1.startPlaying(MusicManager__Music.CREDITS);
+            var2.resume();
+        }
+
+        var2.tick();
         this.ticksOpen++;
-        float var1 = (this.creditsHeight + this.height + this.height + 24) / this.speed;
-        if (this.ticksOpen > var1) {
+        float var3 = (this.creditsHeight + this.height + this.height + 24) / this.speed;
+        if (this.ticksOpen > var3) {
             this.respawn();
         }
     }

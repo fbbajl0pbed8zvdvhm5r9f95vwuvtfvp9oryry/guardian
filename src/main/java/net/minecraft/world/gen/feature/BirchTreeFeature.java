@@ -3,13 +3,18 @@ package net.minecraft.world.gen.feature;
 import java.util.Random;
 import net.minecraft.block.Block;
 import net.minecraft.block.Blocks;
+import net.minecraft.block.LeavesBlock;
+import net.minecraft.block.LogBlock;
 import net.minecraft.block.PlanksBlock__Variant;
 import net.minecraft.block.material.Material;
+import net.minecraft.block.state.BlockState;
 import net.minecraft.util.math.BlockPos;
 import net.minecraft.util.math.BlockPos__Mutable;
 import net.minecraft.world.World;
 
 public class BirchTreeFeature extends AbstractTreeFeature {
+    private static final BlockState LOG = Blocks.LOG.defaultState().set(LogBlock.VARIANT, PlanksBlock__Variant.BIRCH);
+    private static final BlockState LEAVES = Blocks.LEAVES.defaultState().set(LeavesBlock.VARIANT, PlanksBlock__Variant.BIRCH);
     private boolean tall;
 
     public BirchTreeFeature(boolean var1, boolean var2) {
@@ -70,7 +75,7 @@ public class BirchTreeFeature extends AbstractTreeFeature {
                                 BlockPos var14 = new BlockPos(var22, var17, var12);
                                 Block var15 = var1.getBlockState(var14).getBlock();
                                 if (var15.getMaterial() == Material.AIR || var15.getMaterial() == Material.LEAVES) {
-                                    this.setBlockWithMetadata(var1, var14, Blocks.LEAVES, PlanksBlock__Variant.BIRCH.getId());
+                                    this.setBlockState(var1, var14, LEAVES);
                                 }
                             }
                         }
@@ -80,7 +85,7 @@ public class BirchTreeFeature extends AbstractTreeFeature {
                 for (int var18 = 0; var18 < var4; var18++) {
                     Block var20 = var1.getBlockState(var3.up(var18)).getBlock();
                     if (var20.getMaterial() == Material.AIR || var20.getMaterial() == Material.LEAVES) {
-                        this.setBlockWithMetadata(var1, var3.up(var18), Blocks.LOG, PlanksBlock__Variant.BIRCH.getId());
+                        this.setBlockState(var1, var3.up(var18), LOG);
                     }
                 }
 

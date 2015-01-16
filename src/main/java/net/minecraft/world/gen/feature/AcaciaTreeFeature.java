@@ -3,8 +3,11 @@ package net.minecraft.world.gen.feature;
 import java.util.Random;
 import net.minecraft.block.Block;
 import net.minecraft.block.Blocks;
+import net.minecraft.block.Leaves2Block;
+import net.minecraft.block.Log2Block;
 import net.minecraft.block.PlanksBlock__Variant;
 import net.minecraft.block.material.Material;
+import net.minecraft.block.state.BlockState;
 import net.minecraft.util.math.BlockPos;
 import net.minecraft.util.math.BlockPos__Mutable;
 import net.minecraft.util.math.Direction;
@@ -12,6 +15,9 @@ import net.minecraft.util.math.Direction__Plane;
 import net.minecraft.world.World;
 
 public class AcaciaTreeFeature extends AbstractTreeFeature {
+    private static final BlockState LOG = Blocks.LOG2.defaultState().set(Log2Block.VARIANT, PlanksBlock__Variant.ACACIA);
+    private static final BlockState LEAVES = Blocks.LEAVES2.defaultState().set(Leaves2Block.VARIANT, PlanksBlock__Variant.ACACIA);
+
     public AcaciaTreeFeature(boolean var1) {
         super(var1);
     }
@@ -69,7 +75,7 @@ public class AcaciaTreeFeature extends AbstractTreeFeature {
                     BlockPos var15 = new BlockPos(var24, var14, var11);
                     Material var16 = var1.getBlockState(var15).getBlock().getMaterial();
                     if (var16 == Material.AIR || var16 == Material.LEAVES) {
-                        this.setBlockWithMetadata(var1, var15, Blocks.LOG2, PlanksBlock__Variant.ACACIA.getId() - 4);
+                        this.placeLog(var1, var15);
                         var12 = var14;
                     }
                 }
@@ -112,7 +118,7 @@ public class AcaciaTreeFeature extends AbstractTreeFeature {
                             BlockPos var18 = new BlockPos(var24, var17, var11);
                             Material var19 = var1.getBlockState(var18).getBlock().getMaterial();
                             if (var19 == Material.AIR || var19 == Material.LEAVES) {
-                                this.setBlockWithMetadata(var1, var18, Blocks.LOG2, PlanksBlock__Variant.ACACIA.getId() - 4);
+                                this.placeLog(var1, var18);
                                 var12 = var17;
                             }
                         }
@@ -150,10 +156,14 @@ public class AcaciaTreeFeature extends AbstractTreeFeature {
         }
     }
 
+    private void placeLog(World var1, BlockPos var2) {
+        this.setBlockState(var1, var2, LOG);
+    }
+
     private void placeLeaves(World var1, BlockPos var2) {
         Material var3 = var1.getBlockState(var2).getBlock().getMaterial();
         if (var3 == Material.AIR || var3 == Material.LEAVES) {
-            this.setBlockWithMetadata(var1, var2, Blocks.LEAVES2, 0);
+            this.setBlockState(var1, var2, LEAVES);
         }
     }
 }

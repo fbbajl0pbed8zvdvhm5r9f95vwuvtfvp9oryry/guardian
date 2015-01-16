@@ -31,10 +31,6 @@ public class VineBlock extends Block {
     public static final BooleanProperty SOUTH = BooleanProperty.of("south");
     public static final BooleanProperty WEST = BooleanProperty.of("west");
     public static final BooleanProperty[] PROPERTIES = new BooleanProperty[]{UP, NORTH, SOUTH, WEST, EAST};
-    public static final int SOUTH_METADATA = getMetadataForConnection(Direction.SOUTH);
-    public static final int NORTH_METADATA = getMetadataForConnection(Direction.NORTH);
-    public static final int EAST_METADATA = getMetadataForConnection(Direction.EAST);
-    public static final int WEST_METADATA = getMetadataForConnection(Direction.WEST);
 
     public VineBlock() {
         super(Material.REPLACEABLE_PLANT);
@@ -300,10 +296,6 @@ public class VineBlock extends Block {
         }
     }
 
-    private static int getMetadataForConnection(Direction var0) {
-        return 1 << var0.getIdHorizontal();
-    }
-
     @Override
     public BlockState getPlacementState(World var1, BlockPos var2, Direction var3, float var4, float var5, float var6, int var7, LivingEntity var8) {
         BlockState var9 = this.defaultState().set(UP, false).set(NORTH, false).set(EAST, false).set(SOUTH, false).set(WEST, false);
@@ -330,15 +322,6 @@ public class VineBlock extends Block {
         }
     }
 
-    @Override
-    public BlockState getStateFromMetadata(int var1) {
-        return this.defaultState()
-            .set(NORTH, (var1 & NORTH_METADATA) > 0)
-            .set(EAST, (var1 & EAST_METADATA) > 0)
-            .set(SOUTH, (var1 & SOUTH_METADATA) > 0)
-            .set(WEST, (var1 & WEST_METADATA) > 0);
-    }
-
     @Environment(EnvType.CLIENT)
     @Override
     public BlockLayer getRenderLayer() {
@@ -346,22 +329,27 @@ public class VineBlock extends Block {
     }
 
     @Override
+    public BlockState getStateFromMetadata(int var1) {
+        return this.defaultState().set(SOUTH, (var1 & 1) > 0).set(EAST, (var1 & 2) > 0).set(NORTH, (var1 & 4) > 0).set(WEST, (var1 & 8) > 0);
+    }
+
+    @Override
     public int getMetadataFromState(BlockState var1) {
-        int var2 = 0;
-        if ((Boolean)var1.get(NORTH)) {
-            var2 |= NORTH_METADATA;
+        byte var2 = 0;
+        if ((Boolean)var1.get(SOUTH)) {
+            var2 |= 1;
         }
 
         if ((Boolean)var1.get(EAST)) {
-            var2 |= EAST_METADATA;
+            var2 |= 2;
         }
 
-        if ((Boolean)var1.get(SOUTH)) {
-            var2 |= SOUTH_METADATA;
+        if ((Boolean)var1.get(NORTH)) {
+            var2 |= 4;
         }
 
         if ((Boolean)var1.get(WEST)) {
-            var2 |= WEST_METADATA;
+            var2 |= 8;
         }
 
         return var2;

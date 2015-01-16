@@ -4,21 +4,22 @@ import java.util.Random;
 import net.minecraft.block.Block;
 import net.minecraft.block.Blocks;
 import net.minecraft.block.material.Material;
+import net.minecraft.block.state.BlockState;
 import net.minecraft.util.math.BlockPos;
 import net.minecraft.world.World;
 
 public abstract class GiantTreeFeature extends AbstractTreeFeature {
     protected final int baseHeight;
-    protected final int logVariant;
-    protected final int leavesVariant;
+    protected final BlockState log;
+    protected final BlockState leaves;
     protected int bonusHeight;
 
-    public GiantTreeFeature(boolean var1, int var2, int var3, int var4, int var5) {
+    public GiantTreeFeature(boolean var1, int var2, int var3, BlockState var4, BlockState var5) {
         super(var1);
         this.baseHeight = var2;
         this.bonusHeight = var3;
-        this.logVariant = var4;
-        this.leavesVariant = var5;
+        this.log = var4;
+        this.leaves = var5;
     }
 
     protected int getRandomHeight(Random var1) {
@@ -88,7 +89,7 @@ public abstract class GiantTreeFeature extends AbstractTreeFeature {
                     BlockPos var9 = var2.add(var5, 0, var6);
                     Material var10 = var1.getBlockState(var9).getBlock().getMaterial();
                     if (var10 == Material.AIR || var10 == Material.LEAVES) {
-                        this.setBlockWithMetadata(var1, var9, Blocks.LEAVES, this.leavesVariant);
+                        this.setBlockState(var1, var9, this.leaves);
                     }
                 }
             }
@@ -104,7 +105,7 @@ public abstract class GiantTreeFeature extends AbstractTreeFeature {
                     BlockPos var7 = var2.add(var5, 0, var6);
                     Material var8 = var1.getBlockState(var7).getBlock().getMaterial();
                     if (var8 == Material.AIR || var8 == Material.LEAVES) {
-                        this.setBlockWithMetadata(var1, var7, Blocks.LEAVES, this.leavesVariant);
+                        this.setBlockState(var1, var7, this.leaves);
                     }
                 }
             }

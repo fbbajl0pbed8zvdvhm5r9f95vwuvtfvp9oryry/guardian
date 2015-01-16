@@ -39,13 +39,13 @@ public class IceSpikeFeature extends Feature {
                         && (var9 != -var8 && var9 != var8 && var11 != -var8 && var11 != var8 || !(var2.nextFloat() > 0.75F))) {
                         Block var13 = var1.getBlockState(var3.add(var9, var6, var11)).getBlock();
                         if (var13.getMaterial() == Material.AIR || var13 == Blocks.DIRT || var13 == Blocks.SNOW || var13 == Blocks.ICE) {
-                            this.setBlock(var1, var3.add(var9, var6, var11), Blocks.PACKED_ICE);
+                            this.setBlockState(var1, var3.add(var9, var6, var11), Blocks.PACKED_ICE.defaultState());
                         }
 
                         if (var6 != 0 && var8 > 1) {
                             var13 = var1.getBlockState(var3.add(var9, -var6, var11)).getBlock();
                             if (var13.getMaterial() == Material.AIR || var13 == Blocks.DIRT || var13 == Blocks.SNOW || var13 == Blocks.ICE) {
-                                this.setBlock(var1, var3.add(var9, -var6, var11), Blocks.PACKED_ICE);
+                                this.setBlockState(var1, var3.add(var9, -var6, var11), Blocks.PACKED_ICE.defaultState());
                             }
                         }
                     }
@@ -78,7 +78,7 @@ public class IceSpikeFeature extends Feature {
                         break;
                     }
 
-                    this.setBlock(var1, var18, Blocks.PACKED_ICE);
+                    this.setBlockState(var1, var18, Blocks.PACKED_ICE.defaultState());
                     var18 = var18.down();
                     if (--var19 <= 0) {
                         var18 = var18.down(var2.nextInt(5) + 1);

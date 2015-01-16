@@ -3,13 +3,19 @@ package net.minecraft.world.gen.feature;
 import java.util.Random;
 import net.minecraft.block.Block;
 import net.minecraft.block.Blocks;
+import net.minecraft.block.LeavesBlock;
+import net.minecraft.block.LogBlock;
 import net.minecraft.block.PlanksBlock__Variant;
 import net.minecraft.block.material.Material;
+import net.minecraft.block.state.BlockState;
 import net.minecraft.util.math.BlockPos;
 import net.minecraft.util.math.BlockPos__Mutable;
 import net.minecraft.world.World;
 
 public class PineTreeFeature extends AbstractTreeFeature {
+    private static final BlockState LOG = Blocks.LOG.defaultState().set(LogBlock.VARIANT, PlanksBlock__Variant.SPRUCE);
+    private static final BlockState LEAVES = Blocks.LEAVES.defaultState().set(LeavesBlock.VARIANT, PlanksBlock__Variant.SPRUCE);
+
     public PineTreeFeature() {
         super(false);
     }
@@ -61,7 +67,7 @@ public class PineTreeFeature extends AbstractTreeFeature {
                             if (Math.abs(var24) != var19 || Math.abs(var15) != var19 || var19 <= 0) {
                                 BlockPos var16 = new BlockPos(var22, var20, var14);
                                 if (!var1.getBlockState(var16).getBlock().isOpaque()) {
-                                    this.setBlockWithMetadata(var1, var16, Blocks.LEAVES, PlanksBlock__Variant.SPRUCE.getId());
+                                    this.setBlockState(var1, var16, LEAVES);
                                 }
                             }
                         }
@@ -77,7 +83,7 @@ public class PineTreeFeature extends AbstractTreeFeature {
                 for (int var21 = 0; var21 < var4 - 1; var21++) {
                     Block var23 = var1.getBlockState(var3.up(var21)).getBlock();
                     if (var23.getMaterial() == Material.AIR || var23.getMaterial() == Material.LEAVES) {
-                        this.setBlockWithMetadata(var1, var3.up(var21), Blocks.LOG, PlanksBlock__Variant.SPRUCE.getId());
+                        this.setBlockState(var1, var3.up(var21), LOG);
                     }
                 }
 

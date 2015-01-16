@@ -3,28 +3,37 @@ package net.minecraft.world.gen.feature;
 import java.util.Random;
 import net.minecraft.block.Block;
 import net.minecraft.block.Blocks;
+import net.minecraft.block.CocoaBlock;
+import net.minecraft.block.LeavesBlock;
+import net.minecraft.block.LogBlock;
+import net.minecraft.block.PlanksBlock__Variant;
 import net.minecraft.block.VineBlock;
 import net.minecraft.block.material.Material;
+import net.minecraft.block.state.BlockState;
+import net.minecraft.block.state.property.BooleanProperty;
 import net.minecraft.util.math.BlockPos;
 import net.minecraft.util.math.BlockPos__Mutable;
 import net.minecraft.util.math.Direction;
+import net.minecraft.util.math.Direction__Plane;
 import net.minecraft.world.World;
 
 public class TreeFeature extends AbstractTreeFeature {
+    private static final BlockState DEFAULT_LOG = Blocks.LOG.defaultState().set(LogBlock.VARIANT, PlanksBlock__Variant.OAK);
+    private static final BlockState DEFAULT_LEAVES = Blocks.LEAVES.defaultState().set(LeavesBlock.VARIANT, PlanksBlock__Variant.OAK);
     private final int baseHeight;
     private final boolean placeVines;
-    private final int logVariant;
-    private final int leavesVariant;
+    private final BlockState log;
+    private final BlockState leaves;
 
     public TreeFeature(boolean var1) {
-        this(var1, 4, 0, 0, false);
+        this(var1, 4, DEFAULT_LOG, DEFAULT_LEAVES, false);
     }
 
-    public TreeFeature(boolean var1, int var2, int var3, int var4, boolean var5) {
+    public TreeFeature(boolean var1, int var2, BlockState var3, BlockState var4, boolean var5) {
         super(var1);
         this.baseHeight = var2;
-        this.logVariant = var3;
-        this.leavesVariant = var4;
+        this.log = var3;
+        this.leaves = var4;
         this.placeVines = var5;
     }
 
@@ -81,7 +90,7 @@ public class TreeFeature extends AbstractTreeFeature {
                                 if (var17.getMaterial() == Material.AIR
                                     || var17.getMaterial() == Material.LEAVES
                                     || var17.getMaterial() == Material.REPLACEABLE_PLANT) {
-                                    this.setBlockWithMetadata(var1, var16, Blocks.LEAVES, this.leavesVariant);
+                                    this.setBlockState(var1, var16, this.leaves);
                                 }
                             }
                         }
@@ -91,22 +100,22 @@ public class TreeFeature extends AbstractTreeFeature {
                 for (int var23 = 0; var23 < var4; var23++) {
                     Block var27 = var1.getBlockState(var3.up(var23)).getBlock();
                     if (var27.getMaterial() == Material.AIR || var27.getMaterial() == Material.LEAVES || var27.getMaterial() == Material.REPLACEABLE_PLANT) {
-                        this.setBlockWithMetadata(var1, var3.up(var23), Blocks.LOG, this.logVariant);
+                        this.setBlockState(var1, var3.up(var23), this.log);
                         if (this.placeVines && var23 > 0) {
                             if (var2.nextInt(3) > 0 && var1.isAir(var3.add(-1, var23, 0))) {
-                                this.setBlockWithMetadata(var1, var3.add(-1, var23, 0), Blocks.VINE, VineBlock.EAST_METADATA);
+                                this.placeVine(var1, var3.add(-1, var23, 0), VineBlock.EAST);
                             }
 
                             if (var2.nextInt(3) > 0 && var1.isAir(var3.add(1, var23, 0))) {
-                                this.setBlockWithMetadata(var1, var3.add(1, var23, 0), Blocks.VINE, VineBlock.WEST_METADATA);
+                                this.placeVine(var1, var3.add(1, var23, 0), VineBlock.WEST);
                             }
 
                             if (var2.nextInt(3) > 0 && var1.isAir(var3.add(0, var23, -1))) {
-                                this.setBlockWithMetadata(var1, var3.add(0, var23, -1), Blocks.VINE, VineBlock.SOUTH_METADATA);
+                                this.placeVine(var1, var3.add(0, var23, -1), VineBlock.SOUTH);
                             }
 
                             if (var2.nextInt(3) > 0 && var1.isAir(var3.add(0, var23, 1))) {
-                                this.setBlockWithMetadata(var1, var3.add(0, var23, 1), Blocks.VINE, VineBlock.NORTH_METADATA);
+                                this.placeVine(var1, var3.add(0, var23, 1), VineBlock.NORTH);
                             }
                         }
                     }
@@ -127,19 +136,19 @@ public class TreeFeature extends AbstractTreeFeature {
                                     BlockPos var38 = var32.north();
                                     BlockPos var18 = var32.south();
                                     if (var2.nextInt(4) == 0 && var1.getBlockState(var36).getBlock().getMaterial() == Material.AIR) {
-                                        this.placeVines(var1, var36, VineBlock.EAST_METADATA);
+                                        this.placeVines(var1, var36, VineBlock.EAST);
                                     }
 
                                     if (var2.nextInt(4) == 0 && var1.getBlockState(var37).getBlock().getMaterial() == Material.AIR) {
-                                        this.placeVines(var1, var37, VineBlock.WEST_METADATA);
+                                        this.placeVines(var1, var37, VineBlock.WEST);
                                     }
 
                                     if (var2.nextInt(4) == 0 && var1.getBlockState(var38).getBlock().getMaterial() == Material.AIR) {
-                                        this.placeVines(var1, var38, VineBlock.SOUTH_METADATA);
+                                        this.placeVines(var1, var38, VineBlock.SOUTH);
                                     }
 
                                     if (var2.nextInt(4) == 0 && var1.getBlockState(var18).getBlock().getMaterial() == Material.AIR) {
-                                        this.placeVines(var1, var18, VineBlock.NORTH_METADATA);
+                                        this.placeVines(var1, var18, VineBlock.NORTH);
                                     }
                                 }
                             }
@@ -148,16 +157,10 @@ public class TreeFeature extends AbstractTreeFeature {
 
                     if (var2.nextInt(5) == 0 && var4 > 5) {
                         for (int var25 = 0; var25 < 2; var25++) {
-                            for (int var29 = 0; var29 < 4; var29++) {
+                            for (Direction var31 : Direction__Plane.HORIZONTAL) {
                                 if (var2.nextInt(4 - var25) == 0) {
-                                    int var31 = var2.nextInt(3);
-                                    Direction var33 = Direction.byIdHorizontal(var29).getOpposite();
-                                    this.setBlockWithMetadata(
-                                        var1,
-                                        var3.add(var33.getOffsetX(), var4 - 5 + var25, var33.getOffsetZ()),
-                                        Blocks.COCOA,
-                                        var31 << 2 | Direction.byIdHorizontal(var29).getIdHorizontal()
-                                    );
+                                    Direction var33 = var31.getOpposite();
+                                    this.placeCocoa(var1, var2.nextInt(3), var3.add(var33.getOffsetX(), var4 - 5 + var25, var33.getOffsetZ()), var31);
                                 }
                             }
                         }
@@ -173,12 +176,20 @@ public class TreeFeature extends AbstractTreeFeature {
         }
     }
 
-    private void placeVines(World var1, BlockPos var2, int var3) {
-        this.setBlockWithMetadata(var1, var2, Blocks.VINE, var3);
+    private void placeCocoa(World var1, int var2, BlockPos var3, Direction var4) {
+        this.setBlockState(var1, var3, Blocks.COCOA.defaultState().set(CocoaBlock.AGE, var2).set(CocoaBlock.FACING, var4));
+    }
+
+    private void placeVine(World var1, BlockPos var2, BooleanProperty var3) {
+        this.setBlockState(var1, var2, Blocks.VINE.defaultState().set(var3, true));
+    }
+
+    private void placeVines(World var1, BlockPos var2, BooleanProperty var3) {
+        this.placeVine(var1, var2, var3);
         int var4 = 4;
 
         for (BlockPos var5 = var2.down(); var1.getBlockState(var5).getBlock().getMaterial() == Material.AIR && var4 > 0; var4--) {
-            this.setBlockWithMetadata(var1, var5, Blocks.VINE, var3);
+            this.placeVine(var1, var5, var3);
             var5 = var5.down();
         }
     }

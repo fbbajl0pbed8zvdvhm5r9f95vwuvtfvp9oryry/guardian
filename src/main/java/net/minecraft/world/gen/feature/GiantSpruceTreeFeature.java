@@ -3,18 +3,25 @@ package net.minecraft.world.gen.feature;
 import java.util.Random;
 import net.minecraft.block.Block;
 import net.minecraft.block.Blocks;
+import net.minecraft.block.DirtBlock;
 import net.minecraft.block.DirtBlock__Variant;
+import net.minecraft.block.LeavesBlock;
+import net.minecraft.block.LogBlock;
 import net.minecraft.block.PlanksBlock__Variant;
 import net.minecraft.block.material.Material;
+import net.minecraft.block.state.BlockState;
 import net.minecraft.util.math.BlockPos;
 import net.minecraft.util.math.MathHelper;
 import net.minecraft.world.World;
 
 public class GiantSpruceTreeFeature extends GiantTreeFeature {
+    private static final BlockState LOG = Blocks.LOG.defaultState().set(LogBlock.VARIANT, PlanksBlock__Variant.SPRUCE);
+    private static final BlockState LEAVES = Blocks.LEAVES.defaultState().set(LeavesBlock.VARIANT, PlanksBlock__Variant.SPRUCE);
+    private static final BlockState PODZOL = Blocks.DIRT.defaultState().set(DirtBlock.VARIANT, DirtBlock__Variant.PODZOL);
     private boolean sparseLeaves;
 
     public GiantSpruceTreeFeature(boolean var1, boolean var2) {
-        super(var1, 13, 15, PlanksBlock__Variant.SPRUCE.getId(), PlanksBlock__Variant.SPRUCE.getId());
+        super(var1, 13, 15, LOG, LEAVES);
         this.sparseLeaves = var2;
     }
 
@@ -30,23 +37,23 @@ public class GiantSpruceTreeFeature extends GiantTreeFeature {
         for (int var5 = 0; var5 < var4; var5++) {
             Block var6 = var1.getBlockState(var3.up(var5)).getBlock();
             if (var6.getMaterial() == Material.AIR || var6.getMaterial() == Material.LEAVES) {
-                this.setBlockWithMetadata(var1, var3.up(var5), Blocks.LOG, this.logVariant);
+                this.setBlockState(var1, var3.up(var5), this.log);
             }
 
             if (var5 < var4 - 1) {
                 var6 = var1.getBlockState(var3.add(1, var5, 0)).getBlock();
                 if (var6.getMaterial() == Material.AIR || var6.getMaterial() == Material.LEAVES) {
-                    this.setBlockWithMetadata(var1, var3.add(1, var5, 0), Blocks.LOG, this.logVariant);
+                    this.setBlockState(var1, var3.add(1, var5, 0), this.log);
                 }
 
                 var6 = var1.getBlockState(var3.add(1, var5, 1)).getBlock();
                 if (var6.getMaterial() == Material.AIR || var6.getMaterial() == Material.LEAVES) {
-                    this.setBlockWithMetadata(var1, var3.add(1, var5, 1), Blocks.LOG, this.logVariant);
+                    this.setBlockState(var1, var3.add(1, var5, 1), this.log);
                 }
 
                 var6 = var1.getBlockState(var3.add(0, var5, 1)).getBlock();
                 if (var6.getMaterial() == Material.AIR || var6.getMaterial() == Material.LEAVES) {
-                    this.setBlockWithMetadata(var1, var3.add(0, var5, 1), Blocks.LOG, this.logVariant);
+                    this.setBlockState(var1, var3.add(0, var5, 1), this.log);
                 }
             }
         }
@@ -98,7 +105,7 @@ public class GiantSpruceTreeFeature extends GiantTreeFeature {
             BlockPos var4 = var2.up(var3);
             Block var5 = var1.getBlockState(var4).getBlock();
             if (var5 == Blocks.GRASS || var5 == Blocks.DIRT) {
-                this.setBlockWithMetadata(var1, var4, Blocks.DIRT, DirtBlock__Variant.PODZOL.getId());
+                this.setBlockState(var1, var4, PODZOL);
                 break;
             }
 
