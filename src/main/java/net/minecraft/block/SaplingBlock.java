@@ -65,16 +65,13 @@ public class SaplingBlock extends PlantBlock implements Growable {
         boolean var8 = false;
         switch ((class_2202)var3.get(TYPE)) {
             case SPRUCE:
-                label80:
+                label68:
                 for (var6 = 0; var6 >= -1; var6--) {
                     for (var7 = 0; var7 >= -1; var7--) {
-                        if (this.method_8896(var1, var2.add(var6, 0, var7), class_2202.SPRUCE)
-                            && this.method_8896(var1, var2.add(var6 + 1, 0, var7), class_2202.SPRUCE)
-                            && this.method_8896(var1, var2.add(var6, 0, var7 + 1), class_2202.SPRUCE)
-                            && this.method_8896(var1, var2.add(var6 + 1, 0, var7 + 1), class_2202.SPRUCE)) {
+                        if (this.method_8895(var1, var2, var6, var7, class_2202.SPRUCE)) {
                             var5 = new GiantSpruceTreeFeature(false, var4.nextBoolean());
                             var8 = true;
-                            break label80;
+                            break label68;
                         }
                     }
                 }
@@ -89,16 +86,19 @@ public class SaplingBlock extends PlantBlock implements Growable {
                 var5 = new BirchTreeFeature(true, false);
                 break;
             case JUNGLE:
-                label97:
+                label82:
                 for (var6 = 0; var6 >= -1; var6--) {
                     for (var7 = 0; var7 >= -1; var7--) {
-                        if (this.method_8896(var1, var2.add(var6, 0, var7), class_2202.JUNGLE)
-                            && this.method_8896(var1, var2.add(var6 + 1, 0, var7), class_2202.JUNGLE)
-                            && this.method_8896(var1, var2.add(var6, 0, var7 + 1), class_2202.JUNGLE)
-                            && this.method_8896(var1, var2.add(var6 + 1, 0, var7 + 1), class_2202.JUNGLE)) {
-                            var5 = new GiantJungleTreeFeature(true, 10, 20, class_2202.JUNGLE.method_8842(), class_2202.JUNGLE.method_8842());
+                        if (this.method_8895(var1, var2, var6, var7, class_2202.JUNGLE)) {
+                            var5 = new GiantJungleTreeFeature(
+                                true,
+                                10,
+                                20,
+                                Blocks.LOG.getDefaultState().with(Log1Block.VARIANT, class_2202.JUNGLE),
+                                Blocks.LEAVES.getDefaultState().with(Leaves1Block.VARIANT, class_2202.JUNGLE)
+                            );
                             var8 = true;
-                            break label97;
+                            break label82;
                         }
                     }
                 }
@@ -106,23 +106,26 @@ public class SaplingBlock extends PlantBlock implements Growable {
                 if (!var8) {
                     var7 = 0;
                     var6 = 0;
-                    var5 = new JungleTreeFeature(true, 4 + var4.nextInt(7), class_2202.JUNGLE.method_8842(), class_2202.JUNGLE.method_8842(), false);
+                    var5 = new JungleTreeFeature(
+                        true,
+                        4 + var4.nextInt(7),
+                        Blocks.LOG.getDefaultState().with(Log1Block.VARIANT, class_2202.JUNGLE),
+                        Blocks.LEAVES.getDefaultState().with(Leaves1Block.VARIANT, class_2202.JUNGLE),
+                        false
+                    );
                 }
                 break;
             case ACACIA:
                 var5 = new AcaciaTreeFeature(true);
                 break;
             case DARK_OAK:
-                label114:
+                label96:
                 for (var6 = 0; var6 >= -1; var6--) {
                     for (var7 = 0; var7 >= -1; var7--) {
-                        if (this.method_8896(var1, var2.add(var6, 0, var7), class_2202.DARK_OAK)
-                            && this.method_8896(var1, var2.add(var6 + 1, 0, var7), class_2202.DARK_OAK)
-                            && this.method_8896(var1, var2.add(var6, 0, var7 + 1), class_2202.DARK_OAK)
-                            && this.method_8896(var1, var2.add(var6 + 1, 0, var7 + 1), class_2202.DARK_OAK)) {
+                        if (this.method_8895(var1, var2, var6, var7, class_2202.DARK_OAK)) {
                             var5 = new DarkOakTreeFeature(true);
                             var8 = true;
-                            break label114;
+                            break label96;
                         }
                     }
                 }
@@ -153,6 +156,13 @@ public class SaplingBlock extends PlantBlock implements Growable {
                 var1.setBlockState(var2, var3, 4);
             }
         }
+    }
+
+    private boolean method_8895(World var1, BlockPos var2, int var3, int var4, class_2202 var5) {
+        return this.method_8896(var1, var2.add(var3, 0, var4), var5)
+            && this.method_8896(var1, var2.add(var3 + 1, 0, var4), var5)
+            && this.method_8896(var1, var2.add(var3, 0, var4 + 1), var5)
+            && this.method_8896(var1, var2.add(var3 + 1, 0, var4 + 1), var5);
     }
 
     public boolean method_8896(World var1, BlockPos var2, class_2202 var3) {

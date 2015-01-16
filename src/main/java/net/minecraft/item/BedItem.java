@@ -37,23 +37,26 @@ public class BedItem extends Item {
         int var12 = MathHelper.floor(var2.yaw * 4.0F / 360.0F + 0.5) & 3;
         Direction var13 = Direction.fromHorizontal(var12);
         BlockPos var14 = var4.offset(var13);
-        boolean var15 = var10.isReplaceable(var3, var14);
-        boolean var16 = var3.isAir(var4) || var11;
-        boolean var17 = var3.isAir(var14) || var15;
-        if (!var2.canModify(var4, var5, var1) || !var2.canModify(var14, var5, var1)) {
-            return false;
-        }
+        if (var2.canModify(var4, var5, var1) && var2.canModify(var14, var5, var1)) {
+            boolean var15 = var3.getBlockState(var14).getBlock().isReplaceable(var3, var14);
+            boolean var16 = var11 || var3.isAir(var4);
+            boolean var17 = var15 || var3.isAir(var14);
+            if (var16 && var17 && World.isOpaque(var3, var4.down()) && World.isOpaque(var3, var14.down())) {
+                BlockState var18 = Blocks.BED
+                    .getDefaultState()
+                    .with(BedBlock.OCCUPIED, false)
+                    .with(BedBlock.FACING, var13)
+                    .with(BedBlock.BED_TYPE, BedPart.FOOT);
+                if (var3.setBlockState(var4, var18, 3)) {
+                    BlockState var19 = var18.with(BedBlock.BED_TYPE, BedPart.HEAD);
+                    var3.setBlockState(var14, var19, 3);
+                }
 
-        if (var16 && var17 && World.isOpaque(var3, var4.down()) && World.isOpaque(var3, var14.down())) {
-            int var18 = var13.getHorizontal();
-            BlockState var19 = Blocks.BED.getDefaultState().with(BedBlock.OCCUPIED, false).with(BedBlock.FACING, var13).with(BedBlock.BED_TYPE, BedPart.FOOT);
-            if (var3.setBlockState(var4, var19, 3)) {
-                BlockState var20 = var19.with(BedBlock.BED_TYPE, BedPart.HEAD);
-                var3.setBlockState(var14, var20, 3);
+                var1.count--;
+                return true;
+            } else {
+                return false;
             }
-
-            var1.count--;
-            return true;
         } else {
             return false;
         }

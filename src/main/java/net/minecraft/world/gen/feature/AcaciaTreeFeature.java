@@ -5,13 +5,19 @@ import net.minecraft.class_2202;
 import net.minecraft.class_2553;
 import net.minecraft.class_2560;
 import net.minecraft.block.Block;
+import net.minecraft.block.BlockState;
 import net.minecraft.block.Blocks;
+import net.minecraft.block.Leaves2Block;
+import net.minecraft.block.Log2Block;
 import net.minecraft.block.material.Material;
 import net.minecraft.util.math.BlockPos;
 import net.minecraft.util.math.Direction;
 import net.minecraft.world.World;
 
 public class AcaciaTreeFeature extends FoliageFeature {
+    private static final BlockState LOG = Blocks.LOG2.getDefaultState().with(Log2Block.VARIANT, class_2202.ACACIA);
+    private static final BlockState LEAVES = Blocks.LEAVES2.getDefaultState().with(Leaves2Block.VARIANT, class_2202.ACACIA);
+
     public AcaciaTreeFeature(boolean var1) {
         super(var1);
     }
@@ -69,7 +75,7 @@ public class AcaciaTreeFeature extends FoliageFeature {
                     BlockPos var15 = new BlockPos(var24, var14, var11);
                     Material var16 = var1.getBlockState(var15).getBlock().getMaterial();
                     if (var16 == Material.AIR || var16 == Material.FOLIAGE) {
-                        this.method_21822(var1, var15, Blocks.LOG2, class_2202.ACACIA.method_8842() - 4);
+                        this.setAcaciaLog(var1, var15);
                         var12 = var14;
                     }
                 }
@@ -112,7 +118,7 @@ public class AcaciaTreeFeature extends FoliageFeature {
                             BlockPos var18 = new BlockPos(var24, var17, var11);
                             Material var19 = var1.getBlockState(var18).getBlock().getMaterial();
                             if (var19 == Material.AIR || var19 == Material.FOLIAGE) {
-                                this.method_21822(var1, var18, Blocks.LOG2, class_2202.ACACIA.method_8842() - 4);
+                                this.setAcaciaLog(var1, var18);
                                 var12 = var17;
                             }
                         }
@@ -150,10 +156,14 @@ public class AcaciaTreeFeature extends FoliageFeature {
         }
     }
 
+    private void setAcaciaLog(World var1, BlockPos var2) {
+        this.setBlockStateWithoutUpdatingNeighbors(var1, var2, LOG);
+    }
+
     private void setAcaciaLeaves(World var1, BlockPos var2) {
         Material var3 = var1.getBlockState(var2).getBlock().getMaterial();
         if (var3 == Material.AIR || var3 == Material.FOLIAGE) {
-            this.method_21822(var1, var2, Blocks.LEAVES2, 0);
+            this.setBlockStateWithoutUpdatingNeighbors(var1, var2, LEAVES);
         }
     }
 }

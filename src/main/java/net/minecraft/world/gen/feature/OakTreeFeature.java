@@ -1,15 +1,23 @@
 package net.minecraft.world.gen.feature;
 
 import java.util.Random;
+import net.minecraft.class_2202;
 import net.minecraft.class_2553;
 import net.minecraft.block.Block;
+import net.minecraft.block.BlockState;
 import net.minecraft.block.Blocks;
+import net.minecraft.block.Leaves1Block;
+import net.minecraft.block.Log1Block;
 import net.minecraft.block.VineBlock;
 import net.minecraft.block.material.Material;
+import net.minecraft.state.property.BooleanProperty;
 import net.minecraft.util.math.BlockPos;
 import net.minecraft.world.World;
 
 public class OakTreeFeature extends FoliageFeature {
+    private static final BlockState LOG = Blocks.LOG.getDefaultState().with(Log1Block.VARIANT, class_2202.OAK);
+    private static final BlockState LEAVES = Blocks.LEAVES.getDefaultState().with(Leaves1Block.VARIANT, class_2202.OAK);
+
     public OakTreeFeature() {
         super(false);
     }
@@ -74,7 +82,7 @@ public class OakTreeFeature extends FoliageFeature {
                             if (Math.abs(var28) != var24 || Math.abs(var13) != var24 || var2.nextInt(2) != 0 && var21 != 0) {
                                 BlockPos var14 = new BlockPos(var26, var18, var12);
                                 if (!var1.getBlockState(var14).getBlock().isFullBlock()) {
-                                    this.method_21821(var1, var14, Blocks.LEAVES);
+                                    this.setBlockStateWithoutUpdatingNeighbors(var1, var14, LEAVES);
                                 }
                             }
                         }
@@ -87,7 +95,7 @@ public class OakTreeFeature extends FoliageFeature {
                         || var22.getMaterial() == Material.FOLIAGE
                         || var22 == Blocks.FLOWING_WATER
                         || var22 == Blocks.WATER) {
-                        this.method_21821(var1, var3.up(var19), Blocks.LOG);
+                        this.setBlockStateWithoutUpdatingNeighbors(var1, var3.up(var19), LOG);
                     }
                 }
 
@@ -105,19 +113,19 @@ public class OakTreeFeature extends FoliageFeature {
                                 BlockPos var15 = var27.north();
                                 BlockPos var16 = var27.south();
                                 if (var2.nextInt(4) == 0 && var1.getBlockState(var31).getBlock().getMaterial() == Material.AIR) {
-                                    this.method_9223(var1, var31, VineBlock.field_22394);
+                                    this.generateVines(var1, var31, VineBlock.EAST);
                                 }
 
                                 if (var2.nextInt(4) == 0 && var1.getBlockState(var32).getBlock().getMaterial() == Material.AIR) {
-                                    this.method_9223(var1, var32, VineBlock.field_22395);
+                                    this.generateVines(var1, var32, VineBlock.WEST);
                                 }
 
                                 if (var2.nextInt(4) == 0 && var1.getBlockState(var15).getBlock().getMaterial() == Material.AIR) {
-                                    this.method_9223(var1, var15, VineBlock.field_22392);
+                                    this.generateVines(var1, var15, VineBlock.SOUTH);
                                 }
 
                                 if (var2.nextInt(4) == 0 && var1.getBlockState(var16).getBlock().getMaterial() == Material.AIR) {
-                                    this.method_9223(var1, var16, VineBlock.field_22393);
+                                    this.generateVines(var1, var16, VineBlock.NORTH);
                                 }
                             }
                         }
@@ -133,13 +141,14 @@ public class OakTreeFeature extends FoliageFeature {
         }
     }
 
-    private void method_9223(World var1, BlockPos var2, int var3) {
-        this.method_21822(var1, var2, Blocks.VINE, var3);
-        int var4 = 4;
+    private void generateVines(World var1, BlockPos var2, BooleanProperty var3) {
+        BlockState var4 = Blocks.VINE.getDefaultState().with(var3, true);
+        this.setBlockStateWithoutUpdatingNeighbors(var1, var2, var4);
+        int var5 = 4;
 
-        for (BlockPos var5 = var2.down(); var1.getBlockState(var5).getBlock().getMaterial() == Material.AIR && var4 > 0; var4--) {
-            this.method_21822(var1, var5, Blocks.VINE, var3);
-            var5 = var5.down();
+        for (BlockPos var6 = var2.down(); var1.getBlockState(var6).getBlock().getMaterial() == Material.AIR && var5 > 0; var5--) {
+            this.setBlockStateWithoutUpdatingNeighbors(var1, var6, var4);
+            var6 = var6.down();
         }
     }
 }

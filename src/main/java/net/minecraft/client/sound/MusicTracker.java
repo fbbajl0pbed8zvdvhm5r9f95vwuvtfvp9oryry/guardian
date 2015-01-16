@@ -34,9 +34,21 @@ public class MusicTracker implements Tickable {
         }
 
         if (this.field_8173 == null && this.timeUntilNextSong-- <= 0) {
-            this.field_8173 = PositionedSoundInstance.method_7051(var1.method_7086());
-            this.field_8172.getSoundManager().play(this.field_8173);
-            this.timeUntilNextSong = Integer.MAX_VALUE;
+            this.method_10433(var1);
+        }
+    }
+
+    public void method_10433(class_1905 var1) {
+        this.field_8173 = PositionedSoundInstance.method_7051(var1.method_7086());
+        this.field_8172.getSoundManager().play(this.field_8173);
+        this.timeUntilNextSong = Integer.MAX_VALUE;
+    }
+
+    public void stop() {
+        if (this.field_8173 != null) {
+            this.field_8172.getSoundManager().stop(this.field_8173);
+            this.field_8173 = null;
+            this.timeUntilNextSong = 0;
         }
     }
 }

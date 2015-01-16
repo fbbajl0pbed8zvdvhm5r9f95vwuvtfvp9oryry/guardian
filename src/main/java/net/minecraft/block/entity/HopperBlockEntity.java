@@ -452,7 +452,7 @@ public class HopperBlockEntity extends LockableContainerBlockEntity implements H
         int var10 = MathHelper.floor(var5);
         BlockPos var11 = new BlockPos(var8, var9, var10);
         Block var12 = var0.getBlockState(var11).getBlock();
-        if (!var12.hasBlockEntity()) {
+        if (var12.hasBlockEntity()) {
             BlockEntity var13 = var0.getBlockEntity(var11);
             if (var13 instanceof Inventory) {
                 var7 = (Inventory)var13;

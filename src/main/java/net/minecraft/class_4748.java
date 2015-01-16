@@ -9,7 +9,7 @@ class class_4748 implements Callable {
     }
 
     public String call() {
-        return "1.8.2-pre3";
+        return "1.8.2-pre4";
     }
 }
 

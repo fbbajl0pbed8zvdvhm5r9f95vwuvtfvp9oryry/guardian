@@ -6,6 +6,7 @@ import java.util.Random;
 import net.minecraft.class_2197;
 import net.minecraft.class_2257;
 import net.minecraft.block.Block;
+import net.minecraft.block.BlockState;
 import net.minecraft.block.Blocks;
 import net.minecraft.block.LogBlock;
 import net.minecraft.block.material.Material;
@@ -73,7 +74,7 @@ public class BigTreeFeature extends FoliageFeature {
         }
     }
 
-    void method_9200(BlockPos var1, float var2, Block var3) {
+    void generateLeaves(BlockPos var1, float var2, BlockState var3) {
         int var4 = (int)(var2 + 0.618);
 
         for (int var5 = -var4; var5 <= var4; var5++) {
@@ -82,7 +83,7 @@ public class BigTreeFeature extends FoliageFeature {
                     BlockPos var7 = var1.add(var5, 0, var6);
                     Material var8 = this.world.getBlockState(var7).getBlock().getMaterial();
                     if (var8 == Material.AIR || var8 == Material.FOLIAGE) {
-                        this.method_21822(this.world, var7, var3, 0);
+                        this.setBlockStateWithoutUpdatingNeighbors(this.world, var7, var3);
                     }
                 }
             }
@@ -116,7 +117,7 @@ public class BigTreeFeature extends FoliageFeature {
 
     void generateLeaves(BlockPos var1) {
         for (int var2 = 0; var2 < this.leafRadius; var2++) {
-            this.method_9200(var1.up(var2), this.getLeafRadius(var2), Blocks.LEAVES);
+            this.generateLeaves(var1.up(var2), this.getLeafRadius(var2), Blocks.LEAVES.getDefaultState());
         }
     }
 

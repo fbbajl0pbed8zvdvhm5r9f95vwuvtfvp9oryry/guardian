@@ -1,15 +1,16 @@
 package net.minecraft.world.gen.feature;
 
 import java.util.Random;
+import net.minecraft.block.BlockState;
 import net.minecraft.block.Blocks;
 import net.minecraft.block.VineBlock;
-import net.minecraft.block.material.Material;
+import net.minecraft.state.property.BooleanProperty;
 import net.minecraft.util.math.BlockPos;
 import net.minecraft.util.math.MathHelper;
 import net.minecraft.world.World;
 
 public class GiantJungleTreeFeature extends AbstractGiantTreeFeature {
-    public GiantJungleTreeFeature(boolean var1, int var2, int var3, int var4, int var5) {
+    public GiantJungleTreeFeature(boolean var1, int var2, int var3, BlockState var4, BlockState var5) {
         super(var1, var2, var3, var4, var5);
     }
 
@@ -30,7 +31,7 @@ public class GiantJungleTreeFeature extends AbstractGiantTreeFeature {
             for (int var9 = 0; var9 < 5; var9++) {
                 var7 = var3.getX() + (int)(1.5F + MathHelper.cos(var6) * var9);
                 var8 = var3.getZ() + (int)(1.5F + MathHelper.sin(var6) * var9);
-                this.method_21822(var1, new BlockPos(var7, var5 - 3 + var9 / 2, var8), Blocks.LOG, this.field_22399);
+                this.setBlockStateWithoutUpdatingNeighbors(var1, new BlockPos(var7, var5 - 3 + var9 / 2, var8), this.treeLogState);
             }
 
             int var16 = 1 + var2.nextInt(2);
@@ -44,39 +45,39 @@ public class GiantJungleTreeFeature extends AbstractGiantTreeFeature {
 
         for (int var13 = 0; var13 < var4; var13++) {
             BlockPos var14 = var3.up(var13);
-            if (this.method_21823(var1.getBlockState(var14).getBlock().getMaterial())) {
-                this.method_21822(var1, var14, Blocks.LOG, this.field_22399);
+            if (this.isBlockReplaceable(var1.getBlockState(var14).getBlock())) {
+                this.setBlockStateWithoutUpdatingNeighbors(var1, var14, this.treeLogState);
                 if (var13 > 0) {
-                    this.method_9211(var1, var2, var14.west(), VineBlock.field_22394);
-                    this.method_9211(var1, var2, var14.north(), VineBlock.field_22392);
+                    this.generateVines(var1, var2, var14.west(), VineBlock.EAST);
+                    this.generateVines(var1, var2, var14.north(), VineBlock.SOUTH);
                 }
             }
 
             if (var13 < var4 - 1) {
                 BlockPos var15 = var14.east();
-                if (this.method_21823(var1.getBlockState(var15).getBlock().getMaterial())) {
-                    this.method_21822(var1, var15, Blocks.LOG, this.field_22399);
+                if (this.isBlockReplaceable(var1.getBlockState(var15).getBlock())) {
+                    this.setBlockStateWithoutUpdatingNeighbors(var1, var15, this.treeLogState);
                     if (var13 > 0) {
-                        this.method_9211(var1, var2, var15.east(), VineBlock.field_22395);
-                        this.method_9211(var1, var2, var15.north(), VineBlock.field_22392);
+                        this.generateVines(var1, var2, var15.east(), VineBlock.WEST);
+                        this.generateVines(var1, var2, var15.north(), VineBlock.SOUTH);
                     }
                 }
 
                 BlockPos var17 = var14.south().east();
-                if (this.method_21823(var1.getBlockState(var17).getBlock().getMaterial())) {
-                    this.method_21822(var1, var17, Blocks.LOG, this.field_22399);
+                if (this.isBlockReplaceable(var1.getBlockState(var17).getBlock())) {
+                    this.setBlockStateWithoutUpdatingNeighbors(var1, var17, this.treeLogState);
                     if (var13 > 0) {
-                        this.method_9211(var1, var2, var17.east(), VineBlock.field_22395);
-                        this.method_9211(var1, var2, var17.south(), VineBlock.field_22393);
+                        this.generateVines(var1, var2, var17.east(), VineBlock.WEST);
+                        this.generateVines(var1, var2, var17.south(), VineBlock.NORTH);
                     }
                 }
 
                 BlockPos var18 = var14.south();
-                if (this.method_21823(var1.getBlockState(var18).getBlock().getMaterial())) {
-                    this.method_21822(var1, var18, Blocks.LOG, this.field_22399);
+                if (this.isBlockReplaceable(var1.getBlockState(var18).getBlock())) {
+                    this.setBlockStateWithoutUpdatingNeighbors(var1, var18, this.treeLogState);
                     if (var13 > 0) {
-                        this.method_9211(var1, var2, var18.west(), VineBlock.field_22394);
-                        this.method_9211(var1, var2, var18.south(), VineBlock.field_22393);
+                        this.generateVines(var1, var2, var18.west(), VineBlock.EAST);
+                        this.generateVines(var1, var2, var18.south(), VineBlock.NORTH);
                     }
                 }
             }
@@ -85,13 +86,9 @@ public class GiantJungleTreeFeature extends AbstractGiantTreeFeature {
         return true;
     }
 
-    private boolean method_21823(Material var1) {
-        return var1 == Material.AIR || var1 == Material.FOLIAGE;
-    }
-
-    private void method_9211(World var1, Random var2, BlockPos var3, int var4) {
+    private void generateVines(World var1, Random var2, BlockPos var3, BooleanProperty var4) {
         if (var2.nextInt(3) > 0 && var1.isAir(var3)) {
-            this.method_21822(var1, var3, Blocks.VINE, var4);
+            this.setBlockStateWithoutUpdatingNeighbors(var1, var3, Blocks.VINE.getDefaultState().with(var4, true));
         }
     }
 

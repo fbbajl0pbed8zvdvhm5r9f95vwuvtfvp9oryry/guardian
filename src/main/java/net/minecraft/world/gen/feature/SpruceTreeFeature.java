@@ -4,12 +4,18 @@ import java.util.Random;
 import net.minecraft.class_2202;
 import net.minecraft.class_2553;
 import net.minecraft.block.Block;
+import net.minecraft.block.BlockState;
 import net.minecraft.block.Blocks;
+import net.minecraft.block.Leaves1Block;
+import net.minecraft.block.Log1Block;
 import net.minecraft.block.material.Material;
 import net.minecraft.util.math.BlockPos;
 import net.minecraft.world.World;
 
 public class SpruceTreeFeature extends FoliageFeature {
+    private static final BlockState LOG = Blocks.LOG.getDefaultState().with(Log1Block.VARIANT, class_2202.SPRUCE);
+    private static final BlockState LEAVES = Blocks.LEAVES.getDefaultState().with(Leaves1Block.VARIANT, class_2202.SPRUCE);
+
     public SpruceTreeFeature(boolean var1) {
         super(var1);
     }
@@ -68,7 +74,7 @@ public class SpruceTreeFeature extends FoliageFeature {
                             if (Math.abs(var16) != var22 || Math.abs(var18) != var22 || var22 <= 0) {
                                 BlockPos var19 = new BlockPos(var15, var27, var17);
                                 if (!var1.getBlockState(var19).getBlock().isFullBlock()) {
-                                    this.method_21822(var1, var19, Blocks.LEAVES, class_2202.SPRUCE.method_8842());
+                                    this.setBlockStateWithoutUpdatingNeighbors(var1, var19, LEAVES);
                                 }
                             }
                         }
@@ -90,7 +96,7 @@ public class SpruceTreeFeature extends FoliageFeature {
                 for (int var28 = 0; var28 < var4 - var26; var28++) {
                     Block var29 = var1.getBlockState(var3.up(var28)).getBlock();
                     if (var29.getMaterial() == Material.AIR || var29.getMaterial() == Material.FOLIAGE) {
-                        this.method_21822(var1, var3.up(var28), Blocks.LOG, class_2202.SPRUCE.method_8842());
+                        this.setBlockStateWithoutUpdatingNeighbors(var1, var3.up(var28), LOG);
                     }
                 }
 

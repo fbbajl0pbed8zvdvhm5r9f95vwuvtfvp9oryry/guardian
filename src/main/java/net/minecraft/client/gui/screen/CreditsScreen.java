@@ -13,6 +13,9 @@ import net.minecraft.class_2055;
 import net.minecraft.client.gui.DrawableHelper;
 import net.minecraft.client.render.BufferBuilder;
 import net.minecraft.client.render.Tessellator;
+import net.minecraft.client.sound.MusicTracker;
+import net.minecraft.client.sound.SoundManager;
+import net.minecraft.client.sound.class_1905;
 import net.minecraft.network.packet.c2s.play.ClientStatusC2SPacket;
 import net.minecraft.util.Formatting;
 import net.minecraft.util.Identifier;
@@ -32,9 +35,18 @@ public class CreditsScreen extends Screen {
 
     @Override
     public void tick() {
+        MusicTracker var1 = this.client.getMusicTracker();
+        SoundManager var2 = this.client.getSoundManager();
+        if (this.totalTicks == 0) {
+            var1.stop();
+            var1.method_10433(class_1905.CREDITS);
+            var2.resumeAll();
+        }
+
+        var2.tick();
         this.totalTicks++;
-        float var1 = (this.creditsHeight + this.height + this.height + 24) / this.speed;
-        if (this.totalTicks > var1) {
+        float var3 = (this.creditsHeight + this.height + this.height + 24) / this.speed;
+        if (this.totalTicks > var3) {
             this.close();
         }
     }

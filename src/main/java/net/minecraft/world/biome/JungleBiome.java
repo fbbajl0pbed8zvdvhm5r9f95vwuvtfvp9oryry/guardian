@@ -3,6 +3,10 @@ package net.minecraft.world.biome;
 import java.util.Random;
 import net.minecraft.class_2202;
 import net.minecraft.class_2220;
+import net.minecraft.block.BlockState;
+import net.minecraft.block.Blocks;
+import net.minecraft.block.Leaves1Block;
+import net.minecraft.block.Log1Block;
 import net.minecraft.entity.SpawnEntry;
 import net.minecraft.entity.passive.ChickenEntity;
 import net.minecraft.entity.passive.OcelotEntity;
@@ -19,6 +23,9 @@ import net.minecraft.world.gen.feature.VineFeature;
 
 public class JungleBiome extends Biome {
     private boolean field_7243;
+    private static final BlockState JUNGLE_LOGS = Blocks.LOG.getDefaultState().with(Log1Block.VARIANT, class_2202.JUNGLE);
+    private static final BlockState JUNGLE_LEAVES = Blocks.LEAVES.getDefaultState().with(Leaves1Block.VARIANT, class_2202.JUNGLE);
+    private static final BlockState OAK_LEAVES = Blocks.LEAVES.getDefaultState().with(Leaves1Block.VARIANT, class_2202.OAK);
 
     public JungleBiome(int var1, boolean var2) {
         super(var1);
@@ -43,11 +50,11 @@ public class JungleBiome extends Biome {
         if (var1.nextInt(10) == 0) {
             return this.field_4631;
         } else if (var1.nextInt(2) == 0) {
-            return new JungleBushFeature(class_2202.JUNGLE.method_8842(), class_2202.OAK.method_8842());
+            return new JungleBushFeature(JUNGLE_LOGS, OAK_LEAVES);
         } else {
             return !this.field_7243 && var1.nextInt(3) == 0
-                ? new GiantJungleTreeFeature(false, 10, 20, class_2202.JUNGLE.method_8842(), class_2202.JUNGLE.method_8842())
-                : new JungleTreeFeature(false, 4 + var1.nextInt(7), class_2202.JUNGLE.method_8842(), class_2202.JUNGLE.method_8842(), true);
+                ? new GiantJungleTreeFeature(false, 10, 20, JUNGLE_LOGS, JUNGLE_LEAVES)
+                : new JungleTreeFeature(false, 4 + var1.nextInt(7), JUNGLE_LOGS, JUNGLE_LEAVES, true);
         }
     }
 

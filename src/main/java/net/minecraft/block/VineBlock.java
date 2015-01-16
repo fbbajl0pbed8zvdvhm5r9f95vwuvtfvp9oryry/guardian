@@ -30,10 +30,6 @@ public class VineBlock extends Block {
     public static final BooleanProperty SOUTH = BooleanProperty.of("south");
     public static final BooleanProperty WEST = BooleanProperty.of("west");
     public static final BooleanProperty[] PROPERTIES = new BooleanProperty[]{UP, NORTH, SOUTH, WEST, EAST};
-    public static final int field_22392 = method_21820(Direction.SOUTH);
-    public static final int field_22393 = method_21820(Direction.NORTH);
-    public static final int field_22394 = method_21820(Direction.EAST);
-    public static final int field_22395 = method_21820(Direction.WEST);
 
     public VineBlock() {
         super(Material.REPLACEABLE_PLANT);
@@ -299,10 +295,6 @@ public class VineBlock extends Block {
         }
     }
 
-    private static int method_21820(Direction var0) {
-        return 1 << var0.getHorizontal();
-    }
-
     @Override
     public BlockState getStateFromData(World var1, BlockPos var2, Direction var3, float var4, float var5, float var6, int var7, LivingEntity var8) {
         BlockState var9 = this.getDefaultState().with(UP, false).with(NORTH, false).with(EAST, false).with(SOUTH, false).with(WEST, false);
@@ -329,15 +321,6 @@ public class VineBlock extends Block {
         }
     }
 
-    @Override
-    public BlockState stateFromData(int var1) {
-        return this.getDefaultState()
-            .with(NORTH, (var1 & field_22393) > 0)
-            .with(EAST, (var1 & field_22394) > 0)
-            .with(SOUTH, (var1 & field_22392) > 0)
-            .with(WEST, (var1 & field_22395) > 0);
-    }
-
     @Environment(EnvType.CLIENT)
     @Override
     public RenderLayer getRenderLayerType() {
@@ -345,22 +328,27 @@ public class VineBlock extends Block {
     }
 
     @Override
+    public BlockState stateFromData(int var1) {
+        return this.getDefaultState().with(SOUTH, (var1 & 1) > 0).with(EAST, (var1 & 2) > 0).with(NORTH, (var1 & 4) > 0).with(WEST, (var1 & 8) > 0);
+    }
+
+    @Override
     public int getData(BlockState var1) {
-        int var2 = 0;
-        if ((Boolean)var1.get(NORTH)) {
-            var2 |= field_22393;
+        byte var2 = 0;
+        if ((Boolean)var1.get(SOUTH)) {
+            var2 |= 1;
         }
 
         if ((Boolean)var1.get(EAST)) {
-            var2 |= field_22394;
+            var2 |= 2;
         }
 
-        if ((Boolean)var1.get(SOUTH)) {
-            var2 |= field_22392;
+        if ((Boolean)var1.get(NORTH)) {
+            var2 |= 4;
         }
 
         if ((Boolean)var1.get(WEST)) {
-            var2 |= field_22395;
+            var2 |= 8;
         }
 
         return var2;

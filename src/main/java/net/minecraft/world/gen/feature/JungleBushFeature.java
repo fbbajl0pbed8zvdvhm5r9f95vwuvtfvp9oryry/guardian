@@ -2,19 +2,20 @@ package net.minecraft.world.gen.feature;
 
 import java.util.Random;
 import net.minecraft.block.Block;
+import net.minecraft.block.BlockState;
 import net.minecraft.block.Blocks;
 import net.minecraft.block.material.Material;
 import net.minecraft.util.math.BlockPos;
 import net.minecraft.world.World;
 
 public class JungleBushFeature extends JungleTreeFeature {
-    private int field_22396;
-    private int field_22397;
+    private final BlockState bushLeafState;
+    private final BlockState bushLogState;
 
-    public JungleBushFeature(int var1, int var2) {
+    public JungleBushFeature(BlockState var1, BlockState var2) {
         super(false);
-        this.field_22397 = var1;
-        this.field_22396 = var2;
+        this.bushLogState = var1;
+        this.bushLeafState = var2;
     }
 
     @Override
@@ -27,7 +28,7 @@ public class JungleBushFeature extends JungleTreeFeature {
         Block var5 = var1.getBlockState(var3).getBlock();
         if (var5 == Blocks.DIRT || var5 == Blocks.GRASS) {
             var3 = var3.up();
-            this.method_21822(var1, var3, Blocks.LOG, this.field_22397);
+            this.setBlockStateWithoutUpdatingNeighbors(var1, var3, this.bushLogState);
 
             for (int var6 = var3.getY(); var6 <= var3.getY() + 2; var6++) {
                 int var7 = var6 - var3.getY();
@@ -41,7 +42,7 @@ public class JungleBushFeature extends JungleTreeFeature {
                         if (Math.abs(var10) != var8 || Math.abs(var12) != var8 || var2.nextInt(2) != 0) {
                             BlockPos var13 = new BlockPos(var9, var6, var11);
                             if (!var1.getBlockState(var13).getBlock().isFullBlock()) {
-                                this.method_21822(var1, var13, Blocks.LEAVES, this.field_22396);
+                                this.setBlockStateWithoutUpdatingNeighbors(var1, var13, this.bushLeafState);
                             }
                         }
                     }

@@ -13,8 +13,9 @@ public abstract class FoliageFeature extends Feature {
     }
 
     protected boolean isBlockReplaceable(Block var1) {
-        return var1.getMaterial() == Material.AIR
-            || var1.getMaterial() == Material.FOLIAGE
+        Material var2 = var1.getMaterial();
+        return var2 == Material.AIR
+            || var2 == Material.FOLIAGE
             || var1 == Blocks.GRASS
             || var1 == Blocks.DIRT
             || var1 == Blocks.LOG

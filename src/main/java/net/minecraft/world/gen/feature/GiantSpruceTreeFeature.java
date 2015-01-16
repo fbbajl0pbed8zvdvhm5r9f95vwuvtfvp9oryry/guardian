@@ -4,17 +4,24 @@ import java.util.Random;
 import net.minecraft.class_2180;
 import net.minecraft.class_2202;
 import net.minecraft.block.Block;
+import net.minecraft.block.BlockState;
 import net.minecraft.block.Blocks;
+import net.minecraft.block.DirtBlock;
+import net.minecraft.block.Leaves1Block;
+import net.minecraft.block.Log1Block;
 import net.minecraft.block.material.Material;
 import net.minecraft.util.math.BlockPos;
 import net.minecraft.util.math.MathHelper;
 import net.minecraft.world.World;
 
 public class GiantSpruceTreeFeature extends AbstractGiantTreeFeature {
+    private static final BlockState SPRUCE_LOGS = Blocks.LOG.getDefaultState().with(Log1Block.VARIANT, class_2202.SPRUCE);
+    private static final BlockState SPRUCE_LEAVES = Blocks.LEAVES.getDefaultState().with(Leaves1Block.VARIANT, class_2202.SPRUCE);
+    private static final BlockState PODZOL = Blocks.DIRT.getDefaultState().with(DirtBlock.VARIANT, class_2180.PODZOL);
     private boolean useBaseHeight;
 
     public GiantSpruceTreeFeature(boolean var1, boolean var2) {
-        super(var1, 13, 15, class_2202.SPRUCE.method_8842(), class_2202.SPRUCE.method_8842());
+        super(var1, 13, 15, SPRUCE_LOGS, SPRUCE_LEAVES);
         this.useBaseHeight = var2;
     }
 
@@ -30,23 +37,23 @@ public class GiantSpruceTreeFeature extends AbstractGiantTreeFeature {
         for (int var5 = 0; var5 < var4; var5++) {
             Block var6 = var1.getBlockState(var3.up(var5)).getBlock();
             if (var6.getMaterial() == Material.AIR || var6.getMaterial() == Material.FOLIAGE) {
-                this.method_21822(var1, var3.up(var5), Blocks.LOG, this.field_22399);
+                this.setBlockStateWithoutUpdatingNeighbors(var1, var3.up(var5), this.treeLogState);
             }
 
             if (var5 < var4 - 1) {
                 var6 = var1.getBlockState(var3.add(1, var5, 0)).getBlock();
                 if (var6.getMaterial() == Material.AIR || var6.getMaterial() == Material.FOLIAGE) {
-                    this.method_21822(var1, var3.add(1, var5, 0), Blocks.LOG, this.field_22399);
+                    this.setBlockStateWithoutUpdatingNeighbors(var1, var3.add(1, var5, 0), this.treeLogState);
                 }
 
                 var6 = var1.getBlockState(var3.add(1, var5, 1)).getBlock();
                 if (var6.getMaterial() == Material.AIR || var6.getMaterial() == Material.FOLIAGE) {
-                    this.method_21822(var1, var3.add(1, var5, 1), Blocks.LOG, this.field_22399);
+                    this.setBlockStateWithoutUpdatingNeighbors(var1, var3.add(1, var5, 1), this.treeLogState);
                 }
 
                 var6 = var1.getBlockState(var3.add(0, var5, 1)).getBlock();
                 if (var6.getMaterial() == Material.AIR || var6.getMaterial() == Material.FOLIAGE) {
-                    this.method_21822(var1, var3.add(0, var5, 1), Blocks.LOG, this.field_22399);
+                    this.setBlockStateWithoutUpdatingNeighbors(var1, var3.add(0, var5, 1), this.treeLogState);
                 }
             }
         }
@@ -98,7 +105,7 @@ public class GiantSpruceTreeFeature extends AbstractGiantTreeFeature {
             BlockPos var4 = var2.up(var3);
             Block var5 = var1.getBlockState(var4).getBlock();
             if (var5 == Blocks.GRASS || var5 == Blocks.DIRT) {
-                this.method_21822(var1, var4, Blocks.DIRT, class_2180.PODZOL.method_8736());
+                this.setBlockStateWithoutUpdatingNeighbors(var1, var4, PODZOL);
                 break;
             }
 

@@ -2,6 +2,7 @@ package net.minecraft.world.gen.feature;
 
 import java.util.Random;
 import net.minecraft.block.Block;
+import net.minecraft.block.BlockState;
 import net.minecraft.block.Blocks;
 import net.minecraft.block.material.Material;
 import net.minecraft.util.math.BlockPos;
@@ -9,16 +10,16 @@ import net.minecraft.world.World;
 
 public abstract class AbstractGiantTreeFeature extends FoliageFeature {
     protected final int baseHeight;
-    protected final int field_22399;
-    protected final int field_22400;
+    protected final BlockState treeLogState;
+    protected final BlockState treeLeafState;
     protected int extraHeight;
 
-    public AbstractGiantTreeFeature(boolean var1, int var2, int var3, int var4, int var5) {
+    public AbstractGiantTreeFeature(boolean var1, int var2, int var3, BlockState var4, BlockState var5) {
         super(var1);
         this.baseHeight = var2;
         this.extraHeight = var3;
-        this.field_22399 = var4;
-        this.field_22400 = var5;
+        this.treeLogState = var4;
+        this.treeLeafState = var5;
     }
 
     protected int calculateMaxHeight(Random var1) {
@@ -90,7 +91,7 @@ public abstract class AbstractGiantTreeFeature extends FoliageFeature {
                     BlockPos var9 = var2.add(var5, 0, var6);
                     Material var10 = var1.getBlockState(var9).getBlock().getMaterial();
                     if (var10 == Material.AIR || var10 == Material.FOLIAGE) {
-                        this.method_21822(var1, var9, Blocks.LEAVES, this.field_22400);
+                        this.setBlockStateWithoutUpdatingNeighbors(var1, var9, this.treeLeafState);
                     }
                 }
             }
@@ -106,7 +107,7 @@ public abstract class AbstractGiantTreeFeature extends FoliageFeature {
                     BlockPos var7 = var2.add(var5, 0, var6);
                     Material var8 = var1.getBlockState(var7).getBlock().getMaterial();
                     if (var8 == Material.AIR || var8 == Material.FOLIAGE) {
-                        this.method_21822(var1, var7, Blocks.LEAVES, this.field_22400);
+                        this.setBlockStateWithoutUpdatingNeighbors(var1, var7, this.treeLeafState);
                     }
                 }
             }

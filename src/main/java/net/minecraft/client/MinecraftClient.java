@@ -70,7 +70,6 @@ import net.minecraft.client.gui.hud.InGameHud;
 import net.minecraft.client.gui.screen.ChatScreen;
 import net.minecraft.client.gui.screen.ConfirmScreen;
 import net.minecraft.client.gui.screen.ConnectScreen;
-import net.minecraft.client.gui.screen.CreditsScreen;
 import net.minecraft.client.gui.screen.DeathScreen;
 import net.minecraft.client.gui.screen.GameMenuScreen;
 import net.minecraft.client.gui.screen.OutOfMemoryScreen;
@@ -504,7 +503,7 @@ public class MinecraftClient implements ThreadExecutor, Snoopable {
 
     private void setPixelFormat() {
         Display.setResizable(true);
-        Display.setTitle("Minecraft 1.8.2-pre3");
+        Display.setTitle("Minecraft 1.8.2-pre4");
 
         try {
             Display.create(new PixelFormat().withDepthBits(24));
@@ -1298,6 +1297,10 @@ public class MinecraftClient implements ThreadExecutor, Snoopable {
         if (this.gameRenderer != null) {
             this.gameRenderer.onResized(this.width, this.height);
         }
+    }
+
+    public MusicTracker getMusicTracker() {
+        return this.musicTracker;
     }
 
     public void tick() {
@@ -2230,10 +2233,6 @@ public class MinecraftClient implements ThreadExecutor, Snoopable {
     }
 
     public class_1905 method_6631() {
-        if (this.currentScreen instanceof CreditsScreen) {
-            return class_1905.CREDITS;
-        }
-
         if (this.player != null) {
             if (this.player.world.dimension instanceof TheNetherDimension) {
                 return class_1905.NETHER;
@@ -2365,7 +2364,7 @@ public class MinecraftClient implements ThreadExecutor, Snoopable {
         HashMap var0 = Maps.newHashMap();
         var0.put("X-Minecraft-Username", getInstance().getSession().getUsername());
         var0.put("X-Minecraft-UUID", getInstance().getSession().getUuid());
-        var0.put("X-Minecraft-Version", "1.8.2-pre3");
+        var0.put("X-Minecraft-Version", "1.8.2-pre4");
         return var0;
     }
 }
