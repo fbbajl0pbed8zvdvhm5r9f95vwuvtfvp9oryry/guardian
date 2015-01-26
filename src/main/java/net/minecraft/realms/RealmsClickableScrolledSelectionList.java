@@ -7,12 +7,12 @@ import net.fabricmc.api.Environment;
 public class RealmsClickableScrolledSelectionList {
     private final RealmsClickableScrolledSelectionListProxy proxy;
 
-    public RealmsClickableScrolledSelectionList(int var1, int var2, int var3, int var4, int var5) {
-        this.proxy = new RealmsClickableScrolledSelectionListProxy(this, var1, var2, var3, var4, var5);
+    public RealmsClickableScrolledSelectionList(int i, int j, int k, int l, int m) {
+        this.proxy = new RealmsClickableScrolledSelectionListProxy(this, i, j, k, l, m);
     }
 
-    public void render(int var1, int var2, float var3) {
-        this.proxy.render(var1, var2, var3);
+    public void render(int i, int j, float f) {
+        this.proxy.render(i, j, f);
     }
 
     public int getWidth() {
@@ -27,21 +27,21 @@ public class RealmsClickableScrolledSelectionList {
         return this.proxy.getMouseX();
     }
 
-    protected void renderEntry(int var1, int var2, int var3, int var4, Tezzelator var5, int var6, int var7) {
+    protected void renderEntry(int i, int j, int k, int l, Tezzelator tezzelator, int m, int n) {
     }
 
-    public void renderEntry(int var1, int var2, int var3, int var4, int var5, int var6) {
-        this.renderEntry(var1, var2, var3, var4, Tezzelator.INSTANCE, var5, var6);
+    public void renderEntry(int i, int j, int k, int l, int m, int n) {
+        this.renderEntry(i, j, k, l, Tezzelator.INSTANCE, m, n);
     }
 
     public int size() {
         return 0;
     }
 
-    public void entrySelected(int var1, boolean var2, int var3, int var4) {
+    public void entrySelected(int i, boolean bl, int j, int k) {
     }
 
-    public boolean isEntrySelected(int var1) {
+    public boolean isEntrySelected(int i) {
         return false;
     }
 
@@ -60,28 +60,28 @@ public class RealmsClickableScrolledSelectionList {
         this.proxy.handleMouse();
     }
 
-    public void m_89478448(int var1, int var2, int var3, float var4, int var5) {
+    public void m_89478448(int i, int j, int k, float f, int l) {
     }
 
-    public void scroll(int var1) {
-        this.proxy.scroll(var1);
+    public void scroll(int i) {
+        this.proxy.scroll(i);
     }
 
     public int getScrollAmount() {
         return this.proxy.getScrollAmount();
     }
 
-    protected void m_04740973(int var1, int var2, int var3, int var4) {
+    protected void m_04740973(int i, int j, int k, int l) {
     }
 
-    public void m_21550757(int var1, int var2, int var3, int var4, int var5) {
+    public void m_21550757(int i, int j, int k, int l, int m) {
     }
 
-    public void renderSelected(int var1, int var2, int var3, Tezzelator var4) {
+    public void renderSelected(int i, int j, int k, Tezzelator tezzelator) {
     }
 
-    public void setX(int var1) {
-        this.proxy.setX(var1);
+    public void setX(int i) {
+        this.proxy.setX(i);
     }
 }
 

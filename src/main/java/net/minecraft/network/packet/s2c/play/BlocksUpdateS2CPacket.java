@@ -1,5 +1,6 @@
 package net.minecraft.network.packet.s2c.play;
 
+import java.io.IOException;
 import net.fabricmc.api.EnvType;
 import net.fabricmc.api.Environment;
 import net.minecraft.block.Block;
@@ -7,54 +8,82 @@ import net.minecraft.block.state.BlockState;
 import net.minecraft.client.network.handler.ClientPlayPacketHandler;
 import net.minecraft.network.PacketByteBuf;
 import net.minecraft.network.packet.Packet;
+import net.minecraft.util.math.BlockPos;
 import net.minecraft.util.math.ChunkPos;
 import net.minecraft.world.chunk.WorldChunk;
 
-public class BlocksUpdateS2CPacket implements Packet {
+public class BlocksUpdateS2CPacket implements Packet<ClientPlayPacketHandler> {
     private ChunkPos chunkPos;
-    private BlocksUpdateS2CPacket__BlockUpdate[] updates;
+    private BlocksUpdateS2CPacket.BlockUpdate[] updates;
 
     public BlocksUpdateS2CPacket() {
     }
 
-    public BlocksUpdateS2CPacket(int var1, short[] var2, WorldChunk var3) {
-        this.chunkPos = new ChunkPos(var3.chunkX, var3.chunkZ);
-        this.updates = new BlocksUpdateS2CPacket__BlockUpdate[var1];
+    public BlocksUpdateS2CPacket(int i, short[] ss, WorldChunk worldChunk) {
+        this.chunkPos = new ChunkPos(worldChunk.chunkX, worldChunk.chunkZ);
+        this.updates = new BlocksUpdateS2CPacket.BlockUpdate[i];
 
-        for (int var4 = 0; var4 < this.updates.length; var4++) {
-            this.updates[var4] = new BlocksUpdateS2CPacket__BlockUpdate(this, var2[var4], var3);
+        for (int j = 0; j < this.updates.length; j++) {
+            this.updates[j] = new BlocksUpdateS2CPacket.BlockUpdate(ss[j], worldChunk);
         }
     }
 
     @Override
-    public void read(PacketByteBuf var1) {
-        this.chunkPos = new ChunkPos(var1.readInt(), var1.readInt());
-        this.updates = new BlocksUpdateS2CPacket__BlockUpdate[var1.readVarInt()];
+    public void read(PacketByteBuf packetByteBuf) throws IOException {
+        this.chunkPos = new ChunkPos(packetByteBuf.readInt(), packetByteBuf.readInt());
+        this.updates = new BlocksUpdateS2CPacket.BlockUpdate[packetByteBuf.readVarInt()];
 
-        for (int var2 = 0; var2 < this.updates.length; var2++) {
-            this.updates[var2] = new BlocksUpdateS2CPacket__BlockUpdate(this, var1.readShort(), (BlockState)Block.STATE_REGISTRY.get(var1.readVarInt()));
+        for (int i = 0; i < this.updates.length; i++) {
+            this.updates[i] = new BlocksUpdateS2CPacket.BlockUpdate(packetByteBuf.readShort(), Block.STATE_REGISTRY.get(packetByteBuf.readVarInt()));
         }
     }
 
     @Override
-    public void write(PacketByteBuf var1) {
-        var1.writeInt(this.chunkPos.x);
-        var1.writeInt(this.chunkPos.z);
-        var1.writeVarInt(this.updates.length);
+    public void write(PacketByteBuf packetByteBuf) throws IOException {
+        packetByteBuf.writeInt(this.chunkPos.x);
+        packetByteBuf.writeInt(this.chunkPos.z);
+        packetByteBuf.writeVarInt(this.updates.length);
 
-        for (BlocksUpdateS2CPacket__BlockUpdate var5 : this.updates) {
-            var1.writeShort(var5.getPosition());
-            var1.writeVarInt(Block.STATE_REGISTRY.getId(var5.getBlockState()));
+        for (BlocksUpdateS2CPacket.BlockUpdate blockUpdate : this.updates) {
+            packetByteBuf.writeShort(blockUpdate.getPosition());
+            packetByteBuf.writeVarInt(Block.STATE_REGISTRY.getId(blockUpdate.getBlockState()));
         }
     }
 
-    public void handle(ClientPlayPacketHandler var1) {
-        var1.handleBlocksUpdate(this);
+    public void handle(ClientPlayPacketHandler clientPlayPacketHandler) {
+        clientPlayPacketHandler.handleBlocksUpdate(this);
     }
 
     @Environment(EnvType.CLIENT)
-    public BlocksUpdateS2CPacket__BlockUpdate[] getUpdates() {
+    public BlocksUpdateS2CPacket.BlockUpdate[] getUpdates() {
         return this.updates;
+    }
+
+    public class BlockUpdate {
+        private final short position;
+        private final BlockState state;
+
+        public BlockUpdate(short s, BlockState blockState) {
+            this.position = s;
+            this.state = blockState;
+        }
+
+        public BlockUpdate(short s, WorldChunk worldChunk) {
+            this.position = s;
+            this.state = worldChunk.getBlockState(this.getBlockPos());
+        }
+
+        public BlockPos getBlockPos() {
+            return new BlockPos(BlocksUpdateS2CPacket.this.chunkPos.getBlockPos(this.position >> 12 & 15, this.position & 255, this.position >> 8 & 15));
+        }
+
+        public short getPosition() {
+            return this.position;
+        }
+
+        public BlockState getBlockState() {
+            return this.state;
+        }
     }
 }
 

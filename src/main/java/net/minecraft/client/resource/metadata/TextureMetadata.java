@@ -9,12 +9,12 @@ import net.fabricmc.api.Environment;
 public class TextureMetadata implements ResourceMetadataSection {
     private final boolean blur;
     private final boolean clamp;
-    private final List mipmaps;
+    private final List<Integer> mipmaps;
 
-    public TextureMetadata(boolean var1, boolean var2, List var3) {
-        this.blur = var1;
-        this.clamp = var2;
-        this.mipmaps = var3;
+    public TextureMetadata(boolean bl, boolean bl2, List<Integer> list) {
+        this.blur = bl;
+        this.clamp = bl2;
+        this.mipmaps = list;
     }
 
     public boolean hasBlur() {
@@ -25,7 +25,7 @@ public class TextureMetadata implements ResourceMetadataSection {
         return this.clamp;
     }
 
-    public List getMipmaps() {
+    public List<Integer> getMipmaps() {
         return Collections.unmodifiableList(this.mipmaps);
     }
 }

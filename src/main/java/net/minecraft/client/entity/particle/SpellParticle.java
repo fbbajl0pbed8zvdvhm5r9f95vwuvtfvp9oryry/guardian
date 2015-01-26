@@ -13,10 +13,10 @@ public class SpellParticle extends Particle {
     private static final Random RANDOM = new Random();
     private int miscTexOffset = 128;
 
-    protected SpellParticle(World var1, double var2, double var4, double var6, double var8, double var10, double var12) {
-        super(var1, var2, var4, var6, 0.5 - RANDOM.nextDouble(), var10, 0.5 - RANDOM.nextDouble());
+    protected SpellParticle(World world, double d, double e, double f, double g, double h, double i) {
+        super(world, d, e, f, 0.5 - RANDOM.nextDouble(), h, 0.5 - RANDOM.nextDouble());
         this.velocityY *= 0.2F;
-        if (var8 == 0.0 && var12 == 0.0) {
+        if (g == 0.0 && i == 0.0) {
             this.velocityX *= 0.1F;
             this.velocityZ *= 0.1F;
         }
@@ -27,10 +27,10 @@ public class SpellParticle extends Particle {
     }
 
     @Override
-    public void render(BufferBuilder var1, Entity var2, float var3, float var4, float var5, float var6, float var7, float var8) {
-        float var9 = (this.age + var3) / this.lifetime * 32.0F;
-        var9 = MathHelper.clamp(var9, 0.0F, 1.0F);
-        super.render(var1, var2, var3, var4, var5, var6, var7, var8);
+    public void render(BufferBuilder bufferBuilder, Entity entity, float f, float g, float h, float i, float j, float k) {
+        float l = (this.age + f) / this.lifetime * 32.0F;
+        l = MathHelper.clamp(l, 0.0F, 1.0F);
+        super.render(bufferBuilder, entity, f, g, h, i, j, k);
     }
 
     @Override
@@ -59,8 +59,59 @@ public class SpellParticle extends Particle {
         }
     }
 
-    public void setMiscTexOffset(int var1) {
-        this.miscTexOffset = var1;
+    public void setMiscTexOffset(int i) {
+        this.miscTexOffset = i;
+    }
+
+    @Environment(EnvType.CLIENT)
+    public static class Factory implements ParticleFactory {
+        @Override
+        public Particle create(int i, World world, double d, double e, double f, double g, double h, double j, int... is) {
+            return new SpellParticle(world, d, e, f, g, h, j);
+        }
+    }
+
+    @Environment(EnvType.CLIENT)
+    public static class InstantFactory implements ParticleFactory {
+        @Override
+        public Particle create(int i, World world, double d, double e, double f, double g, double h, double j, int... is) {
+            Particle particle = new SpellParticle(world, d, e, f, g, h, j);
+            ((SpellParticle)particle).setMiscTexOffset(144);
+            return particle;
+        }
+    }
+
+    @Environment(EnvType.CLIENT)
+    public static class MobAmbientFactory implements ParticleFactory {
+        @Override
+        public Particle create(int i, World world, double d, double e, double f, double g, double h, double j, int... is) {
+            Particle particle = new SpellParticle(world, d, e, f, g, h, j);
+            particle.setAlpha(0.15F);
+            particle.setColor((float)g, (float)h, (float)j);
+            return particle;
+        }
+    }
+
+    @Environment(EnvType.CLIENT)
+    public static class MobFactory implements ParticleFactory {
+        @Override
+        public Particle create(int i, World world, double d, double e, double f, double g, double h, double j, int... is) {
+            Particle particle = new SpellParticle(world, d, e, f, g, h, j);
+            particle.setColor((float)g, (float)h, (float)j);
+            return particle;
+        }
+    }
+
+    @Environment(EnvType.CLIENT)
+    public static class WitchFactory implements ParticleFactory {
+        @Override
+        public Particle create(int i, World world, double d, double e, double f, double g, double h, double j, int... is) {
+            Particle particle = new SpellParticle(world, d, e, f, g, h, j);
+            ((SpellParticle)particle).setMiscTexOffset(144);
+            float k = world.random.nextFloat() * 0.5F + 0.35F;
+            particle.setColor(1.0F * k, 0.0F * k, 1.0F * k);
+            return particle;
+        }
     }
 }
 

@@ -1,5 +1,6 @@
 package net.minecraft.network.packet.s2c.play;
 
+import java.io.IOException;
 import net.fabricmc.api.EnvType;
 import net.fabricmc.api.Environment;
 import net.minecraft.client.network.handler.ClientPlayPacketHandler;
@@ -7,7 +8,7 @@ import net.minecraft.network.PacketByteBuf;
 import net.minecraft.network.packet.Packet;
 import net.minecraft.util.math.BlockPos;
 
-public class WorldEventS2CPacket implements Packet {
+public class WorldEventS2CPacket implements Packet<ClientPlayPacketHandler> {
     private int event;
     private BlockPos pos;
     private int data;
@@ -16,31 +17,31 @@ public class WorldEventS2CPacket implements Packet {
     public WorldEventS2CPacket() {
     }
 
-    public WorldEventS2CPacket(int var1, BlockPos var2, int var3, boolean var4) {
-        this.event = var1;
-        this.pos = var2;
-        this.data = var3;
-        this.global = var4;
+    public WorldEventS2CPacket(int i, BlockPos blockPos, int j, boolean bl) {
+        this.event = i;
+        this.pos = blockPos;
+        this.data = j;
+        this.global = bl;
     }
 
     @Override
-    public void read(PacketByteBuf var1) {
-        this.event = var1.readInt();
-        this.pos = var1.readBlockPos();
-        this.data = var1.readInt();
-        this.global = var1.readBoolean();
+    public void read(PacketByteBuf packetByteBuf) throws IOException {
+        this.event = packetByteBuf.readInt();
+        this.pos = packetByteBuf.readBlockPos();
+        this.data = packetByteBuf.readInt();
+        this.global = packetByteBuf.readBoolean();
     }
 
     @Override
-    public void write(PacketByteBuf var1) {
-        var1.writeInt(this.event);
-        var1.writeBlockPos(this.pos);
-        var1.writeInt(this.data);
-        var1.writeBoolean(this.global);
+    public void write(PacketByteBuf packetByteBuf) throws IOException {
+        packetByteBuf.writeInt(this.event);
+        packetByteBuf.writeBlockPos(this.pos);
+        packetByteBuf.writeInt(this.data);
+        packetByteBuf.writeBoolean(this.global);
     }
 
-    public void handle(ClientPlayPacketHandler var1) {
-        var1.handleWorldEvent(this);
+    public void handle(ClientPlayPacketHandler clientPlayPacketHandler) {
+        clientPlayPacketHandler.handleWorldEvent(this);
     }
 
     @Environment(EnvType.CLIENT)

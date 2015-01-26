@@ -13,42 +13,42 @@ import net.minecraft.world.World;
 
 public class PressurePlateBlock extends AbstractPressurePlateBlock {
     public static final BooleanProperty POWERED = BooleanProperty.of("powered");
-    private final PressurePlateBlock__ActivationRule rule;
+    private final PressurePlateBlock.ActivationRule rule;
 
-    protected PressurePlateBlock(Material var1, PressurePlateBlock__ActivationRule var2) {
-        super(var1);
+    protected PressurePlateBlock(Material material, PressurePlateBlock.ActivationRule activationRule) {
+        super(material);
         this.setDefaultState(this.stateDefinition.any().set(POWERED, false));
-        this.rule = var2;
+        this.rule = activationRule;
     }
 
     @Override
-    protected int getOutputSignal(BlockState var1) {
-        return var1.get(POWERED) ? 15 : 0;
+    protected int getOutputSignal(BlockState blockState) {
+        return blockState.get(POWERED) ? 15 : 0;
     }
 
     @Override
-    protected BlockState setOutputSignal(BlockState var1, int var2) {
-        return var1.set(POWERED, var2 > 0);
+    protected BlockState setOutputSignal(BlockState blockState, int i) {
+        return blockState.set(POWERED, i > 0);
     }
 
     @Override
-    protected int calculateOutputSignal(World var1, BlockPos var2) {
-        Box var3 = this.getActivationBounds(var2);
-        List var4;
+    protected int calculateOutputSignal(World world, BlockPos blockPos) {
+        Box box = this.getActivationBounds(blockPos);
+        List<? extends Entity> list;
         switch (this.rule) {
             case EVERYTHING:
-                var4 = var1.getEntities(null, var3);
+                list = world.getEntities(null, box);
                 break;
             case MOBS:
-                var4 = var1.getEntitiesOfType(LivingEntity.class, var3);
+                list = world.getEntitiesOfType(LivingEntity.class, box);
                 break;
             default:
                 return 0;
         }
 
-        if (!var4.isEmpty()) {
-            for (Entity var6 : var4) {
-                if (!var6.canAvoidTraps()) {
+        if (!list.isEmpty()) {
+            for (Entity entity : list) {
+                if (!entity.canAvoidTraps()) {
                     return 15;
                 }
             }
@@ -58,18 +58,23 @@ public class PressurePlateBlock extends AbstractPressurePlateBlock {
     }
 
     @Override
-    public BlockState getStateFromMetadata(int var1) {
-        return this.defaultState().set(POWERED, var1 == 1);
+    public BlockState getStateFromMetadata(int i) {
+        return this.defaultState().set(POWERED, i == 1);
     }
 
     @Override
-    public int getMetadataFromState(BlockState var1) {
-        return var1.get(POWERED) ? 1 : 0;
+    public int getMetadataFromState(BlockState blockState) {
+        return blockState.get(POWERED) ? 1 : 0;
     }
 
     @Override
     protected StateDefinition createStateDefinition() {
         return new StateDefinition(this, POWERED);
+    }
+
+    public enum ActivationRule {
+        EVERYTHING,
+        MOBS;
     }
 }
 

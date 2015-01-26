@@ -12,7 +12,7 @@ public class Achievements {
     public static int minRow;
     public static int maxColumn;
     public static int maxRow;
-    public static List ALL = Lists.newArrayList();
+    public static List<AchievementStat> ALL = Lists.newArrayList();
     public static AchievementStat OPEN_INVENTORY = new AchievementStat("achievement.openInventory", "openInventory", 0, 0, Items.BOOK, null)
         .setLocal()
         .register();

@@ -37,8 +37,8 @@ public class ChestBlockEntity extends InventoryBlockEntity implements Tickable, 
     }
 
     @Environment(EnvType.CLIENT)
-    public ChestBlockEntity(int var1) {
-        this.chestType = var1;
+    public ChestBlockEntity(int i) {
+        this.chestType = i;
     }
 
     @Override
@@ -47,48 +47,48 @@ public class ChestBlockEntity extends InventoryBlockEntity implements Tickable, 
     }
 
     @Override
-    public ItemStack getItem(int var1) {
-        return this.inventory[var1];
+    public ItemStack getItem(int i) {
+        return this.inventory[i];
     }
 
     @Override
-    public ItemStack removeItem(int var1, int var2) {
-        if (this.inventory[var1] != null) {
-            if (this.inventory[var1].size <= var2) {
-                ItemStack var4 = this.inventory[var1];
-                this.inventory[var1] = null;
+    public ItemStack removeItem(int i, int j) {
+        if (this.inventory[i] != null) {
+            if (this.inventory[i].size <= j) {
+                ItemStack itemStack = this.inventory[i];
+                this.inventory[i] = null;
                 this.markDirty();
-                return var4;
+                return itemStack;
             }
 
-            ItemStack var3 = this.inventory[var1].split(var2);
-            if (this.inventory[var1].size == 0) {
-                this.inventory[var1] = null;
+            ItemStack itemStack2 = this.inventory[i].split(j);
+            if (this.inventory[i].size == 0) {
+                this.inventory[i] = null;
             }
 
             this.markDirty();
-            return var3;
+            return itemStack2;
         } else {
             return null;
         }
     }
 
     @Override
-    public ItemStack removeItemQuietly(int var1) {
-        if (this.inventory[var1] != null) {
-            ItemStack var2 = this.inventory[var1];
-            this.inventory[var1] = null;
-            return var2;
+    public ItemStack removeItemQuietly(int i) {
+        if (this.inventory[i] != null) {
+            ItemStack itemStack = this.inventory[i];
+            this.inventory[i] = null;
+            return itemStack;
         } else {
             return null;
         }
     }
 
     @Override
-    public void setItem(int var1, ItemStack var2) {
-        this.inventory[var1] = var2;
-        if (var2 != null && var2.size > this.getMaxStackSize()) {
-            var2.size = this.getMaxStackSize();
+    public void setItem(int i, ItemStack itemStack) {
+        this.inventory[i] = itemStack;
+        if (itemStack != null && itemStack.size > this.getMaxStackSize()) {
+            itemStack.size = this.getMaxStackSize();
         }
 
         this.markDirty();
@@ -104,45 +104,45 @@ public class ChestBlockEntity extends InventoryBlockEntity implements Tickable, 
         return this.customName != null && this.customName.length() > 0;
     }
 
-    public void setCustomName(String var1) {
-        this.customName = var1;
+    public void setCustomName(String string) {
+        this.customName = string;
     }
 
     @Override
-    public void readNbt(NbtCompound var1) {
-        super.readNbt(var1);
-        NbtList var2 = var1.getList("Items", 10);
+    public void readNbt(NbtCompound nbtCompound) {
+        super.readNbt(nbtCompound);
+        NbtList nbtList = nbtCompound.getList("Items", 10);
         this.inventory = new ItemStack[this.getSize()];
-        if (var1.contains("CustomName", 8)) {
-            this.customName = var1.getString("CustomName");
+        if (nbtCompound.contains("CustomName", 8)) {
+            this.customName = nbtCompound.getString("CustomName");
         }
 
-        for (int var3 = 0; var3 < var2.size(); var3++) {
-            NbtCompound var4 = var2.getCompound(var3);
-            int var5 = var4.getByte("Slot") & 255;
-            if (var5 >= 0 && var5 < this.inventory.length) {
-                this.inventory[var5] = ItemStack.fromNbt(var4);
+        for (int i = 0; i < nbtList.size(); i++) {
+            NbtCompound nbtCompound2 = nbtList.getCompound(i);
+            int j = nbtCompound2.getByte("Slot") & 255;
+            if (j >= 0 && j < this.inventory.length) {
+                this.inventory[j] = ItemStack.fromNbt(nbtCompound2);
             }
         }
     }
 
     @Override
-    public void writeNbt(NbtCompound var1) {
-        super.writeNbt(var1);
-        NbtList var2 = new NbtList();
+    public void writeNbt(NbtCompound nbtCompound) {
+        super.writeNbt(nbtCompound);
+        NbtList nbtList = new NbtList();
 
-        for (int var3 = 0; var3 < this.inventory.length; var3++) {
-            if (this.inventory[var3] != null) {
-                NbtCompound var4 = new NbtCompound();
-                var4.putByte("Slot", (byte)var3);
-                this.inventory[var3].writeNbt(var4);
-                var2.addElement(var4);
+        for (int i = 0; i < this.inventory.length; i++) {
+            if (this.inventory[i] != null) {
+                NbtCompound nbtCompound2 = new NbtCompound();
+                nbtCompound2.putByte("Slot", (byte)i);
+                this.inventory[i].writeNbt(nbtCompound2);
+                nbtList.addElement(nbtCompound2);
             }
         }
 
-        var1.put("Items", var2);
+        nbtCompound.put("Items", nbtList);
         if (this.hasCustomName()) {
-            var1.putString("CustomName", this.customName);
+            nbtCompound.putString("CustomName", this.customName);
         }
     }
 
@@ -152,10 +152,10 @@ public class ChestBlockEntity extends InventoryBlockEntity implements Tickable, 
     }
 
     @Override
-    public boolean isValid(PlayerEntity var1) {
+    public boolean isValid(PlayerEntity playerEntity) {
         return this.world.getBlockEntity(this.pos) != this
             ? false
-            : !(var1.squaredDistanceTo(this.pos.getX() + 0.5, this.pos.getY() + 0.5, this.pos.getZ() + 0.5) > 64.0);
+            : !(playerEntity.squaredDistanceTo(this.pos.getX() + 0.5, this.pos.getY() + 0.5, this.pos.getZ() + 0.5) > 64.0);
     }
 
     @Override
@@ -164,28 +164,28 @@ public class ChestBlockEntity extends InventoryBlockEntity implements Tickable, 
         this.doubleChest = false;
     }
 
-    private void combineWithNeighbor(ChestBlockEntity var1, Direction var2) {
-        if (var1.isRemoved()) {
+    private void combineWithNeighbor(ChestBlockEntity chestBlockEntity, Direction direction) {
+        if (chestBlockEntity.isRemoved()) {
             this.doubleChest = false;
         } else if (this.doubleChest) {
-            switch (var2) {
+            switch (direction) {
                 case NORTH:
-                    if (this.northNeighbor != var1) {
+                    if (this.northNeighbor != chestBlockEntity) {
                         this.doubleChest = false;
                     }
                     break;
                 case SOUTH:
-                    if (this.southNeighbor != var1) {
+                    if (this.southNeighbor != chestBlockEntity) {
                         this.doubleChest = false;
                     }
                     break;
                 case EAST:
-                    if (this.eastNeighbor != var1) {
+                    if (this.eastNeighbor != chestBlockEntity) {
                         this.doubleChest = false;
                     }
                     break;
                 case WEST:
-                    if (this.westNeighbor != var1) {
+                    if (this.westNeighbor != chestBlockEntity) {
                         this.doubleChest = false;
                     }
             }
@@ -202,45 +202,44 @@ public class ChestBlockEntity extends InventoryBlockEntity implements Tickable, 
         }
     }
 
-    protected ChestBlockEntity findNeighborChest(Direction var1) {
-        BlockPos var2 = this.pos.offset(var1);
-        if (this.isChestOfSameType(var2)) {
-            BlockEntity var3 = this.world.getBlockEntity(var2);
-            if (var3 instanceof ChestBlockEntity) {
-                ChestBlockEntity var4 = (ChestBlockEntity)var3;
-                var4.combineWithNeighbor(this, var1.getOpposite());
-                return var4;
+    protected ChestBlockEntity findNeighborChest(Direction direction) {
+        BlockPos blockPos = this.pos.offset(direction);
+        if (this.isChestOfSameType(blockPos)) {
+            BlockEntity blockEntity = this.world.getBlockEntity(blockPos);
+            if (blockEntity instanceof ChestBlockEntity) {
+                ChestBlockEntity chestBlockEntity = (ChestBlockEntity)blockEntity;
+                chestBlockEntity.combineWithNeighbor(this, direction.getOpposite());
+                return chestBlockEntity;
             }
         }
 
         return null;
     }
 
-    private boolean isChestOfSameType(BlockPos var1) {
+    private boolean isChestOfSameType(BlockPos blockPos) {
         if (this.world == null) {
             return false;
         }
 
-        Block var2 = this.world.getBlockState(var1).getBlock();
-        return var2 instanceof ChestBlock && ((ChestBlock)var2).type == this.getChestType();
+        Block block = this.world.getBlockState(blockPos).getBlock();
+        return block instanceof ChestBlock && ((ChestBlock)block).type == this.getChestType();
     }
 
     @Override
     public void tick() {
         this.updateShape();
-        int var1 = this.pos.getX();
-        int var2 = this.pos.getY();
-        int var3 = this.pos.getZ();
+        int i = this.pos.getX();
+        int j = this.pos.getY();
+        int k = this.pos.getZ();
         this.ticks++;
-        if (!this.world.isClient && this.viewerCount != 0 && (this.ticks + var1 + var2 + var3) % 200 == 0) {
+        if (!this.world.isClient && this.viewerCount != 0 && (this.ticks + i + j + k) % 200 == 0) {
             this.viewerCount = 0;
-            float var4 = 5.0F;
+            float f = 5.0F;
 
-            for (PlayerEntity var7 : this.world
-                .getEntitiesOfType(PlayerEntity.class, new Box(var1 - var4, var2 - var4, var3 - var4, var1 + 1 + var4, var2 + 1 + var4, var3 + 1 + var4))) {
-                if (var7.menu instanceof ChestMenu) {
-                    Inventory var8 = ((ChestMenu)var7.menu).getChest();
-                    if (var8 == this || var8 instanceof DoubleInventory && ((DoubleInventory)var8).contains(this)) {
+            for (PlayerEntity playerEntity : this.world.getEntitiesOfType(PlayerEntity.class, new Box(i - f, j - f, k - f, i + 1 + f, j + 1 + f, k + 1 + f))) {
+                if (playerEntity.menu instanceof ChestMenu) {
+                    Inventory inventory = ((ChestMenu)playerEntity.menu).getChest();
+                    if (inventory == this || inventory instanceof DoubleInventory && ((DoubleInventory)inventory).contains(this)) {
                         this.viewerCount++;
                     }
                 }
@@ -248,46 +247,46 @@ public class ChestBlockEntity extends InventoryBlockEntity implements Tickable, 
         }
 
         this.lastAnimationProgress = this.animationProgress;
-        float var11 = 0.1F;
+        float g = 0.1F;
         if (this.viewerCount > 0 && this.animationProgress == 0.0F && this.northNeighbor == null && this.westNeighbor == null) {
-            double var12 = var1 + 0.5;
-            double var15 = var3 + 0.5;
+            double d = i + 0.5;
+            double e = k + 0.5;
             if (this.southNeighbor != null) {
-                var15 += 0.5;
+                e += 0.5;
             }
 
             if (this.eastNeighbor != null) {
-                var12 += 0.5;
+                d += 0.5;
             }
 
-            this.world.playSound(var12, var2 + 0.5, var15, "random.chestopen", 0.5F, this.world.random.nextFloat() * 0.1F + 0.9F);
+            this.world.playSound(d, j + 0.5, e, "random.chestopen", 0.5F, this.world.random.nextFloat() * 0.1F + 0.9F);
         }
 
         if (this.viewerCount == 0 && this.animationProgress > 0.0F || this.viewerCount > 0 && this.animationProgress < 1.0F) {
-            float var13 = this.animationProgress;
+            float h = this.animationProgress;
             if (this.viewerCount > 0) {
-                this.animationProgress += var11;
+                this.animationProgress += g;
             } else {
-                this.animationProgress -= var11;
+                this.animationProgress -= g;
             }
 
             if (this.animationProgress > 1.0F) {
                 this.animationProgress = 1.0F;
             }
 
-            float var14 = 0.5F;
-            if (this.animationProgress < var14 && var13 >= var14 && this.northNeighbor == null && this.westNeighbor == null) {
-                double var16 = var1 + 0.5;
-                double var9 = var3 + 0.5;
+            float l = 0.5F;
+            if (this.animationProgress < l && h >= l && this.northNeighbor == null && this.westNeighbor == null) {
+                double m = i + 0.5;
+                double n = k + 0.5;
                 if (this.southNeighbor != null) {
-                    var9 += 0.5;
+                    n += 0.5;
                 }
 
                 if (this.eastNeighbor != null) {
-                    var16 += 0.5;
+                    m += 0.5;
                 }
 
-                this.world.playSound(var16, var2 + 0.5, var9, "random.chestclosed", 0.5F, this.world.random.nextFloat() * 0.1F + 0.9F);
+                this.world.playSound(m, j + 0.5, n, "random.chestclosed", 0.5F, this.world.random.nextFloat() * 0.1F + 0.9F);
             }
 
             if (this.animationProgress < 0.0F) {
@@ -297,18 +296,18 @@ public class ChestBlockEntity extends InventoryBlockEntity implements Tickable, 
     }
 
     @Override
-    public boolean doEvent(int var1, int var2) {
-        if (var1 == 1) {
-            this.viewerCount = var2;
+    public boolean doEvent(int i, int j) {
+        if (i == 1) {
+            this.viewerCount = j;
             return true;
         } else {
-            return super.doEvent(var1, var2);
+            return super.doEvent(i, j);
         }
     }
 
     @Override
-    public void onOpen(PlayerEntity var1) {
-        if (!var1.isSpectator()) {
+    public void onOpen(PlayerEntity playerEntity) {
+        if (!playerEntity.isSpectator()) {
             if (this.viewerCount < 0) {
                 this.viewerCount = 0;
             }
@@ -321,8 +320,8 @@ public class ChestBlockEntity extends InventoryBlockEntity implements Tickable, 
     }
 
     @Override
-    public void onClose(PlayerEntity var1) {
-        if (!var1.isSpectator() && this.getBlock() instanceof ChestBlock) {
+    public void onClose(PlayerEntity playerEntity) {
+        if (!playerEntity.isSpectator() && this.getBlock() instanceof ChestBlock) {
             this.viewerCount--;
             this.world.addBlockEvent(this.pos, this.getBlock(), 1, this.viewerCount);
             this.world.updateNeighbors(this.pos, this.getBlock());
@@ -331,7 +330,7 @@ public class ChestBlockEntity extends InventoryBlockEntity implements Tickable, 
     }
 
     @Override
-    public boolean isItemAllowed(int var1, ItemStack var2) {
+    public boolean isItemAllowed(int i, ItemStack itemStack) {
         return true;
     }
 
@@ -360,17 +359,17 @@ public class ChestBlockEntity extends InventoryBlockEntity implements Tickable, 
     }
 
     @Override
-    public InventoryMenu createMenu(PlayerInventory var1, PlayerEntity var2) {
-        return new ChestMenu(var1, this, var2);
+    public InventoryMenu createMenu(PlayerInventory playerInventory, PlayerEntity playerEntity) {
+        return new ChestMenu(playerInventory, this, playerEntity);
     }
 
     @Override
-    public int getData(int var1) {
+    public int getData(int i) {
         return 0;
     }
 
     @Override
-    public void setData(int var1, int var2) {
+    public void setData(int i, int j) {
     }
 
     @Override
@@ -380,8 +379,8 @@ public class ChestBlockEntity extends InventoryBlockEntity implements Tickable, 
 
     @Override
     public void clear() {
-        for (int var1 = 0; var1 < this.inventory.length; var1++) {
-            this.inventory[var1] = null;
+        for (int i = 0; i < this.inventory.length; i++) {
+            this.inventory[i] = null;
         }
     }
 }

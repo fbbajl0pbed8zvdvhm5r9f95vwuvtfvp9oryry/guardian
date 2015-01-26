@@ -19,16 +19,16 @@ public class MineralRecipes {
         {Blocks.SLIME, new ItemStack(Items.SLIME_BALL, 9)}
     };
 
-    public void register(CraftingManager var1) {
-        for (int var2 = 0; var2 < this.recipes.length; var2++) {
-            Block var3 = (Block)this.recipes[var2][0];
-            ItemStack var4 = (ItemStack)this.recipes[var2][1];
-            var1.registerShaped(new ItemStack(var3), "###", "###", "###", '#', var4);
-            var1.registerShaped(var4, "#", '#', var3);
+    public void register(CraftingManager craftingManager) {
+        for (int i = 0; i < this.recipes.length; i++) {
+            Block block = (Block)this.recipes[i][0];
+            ItemStack itemStack = (ItemStack)this.recipes[i][1];
+            craftingManager.registerShaped(new ItemStack(block), "###", "###", "###", '#', itemStack);
+            craftingManager.registerShaped(itemStack, "#", '#', block);
         }
 
-        var1.registerShaped(new ItemStack(Items.GOLD_INGOT), "###", "###", "###", '#', Items.GOLD_NUGGET);
-        var1.registerShaped(new ItemStack(Items.GOLD_NUGGET, 9), "#", '#', Items.GOLD_INGOT);
+        craftingManager.registerShaped(new ItemStack(Items.GOLD_INGOT), "###", "###", "###", '#', Items.GOLD_NUGGET);
+        craftingManager.registerShaped(new ItemStack(Items.GOLD_NUGGET, 9), "#", '#', Items.GOLD_INGOT);
     }
 }
 

@@ -8,9 +8,9 @@ public class TexturePos {
     public final int u;
     public final int v;
 
-    public TexturePos(int var1, int var2) {
-        this.u = var1;
-        this.v = var2;
+    public TexturePos(int i, int j) {
+        this.u = i;
+        this.v = j;
     }
 }
 

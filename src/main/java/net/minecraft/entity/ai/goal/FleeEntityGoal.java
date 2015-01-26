@@ -11,58 +11,62 @@ import net.minecraft.entity.ai.pathing.PathNavigation;
 import net.minecraft.entity.living.mob.PathFinderMobEntity;
 import net.minecraft.util.math.Vec3d;
 
-public class FleeEntityGoal extends Goal {
-    private final Predicate entityFilter = new FleeEntityGoal__08596603(this);
+public class FleeEntityGoal<T extends Entity> extends Goal {
+    private final Predicate<Entity> entityFilter = new Predicate<Entity>() {
+        public boolean apply(Entity entity) {
+            return entity.isAlive() && FleeEntityGoal.this.mob.getMobVisibilityCache().canSee(entity);
+        }
+    };
     protected PathFinderMobEntity mob;
     private double speedWhenFar;
     private double speedWhenClose;
-    protected Entity target;
+    protected T target;
     private float range;
     private Path path;
     private PathNavigation navigation;
-    private Class targetType;
-    private Predicate targetFilter;
+    private Class<T> targetType;
+    private Predicate<? super T> targetFilter;
 
-    public FleeEntityGoal(PathFinderMobEntity var1, Class var2, float var3, double var4, double var6) {
-        this(var1, var2, Predicates.alwaysTrue(), var3, var4, var6);
+    public FleeEntityGoal(PathFinderMobEntity pathFinderMobEntity, Class<T> class_, float f, double d, double e) {
+        this(pathFinderMobEntity, class_, Predicates.alwaysTrue(), f, d, e);
     }
 
-    public FleeEntityGoal(PathFinderMobEntity var1, Class var2, Predicate var3, float var4, double var5, double var7) {
-        this.mob = var1;
-        this.targetType = var2;
-        this.targetFilter = var3;
-        this.range = var4;
-        this.speedWhenFar = var5;
-        this.speedWhenClose = var7;
-        this.navigation = var1.getNavigation();
+    public FleeEntityGoal(PathFinderMobEntity pathFinderMobEntity, Class<T> class_, Predicate<? super T> predicate, float f, double d, double e) {
+        this.mob = pathFinderMobEntity;
+        this.targetType = class_;
+        this.targetFilter = predicate;
+        this.range = f;
+        this.speedWhenFar = d;
+        this.speedWhenClose = e;
+        this.navigation = pathFinderMobEntity.getNavigation();
         this.setControls(1);
     }
 
     @Override
     public boolean canStart() {
-        List var1 = this.mob
+        List<T> list = this.mob
             .world
             .getEntitiesOfType(
                 this.targetType,
                 this.mob.getShape().grown(this.range, 3.0, this.range),
                 Predicates.and(EntityFilter.NOT_SPECTATOR, this.entityFilter, this.targetFilter)
             );
-        if (var1.isEmpty()) {
+        if (list.isEmpty()) {
             return false;
         }
 
-        this.target = (Entity)var1.get(0);
-        Vec3d var2 = TargetFinder.getTargetAwayFromEntity(this.mob, 16, 7, new Vec3d(this.target.x, this.target.y, this.target.z));
-        if (var2 == null) {
+        this.target = list.get(0);
+        Vec3d vec3d = TargetFinder.getTargetAwayFromEntity(this.mob, 16, 7, new Vec3d(this.target.x, this.target.y, this.target.z));
+        if (vec3d == null) {
             return false;
         }
 
-        if (this.target.squaredDistanceTo(var2.x, var2.y, var2.z) < this.target.squaredDistanceTo(this.mob)) {
+        if (this.target.squaredDistanceTo(vec3d.x, vec3d.y, vec3d.z) < this.target.squaredDistanceTo(this.mob)) {
             return false;
         }
 
-        this.path = this.navigation.findPath(var2.x, var2.y, var2.z);
-        return this.path == null ? false : this.path.isOnTarget(var2);
+        this.path = this.navigation.findPath(vec3d.x, vec3d.y, vec3d.z);
+        return this.path == null ? false : this.path.isOnTarget(vec3d);
     }
 
     @Override

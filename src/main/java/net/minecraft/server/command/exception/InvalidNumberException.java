@@ -5,8 +5,8 @@ public class InvalidNumberException extends CommandException {
         this("commands.generic.num.invalid");
     }
 
-    public InvalidNumberException(String var1, Object... var2) {
-        super(var1, var2);
+    public InvalidNumberException(String string, Object... objects) {
+        super(string, objects);
     }
 }
 

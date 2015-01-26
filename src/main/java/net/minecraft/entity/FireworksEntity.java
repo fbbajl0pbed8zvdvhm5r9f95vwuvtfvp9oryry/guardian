@@ -12,8 +12,8 @@ public class FireworksEntity extends Entity {
     private int age;
     private int maxAge;
 
-    public FireworksEntity(World var1) {
-        super(var1);
+    public FireworksEntity(World world) {
+        super(world);
         this.setSize(0.25F, 0.25F);
     }
 
@@ -24,29 +24,29 @@ public class FireworksEntity extends Entity {
 
     @Environment(EnvType.CLIENT)
     @Override
-    public boolean shouldRender(double var1) {
-        return var1 < 4096.0;
+    public boolean shouldRender(double d) {
+        return d < 4096.0;
     }
 
-    public FireworksEntity(World var1, double var2, double var4, double var6, ItemStack var8) {
-        super(var1);
+    public FireworksEntity(World world, double d, double e, double f, ItemStack itemStack) {
+        super(world);
         this.age = 0;
         this.setSize(0.25F, 0.25F);
-        this.setPosition(var2, var4, var6);
-        byte var9 = 1;
-        if (var8 != null && var8.hasNbt()) {
-            this.syncedData.update(8, var8);
-            NbtCompound var10 = var8.getNbt();
-            NbtCompound var11 = var10.getCompound("Fireworks");
-            if (var11 != null) {
-                var9 += var11.getByte("Flight");
+        this.setPosition(d, e, f);
+        int i = 1;
+        if (itemStack != null && itemStack.hasNbt()) {
+            this.syncedData.update(8, itemStack);
+            NbtCompound nbtCompound = itemStack.getNbt();
+            NbtCompound nbtCompound2 = nbtCompound.getCompound("Fireworks");
+            if (nbtCompound2 != null) {
+                i += nbtCompound2.getByte("Flight");
             }
         }
 
         this.velocityX = this.random.nextGaussian() * 0.001;
         this.velocityZ = this.random.nextGaussian() * 0.001;
         this.velocityY = 0.05;
-        this.maxAge = 10 * var9 + this.random.nextInt(6) + this.random.nextInt(7);
+        this.maxAge = 10 * i + this.random.nextInt(6) + this.random.nextInt(7);
     }
 
     @Override
@@ -59,9 +59,9 @@ public class FireworksEntity extends Entity {
         this.velocityZ *= 1.15;
         this.velocityY += 0.04;
         this.move(this.velocityX, this.velocityY, this.velocityZ);
-        float var1 = MathHelper.sqrt(this.velocityX * this.velocityX + this.velocityZ * this.velocityZ);
+        float f = MathHelper.sqrt(this.velocityX * this.velocityX + this.velocityZ * this.velocityZ);
         this.yaw = (float)(MathHelper.fastAtan2(this.velocityX, this.velocityZ) * 180.0 / (float) Math.PI);
-        this.pitch = (float)(MathHelper.fastAtan2(this.velocityY, var1) * 180.0 / (float) Math.PI);
+        this.pitch = (float)(MathHelper.fastAtan2(this.velocityY, f) * 180.0 / (float) Math.PI);
 
         while (this.pitch - this.lastPitch < -180.0F) {
             this.lastPitch -= 360.0F;
@@ -107,61 +107,61 @@ public class FireworksEntity extends Entity {
 
     @Environment(EnvType.CLIENT)
     @Override
-    public void lerpVelocity(double var1, double var3, double var5) {
-        this.velocityX = var1;
-        this.velocityY = var3;
-        this.velocityZ = var5;
+    public void lerpVelocity(double d, double e, double f) {
+        this.velocityX = d;
+        this.velocityY = e;
+        this.velocityZ = f;
         if (this.lastPitch == 0.0F && this.lastYaw == 0.0F) {
-            float var7 = MathHelper.sqrt(var1 * var1 + var5 * var5);
-            this.lastYaw = this.yaw = (float)(MathHelper.fastAtan2(var1, var5) * 180.0 / (float) Math.PI);
-            this.lastPitch = this.pitch = (float)(MathHelper.fastAtan2(var3, var7) * 180.0 / (float) Math.PI);
+            float g = MathHelper.sqrt(d * d + f * f);
+            this.lastYaw = this.yaw = (float)(MathHelper.fastAtan2(d, f) * 180.0 / (float) Math.PI);
+            this.lastPitch = this.pitch = (float)(MathHelper.fastAtan2(e, g) * 180.0 / (float) Math.PI);
         }
     }
 
     @Environment(EnvType.CLIENT)
     @Override
-    public void doEvent(byte var1) {
-        if (var1 == 17 && this.world.isClient) {
-            ItemStack var2 = this.syncedData.getItem(8);
-            NbtCompound var3 = null;
-            if (var2 != null && var2.hasNbt()) {
-                var3 = var2.getNbt().getCompound("Fireworks");
+    public void doEvent(byte b) {
+        if (b == 17 && this.world.isClient) {
+            ItemStack itemStack = this.syncedData.getItem(8);
+            NbtCompound nbtCompound = null;
+            if (itemStack != null && itemStack.hasNbt()) {
+                nbtCompound = itemStack.getNbt().getCompound("Fireworks");
             }
 
-            this.world.addFireworksParticle(this.x, this.y, this.z, this.velocityX, this.velocityY, this.velocityZ, var3);
+            this.world.addFireworksParticle(this.x, this.y, this.z, this.velocityX, this.velocityY, this.velocityZ, nbtCompound);
         }
 
-        super.doEvent(var1);
+        super.doEvent(b);
     }
 
     @Override
-    public void writeCustomNbt(NbtCompound var1) {
-        var1.putInt("Life", this.age);
-        var1.putInt("LifeTime", this.maxAge);
-        ItemStack var2 = this.syncedData.getItem(8);
-        if (var2 != null) {
-            NbtCompound var3 = new NbtCompound();
-            var2.writeNbt(var3);
-            var1.put("FireworksItem", var3);
+    public void writeCustomNbt(NbtCompound nbtCompound) {
+        nbtCompound.putInt("Life", this.age);
+        nbtCompound.putInt("LifeTime", this.maxAge);
+        ItemStack itemStack = this.syncedData.getItem(8);
+        if (itemStack != null) {
+            NbtCompound nbtCompound2 = new NbtCompound();
+            itemStack.writeNbt(nbtCompound2);
+            nbtCompound.put("FireworksItem", nbtCompound2);
         }
     }
 
     @Override
-    public void readCustomNbt(NbtCompound var1) {
-        this.age = var1.getInt("Life");
-        this.maxAge = var1.getInt("LifeTime");
-        NbtCompound var2 = var1.getCompound("FireworksItem");
-        if (var2 != null) {
-            ItemStack var3 = ItemStack.fromNbt(var2);
-            if (var3 != null) {
-                this.syncedData.update(8, var3);
+    public void readCustomNbt(NbtCompound nbtCompound) {
+        this.age = nbtCompound.getInt("Life");
+        this.maxAge = nbtCompound.getInt("LifeTime");
+        NbtCompound nbtCompound2 = nbtCompound.getCompound("FireworksItem");
+        if (nbtCompound2 != null) {
+            ItemStack itemStack = ItemStack.fromNbt(nbtCompound2);
+            if (itemStack != null) {
+                this.syncedData.update(8, itemStack);
             }
         }
     }
 
     @Override
-    public float getBrightness(float var1) {
-        return super.getBrightness(var1);
+    public float getBrightness(float f) {
+        return super.getBrightness(f);
     }
 
     @Override
@@ -171,8 +171,8 @@ public class FireworksEntity extends Entity {
 
     @Environment(EnvType.CLIENT)
     @Override
-    public int getLightLevel(float var1) {
-        return super.getLightLevel(var1);
+    public int getLightLevel(float f) {
+        return super.getLightLevel(f);
     }
 }
 

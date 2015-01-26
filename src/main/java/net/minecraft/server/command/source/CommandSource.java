@@ -25,6 +25,6 @@ public interface CommandSource {
 
     boolean sendCommandSuccessToOps();
 
-    void addResult(CommandResults__Type commandResults__Type, int i);
+    void addResult(CommandResults.Type type, int i);
 }
 

@@ -6,48 +6,75 @@ import java.io.IOException;
 import java.util.List;
 import net.fabricmc.api.EnvType;
 import net.fabricmc.api.Environment;
+import org.apache.commons.lang3.StringUtils;
 
 @Environment(EnvType.CLIENT)
 public class ChainedJsonException extends IOException {
-    private final List entries = Lists.newArrayList();
+    private final List<ChainedJsonException.Entry> entries = Lists.newArrayList();
     private final String message;
 
-    public ChainedJsonException(String var1) {
-        this.entries.add(new ChainedJsonException__Entry(null));
-        this.message = var1;
+    public ChainedJsonException(String string) {
+        this.entries.add(new ChainedJsonException.Entry());
+        this.message = string;
     }
 
-    public ChainedJsonException(String var1, Throwable var2) {
-        super(var2);
-        this.entries.add(new ChainedJsonException__Entry(null));
-        this.message = var1;
+    public ChainedJsonException(String string, Throwable throwable) {
+        super(throwable);
+        this.entries.add(new ChainedJsonException.Entry());
+        this.message = string;
     }
 
-    public void prependJsonKey(String var1) {
-        ChainedJsonException__Entry.m_39762036((ChainedJsonException__Entry)this.entries.get(0), var1);
+    public void prependJsonKey(String string) {
+        this.entries.get(0).addJsonKey(string);
     }
 
-    public void setFileNameAndFlush(String var1) {
-        ChainedJsonException__Entry.m_50687675((ChainedJsonException__Entry)this.entries.get(0), var1);
-        this.entries.add(0, new ChainedJsonException__Entry(null));
+    public void setFileNameAndFlush(String string) {
+        this.entries.get(0).fileName = string;
+        this.entries.add(0, new ChainedJsonException.Entry());
     }
 
     @Override
     public String getMessage() {
-        return "Invalid " + ((ChainedJsonException__Entry)this.entries.get(this.entries.size() - 1)).toString() + ": " + this.message;
+        return "Invalid " + this.entries.get(this.entries.size() - 1).toString() + ": " + this.message;
     }
 
-    public static ChainedJsonException forException(Exception var0) {
-        if (var0 instanceof ChainedJsonException) {
-            return (ChainedJsonException)var0;
+    public static ChainedJsonException forException(Exception exception) {
+        if (exception instanceof ChainedJsonException) {
+            return (ChainedJsonException)exception;
         }
 
-        String var1 = var0.getMessage();
-        if (var0 instanceof FileNotFoundException) {
-            var1 = "File not found";
+        String string = exception.getMessage();
+        if (exception instanceof FileNotFoundException) {
+            string = "File not found";
         }
 
-        return new ChainedJsonException(var1, var0);
+        return new ChainedJsonException(string, exception);
+    }
+
+    @Environment(EnvType.CLIENT)
+    public static class Entry {
+        private String fileName = null;
+        private final List<String> jsonKeys = Lists.newArrayList();
+
+        private Entry() {
+        }
+
+        private void addJsonKey(String string) {
+            this.jsonKeys.add(0, string);
+        }
+
+        public String getJsonKeys() {
+            return StringUtils.join(this.jsonKeys, "->");
+        }
+
+        @Override
+        public String toString() {
+            if (this.fileName != null) {
+                return !this.jsonKeys.isEmpty() ? this.fileName + " " + this.getJsonKeys() : this.fileName;
+            } else {
+                return !this.jsonKeys.isEmpty() ? "(Unknown file) " + this.getJsonKeys() : "(Unknown file)";
+            }
+        }
     }
 }
 

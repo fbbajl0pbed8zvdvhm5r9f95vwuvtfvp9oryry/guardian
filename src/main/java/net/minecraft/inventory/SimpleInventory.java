@@ -14,78 +14,78 @@ public class SimpleInventory implements Inventory {
     private String name;
     private int size;
     private ItemStack[] items;
-    private List listeners;
+    private List<InventoryListener> listeners;
     private boolean hasCustomName;
 
-    public SimpleInventory(String var1, boolean var2, int var3) {
-        this.name = var1;
-        this.hasCustomName = var2;
-        this.size = var3;
-        this.items = new ItemStack[var3];
+    public SimpleInventory(String string, boolean bl, int i) {
+        this.name = string;
+        this.hasCustomName = bl;
+        this.size = i;
+        this.items = new ItemStack[i];
     }
 
     @Environment(EnvType.CLIENT)
-    public SimpleInventory(Text var1, int var2) {
-        this(var1.getString(), true, var2);
+    public SimpleInventory(Text text, int i) {
+        this(text.getString(), true, i);
     }
 
-    public void addListener(InventoryListener var1) {
+    public void addListener(InventoryListener inventoryListener) {
         if (this.listeners == null) {
             this.listeners = Lists.newArrayList();
         }
 
-        this.listeners.add(var1);
+        this.listeners.add(inventoryListener);
     }
 
-    public void removeListener(InventoryListener var1) {
-        this.listeners.remove(var1);
-    }
-
-    @Override
-    public ItemStack getItem(int var1) {
-        return var1 >= 0 && var1 < this.items.length ? this.items[var1] : null;
+    public void removeListener(InventoryListener inventoryListener) {
+        this.listeners.remove(inventoryListener);
     }
 
     @Override
-    public ItemStack removeItem(int var1, int var2) {
-        if (this.items[var1] != null) {
-            if (this.items[var1].size <= var2) {
-                ItemStack var4 = this.items[var1];
-                this.items[var1] = null;
+    public ItemStack getItem(int i) {
+        return i >= 0 && i < this.items.length ? this.items[i] : null;
+    }
+
+    @Override
+    public ItemStack removeItem(int i, int j) {
+        if (this.items[i] != null) {
+            if (this.items[i].size <= j) {
+                ItemStack itemStack = this.items[i];
+                this.items[i] = null;
                 this.markDirty();
-                return var4;
+                return itemStack;
             }
 
-            ItemStack var3 = this.items[var1].split(var2);
-            if (this.items[var1].size == 0) {
-                this.items[var1] = null;
+            ItemStack itemStack2 = this.items[i].split(j);
+            if (this.items[i].size == 0) {
+                this.items[i] = null;
             }
 
             this.markDirty();
-            return var3;
+            return itemStack2;
         } else {
             return null;
         }
     }
 
-    public ItemStack addItem(ItemStack var1) {
-        ItemStack var2 = var1.copy();
+    public ItemStack addItem(ItemStack itemStack) {
+        ItemStack itemStack2 = itemStack.copy();
 
-        for (int var3 = 0; var3 < this.size; var3++) {
-            ItemStack var4 = this.getItem(var3);
-            if (var4 == null) {
-                this.setItem(var3, var2);
+        for (int i = 0; i < this.size; i++) {
+            ItemStack itemStack3 = this.getItem(i);
+            if (itemStack3 == null) {
+                this.setItem(i, itemStack2);
                 this.markDirty();
                 return null;
             }
 
-            if (ItemStack.matchesItem(var4, var2)) {
-                int var5 = Math.min(this.getMaxStackSize(), var4.getMaxSize());
-                int var6 = Math.min(var2.size, var5 - var4.size);
-                if (var6 > 0) {
-                    var4.size += var6;
-                    var2.size -= var6;
-                    if (var2.size <= 0) {
+            if (ItemStack.matchesItem(itemStack3, itemStack2)) {
+                int j = Math.min(this.getMaxStackSize(), itemStack3.getMaxSize());
+                int k = Math.min(itemStack2.size, j - itemStack3.size);
+                if (k > 0) {
+                    itemStack3.size += k;
+                    itemStack2.size -= k;
+                    if (itemStack2.size <= 0) {
                         this.markDirty();
                         return null;
                     }
@@ -93,29 +93,29 @@ public class SimpleInventory implements Inventory {
             }
         }
 
-        if (var2.size != var1.size) {
+        if (itemStack2.size != itemStack.size) {
             this.markDirty();
         }
 
-        return var2;
+        return itemStack2;
     }
 
     @Override
-    public ItemStack removeItemQuietly(int var1) {
-        if (this.items[var1] != null) {
-            ItemStack var2 = this.items[var1];
-            this.items[var1] = null;
-            return var2;
+    public ItemStack removeItemQuietly(int i) {
+        if (this.items[i] != null) {
+            ItemStack itemStack = this.items[i];
+            this.items[i] = null;
+            return itemStack;
         } else {
             return null;
         }
     }
 
     @Override
-    public void setItem(int var1, ItemStack var2) {
-        this.items[var1] = var2;
-        if (var2 != null && var2.size > this.getMaxStackSize()) {
-            var2.size = this.getMaxStackSize();
+    public void setItem(int i, ItemStack itemStack) {
+        this.items[i] = itemStack;
+        if (itemStack != null && itemStack.size > this.getMaxStackSize()) {
+            itemStack.size = this.getMaxStackSize();
         }
 
         this.markDirty();
@@ -136,9 +136,9 @@ public class SimpleInventory implements Inventory {
         return this.hasCustomName;
     }
 
-    public void setCustomName(String var1) {
+    public void setCustomName(String string) {
         this.hasCustomName = true;
-        this.name = var1;
+        this.name = string;
     }
 
     @Override
@@ -154,37 +154,37 @@ public class SimpleInventory implements Inventory {
     @Override
     public void markDirty() {
         if (this.listeners != null) {
-            for (int var1 = 0; var1 < this.listeners.size(); var1++) {
-                ((InventoryListener)this.listeners.get(var1)).onInventoryChanged(this);
+            for (int i = 0; i < this.listeners.size(); i++) {
+                this.listeners.get(i).onInventoryChanged(this);
             }
         }
     }
 
     @Override
-    public boolean isValid(PlayerEntity var1) {
+    public boolean isValid(PlayerEntity playerEntity) {
         return true;
     }
 
     @Override
-    public void onOpen(PlayerEntity var1) {
+    public void onOpen(PlayerEntity playerEntity) {
     }
 
     @Override
-    public void onClose(PlayerEntity var1) {
+    public void onClose(PlayerEntity playerEntity) {
     }
 
     @Override
-    public boolean isItemAllowed(int var1, ItemStack var2) {
+    public boolean isItemAllowed(int i, ItemStack itemStack) {
         return true;
     }
 
     @Override
-    public int getData(int var1) {
+    public int getData(int i) {
         return 0;
     }
 
     @Override
-    public void setData(int var1, int var2) {
+    public void setData(int i, int j) {
     }
 
     @Override
@@ -194,8 +194,8 @@ public class SimpleInventory implements Inventory {
 
     @Override
     public void clear() {
-        for (int var1 = 0; var1 < this.items.length; var1++) {
-            this.items[var1] = null;
+        for (int i = 0; i < this.items.length; i++) {
+            this.items[i] = null;
         }
     }
 }

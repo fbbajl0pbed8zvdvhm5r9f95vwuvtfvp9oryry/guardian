@@ -28,93 +28,96 @@ public class SummonCommand extends AbstractCommand {
     }
 
     @Override
-    public String getUsage(CommandSource var1) {
+    public String getUsage(CommandSource commandSource) {
         return "commands.summon.usage";
     }
 
     @Override
-    public void run(CommandSource var1, String[] var2) {
-        if (var2.length < 1) {
+    public void run(CommandSource commandSource, String[] strings) throws CommandException {
+        if (strings.length < 1) {
             throw new IncorrectUsageException("commands.summon.usage");
         }
 
-        String var3 = var2[0];
-        BlockPos var4 = var1.getCommandSourceBlockPos();
-        Vec3d var5 = var1.getCommandSourcePos();
-        double var6 = var5.x;
-        double var8 = var5.y;
-        double var10 = var5.z;
-        if (var2.length >= 4) {
-            var6 = parseCoordinate(var6, var2[1], true);
-            var8 = parseCoordinate(var8, var2[2], false);
-            var10 = parseCoordinate(var10, var2[3], true);
-            var4 = new BlockPos(var6, var8, var10);
+        String string = strings[0];
+        BlockPos blockPos = commandSource.getCommandSourceBlockPos();
+        Vec3d vec3d = commandSource.getCommandSourcePos();
+        double d = vec3d.x;
+        double e = vec3d.y;
+        double f = vec3d.z;
+        if (strings.length >= 4) {
+            d = parseCoordinate(d, strings[1], true);
+            e = parseCoordinate(e, strings[2], false);
+            f = parseCoordinate(f, strings[3], true);
+            blockPos = new BlockPos(d, e, f);
         }
 
-        World var12 = var1.getCommandSourceWorld();
-        if (!var12.isChunkLoaded(var4)) {
+        World world = commandSource.getCommandSourceWorld();
+        if (!world.isChunkLoaded(blockPos)) {
             throw new CommandException("commands.summon.outOfWorld");
         }
 
-        if ("LightningBolt".equals(var3)) {
-            var12.addGlobalEntity(new LightningBoltEntity(var12, var6, var8, var10));
-            sendSuccess(var1, this, "commands.summon.success");
+        if ("LightningBolt".equals(string)) {
+            world.addGlobalEntity(new LightningBoltEntity(world, d, e, f));
+            sendSuccess(commandSource, this, "commands.summon.success");
         } else {
-            NbtCompound var13 = new NbtCompound();
-            boolean var14 = false;
-            if (var2.length >= 5) {
-                Text var15 = parseText(var1, var2, 4);
+            NbtCompound nbtCompound = new NbtCompound();
+            boolean bl = false;
+            if (strings.length >= 5) {
+                Text text = parseText(commandSource, strings, 4);
 
                 try {
-                    var13 = SnbtParser.parse(var15.getString());
-                    var14 = true;
-                } catch (NbtException var20) {
-                    throw new CommandException("commands.summon.tagError", var20.getMessage());
+                    nbtCompound = SnbtParser.parse(text.getString());
+                    bl = true;
+                } catch (NbtException nbtException) {
+                    throw new CommandException("commands.summon.tagError", nbtException.getMessage());
                 }
             }
 
-            var13.putString("id", var3);
+            nbtCompound.putString("id", string);
 
-            Entity var21;
+            Entity entity;
             try {
-                var21 = Entities.create(var13, var12);
-            } catch (RuntimeException var19) {
+                entity = Entities.create(nbtCompound, world);
+            } catch (RuntimeException runtimeException) {
                 throw new CommandException("commands.summon.failed");
             }
 
-            if (var21 == null) {
+            if (entity == null) {
                 throw new CommandException("commands.summon.failed");
             }
 
-            var21.setPositionAndAngles(var6, var8, var10, var21.yaw, var21.pitch);
-            if (!var14 && var21 instanceof MobEntity) {
-                ((MobEntity)var21).initialize(var12.getLocalDifficulty(new BlockPos(var21)), null);
+            entity.setPositionAndAngles(d, e, f, entity.yaw, entity.pitch);
+            if (!bl && entity instanceof MobEntity) {
+                ((MobEntity)entity).initialize(world.getLocalDifficulty(new BlockPos(entity)), null);
             }
 
-            var12.addEntity(var21);
-            Entity var16 = var21;
+            world.addEntity(entity);
+            Entity entity2 = entity;
 
-            for (NbtCompound var17 = var13; var16 != null && var17.contains("Riding", 10); var17 = var17.getCompound("Riding")) {
-                Entity var18 = Entities.create(var17.getCompound("Riding"), var12);
-                if (var18 != null) {
-                    var18.setPositionAndAngles(var6, var8, var10, var18.yaw, var18.pitch);
-                    var12.addEntity(var18);
-                    var16.startRiding(var18);
+            for (NbtCompound nbtCompound2 = nbtCompound;
+                entity2 != null && nbtCompound2.contains("Riding", 10);
+                nbtCompound2 = nbtCompound2.getCompound("Riding")
+            ) {
+                Entity entity3 = Entities.create(nbtCompound2.getCompound("Riding"), world);
+                if (entity3 != null) {
+                    entity3.setPositionAndAngles(d, e, f, entity3.yaw, entity3.pitch);
+                    world.addEntity(entity3);
+                    entity2.startRiding(entity3);
                 }
 
-                var16 = var18;
+                entity2 = entity3;
             }
 
-            sendSuccess(var1, this, "commands.summon.success");
+            sendSuccess(commandSource, this, "commands.summon.success");
         }
     }
 
     @Override
-    public List getSuggestions(CommandSource var1, String[] var2, BlockPos var3) {
-        if (var2.length == 1) {
-            return suggestMatching(var2, Entities.getKeys());
+    public List<String> getSuggestions(CommandSource commandSource, String[] strings, BlockPos blockPos) {
+        if (strings.length == 1) {
+            return suggestMatching(strings, Entities.getKeys());
         } else {
-            return var2.length > 1 && var2.length <= 4 ? suggestCoordinate(var2, 1, var3) : null;
+            return strings.length > 1 && strings.length <= 4 ? suggestCoordinate(strings, 1, blockPos) : null;
         }
     }
 }

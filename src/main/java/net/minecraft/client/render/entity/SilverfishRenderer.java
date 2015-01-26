@@ -7,18 +7,18 @@ import net.minecraft.entity.living.mob.monster.SilverfishEntity;
 import net.minecraft.resource.Identifier;
 
 @Environment(EnvType.CLIENT)
-public class SilverfishRenderer extends MobRenderer {
+public class SilverfishRenderer extends MobRenderer<SilverfishEntity> {
     private static final Identifier SILVERFISH_LOCATION = new Identifier("textures/entity/silverfish.png");
 
-    public SilverfishRenderer(EntityRenderDispatcher var1) {
-        super(var1, new SilverfishModel(), 0.3F);
+    public SilverfishRenderer(EntityRenderDispatcher entityRenderDispatcher) {
+        super(entityRenderDispatcher, new SilverfishModel(), 0.3F);
     }
 
-    protected float getDeathYaw(SilverfishEntity var1) {
+    protected float getDeathYaw(SilverfishEntity silverfishEntity) {
         return 180.0F;
     }
 
-    protected Identifier getTextureLocation(SilverfishEntity var1) {
+    protected Identifier getTextureLocation(SilverfishEntity silverfishEntity) {
         return SILVERFISH_LOCATION;
     }
 }

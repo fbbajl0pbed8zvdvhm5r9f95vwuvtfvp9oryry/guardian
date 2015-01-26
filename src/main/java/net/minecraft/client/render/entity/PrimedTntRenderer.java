@@ -12,39 +12,39 @@ import net.minecraft.resource.Identifier;
 import net.minecraft.util.math.MathHelper;
 
 @Environment(EnvType.CLIENT)
-public class PrimedTntRenderer extends EntityRenderer {
-    public PrimedTntRenderer(EntityRenderDispatcher var1) {
-        super(var1);
+public class PrimedTntRenderer extends EntityRenderer<PrimedTntEntity> {
+    public PrimedTntRenderer(EntityRenderDispatcher entityRenderDispatcher) {
+        super(entityRenderDispatcher);
         this.shadowSize = 0.5F;
     }
 
-    public void render(PrimedTntEntity var1, double var2, double var4, double var6, float var8, float var9) {
-        BlockRenderDispatcher var10 = Minecraft.getInstance().getBlockRenderDispatcher();
+    public void render(PrimedTntEntity primedTntEntity, double d, double e, double f, float g, float h) {
+        BlockRenderDispatcher blockRenderDispatcher = Minecraft.getInstance().getBlockRenderDispatcher();
         GlStateManager.pushMatrix();
-        GlStateManager.translatef((float)var2, (float)var4 + 0.5F, (float)var6);
-        if (var1.fuseTimer - var9 + 1.0F < 10.0F) {
-            float var11 = 1.0F - (var1.fuseTimer - var9 + 1.0F) / 10.0F;
-            var11 = MathHelper.clamp(var11, 0.0F, 1.0F);
-            var11 *= var11;
-            var11 *= var11;
-            float var12 = 1.0F + var11 * 0.3F;
-            GlStateManager.scalef(var12, var12, var12);
+        GlStateManager.translatef((float)d, (float)e + 0.5F, (float)f);
+        if (primedTntEntity.fuseTimer - h + 1.0F < 10.0F) {
+            float i = 1.0F - (primedTntEntity.fuseTimer - h + 1.0F) / 10.0F;
+            i = MathHelper.clamp(i, 0.0F, 1.0F);
+            i *= i;
+            i *= i;
+            float j = 1.0F + i * 0.3F;
+            GlStateManager.scalef(j, j, j);
         }
 
-        float var16 = (1.0F - (var1.fuseTimer - var9 + 1.0F) / 100.0F) * 0.8F;
-        this.bindTexture(var1);
+        float k = (1.0F - (primedTntEntity.fuseTimer - h + 1.0F) / 100.0F) * 0.8F;
+        this.bindTexture(primedTntEntity);
         GlStateManager.translatef(-0.5F, -0.5F, 0.5F);
-        var10.renderAsItem(Blocks.TNT.defaultState(), var1.getBrightness(var9));
+        blockRenderDispatcher.renderAsItem(Blocks.TNT.defaultState(), primedTntEntity.getBrightness(h));
         GlStateManager.translatef(0.0F, 0.0F, 1.0F);
-        if (var1.fuseTimer / 5 % 2 == 0) {
+        if (primedTntEntity.fuseTimer / 5 % 2 == 0) {
             GlStateManager.disableTexture();
             GlStateManager.disableLighting();
             GlStateManager.enableBlend();
             GlStateManager.blendFunc(770, 772);
-            GlStateManager.color4f(1.0F, 1.0F, 1.0F, var16);
+            GlStateManager.color4f(1.0F, 1.0F, 1.0F, k);
             GlStateManager.polygonOffset(-3.0F, -3.0F);
             GlStateManager.enablePolygonOffset();
-            var10.renderAsItem(Blocks.TNT.defaultState(), 1.0F);
+            blockRenderDispatcher.renderAsItem(Blocks.TNT.defaultState(), 1.0F);
             GlStateManager.polygonOffset(0.0F, 0.0F);
             GlStateManager.disablePolygonOffset();
             GlStateManager.color4f(1.0F, 1.0F, 1.0F, 1.0F);
@@ -54,10 +54,10 @@ public class PrimedTntRenderer extends EntityRenderer {
         }
 
         GlStateManager.popMatrix();
-        super.render(var1, var2, var4, var6, var8, var9);
+        super.render(primedTntEntity, d, e, f, g, h);
     }
 
-    protected Identifier getTextureLocation(PrimedTntEntity var1) {
+    protected Identifier getTextureLocation(PrimedTntEntity primedTntEntity) {
         return TextureAtlas.BLOCKS_LOCATION;
     }
 }

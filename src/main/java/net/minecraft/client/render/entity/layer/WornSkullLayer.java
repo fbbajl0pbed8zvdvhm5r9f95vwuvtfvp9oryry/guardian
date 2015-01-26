@@ -7,7 +7,7 @@ import net.minecraft.block.entity.SkullBlockEntity;
 import net.minecraft.client.Minecraft;
 import net.minecraft.client.render.block.entity.SkullRenderer;
 import net.minecraft.client.render.model.ModelPart;
-import net.minecraft.client.render.model.block.ModelTransformations__Type;
+import net.minecraft.client.render.model.block.ModelTransformations;
 import net.minecraft.client.render.platform.GlStateManager;
 import net.minecraft.entity.living.LivingEntity;
 import net.minecraft.entity.living.mob.monster.ZombieEntity;
@@ -21,63 +21,63 @@ import net.minecraft.nbt.NbtUtils;
 import net.minecraft.util.math.Direction;
 
 @Environment(EnvType.CLIENT)
-public class WornSkullLayer implements EntityRenderLayer {
+public class WornSkullLayer implements EntityRenderLayer<LivingEntity> {
     private final ModelPart model;
 
-    public WornSkullLayer(ModelPart var1) {
-        this.model = var1;
+    public WornSkullLayer(ModelPart modelPart) {
+        this.model = modelPart;
     }
 
     @Override
-    public void render(LivingEntity var1, float var2, float var3, float var4, float var5, float var6, float var7, float var8) {
-        ItemStack var9 = var1.getArmor(3);
-        if (var9 != null && var9.getItem() != null) {
-            Item var10 = var9.getItem();
-            Minecraft var11 = Minecraft.getInstance();
+    public void render(LivingEntity livingEntity, float f, float g, float h, float i, float j, float k, float l) {
+        ItemStack itemStack = livingEntity.getArmor(3);
+        if (itemStack != null && itemStack.getItem() != null) {
+            Item item = itemStack.getItem();
+            Minecraft minecraft = Minecraft.getInstance();
             GlStateManager.pushMatrix();
-            if (var1.isSneaking()) {
+            if (livingEntity.isSneaking()) {
                 GlStateManager.translatef(0.0F, 0.2F, 0.0F);
             }
 
-            boolean var12 = var1 instanceof VillagerEntity || var1 instanceof ZombieEntity && ((ZombieEntity)var1).isVillager();
-            if (!var12 && var1.isBaby()) {
-                float var13 = 2.0F;
-                float var14 = 1.4F;
-                GlStateManager.scalef(var14 / var13, var14 / var13, var14 / var13);
-                GlStateManager.translatef(0.0F, 16.0F * var8, 0.0F);
+            boolean bl = livingEntity instanceof VillagerEntity || livingEntity instanceof ZombieEntity && ((ZombieEntity)livingEntity).isVillager();
+            if (!bl && livingEntity.isBaby()) {
+                float m = 2.0F;
+                float n = 1.4F;
+                GlStateManager.scalef(n / m, n / m, n / m);
+                GlStateManager.translatef(0.0F, 16.0F * l, 0.0F);
             }
 
             this.model.transform(0.0625F);
             GlStateManager.color4f(1.0F, 1.0F, 1.0F, 1.0F);
-            if (var10 instanceof BlockItem) {
-                float var16 = 0.625F;
+            if (item instanceof BlockItem) {
+                float o = 0.625F;
                 GlStateManager.translatef(0.0F, -0.25F, 0.0F);
                 GlStateManager.rotatef(180.0F, 0.0F, 1.0F, 0.0F);
-                GlStateManager.scalef(var16, -var16, -var16);
-                if (var12) {
+                GlStateManager.scalef(o, -o, -o);
+                if (bl) {
                     GlStateManager.translatef(0.0F, 0.1875F, 0.0F);
                 }
 
-                var11.getItemInHandRenderer().render(var1, var9, ModelTransformations__Type.HEAD);
-            } else if (var10 == Items.SKULL) {
-                float var17 = 1.1875F;
-                GlStateManager.scalef(var17, -var17, -var17);
-                if (var12) {
+                minecraft.getItemInHandRenderer().render(livingEntity, itemStack, ModelTransformations.Type.HEAD);
+            } else if (item == Items.SKULL) {
+                float p = 1.1875F;
+                GlStateManager.scalef(p, -p, -p);
+                if (bl) {
                     GlStateManager.translatef(0.0F, 0.0625F, 0.0F);
                 }
 
-                GameProfile var18 = null;
-                if (var9.hasNbt()) {
-                    NbtCompound var15 = var9.getNbt();
-                    if (var15.contains("SkullOwner", 10)) {
-                        var18 = NbtUtils.readProfile(var15.getCompound("SkullOwner"));
-                    } else if (var15.contains("SkullOwner", 8)) {
-                        var18 = SkullBlockEntity.updateProfile(new GameProfile(null, var15.getString("SkullOwner")));
-                        var15.put("SkullOwner", NbtUtils.writeProfile(new NbtCompound(), var18));
+                GameProfile gameProfile = null;
+                if (itemStack.hasNbt()) {
+                    NbtCompound nbtCompound = itemStack.getNbt();
+                    if (nbtCompound.contains("SkullOwner", 10)) {
+                        gameProfile = NbtUtils.readProfile(nbtCompound.getCompound("SkullOwner"));
+                    } else if (nbtCompound.contains("SkullOwner", 8)) {
+                        gameProfile = SkullBlockEntity.updateProfile(new GameProfile(null, nbtCompound.getString("SkullOwner")));
+                        nbtCompound.put("SkullOwner", NbtUtils.writeProfile(new NbtCompound(), gameProfile));
                     }
                 }
 
-                SkullRenderer.INSTANCE.render(-0.5F, 0.0F, -0.5F, Direction.UP, 180.0F, var9.getMetadata(), var18, -1);
+                SkullRenderer.INSTANCE.render(-0.5F, 0.0F, -0.5F, Direction.UP, 180.0F, itemStack.getMetadata(), gameProfile, -1);
             }
 
             GlStateManager.popMatrix();

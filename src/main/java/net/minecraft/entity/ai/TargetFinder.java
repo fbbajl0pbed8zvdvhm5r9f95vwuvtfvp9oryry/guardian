@@ -9,74 +9,78 @@ import net.minecraft.util.math.Vec3d;
 public class TargetFinder {
     private static Vec3d startOffset = new Vec3d(0.0, 0.0, 0.0);
 
-    public static Vec3d getTarget(PathFinderMobEntity var0, int var1, int var2) {
-        return getTarget(var0, var1, var2, null);
+    public static Vec3d getTarget(PathFinderMobEntity pathFinderMobEntity, int i, int j) {
+        return getTarget(pathFinderMobEntity, i, j, null);
     }
 
-    public static Vec3d getTargetAwayFromPosition(PathFinderMobEntity var0, int var1, int var2, Vec3d var3) {
-        startOffset = var3.subtract(var0.x, var0.y, var0.z);
-        return getTarget(var0, var1, var2, startOffset);
+    public static Vec3d getTargetAwayFromPosition(PathFinderMobEntity pathFinderMobEntity, int i, int j, Vec3d vec3d) {
+        startOffset = vec3d.subtract(pathFinderMobEntity.x, pathFinderMobEntity.y, pathFinderMobEntity.z);
+        return getTarget(pathFinderMobEntity, i, j, startOffset);
     }
 
-    public static Vec3d getTargetAwayFromEntity(PathFinderMobEntity var0, int var1, int var2, Vec3d var3) {
-        startOffset = new Vec3d(var0.x, var0.y, var0.z).subtract(var3);
-        return getTarget(var0, var1, var2, startOffset);
+    public static Vec3d getTargetAwayFromEntity(PathFinderMobEntity pathFinderMobEntity, int i, int j, Vec3d vec3d) {
+        startOffset = new Vec3d(pathFinderMobEntity.x, pathFinderMobEntity.y, pathFinderMobEntity.z).subtract(vec3d);
+        return getTarget(pathFinderMobEntity, i, j, startOffset);
     }
 
-    private static Vec3d getTarget(PathFinderMobEntity var0, int var1, int var2, Vec3d var3) {
-        Random var4 = var0.getRandom();
-        boolean var5 = false;
-        int var6 = 0;
-        int var7 = 0;
-        int var8 = 0;
-        float var9 = -99999.0F;
-        boolean var10;
-        if (var0.inVillage()) {
-            double var11 = var0.getPos().squaredDistanceTo(MathHelper.floor(var0.x), MathHelper.floor(var0.y), MathHelper.floor(var0.z)) + 4.0;
-            double var13 = var0.getVillageRadius() + var1;
-            var10 = var11 < var13 * var13;
+    private static Vec3d getTarget(PathFinderMobEntity pathFinderMobEntity, int i, int j, Vec3d vec3d) {
+        Random random = pathFinderMobEntity.getRandom();
+        boolean bl = false;
+        int k = 0;
+        int l = 0;
+        int m = 0;
+        float f = -99999.0F;
+        boolean bl2;
+        if (pathFinderMobEntity.inVillage()) {
+            double d = pathFinderMobEntity.getPos()
+                    .squaredDistanceTo(
+                        MathHelper.floor(pathFinderMobEntity.x), MathHelper.floor(pathFinderMobEntity.y), MathHelper.floor(pathFinderMobEntity.z)
+                    )
+                + 4.0;
+            double e = pathFinderMobEntity.getVillageRadius() + i;
+            bl2 = d < e * e;
         } else {
-            var10 = false;
+            bl2 = false;
         }
 
-        for (int var17 = 0; var17 < 10; var17++) {
-            int var12 = var4.nextInt(2 * var1 + 1) - var1;
-            int var19 = var4.nextInt(2 * var2 + 1) - var2;
-            int var14 = var4.nextInt(2 * var1 + 1) - var1;
-            if (var3 == null || !(var12 * var3.x + var14 * var3.z < 0.0)) {
-                if (var0.inVillage() && var1 > 1) {
-                    BlockPos var15 = var0.getPos();
-                    if (var0.x > var15.getX()) {
-                        var12 -= var4.nextInt(var1 / 2);
+        for (int n = 0; n < 10; n++) {
+            int o = random.nextInt(2 * i + 1) - i;
+            int p = random.nextInt(2 * j + 1) - j;
+            int q = random.nextInt(2 * i + 1) - i;
+            if (vec3d == null || !(o * vec3d.x + q * vec3d.z < 0.0)) {
+                if (pathFinderMobEntity.inVillage() && i > 1) {
+                    BlockPos blockPos = pathFinderMobEntity.getPos();
+                    if (pathFinderMobEntity.x > blockPos.getX()) {
+                        o -= random.nextInt(i / 2);
                     } else {
-                        var12 += var4.nextInt(var1 / 2);
+                        o += random.nextInt(i / 2);
                     }
 
-                    if (var0.z > var15.getZ()) {
-                        var14 -= var4.nextInt(var1 / 2);
+                    if (pathFinderMobEntity.z > blockPos.getZ()) {
+                        q -= random.nextInt(i / 2);
                     } else {
-                        var14 += var4.nextInt(var1 / 2);
+                        q += random.nextInt(i / 2);
                     }
                 }
 
-                var12 += MathHelper.floor(var0.x);
-                var19 += MathHelper.floor(var0.y);
-                var14 += MathHelper.floor(var0.z);
-                BlockPos var22 = new BlockPos(var12, var19, var14);
-                if (!var10 || var0.isValidGoalTarget(var22)) {
-                    float var16 = var0.getPathfindingFavor(var22);
-                    if (var16 > var9) {
-                        var9 = var16;
-                        var6 = var12;
-                        var7 = var19;
-                        var8 = var14;
-                        var5 = true;
+                o += MathHelper.floor(pathFinderMobEntity.x);
+                p += MathHelper.floor(pathFinderMobEntity.y);
+                q += MathHelper.floor(pathFinderMobEntity.z);
+                BlockPos blockPos2 = new BlockPos(o, p, q);
+                if (!bl2 || pathFinderMobEntity.isValidGoalTarget(blockPos2)) {
+                    float g = pathFinderMobEntity.getPathfindingFavor(blockPos2);
+                    if (g > f) {
+                        f = g;
+                        k = o;
+                        l = p;
+                        m = q;
+                        bl = true;
                     }
                 }
             }
         }
 
-        return var5 ? new Vec3d(var6, var7, var8) : null;
+        return bl ? new Vec3d(k, l, m) : null;
     }
 }
 

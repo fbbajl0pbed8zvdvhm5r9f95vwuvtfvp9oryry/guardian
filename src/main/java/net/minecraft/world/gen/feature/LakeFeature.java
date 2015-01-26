@@ -12,68 +12,68 @@ import net.minecraft.world.biome.Biome;
 public class LakeFeature extends Feature {
     private Block liquid;
 
-    public LakeFeature(Block var1) {
-        this.liquid = var1;
+    public LakeFeature(Block block) {
+        this.liquid = block;
     }
 
     @Override
-    public boolean place(World var1, Random var2, BlockPos var3) {
-        var3 = var3.add(-8, 0, -8);
+    public boolean place(World world, Random random, BlockPos blockPos) {
+        blockPos = blockPos.add(-8, 0, -8);
 
-        while (var3.getY() > 5 && var1.isAir(var3)) {
-            var3 = var3.down();
+        while (blockPos.getY() > 5 && world.isAir(blockPos)) {
+            blockPos = blockPos.down();
         }
 
-        if (var3.getY() <= 4) {
+        if (blockPos.getY() <= 4) {
             return false;
         }
 
-        var3 = var3.down(4);
-        boolean[] var4 = new boolean[2048];
-        int var5 = var2.nextInt(4) + 4;
+        blockPos = blockPos.down(4);
+        boolean[] bls = new boolean[2048];
+        int i = random.nextInt(4) + 4;
 
-        for (int var6 = 0; var6 < var5; var6++) {
-            double var7 = var2.nextDouble() * 6.0 + 3.0;
-            double var9 = var2.nextDouble() * 4.0 + 2.0;
-            double var11 = var2.nextDouble() * 6.0 + 3.0;
-            double var13 = var2.nextDouble() * (16.0 - var7 - 2.0) + 1.0 + var7 / 2.0;
-            double var15 = var2.nextDouble() * (8.0 - var9 - 4.0) + 2.0 + var9 / 2.0;
-            double var17 = var2.nextDouble() * (16.0 - var11 - 2.0) + 1.0 + var11 / 2.0;
+        for (int j = 0; j < i; j++) {
+            double d = random.nextDouble() * 6.0 + 3.0;
+            double e = random.nextDouble() * 4.0 + 2.0;
+            double f = random.nextDouble() * 6.0 + 3.0;
+            double g = random.nextDouble() * (16.0 - d - 2.0) + 1.0 + d / 2.0;
+            double h = random.nextDouble() * (8.0 - e - 4.0) + 2.0 + e / 2.0;
+            double k = random.nextDouble() * (16.0 - f - 2.0) + 1.0 + f / 2.0;
 
-            for (int var19 = 1; var19 < 15; var19++) {
-                for (int var20 = 1; var20 < 15; var20++) {
-                    for (int var21 = 1; var21 < 7; var21++) {
-                        double var22 = (var19 - var13) / (var7 / 2.0);
-                        double var24 = (var21 - var15) / (var9 / 2.0);
-                        double var26 = (var20 - var17) / (var11 / 2.0);
-                        double var28 = var22 * var22 + var24 * var24 + var26 * var26;
-                        if (var28 < 1.0) {
-                            var4[(var19 * 16 + var20) * 8 + var21] = true;
+            for (int l = 1; l < 15; l++) {
+                for (int m = 1; m < 15; m++) {
+                    for (int n = 1; n < 7; n++) {
+                        double o = (l - g) / (d / 2.0);
+                        double p = (n - h) / (e / 2.0);
+                        double q = (m - k) / (f / 2.0);
+                        double r = o * o + p * p + q * q;
+                        if (r < 1.0) {
+                            bls[(l * 16 + m) * 8 + n] = true;
                         }
                     }
                 }
             }
         }
 
-        for (int var32 = 0; var32 < 16; var32++) {
-            for (int var37 = 0; var37 < 16; var37++) {
-                for (int var8 = 0; var8 < 8; var8++) {
-                    boolean var46 = !var4[(var32 * 16 + var37) * 8 + var8]
+        for (int s = 0; s < 16; s++) {
+            for (int t = 0; t < 16; t++) {
+                for (int u = 0; u < 8; u++) {
+                    boolean bl = !bls[(s * 16 + t) * 8 + u]
                         && (
-                            var32 < 15 && var4[((var32 + 1) * 16 + var37) * 8 + var8]
-                                || var32 > 0 && var4[((var32 - 1) * 16 + var37) * 8 + var8]
-                                || var37 < 15 && var4[(var32 * 16 + var37 + 1) * 8 + var8]
-                                || var37 > 0 && var4[(var32 * 16 + (var37 - 1)) * 8 + var8]
-                                || var8 < 7 && var4[(var32 * 16 + var37) * 8 + var8 + 1]
-                                || var8 > 0 && var4[(var32 * 16 + var37) * 8 + (var8 - 1)]
+                            s < 15 && bls[((s + 1) * 16 + t) * 8 + u]
+                                || s > 0 && bls[((s - 1) * 16 + t) * 8 + u]
+                                || t < 15 && bls[(s * 16 + t + 1) * 8 + u]
+                                || t > 0 && bls[(s * 16 + (t - 1)) * 8 + u]
+                                || u < 7 && bls[(s * 16 + t) * 8 + u + 1]
+                                || u > 0 && bls[(s * 16 + t) * 8 + (u - 1)]
                         );
-                    if (var46) {
-                        Material var10 = var1.getBlockState(var3.add(var32, var8, var37)).getBlock().getMaterial();
-                        if (var8 >= 4 && var10.isLiquid()) {
+                    if (bl) {
+                        Material material = world.getBlockState(blockPos.add(s, u, t)).getBlock().getMaterial();
+                        if (u >= 4 && material.isLiquid()) {
                             return false;
                         }
 
-                        if (var8 < 4 && !var10.isSolid() && var1.getBlockState(var3.add(var32, var8, var37)).getBlock() != this.liquid) {
+                        if (u < 4 && !material.isSolid() && world.getBlockState(blockPos.add(s, u, t)).getBlock() != this.liquid) {
                             return false;
                         }
                     }
@@ -81,27 +81,27 @@ public class LakeFeature extends Feature {
             }
         }
 
-        for (int var33 = 0; var33 < 16; var33++) {
-            for (int var38 = 0; var38 < 16; var38++) {
-                for (int var42 = 0; var42 < 8; var42++) {
-                    if (var4[(var33 * 16 + var38) * 8 + var42]) {
-                        var1.setBlockState(var3.add(var33, var42, var38), var42 >= 4 ? Blocks.AIR.defaultState() : this.liquid.defaultState(), 2);
+        for (int v = 0; v < 16; v++) {
+            for (int w = 0; w < 16; w++) {
+                for (int x = 0; x < 8; x++) {
+                    if (bls[(v * 16 + w) * 8 + x]) {
+                        world.setBlockState(blockPos.add(v, x, w), x >= 4 ? Blocks.AIR.defaultState() : this.liquid.defaultState(), 2);
                     }
                 }
             }
         }
 
-        for (int var34 = 0; var34 < 16; var34++) {
-            for (int var39 = 0; var39 < 16; var39++) {
-                for (int var43 = 4; var43 < 8; var43++) {
-                    if (var4[(var34 * 16 + var39) * 8 + var43]) {
-                        BlockPos var47 = var3.add(var34, var43 - 1, var39);
-                        if (var1.getBlockState(var47).getBlock() == Blocks.DIRT && var1.getLight(LightType.SKY, var3.add(var34, var43, var39)) > 0) {
-                            Biome var49 = var1.getBiome(var47);
-                            if (var49.surfaceBlock.getBlock() == Blocks.MYCELIUM) {
-                                var1.setBlockState(var47, Blocks.MYCELIUM.defaultState(), 2);
+        for (int y = 0; y < 16; y++) {
+            for (int z = 0; z < 16; z++) {
+                for (int ab = 4; ab < 8; ab++) {
+                    if (bls[(y * 16 + z) * 8 + ab]) {
+                        BlockPos blockPos2 = blockPos.add(y, ab - 1, z);
+                        if (world.getBlockState(blockPos2).getBlock() == Blocks.DIRT && world.getLight(LightType.SKY, blockPos.add(y, ab, z)) > 0) {
+                            Biome biome = world.getBiome(blockPos2);
+                            if (biome.surfaceBlock.getBlock() == Blocks.MYCELIUM) {
+                                world.setBlockState(blockPos2, Blocks.MYCELIUM.defaultState(), 2);
                             } else {
-                                var1.setBlockState(var47, Blocks.GRASS.defaultState(), 2);
+                                world.setBlockState(blockPos2, Blocks.GRASS.defaultState(), 2);
                             }
                         }
                     }
@@ -110,22 +110,20 @@ public class LakeFeature extends Feature {
         }
 
         if (this.liquid.getMaterial() == Material.LAVA) {
-            for (int var35 = 0; var35 < 16; var35++) {
-                for (int var40 = 0; var40 < 16; var40++) {
-                    for (int var44 = 0; var44 < 8; var44++) {
-                        boolean var48 = !var4[(var35 * 16 + var40) * 8 + var44]
+            for (int bb = 0; bb < 16; bb++) {
+                for (int cb = 0; cb < 16; cb++) {
+                    for (int db = 0; db < 8; db++) {
+                        boolean bl2 = !bls[(bb * 16 + cb) * 8 + db]
                             && (
-                                var35 < 15 && var4[((var35 + 1) * 16 + var40) * 8 + var44]
-                                    || var35 > 0 && var4[((var35 - 1) * 16 + var40) * 8 + var44]
-                                    || var40 < 15 && var4[(var35 * 16 + var40 + 1) * 8 + var44]
-                                    || var40 > 0 && var4[(var35 * 16 + (var40 - 1)) * 8 + var44]
-                                    || var44 < 7 && var4[(var35 * 16 + var40) * 8 + var44 + 1]
-                                    || var44 > 0 && var4[(var35 * 16 + var40) * 8 + (var44 - 1)]
+                                bb < 15 && bls[((bb + 1) * 16 + cb) * 8 + db]
+                                    || bb > 0 && bls[((bb - 1) * 16 + cb) * 8 + db]
+                                    || cb < 15 && bls[(bb * 16 + cb + 1) * 8 + db]
+                                    || cb > 0 && bls[(bb * 16 + (cb - 1)) * 8 + db]
+                                    || db < 7 && bls[(bb * 16 + cb) * 8 + db + 1]
+                                    || db > 0 && bls[(bb * 16 + cb) * 8 + (db - 1)]
                             );
-                        if (var48
-                            && (var44 < 4 || var2.nextInt(2) != 0)
-                            && var1.getBlockState(var3.add(var35, var44, var40)).getBlock().getMaterial().isSolid()) {
-                            var1.setBlockState(var3.add(var35, var44, var40), Blocks.STONE.defaultState(), 2);
+                        if (bl2 && (db < 4 || random.nextInt(2) != 0) && world.getBlockState(blockPos.add(bb, db, cb)).getBlock().getMaterial().isSolid()) {
+                            world.setBlockState(blockPos.add(bb, db, cb), Blocks.STONE.defaultState(), 2);
                         }
                     }
                 }
@@ -133,11 +131,11 @@ public class LakeFeature extends Feature {
         }
 
         if (this.liquid.getMaterial() == Material.WATER) {
-            for (int var36 = 0; var36 < 16; var36++) {
-                for (int var41 = 0; var41 < 16; var41++) {
-                    byte var45 = 4;
-                    if (var1.canFreeze(var3.add(var36, var45, var41))) {
-                        var1.setBlockState(var3.add(var36, var45, var41), Blocks.ICE.defaultState(), 2);
+            for (int eb = 0; eb < 16; eb++) {
+                for (int fb = 0; fb < 16; fb++) {
+                    int gb = 4;
+                    if (world.canFreeze(blockPos.add(eb, gb, fb))) {
+                        world.setBlockState(blockPos.add(eb, gb, fb), Blocks.ICE.defaultState(), 2);
                     }
                 }
             }

@@ -10,28 +10,28 @@ import net.minecraft.item.Items;
 import net.minecraft.util.math.MathHelper;
 
 public class SeaLanternBlock extends Block {
-    public SeaLanternBlock(Material var1) {
-        super(var1);
+    public SeaLanternBlock(Material material) {
+        super(material);
         this.setCreativeModeTab(CreativeModeTab.BUILDING_BLOCKS);
     }
 
     @Override
-    public int getBaseDropCount(Random var1) {
-        return 2 + var1.nextInt(2);
+    public int getBaseDropCount(Random random) {
+        return 2 + random.nextInt(2);
     }
 
     @Override
-    public int getDropCount(int var1, Random var2) {
-        return MathHelper.clamp(this.getBaseDropCount(var2) + var2.nextInt(var1 + 1), 1, 5);
+    public int getDropCount(int i, Random random) {
+        return MathHelper.clamp(this.getBaseDropCount(random) + random.nextInt(i + 1), 1, 5);
     }
 
     @Override
-    public Item getDropItem(BlockState var1, Random var2, int var3) {
+    public Item getDropItem(BlockState blockState, Random random, int i) {
         return Items.PRISMARINE_CRYSTALS;
     }
 
     @Override
-    public MapColor getMapColor(BlockState var1) {
+    public MapColor getMapColor(BlockState blockState) {
         return MapColor.QUARTZ;
     }
 

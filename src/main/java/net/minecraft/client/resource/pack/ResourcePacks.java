@@ -4,13 +4,15 @@ import com.google.common.collect.ImmutableList;
 import com.google.common.collect.Lists;
 import com.google.common.hash.Hashing;
 import com.google.common.io.Files;
+import com.google.common.util.concurrent.FutureCallback;
 import com.google.common.util.concurrent.Futures;
 import com.google.common.util.concurrent.ListenableFuture;
 import com.google.common.util.concurrent.SettableFuture;
+import java.awt.image.BufferedImage;
+import java.io.Closeable;
 import java.io.File;
 import java.io.FileFilter;
 import java.io.IOException;
-import java.util.ArrayList;
 import java.util.Arrays;
 import java.util.Collections;
 import java.util.List;
@@ -21,38 +23,53 @@ import net.fabricmc.api.Environment;
 import net.minecraft.client.Minecraft;
 import net.minecraft.client.gui.screen.ProgressScreen;
 import net.minecraft.client.options.GameOptions;
+import net.minecraft.client.render.texture.DynamicTexture;
+import net.minecraft.client.render.texture.TextureManager;
 import net.minecraft.client.resource.metadata.ResourceMetadataSerializerRegistry;
+import net.minecraft.client.resource.metadata.ResourcePackMetadata;
+import net.minecraft.resource.Identifier;
+import net.minecraft.text.Formatting;
 import net.minecraft.util.HttpUtil;
 import org.apache.commons.io.FileUtils;
+import org.apache.commons.io.IOUtils;
 import org.apache.logging.log4j.LogManager;
 import org.apache.logging.log4j.Logger;
 
 @Environment(EnvType.CLIENT)
 public class ResourcePacks {
     private static final Logger LOGGER = LogManager.getLogger();
-    private static final FileFilter FILE_FILTER = new ResourcePacks__68040160();
+    private static final FileFilter FILE_FILTER = new FileFilter() {
+        @Override
+        public boolean accept(File file) {
+            boolean bl = file.isFile() && file.getName().endsWith(".zip");
+            boolean bl2 = file.isDirectory() && new File(file, "pack.mcmeta").isFile();
+            return bl || bl2;
+        }
+    };
     private final File dir;
     public final ResourcePack defaultPack;
     private final File serverPackDir;
     public final ResourceMetadataSerializerRegistry metadataSerializers;
     private ResourcePack serverPack;
     private final ReentrantLock lock = new ReentrantLock();
-    private ListenableFuture serverPackFuture;
-    private List availablePacks = Lists.newArrayList();
-    private List appliedPacks = Lists.newArrayList();
+    private ListenableFuture<Object> serverPackFuture;
+    private List<ResourcePacks.Entry> availablePacks = Lists.newArrayList();
+    private List<ResourcePacks.Entry> appliedPacks = Lists.newArrayList();
 
-    public ResourcePacks(File var1, File var2, ResourcePack var3, ResourceMetadataSerializerRegistry var4, GameOptions var5) {
-        this.dir = var1;
-        this.serverPackDir = var2;
-        this.defaultPack = var3;
-        this.metadataSerializers = var4;
+    public ResourcePacks(
+        File file, File file2, ResourcePack resourcePack, ResourceMetadataSerializerRegistry resourceMetadataSerializerRegistry, GameOptions gameOptions
+    ) {
+        this.dir = file;
+        this.serverPackDir = file2;
+        this.defaultPack = resourcePack;
+        this.metadataSerializers = resourceMetadataSerializerRegistry;
         this.mkdirs();
         this.load();
 
-        for (String var7 : var5.resourcePacks) {
-            for (ResourcePacks__Entry var9 : this.availablePacks) {
-                if (var9.getName().equals(var7)) {
-                    this.appliedPacks.add(var9);
+        for (String string : gameOptions.resourcePacks) {
+            for (ResourcePacks.Entry entry : this.availablePacks) {
+                if (entry.getName().equals(string)) {
+                    this.appliedPacks.add(entry);
                     break;
                 }
             }
@@ -69,108 +86,124 @@ public class ResourcePacks {
         }
     }
 
-    private List collectAvailablePackFiles() {
+    private List<File> collectAvailablePackFiles() {
         return this.dir.isDirectory() ? Arrays.asList(this.dir.listFiles(FILE_FILTER)) : Collections.emptyList();
     }
 
     public void load() {
-        ArrayList var1 = Lists.newArrayList();
+        List<ResourcePacks.Entry> list = Lists.newArrayList();
 
-        for (File var3 : this.collectAvailablePackFiles()) {
-            ResourcePacks__Entry var4 = new ResourcePacks__Entry(this, var3, null);
-            if (!this.availablePacks.contains(var4)) {
+        for (File file : this.collectAvailablePackFiles()) {
+            ResourcePacks.Entry entry = new ResourcePacks.Entry(file);
+            if (!this.availablePacks.contains(entry)) {
                 try {
-                    var4.load();
-                    var1.add(var4);
-                } catch (Exception var6) {
-                    var1.remove(var4);
+                    entry.load();
+                    list.add(entry);
+                } catch (Exception exception) {
+                    list.remove(entry);
                 }
             } else {
-                int var5 = this.availablePacks.indexOf(var4);
-                if (var5 > -1 && var5 < this.availablePacks.size()) {
-                    var1.add(this.availablePacks.get(var5));
+                int i = this.availablePacks.indexOf(entry);
+                if (i > -1 && i < this.availablePacks.size()) {
+                    list.add(this.availablePacks.get(i));
                 }
             }
         }
 
-        this.availablePacks.removeAll(var1);
+        this.availablePacks.removeAll(list);
 
-        for (ResourcePacks__Entry var8 : this.availablePacks) {
-            var8.close();
+        for (ResourcePacks.Entry entry2 : this.availablePacks) {
+            entry2.close();
         }
 
-        this.availablePacks = var1;
+        this.availablePacks = list;
     }
 
-    public List getAvailable() {
+    public List<ResourcePacks.Entry> getAvailable() {
         return ImmutableList.copyOf(this.availablePacks);
     }
 
-    public List getApplied() {
+    public List<ResourcePacks.Entry> getApplied() {
         return ImmutableList.copyOf(this.appliedPacks);
     }
 
-    public void apply(List var1) {
+    public void apply(List<ResourcePacks.Entry> list) {
         this.appliedPacks.clear();
-        this.appliedPacks.addAll(var1);
+        this.appliedPacks.addAll(list);
     }
 
     public File getDirectory() {
         return this.dir;
     }
 
-    public ListenableFuture downloadServerPack(String var1, String var2) {
-        String var3;
-        if (var2.matches("^[a-f0-9]{40}$")) {
-            var3 = var2;
+    public ListenableFuture<Object> downloadServerPack(String string, String string2) {
+        String string3;
+        if (string2.matches("^[a-f0-9]{40}$")) {
+            string3 = string2;
         } else {
-            var3 = var1.substring(var1.lastIndexOf("/") + 1);
-            if (var3.contains("?")) {
-                var3 = var3.substring(0, var3.indexOf("?"));
+            string3 = string.substring(string.lastIndexOf("/") + 1);
+            if (string3.contains("?")) {
+                string3 = string3.substring(0, string3.indexOf("?"));
             }
 
-            if (!var3.endsWith(".zip")) {
+            if (!string3.endsWith(".zip")) {
                 return Futures.immediateFailedFuture(new IllegalArgumentException("Invalid filename; must end in .zip"));
             }
 
-            var3 = "legacy_" + var3.replaceAll("\\W", "");
+            string3 = "legacy_" + string3.replaceAll("\\W", "");
         }
 
-        File var4 = new File(this.serverPackDir, var3);
+        final File file = new File(this.serverPackDir, string3);
         this.lock.lock();
 
         try {
             this.removeServerPack();
-            if (var4.exists() && var2.length() == 40) {
+            if (file.exists() && string2.length() == 40) {
                 try {
-                    String var5 = Hashing.sha1().hashBytes(Files.toByteArray(var4)).toString();
-                    if (var5.equals(var2)) {
-                        return this.applyServerPack(var4);
+                    String string5 = Hashing.sha1().hashBytes(Files.toByteArray(file)).toString();
+                    if (string5.equals(string2)) {
+                        return this.applyServerPack(file);
                     }
 
-                    LOGGER.warn("File " + var4 + " had wrong hash (expected " + var2 + ", found " + var5 + "). Deleting it.");
-                    FileUtils.deleteQuietly(var4);
-                } catch (IOException var13) {
-                    LOGGER.warn("File " + var4 + " couldn't be hashed. Deleting it.", var13);
-                    FileUtils.deleteQuietly(var4);
+                    LOGGER.warn("File " + file + " had wrong hash (expected " + string2 + ", found " + string5 + "). Deleting it.");
+                    FileUtils.deleteQuietly(file);
+                } catch (IOException iOException) {
+                    LOGGER.warn("File " + file + " couldn't be hashed. Deleting it.", iOException);
+                    FileUtils.deleteQuietly(file);
                 }
             }
 
-            ProgressScreen var16 = new ProgressScreen();
-            Map var6 = Minecraft.getHttpRequestProperties();
-            Minecraft var7 = Minecraft.getInstance();
-            Futures.getUnchecked(var7.executeTask(new ResourcePacks__80650225(this, var7, var16)));
-            SettableFuture var8 = SettableFuture.create();
-            this.serverPackFuture = HttpUtil.downloadServerResourcePack(var4, var1, var6, 52428800, var16, var7.getNetworkProxy());
-            Futures.addCallback(this.serverPackFuture, new ResourcePacks__71798939(this, var4, var8));
+            final ProgressScreen progressScreen = new ProgressScreen();
+            Map<String, String> map = Minecraft.getHttpRequestProperties();
+            final Minecraft minecraft = Minecraft.getInstance();
+            Futures.getUnchecked(minecraft.executeTask(new Runnable() {
+                @Override
+                public void run() {
+                    minecraft.openScreen(progressScreen);
+                }
+            }));
+            final SettableFuture<Object> settableFuture = SettableFuture.create();
+            this.serverPackFuture = HttpUtil.downloadServerResourcePack(file, string, map, 52428800, progressScreen, minecraft.getNetworkProxy());
+            Futures.addCallback(this.serverPackFuture, new FutureCallback<Object>() {
+                @Override
+                public void onSuccess(Object object) {
+                    ResourcePacks.this.applyServerPack(file);
+                    settableFuture.set(null);
+                }
+
+                @Override
+                public void onFailure(Throwable throwable) {
+                    settableFuture.setException(throwable);
+                }
+            });
             return this.serverPackFuture;
         } finally {
             this.lock.unlock();
         }
     }
 
-    public ListenableFuture applyServerPack(File var1) {
-        this.serverPack = new ZippedResourcePack(var1);
+    public ListenableFuture<Object> applyServerPack(File file) {
+        this.serverPack = new ZippedResourcePack(file);
         return Minecraft.getInstance().reloadResourcesAsync();
     }
 
@@ -190,6 +223,82 @@ public class ResourcePacks {
             this.serverPack = null;
         } finally {
             this.lock.unlock();
+        }
+    }
+
+    @Environment(EnvType.CLIENT)
+    public class Entry {
+        private final File file;
+        private ResourcePack pack;
+        private ResourcePackMetadata metadata;
+        private BufferedImage icon;
+        private Identifier iconLocation;
+
+        private Entry(File file) {
+            this.file = file;
+        }
+
+        public void load() throws IOException {
+            this.pack = this.file.isDirectory() ? new DirectoryResourcePack(this.file) : new ZippedResourcePack(this.file);
+            this.metadata = this.pack.getMetadataSection(ResourcePacks.this.metadataSerializers, "pack");
+
+            try {
+                this.icon = this.pack.getIcon();
+            } catch (IOException var2) {
+            }
+
+            if (this.icon == null) {
+                this.icon = ResourcePacks.this.defaultPack.getIcon();
+            }
+
+            this.close();
+        }
+
+        public void bindIconTexture(TextureManager textureManager) {
+            if (this.iconLocation == null) {
+                this.iconLocation = textureManager.register("texturepackicon", new DynamicTexture(this.icon));
+            }
+
+            textureManager.bind(this.iconLocation);
+        }
+
+        public void close() {
+            if (this.pack instanceof Closeable) {
+                IOUtils.closeQuietly((Closeable)this.pack);
+            }
+        }
+
+        public ResourcePack get() {
+            return this.pack;
+        }
+
+        public String getName() {
+            return this.pack.getName();
+        }
+
+        public String getDescription() {
+            return this.metadata == null
+                ? Formatting.RED + "Invalid pack.mcmeta (or missing 'pack' section)"
+                : this.metadata.getDescription().getFormattedString();
+        }
+
+        @Override
+        public boolean equals(Object object) {
+            if (this == object) {
+                return true;
+            } else {
+                return object instanceof ResourcePacks.Entry ? this.toString().equals(object.toString()) : false;
+            }
+        }
+
+        @Override
+        public int hashCode() {
+            return this.toString().hashCode();
+        }
+
+        @Override
+        public String toString() {
+            return String.format("%s:%s:%d", this.file.getName(), this.file.isDirectory() ? "folder" : "zip", this.file.lastModified());
         }
     }
 }

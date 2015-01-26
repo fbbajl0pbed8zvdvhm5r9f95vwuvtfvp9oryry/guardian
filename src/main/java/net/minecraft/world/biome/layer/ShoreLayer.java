@@ -6,107 +6,102 @@ import net.minecraft.world.biome.JungleBiome;
 import net.minecraft.world.biome.MesaBiome;
 
 public class ShoreLayer extends Layer {
-    public ShoreLayer(long var1, Layer var3) {
-        super(var1);
-        this.parent = var3;
+    public ShoreLayer(long l, Layer layer) {
+        super(l);
+        this.parent = layer;
     }
 
     @Override
-    public int[] getArea(int var1, int var2, int var3, int var4) {
-        int[] var5 = this.parent.getArea(var1 - 1, var2 - 1, var3 + 2, var4 + 2);
-        int[] var6 = IntCache.push(var3 * var4);
+    public int[] getArea(int i, int j, int k, int l) {
+        int[] is = this.parent.getArea(i - 1, j - 1, k + 2, l + 2);
+        int[] js = IntCache.push(k * l);
 
-        for (int var7 = 0; var7 < var4; var7++) {
-            for (int var8 = 0; var8 < var3; var8++) {
-                this.setChunkSeed(var8 + var1, var7 + var2);
-                int var9 = var5[var8 + 1 + (var7 + 1) * (var3 + 2)];
-                Biome var10 = Biome.byId(var9);
-                if (var9 == Biome.MUSHROOM_ISLAND.id) {
-                    int var11 = var5[var8 + 1 + (var7 + 1 - 1) * (var3 + 2)];
-                    int var12 = var5[var8 + 1 + 1 + (var7 + 1) * (var3 + 2)];
-                    int var13 = var5[var8 + 1 - 1 + (var7 + 1) * (var3 + 2)];
-                    int var14 = var5[var8 + 1 + (var7 + 1 + 1) * (var3 + 2)];
-                    if (var11 != Biome.OCEAN.id && var12 != Biome.OCEAN.id && var13 != Biome.OCEAN.id && var14 != Biome.OCEAN.id) {
-                        var6[var8 + var7 * var3] = var9;
+        for (int m = 0; m < l; m++) {
+            for (int n = 0; n < k; n++) {
+                this.setChunkSeed(n + i, m + j);
+                int o = is[n + 1 + (m + 1) * (k + 2)];
+                Biome biome = Biome.byId(o);
+                if (o == Biome.MUSHROOM_ISLAND.id) {
+                    int p = is[n + 1 + (m + 1 - 1) * (k + 2)];
+                    int q = is[n + 1 + 1 + (m + 1) * (k + 2)];
+                    int r = is[n + 1 - 1 + (m + 1) * (k + 2)];
+                    int s = is[n + 1 + (m + 1 + 1) * (k + 2)];
+                    if (p != Biome.OCEAN.id && q != Biome.OCEAN.id && r != Biome.OCEAN.id && s != Biome.OCEAN.id) {
+                        js[n + m * k] = o;
                     } else {
-                        var6[var8 + var7 * var3] = Biome.MUSHROOM_ISLAND_SHORE.id;
+                        js[n + m * k] = Biome.MUSHROOM_ISLAND_SHORE.id;
                     }
-                } else if (var10 != null && var10.getType() == JungleBiome.class) {
-                    int var17 = var5[var8 + 1 + (var7 + 1 - 1) * (var3 + 2)];
-                    int var20 = var5[var8 + 1 + 1 + (var7 + 1) * (var3 + 2)];
-                    int var23 = var5[var8 + 1 - 1 + (var7 + 1) * (var3 + 2)];
-                    int var26 = var5[var8 + 1 + (var7 + 1 + 1) * (var3 + 2)];
-                    if (!this.isJungleEdge(var17) || !this.isJungleEdge(var20) || !this.isJungleEdge(var23) || !this.isJungleEdge(var26)) {
-                        var6[var8 + var7 * var3] = Biome.JUNGLE_EDGE.id;
-                    } else if (!isOcean(var17) && !isOcean(var20) && !isOcean(var23) && !isOcean(var26)) {
-                        var6[var8 + var7 * var3] = var9;
+                } else if (biome != null && biome.getType() == JungleBiome.class) {
+                    int t = is[n + 1 + (m + 1 - 1) * (k + 2)];
+                    int u = is[n + 1 + 1 + (m + 1) * (k + 2)];
+                    int v = is[n + 1 - 1 + (m + 1) * (k + 2)];
+                    int w = is[n + 1 + (m + 1 + 1) * (k + 2)];
+                    if (!this.isJungleEdge(t) || !this.isJungleEdge(u) || !this.isJungleEdge(v) || !this.isJungleEdge(w)) {
+                        js[n + m * k] = Biome.JUNGLE_EDGE.id;
+                    } else if (!isOcean(t) && !isOcean(u) && !isOcean(v) && !isOcean(w)) {
+                        js[n + m * k] = o;
                     } else {
-                        var6[var8 + var7 * var3] = Biome.BEACH.id;
+                        js[n + m * k] = Biome.BEACH.id;
                     }
-                } else if (var9 == Biome.EXTREME_HILLS.id || var9 == Biome.EXTREME_HILLS_PLUS.id || var9 == Biome.EXTREME_HILLS_EDGE.id) {
-                    this.createShore(var5, var6, var8, var7, var3, var9, Biome.STONE_BEACH.id);
-                } else if (var10 != null && var10.isCold()) {
-                    this.createShore(var5, var6, var8, var7, var3, var9, Biome.COLD_BEACH.id);
-                } else if (var9 == Biome.MESA.id || var9 == Biome.MESA_PLATEAU_F.id) {
-                    int var16 = var5[var8 + 1 + (var7 + 1 - 1) * (var3 + 2)];
-                    int var19 = var5[var8 + 1 + 1 + (var7 + 1) * (var3 + 2)];
-                    int var22 = var5[var8 + 1 - 1 + (var7 + 1) * (var3 + 2)];
-                    int var25 = var5[var8 + 1 + (var7 + 1 + 1) * (var3 + 2)];
-                    if (isOcean(var16) || isOcean(var19) || isOcean(var22) || isOcean(var25)) {
-                        var6[var8 + var7 * var3] = var9;
-                    } else if (this.isDesert(var16) && this.isDesert(var19) && this.isDesert(var22) && this.isDesert(var25)) {
-                        var6[var8 + var7 * var3] = var9;
+                } else if (o == Biome.EXTREME_HILLS.id || o == Biome.EXTREME_HILLS_PLUS.id || o == Biome.EXTREME_HILLS_EDGE.id) {
+                    this.createShore(is, js, n, m, k, o, Biome.STONE_BEACH.id);
+                } else if (biome != null && biome.isCold()) {
+                    this.createShore(is, js, n, m, k, o, Biome.COLD_BEACH.id);
+                } else if (o == Biome.MESA.id || o == Biome.MESA_PLATEAU_F.id) {
+                    int x = is[n + 1 + (m + 1 - 1) * (k + 2)];
+                    int y = is[n + 1 + 1 + (m + 1) * (k + 2)];
+                    int z = is[n + 1 - 1 + (m + 1) * (k + 2)];
+                    int ab = is[n + 1 + (m + 1 + 1) * (k + 2)];
+                    if (isOcean(x) || isOcean(y) || isOcean(z) || isOcean(ab)) {
+                        js[n + m * k] = o;
+                    } else if (this.isDesert(x) && this.isDesert(y) && this.isDesert(z) && this.isDesert(ab)) {
+                        js[n + m * k] = o;
                     } else {
-                        var6[var8 + var7 * var3] = Biome.DESERT.id;
+                        js[n + m * k] = Biome.DESERT.id;
                     }
-                } else if (var9 != Biome.OCEAN.id && var9 != Biome.DEEP_OCEAN.id && var9 != Biome.RIVER.id && var9 != Biome.SWAMPLAND.id) {
-                    int var15 = var5[var8 + 1 + (var7 + 1 - 1) * (var3 + 2)];
-                    int var18 = var5[var8 + 1 + 1 + (var7 + 1) * (var3 + 2)];
-                    int var21 = var5[var8 + 1 - 1 + (var7 + 1) * (var3 + 2)];
-                    int var24 = var5[var8 + 1 + (var7 + 1 + 1) * (var3 + 2)];
-                    if (!isOcean(var15) && !isOcean(var18) && !isOcean(var21) && !isOcean(var24)) {
-                        var6[var8 + var7 * var3] = var9;
+                } else if (o != Biome.OCEAN.id && o != Biome.DEEP_OCEAN.id && o != Biome.RIVER.id && o != Biome.SWAMPLAND.id) {
+                    int bb = is[n + 1 + (m + 1 - 1) * (k + 2)];
+                    int cb = is[n + 1 + 1 + (m + 1) * (k + 2)];
+                    int db = is[n + 1 - 1 + (m + 1) * (k + 2)];
+                    int eb = is[n + 1 + (m + 1 + 1) * (k + 2)];
+                    if (!isOcean(bb) && !isOcean(cb) && !isOcean(db) && !isOcean(eb)) {
+                        js[n + m * k] = o;
                     } else {
-                        var6[var8 + var7 * var3] = Biome.BEACH.id;
+                        js[n + m * k] = Biome.BEACH.id;
                     }
                 } else {
-                    var6[var8 + var7 * var3] = var9;
+                    js[n + m * k] = o;
                 }
             }
         }
 
-        return var6;
+        return js;
     }
 
-    private void createShore(int[] var1, int[] var2, int var3, int var4, int var5, int var6, int var7) {
-        if (isOcean(var6)) {
-            var2[var3 + var4 * var5] = var6;
+    private void createShore(int[] is, int[] js, int i, int j, int k, int l, int m) {
+        if (isOcean(l)) {
+            js[i + j * k] = l;
         } else {
-            int var8 = var1[var3 + 1 + (var4 + 1 - 1) * (var5 + 2)];
-            int var9 = var1[var3 + 1 + 1 + (var4 + 1) * (var5 + 2)];
-            int var10 = var1[var3 + 1 - 1 + (var4 + 1) * (var5 + 2)];
-            int var11 = var1[var3 + 1 + (var4 + 1 + 1) * (var5 + 2)];
-            if (!isOcean(var8) && !isOcean(var9) && !isOcean(var10) && !isOcean(var11)) {
-                var2[var3 + var4 * var5] = var6;
+            int n = is[i + 1 + (j + 1 - 1) * (k + 2)];
+            int o = is[i + 1 + 1 + (j + 1) * (k + 2)];
+            int p = is[i + 1 - 1 + (j + 1) * (k + 2)];
+            int q = is[i + 1 + (j + 1 + 1) * (k + 2)];
+            if (!isOcean(n) && !isOcean(o) && !isOcean(p) && !isOcean(q)) {
+                js[i + j * k] = l;
             } else {
-                var2[var3 + var4 * var5] = var7;
+                js[i + j * k] = m;
             }
         }
     }
 
-    private boolean isJungleEdge(int var1) {
-        return Biome.byId(var1) != null && Biome.byId(var1).getType() == JungleBiome.class
+    private boolean isJungleEdge(int i) {
+        return Biome.byId(i) != null && Biome.byId(i).getType() == JungleBiome.class
             ? true
-            : var1 == Biome.JUNGLE_EDGE.id
-                || var1 == Biome.JUNGLE.id
-                || var1 == Biome.JUNGLE_HILLS.id
-                || var1 == Biome.FOREST.id
-                || var1 == Biome.TAIGA.id
-                || isOcean(var1);
+            : i == Biome.JUNGLE_EDGE.id || i == Biome.JUNGLE.id || i == Biome.JUNGLE_HILLS.id || i == Biome.FOREST.id || i == Biome.TAIGA.id || isOcean(i);
     }
 
-    private boolean isDesert(int var1) {
-        return Biome.byId(var1) instanceof MesaBiome;
+    private boolean isDesert(int i) {
+        return Biome.byId(i) instanceof MesaBiome;
     }
 }
 

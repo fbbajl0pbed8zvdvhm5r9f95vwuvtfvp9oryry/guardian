@@ -12,36 +12,36 @@ import net.minecraft.util.math.BlockPos;
 import net.minecraft.world.World;
 
 public class ToolItem extends Item {
-    private Set effectiveBlocks;
+    private Set<Block> effectiveBlocks;
     protected float miningSpeed = 4.0F;
     private float attackDamage;
-    protected Item__Tier tier;
+    protected Item.Tier tier;
 
-    protected ToolItem(float var1, Item__Tier var2, Set var3) {
-        this.tier = var2;
-        this.effectiveBlocks = var3;
+    protected ToolItem(float f, Item.Tier tier, Set<Block> set) {
+        this.tier = tier;
+        this.effectiveBlocks = set;
         this.maxStackSize = 1;
-        this.setMaxDamage(var2.getDurability());
-        this.miningSpeed = var2.getMiningSpeed();
-        this.attackDamage = var1 + var2.getAttackDamage();
+        this.setMaxDamage(tier.getDurability());
+        this.miningSpeed = tier.getMiningSpeed();
+        this.attackDamage = f + tier.getAttackDamage();
         this.setCreativeModeTab(CreativeModeTab.TOOLS);
     }
 
     @Override
-    public float getMiningSpeed(ItemStack var1, Block var2) {
-        return this.effectiveBlocks.contains(var2) ? this.miningSpeed : 1.0F;
+    public float getMiningSpeed(ItemStack itemStack, Block block) {
+        return this.effectiveBlocks.contains(block) ? this.miningSpeed : 1.0F;
     }
 
     @Override
-    public boolean attack(ItemStack var1, LivingEntity var2, LivingEntity var3) {
-        var1.takeDamageAndBreak(2, var3);
+    public boolean attack(ItemStack itemStack, LivingEntity livingEntity, LivingEntity livingEntity2) {
+        itemStack.takeDamageAndBreak(2, livingEntity2);
         return true;
     }
 
     @Override
-    public boolean mineBlock(ItemStack var1, World var2, Block var3, BlockPos var4, LivingEntity var5) {
-        if (var3.getMiningTime(var2, var4) != 0.0) {
-            var1.takeDamageAndBreak(1, var5);
+    public boolean mineBlock(ItemStack itemStack, World world, Block block, BlockPos blockPos, LivingEntity livingEntity) {
+        if (block.getMiningTime(world, blockPos) != 0.0) {
+            itemStack.takeDamageAndBreak(1, livingEntity);
         }
 
         return true;
@@ -53,7 +53,7 @@ public class ToolItem extends Item {
         return true;
     }
 
-    public Item__Tier getTier() {
+    public Item.Tier getTier() {
         return this.tier;
     }
 
@@ -67,15 +67,15 @@ public class ToolItem extends Item {
     }
 
     @Override
-    public boolean isRepairable(ItemStack var1, ItemStack var2) {
-        return this.tier.getRepairIngredient() == var2.getItem() ? true : super.isRepairable(var1, var2);
+    public boolean isRepairable(ItemStack itemStack, ItemStack itemStack2) {
+        return this.tier.getRepairIngredient() == itemStack2.getItem() ? true : super.isRepairable(itemStack, itemStack2);
     }
 
     @Override
-    public Multimap getDefaultAttributeModifiers() {
-        Multimap var1 = super.getDefaultAttributeModifiers();
-        var1.put(EntityAttributes.ATTACK_DAMAGE.getName(), new AttributeModifier(ATTACK_DAMAGE_MODIFIER_UUID, "Tool modifier", this.attackDamage, 0));
-        return var1;
+    public Multimap<String, AttributeModifier> getDefaultAttributeModifiers() {
+        Multimap<String, AttributeModifier> multimap = super.getDefaultAttributeModifiers();
+        multimap.put(EntityAttributes.ATTACK_DAMAGE.getName(), new AttributeModifier(ATTACK_DAMAGE_MODIFIER_UUID, "Tool modifier", this.attackDamage, 0));
+        return multimap;
     }
 }
 

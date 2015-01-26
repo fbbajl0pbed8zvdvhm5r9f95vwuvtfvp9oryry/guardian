@@ -36,31 +36,31 @@ public class RealmsScreen {
     public void init() {
     }
 
-    public void init(Minecraft var1, int var2, int var3) {
+    public void init(Minecraft minecraft, int i, int j) {
     }
 
-    public void drawCenteredString(String var1, int var2, int var3, int var4) {
-        this.proxy.drawCenteredString(var1, var2, var3, var4);
+    public void drawCenteredString(String string, int i, int j, int k) {
+        this.proxy.drawCenteredString(string, i, j, k);
     }
 
-    public void drawString(String var1, int var2, int var3, int var4) {
-        this.proxy.drawString(var1, var2, var3, var4);
+    public void drawString(String string, int i, int j, int k) {
+        this.proxy.drawString(string, i, j, k);
     }
 
-    public void drawTexture(int var1, int var2, int var3, int var4, int var5, int var6) {
-        this.proxy.drawTexture(var1, var2, var3, var4, var5, var6);
+    public void drawTexture(int i, int j, int k, int l, int m, int n) {
+        this.proxy.drawTexture(i, j, k, l, m, n);
     }
 
-    public static void drawtexture(int var0, int var1, float var2, float var3, int var4, int var5, int var6, int var7, float var8, float var9) {
-        GuiElement.drawTexture(var0, var1, var2, var3, var4, var5, var6, var7, var8, var9);
+    public static void drawtexture(int i, int j, float f, float g, int k, int l, int m, int n, float h, float o) {
+        GuiElement.drawTexture(i, j, f, g, k, l, m, n, h, o);
     }
 
-    public static void drawtexture(int var0, int var1, float var2, float var3, int var4, int var5, float var6, float var7) {
-        GuiElement.drawTexture(var0, var1, var2, var3, var4, var5, var6, var7);
+    public static void drawtexture(int i, int j, float f, float g, int k, int l, float h, float m) {
+        GuiElement.drawTexture(i, j, f, g, k, l, h, m);
     }
 
-    public void fillGradient(int var1, int var2, int var3, int var4, int var5, int var6) {
-        this.proxy.fillGradient(var1, var2, var3, var4, var5, var6);
+    public void fillGradient(int i, int j, int k, int l, int m, int n) {
+        this.proxy.fillGradient(i, j, k, l, m, n);
     }
 
     public void renderBackground() {
@@ -71,41 +71,41 @@ public class RealmsScreen {
         return this.proxy.shouldPauseGame();
     }
 
-    public void renderBackground(int var1) {
-        this.proxy.renderBackground(var1);
+    public void renderBackground(int i) {
+        this.proxy.renderBackground(i);
     }
 
-    public void render(int var1, int var2, float var3) {
-        for (int var4 = 0; var4 < this.proxy.getButtons().size(); var4++) {
-            ((RealmsButton)this.proxy.getButtons().get(var4)).render(var1, var2);
+    public void render(int i, int j, float f) {
+        for (int k = 0; k < this.proxy.getButtons().size(); k++) {
+            this.proxy.getButtons().get(k).render(i, j);
         }
     }
 
-    public void renderTooltip(ItemStack var1, int var2, int var3) {
-        this.proxy.renderTooltip(var1, var2, var3);
+    public void renderTooltip(ItemStack itemStack, int i, int j) {
+        this.proxy.renderTooltip(itemStack, i, j);
     }
 
-    public void renderTooltip(String var1, int var2, int var3) {
-        this.proxy.renderTooltip(var1, var2, var3);
+    public void renderTooltip(String string, int i, int j) {
+        this.proxy.renderTooltip(string, i, j);
     }
 
-    public void renderTooltip(List var1, int var2, int var3) {
-        this.proxy.renderTooltip(var1, var2, var3);
+    public void renderTooltip(List<String> list, int i, int j) {
+        this.proxy.renderTooltip(list, i, j);
     }
 
-    public static void bindPlayerSkin(String var0, String var1) {
-        Identifier var2 = ClientPlayerEntity.getSkinTextureLocation(var1);
-        if (var2 == null) {
-            var2 = DefaultSkinUtils.getDefaultSkin(UUIDTypeAdapter.fromString(var0));
+    public static void bindPlayerSkin(String string, String string2) {
+        Identifier identifier = ClientPlayerEntity.getSkinTextureLocation(string2);
+        if (identifier == null) {
+            identifier = DefaultSkinUtils.getDefaultSkin(UUIDTypeAdapter.fromString(string));
         }
 
-        ClientPlayerEntity.loadSkinTexture(var2, var1);
-        Minecraft.getInstance().getTextureManager().bind(var2);
+        ClientPlayerEntity.loadSkinTexture(identifier, string2);
+        Minecraft.getInstance().getTextureManager().bind(identifier);
     }
 
-    public static void bindTexture(String var0) {
-        Identifier var1 = new Identifier(var0);
-        Minecraft.getInstance().getTextureManager().bind(var1);
+    public static void bindTexture(String string) {
+        Identifier identifier = new Identifier(string);
+        Minecraft.getInstance().getTextureManager().bind(identifier);
     }
 
     public void tick() {
@@ -123,50 +123,50 @@ public class RealmsScreen {
         return this.proxy.getFontHeight();
     }
 
-    public int getStringWidth(String var1) {
-        return this.proxy.getStringWidth(var1);
+    public int getStringWidth(String string) {
+        return this.proxy.getStringWidth(string);
     }
 
-    public void drawWithShadow(String var1, int var2, int var3, int var4) {
-        this.proxy.drawWithShadow(var1, var2, var3, var4);
+    public void drawWithShadow(String string, int i, int j, int k) {
+        this.proxy.drawWithShadow(string, i, j, k);
     }
 
-    public List wrapLines(String var1, int var2) {
-        return this.proxy.wrapLines(var1, var2);
+    public List<String> wrapLines(String string, int i) {
+        return this.proxy.wrapLines(string, i);
     }
 
-    public void buttonClicked(RealmsButton var1) {
+    public void buttonClicked(RealmsButton realmsButton) {
     }
 
-    public static RealmsButton newButton(int var0, int var1, int var2, String var3) {
-        return new RealmsButton(var0, var1, var2, var3);
+    public static RealmsButton newButton(int i, int j, int k, String string) {
+        return new RealmsButton(i, j, k, string);
     }
 
-    public static RealmsButton newButton(int var0, int var1, int var2, int var3, int var4, String var5) {
-        return new RealmsButton(var0, var1, var2, var3, var4, var5);
+    public static RealmsButton newButton(int i, int j, int k, int l, int m, String string) {
+        return new RealmsButton(i, j, k, l, m, string);
     }
 
     public void clear() {
         this.proxy.clear();
     }
 
-    public void addButton(RealmsButton var1) {
-        this.proxy.addButton(var1);
+    public void addButton(RealmsButton realmsButton) {
+        this.proxy.addButton(realmsButton);
     }
 
-    public List getButtons() {
+    public List<RealmsButton> getButtons() {
         return this.proxy.getButtons();
     }
 
-    public void removeButton(RealmsButton var1) {
-        this.proxy.removeButton(var1);
+    public void removeButton(RealmsButton realmsButton) {
+        this.proxy.removeButton(realmsButton);
     }
 
-    public RealmsEditBox newEditBox(int var1, int var2, int var3, int var4, int var5) {
-        return new RealmsEditBox(var1, var2, var3, var4, var5);
+    public RealmsEditBox newEditBox(int i, int j, int k, int l, int m) {
+        return new RealmsEditBox(i, j, k, l, m);
     }
 
-    public void mouseClicked(int var1, int var2, int var3) {
+    public void mouseClicked(int i, int j, int k) {
     }
 
     public void handleMouse() {
@@ -175,24 +175,24 @@ public class RealmsScreen {
     public void handleKeyboard() {
     }
 
-    public void mouseReleased(int var1, int var2, int var3) {
+    public void mouseReleased(int i, int j, int k) {
     }
 
-    public void mouseDragged(int var1, int var2, int var3, long var4) {
+    public void mouseDragged(int i, int j, int k, long l) {
     }
 
-    public void keyPressed(char var1, int var2) {
+    public void keyPressed(char c, int i) {
     }
 
-    public void confirmResult(boolean var1, int var2) {
+    public void confirmResult(boolean bl, int i) {
     }
 
-    public static String translate(String var0) {
-        return I18n.translate(var0);
+    public static String translate(String string) {
+        return I18n.translate(string);
     }
 
-    public static String translate(String var0, Object... var1) {
-        return I18n.translate(var0, var1);
+    public static String translate(String string, Object... objects) {
+        return I18n.translate(string, objects);
     }
 
     public RealmsAnvilLevelStorageSource newLevelStorageSource() {

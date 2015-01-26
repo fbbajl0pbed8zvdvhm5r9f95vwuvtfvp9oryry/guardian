@@ -12,24 +12,24 @@ public class RemoteHandshakeNetworkHandler implements ServerHandshakePacketHandl
     private final MinecraftServer server;
     private final Connection connection;
 
-    public RemoteHandshakeNetworkHandler(MinecraftServer var1, Connection var2) {
-        this.server = var1;
-        this.connection = var2;
+    public RemoteHandshakeNetworkHandler(MinecraftServer minecraftServer, Connection connection) {
+        this.server = minecraftServer;
+        this.connection = connection;
     }
 
     @Override
-    public void handleHandshake(HandshakeC2SPacket var1) {
-        switch (var1.getUsername()) {
+    public void handleHandshake(HandshakeC2SPacket handshakeC2SPacket) {
+        switch (handshakeC2SPacket.getUsername()) {
             case LOGIN:
                 this.connection.setProtocol(NetworkProtocol.LOGIN);
-                if (var1.getVersion() > 47) {
-                    LiteralText var2 = new LiteralText("Outdated server! I'm still on 1.8.2-pre4");
-                    this.connection.send(new LoginFailS2CPacket(var2));
-                    this.connection.disconnect(var2);
-                } else if (var1.getVersion() < 47) {
-                    LiteralText var3 = new LiteralText("Outdated client! Please use 1.8.2-pre4");
-                    this.connection.send(new LoginFailS2CPacket(var3));
-                    this.connection.disconnect(var3);
+                if (handshakeC2SPacket.getVersion() > 47) {
+                    LiteralText literalText = new LiteralText("Outdated server! I'm still on 1.8.2-pre5");
+                    this.connection.send(new LoginFailS2CPacket(literalText));
+                    this.connection.disconnect(literalText);
+                } else if (handshakeC2SPacket.getVersion() < 47) {
+                    LiteralText literalText2 = new LiteralText("Outdated client! Please use 1.8.2-pre5");
+                    this.connection.send(new LoginFailS2CPacket(literalText2));
+                    this.connection.disconnect(literalText2);
                 } else {
                     this.connection.setListener(new ServerLoginNetworkHandler(this.server, this.connection));
                 }
@@ -39,12 +39,12 @@ public class RemoteHandshakeNetworkHandler implements ServerHandshakePacketHandl
                 this.connection.setListener(new ServerQueryNetworkHandler(this.server, this.connection));
                 break;
             default:
-                throw new UnsupportedOperationException("Invalid intention " + var1.getUsername());
+                throw new UnsupportedOperationException("Invalid intention " + handshakeC2SPacket.getUsername());
         }
     }
 
     @Override
-    public void onDisconnect(Text var1) {
+    public void onDisconnect(Text text) {
     }
 }
 

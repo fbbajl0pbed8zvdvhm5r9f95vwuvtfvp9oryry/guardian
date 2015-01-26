@@ -13,35 +13,35 @@ public class InventorySlot {
     public int x;
     public int y;
 
-    public InventorySlot(Inventory var1, int var2, int var3, int var4) {
-        this.inventory = var1;
-        this.id = var2;
-        this.x = var3;
-        this.y = var4;
+    public InventorySlot(Inventory inventory, int i, int j, int k) {
+        this.inventory = inventory;
+        this.id = i;
+        this.x = j;
+        this.y = k;
     }
 
-    public void onQuickMoved(ItemStack var1, ItemStack var2) {
-        if (var1 != null && var2 != null) {
-            if (var1.getItem() == var2.getItem()) {
-                int var3 = var2.size - var1.size;
-                if (var3 > 0) {
-                    this.onQuickMoved(var1, var3);
+    public void onQuickMoved(ItemStack itemStack, ItemStack itemStack2) {
+        if (itemStack != null && itemStack2 != null) {
+            if (itemStack.getItem() == itemStack2.getItem()) {
+                int i = itemStack2.size - itemStack.size;
+                if (i > 0) {
+                    this.onQuickMoved(itemStack, i);
                 }
             }
         }
     }
 
-    protected void onQuickMoved(ItemStack var1, int var2) {
+    protected void onQuickMoved(ItemStack itemStack, int i) {
     }
 
-    protected void checkAchievements(ItemStack var1) {
+    protected void checkAchievements(ItemStack itemStack) {
     }
 
-    public void onItemRemoved(PlayerEntity var1, ItemStack var2) {
+    public void onItemRemoved(PlayerEntity playerEntity, ItemStack itemStack) {
         this.markDirty();
     }
 
-    public boolean isItemAllowed(ItemStack var1) {
+    public boolean isItemAllowed(ItemStack itemStack) {
         return true;
     }
 
@@ -53,8 +53,8 @@ public class InventorySlot {
         return this.getItem() != null;
     }
 
-    public void setItem(ItemStack var1) {
-        this.inventory.setItem(this.id, var1);
+    public void setItem(ItemStack itemStack) {
+        this.inventory.setItem(this.id, itemStack);
         this.markDirty();
     }
 
@@ -66,7 +66,7 @@ public class InventorySlot {
         return this.inventory.getMaxStackSize();
     }
 
-    public int getMaxStackSize(ItemStack var1) {
+    public int getMaxStackSize(ItemStack itemStack) {
         return this.getMaxStackSize();
     }
 
@@ -75,15 +75,15 @@ public class InventorySlot {
         return null;
     }
 
-    public ItemStack removeItem(int var1) {
-        return this.inventory.removeItem(this.id, var1);
+    public ItemStack removeItem(int i) {
+        return this.inventory.removeItem(this.id, i);
     }
 
-    public boolean equals(Inventory var1, int var2) {
-        return var1 == this.inventory && var2 == this.id;
+    public boolean equals(Inventory inventory, int i) {
+        return inventory == this.inventory && i == this.id;
     }
 
-    public boolean canPickUp(PlayerEntity var1) {
+    public boolean canPickUp(PlayerEntity playerEntity) {
         return true;
     }
 

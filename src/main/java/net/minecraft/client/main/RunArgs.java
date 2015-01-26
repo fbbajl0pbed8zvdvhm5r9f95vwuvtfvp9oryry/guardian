@@ -1,22 +1,93 @@
 package net.minecraft.client.main;
 
+import com.mojang.authlib.properties.PropertyMap;
+import java.io.File;
+import java.net.Proxy;
 import net.fabricmc.api.EnvType;
 import net.fabricmc.api.Environment;
+import net.minecraft.client.Session;
 
 @Environment(EnvType.CLIENT)
 public class RunArgs {
-    public final RunArgs__User user;
-    public final RunArgs__Display display;
-    public final RunArgs__Directories location;
-    public final RunArgs__Game game;
-    public final RunArgs__Server server;
+    public final RunArgs.User user;
+    public final RunArgs.Display display;
+    public final RunArgs.Directories location;
+    public final RunArgs.Game game;
+    public final RunArgs.Server server;
 
-    public RunArgs(RunArgs__User var1, RunArgs__Display var2, RunArgs__Directories var3, RunArgs__Game var4, RunArgs__Server var5) {
-        this.user = var1;
-        this.display = var2;
-        this.location = var3;
-        this.game = var4;
-        this.server = var5;
+    public RunArgs(RunArgs.User user, RunArgs.Display display, RunArgs.Directories directories, RunArgs.Game game, RunArgs.Server server) {
+        this.user = user;
+        this.display = display;
+        this.location = directories;
+        this.game = game;
+        this.server = server;
+    }
+
+    @Environment(EnvType.CLIENT)
+    public static class Directories {
+        public final File gameDir;
+        public final File resourcePacksDir;
+        public final File assetsDir;
+        public final String assetIndex;
+
+        public Directories(File file, File file2, File file3, String string) {
+            this.gameDir = file;
+            this.resourcePacksDir = file2;
+            this.assetsDir = file3;
+            this.assetIndex = string;
+        }
+    }
+
+    @Environment(EnvType.CLIENT)
+    public static class Display {
+        public final int width;
+        public final int height;
+        public final boolean fullscreen;
+        public final boolean checkGlErrors;
+
+        public Display(int i, int j, boolean bl, boolean bl2) {
+            this.width = i;
+            this.height = j;
+            this.fullscreen = bl;
+            this.checkGlErrors = bl2;
+        }
+    }
+
+    @Environment(EnvType.CLIENT)
+    public static class Game {
+        public final boolean demo;
+        public final String version;
+
+        public Game(boolean bl, String string) {
+            this.demo = bl;
+            this.version = string;
+        }
+    }
+
+    @Environment(EnvType.CLIENT)
+    public static class Server {
+        public final String ip;
+        public final int port;
+
+        public Server(String string, int i) {
+            this.ip = string;
+            this.port = i;
+        }
+    }
+
+    @Environment(EnvType.CLIENT)
+    public static class User {
+        public final Session session;
+        public final PropertyMap userProperties;
+        public final PropertyMap profileProperties;
+        public final Proxy proxy;
+
+        public User(Session session, PropertyMap propertyMap, PropertyMap propertyMap2, Proxy proxy) {
+            this.session = session;
+            this.userProperties = propertyMap;
+            this.profileProperties = propertyMap2;
+            this.proxy = proxy;
+        }
     }
 }
 

@@ -11,6 +11,7 @@ import java.security.MessageDigest;
 import java.security.NoSuchAlgorithmException;
 import java.security.PrivateKey;
 import java.security.PublicKey;
+import java.security.spec.EncodedKeySpec;
 import java.security.spec.InvalidKeySpecException;
 import java.security.spec.X509EncodedKeySpec;
 import javax.crypto.BadPaddingException;
@@ -32,55 +33,55 @@ public class EncryptionUtils {
     @Environment(EnvType.CLIENT)
     public static SecretKey generateSecretKey() {
         try {
-            KeyGenerator var0 = KeyGenerator.getInstance("AES");
-            var0.init(128);
-            return var0.generateKey();
-        } catch (NoSuchAlgorithmException var1) {
-            throw new Error(var1);
+            KeyGenerator keyGenerator = KeyGenerator.getInstance("AES");
+            keyGenerator.init(128);
+            return keyGenerator.generateKey();
+        } catch (NoSuchAlgorithmException noSuchAlgorithmException) {
+            throw new Error(noSuchAlgorithmException);
         }
     }
 
     public static KeyPair generateKeyPair() {
         try {
-            KeyPairGenerator var0 = KeyPairGenerator.getInstance("RSA");
-            var0.initialize(1024);
-            return var0.generateKeyPair();
-        } catch (NoSuchAlgorithmException var1) {
-            var1.printStackTrace();
+            KeyPairGenerator keyPairGenerator = KeyPairGenerator.getInstance("RSA");
+            keyPairGenerator.initialize(1024);
+            return keyPairGenerator.generateKeyPair();
+        } catch (NoSuchAlgorithmException noSuchAlgorithmException) {
+            noSuchAlgorithmException.printStackTrace();
             LOGGER.error("Key pair generation failed!");
             return null;
         }
     }
 
-    public static byte[] digest(String var0, PublicKey var1, SecretKey var2) {
+    public static byte[] digest(String string, PublicKey publicKey, SecretKey secretKey) {
         try {
-            return digest("SHA-1", var0.getBytes("ISO_8859_1"), var2.getEncoded(), var1.getEncoded());
-        } catch (UnsupportedEncodingException var4) {
-            var4.printStackTrace();
+            return digest("SHA-1", string.getBytes("ISO_8859_1"), secretKey.getEncoded(), publicKey.getEncoded());
+        } catch (UnsupportedEncodingException unsupportedEncodingException) {
+            unsupportedEncodingException.printStackTrace();
             return null;
         }
     }
 
-    private static byte[] digest(String var0, byte[]... var1) {
+    private static byte[] digest(String string, byte[]... bs) {
         try {
-            MessageDigest var2 = MessageDigest.getInstance(var0);
+            MessageDigest messageDigest = MessageDigest.getInstance(string);
 
-            for (byte[] var6 : var1) {
-                var2.update(var6);
+            for (byte[] ds : bs) {
+                messageDigest.update(ds);
             }
 
-            return var2.digest();
-        } catch (NoSuchAlgorithmException var7) {
-            var7.printStackTrace();
+            return messageDigest.digest();
+        } catch (NoSuchAlgorithmException noSuchAlgorithmException) {
+            noSuchAlgorithmException.printStackTrace();
             return null;
         }
     }
 
-    public static PublicKey generatePublicKey(byte[] var0) {
+    public static PublicKey generatePublicKey(byte[] bs) {
         try {
-            X509EncodedKeySpec var1 = new X509EncodedKeySpec(var0);
-            KeyFactory var2 = KeyFactory.getInstance("RSA");
-            return var2.generatePublic(var1);
+            EncodedKeySpec encodedKeySpec = new X509EncodedKeySpec(bs);
+            KeyFactory keyFactory = KeyFactory.getInstance("RSA");
+            return keyFactory.generatePublic(encodedKeySpec);
         } catch (NoSuchAlgorithmException var3) {
         } catch (InvalidKeySpecException var4) {
         }
@@ -89,56 +90,56 @@ public class EncryptionUtils {
         return null;
     }
 
-    public static SecretKey decryptSecretKey(PrivateKey var0, byte[] var1) {
-        return new SecretKeySpec(decrypt(var0, var1), "AES");
+    public static SecretKey decryptSecretKey(PrivateKey privateKey, byte[] bs) {
+        return new SecretKeySpec(decrypt(privateKey, bs), "AES");
     }
 
-    public static byte[] decrypt(Key var0, byte[] var1) {
-        return cipher(2, var0, var1);
+    public static byte[] decrypt(Key key, byte[] bs) {
+        return cipher(2, key, bs);
     }
 
     @Environment(EnvType.CLIENT)
-    public static byte[] encrypt(Key var0, byte[] var1) {
-        return cipher(1, var0, var1);
+    public static byte[] encrypt(Key key, byte[] bs) {
+        return cipher(1, key, bs);
     }
 
-    private static byte[] cipher(int var0, Key var1, byte[] var2) {
+    private static byte[] cipher(int i, Key key, byte[] bs) {
         try {
-            return setupCipher(var0, var1.getAlgorithm(), var1).doFinal(var2);
-        } catch (IllegalBlockSizeException var4) {
-            var4.printStackTrace();
-        } catch (BadPaddingException var5) {
-            var5.printStackTrace();
+            return setupCipher(i, key.getAlgorithm(), key).doFinal(bs);
+        } catch (IllegalBlockSizeException illegalBlockSizeException) {
+            illegalBlockSizeException.printStackTrace();
+        } catch (BadPaddingException badPaddingException) {
+            badPaddingException.printStackTrace();
         }
 
         LOGGER.error("Cipher data failed!");
         return null;
     }
 
-    private static Cipher setupCipher(int var0, String var1, Key var2) {
+    private static Cipher setupCipher(int i, String string, Key key) {
         try {
-            Cipher var3 = Cipher.getInstance(var1);
-            var3.init(var0, var2);
-            return var3;
-        } catch (InvalidKeyException var4) {
-            var4.printStackTrace();
-        } catch (NoSuchAlgorithmException var5) {
-            var5.printStackTrace();
-        } catch (NoSuchPaddingException var6) {
-            var6.printStackTrace();
+            Cipher cipher = Cipher.getInstance(string);
+            cipher.init(i, key);
+            return cipher;
+        } catch (InvalidKeyException invalidKeyException) {
+            invalidKeyException.printStackTrace();
+        } catch (NoSuchAlgorithmException noSuchAlgorithmException) {
+            noSuchAlgorithmException.printStackTrace();
+        } catch (NoSuchPaddingException noSuchPaddingException) {
+            noSuchPaddingException.printStackTrace();
         }
 
         LOGGER.error("Cipher creation failed!");
         return null;
     }
 
-    public static Cipher crypt(int var0, Key var1) {
+    public static Cipher crypt(int i, Key key) {
         try {
-            Cipher var2 = Cipher.getInstance("AES/CFB8/NoPadding");
-            var2.init(var0, var1, new IvParameterSpec(var1.getEncoded()));
-            return var2;
-        } catch (GeneralSecurityException var3) {
-            throw new RuntimeException(var3);
+            Cipher cipher = Cipher.getInstance("AES/CFB8/NoPadding");
+            cipher.init(i, key, new IvParameterSpec(key.getEncoded()));
+            return cipher;
+        } catch (GeneralSecurityException generalSecurityException) {
+            throw new RuntimeException(generalSecurityException);
         }
     }
 }

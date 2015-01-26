@@ -11,32 +11,32 @@ import net.minecraft.entity.vehicle.TntMinecartEntity;
 import net.minecraft.util.math.MathHelper;
 
 @Environment(EnvType.CLIENT)
-public class TntMinecartRenderer extends MinecartRenderer {
-    public TntMinecartRenderer(EntityRenderDispatcher var1) {
-        super(var1);
+public class TntMinecartRenderer extends MinecartRenderer<TntMinecartEntity> {
+    public TntMinecartRenderer(EntityRenderDispatcher entityRenderDispatcher) {
+        super(entityRenderDispatcher);
     }
 
-    protected void renderBlockInMinecart(TntMinecartEntity var1, float var2, BlockState var3) {
-        int var4 = var1.getFuseTicks();
-        if (var4 > -1 && var4 - var2 + 1.0F < 10.0F) {
-            float var5 = 1.0F - (var4 - var2 + 1.0F) / 10.0F;
-            var5 = MathHelper.clamp(var5, 0.0F, 1.0F);
-            var5 *= var5;
-            var5 *= var5;
-            float var6 = 1.0F + var5 * 0.3F;
-            GlStateManager.scalef(var6, var6, var6);
+    protected void renderBlockInMinecart(TntMinecartEntity tntMinecartEntity, float f, BlockState blockState) {
+        int i = tntMinecartEntity.getFuseTicks();
+        if (i > -1 && i - f + 1.0F < 10.0F) {
+            float g = 1.0F - (i - f + 1.0F) / 10.0F;
+            g = MathHelper.clamp(g, 0.0F, 1.0F);
+            g *= g;
+            g *= g;
+            float h = 1.0F + g * 0.3F;
+            GlStateManager.scalef(h, h, h);
         }
 
-        super.renderBlockInMinecart(var1, var2, var3);
-        if (var4 > -1 && var4 / 5 % 2 == 0) {
-            BlockRenderDispatcher var10 = Minecraft.getInstance().getBlockRenderDispatcher();
+        super.renderBlockInMinecart(tntMinecartEntity, f, blockState);
+        if (i > -1 && i / 5 % 2 == 0) {
+            BlockRenderDispatcher blockRenderDispatcher = Minecraft.getInstance().getBlockRenderDispatcher();
             GlStateManager.disableTexture();
             GlStateManager.disableLighting();
             GlStateManager.enableBlend();
             GlStateManager.blendFunc(770, 772);
-            GlStateManager.color4f(1.0F, 1.0F, 1.0F, (1.0F - (var4 - var2 + 1.0F) / 100.0F) * 0.8F);
+            GlStateManager.color4f(1.0F, 1.0F, 1.0F, (1.0F - (i - f + 1.0F) / 100.0F) * 0.8F);
             GlStateManager.pushMatrix();
-            var10.renderAsItem(Blocks.TNT.defaultState(), 1.0F);
+            blockRenderDispatcher.renderAsItem(Blocks.TNT.defaultState(), 1.0F);
             GlStateManager.popMatrix();
             GlStateManager.color4f(1.0F, 1.0F, 1.0F, 1.0F);
             GlStateManager.disableBlend();

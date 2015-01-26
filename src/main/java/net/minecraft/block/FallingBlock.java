@@ -16,64 +16,66 @@ public class FallingBlock extends Block {
         this.setCreativeModeTab(CreativeModeTab.BUILDING_BLOCKS);
     }
 
-    public FallingBlock(Material var1) {
-        super(var1);
+    public FallingBlock(Material material) {
+        super(material);
     }
 
     @Override
-    public void onAdded(World var1, BlockPos var2, BlockState var3) {
-        var1.scheduleTick(var2, this, this.getTickRate(var1));
+    public void onAdded(World world, BlockPos blockPos, BlockState blockState) {
+        world.scheduleTick(blockPos, this, this.getTickRate(world));
     }
 
     @Override
-    public void neighborChanged(World var1, BlockPos var2, BlockState var3, Block var4) {
-        var1.scheduleTick(var2, this, this.getTickRate(var1));
+    public void neighborChanged(World world, BlockPos blockPos, BlockState blockState, Block block) {
+        world.scheduleTick(blockPos, this, this.getTickRate(world));
     }
 
     @Override
-    public void tick(World var1, BlockPos var2, BlockState var3, Random var4) {
-        if (!var1.isClient) {
-            this.tryFall(var1, var2);
+    public void tick(World world, BlockPos blockPos, BlockState blockState, Random random) {
+        if (!world.isClient) {
+            this.tryFall(world, blockPos);
         }
     }
 
-    private void tryFall(World var1, BlockPos var2) {
-        if (canFallThrough(var1, var2.down()) && var2.getY() >= 0) {
-            byte var3 = 32;
-            if (fallImmediately || !var1.isAreaLoaded(var2.add(-var3, -var3, -var3), var2.add(var3, var3, var3))) {
-                var1.removeBlock(var2);
-                BlockPos var5 = var2.down();
+    private void tryFall(World world, BlockPos blockPos) {
+        if (canFallThrough(world, blockPos.down()) && blockPos.getY() >= 0) {
+            int i = 32;
+            if (fallImmediately || !world.isAreaLoaded(blockPos.add(-i, -i, -i), blockPos.add(i, i, i))) {
+                world.removeBlock(blockPos);
+                BlockPos blockPos2 = blockPos.down();
 
-                while (canFallThrough(var1, var5) && var5.getY() > 0) {
-                    var5 = var5.down();
+                while (canFallThrough(world, blockPos2) && blockPos2.getY() > 0) {
+                    blockPos2 = blockPos2.down();
                 }
 
-                if (var5.getY() > 0) {
-                    var1.setBlockState(var5.up(), this.defaultState());
+                if (blockPos2.getY() > 0) {
+                    world.setBlockState(blockPos2.up(), this.defaultState());
                 }
-            } else if (!var1.isClient) {
-                FallingBlockEntity var4 = new FallingBlockEntity(var1, var2.getX() + 0.5, var2.getY(), var2.getZ() + 0.5, var1.getBlockState(var2));
-                this.beforeStartFalling(var4);
-                var1.addEntity(var4);
+            } else if (!world.isClient) {
+                FallingBlockEntity fallingBlockEntity = new FallingBlockEntity(
+                    world, blockPos.getX() + 0.5, blockPos.getY(), blockPos.getZ() + 0.5, world.getBlockState(blockPos)
+                );
+                this.beforeStartFalling(fallingBlockEntity);
+                world.addEntity(fallingBlockEntity);
             }
         }
     }
 
-    protected void beforeStartFalling(FallingBlockEntity var1) {
+    protected void beforeStartFalling(FallingBlockEntity fallingBlockEntity) {
     }
 
     @Override
-    public int getTickRate(World var1) {
+    public int getTickRate(World world) {
         return 2;
     }
 
-    public static boolean canFallThrough(World var0, BlockPos var1) {
-        Block var2 = var0.getBlockState(var1).getBlock();
-        Material var3 = var2.material;
-        return var2 == Blocks.FIRE || var3 == Material.AIR || var3 == Material.WATER || var3 == Material.LAVA;
+    public static boolean canFallThrough(World world, BlockPos blockPos) {
+        Block block = world.getBlockState(blockPos).getBlock();
+        Material material = block.material;
+        return block == Blocks.FIRE || material == Material.AIR || material == Material.WATER || material == Material.LAVA;
     }
 
-    public void onTickFallingBlockEntity(World var1, BlockPos var2) {
+    public void onTickFallingBlockEntity(World world, BlockPos blockPos) {
     }
 }
 

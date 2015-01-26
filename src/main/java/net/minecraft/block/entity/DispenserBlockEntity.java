@@ -21,71 +21,71 @@ public class DispenserBlockEntity extends InventoryBlockEntity implements Invent
     }
 
     @Override
-    public ItemStack getItem(int var1) {
-        return this.inventory[var1];
+    public ItemStack getItem(int i) {
+        return this.inventory[i];
     }
 
     @Override
-    public ItemStack removeItem(int var1, int var2) {
-        if (this.inventory[var1] != null) {
-            if (this.inventory[var1].size <= var2) {
-                ItemStack var4 = this.inventory[var1];
-                this.inventory[var1] = null;
+    public ItemStack removeItem(int i, int j) {
+        if (this.inventory[i] != null) {
+            if (this.inventory[i].size <= j) {
+                ItemStack itemStack = this.inventory[i];
+                this.inventory[i] = null;
                 this.markDirty();
-                return var4;
+                return itemStack;
             }
 
-            ItemStack var3 = this.inventory[var1].split(var2);
-            if (this.inventory[var1].size == 0) {
-                this.inventory[var1] = null;
+            ItemStack itemStack2 = this.inventory[i].split(j);
+            if (this.inventory[i].size == 0) {
+                this.inventory[i] = null;
             }
 
             this.markDirty();
-            return var3;
+            return itemStack2;
         } else {
             return null;
         }
     }
 
     @Override
-    public ItemStack removeItemQuietly(int var1) {
-        if (this.inventory[var1] != null) {
-            ItemStack var2 = this.inventory[var1];
-            this.inventory[var1] = null;
-            return var2;
+    public ItemStack removeItemQuietly(int i) {
+        if (this.inventory[i] != null) {
+            ItemStack itemStack = this.inventory[i];
+            this.inventory[i] = null;
+            return itemStack;
         } else {
             return null;
         }
     }
 
     public int pickNonEmptySlot() {
-        int var1 = -1;
-        int var2 = 1;
+        int i = -1;
+        int j = 1;
 
-        for (int var3 = 0; var3 < this.inventory.length; var3++) {
-            if (this.inventory[var3] != null && RANDOM.nextInt(var2++) == 0) {
-                var1 = var3;
+        for (int k = 0; k < this.inventory.length; k++) {
+            if (this.inventory[k] != null && RANDOM.nextInt(j++) == 0) {
+                i = k;
             }
         }
 
-        return var1;
+        return i;
     }
 
     @Override
-    public void setItem(int var1, ItemStack var2) {
-        this.inventory[var1] = var2;
-        if (var2 != null && var2.size > this.getMaxStackSize()) {
-            var2.size = this.getMaxStackSize();
+    public void setItem(int i, ItemStack itemStack) {
+        this.inventory[i] = itemStack;
+        if (itemStack != null && itemStack.size > this.getMaxStackSize()) {
+            itemStack.size = this.getMaxStackSize();
         }
 
         this.markDirty();
     }
 
-    public int insertItem(ItemStack var1) {
-        for (int var2 = 0; var2 < this.inventory.length; var2++) {
-            if (this.inventory[var2] == null || this.inventory[var2].getItem() == null) {
-                this.setItem(var2, var1);
-                return var2;
+    public int insertItem(ItemStack itemStack) {
+        for (int i = 0; i < this.inventory.length; i++) {
+            if (this.inventory[i] == null || this.inventory[i].getItem() == null) {
+                this.setItem(i, itemStack);
+                return i;
             }
         }
 
@@ -97,8 +97,8 @@ public class DispenserBlockEntity extends InventoryBlockEntity implements Invent
         return this.hasCustomName() ? this.customName : "container.dispenser";
     }
 
-    public void setCustomName(String var1) {
-        this.customName = var1;
+    public void setCustomName(String string) {
+        this.customName = string;
     }
 
     @Override
@@ -107,41 +107,41 @@ public class DispenserBlockEntity extends InventoryBlockEntity implements Invent
     }
 
     @Override
-    public void readNbt(NbtCompound var1) {
-        super.readNbt(var1);
-        NbtList var2 = var1.getList("Items", 10);
+    public void readNbt(NbtCompound nbtCompound) {
+        super.readNbt(nbtCompound);
+        NbtList nbtList = nbtCompound.getList("Items", 10);
         this.inventory = new ItemStack[this.getSize()];
 
-        for (int var3 = 0; var3 < var2.size(); var3++) {
-            NbtCompound var4 = var2.getCompound(var3);
-            int var5 = var4.getByte("Slot") & 255;
-            if (var5 >= 0 && var5 < this.inventory.length) {
-                this.inventory[var5] = ItemStack.fromNbt(var4);
+        for (int i = 0; i < nbtList.size(); i++) {
+            NbtCompound nbtCompound2 = nbtList.getCompound(i);
+            int j = nbtCompound2.getByte("Slot") & 255;
+            if (j >= 0 && j < this.inventory.length) {
+                this.inventory[j] = ItemStack.fromNbt(nbtCompound2);
             }
         }
 
-        if (var1.contains("CustomName", 8)) {
-            this.customName = var1.getString("CustomName");
+        if (nbtCompound.contains("CustomName", 8)) {
+            this.customName = nbtCompound.getString("CustomName");
         }
     }
 
     @Override
-    public void writeNbt(NbtCompound var1) {
-        super.writeNbt(var1);
-        NbtList var2 = new NbtList();
+    public void writeNbt(NbtCompound nbtCompound) {
+        super.writeNbt(nbtCompound);
+        NbtList nbtList = new NbtList();
 
-        for (int var3 = 0; var3 < this.inventory.length; var3++) {
-            if (this.inventory[var3] != null) {
-                NbtCompound var4 = new NbtCompound();
-                var4.putByte("Slot", (byte)var3);
-                this.inventory[var3].writeNbt(var4);
-                var2.addElement(var4);
+        for (int i = 0; i < this.inventory.length; i++) {
+            if (this.inventory[i] != null) {
+                NbtCompound nbtCompound2 = new NbtCompound();
+                nbtCompound2.putByte("Slot", (byte)i);
+                this.inventory[i].writeNbt(nbtCompound2);
+                nbtList.addElement(nbtCompound2);
             }
         }
 
-        var1.put("Items", var2);
+        nbtCompound.put("Items", nbtList);
         if (this.hasCustomName()) {
-            var1.putString("CustomName", this.customName);
+            nbtCompound.putString("CustomName", this.customName);
         }
     }
 
@@ -151,22 +151,22 @@ public class DispenserBlockEntity extends InventoryBlockEntity implements Invent
     }
 
     @Override
-    public boolean isValid(PlayerEntity var1) {
+    public boolean isValid(PlayerEntity playerEntity) {
         return this.world.getBlockEntity(this.pos) != this
             ? false
-            : !(var1.squaredDistanceTo(this.pos.getX() + 0.5, this.pos.getY() + 0.5, this.pos.getZ() + 0.5) > 64.0);
+            : !(playerEntity.squaredDistanceTo(this.pos.getX() + 0.5, this.pos.getY() + 0.5, this.pos.getZ() + 0.5) > 64.0);
     }
 
     @Override
-    public void onOpen(PlayerEntity var1) {
+    public void onOpen(PlayerEntity playerEntity) {
     }
 
     @Override
-    public void onClose(PlayerEntity var1) {
+    public void onClose(PlayerEntity playerEntity) {
     }
 
     @Override
-    public boolean isItemAllowed(int var1, ItemStack var2) {
+    public boolean isItemAllowed(int i, ItemStack itemStack) {
         return true;
     }
 
@@ -176,17 +176,17 @@ public class DispenserBlockEntity extends InventoryBlockEntity implements Invent
     }
 
     @Override
-    public InventoryMenu createMenu(PlayerInventory var1, PlayerEntity var2) {
-        return new DispenserMenu(var1, this);
+    public InventoryMenu createMenu(PlayerInventory playerInventory, PlayerEntity playerEntity) {
+        return new DispenserMenu(playerInventory, this);
     }
 
     @Override
-    public int getData(int var1) {
+    public int getData(int i) {
         return 0;
     }
 
     @Override
-    public void setData(int var1, int var2) {
+    public void setData(int i, int j) {
     }
 
     @Override
@@ -196,8 +196,8 @@ public class DispenserBlockEntity extends InventoryBlockEntity implements Invent
 
     @Override
     public void clear() {
-        for (int var1 = 0; var1 < this.inventory.length; var1++) {
-            this.inventory[var1] = null;
+        for (int i = 0; i < this.inventory.length; i++) {
+            this.inventory[i] = null;
         }
     }
 }

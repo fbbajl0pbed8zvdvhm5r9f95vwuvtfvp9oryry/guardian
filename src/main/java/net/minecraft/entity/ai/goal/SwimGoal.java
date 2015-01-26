@@ -6,10 +6,10 @@ import net.minecraft.entity.living.mob.MobEntity;
 public class SwimGoal extends Goal {
     private MobEntity entity;
 
-    public SwimGoal(MobEntity var1) {
-        this.entity = var1;
+    public SwimGoal(MobEntity mobEntity) {
+        this.entity = mobEntity;
         this.setControls(4);
-        ((GroundPathNavigation)var1.getNavigation()).setCanFloat(true);
+        ((GroundPathNavigation)mobEntity.getNavigation()).setCanFloat(true);
     }
 
     @Override

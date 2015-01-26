@@ -1,7 +1,6 @@
 package net.minecraft.entity.ai.goal;
 
 import net.minecraft.block.BedBlock;
-import net.minecraft.block.BedBlock__Part;
 import net.minecraft.block.Block;
 import net.minecraft.block.Blocks;
 import net.minecraft.block.entity.BlockEntity;
@@ -14,9 +13,9 @@ import net.minecraft.world.World;
 public class OcelotSitOnBlockGoal extends GoToBlockGoal {
     private final OcelotEntity ocelot;
 
-    public OcelotSitOnBlockGoal(OcelotEntity var1, double var2) {
-        super(var1, var2, 8);
-        this.ocelot = var1;
+    public OcelotSitOnBlockGoal(OcelotEntity ocelotEntity, double d) {
+        super(ocelotEntity, d, 8);
+        this.ocelot = ocelotEntity;
     }
 
     @Override
@@ -53,24 +52,24 @@ public class OcelotSitOnBlockGoal extends GoToBlockGoal {
     }
 
     @Override
-    protected boolean isValidTarget(World var1, BlockPos var2) {
-        if (!var1.isAir(var2.up())) {
+    protected boolean isValidTarget(World world, BlockPos blockPos) {
+        if (!world.isAir(blockPos.up())) {
             return false;
         }
 
-        BlockState var3 = var1.getBlockState(var2);
-        Block var4 = var3.getBlock();
-        if (var4 == Blocks.CHEST) {
-            BlockEntity var5 = var1.getBlockEntity(var2);
-            if (var5 instanceof ChestBlockEntity && ((ChestBlockEntity)var5).viewerCount < 1) {
+        BlockState blockState = world.getBlockState(blockPos);
+        Block block = blockState.getBlock();
+        if (block == Blocks.CHEST) {
+            BlockEntity blockEntity = world.getBlockEntity(blockPos);
+            if (blockEntity instanceof ChestBlockEntity && ((ChestBlockEntity)blockEntity).viewerCount < 1) {
                 return true;
             }
         } else {
-            if (var4 == Blocks.LIT_FURNACE) {
+            if (block == Blocks.LIT_FURNACE) {
                 return true;
             }
 
-            if (var4 == Blocks.BED && var3.get(BedBlock.PART) != BedBlock__Part.HEAD) {
+            if (block == Blocks.BED && blockState.get(BedBlock.PART) != BedBlock.Part.HEAD) {
                 return true;
             }
         }

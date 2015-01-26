@@ -25,14 +25,14 @@ public class AlphaWorldStorage implements WorldStorage, PlayerDataStorage {
     private final long startTime = MinecraftServer.getTimeMillis();
     private final String name;
 
-    public AlphaWorldStorage(File var1, String var2, boolean var3) {
-        this.dir = new File(var1, var2);
+    public AlphaWorldStorage(File file, String string, boolean bl) {
+        this.dir = new File(file, string);
         this.dir.mkdirs();
         this.playerDataDir = new File(this.dir, "playerdata");
         this.dataDir = new File(this.dir, "data");
         this.dataDir.mkdirs();
-        this.name = var2;
-        if (var3) {
+        this.name = string;
+        if (bl) {
             this.playerDataDir.mkdirs();
         }
 
@@ -41,16 +41,16 @@ public class AlphaWorldStorage implements WorldStorage, PlayerDataStorage {
 
     private void writeSessionLock() {
         try {
-            File var1 = new File(this.dir, "session.lock");
-            DataOutputStream var2 = new DataOutputStream(new FileOutputStream(var1));
+            File file = new File(this.dir, "session.lock");
+            DataOutputStream dataOutputStream = new DataOutputStream(new FileOutputStream(file));
 
             try {
-                var2.writeLong(this.startTime);
+                dataOutputStream.writeLong(this.startTime);
             } finally {
-                var2.close();
+                dataOutputStream.close();
             }
-        } catch (IOException var7) {
-            var7.printStackTrace();
+        } catch (IOException iOException) {
+            iOException.printStackTrace();
             throw new RuntimeException("Failed to check session lock, aborting");
         }
     }
@@ -61,49 +61,49 @@ public class AlphaWorldStorage implements WorldStorage, PlayerDataStorage {
     }
 
     @Override
-    public void checkSessionLock() {
+    public void checkSessionLock() throws SessionLockException {
         try {
-            File var1 = new File(this.dir, "session.lock");
-            DataInputStream var2 = new DataInputStream(new FileInputStream(var1));
+            File file = new File(this.dir, "session.lock");
+            DataInputStream dataInputStream = new DataInputStream(new FileInputStream(file));
 
             try {
-                if (var2.readLong() != this.startTime) {
+                if (dataInputStream.readLong() != this.startTime) {
                     throw new SessionLockException("The save is being accessed from another location, aborting");
                 }
             } finally {
-                var2.close();
+                dataInputStream.close();
             }
-        } catch (IOException var7) {
+        } catch (IOException iOException) {
             throw new SessionLockException("Failed to check session lock, aborting");
         }
     }
 
     @Override
-    public ChunkStorage getChunkStorage(Dimension var1) {
+    public ChunkStorage getChunkStorage(Dimension dimension) {
         throw new RuntimeException("Old Chunk Storage is no longer supported.");
     }
 
     @Override
     public WorldData loadData() {
-        File var1 = new File(this.dir, "level.dat");
-        if (var1.exists()) {
+        File file = new File(this.dir, "level.dat");
+        if (file.exists()) {
             try {
-                NbtCompound var7 = NbtIo.readCompressed(new FileInputStream(var1));
-                NbtCompound var8 = var7.getCompound("Data");
-                return new WorldData(var8);
-            } catch (Exception var5) {
-                var5.printStackTrace();
+                NbtCompound nbtCompound = NbtIo.readCompressed(new FileInputStream(file));
+                NbtCompound nbtCompound2 = nbtCompound.getCompound("Data");
+                return new WorldData(nbtCompound2);
+            } catch (Exception exception) {
+                exception.printStackTrace();
             }
         }
 
-        var1 = new File(this.dir, "level.dat_old");
-        if (var1.exists()) {
+        file = new File(this.dir, "level.dat_old");
+        if (file.exists()) {
             try {
-                NbtCompound var2 = NbtIo.readCompressed(new FileInputStream(var1));
-                NbtCompound var3 = var2.getCompound("Data");
-                return new WorldData(var3);
-            } catch (Exception var4) {
-                var4.printStackTrace();
+                NbtCompound nbtCompound3 = NbtIo.readCompressed(new FileInputStream(file));
+                NbtCompound nbtCompound4 = nbtCompound3.getCompound("Data");
+                return new WorldData(nbtCompound4);
+            } catch (Exception exception2) {
+                exception2.printStackTrace();
             }
         }
 
@@ -111,99 +111,99 @@ public class AlphaWorldStorage implements WorldStorage, PlayerDataStorage {
     }
 
     @Override
-    public void saveData(WorldData var1, NbtCompound var2) {
-        NbtCompound var3 = var1.toNbt(var2);
-        NbtCompound var4 = new NbtCompound();
-        var4.put("Data", var3);
+    public void saveData(WorldData worldData, NbtCompound nbtCompound) {
+        NbtCompound nbtCompound2 = worldData.toNbt(nbtCompound);
+        NbtCompound nbtCompound3 = new NbtCompound();
+        nbtCompound3.put("Data", nbtCompound2);
 
         try {
-            File var5 = new File(this.dir, "level.dat_new");
-            File var6 = new File(this.dir, "level.dat_old");
-            File var7 = new File(this.dir, "level.dat");
-            NbtIo.writeCompressed(var4, new FileOutputStream(var5));
-            if (var6.exists()) {
-                var6.delete();
+            File file = new File(this.dir, "level.dat_new");
+            File file2 = new File(this.dir, "level.dat_old");
+            File file3 = new File(this.dir, "level.dat");
+            NbtIo.writeCompressed(nbtCompound3, new FileOutputStream(file));
+            if (file2.exists()) {
+                file2.delete();
             }
 
-            var7.renameTo(var6);
-            if (var7.exists()) {
-                var7.delete();
+            file3.renameTo(file2);
+            if (file3.exists()) {
+                file3.delete();
             }
 
-            var5.renameTo(var7);
-            if (var5.exists()) {
-                var5.delete();
+            file.renameTo(file3);
+            if (file.exists()) {
+                file.delete();
             }
-        } catch (Exception var8) {
-            var8.printStackTrace();
+        } catch (Exception exception) {
+            exception.printStackTrace();
         }
     }
 
     @Override
-    public void saveData(WorldData var1) {
-        NbtCompound var2 = var1.toNbt();
-        NbtCompound var3 = new NbtCompound();
-        var3.put("Data", var2);
+    public void saveData(WorldData worldData) {
+        NbtCompound nbtCompound = worldData.toNbt();
+        NbtCompound nbtCompound2 = new NbtCompound();
+        nbtCompound2.put("Data", nbtCompound);
 
         try {
-            File var4 = new File(this.dir, "level.dat_new");
-            File var5 = new File(this.dir, "level.dat_old");
-            File var6 = new File(this.dir, "level.dat");
-            NbtIo.writeCompressed(var3, new FileOutputStream(var4));
-            if (var5.exists()) {
-                var5.delete();
+            File file = new File(this.dir, "level.dat_new");
+            File file2 = new File(this.dir, "level.dat_old");
+            File file3 = new File(this.dir, "level.dat");
+            NbtIo.writeCompressed(nbtCompound2, new FileOutputStream(file));
+            if (file2.exists()) {
+                file2.delete();
             }
 
-            var6.renameTo(var5);
-            if (var6.exists()) {
-                var6.delete();
+            file3.renameTo(file2);
+            if (file3.exists()) {
+                file3.delete();
             }
 
-            var4.renameTo(var6);
-            if (var4.exists()) {
-                var4.delete();
+            file.renameTo(file3);
+            if (file.exists()) {
+                file.delete();
             }
-        } catch (Exception var7) {
-            var7.printStackTrace();
+        } catch (Exception exception) {
+            exception.printStackTrace();
         }
     }
 
     @Override
-    public void savePlayerData(PlayerEntity var1) {
+    public void savePlayerData(PlayerEntity playerEntity) {
         try {
-            NbtCompound var2 = new NbtCompound();
-            var1.writeNbtWithoutId(var2);
-            File var3 = new File(this.playerDataDir, var1.getUuid().toString() + ".dat.tmp");
-            File var4 = new File(this.playerDataDir, var1.getUuid().toString() + ".dat");
-            NbtIo.writeCompressed(var2, new FileOutputStream(var3));
-            if (var4.exists()) {
-                var4.delete();
+            NbtCompound nbtCompound = new NbtCompound();
+            playerEntity.writeNbtWithoutId(nbtCompound);
+            File file = new File(this.playerDataDir, playerEntity.getUuid().toString() + ".dat.tmp");
+            File file2 = new File(this.playerDataDir, playerEntity.getUuid().toString() + ".dat");
+            NbtIo.writeCompressed(nbtCompound, new FileOutputStream(file));
+            if (file2.exists()) {
+                file2.delete();
             }
 
-            var3.renameTo(var4);
-        } catch (Exception var5) {
-            LOGGER.warn("Failed to save player data for " + var1.getName());
+            file.renameTo(file2);
+        } catch (Exception exception) {
+            LOGGER.warn("Failed to save player data for " + playerEntity.getName());
         }
     }
 
     @Override
-    public NbtCompound loadPlayerData(PlayerEntity var1) {
-        NbtCompound var2 = null;
+    public NbtCompound loadPlayerData(PlayerEntity playerEntity) {
+        NbtCompound nbtCompound = null;
 
         try {
-            File var3 = new File(this.playerDataDir, var1.getUuid().toString() + ".dat");
-            if (var3.exists() && var3.isFile()) {
-                var2 = NbtIo.readCompressed(new FileInputStream(var3));
+            File file = new File(this.playerDataDir, playerEntity.getUuid().toString() + ".dat");
+            if (file.exists() && file.isFile()) {
+                nbtCompound = NbtIo.readCompressed(new FileInputStream(file));
             }
-        } catch (Exception var4) {
-            LOGGER.warn("Failed to load player data for " + var1.getName());
+        } catch (Exception exception) {
+            LOGGER.warn("Failed to load player data for " + playerEntity.getName());
         }
 
-        if (var2 != null) {
-            var1.readNbt(var2);
+        if (nbtCompound != null) {
+            playerEntity.readNbt(nbtCompound);
         }
 
-        return var2;
+        return nbtCompound;
     }
 
     @Override
@@ -213,18 +213,18 @@ public class AlphaWorldStorage implements WorldStorage, PlayerDataStorage {
 
     @Override
     public String[] getSavedPlayerIds() {
-        String[] var1 = this.playerDataDir.list();
-        if (var1 == null) {
-            var1 = new String[0];
+        String[] strings = this.playerDataDir.list();
+        if (strings == null) {
+            strings = new String[0];
         }
 
-        for (int var2 = 0; var2 < var1.length; var2++) {
-            if (var1[var2].endsWith(".dat")) {
-                var1[var2] = var1[var2].substring(0, var1[var2].length() - 4);
+        for (int i = 0; i < strings.length; i++) {
+            if (strings[i].endsWith(".dat")) {
+                strings[i] = strings[i].substring(0, strings[i].length() - 4);
             }
         }
 
-        return var1;
+        return strings;
     }
 
     @Override
@@ -232,8 +232,8 @@ public class AlphaWorldStorage implements WorldStorage, PlayerDataStorage {
     }
 
     @Override
-    public File getDataFile(String var1) {
-        return new File(this.dataDir, var1 + ".dat");
+    public File getDataFile(String string) {
+        return new File(this.dataDir, string + ".dat");
     }
 
     @Override

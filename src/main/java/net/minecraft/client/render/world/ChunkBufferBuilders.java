@@ -16,12 +16,12 @@ public class ChunkBufferBuilders {
         this.builders[BlockLayer.TRANSLUCENT.ordinal()] = new BufferBuilder(262144);
     }
 
-    public BufferBuilder get(BlockLayer var1) {
-        return this.builders[var1.ordinal()];
+    public BufferBuilder get(BlockLayer blockLayer) {
+        return this.builders[blockLayer.ordinal()];
     }
 
-    public BufferBuilder get(int var1) {
-        return this.builders[var1];
+    public BufferBuilder get(int i) {
+        return this.builders[i];
     }
 }
 

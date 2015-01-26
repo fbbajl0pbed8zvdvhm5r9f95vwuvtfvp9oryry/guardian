@@ -9,16 +9,16 @@ public class SmoothUtil {
     private float smoothedSum;
     private float movementLatency;
 
-    public float smooth(float var1, float var2) {
-        this.actualSum += var1;
-        var1 = (this.actualSum - this.smoothedSum) * var2;
-        this.movementLatency = this.movementLatency + (var1 - this.movementLatency) * 0.5F;
-        if (var1 > 0.0F && var1 > this.movementLatency || var1 < 0.0F && var1 < this.movementLatency) {
-            var1 = this.movementLatency;
+    public float smooth(float f, float g) {
+        this.actualSum += f;
+        f = (this.actualSum - this.smoothedSum) * g;
+        this.movementLatency = this.movementLatency + (f - this.movementLatency) * 0.5F;
+        if (f > 0.0F && f > this.movementLatency || f < 0.0F && f < this.movementLatency) {
+            f = this.movementLatency;
         }
 
-        this.smoothedSum += var1;
-        return var1;
+        this.smoothedSum += f;
+        return f;
     }
 
     public void reset() {

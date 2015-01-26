@@ -2,8 +2,8 @@ package net.minecraft.realms;
 
 import net.fabricmc.api.EnvType;
 import net.fabricmc.api.Environment;
-import net.minecraft.client.render.vertex.BufferBuilder__State;
 import net.minecraft.client.render.vertex.Tesselator;
+import net.minecraft.client.render.vertex.VertexFormat;
 
 @Environment(EnvType.CLIENT)
 public class Tezzelator {
@@ -14,72 +14,42 @@ public class Tezzelator {
         tesselator.end();
     }
 
-    public void vertex(double var1, double var3, double var5) {
-        tesselator.getBuffer().vertex(var1, var3, var5);
+    public Tezzelator vertex(double d, double e, double f) {
+        tesselator.getBuffer().vertex(d, e, f);
+        return this;
     }
 
-    public void color(float var1, float var2, float var3, float var4) {
-        tesselator.getBuffer().color(var1, var2, var3, var4);
+    public void color(float f, float g, float h, float i) {
+        tesselator.getBuffer().color(f, g, h, i);
     }
 
-    public void m_77695665(int var1, int var2, int var3) {
-        tesselator.getBuffer().color(var1, var2, var3);
+    public void texture2(short s, short t) {
+        tesselator.getBuffer().texture(s, t);
     }
 
-    public void texture2(int var1) {
-        tesselator.getBuffer().brightness(var1);
+    public void normal(float f, float g, float h) {
+        tesselator.getBuffer().normal(f, g, h);
     }
 
-    public void normal(float var1, float var2, float var3) {
-        tesselator.getBuffer().normal(var1, var2, var3);
-    }
-
-    public void m_19319636() {
-        tesselator.getBuffer().uncolored();
-    }
-
-    public void m_25694794(int var1) {
-        tesselator.getBuffer().color(var1);
-    }
-
-    public void m_98564710(float var1, float var2, float var3) {
-        tesselator.getBuffer().color(var1, var2, var3);
-    }
-
-    public void m_10202730(float var1, float var2, float var3) {
-        tesselator.getBuffer().sortQuads(var1, var2, var3);
-    }
-
-    public void m_29127201(BufferBuilder__State var1) {
-        tesselator.getBuffer().setState(var1);
-    }
-
-    public void begin(int var1) {
-        tesselator.getBuffer().begin(var1);
+    public void begin(int i, VertexFormat vertexFormat) {
+        tesselator.getBuffer().begin(i, vertexFormat);
     }
 
     public void nextVertex() {
-        tesselator.getBuffer().begin();
+        tesselator.getBuffer().nextVertex();
     }
 
-    public void m_41996996(double var1, double var3, double var5, double var7, double var9) {
-        tesselator.getBuffer().vertex(var1, var3, var5, var7, var9);
+    public void offset(double d, double e, double f) {
+        tesselator.getBuffer().offset(d, e, f);
     }
 
-    public void m_58429043(int var1, int var2) {
-        tesselator.getBuffer().color(var1, var2);
+    public RealmsBufferBuilder copyWithColor(int i, int j, int k, int l) {
+        return new RealmsBufferBuilder(tesselator.getBuffer().color(i, j, k, l));
     }
 
-    public void offset(double var1, double var3, double var5) {
-        tesselator.getBuffer().offset(var1, var3, var5);
-    }
-
-    public void copyWithColor(int var1, int var2, int var3, int var4) {
-        tesselator.getBuffer().color(var1, var2, var3, var4);
-    }
-
-    public void texture(double var1, double var3) {
-        tesselator.getBuffer().texture(var1, var3);
+    public Tezzelator texture(double d, double e) {
+        tesselator.getBuffer().texture(d, e);
+        return this;
     }
 }
 

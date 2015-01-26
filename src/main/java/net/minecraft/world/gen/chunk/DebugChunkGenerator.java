@@ -16,76 +16,76 @@ import net.minecraft.world.chunk.ChunkSource;
 import net.minecraft.world.chunk.WorldChunk;
 
 public class DebugChunkGenerator implements ChunkSource {
-    private static final List BLOCK_STATES = Lists.newArrayList();
+    private static final List<BlockState> BLOCK_STATES = Lists.newArrayList();
     private static final int GRID_LENGTH;
     private static final int GRID_WIDTH;
     private final World world;
 
-    public DebugChunkGenerator(World var1) {
-        this.world = var1;
+    public DebugChunkGenerator(World world) {
+        this.world = world;
     }
 
     @Override
-    public WorldChunk getChunk(int var1, int var2) {
-        BlockStateStorage var3 = new BlockStateStorage();
+    public WorldChunk getChunk(int i, int j) {
+        BlockStateStorage blockStateStorage = new BlockStateStorage();
 
-        for (int var4 = 0; var4 < 16; var4++) {
-            for (int var5 = 0; var5 < 16; var5++) {
-                int var6 = var1 * 16 + var4;
-                int var7 = var2 * 16 + var5;
-                var3.set(var4, 60, var5, Blocks.BARRIER.defaultState());
-                BlockState var8 = getBlockState(var6, var7);
-                if (var8 != null) {
-                    var3.set(var4, 70, var5, var8);
+        for (int k = 0; k < 16; k++) {
+            for (int l = 0; l < 16; l++) {
+                int m = i * 16 + k;
+                int n = j * 16 + l;
+                blockStateStorage.set(k, 60, l, Blocks.BARRIER.defaultState());
+                BlockState blockState = getBlockState(m, n);
+                if (blockState != null) {
+                    blockStateStorage.set(k, 70, l, blockState);
                 }
             }
         }
 
-        WorldChunk var9 = new WorldChunk(this.world, var3, var1, var2);
-        var9.populateHeightMap();
-        Biome[] var10 = this.world.getBiomeSource().getBiomes(null, var1 * 16, var2 * 16, 16, 16);
-        byte[] var11 = var9.getBiomes();
+        WorldChunk worldChunk = new WorldChunk(this.world, blockStateStorage, i, j);
+        worldChunk.populateHeightMap();
+        Biome[] biomes = this.world.getBiomeSource().getBiomes(null, i * 16, j * 16, 16, 16);
+        byte[] bs = worldChunk.getBiomes();
 
-        for (int var12 = 0; var12 < var11.length; var12++) {
-            var11[var12] = (byte)var10[var12].id;
+        for (int o = 0; o < bs.length; o++) {
+            bs[o] = (byte)biomes[o].id;
         }
 
-        var9.populateHeightMap();
-        return var9;
+        worldChunk.populateHeightMap();
+        return worldChunk;
     }
 
-    public static BlockState getBlockState(int var0, int var1) {
-        BlockState var2 = null;
-        if (var0 > 0 && var1 > 0 && var0 % 2 != 0 && var1 % 2 != 0) {
-            var0 /= 2;
-            var1 /= 2;
-            if (var0 <= GRID_LENGTH && var1 <= GRID_WIDTH) {
-                int var3 = MathHelper.abs(var0 * GRID_LENGTH + var1);
-                if (var3 < BLOCK_STATES.size()) {
-                    var2 = (BlockState)BLOCK_STATES.get(var3);
+    public static BlockState getBlockState(int i, int j) {
+        BlockState blockState = null;
+        if (i > 0 && j > 0 && i % 2 != 0 && j % 2 != 0) {
+            i /= 2;
+            j /= 2;
+            if (i <= GRID_LENGTH && j <= GRID_WIDTH) {
+                int k = MathHelper.abs(i * GRID_LENGTH + j);
+                if (k < BLOCK_STATES.size()) {
+                    blockState = BLOCK_STATES.get(k);
                 }
             }
         }
 
-        return var2;
+        return blockState;
     }
 
     @Override
-    public boolean hasChunk(int var1, int var2) {
+    public boolean hasChunk(int i, int j) {
         return true;
     }
 
     @Override
-    public void populateChunk(ChunkSource var1, int var2, int var3) {
+    public void populateChunk(ChunkSource chunkSource, int i, int j) {
     }
 
     @Override
-    public boolean populateChunkAfterTerrain(ChunkSource var1, WorldChunk var2, int var3, int var4) {
+    public boolean populateChunkAfterTerrain(ChunkSource chunkSource, WorldChunk worldChunk, int i, int j) {
         return false;
     }
 
     @Override
-    public boolean save(boolean var1, ProgressListener var2) {
+    public boolean save(boolean bl, ProgressListener progressListener) {
         return true;
     }
 
@@ -109,13 +109,13 @@ public class DebugChunkGenerator implements ChunkSource {
     }
 
     @Override
-    public List getSpawnEntries(MobCategory var1, BlockPos var2) {
-        Biome var3 = this.world.getBiome(var2);
-        return var3.getSpawnEntries(var1);
+    public List<Biome.SpawnEntry> getSpawnEntries(MobCategory mobCategory, BlockPos blockPos) {
+        Biome biome = this.world.getBiome(blockPos);
+        return biome.getSpawnEntries(mobCategory);
     }
 
     @Override
-    public BlockPos findNearestStructure(World var1, String var2, BlockPos var3) {
+    public BlockPos findNearestStructure(World world, String string, BlockPos blockPos) {
         return null;
     }
 
@@ -125,17 +125,17 @@ public class DebugChunkGenerator implements ChunkSource {
     }
 
     @Override
-    public void placeStructures(WorldChunk var1, int var2, int var3) {
+    public void placeStructures(WorldChunk worldChunk, int i, int j) {
     }
 
     @Override
-    public WorldChunk getChunk(BlockPos var1) {
-        return this.getChunk(var1.getX() >> 4, var1.getZ() >> 4);
+    public WorldChunk getChunk(BlockPos blockPos) {
+        return this.getChunk(blockPos.getX() >> 4, blockPos.getZ() >> 4);
     }
 
     static {
-        for (Block var1 : Block.REGISTRY) {
-            BLOCK_STATES.addAll(var1.stateDefinition().all());
+        for (Block block : Block.REGISTRY) {
+            BLOCK_STATES.addAll(block.stateDefinition().all());
         }
 
         GRID_LENGTH = MathHelper.ceil(MathHelper.sqrt(BLOCK_STATES.size()));

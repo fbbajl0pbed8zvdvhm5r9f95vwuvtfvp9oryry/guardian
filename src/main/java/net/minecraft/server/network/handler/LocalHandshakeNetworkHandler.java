@@ -12,19 +12,19 @@ public class LocalHandshakeNetworkHandler implements ServerHandshakePacketHandle
     private final MinecraftServer server;
     private final Connection connection;
 
-    public LocalHandshakeNetworkHandler(MinecraftServer var1, Connection var2) {
-        this.server = var1;
-        this.connection = var2;
+    public LocalHandshakeNetworkHandler(MinecraftServer minecraftServer, Connection connection) {
+        this.server = minecraftServer;
+        this.connection = connection;
     }
 
     @Override
-    public void handleHandshake(HandshakeC2SPacket var1) {
-        this.connection.setProtocol(var1.getUsername());
+    public void handleHandshake(HandshakeC2SPacket handshakeC2SPacket) {
+        this.connection.setProtocol(handshakeC2SPacket.getUsername());
         this.connection.setListener(new ServerLoginNetworkHandler(this.server, this.connection));
     }
 
     @Override
-    public void onDisconnect(Text var1) {
+    public void onDisconnect(Text text) {
     }
 }
 

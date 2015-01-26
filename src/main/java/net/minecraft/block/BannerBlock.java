@@ -7,6 +7,7 @@ import net.minecraft.block.entity.BannerBlockEntity;
 import net.minecraft.block.entity.BlockEntity;
 import net.minecraft.block.material.Material;
 import net.minecraft.block.state.BlockState;
+import net.minecraft.block.state.StateDefinition;
 import net.minecraft.block.state.property.DirectionProperty;
 import net.minecraft.block.state.property.IntegerProperty;
 import net.minecraft.entity.living.player.PlayerEntity;
@@ -17,19 +18,19 @@ import net.minecraft.locale.I18n;
 import net.minecraft.nbt.NbtCompound;
 import net.minecraft.util.math.BlockPos;
 import net.minecraft.util.math.Box;
-import net.minecraft.util.math.Direction__Plane;
+import net.minecraft.util.math.Direction;
 import net.minecraft.world.World;
 import net.minecraft.world.WorldView;
 
 public class BannerBlock extends BlockWithBlockEntity {
-    public static final DirectionProperty FACING = DirectionProperty.of("facing", Direction__Plane.HORIZONTAL);
+    public static final DirectionProperty FACING = DirectionProperty.of("facing", Direction.Plane.HORIZONTAL);
     public static final IntegerProperty ROTATION = IntegerProperty.of("rotation", 0, 15);
 
     protected BannerBlock() {
         super(Material.WOOD);
-        float var1 = 0.25F;
-        float var2 = 1.0F;
-        this.setShape(0.5F - var1, 0.0F, 0.5F - var1, 0.5F + var1, var2, 0.5F + var1);
+        float f = 0.25F;
+        float g = 1.0F;
+        this.setShape(0.5F - f, 0.0F, 0.5F - f, 0.5F + f, g, 0.5F + f);
     }
 
     @Override
@@ -38,15 +39,15 @@ public class BannerBlock extends BlockWithBlockEntity {
     }
 
     @Override
-    public Box getCollisionShape(World var1, BlockPos var2, BlockState var3) {
+    public Box getCollisionShape(World world, BlockPos blockPos, BlockState blockState) {
         return null;
     }
 
     @Environment(EnvType.CLIENT)
     @Override
-    public Box getOutlineShape(World var1, BlockPos var2) {
-        this.updateShape(var1, var2);
-        return super.getOutlineShape(var1, var2);
+    public Box getOutlineShape(World world, BlockPos blockPos) {
+        this.updateShape(world, blockPos);
+        return super.getOutlineShape(world, blockPos);
     }
 
     @Override
@@ -55,7 +56,7 @@ public class BannerBlock extends BlockWithBlockEntity {
     }
 
     @Override
-    public boolean canWalkThrough(WorldView var1, BlockPos var2) {
+    public boolean canWalkThrough(WorldView worldView, BlockPos blockPos) {
         return true;
     }
 
@@ -65,55 +66,148 @@ public class BannerBlock extends BlockWithBlockEntity {
     }
 
     @Override
-    public BlockEntity createBlockEntity(World var1, int var2) {
+    public BlockEntity createBlockEntity(World world, int i) {
         return new BannerBlockEntity();
     }
 
     @Override
-    public Item getDropItem(BlockState var1, Random var2, int var3) {
+    public Item getDropItem(BlockState blockState, Random random, int i) {
         return Items.BANNER;
     }
 
     @Override
-    public void dropItems(World var1, BlockPos var2, BlockState var3, float var4, int var5) {
-        BlockEntity var6 = var1.getBlockEntity(var2);
-        if (var6 instanceof BannerBlockEntity) {
-            ItemStack var7 = new ItemStack(Items.BANNER, 1, ((BannerBlockEntity)var6).getBase());
-            NbtCompound var8 = new NbtCompound();
-            var6.writeNbt(var8);
-            var8.remove("x");
-            var8.remove("y");
-            var8.remove("z");
-            var8.remove("id");
-            var7.addToNbt("BlockEntityTag", var8);
-            dropItem(var1, var2, var7);
+    public void dropItems(World world, BlockPos blockPos, BlockState blockState, float f, int i) {
+        BlockEntity blockEntity = world.getBlockEntity(blockPos);
+        if (blockEntity instanceof BannerBlockEntity) {
+            ItemStack itemStack = new ItemStack(Items.BANNER, 1, ((BannerBlockEntity)blockEntity).getBase());
+            NbtCompound nbtCompound = new NbtCompound();
+            blockEntity.writeNbt(nbtCompound);
+            nbtCompound.remove("x");
+            nbtCompound.remove("y");
+            nbtCompound.remove("z");
+            nbtCompound.remove("id");
+            itemStack.addToNbt("BlockEntityTag", nbtCompound);
+            dropItem(world, blockPos, itemStack);
         } else {
-            super.dropItems(var1, var2, var3, var4, var5);
+            super.dropItems(world, blockPos, blockState, f, i);
         }
     }
 
     @Environment(EnvType.CLIENT)
     @Override
-    public Item getPickItem(World var1, BlockPos var2) {
+    public Item getPickItem(World world, BlockPos blockPos) {
         return Items.BANNER;
     }
 
     @Override
-    public boolean canBePlaced(World var1, BlockPos var2) {
-        return !this.isNeighboringCactus(var1, var2) && super.canBePlaced(var1, var2);
+    public boolean canBePlaced(World world, BlockPos blockPos) {
+        return !this.isNeighboringCactus(world, blockPos) && super.canBePlaced(world, blockPos);
     }
 
     @Override
-    public void afterMinedByPlayer(World var1, PlayerEntity var2, BlockPos var3, BlockState var4, BlockEntity var5) {
-        if (var5 instanceof BannerBlockEntity) {
-            BannerBlockEntity var6 = (BannerBlockEntity)var5;
-            ItemStack var7 = new ItemStack(Items.BANNER, 1, ((BannerBlockEntity)var5).getBase());
-            NbtCompound var8 = new NbtCompound();
-            BannerBlockEntity.writeNbt(var8, var6.getBase(), var6.getPatternsNbt());
-            var7.addToNbt("BlockEntityTag", var8);
-            dropItem(var1, var3, var7);
+    public void afterMinedByPlayer(World world, PlayerEntity playerEntity, BlockPos blockPos, BlockState blockState, BlockEntity blockEntity) {
+        if (blockEntity instanceof BannerBlockEntity) {
+            BannerBlockEntity bannerBlockEntity = (BannerBlockEntity)blockEntity;
+            ItemStack itemStack = new ItemStack(Items.BANNER, 1, ((BannerBlockEntity)blockEntity).getBase());
+            NbtCompound nbtCompound = new NbtCompound();
+            BannerBlockEntity.writeNbt(nbtCompound, bannerBlockEntity.getBase(), bannerBlockEntity.getPatternsNbt());
+            itemStack.addToNbt("BlockEntityTag", nbtCompound);
+            dropItem(world, blockPos, itemStack);
         } else {
-            super.afterMinedByPlayer(var1, var2, var3, var4, null);
+            super.afterMinedByPlayer(world, playerEntity, blockPos, blockState, null);
+        }
+    }
+
+    public static class Standing extends BannerBlock {
+        public Standing() {
+            this.setDefaultState(this.stateDefinition.any().set(ROTATION, 0));
+        }
+
+        @Override
+        public void neighborChanged(World world, BlockPos blockPos, BlockState blockState, Block block) {
+            if (!world.getBlockState(blockPos.down()).getBlock().getMaterial().isSolid()) {
+                this.dropItems(world, blockPos, blockState, 0);
+                world.removeBlock(blockPos);
+            }
+
+            super.neighborChanged(world, blockPos, blockState, block);
+        }
+
+        @Override
+        public BlockState getStateFromMetadata(int i) {
+            return this.defaultState().set(ROTATION, i);
+        }
+
+        @Override
+        public int getMetadataFromState(BlockState blockState) {
+            return blockState.get(ROTATION);
+        }
+
+        @Override
+        protected StateDefinition createStateDefinition() {
+            return new StateDefinition(this, ROTATION);
+        }
+    }
+
+    public static class Wall extends BannerBlock {
+        public Wall() {
+            this.setDefaultState(this.stateDefinition.any().set(FACING, Direction.NORTH));
+        }
+
+        @Override
+        public void updateShape(WorldView worldView, BlockPos blockPos) {
+            Direction direction = worldView.getBlockState(blockPos).get(FACING);
+            float f = 0.0F;
+            float g = 0.78125F;
+            float h = 0.0F;
+            float i = 1.0F;
+            float j = 0.125F;
+            this.setShape(0.0F, 0.0F, 0.0F, 1.0F, 1.0F, 1.0F);
+            switch (direction) {
+                case NORTH:
+                default:
+                    this.setShape(h, f, 1.0F - j, i, g, 1.0F);
+                    break;
+                case SOUTH:
+                    this.setShape(h, f, 0.0F, i, g, j);
+                    break;
+                case WEST:
+                    this.setShape(1.0F - j, f, h, 1.0F, g, i);
+                    break;
+                case EAST:
+                    this.setShape(0.0F, f, h, j, g, i);
+            }
+        }
+
+        @Override
+        public void neighborChanged(World world, BlockPos blockPos, BlockState blockState, Block block) {
+            Direction direction = blockState.get(FACING);
+            if (!world.getBlockState(blockPos.offset(direction.getOpposite())).getBlock().getMaterial().isSolid()) {
+                this.dropItems(world, blockPos, blockState, 0);
+                world.removeBlock(blockPos);
+            }
+
+            super.neighborChanged(world, blockPos, blockState, block);
+        }
+
+        @Override
+        public BlockState getStateFromMetadata(int i) {
+            Direction direction = Direction.byId(i);
+            if (direction.getAxis() == Direction.Axis.Y) {
+                direction = Direction.NORTH;
+            }
+
+            return this.defaultState().set(FACING, direction);
+        }
+
+        @Override
+        public int getMetadataFromState(BlockState blockState) {
+            return blockState.get(FACING).getId();
+        }
+
+        @Override
+        protected StateDefinition createStateDefinition() {
+            return new StateDefinition(this, FACING);
         }
     }
 }

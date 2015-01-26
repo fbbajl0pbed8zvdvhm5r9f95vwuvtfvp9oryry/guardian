@@ -3,11 +3,11 @@ package net.minecraft.util.registry;
 import net.fabricmc.api.EnvType;
 import net.fabricmc.api.Environment;
 
-public interface Registry extends Iterable {
+public interface Registry<K, V> extends Iterable<V> {
     @Environment(EnvType.CLIENT)
-    Object get(Object object);
+    V get(K object);
 
     @Environment(EnvType.CLIENT)
-    void put(Object object, Object object2);
+    void put(K object, V object2);
 }
 

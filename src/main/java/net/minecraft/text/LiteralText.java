@@ -3,8 +3,8 @@ package net.minecraft.text;
 public class LiteralText extends BaseText {
     private final String string;
 
-    public LiteralText(String var1) {
-        this.string = var1;
+    public LiteralText(String string) {
+        this.string = string;
     }
 
     public String getRawString() {
@@ -17,28 +17,28 @@ public class LiteralText extends BaseText {
     }
 
     public LiteralText copy() {
-        LiteralText var1 = new LiteralText(this.string);
-        var1.setStyle(this.getStyle().deepCopy());
+        LiteralText literalText = new LiteralText(this.string);
+        literalText.setStyle(this.getStyle().deepCopy());
 
-        for (Text var3 : this.getSiblings()) {
-            var1.append(var3.copy());
+        for (Text text : this.getSiblings()) {
+            literalText.append(text.copy());
         }
 
-        return var1;
+        return literalText;
     }
 
     @Override
-    public boolean equals(Object var1) {
-        if (this == var1) {
+    public boolean equals(Object object) {
+        if (this == object) {
             return true;
         }
 
-        if (!(var1 instanceof LiteralText)) {
+        if (!(object instanceof LiteralText)) {
             return false;
         }
 
-        LiteralText var2 = (LiteralText)var1;
-        return this.string.equals(var2.getRawString()) && super.equals(var1);
+        LiteralText literalText = (LiteralText)object;
+        return this.string.equals(literalText.getRawString()) && super.equals(object);
     }
 
     @Override

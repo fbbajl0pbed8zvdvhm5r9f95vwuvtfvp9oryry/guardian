@@ -11,29 +11,29 @@ public class BlockMiningProgress {
     private int progress;
     private int lastUpdateTick;
 
-    public BlockMiningProgress(int var1, BlockPos var2) {
-        this.id = var1;
-        this.pos = var2;
+    public BlockMiningProgress(int i, BlockPos blockPos) {
+        this.id = i;
+        this.pos = blockPos;
     }
 
     public BlockPos getPos() {
         return this.pos;
     }
 
-    public void setProgress(int var1) {
-        if (var1 > 10) {
-            var1 = 10;
+    public void setProgress(int i) {
+        if (i > 10) {
+            i = 10;
         }
 
-        this.progress = var1;
+        this.progress = i;
     }
 
     public int getProgress() {
         return this.progress;
     }
 
-    public void setLastUpdateTick(int var1) {
-        this.lastUpdateTick = var1;
+    public void setLastUpdateTick(int i) {
+        this.lastUpdateTick = i;
     }
 
     public int getLastUpdateTick() {

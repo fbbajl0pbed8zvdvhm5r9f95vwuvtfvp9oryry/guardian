@@ -4,33 +4,33 @@ import net.minecraft.world.biome.Biome;
 import net.minecraft.world.biome.IntCache;
 
 public class AddSunflowerPlainsLayer extends Layer {
-    public AddSunflowerPlainsLayer(long var1, Layer var3) {
-        super(var1);
-        this.parent = var3;
+    public AddSunflowerPlainsLayer(long l, Layer layer) {
+        super(l);
+        this.parent = layer;
     }
 
     @Override
-    public int[] getArea(int var1, int var2, int var3, int var4) {
-        int[] var5 = this.parent.getArea(var1 - 1, var2 - 1, var3 + 2, var4 + 2);
-        int[] var6 = IntCache.push(var3 * var4);
+    public int[] getArea(int i, int j, int k, int l) {
+        int[] is = this.parent.getArea(i - 1, j - 1, k + 2, l + 2);
+        int[] js = IntCache.push(k * l);
 
-        for (int var7 = 0; var7 < var4; var7++) {
-            for (int var8 = 0; var8 < var3; var8++) {
-                this.setChunkSeed(var8 + var1, var7 + var2);
-                int var9 = var5[var8 + 1 + (var7 + 1) * (var3 + 2)];
+        for (int m = 0; m < l; m++) {
+            for (int n = 0; n < k; n++) {
+                this.setChunkSeed(n + i, m + j);
+                int o = is[n + 1 + (m + 1) * (k + 2)];
                 if (this.nextInt(57) == 0) {
-                    if (var9 == Biome.PLAINS.id) {
-                        var6[var8 + var7 * var3] = Biome.PLAINS.id + 128;
+                    if (o == Biome.PLAINS.id) {
+                        js[n + m * k] = Biome.PLAINS.id + 128;
                     } else {
-                        var6[var8 + var7 * var3] = var9;
+                        js[n + m * k] = o;
                     }
                 } else {
-                    var6[var8 + var7 * var3] = var9;
+                    js[n + m * k] = o;
                 }
             }
         }
 
-        return var6;
+        return js;
     }
 }
 

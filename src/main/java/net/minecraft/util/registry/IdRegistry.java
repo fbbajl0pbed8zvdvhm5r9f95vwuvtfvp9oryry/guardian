@@ -7,44 +7,44 @@ import java.util.Map;
 import net.minecraft.util.CrudeIncrementalIntIdentityHashMap;
 import net.minecraft.util.IdObjectIterable;
 
-public class IdRegistry extends MappedRegistry implements IdObjectIterable {
-    protected final CrudeIncrementalIntIdentityHashMap ids = new CrudeIncrementalIntIdentityHashMap();
-    protected final Map keys = ((BiMap)this.entries).inverse();
+public class IdRegistry<K, V> extends MappedRegistry<K, V> implements IdObjectIterable<V> {
+    protected final CrudeIncrementalIntIdentityHashMap<V> ids = new CrudeIncrementalIntIdentityHashMap<>();
+    protected final Map<V, K> keys = ((BiMap)this.entries).inverse();
 
-    public void register(int var1, Object var2, Object var3) {
-        this.ids.put(var3, var1);
-        this.put(var2, var3);
+    public void register(int i, K object, V object2) {
+        this.ids.put(object2, i);
+        this.put(object, object2);
     }
 
     @Override
-    protected Map createMap() {
+    protected Map<K, V> createMap() {
         return HashBiMap.create();
     }
 
     @Override
-    public Object get(Object var1) {
-        return super.get(var1);
+    public V get(K object) {
+        return super.get(object);
     }
 
-    public Object getKey(Object var1) {
-        return this.keys.get(var1);
-    }
-
-    @Override
-    public boolean containsKey(Object var1) {
-        return super.containsKey(var1);
-    }
-
-    public int getId(Object var1) {
-        return this.ids.getId(var1);
-    }
-
-    public Object get(int var1) {
-        return this.ids.get(var1);
+    public K getKey(V object) {
+        return this.keys.get(object);
     }
 
     @Override
-    public Iterator iterator() {
+    public boolean containsKey(K object) {
+        return super.containsKey(object);
+    }
+
+    public int getId(V object) {
+        return this.ids.getId(object);
+    }
+
+    public V get(int i) {
+        return this.ids.get(i);
+    }
+
+    @Override
+    public Iterator<V> iterator() {
         return this.ids.iterator();
     }
 }

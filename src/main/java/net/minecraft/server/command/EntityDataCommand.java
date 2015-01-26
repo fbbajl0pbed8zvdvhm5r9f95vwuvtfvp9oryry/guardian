@@ -21,46 +21,46 @@ public class EntityDataCommand extends AbstractCommand {
     }
 
     @Override
-    public String getUsage(CommandSource var1) {
+    public String getUsage(CommandSource commandSource) {
         return "commands.entitydata.usage";
     }
 
     @Override
-    public void run(CommandSource var1, String[] var2) {
-        if (var2.length < 2) {
+    public void run(CommandSource commandSource, String[] strings) throws CommandException {
+        if (strings.length < 2) {
             throw new IncorrectUsageException("commands.entitydata.usage");
         }
 
-        Entity var3 = parseEntity(var1, var2[0]);
-        if (var3 instanceof PlayerEntity) {
-            throw new CommandException("commands.entitydata.noPlayers", var3.getDisplayName());
+        Entity entity = parseEntity(commandSource, strings[0]);
+        if (entity instanceof PlayerEntity) {
+            throw new CommandException("commands.entitydata.noPlayers", entity.getDisplayName());
         }
 
-        NbtCompound var4 = new NbtCompound();
-        var3.writeNbtWithoutId(var4);
-        NbtCompound var5 = (NbtCompound)var4.copy();
+        NbtCompound nbtCompound = new NbtCompound();
+        entity.writeNbtWithoutId(nbtCompound);
+        NbtCompound nbtCompound2 = (NbtCompound)nbtCompound.copy();
 
-        NbtCompound var6;
+        NbtCompound nbtCompound3;
         try {
-            var6 = SnbtParser.parse(parseText(var1, var2, 1).getString());
-        } catch (NbtException var8) {
-            throw new CommandException("commands.entitydata.tagError", var8.getMessage());
+            nbtCompound3 = SnbtParser.parse(parseText(commandSource, strings, 1).getString());
+        } catch (NbtException nbtException) {
+            throw new CommandException("commands.entitydata.tagError", nbtException.getMessage());
         }
 
-        var6.remove("UUIDMost");
-        var6.remove("UUIDLeast");
-        var4.merge(var6);
-        if (var4.equals(var5)) {
-            throw new CommandException("commands.entitydata.failed", var4.toString());
+        nbtCompound3.remove("UUIDMost");
+        nbtCompound3.remove("UUIDLeast");
+        nbtCompound.merge(nbtCompound3);
+        if (nbtCompound.equals(nbtCompound2)) {
+            throw new CommandException("commands.entitydata.failed", nbtCompound.toString());
         }
 
-        var3.readNbt(var4);
-        sendSuccess(var1, this, "commands.entitydata.success", var4.toString());
+        entity.readNbt(nbtCompound);
+        sendSuccess(commandSource, this, "commands.entitydata.success", nbtCompound.toString());
     }
 
     @Override
-    public boolean hasTargetSelectorAt(String[] var1, int var2) {
-        return var2 == 0;
+    public boolean hasTargetSelectorAt(String[] strings, int i) {
+        return i == 0;
     }
 }
 

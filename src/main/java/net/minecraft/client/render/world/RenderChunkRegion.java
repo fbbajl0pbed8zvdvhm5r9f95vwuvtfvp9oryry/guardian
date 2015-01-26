@@ -10,7 +10,7 @@ import net.minecraft.util.math.BlockPos;
 import net.minecraft.util.math.Vec3i;
 import net.minecraft.world.World;
 import net.minecraft.world.WorldRegion;
-import net.minecraft.world.chunk.WorldChunk__BlockEntityCreationType;
+import net.minecraft.world.chunk.WorldChunk;
 
 @Environment(EnvType.CLIENT)
 public class RenderChunkRegion extends WorldRegion {
@@ -19,61 +19,61 @@ public class RenderChunkRegion extends WorldRegion {
     private int[] light;
     private BlockState[] blocks;
 
-    public RenderChunkRegion(World var1, BlockPos var2, BlockPos var3, int var4) {
-        super(var1, var2, var3, var4);
-        this.center = var2.subtract(new Vec3i(var4, var4, var4));
-        short var5 = 8000;
+    public RenderChunkRegion(World world, BlockPos blockPos, BlockPos blockPos2, int i) {
+        super(world, blockPos, blockPos2, i);
+        this.center = blockPos.subtract(new Vec3i(i, i, i));
+        int j = 8000;
         this.light = new int[8000];
         Arrays.fill(this.light, -1);
         this.blocks = new BlockState[8000];
     }
 
     @Override
-    public BlockEntity getBlockEntity(BlockPos var1) {
-        int var2 = (var1.getX() >> 4) - this.chunkX;
-        int var3 = (var1.getZ() >> 4) - this.chunkZ;
-        return this.chunks[var2][var3].getBlockEntity(var1, WorldChunk__BlockEntityCreationType.QUEUED);
+    public BlockEntity getBlockEntity(BlockPos blockPos) {
+        int i = (blockPos.getX() >> 4) - this.chunkX;
+        int j = (blockPos.getZ() >> 4) - this.chunkZ;
+        return this.chunks[i][j].getBlockEntity(blockPos, WorldChunk.BlockEntityCreationType.QUEUED);
     }
 
     @Override
-    public int getLightColor(BlockPos var1, int var2) {
-        int var3 = this.index(var1);
-        int var4 = this.light[var3];
-        if (var4 == -1) {
-            var4 = super.getLightColor(var1, var2);
-            this.light[var3] = var4;
+    public int getLightColor(BlockPos blockPos, int i) {
+        int j = this.index(blockPos);
+        int k = this.light[j];
+        if (k == -1) {
+            k = super.getLightColor(blockPos, i);
+            this.light[j] = k;
         }
 
-        return var4;
+        return k;
     }
 
     @Override
-    public BlockState getBlockState(BlockPos var1) {
-        int var2 = this.index(var1);
-        BlockState var3 = this.blocks[var2];
-        if (var3 == null) {
-            var3 = this.getBlockStateFromChunk(var1);
-            this.blocks[var2] = var3;
+    public BlockState getBlockState(BlockPos blockPos) {
+        int i = this.index(blockPos);
+        BlockState blockState = this.blocks[i];
+        if (blockState == null) {
+            blockState = this.getBlockStateFromChunk(blockPos);
+            this.blocks[i] = blockState;
         }
 
-        return var3;
+        return blockState;
     }
 
-    private BlockState getBlockStateFromChunk(BlockPos var1) {
-        if (var1.getY() >= 0 && var1.getY() < 256) {
-            int var2 = (var1.getX() >> 4) - this.chunkX;
-            int var3 = (var1.getZ() >> 4) - this.chunkZ;
-            return this.chunks[var2][var3].getBlockState(var1);
+    private BlockState getBlockStateFromChunk(BlockPos blockPos) {
+        if (blockPos.getY() >= 0 && blockPos.getY() < 256) {
+            int i = (blockPos.getX() >> 4) - this.chunkX;
+            int j = (blockPos.getZ() >> 4) - this.chunkZ;
+            return this.chunks[i][j].getBlockState(blockPos);
         } else {
             return AIR_STATE;
         }
     }
 
-    private int index(BlockPos var1) {
-        int var2 = var1.getX() - this.center.getX();
-        int var3 = var1.getY() - this.center.getY();
-        int var4 = var1.getZ() - this.center.getZ();
-        return var2 * 400 + var4 * 20 + var3;
+    private int index(BlockPos blockPos) {
+        int i = blockPos.getX() - this.center.getX();
+        int j = blockPos.getY() - this.center.getY();
+        int k = blockPos.getZ() - this.center.getZ();
+        return i * 400 + k * 20 + j;
     }
 }
 

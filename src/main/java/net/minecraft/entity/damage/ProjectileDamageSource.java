@@ -10,9 +10,9 @@ import net.minecraft.text.TranslatableText;
 public class ProjectileDamageSource extends EntityDamageSource {
     private Entity shooter;
 
-    public ProjectileDamageSource(String var1, Entity var2, Entity var3) {
-        super(var1, var2);
-        this.shooter = var3;
+    public ProjectileDamageSource(String string, Entity entity, Entity entity2) {
+        super(string, entity);
+        this.shooter = entity2;
     }
 
     @Override
@@ -26,14 +26,14 @@ public class ProjectileDamageSource extends EntityDamageSource {
     }
 
     @Override
-    public Text getDeathMessage(LivingEntity var1) {
-        Text var2 = this.shooter == null ? this.source.getDisplayName() : this.shooter.getDisplayName();
-        ItemStack var3 = this.shooter instanceof LivingEntity ? ((LivingEntity)this.shooter).getDisplayItemInHand() : null;
-        String var4 = "death.attack." + this.name;
-        String var5 = var4 + ".item";
-        return var3 != null && var3.hasCustomHoverName() && I18n.hasTranslation(var5)
-            ? new TranslatableText(var5, var1.getDisplayName(), var2, var3.getDisplayName())
-            : new TranslatableText(var4, var1.getDisplayName(), var2);
+    public Text getDeathMessage(LivingEntity livingEntity) {
+        Text text = this.shooter == null ? this.source.getDisplayName() : this.shooter.getDisplayName();
+        ItemStack itemStack = this.shooter instanceof LivingEntity ? ((LivingEntity)this.shooter).getDisplayItemInHand() : null;
+        String string = "death.attack." + this.name;
+        String string2 = string + ".item";
+        return itemStack != null && itemStack.hasCustomHoverName() && I18n.hasTranslation(string2)
+            ? new TranslatableText(string2, livingEntity.getDisplayName(), text, itemStack.getDisplayName())
+            : new TranslatableText(string, livingEntity.getDisplayName(), text);
     }
 }
 

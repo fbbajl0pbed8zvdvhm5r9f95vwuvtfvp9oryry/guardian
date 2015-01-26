@@ -1,5 +1,6 @@
 package net.minecraft.network.packet.s2c.play;
 
+import java.io.IOException;
 import net.fabricmc.api.EnvType;
 import net.fabricmc.api.Environment;
 import net.minecraft.client.network.handler.ClientPlayPacketHandler;
@@ -8,7 +9,7 @@ import net.minecraft.network.PacketByteBuf;
 import net.minecraft.network.packet.Packet;
 import net.minecraft.util.math.MathHelper;
 
-public class AddEntityS2CPacket implements Packet {
+public class AddEntityS2CPacket implements Packet<ClientPlayPacketHandler> {
     private int id;
     private int x;
     private int y;
@@ -24,90 +25,90 @@ public class AddEntityS2CPacket implements Packet {
     public AddEntityS2CPacket() {
     }
 
-    public AddEntityS2CPacket(Entity var1, int var2) {
-        this(var1, var2, 0);
+    public AddEntityS2CPacket(Entity entity, int i) {
+        this(entity, i, 0);
     }
 
-    public AddEntityS2CPacket(Entity var1, int var2, int var3) {
-        this.id = var1.getNetworkId();
-        this.x = MathHelper.floor(var1.x * 32.0);
-        this.y = MathHelper.floor(var1.y * 32.0);
-        this.z = MathHelper.floor(var1.z * 32.0);
-        this.pitch = MathHelper.floor(var1.pitch * 256.0F / 360.0F);
-        this.yaw = MathHelper.floor(var1.yaw * 256.0F / 360.0F);
-        this.type = var2;
-        this.data = var3;
-        if (var3 > 0) {
-            double var4 = var1.velocityX;
-            double var6 = var1.velocityY;
-            double var8 = var1.velocityZ;
-            double var10 = 3.9;
-            if (var4 < -var10) {
-                var4 = -var10;
+    public AddEntityS2CPacket(Entity entity, int i, int j) {
+        this.id = entity.getNetworkId();
+        this.x = MathHelper.floor(entity.x * 32.0);
+        this.y = MathHelper.floor(entity.y * 32.0);
+        this.z = MathHelper.floor(entity.z * 32.0);
+        this.pitch = MathHelper.floor(entity.pitch * 256.0F / 360.0F);
+        this.yaw = MathHelper.floor(entity.yaw * 256.0F / 360.0F);
+        this.type = i;
+        this.data = j;
+        if (j > 0) {
+            double d = entity.velocityX;
+            double e = entity.velocityY;
+            double f = entity.velocityZ;
+            double g = 3.9;
+            if (d < -g) {
+                d = -g;
             }
 
-            if (var6 < -var10) {
-                var6 = -var10;
+            if (e < -g) {
+                e = -g;
             }
 
-            if (var8 < -var10) {
-                var8 = -var10;
+            if (f < -g) {
+                f = -g;
             }
 
-            if (var4 > var10) {
-                var4 = var10;
+            if (d > g) {
+                d = g;
             }
 
-            if (var6 > var10) {
-                var6 = var10;
+            if (e > g) {
+                e = g;
             }
 
-            if (var8 > var10) {
-                var8 = var10;
+            if (f > g) {
+                f = g;
             }
 
-            this.velocityX = (int)(var4 * 8000.0);
-            this.velocityY = (int)(var6 * 8000.0);
-            this.velocityZ = (int)(var8 * 8000.0);
+            this.velocityX = (int)(d * 8000.0);
+            this.velocityY = (int)(e * 8000.0);
+            this.velocityZ = (int)(f * 8000.0);
         }
     }
 
     @Override
-    public void read(PacketByteBuf var1) {
-        this.id = var1.readVarInt();
-        this.type = var1.readByte();
-        this.x = var1.readInt();
-        this.y = var1.readInt();
-        this.z = var1.readInt();
-        this.pitch = var1.readByte();
-        this.yaw = var1.readByte();
-        this.data = var1.readInt();
+    public void read(PacketByteBuf packetByteBuf) throws IOException {
+        this.id = packetByteBuf.readVarInt();
+        this.type = packetByteBuf.readByte();
+        this.x = packetByteBuf.readInt();
+        this.y = packetByteBuf.readInt();
+        this.z = packetByteBuf.readInt();
+        this.pitch = packetByteBuf.readByte();
+        this.yaw = packetByteBuf.readByte();
+        this.data = packetByteBuf.readInt();
         if (this.data > 0) {
-            this.velocityX = var1.readShort();
-            this.velocityY = var1.readShort();
-            this.velocityZ = var1.readShort();
+            this.velocityX = packetByteBuf.readShort();
+            this.velocityY = packetByteBuf.readShort();
+            this.velocityZ = packetByteBuf.readShort();
         }
     }
 
     @Override
-    public void write(PacketByteBuf var1) {
-        var1.writeVarInt(this.id);
-        var1.writeByte(this.type);
-        var1.writeInt(this.x);
-        var1.writeInt(this.y);
-        var1.writeInt(this.z);
-        var1.writeByte(this.pitch);
-        var1.writeByte(this.yaw);
-        var1.writeInt(this.data);
+    public void write(PacketByteBuf packetByteBuf) throws IOException {
+        packetByteBuf.writeVarInt(this.id);
+        packetByteBuf.writeByte(this.type);
+        packetByteBuf.writeInt(this.x);
+        packetByteBuf.writeInt(this.y);
+        packetByteBuf.writeInt(this.z);
+        packetByteBuf.writeByte(this.pitch);
+        packetByteBuf.writeByte(this.yaw);
+        packetByteBuf.writeInt(this.data);
         if (this.data > 0) {
-            var1.writeShort(this.velocityX);
-            var1.writeShort(this.velocityY);
-            var1.writeShort(this.velocityZ);
+            packetByteBuf.writeShort(this.velocityX);
+            packetByteBuf.writeShort(this.velocityY);
+            packetByteBuf.writeShort(this.velocityZ);
         }
     }
 
-    public void handle(ClientPlayPacketHandler var1) {
-        var1.handleAddEntity(this);
+    public void handle(ClientPlayPacketHandler clientPlayPacketHandler) {
+        clientPlayPacketHandler.handleAddEntity(this);
     }
 
     @Environment(EnvType.CLIENT)
@@ -165,33 +166,33 @@ public class AddEntityS2CPacket implements Packet {
         return this.data;
     }
 
-    public void setX(int var1) {
-        this.x = var1;
+    public void setX(int i) {
+        this.x = i;
     }
 
-    public void setY(int var1) {
-        this.y = var1;
+    public void setY(int i) {
+        this.y = i;
     }
 
-    public void setZ(int var1) {
-        this.z = var1;
+    public void setZ(int i) {
+        this.z = i;
     }
 
-    public void setVelocityX(int var1) {
-        this.velocityX = var1;
+    public void setVelocityX(int i) {
+        this.velocityX = i;
     }
 
-    public void setVelocityY(int var1) {
-        this.velocityY = var1;
+    public void setVelocityY(int i) {
+        this.velocityY = i;
     }
 
-    public void setVelocityZ(int var1) {
-        this.velocityZ = var1;
+    public void setVelocityZ(int i) {
+        this.velocityZ = i;
     }
 
     @Environment(EnvType.CLIENT)
-    public void setData(int var1) {
-        this.data = var1;
+    public void setData(int i) {
+        this.data = i;
     }
 }
 

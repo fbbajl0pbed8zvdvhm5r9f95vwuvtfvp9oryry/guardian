@@ -24,32 +24,32 @@ public class SlimeBlock extends TransparentBlock {
     }
 
     @Override
-    public void onFallenOn(World var1, BlockPos var2, Entity var3, float var4) {
-        if (var3.isSneaking()) {
-            super.onFallenOn(var1, var2, var3, var4);
+    public void onFallenOn(World world, BlockPos blockPos, Entity entity, float f) {
+        if (entity.isSneaking()) {
+            super.onFallenOn(world, blockPos, entity, f);
         } else {
-            var3.takeFallDamage(var4, 0.0F);
+            entity.takeFallDamage(f, 0.0F);
         }
     }
 
     @Override
-    public void beforeCollision(World var1, Entity var2) {
-        if (var2.isSneaking()) {
-            super.beforeCollision(var1, var2);
-        } else if (var2.velocityY < 0.0) {
-            var2.velocityY = -var2.velocityY;
+    public void beforeCollision(World world, Entity entity) {
+        if (entity.isSneaking()) {
+            super.beforeCollision(world, entity);
+        } else if (entity.velocityY < 0.0) {
+            entity.velocityY = -entity.velocityY;
         }
     }
 
     @Override
-    public void onSteppedOn(World var1, BlockPos var2, Entity var3) {
-        if (Math.abs(var3.velocityY) < 0.1 && !var3.isSneaking()) {
-            double var4 = 0.4 + Math.abs(var3.velocityY) * 0.2;
-            var3.velocityX *= var4;
-            var3.velocityZ *= var4;
+    public void onSteppedOn(World world, BlockPos blockPos, Entity entity) {
+        if (Math.abs(entity.velocityY) < 0.1 && !entity.isSneaking()) {
+            double d = 0.4 + Math.abs(entity.velocityY) * 0.2;
+            entity.velocityX *= d;
+            entity.velocityZ *= d;
         }
 
-        super.onSteppedOn(var1, var2, var3);
+        super.onSteppedOn(world, blockPos, entity);
     }
 }
 

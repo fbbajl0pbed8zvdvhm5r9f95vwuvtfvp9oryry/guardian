@@ -6,50 +6,50 @@ public class PerlinSimplexNoise extends Noise {
     private SimplexNoise[] noiseLevels;
     private int levels;
 
-    public PerlinSimplexNoise(Random var1, int var2) {
-        this.levels = var2;
-        this.noiseLevels = new SimplexNoise[var2];
+    public PerlinSimplexNoise(Random random, int i) {
+        this.levels = i;
+        this.noiseLevels = new SimplexNoise[i];
 
-        for (int var3 = 0; var3 < var2; var3++) {
-            this.noiseLevels[var3] = new SimplexNoise(var1);
+        for (int j = 0; j < i; j++) {
+            this.noiseLevels[j] = new SimplexNoise(random);
         }
     }
 
-    public double getValue(double var1, double var3) {
-        double var5 = 0.0;
-        double var7 = 1.0;
+    public double getValue(double d, double e) {
+        double f = 0.0;
+        double g = 1.0;
 
-        for (int var9 = 0; var9 < this.levels; var9++) {
-            var5 += this.noiseLevels[var9].getValue(var1 * var7, var3 * var7) / var7;
-            var7 /= 2.0;
+        for (int i = 0; i < this.levels; i++) {
+            f += this.noiseLevels[i].getValue(d * g, e * g) / g;
+            g /= 2.0;
         }
 
-        return var5;
+        return f;
     }
 
-    public double[] getRegion(double[] var1, double var2, double var4, int var6, int var7, double var8, double var10, double var12) {
-        return this.getRegion(var1, var2, var4, var6, var7, var8, var10, var12, 0.5);
+    public double[] getRegion(double[] ds, double d, double e, int i, int j, double f, double g, double h) {
+        return this.getRegion(ds, d, e, i, j, f, g, h, 0.5);
     }
 
-    public double[] getRegion(double[] var1, double var2, double var4, int var6, int var7, double var8, double var10, double var12, double var14) {
-        if (var1 != null && var1.length >= var6 * var7) {
-            for (int var16 = 0; var16 < var1.length; var16++) {
-                var1[var16] = 0.0;
+    public double[] getRegion(double[] ds, double d, double e, int i, int j, double f, double g, double h, double k) {
+        if (ds != null && ds.length >= i * j) {
+            for (int l = 0; l < ds.length; l++) {
+                ds[l] = 0.0;
             }
         } else {
-            var1 = new double[var6 * var7];
+            ds = new double[i * j];
         }
 
-        double var21 = 1.0;
-        double var18 = 1.0;
+        double m = 1.0;
+        double n = 1.0;
 
-        for (int var20 = 0; var20 < this.levels; var20++) {
-            this.noiseLevels[var20].add(var1, var2, var4, var6, var7, var8 * var18 * var21, var10 * var18 * var21, 0.55 / var21);
-            var18 *= var12;
-            var21 *= var14;
+        for (int o = 0; o < this.levels; o++) {
+            this.noiseLevels[o].add(ds, d, e, i, j, f * n * m, g * n * m, 0.55 / m);
+            n *= h;
+            m *= k;
         }
 
-        return var1;
+        return ds;
     }
 }
 

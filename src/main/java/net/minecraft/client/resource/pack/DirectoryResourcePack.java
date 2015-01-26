@@ -4,8 +4,8 @@ import com.google.common.collect.Sets;
 import java.io.BufferedInputStream;
 import java.io.File;
 import java.io.FileInputStream;
+import java.io.IOException;
 import java.io.InputStream;
-import java.util.HashSet;
 import java.util.Set;
 import net.fabricmc.api.EnvType;
 import net.fabricmc.api.Environment;
@@ -13,36 +13,36 @@ import org.apache.commons.io.filefilter.DirectoryFileFilter;
 
 @Environment(EnvType.CLIENT)
 public class DirectoryResourcePack extends CustomResourcePack {
-    public DirectoryResourcePack(File var1) {
-        super(var1);
+    public DirectoryResourcePack(File file) {
+        super(file);
     }
 
     @Override
-    protected InputStream openResource(String var1) {
-        return new BufferedInputStream(new FileInputStream(new File(this.file, var1)));
+    protected InputStream openResource(String string) throws IOException {
+        return new BufferedInputStream(new FileInputStream(new File(this.file, string)));
     }
 
     @Override
-    protected boolean hasResource(String var1) {
-        return new File(this.file, var1).isFile();
+    protected boolean hasResource(String string) {
+        return new File(this.file, string).isFile();
     }
 
     @Override
-    public Set getNamespaces() {
-        HashSet var1 = Sets.newHashSet();
-        File var2 = new File(this.file, "assets/");
-        if (var2.isDirectory()) {
-            for (File var6 : var2.listFiles(DirectoryFileFilter.DIRECTORY)) {
-                String var7 = relativize(var2, var6);
-                if (!var7.equals(var7.toLowerCase())) {
-                    this.warnNonLowercaseNamespace(var7);
+    public Set<String> getNamespaces() {
+        Set<String> set = Sets.newHashSet();
+        File file = new File(this.file, "assets/");
+        if (file.isDirectory()) {
+            for (File file2 : file.listFiles(DirectoryFileFilter.DIRECTORY)) {
+                String string = relativize(file, file2);
+                if (!string.equals(string.toLowerCase())) {
+                    this.warnNonLowercaseNamespace(string);
                 } else {
-                    var1.add(var7.substring(0, var7.length() - 1));
+                    set.add(string.substring(0, string.length() - 1));
                 }
             }
         }
 
-        return var1;
+        return set;
     }
 }
 

@@ -13,67 +13,67 @@ public class FurnaceResultSlot extends InventorySlot {
     private PlayerEntity player;
     private int removeAmount;
 
-    public FurnaceResultSlot(PlayerEntity var1, Inventory var2, int var3, int var4, int var5) {
-        super(var2, var3, var4, var5);
-        this.player = var1;
+    public FurnaceResultSlot(PlayerEntity playerEntity, Inventory inventory, int i, int j, int k) {
+        super(inventory, i, j, k);
+        this.player = playerEntity;
     }
 
     @Override
-    public boolean isItemAllowed(ItemStack var1) {
+    public boolean isItemAllowed(ItemStack itemStack) {
         return false;
     }
 
     @Override
-    public ItemStack removeItem(int var1) {
+    public ItemStack removeItem(int i) {
         if (this.hasItem()) {
-            this.removeAmount = this.removeAmount + Math.min(var1, this.getItem().size);
+            this.removeAmount = this.removeAmount + Math.min(i, this.getItem().size);
         }
 
-        return super.removeItem(var1);
+        return super.removeItem(i);
     }
 
     @Override
-    public void onItemRemoved(PlayerEntity var1, ItemStack var2) {
-        this.checkAchievements(var2);
-        super.onItemRemoved(var1, var2);
+    public void onItemRemoved(PlayerEntity playerEntity, ItemStack itemStack) {
+        this.checkAchievements(itemStack);
+        super.onItemRemoved(playerEntity, itemStack);
     }
 
     @Override
-    protected void onQuickMoved(ItemStack var1, int var2) {
-        this.removeAmount += var2;
-        this.checkAchievements(var1);
+    protected void onQuickMoved(ItemStack itemStack, int i) {
+        this.removeAmount += i;
+        this.checkAchievements(itemStack);
     }
 
     @Override
-    protected void checkAchievements(ItemStack var1) {
-        var1.onResult(this.player.world, this.player, this.removeAmount);
+    protected void checkAchievements(ItemStack itemStack) {
+        itemStack.onResult(this.player.world, this.player, this.removeAmount);
         if (!this.player.world.isClient) {
-            int var2 = this.removeAmount;
-            float var3 = SmeltingManager.getInstance().getXp(var1);
-            if (var3 == 0.0F) {
-                var2 = 0;
-            } else if (var3 < 1.0F) {
-                int var4 = MathHelper.floor(var2 * var3);
-                if (var4 < MathHelper.ceil(var2 * var3) && Math.random() < var2 * var3 - var4) {
-                    var4++;
+            int i = this.removeAmount;
+            float f = SmeltingManager.getInstance().getXp(itemStack);
+            if (f == 0.0F) {
+                i = 0;
+            } else if (f < 1.0F) {
+                int j = MathHelper.floor(i * f);
+                if (j < MathHelper.ceil(i * f) && Math.random() < i * f - j) {
+                    j++;
                 }
 
-                var2 = var4;
+                i = j;
             }
 
-            while (var2 > 0) {
-                int var5 = ExperienceOrbEntity.roundSize(var2);
-                var2 -= var5;
-                this.player.world.addEntity(new ExperienceOrbEntity(this.player.world, this.player.x, this.player.y + 0.5, this.player.z + 0.5, var5));
+            while (i > 0) {
+                int k = ExperienceOrbEntity.roundSize(i);
+                i -= k;
+                this.player.world.addEntity(new ExperienceOrbEntity(this.player.world, this.player.x, this.player.y + 0.5, this.player.z + 0.5, k));
             }
         }
 
         this.removeAmount = 0;
-        if (var1.getItem() == Items.IRON_INGOT) {
+        if (itemStack.getItem() == Items.IRON_INGOT) {
             this.player.incrementStat(Achievements.GET_IRON_INGOT);
         }
 
-        if (var1.getItem() == Items.COOKED_FISH) {
+        if (itemStack.getItem() == Items.COOKED_FISH) {
             this.player.incrementStat(Achievements.COOK_FISH);
         }
     }

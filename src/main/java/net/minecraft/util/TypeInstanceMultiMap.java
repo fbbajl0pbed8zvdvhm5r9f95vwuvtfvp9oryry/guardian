@@ -10,95 +10,106 @@ import java.util.List;
 import java.util.Map;
 import java.util.Set;
 
-public class TypeInstanceMultiMap extends AbstractSet {
-    private static final Set ALL_TYPES = Sets.newHashSet();
-    private final Map delegate = Maps.newHashMap();
-    private final Set types = Sets.newIdentityHashSet();
-    private final Class baseType;
-    private final List instances = Lists.newArrayList();
+public class TypeInstanceMultiMap<T> extends AbstractSet<T> {
+    private static final Set<Class<?>> ALL_TYPES = Sets.newHashSet();
+    private final Map<Class<?>, List<T>> delegate = Maps.newHashMap();
+    private final Set<Class<?>> types = Sets.newIdentityHashSet();
+    private final Class<T> baseType;
+    private final List<T> instances = Lists.newArrayList();
 
-    public TypeInstanceMultiMap(Class var1) {
-        this.baseType = var1;
-        this.types.add(var1);
-        this.delegate.put(var1, this.instances);
+    public TypeInstanceMultiMap(Class<T> class_) {
+        this.baseType = class_;
+        this.types.add(class_);
+        this.delegate.put(class_, this.instances);
 
-        for (Class var3 : ALL_TYPES) {
-            this.addType(var3);
+        for (Class<?> class_2 : ALL_TYPES) {
+            this.addType(class_2);
         }
     }
 
-    protected void addType(Class var1) {
-        ALL_TYPES.add(var1);
+    protected void addType(Class<?> class_) {
+        ALL_TYPES.add(class_);
 
-        for (Object var3 : this.instances) {
-            if (var1.isAssignableFrom(var3.getClass())) {
-                this.add(var3, var1);
+        for (T object : this.instances) {
+            if (class_.isAssignableFrom(object.getClass())) {
+                this.add(object, class_);
             }
         }
 
-        this.types.add(var1);
+        this.types.add(class_);
     }
 
-    protected Class findOrThrow(Class var1) {
-        if (this.baseType.isAssignableFrom(var1)) {
-            if (!this.types.contains(var1)) {
-                this.addType(var1);
+    protected Class<?> findOrThrow(Class<?> class_) {
+        if (this.baseType.isAssignableFrom(class_)) {
+            if (!this.types.contains(class_)) {
+                this.addType(class_);
             }
 
-            return var1;
+            return class_;
         } else {
-            throw new IllegalArgumentException("Don't know how to search for " + var1);
+            throw new IllegalArgumentException("Don't know how to search for " + class_);
         }
     }
 
     @Override
-    public boolean add(Object var1) {
-        for (Class var3 : this.types) {
-            if (var3.isAssignableFrom(var1.getClass())) {
-                this.add(var1, var3);
+    public boolean add(T object) {
+        for (Class<?> class_ : this.types) {
+            if (class_.isAssignableFrom(object.getClass())) {
+                this.add(object, class_);
             }
         }
 
         return true;
     }
 
-    private void add(Object var1, Class var2) {
-        List var3 = (List)this.delegate.get(var2);
-        if (var3 == null) {
-            this.delegate.put(var2, Lists.newArrayList(var1));
+    private void add(T object, Class<?> class_) {
+        List<T> list = this.delegate.get(class_);
+        if (list == null) {
+            this.delegate.put(class_, Lists.newArrayList(object));
         } else {
-            var3.add(var1);
+            list.add(object);
         }
     }
 
     @Override
-    public boolean remove(Object var1) {
-        Object var2 = var1;
-        boolean var3 = false;
+    public boolean remove(Object object) {
+        T object2 = (T)object;
+        boolean bl = false;
 
-        for (Class var5 : this.types) {
-            if (var5.isAssignableFrom(var2.getClass())) {
-                List var6 = (List)this.delegate.get(var5);
-                if (var6 != null && var6.remove(var2)) {
-                    var3 = true;
+        for (Class<?> class_ : this.types) {
+            if (class_.isAssignableFrom(object2.getClass())) {
+                List<T> list = this.delegate.get(class_);
+                if (list != null && list.remove(object2)) {
+                    bl = true;
                 }
             }
         }
 
-        return var3;
+        return bl;
     }
 
     @Override
-    public boolean contains(Object var1) {
-        return Iterators.contains(this.find(var1.getClass()).iterator(), var1);
+    public boolean contains(Object object) {
+        return Iterators.contains(this.find(object.getClass()).iterator(), object);
     }
 
-    public Iterable find(Class var1) {
-        return new TypeInstanceMultiMap__59550651(this, var1);
+    public <S> Iterable<S> find(final Class<S> class_) {
+        return new Iterable<S>() {
+            @Override
+            public Iterator<S> iterator() {
+                List<T> list = TypeInstanceMultiMap.this.delegate.get(TypeInstanceMultiMap.this.findOrThrow(class_));
+                if (list == null) {
+                    return Iterators.emptyIterator();
+                }
+
+                Iterator<T> iterator = list.iterator();
+                return Iterators.filter(iterator, class_);
+            }
+        };
     }
 
     @Override
-    public Iterator iterator() {
+    public Iterator<T> iterator() {
         return this.instances.isEmpty() ? Iterators.emptyIterator() : Iterators.unmodifiableIterator(this.instances.iterator());
     }
 

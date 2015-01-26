@@ -8,9 +8,9 @@ public class AttackWithOwnerGoal extends TrackTargetGoal {
     LivingEntity targetEntity;
     private int lasAttackTime;
 
-    public AttackWithOwnerGoal(TameableEntity var1) {
-        super(var1, false);
-        this.pet = var1;
+    public AttackWithOwnerGoal(TameableEntity tameableEntity) {
+        super(tameableEntity, false);
+        this.pet = tameableEntity;
         this.setControls(1);
     }
 
@@ -20,22 +20,22 @@ public class AttackWithOwnerGoal extends TrackTargetGoal {
             return false;
         }
 
-        LivingEntity var1 = this.pet.getOwner();
-        if (var1 == null) {
+        LivingEntity livingEntity = this.pet.getOwner();
+        if (livingEntity == null) {
             return false;
         }
 
-        this.targetEntity = var1.getAttacker();
-        int var2 = var1.getLastAttackedTime();
-        return var2 != this.lasAttackTime && this.canTarget(this.targetEntity, false) && this.pet.shouldAttack(this.targetEntity, var1);
+        this.targetEntity = livingEntity.getAttacker();
+        int i = livingEntity.getLastAttackedTime();
+        return i != this.lasAttackTime && this.canTarget(this.targetEntity, false) && this.pet.shouldAttack(this.targetEntity, livingEntity);
     }
 
     @Override
     public void start() {
         this.mob.setAttackTarget(this.targetEntity);
-        LivingEntity var1 = this.pet.getOwner();
-        if (var1 != null) {
-            this.lasAttackTime = var1.getLastAttackedTime();
+        LivingEntity livingEntity = this.pet.getOwner();
+        if (livingEntity != null) {
+            this.lasAttackTime = livingEntity.getLastAttackedTime();
         }
 
         super.start();

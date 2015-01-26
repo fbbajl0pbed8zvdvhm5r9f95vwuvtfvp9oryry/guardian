@@ -2,8 +2,10 @@ package net.minecraft.entity.living.mob.monster;
 
 import net.minecraft.entity.Entity;
 import net.minecraft.entity.EntityData;
+import net.minecraft.entity.ai.goal.Goal;
 import net.minecraft.entity.ai.goal.MobEntityActiveTargetGoal;
 import net.minecraft.entity.ai.goal.MobEntityPlayerTargetGoal;
+import net.minecraft.entity.ai.pathing.GroundPathNavigation;
 import net.minecraft.entity.damage.DamageSource;
 import net.minecraft.entity.living.LivingEntity;
 import net.minecraft.entity.living.attribute.EntityAttributes;
@@ -29,13 +31,13 @@ public class SlimeEntity extends MobEntity implements Monster {
     public float lastStretch;
     private boolean wasOnGround;
 
-    public SlimeEntity(World var1) {
-        super(var1);
-        this.movementControl = new SlimeEntity__MovementControl(this);
-        this.goalSelector.addGoal(1, new SlimeEntity__SwimAroundGoal(this));
-        this.goalSelector.addGoal(2, new SlimeEntity__AttackGoal(this));
-        this.goalSelector.addGoal(3, new SlimeEntity__RandomDirectionGoal(this));
-        this.goalSelector.addGoal(5, new SlimeEntity__JumpAroundGoal(this));
+    public SlimeEntity(World world) {
+        super(world);
+        this.movementControl = new SlimeEntity.MovementControl(this);
+        this.goalSelector.addGoal(1, new SlimeEntity.SwimAroundGoal(this));
+        this.goalSelector.addGoal(2, new SlimeEntity.AttackGoal(this));
+        this.goalSelector.addGoal(3, new SlimeEntity.RandomDirectionGoal(this));
+        this.goalSelector.addGoal(5, new SlimeEntity.JumpAroundGoal(this));
         this.targetSelector.addGoal(1, new MobEntityPlayerTargetGoal(this));
         this.targetSelector.addGoal(3, new MobEntityActiveTargetGoal(this, IronGolemEntity.class));
     }
@@ -46,14 +48,14 @@ public class SlimeEntity extends MobEntity implements Monster {
         this.syncedData.register(16, (byte)1);
     }
 
-    protected void setSize(int var1) {
-        this.syncedData.update(16, (byte)var1);
-        this.setSize(0.51000005F * var1, 0.51000005F * var1);
+    protected void setSize(int i) {
+        this.syncedData.update(16, (byte)i);
+        this.setSize(0.51000005F * i, 0.51000005F * i);
         this.setPosition(this.x, this.y, this.z);
-        this.getAttribute(EntityAttributes.MAX_HEALTH).setBase(var1 * var1);
-        this.getAttribute(EntityAttributes.MOVEMENT_SPEED).setBase(0.2F + 0.1F * var1);
+        this.getAttribute(EntityAttributes.MAX_HEALTH).setBase(i * i);
+        this.getAttribute(EntityAttributes.MOVEMENT_SPEED).setBase(0.2F + 0.1F * i);
         this.setHealth(this.getMaxHealth());
-        this.xpDrop = var1;
+        this.xpDrop = i;
     }
 
     public int getSize() {
@@ -61,22 +63,22 @@ public class SlimeEntity extends MobEntity implements Monster {
     }
 
     @Override
-    public void writeCustomNbt(NbtCompound var1) {
-        super.writeCustomNbt(var1);
-        var1.putInt("Size", this.getSize() - 1);
-        var1.putBoolean("wasOnGround", this.wasOnGround);
+    public void writeCustomNbt(NbtCompound nbtCompound) {
+        super.writeCustomNbt(nbtCompound);
+        nbtCompound.putInt("Size", this.getSize() - 1);
+        nbtCompound.putBoolean("wasOnGround", this.wasOnGround);
     }
 
     @Override
-    public void readCustomNbt(NbtCompound var1) {
-        super.readCustomNbt(var1);
-        int var2 = var1.getInt("Size");
-        if (var2 < 0) {
-            var2 = 0;
+    public void readCustomNbt(NbtCompound nbtCompound) {
+        super.readCustomNbt(nbtCompound);
+        int i = nbtCompound.getInt("Size");
+        if (i < 0) {
+            i = 0;
         }
 
-        this.setSize(var2 + 1);
-        this.wasOnGround = var1.getBoolean("wasOnGround");
+        this.setSize(i + 1);
+        this.wasOnGround = nbtCompound.getBoolean("wasOnGround");
     }
 
     protected ParticleType getParticleType() {
@@ -97,17 +99,17 @@ public class SlimeEntity extends MobEntity implements Monster {
         this.lastStretch = this.stretch;
         super.tick();
         if (this.onGround && !this.wasOnGround) {
-            int var1 = this.getSize();
+            int i = this.getSize();
 
-            for (int var2 = 0; var2 < var1 * 8; var2++) {
-                float var3 = this.random.nextFloat() * (float) Math.PI * 2.0F;
-                float var4 = this.random.nextFloat() * 0.5F + 0.5F;
-                float var5 = MathHelper.sin(var3) * var1 * 0.5F * var4;
-                float var6 = MathHelper.cos(var3) * var1 * 0.5F * var4;
+            for (int j = 0; j < i * 8; j++) {
+                float f = this.random.nextFloat() * (float) Math.PI * 2.0F;
+                float g = this.random.nextFloat() * 0.5F + 0.5F;
+                float h = MathHelper.sin(f) * i * 0.5F * g;
+                float k = MathHelper.cos(f) * i * 0.5F * g;
                 World var10000 = this.world;
                 ParticleType var10001 = this.getParticleType();
-                double var10002 = this.x + var5;
-                double var10004 = this.z + var6;
+                double var10002 = this.x + h;
+                double var10004 = this.z + k;
                 var10000.addParticle(var10001, var10002, this.getShape().minY, var10004, 0.0, 0.0, 0.0);
             }
 
@@ -137,10 +139,10 @@ public class SlimeEntity extends MobEntity implements Monster {
     }
 
     @Override
-    public void onDataValueChanged(int var1) {
-        if (var1 == 16) {
-            int var2 = this.getSize();
-            this.setSize(0.51000005F * var2, 0.51000005F * var2);
+    public void onDataValueChanged(int i) {
+        if (i == 16) {
+            int j = this.getSize();
+            this.setSize(0.51000005F * j, 0.51000005F * j);
             this.yaw = this.headYaw;
             this.bodyYaw = this.headYaw;
             if (this.isInWater() && this.random.nextInt(20) == 0) {
@@ -148,30 +150,30 @@ public class SlimeEntity extends MobEntity implements Monster {
             }
         }
 
-        super.onDataValueChanged(var1);
+        super.onDataValueChanged(i);
     }
 
     @Override
     public void remove() {
-        int var1 = this.getSize();
-        if (!this.world.isClient && var1 > 1 && this.getHealth() <= 0.0F) {
-            int var2 = 2 + this.random.nextInt(3);
+        int i = this.getSize();
+        if (!this.world.isClient && i > 1 && this.getHealth() <= 0.0F) {
+            int j = 2 + this.random.nextInt(3);
 
-            for (int var3 = 0; var3 < var2; var3++) {
-                float var4 = (var3 % 2 - 0.5F) * var1 / 4.0F;
-                float var5 = (var3 / 2 - 0.5F) * var1 / 4.0F;
-                SlimeEntity var6 = this.getInstance();
+            for (int k = 0; k < j; k++) {
+                float f = (k % 2 - 0.5F) * i / 4.0F;
+                float g = (k / 2 - 0.5F) * i / 4.0F;
+                SlimeEntity slimeEntity = this.getInstance();
                 if (this.hasCustomName()) {
-                    var6.setCustomName(this.getCustomName());
+                    slimeEntity.setCustomName(this.getCustomName());
                 }
 
                 if (this.isPersistent()) {
-                    var6.setPersistent();
+                    slimeEntity.setPersistent();
                 }
 
-                var6.setSize(var1 / 2);
-                var6.setPositionAndAngles(this.x + var4, this.y + 0.5, this.z + var5, this.random.nextFloat() * 360.0F, 0.0F);
-                this.world.addEntity(var6);
+                slimeEntity.setSize(i / 2);
+                slimeEntity.setPositionAndAngles(this.x + f, this.y + 0.5, this.z + g, this.random.nextFloat() * 360.0F, 0.0F);
+                this.world.addEntity(slimeEntity);
             }
         }
 
@@ -179,25 +181,27 @@ public class SlimeEntity extends MobEntity implements Monster {
     }
 
     @Override
-    public void push(Entity var1) {
-        super.push(var1);
-        if (var1 instanceof IronGolemEntity && this.isBig()) {
-            this.damageTargetEntity((LivingEntity)var1);
+    public void push(Entity entity) {
+        super.push(entity);
+        if (entity instanceof IronGolemEntity && this.isBig()) {
+            this.damageTargetEntity((LivingEntity)entity);
         }
     }
 
     @Override
-    public void onPlayerCollision(PlayerEntity var1) {
+    public void onPlayerCollision(PlayerEntity playerEntity) {
         if (this.isBig()) {
-            this.damageTargetEntity(var1);
+            this.damageTargetEntity(playerEntity);
         }
     }
 
-    protected void damageTargetEntity(LivingEntity var1) {
-        int var2 = this.getSize();
-        if (this.canSee(var1) && this.squaredDistanceTo(var1) < 0.6 * var2 * (0.6 * var2) && var1.takeDamage(DamageSource.mob(this), this.getDamageAmount())) {
+    protected void damageTargetEntity(LivingEntity livingEntity) {
+        int i = this.getSize();
+        if (this.canSee(livingEntity)
+            && this.squaredDistanceTo(livingEntity) < 0.6 * i * (0.6 * i)
+            && livingEntity.takeDamage(DamageSource.mob(this), this.getDamageAmount())) {
             this.playSound("mob.attack", 1.0F, (this.random.nextFloat() - this.random.nextFloat()) * 0.2F + 1.0F);
-            this.damageEntity(this, var1);
+            this.damageEntity(this, livingEntity);
         }
     }
 
@@ -231,15 +235,15 @@ public class SlimeEntity extends MobEntity implements Monster {
 
     @Override
     public boolean canSpawn() {
-        BlockPos var1 = new BlockPos(MathHelper.floor(this.x), 0, MathHelper.floor(this.z));
-        WorldChunk var2 = this.world.getChunk(var1);
+        BlockPos blockPos = new BlockPos(MathHelper.floor(this.x), 0, MathHelper.floor(this.z));
+        WorldChunk worldChunk = this.world.getChunk(blockPos);
         if (this.world.getData().getGeneratorType() == WorldGeneratorType.FLAT && this.random.nextInt(4) != 1) {
             return false;
         }
 
         if (this.world.getDifficulty() != Difficulty.PEACEFUL) {
-            Biome var3 = this.world.getBiome(var1);
-            if (var3 == Biome.SWAMPLAND
+            Biome biome = this.world.getBiome(blockPos);
+            if (biome == Biome.SWAMPLAND
                 && this.y > 50.0
                 && this.y < 70.0
                 && this.random.nextFloat() < 0.5F
@@ -248,7 +252,7 @@ public class SlimeEntity extends MobEntity implements Monster {
                 return super.canSpawn();
             }
 
-            if (this.random.nextInt(10) == 0 && var2.getRandomForSlime(987234911L).nextInt(10) == 0 && this.y < 40.0) {
+            if (this.random.nextInt(10) == 0 && worldChunk.getRandomForSlime(987234911L).nextInt(10) == 0 && this.y < 40.0) {
                 return super.canSpawn();
             }
         }
@@ -281,15 +285,186 @@ public class SlimeEntity extends MobEntity implements Monster {
     }
 
     @Override
-    public EntityData initialize(LocalDifficulty var1, EntityData var2) {
-        int var3 = this.random.nextInt(3);
-        if (var3 < 2 && this.random.nextFloat() < 0.5F * var1.getMultiplier()) {
-            var3++;
+    public EntityData initialize(LocalDifficulty localDifficulty, EntityData entityData) {
+        int i = this.random.nextInt(3);
+        if (i < 2 && this.random.nextFloat() < 0.5F * localDifficulty.getMultiplier()) {
+            i++;
         }
 
-        int var4 = 1 << var3;
-        this.setSize(var4);
-        return super.initialize(var1, var2);
+        int j = 1 << i;
+        this.setSize(j);
+        return super.initialize(localDifficulty, entityData);
+    }
+
+    static class AttackGoal extends Goal {
+        private SlimeEntity slime;
+        private int stopTimer;
+
+        public AttackGoal(SlimeEntity slimeEntity) {
+            this.slime = slimeEntity;
+            this.setControls(2);
+        }
+
+        @Override
+        public boolean canStart() {
+            LivingEntity livingEntity = this.slime.getAttackTarget();
+            if (livingEntity == null) {
+                return false;
+            } else {
+                return !livingEntity.isAlive() ? false : !(livingEntity instanceof PlayerEntity) || !((PlayerEntity)livingEntity).abilities.invulnerable;
+            }
+        }
+
+        @Override
+        public void start() {
+            this.stopTimer = 300;
+            super.start();
+        }
+
+        @Override
+        public boolean shouldContinue() {
+            LivingEntity livingEntity = this.slime.getAttackTarget();
+            if (livingEntity == null) {
+                return false;
+            } else if (!livingEntity.isAlive()) {
+                return false;
+            } else {
+                return livingEntity instanceof PlayerEntity && ((PlayerEntity)livingEntity).abilities.invulnerable ? false : --this.stopTimer > 0;
+            }
+        }
+
+        @Override
+        public void tick() {
+            this.slime.lookAt(this.slime.getAttackTarget(), 10.0F, 10.0F);
+            ((SlimeEntity.MovementControl)this.slime.getMovementControl()).setDirection(this.slime.yaw, this.slime.isBig());
+        }
+    }
+
+    static class JumpAroundGoal extends Goal {
+        private SlimeEntity slime;
+
+        public JumpAroundGoal(SlimeEntity slimeEntity) {
+            this.slime = slimeEntity;
+            this.setControls(5);
+        }
+
+        @Override
+        public boolean canStart() {
+            return true;
+        }
+
+        @Override
+        public void tick() {
+            ((SlimeEntity.MovementControl)this.slime.getMovementControl()).setSpeed(1.0);
+        }
+    }
+
+    static class MovementControl extends net.minecraft.entity.ai.control.MovementControl {
+        private float yaw;
+        private int jumpCooldownTicks;
+        private SlimeEntity entity;
+        private boolean aggressive;
+
+        public MovementControl(SlimeEntity slimeEntity) {
+            super(slimeEntity);
+            this.entity = slimeEntity;
+        }
+
+        public void setDirection(float f, boolean bl) {
+            this.yaw = f;
+            this.aggressive = bl;
+        }
+
+        public void setSpeed(double d) {
+            this.speed = d;
+            this.moving = true;
+        }
+
+        @Override
+        public void tick() {
+            this.mob.yaw = this.clampAndWrapAngle(this.mob.yaw, this.yaw, 30.0F);
+            this.mob.headYaw = this.mob.yaw;
+            this.mob.bodyYaw = this.mob.yaw;
+            if (!this.moving) {
+                this.mob.setForwardsSpeed(0.0F);
+            } else {
+                this.moving = false;
+                if (this.mob.onGround) {
+                    this.mob.setSpeed((float)(this.speed * this.mob.getAttribute(EntityAttributes.MOVEMENT_SPEED).get()));
+                    if (this.jumpCooldownTicks-- <= 0) {
+                        this.jumpCooldownTicks = this.entity.getTicksUntilNextJump();
+                        if (this.aggressive) {
+                            this.jumpCooldownTicks /= 3;
+                        }
+
+                        this.entity.getJumpControl().setActive();
+                        if (this.entity.makesJumpSound()) {
+                            this.entity
+                                .playSound(
+                                    this.entity.getSoundName(),
+                                    this.entity.getSoundVolume(),
+                                    ((this.entity.getRandom().nextFloat() - this.entity.getRandom().nextFloat()) * 0.2F + 1.0F) * 0.8F
+                                );
+                        }
+                    } else {
+                        this.entity.sidewaysSpeed = this.entity.forwardSpeed = 0.0F;
+                        this.mob.setSpeed(0.0F);
+                    }
+                } else {
+                    this.mob.setSpeed((float)(this.speed * this.mob.getAttribute(EntityAttributes.MOVEMENT_SPEED).get()));
+                }
+            }
+        }
+    }
+
+    static class RandomDirectionGoal extends Goal {
+        private SlimeEntity entity;
+        private float direction;
+        private int cooldown;
+
+        public RandomDirectionGoal(SlimeEntity slimeEntity) {
+            this.entity = slimeEntity;
+            this.setControls(2);
+        }
+
+        @Override
+        public boolean canStart() {
+            return this.entity.getAttackTarget() == null && (this.entity.onGround || this.entity.isInWater() || this.entity.isInLava());
+        }
+
+        @Override
+        public void tick() {
+            if (--this.cooldown <= 0) {
+                this.cooldown = 40 + this.entity.getRandom().nextInt(60);
+                this.direction = this.entity.getRandom().nextInt(360);
+            }
+
+            ((SlimeEntity.MovementControl)this.entity.getMovementControl()).setDirection(this.direction, false);
+        }
+    }
+
+    static class SwimAroundGoal extends Goal {
+        private SlimeEntity slime;
+
+        public SwimAroundGoal(SlimeEntity slimeEntity) {
+            this.slime = slimeEntity;
+            this.setControls(5);
+            ((GroundPathNavigation)slimeEntity.getNavigation()).setCanFloat(true);
+        }
+
+        @Override
+        public boolean canStart() {
+            return this.slime.isInWater() || this.slime.isInLava();
+        }
+
+        @Override
+        public void tick() {
+            if (this.slime.getRandom().nextFloat() < 0.8F) {
+                this.slime.getJumpControl().setActive();
+            }
+
+            ((SlimeEntity.MovementControl)this.slime.getMovementControl()).setSpeed(1.2);
+        }
     }
 }
 

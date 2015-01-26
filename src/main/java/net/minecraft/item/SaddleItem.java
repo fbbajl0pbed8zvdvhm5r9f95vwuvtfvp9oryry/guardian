@@ -11,13 +11,13 @@ public class SaddleItem extends Item {
     }
 
     @Override
-    public boolean interact(ItemStack var1, PlayerEntity var2, LivingEntity var3) {
-        if (var3 instanceof PigEntity) {
-            PigEntity var4 = (PigEntity)var3;
-            if (!var4.isSaddled() && !var4.isBaby()) {
-                var4.setSaddled(true);
-                var4.world.playSound(var4, "mob.horse.leather", 0.5F, 1.0F);
-                var1.size--;
+    public boolean interact(ItemStack itemStack, PlayerEntity playerEntity, LivingEntity livingEntity) {
+        if (livingEntity instanceof PigEntity) {
+            PigEntity pigEntity = (PigEntity)livingEntity;
+            if (!pigEntity.isSaddled() && !pigEntity.isBaby()) {
+                pigEntity.setSaddled(true);
+                pigEntity.world.playSound(pigEntity, "mob.horse.leather", 0.5F, 1.0F);
+                itemStack.size--;
             }
 
             return true;
@@ -27,8 +27,8 @@ public class SaddleItem extends Item {
     }
 
     @Override
-    public boolean attack(ItemStack var1, LivingEntity var2, LivingEntity var3) {
-        this.interact(var1, null, var2);
+    public boolean attack(ItemStack itemStack, LivingEntity livingEntity, LivingEntity livingEntity2) {
+        this.interact(itemStack, null, livingEntity);
         return true;
     }
 }

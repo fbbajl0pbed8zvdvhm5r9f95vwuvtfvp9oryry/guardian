@@ -3,6 +3,7 @@ package net.minecraft.entity.living.mob.water;
 import net.fabricmc.api.EnvType;
 import net.fabricmc.api.Environment;
 import net.minecraft.block.material.Material;
+import net.minecraft.entity.ai.goal.Goal;
 import net.minecraft.entity.living.attribute.EntityAttributes;
 import net.minecraft.item.DyeColor;
 import net.minecraft.item.Item;
@@ -27,12 +28,12 @@ public class SquidEntity extends WaterMobEntity {
     private float targetY;
     private float targetZ;
 
-    public SquidEntity(World var1) {
-        super(var1);
+    public SquidEntity(World world) {
+        super(world);
         this.setSize(0.95F, 0.95F);
         this.random.setSeed(1 + this.getNetworkId());
         this.tentacleSpeed = 1.0F / (this.random.nextFloat() + 1.0F) * 0.2F;
-        this.goalSelector.addGoal(0, new SquidEntity__SwimAroundGoal(this));
+        this.goalSelector.addGoal(0, new SquidEntity.SwimAroundGoal(this));
     }
 
     @Override
@@ -77,10 +78,10 @@ public class SquidEntity extends WaterMobEntity {
     }
 
     @Override
-    protected void dropItems(boolean var1, int var2) {
-        int var3 = this.random.nextInt(3 + var2) + 1;
+    protected void dropItems(boolean bl, int i) {
+        int j = this.random.nextInt(3 + i) + 1;
 
-        for (int var4 = 0; var4 < var3; var4++) {
+        for (int k = 0; k < j; k++) {
             this.dropItem(new ItemStack(Items.DYE, 1, DyeColor.BLACK.getMetadata()), 0.0F);
         }
     }
@@ -113,9 +114,9 @@ public class SquidEntity extends WaterMobEntity {
 
         if (this.inWater) {
             if (this.tentacleMovement < (float) Math.PI) {
-                float var1 = this.tentacleMovement / (float) Math.PI;
-                this.tentacleRotation = MathHelper.sin(var1 * var1 * (float) Math.PI) * (float) Math.PI * 0.25F;
-                if (var1 > 0.75) {
+                float f = this.tentacleMovement / (float) Math.PI;
+                this.tentacleRotation = MathHelper.sin(f * f * (float) Math.PI) * (float) Math.PI * 0.25F;
+                if (f > 0.75) {
                     this.speed = 1.0F;
                     this.rotationSpeed = 1.0F;
                 } else {
@@ -133,11 +134,11 @@ public class SquidEntity extends WaterMobEntity {
                 this.velocityZ = this.targetZ * this.speed;
             }
 
-            float var2 = MathHelper.sqrt(this.velocityX * this.velocityX + this.velocityZ * this.velocityZ);
+            float g = MathHelper.sqrt(this.velocityX * this.velocityX + this.velocityZ * this.velocityZ);
             this.bodyYaw = this.bodyYaw + (-((float)MathHelper.fastAtan2(this.velocityX, this.velocityZ)) * 180.0F / (float) Math.PI - this.bodyYaw) * 0.1F;
             this.yaw = this.bodyYaw;
             this.bodyRoll = (float)(this.bodyRoll + Math.PI * this.rotationSpeed * 1.5);
-            this.bodyPitch = this.bodyPitch + (-((float)MathHelper.fastAtan2(var2, this.velocityY)) * 180.0F / (float) Math.PI - this.bodyPitch) * 0.1F;
+            this.bodyPitch = this.bodyPitch + (-((float)MathHelper.fastAtan2(g, this.velocityY)) * 180.0F / (float) Math.PI - this.bodyPitch) * 0.1F;
         } else {
             this.tentacleRotation = MathHelper.abs(MathHelper.sin(this.tentacleMovement)) * (float) Math.PI * 0.25F;
             if (!this.world.isClient) {
@@ -152,7 +153,7 @@ public class SquidEntity extends WaterMobEntity {
     }
 
     @Override
-    public void moveRelative(float var1, float var2) {
+    public void moveRelative(float f, float g) {
         this.move(this.velocityX, this.velocityY, this.velocityZ);
     }
 
@@ -163,22 +164,49 @@ public class SquidEntity extends WaterMobEntity {
 
     @Environment(EnvType.CLIENT)
     @Override
-    public void doEvent(byte var1) {
-        if (var1 == 19) {
+    public void doEvent(byte b) {
+        if (b == 19) {
             this.tentacleMovement = 0.0F;
         } else {
-            super.doEvent(var1);
+            super.doEvent(b);
         }
     }
 
-    public void setTarget(float var1, float var2, float var3) {
-        this.targetX = var1;
-        this.targetY = var2;
-        this.targetZ = var3;
+    public void setTarget(float f, float g, float h) {
+        this.targetX = f;
+        this.targetY = g;
+        this.targetZ = h;
     }
 
     public boolean hasTarget() {
         return this.targetX != 0.0F || this.targetY != 0.0F || this.targetZ != 0.0F;
+    }
+
+    static class SwimAroundGoal extends Goal {
+        private SquidEntity squid;
+
+        public SwimAroundGoal(SquidEntity squidEntity) {
+            this.squid = squidEntity;
+        }
+
+        @Override
+        public boolean canStart() {
+            return true;
+        }
+
+        @Override
+        public void tick() {
+            int i = this.squid.getDespawnTimer();
+            if (i > 100) {
+                this.squid.setTarget(0.0F, 0.0F, 0.0F);
+            } else if (this.squid.getRandom().nextInt(50) == 0 || !this.squid.inWater || !this.squid.hasTarget()) {
+                float f = this.squid.getRandom().nextFloat() * (float) Math.PI * 2.0F;
+                float g = MathHelper.cos(f) * 0.2F;
+                float h = -0.1F + this.squid.getRandom().nextFloat() * 0.2F;
+                float j = MathHelper.sin(f) * 0.2F;
+                this.squid.setTarget(g, h, j);
+            }
+        }
     }
 }
 

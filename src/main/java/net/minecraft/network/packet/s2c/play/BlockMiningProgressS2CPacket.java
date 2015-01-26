@@ -1,5 +1,6 @@
 package net.minecraft.network.packet.s2c.play;
 
+import java.io.IOException;
 import net.fabricmc.api.EnvType;
 import net.fabricmc.api.Environment;
 import net.minecraft.client.network.handler.ClientPlayPacketHandler;
@@ -7,7 +8,7 @@ import net.minecraft.network.PacketByteBuf;
 import net.minecraft.network.packet.Packet;
 import net.minecraft.util.math.BlockPos;
 
-public class BlockMiningProgressS2CPacket implements Packet {
+public class BlockMiningProgressS2CPacket implements Packet<ClientPlayPacketHandler> {
     private int id;
     private BlockPos pos;
     private int progress;
@@ -15,28 +16,28 @@ public class BlockMiningProgressS2CPacket implements Packet {
     public BlockMiningProgressS2CPacket() {
     }
 
-    public BlockMiningProgressS2CPacket(int var1, BlockPos var2, int var3) {
-        this.id = var1;
-        this.pos = var2;
-        this.progress = var3;
+    public BlockMiningProgressS2CPacket(int i, BlockPos blockPos, int j) {
+        this.id = i;
+        this.pos = blockPos;
+        this.progress = j;
     }
 
     @Override
-    public void read(PacketByteBuf var1) {
-        this.id = var1.readVarInt();
-        this.pos = var1.readBlockPos();
-        this.progress = var1.readUnsignedByte();
+    public void read(PacketByteBuf packetByteBuf) throws IOException {
+        this.id = packetByteBuf.readVarInt();
+        this.pos = packetByteBuf.readBlockPos();
+        this.progress = packetByteBuf.readUnsignedByte();
     }
 
     @Override
-    public void write(PacketByteBuf var1) {
-        var1.writeVarInt(this.id);
-        var1.writeBlockPos(this.pos);
-        var1.writeByte(this.progress);
+    public void write(PacketByteBuf packetByteBuf) throws IOException {
+        packetByteBuf.writeVarInt(this.id);
+        packetByteBuf.writeBlockPos(this.pos);
+        packetByteBuf.writeByte(this.progress);
     }
 
-    public void handle(ClientPlayPacketHandler var1) {
-        var1.handleBlockMiningProgress(this);
+    public void handle(ClientPlayPacketHandler clientPlayPacketHandler) {
+        clientPlayPacketHandler.handleBlockMiningProgress(this);
     }
 
     @Environment(EnvType.CLIENT)

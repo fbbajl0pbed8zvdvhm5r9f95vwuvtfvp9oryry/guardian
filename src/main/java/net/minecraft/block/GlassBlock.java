@@ -8,13 +8,13 @@ import net.minecraft.client.render.block.BlockLayer;
 import net.minecraft.item.CreativeModeTab;
 
 public class GlassBlock extends TransparentBlock {
-    public GlassBlock(Material var1, boolean var2) {
-        super(var1, var2);
+    public GlassBlock(Material material, boolean bl) {
+        super(material, bl);
         this.setCreativeModeTab(CreativeModeTab.BUILDING_BLOCKS);
     }
 
     @Override
-    public int getBaseDropCount(Random var1) {
+    public int getBaseDropCount(Random random) {
         return 0;
     }
 

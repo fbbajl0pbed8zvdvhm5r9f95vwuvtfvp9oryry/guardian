@@ -12,34 +12,34 @@ import net.minecraft.entity.living.mob.passive.animal.HorseBaseEntity;
 import net.minecraft.resource.Identifier;
 
 @Environment(EnvType.CLIENT)
-public class HorseRenderer extends MobRenderer {
-    private static final Map ARMORED_TEXTURE_LOCATIONS = Maps.newHashMap();
+public class HorseRenderer extends MobRenderer<HorseBaseEntity> {
+    private static final Map<String, Identifier> ARMORED_TEXTURE_LOCATIONS = Maps.newHashMap();
     private static final Identifier WHITE_HORSE_LOCATION = new Identifier("textures/entity/horse/horse_white.png");
     private static final Identifier MULE_LOCATION = new Identifier("textures/entity/horse/mule.png");
     private static final Identifier DONKEY_LOCATION = new Identifier("textures/entity/horse/donkey.png");
     private static final Identifier ZOMBIE_HORSE_LOCATION = new Identifier("textures/entity/horse/horse_zombie.png");
     private static final Identifier SKELETON_HORSE_LOCATION = new Identifier("textures/entity/horse/horse_skeleton.png");
 
-    public HorseRenderer(EntityRenderDispatcher var1, HorseModel var2, float var3) {
-        super(var1, var2, var3);
+    public HorseRenderer(EntityRenderDispatcher entityRenderDispatcher, HorseModel horseModel, float f) {
+        super(entityRenderDispatcher, horseModel, f);
     }
 
-    protected void applyScale(HorseBaseEntity var1, float var2) {
-        float var3 = 1.0F;
-        int var4 = var1.getType();
-        if (var4 == 1) {
-            var3 *= 0.87F;
-        } else if (var4 == 2) {
-            var3 *= 0.92F;
+    protected void applyScale(HorseBaseEntity horseBaseEntity, float f) {
+        float g = 1.0F;
+        int i = horseBaseEntity.getType();
+        if (i == 1) {
+            g *= 0.87F;
+        } else if (i == 2) {
+            g *= 0.92F;
         }
 
-        GlStateManager.scalef(var3, var3, var3);
-        super.applyScale(var1, var2);
+        GlStateManager.scalef(g, g, g);
+        super.applyScale(horseBaseEntity, f);
     }
 
-    protected Identifier getTextureLocation(HorseBaseEntity var1) {
-        if (!var1.hasArmor()) {
-            switch (var1.getType()) {
+    protected Identifier getTextureLocation(HorseBaseEntity horseBaseEntity) {
+        if (!horseBaseEntity.hasArmor()) {
+            switch (horseBaseEntity.getType()) {
                 case 0:
                 default:
                     return WHITE_HORSE_LOCATION;
@@ -53,24 +53,24 @@ public class HorseRenderer extends MobRenderer {
                     return SKELETON_HORSE_LOCATION;
             }
         } else {
-            return this.getArmoredTextureLocation(var1);
+            return this.getArmoredTextureLocation(horseBaseEntity);
         }
     }
 
-    private Identifier getArmoredTextureLocation(HorseBaseEntity var1) {
-        String var2 = var1.getBaseTexturePath();
-        if (!var1.hasArmoredTexture()) {
+    private Identifier getArmoredTextureLocation(HorseBaseEntity horseBaseEntity) {
+        String string = horseBaseEntity.getBaseTexturePath();
+        if (!horseBaseEntity.hasArmoredTexture()) {
             return null;
         }
 
-        Identifier var3 = (Identifier)ARMORED_TEXTURE_LOCATIONS.get(var2);
-        if (var3 == null) {
-            var3 = new Identifier(var2);
-            Minecraft.getInstance().getTextureManager().register(var3, new LayeredTexture(var1.getArmoredTexturePaths()));
-            ARMORED_TEXTURE_LOCATIONS.put(var2, var3);
+        Identifier identifier = ARMORED_TEXTURE_LOCATIONS.get(string);
+        if (identifier == null) {
+            identifier = new Identifier(string);
+            Minecraft.getInstance().getTextureManager().register(identifier, new LayeredTexture(horseBaseEntity.getArmoredTexturePaths()));
+            ARMORED_TEXTURE_LOCATIONS.put(string, identifier);
         }
 
-        return var3;
+        return identifier;
     }
 }
 

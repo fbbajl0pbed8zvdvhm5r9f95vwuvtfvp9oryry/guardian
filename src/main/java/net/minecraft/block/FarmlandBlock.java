@@ -12,9 +12,10 @@ import net.minecraft.entity.living.LivingEntity;
 import net.minecraft.entity.living.player.PlayerEntity;
 import net.minecraft.item.Item;
 import net.minecraft.util.math.BlockPos;
-import net.minecraft.util.math.BlockPos__Mutable;
 import net.minecraft.util.math.Box;
+import net.minecraft.util.math.Direction;
 import net.minecraft.world.World;
+import net.minecraft.world.WorldView;
 
 public class FarmlandBlock extends Block {
     public static final IntegerProperty MOISTURE = IntegerProperty.of("moisture", 0, 7);
@@ -28,8 +29,8 @@ public class FarmlandBlock extends Block {
     }
 
     @Override
-    public Box getCollisionShape(World var1, BlockPos var2, BlockState var3) {
-        return new Box(var2.getX(), var2.getY(), var2.getZ(), var2.getX() + 1, var2.getY() + 1, var2.getZ() + 1);
+    public Box getCollisionShape(World world, BlockPos blockPos, BlockState blockState) {
+        return new Box(blockPos.getX(), blockPos.getY(), blockPos.getZ(), blockPos.getX() + 1, blockPos.getY() + 1, blockPos.getZ() + 1);
     }
 
     @Override
@@ -43,42 +44,42 @@ public class FarmlandBlock extends Block {
     }
 
     @Override
-    public void tick(World var1, BlockPos var2, BlockState var3, Random var4) {
-        int var5 = (Integer)var3.get(MOISTURE);
-        if (!this.isNearWater(var1, var2) && !var1.isRaining(var2.up())) {
-            if (var5 > 0) {
-                var1.setBlockState(var2, var3.set(MOISTURE, var5 - 1), 2);
-            } else if (!this.isUnderCrop(var1, var2)) {
-                var1.setBlockState(var2, Blocks.DIRT.defaultState());
+    public void tick(World world, BlockPos blockPos, BlockState blockState, Random random) {
+        int i = blockState.get(MOISTURE);
+        if (!this.isNearWater(world, blockPos) && !world.isRaining(blockPos.up())) {
+            if (i > 0) {
+                world.setBlockState(blockPos, blockState.set(MOISTURE, i - 1), 2);
+            } else if (!this.isUnderCrop(world, blockPos)) {
+                world.setBlockState(blockPos, Blocks.DIRT.defaultState());
             }
-        } else if (var5 < 7) {
-            var1.setBlockState(var2, var3.set(MOISTURE, 7), 2);
+        } else if (i < 7) {
+            world.setBlockState(blockPos, blockState.set(MOISTURE, 7), 2);
         }
     }
 
     @Override
-    public void onFallenOn(World var1, BlockPos var2, Entity var3, float var4) {
-        if (var3 instanceof LivingEntity) {
-            if (!var1.isClient && var1.random.nextFloat() < var4 - 0.5F) {
-                if (!(var3 instanceof PlayerEntity) && !var1.getGameRules().getBoolean("mobGriefing")) {
+    public void onFallenOn(World world, BlockPos blockPos, Entity entity, float f) {
+        if (entity instanceof LivingEntity) {
+            if (!world.isClient && world.random.nextFloat() < f - 0.5F) {
+                if (!(entity instanceof PlayerEntity) && !world.getGameRules().getBoolean("mobGriefing")) {
                     return;
                 }
 
-                var1.setBlockState(var2, Blocks.DIRT.defaultState());
+                world.setBlockState(blockPos, Blocks.DIRT.defaultState());
             }
 
-            super.onFallenOn(var1, var2, var3, var4);
+            super.onFallenOn(world, blockPos, entity, f);
         }
     }
 
-    private boolean isUnderCrop(World var1, BlockPos var2) {
-        Block var3 = var1.getBlockState(var2.up()).getBlock();
-        return var3 instanceof WheatBlock || var3 instanceof StemBlock;
+    private boolean isUnderCrop(World world, BlockPos blockPos) {
+        Block block = world.getBlockState(blockPos.up()).getBlock();
+        return block instanceof WheatBlock || block instanceof StemBlock;
     }
 
-    private boolean isNearWater(World var1, BlockPos var2) {
-        for (BlockPos__Mutable var4 : BlockPos.iterateRegionMutable(var2.add(-4, 0, -4), var2.add(4, 1, 4))) {
-            if (var1.getBlockState(var4).getBlock().getMaterial() == Material.WATER) {
+    private boolean isNearWater(World world, BlockPos blockPos) {
+        for (BlockPos.Mutable mutable : BlockPos.iterateRegionMutable(blockPos.add(-4, 0, -4), blockPos.add(4, 1, 4))) {
+            if (world.getBlockState(mutable).getBlock().getMaterial() == Material.WATER) {
                 return true;
             }
         }
@@ -87,32 +88,49 @@ public class FarmlandBlock extends Block {
     }
 
     @Override
-    public void neighborChanged(World var1, BlockPos var2, BlockState var3, Block var4) {
-        super.neighborChanged(var1, var2, var3, var4);
-        if (var1.getBlockState(var2.up()).getBlock().getMaterial().isSolid()) {
-            var1.setBlockState(var2, Blocks.DIRT.defaultState());
+    public void neighborChanged(World world, BlockPos blockPos, BlockState blockState, Block block) {
+        super.neighborChanged(world, blockPos, blockState, block);
+        if (world.getBlockState(blockPos.up()).getBlock().getMaterial().isSolid()) {
+            world.setBlockState(blockPos, Blocks.DIRT.defaultState());
         }
-    }
-
-    @Override
-    public Item getDropItem(BlockState var1, Random var2, int var3) {
-        return Blocks.DIRT.getDropItem(Blocks.DIRT.defaultState().set(DirtBlock.VARIANT, DirtBlock__Variant.DIRT), var2, var3);
     }
 
     @Environment(EnvType.CLIENT)
     @Override
-    public Item getPickItem(World var1, BlockPos var2) {
+    public boolean shouldRenderFace(WorldView worldView, BlockPos blockPos, Direction direction) {
+        switch (direction) {
+            case UP:
+                return true;
+            case NORTH:
+            case SOUTH:
+            case WEST:
+            case EAST:
+                Block block = worldView.getBlockState(blockPos).getBlock();
+                return !block.isSolidRender() && block != Blocks.FARMLAND;
+            default:
+                return super.shouldRenderFace(worldView, blockPos, direction);
+        }
+    }
+
+    @Override
+    public Item getDropItem(BlockState blockState, Random random, int i) {
+        return Blocks.DIRT.getDropItem(Blocks.DIRT.defaultState().set(DirtBlock.VARIANT, DirtBlock.Variant.DIRT), random, i);
+    }
+
+    @Override
+    public BlockState getStateFromMetadata(int i) {
+        return this.defaultState().set(MOISTURE, i & 7);
+    }
+
+    @Environment(EnvType.CLIENT)
+    @Override
+    public Item getPickItem(World world, BlockPos blockPos) {
         return Item.byBlock(Blocks.DIRT);
     }
 
     @Override
-    public BlockState getStateFromMetadata(int var1) {
-        return this.defaultState().set(MOISTURE, var1 & 7);
-    }
-
-    @Override
-    public int getMetadataFromState(BlockState var1) {
-        return (Integer)var1.get(MOISTURE);
+    public int getMetadataFromState(BlockState blockState) {
+        return blockState.get(MOISTURE);
     }
 
     @Override

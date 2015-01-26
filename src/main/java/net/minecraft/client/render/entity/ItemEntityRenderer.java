@@ -3,6 +3,7 @@ package net.minecraft.client.render.entity;
 import java.util.Random;
 import net.fabricmc.api.EnvType;
 import net.fabricmc.api.Environment;
+import net.minecraft.client.render.model.block.ModelTransformations;
 import net.minecraft.client.render.platform.GlStateManager;
 import net.minecraft.client.render.texture.TextureAtlas;
 import net.minecraft.client.resource.model.BakedModel;
@@ -13,67 +14,68 @@ import net.minecraft.resource.Identifier;
 import net.minecraft.util.math.MathHelper;
 
 @Environment(EnvType.CLIENT)
-public class ItemEntityRenderer extends EntityRenderer {
+public class ItemEntityRenderer extends EntityRenderer<ItemEntity> {
     private final ItemRenderer itemRenderer;
     private Random random = new Random();
 
-    public ItemEntityRenderer(EntityRenderDispatcher var1, ItemRenderer var2) {
-        super(var1);
-        this.itemRenderer = var2;
+    public ItemEntityRenderer(EntityRenderDispatcher entityRenderDispatcher, ItemRenderer itemRenderer) {
+        super(entityRenderDispatcher);
+        this.itemRenderer = itemRenderer;
         this.shadowSize = 0.15F;
         this.shadowDarkness = 0.75F;
     }
 
-    private int applyItemBobbing(ItemEntity var1, double var2, double var4, double var6, float var8, BakedModel var9) {
-        ItemStack var10 = var1.getItem();
-        Item var11 = var10.getItem();
-        if (var11 == null) {
+    private int applyItemBobbing(ItemEntity itemEntity, double d, double e, double f, float g, BakedModel bakedModel) {
+        ItemStack itemStack = itemEntity.getItem();
+        Item item = itemStack.getItem();
+        if (item == null) {
             return 0;
         }
 
-        boolean var12 = var9.isGui3d();
-        int var13 = this.scaledStackSize(var10);
-        float var14 = 0.25F;
-        float var15 = MathHelper.sin((var1.getAge() + var8) / 10.0F + var1.bobOffset) * 0.1F + 0.1F;
-        GlStateManager.translatef((float)var2, (float)var4 + var15 + 0.25F, (float)var6);
-        if (var12 || this.dispatcher.options != null) {
-            float var16 = ((var1.getAge() + var8) / 20.0F + var1.bobOffset) * (180.0F / (float)Math.PI);
-            GlStateManager.rotatef(var16, 0.0F, 1.0F, 0.0F);
+        boolean bl = bakedModel.isGui3d();
+        int i = this.scaledStackSize(itemStack);
+        float h = 0.25F;
+        float j = MathHelper.sin((itemEntity.getAge() + g) / 10.0F + itemEntity.bobOffset) * 0.1F + 0.1F;
+        float k = bakedModel.getTransformations().get(ModelTransformations.Type.GROUND).scale.y;
+        GlStateManager.translatef((float)d, (float)e + j + 0.25F * k, (float)f);
+        if (bl || this.dispatcher.options != null) {
+            float l = ((itemEntity.getAge() + g) / 20.0F + itemEntity.bobOffset) * (180.0F / (float)Math.PI);
+            GlStateManager.rotatef(l, 0.0F, 1.0F, 0.0F);
         }
 
-        if (!var12) {
-            float var19 = -0.0F * (var13 - 1) * 0.5F;
-            float var17 = -0.0F * (var13 - 1) * 0.5F;
-            float var18 = -0.046875F * (var13 - 1) * 0.5F;
-            GlStateManager.translatef(var19, var17, var18);
+        if (!bl) {
+            float m = -0.0F * (i - 1) * 0.5F;
+            float n = -0.0F * (i - 1) * 0.5F;
+            float o = -0.046875F * (i - 1) * 0.5F;
+            GlStateManager.translatef(m, n, o);
         }
 
         GlStateManager.color4f(1.0F, 1.0F, 1.0F, 1.0F);
-        return var13;
+        return i;
     }
 
-    private int scaledStackSize(ItemStack var1) {
-        byte var2 = 1;
-        if (var1.size > 48) {
-            var2 = 5;
-        } else if (var1.size > 32) {
-            var2 = 4;
-        } else if (var1.size > 16) {
-            var2 = 3;
-        } else if (var1.size > 1) {
-            var2 = 2;
+    private int scaledStackSize(ItemStack itemStack) {
+        int i = 1;
+        if (itemStack.size > 48) {
+            i = 5;
+        } else if (itemStack.size > 32) {
+            i = 4;
+        } else if (itemStack.size > 16) {
+            i = 3;
+        } else if (itemStack.size > 1) {
+            i = 2;
         }
 
-        return var2;
+        return i;
     }
 
-    public void render(ItemEntity var1, double var2, double var4, double var6, float var8, float var9) {
-        ItemStack var10 = var1.getItem();
+    public void render(ItemEntity itemEntity, double d, double e, double f, float g, float h) {
+        ItemStack itemStack = itemEntity.getItem();
         this.random.setSeed(187L);
-        boolean var11 = false;
-        if (this.bindTexture(var1)) {
-            this.dispatcher.textureManager.get(this.getTextureLocation(var1)).pushFilter(false, false);
-            var11 = true;
+        boolean bl = false;
+        if (this.bindTexture(itemEntity)) {
+            this.dispatcher.textureManager.get(this.getTextureLocation(itemEntity)).pushFilter(false, false);
+            bl = true;
         }
 
         GlStateManager.enableRescaleNormal();
@@ -81,40 +83,47 @@ public class ItemEntityRenderer extends EntityRenderer {
         GlStateManager.enableBlend();
         GlStateManager.blendFuncSeparate(770, 771, 1, 0);
         GlStateManager.pushMatrix();
-        BakedModel var12 = this.itemRenderer.getModelShaper().getModel(var10);
-        int var13 = this.applyItemBobbing(var1, var2, var4, var6, var9, var12);
+        BakedModel bakedModel = this.itemRenderer.getModelShaper().getModel(itemStack);
+        int i = this.applyItemBobbing(itemEntity, d, e, f, h, bakedModel);
 
-        for (int var14 = 0; var14 < var13; var14++) {
-            if (var12.isGui3d()) {
+        for (int j = 0; j < i; j++) {
+            if (bakedModel.isGui3d()) {
                 GlStateManager.pushMatrix();
-                if (var14 > 0) {
-                    float var15 = (this.random.nextFloat() * 2.0F - 1.0F) * 0.15F;
-                    float var16 = (this.random.nextFloat() * 2.0F - 1.0F) * 0.15F;
-                    float var17 = (this.random.nextFloat() * 2.0F - 1.0F) * 0.15F;
-                    GlStateManager.translatef(var15, var16, var17);
+                if (j > 0) {
+                    float k = (this.random.nextFloat() * 2.0F - 1.0F) * 0.15F;
+                    float l = (this.random.nextFloat() * 2.0F - 1.0F) * 0.15F;
+                    float m = (this.random.nextFloat() * 2.0F - 1.0F) * 0.15F;
+                    GlStateManager.translatef(k, l, m);
                 }
 
                 GlStateManager.scalef(0.5F, 0.5F, 0.5F);
-                this.itemRenderer.renderItem(var10, var12);
+                bakedModel.getTransformations().apply(ModelTransformations.Type.GROUND);
+                this.itemRenderer.renderItem(itemStack, bakedModel);
                 GlStateManager.popMatrix();
             } else {
-                this.itemRenderer.renderItem(var10, var12);
-                GlStateManager.translatef(0.0F, 0.0F, 0.046875F);
+                GlStateManager.pushMatrix();
+                bakedModel.getTransformations().apply(ModelTransformations.Type.GROUND);
+                this.itemRenderer.renderItem(itemStack, bakedModel);
+                GlStateManager.popMatrix();
+                float n = bakedModel.getTransformations().ground.scale.x;
+                float o = bakedModel.getTransformations().ground.scale.y;
+                float p = bakedModel.getTransformations().ground.scale.z;
+                GlStateManager.translatef(0.0F * n, 0.0F * o, 0.046875F * p);
             }
         }
 
         GlStateManager.popMatrix();
         GlStateManager.disableRescaleNormal();
         GlStateManager.disableBlend();
-        this.bindTexture(var1);
-        if (var11) {
-            this.dispatcher.textureManager.get(this.getTextureLocation(var1)).popFilter();
+        this.bindTexture(itemEntity);
+        if (bl) {
+            this.dispatcher.textureManager.get(this.getTextureLocation(itemEntity)).popFilter();
         }
 
-        super.render(var1, var2, var4, var6, var8, var9);
+        super.render(itemEntity, d, e, f, g, h);
     }
 
-    protected Identifier getTextureLocation(ItemEntity var1) {
+    protected Identifier getTextureLocation(ItemEntity itemEntity) {
         return TextureAtlas.BLOCKS_LOCATION;
     }
 }

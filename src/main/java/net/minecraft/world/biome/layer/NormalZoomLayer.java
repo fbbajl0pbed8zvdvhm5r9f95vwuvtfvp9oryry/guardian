@@ -3,59 +3,59 @@ package net.minecraft.world.biome.layer;
 import net.minecraft.world.biome.IntCache;
 
 public class NormalZoomLayer extends Layer {
-    public NormalZoomLayer(long var1, Layer var3) {
-        super(var1);
-        super.parent = var3;
+    public NormalZoomLayer(long l, Layer layer) {
+        super(l);
+        super.parent = layer;
     }
 
     @Override
-    public int[] getArea(int var1, int var2, int var3, int var4) {
-        int var5 = var1 >> 1;
-        int var6 = var2 >> 1;
-        int var7 = (var3 >> 1) + 2;
-        int var8 = (var4 >> 1) + 2;
-        int[] var9 = this.parent.getArea(var5, var6, var7, var8);
-        int var10 = var7 - 1 << 1;
-        int var11 = var8 - 1 << 1;
-        int[] var12 = IntCache.push(var10 * var11);
+    public int[] getArea(int i, int j, int k, int l) {
+        int m = i >> 1;
+        int n = j >> 1;
+        int o = (k >> 1) + 2;
+        int p = (l >> 1) + 2;
+        int[] is = this.parent.getArea(m, n, o, p);
+        int q = o - 1 << 1;
+        int r = p - 1 << 1;
+        int[] js = IntCache.push(q * r);
 
-        for (int var13 = 0; var13 < var8 - 1; var13++) {
-            int var14 = (var13 << 1) * var10;
-            int var15 = 0;
-            int var16 = var9[var15 + 0 + (var13 + 0) * var7];
-            int var17 = var9[var15 + 0 + (var13 + 1) * var7];
+        for (int s = 0; s < p - 1; s++) {
+            int t = (s << 1) * q;
+            int u = 0;
+            int v = is[u + 0 + (s + 0) * o];
+            int w = is[u + 0 + (s + 1) * o];
 
-            while (var15 < var7 - 1) {
-                this.setChunkSeed(var15 + var5 << 1, var13 + var6 << 1);
-                int var18 = var9[var15 + 1 + (var13 + 0) * var7];
-                int var19 = var9[var15 + 1 + (var13 + 1) * var7];
-                var12[var14] = var16;
-                var12[var14++ + var10] = this.pickInt(var16, var17);
-                var12[var14] = this.pickInt(var16, var18);
-                var12[var14++ + var10] = this.getModeOrRandom(var16, var18, var17, var19);
-                var16 = var18;
-                var17 = var19;
-                var15++;
+            while (u < o - 1) {
+                this.setChunkSeed(u + m << 1, s + n << 1);
+                int x = is[u + 1 + (s + 0) * o];
+                int y = is[u + 1 + (s + 1) * o];
+                js[t] = v;
+                js[t++ + q] = this.pickInt(v, w);
+                js[t] = this.pickInt(v, x);
+                js[t++ + q] = this.getModeOrRandom(v, x, w, y);
+                v = x;
+                w = y;
+                u++;
             }
         }
 
-        int[] var20 = IntCache.push(var3 * var4);
+        int[] ks = IntCache.push(k * l);
 
-        for (int var22 = 0; var22 < var4; var22++) {
-            System.arraycopy(var12, (var22 + (var2 & 1)) * var10 + (var1 & 1), var20, var22 * var3, var3);
+        for (int z = 0; z < l; z++) {
+            System.arraycopy(js, (z + (j & 1)) * q + (i & 1), ks, z * k, k);
         }
 
-        return var20;
+        return ks;
     }
 
-    public static Layer zoom(long var0, Layer var2, int var3) {
-        Layer var4 = var2;
+    public static Layer zoom(long l, Layer layer, int i) {
+        Layer layer2 = layer;
 
-        for (int var5 = 0; var5 < var3; var5++) {
-            var4 = new NormalZoomLayer(var0 + var5, var4);
+        for (int j = 0; j < i; j++) {
+            layer2 = new NormalZoomLayer(l + j, layer2);
         }
 
-        return var4;
+        return layer2;
     }
 }
 

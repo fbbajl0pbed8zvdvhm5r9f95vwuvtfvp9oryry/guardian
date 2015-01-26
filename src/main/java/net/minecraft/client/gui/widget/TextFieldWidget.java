@@ -7,10 +7,11 @@ import net.fabricmc.api.Environment;
 import net.minecraft.SharedConstants;
 import net.minecraft.client.gui.GuiElement;
 import net.minecraft.client.gui.screen.Screen;
-import net.minecraft.client.gui.screen.world.OverworldGeneratorOptionsWidget__Controller;
+import net.minecraft.client.gui.screen.world.OverworldGeneratorOptionsWidget;
 import net.minecraft.client.render.TextRenderer;
 import net.minecraft.client.render.platform.GlStateManager;
 import net.minecraft.client.render.vertex.BufferBuilder;
+import net.minecraft.client.render.vertex.DefaultVertexFormat;
 import net.minecraft.client.render.vertex.Tesselator;
 import net.minecraft.util.math.MathHelper;
 
@@ -35,32 +36,32 @@ public class TextFieldWidget extends GuiElement {
     private int editableColor = 14737632;
     private int uneditableColor = 7368816;
     private boolean visible = true;
-    private OverworldGeneratorOptionsWidget__Controller controller;
-    private Predicate filter = Predicates.alwaysTrue();
+    private OverworldGeneratorOptionsWidget.Controller controller;
+    private Predicate<String> filter = Predicates.alwaysTrue();
 
-    public TextFieldWidget(int var1, TextRenderer var2, int var3, int var4, int var5, int var6) {
-        this.id = var1;
-        this.textRenderer = var2;
-        this.x = var3;
-        this.y = var4;
-        this.width = var5;
-        this.height = var6;
+    public TextFieldWidget(int i, TextRenderer textRenderer, int j, int k, int l, int m) {
+        this.id = i;
+        this.textRenderer = textRenderer;
+        this.x = j;
+        this.y = k;
+        this.width = l;
+        this.height = m;
     }
 
-    public void setController(OverworldGeneratorOptionsWidget__Controller var1) {
-        this.controller = var1;
+    public void setController(OverworldGeneratorOptionsWidget.Controller controller) {
+        this.controller = controller;
     }
 
     public void tick() {
         this.focusedTicks++;
     }
 
-    public void setText(String var1) {
-        if (this.filter.apply(var1)) {
-            if (var1.length() > this.maxLength) {
-                this.text = var1.substring(0, this.maxLength);
+    public void setText(String string) {
+        if (this.filter.apply(string)) {
+            if (string.length() > this.maxLength) {
+                this.text = string.substring(0, this.maxLength);
             } else {
-                this.text = var1;
+                this.text = string;
             }
 
             this.setCursorToEnd();
@@ -72,78 +73,78 @@ public class TextFieldWidget extends GuiElement {
     }
 
     public String getSelectedText() {
-        int var1 = this.selectionStart < this.selectionEnd ? this.selectionStart : this.selectionEnd;
-        int var2 = this.selectionStart < this.selectionEnd ? this.selectionEnd : this.selectionStart;
-        return this.text.substring(var1, var2);
+        int i = this.selectionStart < this.selectionEnd ? this.selectionStart : this.selectionEnd;
+        int j = this.selectionStart < this.selectionEnd ? this.selectionEnd : this.selectionStart;
+        return this.text.substring(i, j);
     }
 
-    public void setFilter(Predicate var1) {
-        this.filter = var1;
+    public void setFilter(Predicate<String> predicate) {
+        this.filter = predicate;
     }
 
-    public void write(String var1) {
-        String var2 = "";
-        String var3 = SharedConstants.stripInvalidChars(var1);
-        int var4 = this.selectionStart < this.selectionEnd ? this.selectionStart : this.selectionEnd;
-        int var5 = this.selectionStart < this.selectionEnd ? this.selectionEnd : this.selectionStart;
-        int var6 = this.maxLength - this.text.length() - (var4 - var5);
-        int var7 = 0;
+    public void write(String string) {
+        String string2 = "";
+        String string3 = SharedConstants.stripInvalidChars(string);
+        int i = this.selectionStart < this.selectionEnd ? this.selectionStart : this.selectionEnd;
+        int j = this.selectionStart < this.selectionEnd ? this.selectionEnd : this.selectionStart;
+        int k = this.maxLength - this.text.length() - (i - j);
+        int l = 0;
         if (this.text.length() > 0) {
-            var2 = var2 + this.text.substring(0, var4);
+            string2 = string2 + this.text.substring(0, i);
         }
 
-        if (var6 < var3.length()) {
-            var2 = var2 + var3.substring(0, var6);
-            var7 = var6;
+        if (k < string3.length()) {
+            string2 = string2 + string3.substring(0, k);
+            l = k;
         } else {
-            var2 = var2 + var3;
-            var7 = var3.length();
+            string2 = string2 + string3;
+            l = string3.length();
         }
 
-        if (this.text.length() > 0 && var5 < this.text.length()) {
-            var2 = var2 + this.text.substring(var5);
+        if (this.text.length() > 0 && j < this.text.length()) {
+            string2 = string2 + this.text.substring(j);
         }
 
-        if (this.filter.apply(var2)) {
-            this.text = var2;
-            this.moveCursor(var4 - this.selectionEnd + var7);
+        if (this.filter.apply(string2)) {
+            this.text = string2;
+            this.moveCursor(i - this.selectionEnd + l);
             if (this.controller != null) {
                 this.controller.setValue(this.id, this.text);
             }
         }
     }
 
-    public void eraseWords(int var1) {
+    public void eraseWords(int i) {
         if (this.text.length() != 0) {
             if (this.selectionEnd != this.selectionStart) {
                 this.write("");
             } else {
-                this.eraseCharacters(this.getWordSkipPosition(var1) - this.selectionStart);
+                this.eraseCharacters(this.getWordSkipPosition(i) - this.selectionStart);
             }
         }
     }
 
-    public void eraseCharacters(int var1) {
+    public void eraseCharacters(int i) {
         if (this.text.length() != 0) {
             if (this.selectionEnd != this.selectionStart) {
                 this.write("");
             } else {
-                boolean var2 = var1 < 0;
-                int var3 = var2 ? this.selectionStart + var1 : this.selectionStart;
-                int var4 = var2 ? this.selectionStart : this.selectionStart + var1;
-                String var5 = "";
-                if (var3 >= 0) {
-                    var5 = this.text.substring(0, var3);
+                boolean bl = i < 0;
+                int j = bl ? this.selectionStart + i : this.selectionStart;
+                int k = bl ? this.selectionStart : this.selectionStart + i;
+                String string = "";
+                if (j >= 0) {
+                    string = this.text.substring(0, j);
                 }
 
-                if (var4 < this.text.length()) {
-                    var5 = var5 + this.text.substring(var4);
+                if (k < this.text.length()) {
+                    string = string + this.text.substring(k);
                 }
 
-                if (this.filter.apply(var5)) {
-                    this.text = var5;
-                    if (var2) {
-                        this.moveCursor(var1);
+                if (this.filter.apply(string)) {
+                    this.text = string;
+                    if (bl) {
+                        this.moveCursor(i);
                     }
 
                     if (this.controller != null) {
@@ -158,52 +159,52 @@ public class TextFieldWidget extends GuiElement {
         return this.id;
     }
 
-    public int getWordSkipPosition(int var1) {
-        return this.getWordSkipPosition(var1, this.getCursor());
+    public int getWordSkipPosition(int i) {
+        return this.getWordSkipPosition(i, this.getCursor());
     }
 
-    public int getWordSkipPosition(int var1, int var2) {
-        return this.getWordSkipPosition(var1, var2, true);
+    public int getWordSkipPosition(int i, int j) {
+        return this.getWordSkipPosition(i, j, true);
     }
 
-    public int getWordSkipPosition(int var1, int var2, boolean var3) {
-        int var4 = var2;
-        boolean var5 = var1 < 0;
-        int var6 = Math.abs(var1);
+    public int getWordSkipPosition(int i, int j, boolean bl) {
+        int k = j;
+        boolean bl2 = i < 0;
+        int l = Math.abs(i);
 
-        for (int var7 = 0; var7 < var6; var7++) {
-            if (!var5) {
-                int var8 = this.text.length();
-                var4 = this.text.indexOf(32, var4);
-                if (var4 == -1) {
-                    var4 = var8;
+        for (int m = 0; m < l; m++) {
+            if (!bl2) {
+                int n = this.text.length();
+                k = this.text.indexOf(32, k);
+                if (k == -1) {
+                    k = n;
                 } else {
-                    while (var3 && var4 < var8 && this.text.charAt(var4) == ' ') {
-                        var4++;
+                    while (bl && k < n && this.text.charAt(k) == ' ') {
+                        k++;
                     }
                 }
             } else {
-                while (var3 && var4 > 0 && this.text.charAt(var4 - 1) == ' ') {
-                    var4--;
+                while (bl && k > 0 && this.text.charAt(k - 1) == ' ') {
+                    k--;
                 }
 
-                while (var4 > 0 && this.text.charAt(var4 - 1) != ' ') {
-                    var4--;
+                while (k > 0 && this.text.charAt(k - 1) != ' ') {
+                    k--;
                 }
             }
         }
 
-        return var4;
+        return k;
     }
 
-    public void moveCursor(int var1) {
-        this.setCursor(this.selectionEnd + var1);
+    public void moveCursor(int i) {
+        this.setCursor(this.selectionEnd + i);
     }
 
-    public void setCursor(int var1) {
-        this.selectionStart = var1;
-        int var2 = this.text.length();
-        this.selectionStart = MathHelper.clamp(this.selectionStart, 0, var2);
+    public void setCursor(int i) {
+        this.selectionStart = i;
+        int j = this.text.length();
+        this.selectionStart = MathHelper.clamp(this.selectionStart, 0, j);
         this.setSelectionEnd(this.selectionStart);
     }
 
@@ -215,29 +216,29 @@ public class TextFieldWidget extends GuiElement {
         this.setCursor(this.text.length());
     }
 
-    public boolean keyPressed(char var1, int var2) {
+    public boolean keyPressed(char c, int i) {
         if (!this.focused) {
             return false;
         }
 
-        if (Screen.isSelectAll(var2)) {
+        if (Screen.isSelectAll(i)) {
             this.setCursorToEnd();
             this.setSelectionEnd(0);
             return true;
         }
 
-        if (Screen.isCopy(var2)) {
+        if (Screen.isCopy(i)) {
             Screen.setClipboard(this.getSelectedText());
             return true;
         }
 
-        if (Screen.isPaste(var2)) {
+        if (Screen.isPaste(i)) {
             if (this.editable) {
                 this.write(Screen.getClipboard());
             }
 
             return true;
-        } else if (Screen.isCut(var2)) {
+        } else if (Screen.isCut(i)) {
             Screen.setClipboard(this.getSelectedText());
             if (this.editable) {
                 this.write("");
@@ -245,7 +246,7 @@ public class TextFieldWidget extends GuiElement {
 
             return true;
         } else {
-            switch (var2) {
+            switch (i) {
                 case 14:
                     if (Screen.isControlDown()) {
                         if (this.editable) {
@@ -311,9 +312,9 @@ public class TextFieldWidget extends GuiElement {
 
                     return true;
                 default:
-                    if (SharedConstants.isValidChatChar(var1)) {
+                    if (SharedConstants.isValidChatChar(c)) {
                         if (this.editable) {
-                            this.write(Character.toString(var1));
+                            this.write(Character.toString(c));
                         }
 
                         return true;
@@ -324,20 +325,20 @@ public class TextFieldWidget extends GuiElement {
         }
     }
 
-    public void mouseClicked(int var1, int var2, int var3) {
-        boolean var4 = var1 >= this.x && var1 < this.x + this.width && var2 >= this.y && var2 < this.y + this.height;
+    public void mouseClicked(int i, int j, int k) {
+        boolean bl = i >= this.x && i < this.x + this.width && j >= this.y && j < this.y + this.height;
         if (this.focusUnlocked) {
-            this.setFocused(var4);
+            this.setFocused(bl);
         }
 
-        if (this.focused && var4 && var3 == 0) {
-            int var5 = var1 - this.x;
+        if (this.focused && bl && k == 0) {
+            int l = i - this.x;
             if (this.hasBorder) {
-                var5 -= 4;
+                l -= 4;
             }
 
-            String var6 = this.textRenderer.trim(this.text.substring(this.firstCharacterIndex), this.getInnerWidth());
-            this.setCursor(this.textRenderer.trim(var6, var5).length() + this.firstCharacterIndex);
+            String string = this.textRenderer.trim(this.text.substring(this.firstCharacterIndex), this.getInnerWidth());
+            this.setCursor(this.textRenderer.trim(string, l).length() + this.firstCharacterIndex);
         }
     }
 
@@ -348,93 +349,93 @@ public class TextFieldWidget extends GuiElement {
                 fill(this.x, this.y, this.x + this.width, this.y + this.height, -16777216);
             }
 
-            int var1 = this.editable ? this.editableColor : this.uneditableColor;
-            int var2 = this.selectionStart - this.firstCharacterIndex;
-            int var3 = this.selectionEnd - this.firstCharacterIndex;
-            String var4 = this.textRenderer.trim(this.text.substring(this.firstCharacterIndex), this.getInnerWidth());
-            boolean var5 = var2 >= 0 && var2 <= var4.length();
-            boolean var6 = this.focused && this.focusedTicks / 6 % 2 == 0 && var5;
-            int var7 = this.hasBorder ? this.x + 4 : this.x;
-            int var8 = this.hasBorder ? this.y + (this.height - 8) / 2 : this.y;
-            int var9 = var7;
-            if (var3 > var4.length()) {
-                var3 = var4.length();
+            int i = this.editable ? this.editableColor : this.uneditableColor;
+            int j = this.selectionStart - this.firstCharacterIndex;
+            int k = this.selectionEnd - this.firstCharacterIndex;
+            String string = this.textRenderer.trim(this.text.substring(this.firstCharacterIndex), this.getInnerWidth());
+            boolean bl = j >= 0 && j <= string.length();
+            boolean bl2 = this.focused && this.focusedTicks / 6 % 2 == 0 && bl;
+            int l = this.hasBorder ? this.x + 4 : this.x;
+            int m = this.hasBorder ? this.y + (this.height - 8) / 2 : this.y;
+            int n = l;
+            if (k > string.length()) {
+                k = string.length();
             }
 
-            if (var4.length() > 0) {
-                String var10 = var5 ? var4.substring(0, var2) : var4;
-                var9 = this.textRenderer.drawWithShadow(var10, var9, var8, var1);
+            if (string.length() > 0) {
+                String string2 = bl ? string.substring(0, j) : string;
+                n = this.textRenderer.drawWithShadow(string2, n, m, i);
             }
 
-            boolean var14 = this.selectionStart < this.text.length() || this.text.length() >= this.getMaxLength();
-            int var11 = var9;
-            if (!var5) {
-                var11 = var2 > 0 ? var7 + this.width : var7;
-            } else if (var14) {
-                var11--;
-                var9--;
+            boolean bl3 = this.selectionStart < this.text.length() || this.text.length() >= this.getMaxLength();
+            int o = n;
+            if (!bl) {
+                o = j > 0 ? l + this.width : l;
+            } else if (bl3) {
+                o--;
+                n--;
             }
 
-            if (var4.length() > 0 && var5 && var2 < var4.length()) {
-                var9 = this.textRenderer.drawWithShadow(var4.substring(var2), var9, var8, var1);
+            if (string.length() > 0 && bl && j < string.length()) {
+                n = this.textRenderer.drawWithShadow(string.substring(j), n, m, i);
             }
 
-            if (var6) {
-                if (var14) {
-                    GuiElement.fill(var11, var8 - 1, var11 + 1, var8 + 1 + this.textRenderer.fontHeight, -3092272);
+            if (bl2) {
+                if (bl3) {
+                    GuiElement.fill(o, m - 1, o + 1, m + 1 + this.textRenderer.fontHeight, -3092272);
                 } else {
-                    this.textRenderer.drawWithShadow("_", var11, var8, var1);
+                    this.textRenderer.drawWithShadow("_", o, m, i);
                 }
             }
 
-            if (var3 != var2) {
-                int var12 = var7 + this.textRenderer.getWidth(var4.substring(0, var3));
-                this.renderSelection(var11, var8 - 1, var12 - 1, var8 + 1 + this.textRenderer.fontHeight);
+            if (k != j) {
+                int p = l + this.textRenderer.getWidth(string.substring(0, k));
+                this.renderSelection(o, m - 1, p - 1, m + 1 + this.textRenderer.fontHeight);
             }
         }
     }
 
-    private void renderSelection(int var1, int var2, int var3, int var4) {
-        if (var1 < var3) {
-            int var5 = var1;
-            var1 = var3;
-            var3 = var5;
+    private void renderSelection(int i, int j, int k, int l) {
+        if (i < k) {
+            int m = i;
+            i = k;
+            k = m;
         }
 
-        if (var2 < var4) {
-            int var7 = var2;
-            var2 = var4;
-            var4 = var7;
+        if (j < l) {
+            int n = j;
+            j = l;
+            l = n;
         }
 
-        if (var3 > this.x + this.width) {
-            var3 = this.x + this.width;
+        if (k > this.x + this.width) {
+            k = this.x + this.width;
         }
 
-        if (var1 > this.x + this.width) {
-            var1 = this.x + this.width;
+        if (i > this.x + this.width) {
+            i = this.x + this.width;
         }
 
-        Tesselator var8 = Tesselator.getInstance();
-        BufferBuilder var6 = var8.getBuffer();
+        Tesselator tesselator = Tesselator.getInstance();
+        BufferBuilder bufferBuilder = tesselator.getBuffer();
         GlStateManager.color4f(0.0F, 0.0F, 255.0F, 255.0F);
         GlStateManager.disableTexture();
         GlStateManager.enableColorLogicOp();
         GlStateManager.logicOp(5387);
-        var6.begin();
-        var6.vertex(var1, var4, 0.0);
-        var6.vertex(var3, var4, 0.0);
-        var6.vertex(var3, var2, 0.0);
-        var6.vertex(var1, var2, 0.0);
-        var8.end();
+        bufferBuilder.begin(7, DefaultVertexFormat.POSITION);
+        bufferBuilder.vertex(i, l, 0.0).nextVertex();
+        bufferBuilder.vertex(k, l, 0.0).nextVertex();
+        bufferBuilder.vertex(k, j, 0.0).nextVertex();
+        bufferBuilder.vertex(i, j, 0.0).nextVertex();
+        tesselator.end();
         GlStateManager.disableColorLogicOp();
         GlStateManager.enableTexture();
     }
 
-    public void setMaxLength(int var1) {
-        this.maxLength = var1;
-        if (this.text.length() > var1) {
-            this.text = this.text.substring(0, var1);
+    public void setMaxLength(int i) {
+        this.maxLength = i;
+        if (this.text.length() > i) {
+            this.text = this.text.substring(0, i);
         }
     }
 
@@ -450,32 +451,32 @@ public class TextFieldWidget extends GuiElement {
         return this.hasBorder;
     }
 
-    public void setHasBorder(boolean var1) {
-        this.hasBorder = var1;
+    public void setHasBorder(boolean bl) {
+        this.hasBorder = bl;
     }
 
-    public void setEditableColor(int var1) {
-        this.editableColor = var1;
+    public void setEditableColor(int i) {
+        this.editableColor = i;
     }
 
-    public void setUneditableColor(int var1) {
-        this.uneditableColor = var1;
+    public void setUneditableColor(int i) {
+        this.uneditableColor = i;
     }
 
-    public void setFocused(boolean var1) {
-        if (var1 && !this.focused) {
+    public void setFocused(boolean bl) {
+        if (bl && !this.focused) {
             this.focusedTicks = 0;
         }
 
-        this.focused = var1;
+        this.focused = bl;
     }
 
     public boolean isFocused() {
         return this.focused;
     }
 
-    public void setEditable(boolean var1) {
-        this.editable = var1;
+    public void setEditable(boolean bl) {
+        this.editable = bl;
     }
 
     public int getSelectionEnd() {
@@ -486,49 +487,49 @@ public class TextFieldWidget extends GuiElement {
         return this.hasBorder() ? this.width - 8 : this.width;
     }
 
-    public void setSelectionEnd(int var1) {
-        int var2 = this.text.length();
-        if (var1 > var2) {
-            var1 = var2;
+    public void setSelectionEnd(int i) {
+        int j = this.text.length();
+        if (i > j) {
+            i = j;
         }
 
-        if (var1 < 0) {
-            var1 = 0;
+        if (i < 0) {
+            i = 0;
         }
 
-        this.selectionEnd = var1;
+        this.selectionEnd = i;
         if (this.textRenderer != null) {
-            if (this.firstCharacterIndex > var2) {
-                this.firstCharacterIndex = var2;
+            if (this.firstCharacterIndex > j) {
+                this.firstCharacterIndex = j;
             }
 
-            int var3 = this.getInnerWidth();
-            String var4 = this.textRenderer.trim(this.text.substring(this.firstCharacterIndex), var3);
-            int var5 = var4.length() + this.firstCharacterIndex;
-            if (var1 == this.firstCharacterIndex) {
-                this.firstCharacterIndex = this.firstCharacterIndex - this.textRenderer.trim(this.text, var3, true).length();
+            int k = this.getInnerWidth();
+            String string = this.textRenderer.trim(this.text.substring(this.firstCharacterIndex), k);
+            int l = string.length() + this.firstCharacterIndex;
+            if (i == this.firstCharacterIndex) {
+                this.firstCharacterIndex = this.firstCharacterIndex - this.textRenderer.trim(this.text, k, true).length();
             }
 
-            if (var1 > var5) {
-                this.firstCharacterIndex += var1 - var5;
-            } else if (var1 <= this.firstCharacterIndex) {
-                this.firstCharacterIndex = this.firstCharacterIndex - (this.firstCharacterIndex - var1);
+            if (i > l) {
+                this.firstCharacterIndex += i - l;
+            } else if (i <= this.firstCharacterIndex) {
+                this.firstCharacterIndex = this.firstCharacterIndex - (this.firstCharacterIndex - i);
             }
 
-            this.firstCharacterIndex = MathHelper.clamp(this.firstCharacterIndex, 0, var2);
+            this.firstCharacterIndex = MathHelper.clamp(this.firstCharacterIndex, 0, j);
         }
     }
 
-    public void setFocusUnlocked(boolean var1) {
-        this.focusUnlocked = var1;
+    public void setFocusUnlocked(boolean bl) {
+        this.focusUnlocked = bl;
     }
 
     public boolean isVisible() {
         return this.visible;
     }
 
-    public void setVisible(boolean var1) {
-        this.visible = var1;
+    public void setVisible(boolean bl) {
+        this.visible = bl;
     }
 }
 

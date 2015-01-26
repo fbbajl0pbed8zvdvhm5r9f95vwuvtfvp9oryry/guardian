@@ -4,36 +4,36 @@ import com.google.gson.JsonObject;
 import com.mojang.authlib.GameProfile;
 import java.util.UUID;
 
-public class WhitelistEntry extends StoredUserEntry {
-    public WhitelistEntry(GameProfile var1) {
-        super(var1);
+public class WhitelistEntry extends StoredUserEntry<GameProfile> {
+    public WhitelistEntry(GameProfile gameProfile) {
+        super(gameProfile);
     }
 
-    public WhitelistEntry(JsonObject var1) {
-        super(deserialize(var1), var1);
+    public WhitelistEntry(JsonObject jsonObject) {
+        super(deserialize(jsonObject), jsonObject);
     }
 
     @Override
-    protected void serialize(JsonObject var1) {
+    protected void serialize(JsonObject jsonObject) {
         if (this.getUser() != null) {
-            var1.addProperty("uuid", ((GameProfile)this.getUser()).getId() == null ? "" : ((GameProfile)this.getUser()).getId().toString());
-            var1.addProperty("name", ((GameProfile)this.getUser()).getName());
-            super.serialize(var1);
+            jsonObject.addProperty("uuid", this.getUser().getId() == null ? "" : this.getUser().getId().toString());
+            jsonObject.addProperty("name", this.getUser().getName());
+            super.serialize(jsonObject);
         }
     }
 
-    private static GameProfile deserialize(JsonObject var0) {
-        if (var0.has("uuid") && var0.has("name")) {
-            String var1 = var0.get("uuid").getAsString();
+    private static GameProfile deserialize(JsonObject jsonObject) {
+        if (jsonObject.has("uuid") && jsonObject.has("name")) {
+            String string = jsonObject.get("uuid").getAsString();
 
-            UUID var2;
+            UUID uUID;
             try {
-                var2 = UUID.fromString(var1);
-            } catch (Throwable var4) {
+                uUID = UUID.fromString(string);
+            } catch (Throwable throwable) {
                 return null;
             }
 
-            return new GameProfile(var2, var0.get("name").getAsString());
+            return new GameProfile(uUID, jsonObject.get("name").getAsString());
         } else {
             return null;
         }

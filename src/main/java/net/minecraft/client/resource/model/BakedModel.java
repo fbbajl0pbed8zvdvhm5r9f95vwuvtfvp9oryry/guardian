@@ -9,9 +9,9 @@ import net.minecraft.util.math.Direction;
 
 @Environment(EnvType.CLIENT)
 public interface BakedModel {
-    List getQuads(Direction direction);
+    List<BakedQuad> getQuads(Direction direction);
 
-    List getQuads();
+    List<BakedQuad> getQuads();
 
     boolean useAmbientOcclusion();
 

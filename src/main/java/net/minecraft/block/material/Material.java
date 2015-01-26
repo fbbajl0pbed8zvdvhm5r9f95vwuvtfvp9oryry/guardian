@@ -33,7 +33,12 @@ public class Material {
     public static final Material EGG = new Material(MapColor.FOLIAGE).setDestroyOnPistonMove();
     public static final Material PORTAL = new PortalMaterial(MapColor.AIR).setBlocksPistonMove();
     public static final Material CAKE = new Material(MapColor.AIR).setDestroyOnPistonMove();
-    public static final Material COBWEB = new Material__04645074(MapColor.WEB).setRequiresTool().setDestroyOnPistonMove();
+    public static final Material COBWEB = (new Material(MapColor.WEB) {
+        @Override
+        public boolean blocksMovement() {
+            return false;
+        }
+    }).setRequiresTool().setDestroyOnPistonMove();
     public static final Material PISTON = new Material(MapColor.STONE).setBlocksPistonMove();
     public static final Material BARRIER = new Material(MapColor.AIR).setRequiresTool().setBlocksPistonMove();
     private boolean flammable;
@@ -44,8 +49,8 @@ public class Material {
     private int pistonMoveBehavior;
     private boolean canBeBrokenInAdventureMode;
 
-    public Material(MapColor var1) {
-        this.color = var1;
+    public Material(MapColor mapColor) {
+        this.color = mapColor;
     }
 
     public boolean isLiquid() {

@@ -8,9 +8,9 @@ public class Path {
     private int currentIndex;
     private int length;
 
-    public Path(PathNode[] var1) {
-        this.nodes = var1;
-        this.length = var1.length;
+    public Path(PathNode[] pathNodes) {
+        this.nodes = pathNodes;
+        this.length = pathNodes.length;
     }
 
     public void advance() {
@@ -25,48 +25,48 @@ public class Path {
         return this.length > 0 ? this.nodes[this.length - 1] : null;
     }
 
-    public PathNode getNode(int var1) {
-        return this.nodes[var1];
+    public PathNode getNode(int i) {
+        return this.nodes[i];
     }
 
     public int length() {
         return this.length;
     }
 
-    public void truncate(int var1) {
-        this.length = var1;
+    public void truncate(int i) {
+        this.length = i;
     }
 
     public int getCurrentIndex() {
         return this.currentIndex;
     }
 
-    public void setCurrentIndex(int var1) {
-        this.currentIndex = var1;
+    public void setCurrentIndex(int i) {
+        this.currentIndex = i;
     }
 
-    public Vec3d getPos(Entity var1, int var2) {
-        double var3 = this.nodes[var2].x + (int)(var1.width + 1.0F) * 0.5;
-        double var5 = this.nodes[var2].y;
-        double var7 = this.nodes[var2].z + (int)(var1.width + 1.0F) * 0.5;
-        return new Vec3d(var3, var5, var7);
+    public Vec3d getPos(Entity entity, int i) {
+        double d = this.nodes[i].x + (int)(entity.width + 1.0F) * 0.5;
+        double e = this.nodes[i].y;
+        double f = this.nodes[i].z + (int)(entity.width + 1.0F) * 0.5;
+        return new Vec3d(d, e, f);
     }
 
-    public Vec3d getCurrentPos(Entity var1) {
-        return this.getPos(var1, this.currentIndex);
+    public Vec3d getCurrentPos(Entity entity) {
+        return this.getPos(entity, this.currentIndex);
     }
 
-    public boolean equals(Path var1) {
-        if (var1 == null) {
+    public boolean equals(Path path) {
+        if (path == null) {
             return false;
         }
 
-        if (var1.nodes.length != this.nodes.length) {
+        if (path.nodes.length != this.nodes.length) {
             return false;
         }
 
-        for (int var2 = 0; var2 < this.nodes.length; var2++) {
-            if (this.nodes[var2].x != var1.nodes[var2].x || this.nodes[var2].y != var1.nodes[var2].y || this.nodes[var2].z != var1.nodes[var2].z) {
+        for (int i = 0; i < this.nodes.length; i++) {
+            if (this.nodes[i].x != path.nodes[i].x || this.nodes[i].y != path.nodes[i].y || this.nodes[i].z != path.nodes[i].z) {
                 return false;
             }
         }
@@ -74,9 +74,9 @@ public class Path {
         return true;
     }
 
-    public boolean isOnTarget(Vec3d var1) {
-        PathNode var2 = this.getTarget();
-        return var2 == null ? false : var2.x == (int)var1.x && var2.z == (int)var1.z;
+    public boolean isOnTarget(Vec3d vec3d) {
+        PathNode pathNode = this.getTarget();
+        return pathNode == null ? false : pathNode.x == (int)vec3d.x && pathNode.z == (int)vec3d.z;
     }
 }
 

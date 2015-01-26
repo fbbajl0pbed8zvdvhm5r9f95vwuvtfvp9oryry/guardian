@@ -12,12 +12,12 @@ import org.apache.logging.log4j.Logger;
 public class DedicatedPlayerManager extends PlayerManager {
     private static final Logger LOGGER = LogManager.getLogger();
 
-    public DedicatedPlayerManager(DedicatedServer var1) {
-        super(var1);
-        this.updateViewDistance(var1.getIntProperty("view-distance", 10));
-        this.maxPlayerCount = var1.getIntProperty("max-players", 20);
-        this.setEnforceWhitelist(var1.getBooleanProperty("white-list", false));
-        if (!var1.isSingleplayer()) {
+    public DedicatedPlayerManager(DedicatedServer dedicatedServer) {
+        super(dedicatedServer);
+        this.updateViewDistance(dedicatedServer.getIntProperty("view-distance", 10));
+        this.maxPlayerCount = dedicatedServer.getIntProperty("max-players", 20);
+        this.setEnforceWhitelist(dedicatedServer.getBooleanProperty("white-list", false));
+        if (!dedicatedServer.isSingleplayer()) {
             this.getBans().setEnabled(true);
             this.getIpBans().setEnabled(true);
         }
@@ -35,33 +35,33 @@ public class DedicatedPlayerManager extends PlayerManager {
     }
 
     @Override
-    public void setEnforceWhitelist(boolean var1) {
-        super.setEnforceWhitelist(var1);
-        this.getServer().setProperty("white-list", var1);
+    public void setEnforceWhitelist(boolean bl) {
+        super.setEnforceWhitelist(bl);
+        this.getServer().setProperty("white-list", bl);
         this.getServer().saveProperties();
     }
 
     @Override
-    public void addOp(GameProfile var1) {
-        super.addOp(var1);
+    public void addOp(GameProfile gameProfile) {
+        super.addOp(gameProfile);
         this.saveOps();
     }
 
     @Override
-    public void removeOp(GameProfile var1) {
-        super.removeOp(var1);
+    public void removeOp(GameProfile gameProfile) {
+        super.removeOp(gameProfile);
         this.saveOps();
     }
 
     @Override
-    public void removeFromWhitelist(GameProfile var1) {
-        super.removeFromWhitelist(var1);
+    public void removeFromWhitelist(GameProfile gameProfile) {
+        super.removeFromWhitelist(gameProfile);
         this.saveWhitelist();
     }
 
     @Override
-    public void addToWhitelist(GameProfile var1) {
-        super.addToWhitelist(var1);
+    public void addToWhitelist(GameProfile gameProfile) {
+        super.addToWhitelist(gameProfile);
         this.saveWhitelist();
     }
 
@@ -73,70 +73,70 @@ public class DedicatedPlayerManager extends PlayerManager {
     private void saveIpBans() {
         try {
             this.getIpBans().save();
-        } catch (IOException var2) {
-            LOGGER.warn("Failed to save ip banlist: ", var2);
+        } catch (IOException iOException) {
+            LOGGER.warn("Failed to save ip banlist: ", iOException);
         }
     }
 
     private void savePlayerBans() {
         try {
             this.getBans().save();
-        } catch (IOException var2) {
-            LOGGER.warn("Failed to save user banlist: ", var2);
+        } catch (IOException iOException) {
+            LOGGER.warn("Failed to save user banlist: ", iOException);
         }
     }
 
     private void loadIpBans() {
         try {
             this.getIpBans().load();
-        } catch (IOException var2) {
-            LOGGER.warn("Failed to load ip banlist: ", var2);
+        } catch (IOException iOException) {
+            LOGGER.warn("Failed to load ip banlist: ", iOException);
         }
     }
 
     private void loadPlayerBans() {
         try {
             this.getBans().load();
-        } catch (IOException var2) {
-            LOGGER.warn("Failed to load user banlist: ", var2);
+        } catch (IOException iOException) {
+            LOGGER.warn("Failed to load user banlist: ", iOException);
         }
     }
 
     private void loadOps() {
         try {
             this.getOps().load();
-        } catch (Exception var2) {
-            LOGGER.warn("Failed to load operators list: ", var2);
+        } catch (Exception exception) {
+            LOGGER.warn("Failed to load operators list: ", exception);
         }
     }
 
     private void saveOps() {
         try {
             this.getOps().save();
-        } catch (Exception var2) {
-            LOGGER.warn("Failed to save operators list: ", var2);
+        } catch (Exception exception) {
+            LOGGER.warn("Failed to save operators list: ", exception);
         }
     }
 
     private void loadWhitelist() {
         try {
             this.getWhitelist().load();
-        } catch (Exception var2) {
-            LOGGER.warn("Failed to load white-list: ", var2);
+        } catch (Exception exception) {
+            LOGGER.warn("Failed to load white-list: ", exception);
         }
     }
 
     private void saveWhitelist() {
         try {
             this.getWhitelist().save();
-        } catch (Exception var2) {
-            LOGGER.warn("Failed to save white-list: ", var2);
+        } catch (Exception exception) {
+            LOGGER.warn("Failed to save white-list: ", exception);
         }
     }
 
     @Override
-    public boolean isWhitelisted(GameProfile var1) {
-        return !this.isWhitelistEnforced() || this.isOp(var1) || this.getWhitelist().isWhitelisted(var1);
+    public boolean isWhitelisted(GameProfile gameProfile) {
+        return !this.isWhitelistEnforced() || this.isOp(gameProfile) || this.getWhitelist().isWhitelisted(gameProfile);
     }
 
     public DedicatedServer getServer() {

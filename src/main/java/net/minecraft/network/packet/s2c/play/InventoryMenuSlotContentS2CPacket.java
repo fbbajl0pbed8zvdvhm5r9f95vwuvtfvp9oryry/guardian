@@ -1,5 +1,6 @@
 package net.minecraft.network.packet.s2c.play;
 
+import java.io.IOException;
 import net.fabricmc.api.EnvType;
 import net.fabricmc.api.Environment;
 import net.minecraft.client.network.handler.ClientPlayPacketHandler;
@@ -7,7 +8,7 @@ import net.minecraft.item.ItemStack;
 import net.minecraft.network.PacketByteBuf;
 import net.minecraft.network.packet.Packet;
 
-public class InventoryMenuSlotContentS2CPacket implements Packet {
+public class InventoryMenuSlotContentS2CPacket implements Packet<ClientPlayPacketHandler> {
     private int menuId;
     private int slot;
     private ItemStack item;
@@ -15,28 +16,28 @@ public class InventoryMenuSlotContentS2CPacket implements Packet {
     public InventoryMenuSlotContentS2CPacket() {
     }
 
-    public InventoryMenuSlotContentS2CPacket(int var1, int var2, ItemStack var3) {
-        this.menuId = var1;
-        this.slot = var2;
-        this.item = var3 == null ? null : var3.copy();
+    public InventoryMenuSlotContentS2CPacket(int i, int j, ItemStack itemStack) {
+        this.menuId = i;
+        this.slot = j;
+        this.item = itemStack == null ? null : itemStack.copy();
     }
 
-    public void handle(ClientPlayPacketHandler var1) {
-        var1.handleInventoryMenuSlotContent(this);
-    }
-
-    @Override
-    public void read(PacketByteBuf var1) {
-        this.menuId = var1.readByte();
-        this.slot = var1.readShort();
-        this.item = var1.readItem();
+    public void handle(ClientPlayPacketHandler clientPlayPacketHandler) {
+        clientPlayPacketHandler.handleInventoryMenuSlotContent(this);
     }
 
     @Override
-    public void write(PacketByteBuf var1) {
-        var1.writeByte(this.menuId);
-        var1.writeShort(this.slot);
-        var1.writeItem(this.item);
+    public void read(PacketByteBuf packetByteBuf) throws IOException {
+        this.menuId = packetByteBuf.readByte();
+        this.slot = packetByteBuf.readShort();
+        this.item = packetByteBuf.readItem();
+    }
+
+    @Override
+    public void write(PacketByteBuf packetByteBuf) throws IOException {
+        packetByteBuf.writeByte(this.menuId);
+        packetByteBuf.writeShort(this.slot);
+        packetByteBuf.writeItem(this.item);
     }
 
     @Environment(EnvType.CLIENT)

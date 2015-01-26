@@ -3,105 +3,111 @@ package net.minecraft.world.biome.layer;
 import net.minecraft.world.biome.IntCache;
 
 public class AddEdgeLayer extends Layer {
-    private final AddEdgeLayer__Mode mode;
+    private final AddEdgeLayer.Mode mode;
 
-    public AddEdgeLayer(long var1, Layer var3, AddEdgeLayer__Mode var4) {
-        super(var1);
-        this.parent = var3;
-        this.mode = var4;
+    public AddEdgeLayer(long l, Layer layer, AddEdgeLayer.Mode mode) {
+        super(l);
+        this.parent = layer;
+        this.mode = mode;
     }
 
     @Override
-    public int[] getArea(int var1, int var2, int var3, int var4) {
+    public int[] getArea(int i, int j, int k, int l) {
         switch (this.mode) {
             case COOL_WARM:
             default:
-                return this.nextValuesCooldWarm(var1, var2, var3, var4);
+                return this.nextValuesCooldWarm(i, j, k, l);
             case HEAT_ICE:
-                return this.nextValuesHeatIce(var1, var2, var3, var4);
+                return this.nextValuesHeatIce(i, j, k, l);
             case SPECIAL:
-                return this.nextValuesSpecial(var1, var2, var3, var4);
+                return this.nextValuesSpecial(i, j, k, l);
         }
     }
 
-    private int[] nextValuesCooldWarm(int var1, int var2, int var3, int var4) {
-        int var5 = var1 - 1;
-        int var6 = var2 - 1;
-        int var7 = 1 + var3 + 1;
-        int var8 = 1 + var4 + 1;
-        int[] var9 = this.parent.getArea(var5, var6, var7, var8);
-        int[] var10 = IntCache.push(var3 * var4);
+    private int[] nextValuesCooldWarm(int i, int j, int k, int l) {
+        int m = i - 1;
+        int n = j - 1;
+        int o = 1 + k + 1;
+        int p = 1 + l + 1;
+        int[] is = this.parent.getArea(m, n, o, p);
+        int[] js = IntCache.push(k * l);
 
-        for (int var11 = 0; var11 < var4; var11++) {
-            for (int var12 = 0; var12 < var3; var12++) {
-                this.setChunkSeed(var12 + var1, var11 + var2);
-                int var13 = var9[var12 + 1 + (var11 + 1) * var7];
-                if (var13 == 1) {
-                    int var14 = var9[var12 + 1 + (var11 + 1 - 1) * var7];
-                    int var15 = var9[var12 + 1 + 1 + (var11 + 1) * var7];
-                    int var16 = var9[var12 + 1 - 1 + (var11 + 1) * var7];
-                    int var17 = var9[var12 + 1 + (var11 + 1 + 1) * var7];
-                    boolean var18 = var14 == 3 || var15 == 3 || var16 == 3 || var17 == 3;
-                    boolean var19 = var14 == 4 || var15 == 4 || var16 == 4 || var17 == 4;
-                    if (var18 || var19) {
-                        var13 = 2;
+        for (int q = 0; q < l; q++) {
+            for (int r = 0; r < k; r++) {
+                this.setChunkSeed(r + i, q + j);
+                int s = is[r + 1 + (q + 1) * o];
+                if (s == 1) {
+                    int t = is[r + 1 + (q + 1 - 1) * o];
+                    int u = is[r + 1 + 1 + (q + 1) * o];
+                    int v = is[r + 1 - 1 + (q + 1) * o];
+                    int w = is[r + 1 + (q + 1 + 1) * o];
+                    boolean bl = t == 3 || u == 3 || v == 3 || w == 3;
+                    boolean bl2 = t == 4 || u == 4 || v == 4 || w == 4;
+                    if (bl || bl2) {
+                        s = 2;
                     }
                 }
 
-                var10[var12 + var11 * var3] = var13;
+                js[r + q * k] = s;
             }
         }
 
-        return var10;
+        return js;
     }
 
-    private int[] nextValuesHeatIce(int var1, int var2, int var3, int var4) {
-        int var5 = var1 - 1;
-        int var6 = var2 - 1;
-        int var7 = 1 + var3 + 1;
-        int var8 = 1 + var4 + 1;
-        int[] var9 = this.parent.getArea(var5, var6, var7, var8);
-        int[] var10 = IntCache.push(var3 * var4);
+    private int[] nextValuesHeatIce(int i, int j, int k, int l) {
+        int m = i - 1;
+        int n = j - 1;
+        int o = 1 + k + 1;
+        int p = 1 + l + 1;
+        int[] is = this.parent.getArea(m, n, o, p);
+        int[] js = IntCache.push(k * l);
 
-        for (int var11 = 0; var11 < var4; var11++) {
-            for (int var12 = 0; var12 < var3; var12++) {
-                int var13 = var9[var12 + 1 + (var11 + 1) * var7];
-                if (var13 == 4) {
-                    int var14 = var9[var12 + 1 + (var11 + 1 - 1) * var7];
-                    int var15 = var9[var12 + 1 + 1 + (var11 + 1) * var7];
-                    int var16 = var9[var12 + 1 - 1 + (var11 + 1) * var7];
-                    int var17 = var9[var12 + 1 + (var11 + 1 + 1) * var7];
-                    boolean var18 = var14 == 2 || var15 == 2 || var16 == 2 || var17 == 2;
-                    boolean var19 = var14 == 1 || var15 == 1 || var16 == 1 || var17 == 1;
-                    if (var19 || var18) {
-                        var13 = 3;
+        for (int q = 0; q < l; q++) {
+            for (int r = 0; r < k; r++) {
+                int s = is[r + 1 + (q + 1) * o];
+                if (s == 4) {
+                    int t = is[r + 1 + (q + 1 - 1) * o];
+                    int u = is[r + 1 + 1 + (q + 1) * o];
+                    int v = is[r + 1 - 1 + (q + 1) * o];
+                    int w = is[r + 1 + (q + 1 + 1) * o];
+                    boolean bl = t == 2 || u == 2 || v == 2 || w == 2;
+                    boolean bl2 = t == 1 || u == 1 || v == 1 || w == 1;
+                    if (bl2 || bl) {
+                        s = 3;
                     }
                 }
 
-                var10[var12 + var11 * var3] = var13;
+                js[r + q * k] = s;
             }
         }
 
-        return var10;
+        return js;
     }
 
-    private int[] nextValuesSpecial(int var1, int var2, int var3, int var4) {
-        int[] var5 = this.parent.getArea(var1, var2, var3, var4);
-        int[] var6 = IntCache.push(var3 * var4);
+    private int[] nextValuesSpecial(int i, int j, int k, int l) {
+        int[] is = this.parent.getArea(i, j, k, l);
+        int[] js = IntCache.push(k * l);
 
-        for (int var7 = 0; var7 < var4; var7++) {
-            for (int var8 = 0; var8 < var3; var8++) {
-                this.setChunkSeed(var8 + var1, var7 + var2);
-                int var9 = var5[var8 + var7 * var3];
-                if (var9 != 0 && this.nextInt(13) == 0) {
-                    var9 |= 1 + this.nextInt(15) << 8 & 3840;
+        for (int m = 0; m < l; m++) {
+            for (int n = 0; n < k; n++) {
+                this.setChunkSeed(n + i, m + j);
+                int o = is[n + m * k];
+                if (o != 0 && this.nextInt(13) == 0) {
+                    o |= 1 + this.nextInt(15) << 8 & 3840;
                 }
 
-                var6[var8 + var7 * var3] = var9;
+                js[n + m * k] = o;
             }
         }
 
-        return var6;
+        return js;
+    }
+
+    public enum Mode {
+        COOL_WARM,
+        HEAT_ICE,
+        SPECIAL;
     }
 }
 

@@ -11,12 +11,12 @@ public class DownloadingTerrainScreen extends Screen {
     private ClientPlayNetworkHandler networkHandler;
     private int ticks;
 
-    public DownloadingTerrainScreen(ClientPlayNetworkHandler var1) {
-        this.networkHandler = var1;
+    public DownloadingTerrainScreen(ClientPlayNetworkHandler clientPlayNetworkHandler) {
+        this.networkHandler = clientPlayNetworkHandler;
     }
 
     @Override
-    protected void keyPressed(char var1, int var2) {
+    protected void keyPressed(char c, int i) {
     }
 
     @Override
@@ -33,10 +33,10 @@ public class DownloadingTerrainScreen extends Screen {
     }
 
     @Override
-    public void render(int var1, int var2, float var3) {
+    public void render(int i, int j, float f) {
         this.drawBackgroundTexture(0);
         this.drawCenteredString(this.textRenderer, I18n.translate("multiplayer.downloadingTerrain"), this.width / 2, this.height / 2 - 50, 16777215);
-        super.render(var1, var2, var3);
+        super.render(i, j, f);
     }
 
     @Override

@@ -24,45 +24,45 @@ public class TestForCommand extends AbstractCommand {
     }
 
     @Override
-    public String getUsage(CommandSource var1) {
+    public String getUsage(CommandSource commandSource) {
         return "commands.testfor.usage";
     }
 
     @Override
-    public void run(CommandSource var1, String[] var2) {
-        if (var2.length < 1) {
+    public void run(CommandSource commandSource, String[] strings) throws CommandException {
+        if (strings.length < 1) {
             throw new IncorrectUsageException("commands.testfor.usage");
         }
 
-        Entity var3 = parseEntity(var1, var2[0]);
-        NbtCompound var4 = null;
-        if (var2.length >= 2) {
+        Entity entity = parseEntity(commandSource, strings[0]);
+        NbtCompound nbtCompound = null;
+        if (strings.length >= 2) {
             try {
-                var4 = SnbtParser.parse(parseString(var2, 1));
-            } catch (NbtException var6) {
-                throw new CommandException("commands.testfor.tagError", var6.getMessage());
+                nbtCompound = SnbtParser.parse(parseString(strings, 1));
+            } catch (NbtException nbtException) {
+                throw new CommandException("commands.testfor.tagError", nbtException.getMessage());
             }
         }
 
-        if (var4 != null) {
-            NbtCompound var5 = new NbtCompound();
-            var3.writeNbtWithoutId(var5);
-            if (!NbtUtils.matches(var4, var5, true)) {
-                throw new CommandException("commands.testfor.failure", var3.getName());
+        if (nbtCompound != null) {
+            NbtCompound nbtCompound2 = new NbtCompound();
+            entity.writeNbtWithoutId(nbtCompound2);
+            if (!NbtUtils.matches(nbtCompound, nbtCompound2, true)) {
+                throw new CommandException("commands.testfor.failure", entity.getName());
             }
         }
 
-        sendSuccess(var1, this, "commands.testfor.success", var3.getName());
+        sendSuccess(commandSource, this, "commands.testfor.success", entity.getName());
     }
 
     @Override
-    public boolean hasTargetSelectorAt(String[] var1, int var2) {
-        return var2 == 0;
+    public boolean hasTargetSelectorAt(String[] strings, int i) {
+        return i == 0;
     }
 
     @Override
-    public List getSuggestions(CommandSource var1, String[] var2, BlockPos var3) {
-        return var2.length == 1 ? suggestMatching(var2, MinecraftServer.getInstance().getPlayerNames()) : null;
+    public List<String> getSuggestions(CommandSource commandSource, String[] strings, BlockPos blockPos) {
+        return strings.length == 1 ? suggestMatching(strings, MinecraftServer.getInstance().getPlayerNames()) : null;
     }
 }
 

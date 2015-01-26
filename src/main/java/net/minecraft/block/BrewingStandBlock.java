@@ -53,7 +53,7 @@ public class BrewingStandBlock extends BlockWithBlockEntity {
     }
 
     @Override
-    public BlockEntity createBlockEntity(World var1, int var2) {
+    public BlockEntity createBlockEntity(World world, int i) {
         return new BrewingStandBlockEntity();
     }
 
@@ -63,11 +63,11 @@ public class BrewingStandBlock extends BlockWithBlockEntity {
     }
 
     @Override
-    public void addCollisions(World var1, BlockPos var2, BlockState var3, Box var4, List var5, Entity var6) {
+    public void addCollisions(World world, BlockPos blockPos, BlockState blockState, Box box, List<Box> list, Entity entity) {
         this.setShape(0.4375F, 0.0F, 0.4375F, 0.5625F, 0.875F, 0.5625F);
-        super.addCollisions(var1, var2, var3, var4, var5, var6);
+        super.addCollisions(world, blockPos, blockState, box, list, entity);
         this.resetShape();
-        super.addCollisions(var1, var2, var3, var4, var5, var6);
+        super.addCollisions(world, blockPos, blockState, box, list, entity);
     }
 
     @Override
@@ -76,57 +76,57 @@ public class BrewingStandBlock extends BlockWithBlockEntity {
     }
 
     @Override
-    public boolean use(World var1, BlockPos var2, BlockState var3, PlayerEntity var4, Direction var5, float var6, float var7, float var8) {
-        if (var1.isClient) {
+    public boolean use(World world, BlockPos blockPos, BlockState blockState, PlayerEntity playerEntity, Direction direction, float f, float g, float h) {
+        if (world.isClient) {
             return true;
         }
 
-        BlockEntity var9 = var1.getBlockEntity(var2);
-        if (var9 instanceof BrewingStandBlockEntity) {
-            var4.openChestMenu((BrewingStandBlockEntity)var9);
-            var4.incrementStat(Stats.BREWING_STAND_INTERACTIONS);
+        BlockEntity blockEntity = world.getBlockEntity(blockPos);
+        if (blockEntity instanceof BrewingStandBlockEntity) {
+            playerEntity.openChestMenu((BrewingStandBlockEntity)blockEntity);
+            playerEntity.incrementStat(Stats.BREWING_STAND_INTERACTIONS);
         }
 
         return true;
     }
 
     @Override
-    public void onPlaced(World var1, BlockPos var2, BlockState var3, LivingEntity var4, ItemStack var5) {
-        if (var5.hasCustomHoverName()) {
-            BlockEntity var6 = var1.getBlockEntity(var2);
-            if (var6 instanceof BrewingStandBlockEntity) {
-                ((BrewingStandBlockEntity)var6).setCustomName(var5.getHoverName());
+    public void onPlaced(World world, BlockPos blockPos, BlockState blockState, LivingEntity livingEntity, ItemStack itemStack) {
+        if (itemStack.hasCustomHoverName()) {
+            BlockEntity blockEntity = world.getBlockEntity(blockPos);
+            if (blockEntity instanceof BrewingStandBlockEntity) {
+                ((BrewingStandBlockEntity)blockEntity).setCustomName(itemStack.getHoverName());
             }
         }
     }
 
     @Environment(EnvType.CLIENT)
     @Override
-    public void randomDisplayTick(World var1, BlockPos var2, BlockState var3, Random var4) {
-        double var5 = var2.getX() + 0.4F + var4.nextFloat() * 0.2F;
-        double var7 = var2.getY() + 0.7F + var4.nextFloat() * 0.3F;
-        double var9 = var2.getZ() + 0.4F + var4.nextFloat() * 0.2F;
-        var1.addParticle(ParticleType.SMOKE_NORMAL, var5, var7, var9, 0.0, 0.0, 0.0);
+    public void randomDisplayTick(World world, BlockPos blockPos, BlockState blockState, Random random) {
+        double d = blockPos.getX() + 0.4F + random.nextFloat() * 0.2F;
+        double e = blockPos.getY() + 0.7F + random.nextFloat() * 0.3F;
+        double f = blockPos.getZ() + 0.4F + random.nextFloat() * 0.2F;
+        world.addParticle(ParticleType.SMOKE_NORMAL, d, e, f, 0.0, 0.0, 0.0);
     }
 
     @Override
-    public void onRemoved(World var1, BlockPos var2, BlockState var3) {
-        BlockEntity var4 = var1.getBlockEntity(var2);
-        if (var4 instanceof BrewingStandBlockEntity) {
-            InventoryUtils.dropItems(var1, var2, (BrewingStandBlockEntity)var4);
+    public void onRemoved(World world, BlockPos blockPos, BlockState blockState) {
+        BlockEntity blockEntity = world.getBlockEntity(blockPos);
+        if (blockEntity instanceof BrewingStandBlockEntity) {
+            InventoryUtils.dropItems(world, blockPos, (BrewingStandBlockEntity)blockEntity);
         }
 
-        super.onRemoved(var1, var2, var3);
+        super.onRemoved(world, blockPos, blockState);
     }
 
     @Override
-    public Item getDropItem(BlockState var1, Random var2, int var3) {
+    public Item getDropItem(BlockState blockState, Random random, int i) {
         return Items.BREWING_STAND;
     }
 
     @Environment(EnvType.CLIENT)
     @Override
-    public Item getPickItem(World var1, BlockPos var2) {
+    public Item getPickItem(World world, BlockPos blockPos) {
         return Items.BREWING_STAND;
     }
 
@@ -136,8 +136,8 @@ public class BrewingStandBlock extends BlockWithBlockEntity {
     }
 
     @Override
-    public int getAnalogSignal(World var1, BlockPos var2) {
-        return InventoryMenu.getAnalogSignal(var1.getBlockEntity(var2));
+    public int getAnalogSignal(World world, BlockPos blockPos) {
+        return InventoryMenu.getAnalogSignal(world.getBlockEntity(blockPos));
     }
 
     @Environment(EnvType.CLIENT)
@@ -147,27 +147,27 @@ public class BrewingStandBlock extends BlockWithBlockEntity {
     }
 
     @Override
-    public BlockState getStateFromMetadata(int var1) {
-        BlockState var2 = this.defaultState();
+    public BlockState getStateFromMetadata(int i) {
+        BlockState blockState = this.defaultState();
 
-        for (int var3 = 0; var3 < 3; var3++) {
-            var2 = var2.set(HAS_BOTTLE[var3], (var1 & 1 << var3) > 0);
+        for (int j = 0; j < 3; j++) {
+            blockState = blockState.set(HAS_BOTTLE[j], (i & 1 << j) > 0);
         }
 
-        return var2;
+        return blockState;
     }
 
     @Override
-    public int getMetadataFromState(BlockState var1) {
-        int var2 = 0;
+    public int getMetadataFromState(BlockState blockState) {
+        int i = 0;
 
-        for (int var3 = 0; var3 < 3; var3++) {
-            if ((Boolean)var1.get(HAS_BOTTLE[var3])) {
-                var2 |= 1 << var3;
+        for (int j = 0; j < 3; j++) {
+            if (blockState.get(HAS_BOTTLE[j])) {
+                i |= 1 << j;
             }
         }
 
-        return var2;
+        return i;
     }
 
     @Override

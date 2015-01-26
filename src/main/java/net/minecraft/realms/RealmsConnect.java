@@ -1,8 +1,16 @@
 package net.minecraft.realms;
 
+import java.net.InetAddress;
+import java.net.UnknownHostException;
 import net.fabricmc.api.EnvType;
 import net.fabricmc.api.Environment;
+import net.minecraft.client.Minecraft;
+import net.minecraft.client.network.handler.ClientLoginNetworkHandler;
 import net.minecraft.network.Connection;
+import net.minecraft.network.NetworkProtocol;
+import net.minecraft.network.packet.c2s.handshake.HandshakeC2SPacket;
+import net.minecraft.network.packet.c2s.login.HelloC2SPacket;
+import net.minecraft.text.TranslatableText;
 import org.apache.logging.log4j.LogManager;
 import org.apache.logging.log4j.Logger;
 
@@ -13,12 +21,71 @@ public class RealmsConnect {
     private volatile boolean shouldStop = false;
     private Connection connection;
 
-    public RealmsConnect(RealmsScreen var1) {
-        this.parent = var1;
+    public RealmsConnect(RealmsScreen realmsScreen) {
+        this.parent = realmsScreen;
     }
 
-    public void connect(String var1, int var2) {
-        new RealmsConnect__53663658(this, "Realms-connect-task", var1, var2).start();
+    public void connect(final String string, final int i) {
+        (new Thread("Realms-connect-task") {
+                @Override
+                public void run() {
+                    InetAddress inetAddress = null;
+
+                    try {
+                        inetAddress = InetAddress.getByName(string);
+                        if (RealmsConnect.this.shouldStop) {
+                            return;
+                        }
+
+                        RealmsConnect.this.connection = Connection.connect(inetAddress, i, Minecraft.getInstance().options.shouldUseNativeTransport());
+                        if (RealmsConnect.this.shouldStop) {
+                            return;
+                        }
+
+                        RealmsConnect.this.connection
+                            .setListener(
+                                new ClientLoginNetworkHandler(RealmsConnect.this.connection, Minecraft.getInstance(), RealmsConnect.this.parent.getWrapped())
+                            );
+                        if (RealmsConnect.this.shouldStop) {
+                            return;
+                        }
+
+                        RealmsConnect.this.connection.send(new HandshakeC2SPacket(47, string, i, NetworkProtocol.LOGIN));
+                        if (RealmsConnect.this.shouldStop) {
+                            return;
+                        }
+
+                        RealmsConnect.this.connection.send(new HelloC2SPacket(Minecraft.getInstance().getSession().getProfile()));
+                    } catch (UnknownHostException unknownHostException) {
+                        if (RealmsConnect.this.shouldStop) {
+                            return;
+                        }
+
+                        RealmsConnect.LOGGER.error("Couldn't connect to world", unknownHostException);
+                        Realms.setScreen(
+                            new DisconnectedRealmsScreen(
+                                RealmsConnect.this.parent, "connect.failed", new TranslatableText("disconnect.genericReason", "Unknown host '" + string + "'")
+                            )
+                        );
+                    } catch (Exception exception) {
+                        if (RealmsConnect.this.shouldStop) {
+                            return;
+                        }
+
+                        RealmsConnect.LOGGER.error("Couldn't connect to world", exception);
+                        String stringx = exception.toString();
+                        if (inetAddress != null) {
+                            String string2 = inetAddress.toString() + ":" + i;
+                            stringx = stringx.replaceAll(string2, "");
+                        }
+
+                        Realms.setScreen(
+                            new DisconnectedRealmsScreen(RealmsConnect.this.parent, "connect.failed", new TranslatableText("disconnect.genericReason", stringx))
+                        );
+                    }
+                }
+            })
+            .start();
     }
 
     public void disconnect() {

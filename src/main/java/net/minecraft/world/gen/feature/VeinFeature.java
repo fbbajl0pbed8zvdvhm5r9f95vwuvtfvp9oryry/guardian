@@ -12,55 +12,55 @@ import net.minecraft.world.World;
 public class VeinFeature extends Feature {
     private final BlockState state;
     private final int size;
-    private final Predicate replaceable;
+    private final Predicate<BlockState> replaceable;
 
-    public VeinFeature(BlockState var1, int var2) {
-        this(var1, var2, BlockPredicate.of(Blocks.STONE));
+    public VeinFeature(BlockState blockState, int i) {
+        this(blockState, i, BlockPredicate.of(Blocks.STONE));
     }
 
-    public VeinFeature(BlockState var1, int var2, Predicate var3) {
-        this.state = var1;
-        this.size = var2;
-        this.replaceable = var3;
+    public VeinFeature(BlockState blockState, int i, Predicate<BlockState> predicate) {
+        this.state = blockState;
+        this.size = i;
+        this.replaceable = predicate;
     }
 
     @Override
-    public boolean place(World var1, Random var2, BlockPos var3) {
-        float var4 = var2.nextFloat() * (float) Math.PI;
-        double var5 = var3.getX() + 8 + MathHelper.sin(var4) * this.size / 8.0F;
-        double var7 = var3.getX() + 8 - MathHelper.sin(var4) * this.size / 8.0F;
-        double var9 = var3.getZ() + 8 + MathHelper.cos(var4) * this.size / 8.0F;
-        double var11 = var3.getZ() + 8 - MathHelper.cos(var4) * this.size / 8.0F;
-        double var13 = var3.getY() + var2.nextInt(3) - 2;
-        double var15 = var3.getY() + var2.nextInt(3) - 2;
+    public boolean place(World world, Random random, BlockPos blockPos) {
+        float f = random.nextFloat() * (float) Math.PI;
+        double d = blockPos.getX() + 8 + MathHelper.sin(f) * this.size / 8.0F;
+        double e = blockPos.getX() + 8 - MathHelper.sin(f) * this.size / 8.0F;
+        double g = blockPos.getZ() + 8 + MathHelper.cos(f) * this.size / 8.0F;
+        double h = blockPos.getZ() + 8 - MathHelper.cos(f) * this.size / 8.0F;
+        double i = blockPos.getY() + random.nextInt(3) - 2;
+        double j = blockPos.getY() + random.nextInt(3) - 2;
 
-        for (int var17 = 0; var17 < this.size; var17++) {
-            float var18 = (float)var17 / this.size;
-            double var19 = var5 + (var7 - var5) * var18;
-            double var21 = var13 + (var15 - var13) * var18;
-            double var23 = var9 + (var11 - var9) * var18;
-            double var25 = var2.nextDouble() * this.size / 16.0;
-            double var27 = (MathHelper.sin((float) Math.PI * var18) + 1.0F) * var25 + 1.0;
-            double var29 = (MathHelper.sin((float) Math.PI * var18) + 1.0F) * var25 + 1.0;
-            int var31 = MathHelper.floor(var19 - var27 / 2.0);
-            int var32 = MathHelper.floor(var21 - var29 / 2.0);
-            int var33 = MathHelper.floor(var23 - var27 / 2.0);
-            int var34 = MathHelper.floor(var19 + var27 / 2.0);
-            int var35 = MathHelper.floor(var21 + var29 / 2.0);
-            int var36 = MathHelper.floor(var23 + var27 / 2.0);
+        for (int k = 0; k < this.size; k++) {
+            float l = (float)k / this.size;
+            double m = d + (e - d) * l;
+            double n = i + (j - i) * l;
+            double o = g + (h - g) * l;
+            double p = random.nextDouble() * this.size / 16.0;
+            double q = (MathHelper.sin((float) Math.PI * l) + 1.0F) * p + 1.0;
+            double r = (MathHelper.sin((float) Math.PI * l) + 1.0F) * p + 1.0;
+            int s = MathHelper.floor(m - q / 2.0);
+            int t = MathHelper.floor(n - r / 2.0);
+            int u = MathHelper.floor(o - q / 2.0);
+            int v = MathHelper.floor(m + q / 2.0);
+            int w = MathHelper.floor(n + r / 2.0);
+            int x = MathHelper.floor(o + q / 2.0);
 
-            for (int var37 = var31; var37 <= var34; var37++) {
-                double var38 = (var37 + 0.5 - var19) / (var27 / 2.0);
-                if (var38 * var38 < 1.0) {
-                    for (int var40 = var32; var40 <= var35; var40++) {
-                        double var41 = (var40 + 0.5 - var21) / (var29 / 2.0);
-                        if (var38 * var38 + var41 * var41 < 1.0) {
-                            for (int var43 = var33; var43 <= var36; var43++) {
-                                double var44 = (var43 + 0.5 - var23) / (var27 / 2.0);
-                                if (var38 * var38 + var41 * var41 + var44 * var44 < 1.0) {
-                                    BlockPos var46 = new BlockPos(var37, var40, var43);
-                                    if (this.replaceable.apply(var1.getBlockState(var46))) {
-                                        var1.setBlockState(var46, this.state, 2);
+            for (int y = s; y <= v; y++) {
+                double z = (y + 0.5 - m) / (q / 2.0);
+                if (z * z < 1.0) {
+                    for (int ab = t; ab <= w; ab++) {
+                        double bb = (ab + 0.5 - n) / (r / 2.0);
+                        if (z * z + bb * bb < 1.0) {
+                            for (int cb = u; cb <= x; cb++) {
+                                double db = (cb + 0.5 - o) / (q / 2.0);
+                                if (z * z + bb * bb + db * db < 1.0) {
+                                    BlockPos blockPos2 = new BlockPos(y, ab, cb);
+                                    if (this.replaceable.apply(world.getBlockState(blockPos2))) {
+                                        world.setBlockState(blockPos2, this.state, 2);
                                     }
                                 }
                             }

@@ -1,7 +1,6 @@
 package net.minecraft.world.gen.structure;
 
 import com.google.common.collect.Lists;
-import java.util.ArrayList;
 import java.util.List;
 import java.util.Map;
 import java.util.Random;
@@ -9,10 +8,11 @@ import java.util.Map.Entry;
 import net.minecraft.util.math.BlockPos;
 import net.minecraft.util.math.ChunkPos;
 import net.minecraft.util.math.MathHelper;
+import net.minecraft.world.World;
 import net.minecraft.world.biome.Biome;
 
 public class StrongholdStructure extends StructureFeature {
-    private List validBiomes;
+    private List<Biome> validBiomes;
     private boolean positionsFound;
     private ChunkPos[] positions = new ChunkPos[3];
     private double distance = 32.0;
@@ -21,23 +21,23 @@ public class StrongholdStructure extends StructureFeature {
     public StrongholdStructure() {
         this.validBiomes = Lists.newArrayList();
 
-        for (Biome var4 : Biome.getAll()) {
-            if (var4 != null && var4.baseHeight > 0.0F) {
-                this.validBiomes.add(var4);
+        for (Biome biome : Biome.getAll()) {
+            if (biome != null && biome.baseHeight > 0.0F) {
+                this.validBiomes.add(biome);
             }
         }
     }
 
-    public StrongholdStructure(Map var1) {
+    public StrongholdStructure(Map<String, String> map) {
         this();
 
-        for (Entry var3 : var1.entrySet()) {
-            if (((String)var3.getKey()).equals("distance")) {
-                this.distance = MathHelper.parseDouble((String)var3.getValue(), this.distance, 1.0);
-            } else if (((String)var3.getKey()).equals("count")) {
-                this.positions = new ChunkPos[MathHelper.parseInt((String)var3.getValue(), this.positions.length, 1)];
-            } else if (((String)var3.getKey()).equals("spread")) {
-                this.spread = MathHelper.parseInt((String)var3.getValue(), this.spread, 1);
+        for (Entry<String, String> entry : map.entrySet()) {
+            if (entry.getKey().equals("distance")) {
+                this.distance = MathHelper.parseDouble(entry.getValue(), this.distance, 1.0);
+            } else if (entry.getKey().equals("count")) {
+                this.positions = new ChunkPos[MathHelper.parseInt(entry.getValue(), this.positions.length, 1)];
+            } else if (entry.getKey().equals("spread")) {
+                this.spread = MathHelper.parseInt(entry.getValue(), this.spread, 1);
             }
         }
     }
@@ -48,36 +48,36 @@ public class StrongholdStructure extends StructureFeature {
     }
 
     @Override
-    protected boolean isFeatureChunk(int var1, int var2) {
+    protected boolean isFeatureChunk(int i, int j) {
         if (!this.positionsFound) {
-            Random var3 = new Random();
-            var3.setSeed(this.world.getSeed());
-            double var4 = var3.nextDouble() * Math.PI * 2.0;
-            int var6 = 1;
+            Random random = new Random();
+            random.setSeed(this.world.getSeed());
+            double d = random.nextDouble() * Math.PI * 2.0;
+            int k = 1;
 
-            for (int var7 = 0; var7 < this.positions.length; var7++) {
-                double var8 = (1.25 * var6 + var3.nextDouble()) * (this.distance * var6);
-                int var10 = (int)Math.round(Math.cos(var4) * var8);
-                int var11 = (int)Math.round(Math.sin(var4) * var8);
-                BlockPos var12 = this.world.getBiomeSource().findBiome((var10 << 4) + 8, (var11 << 4) + 8, 112, this.validBiomes, var3);
-                if (var12 != null) {
-                    var10 = var12.getX() >> 4;
-                    var11 = var12.getZ() >> 4;
+            for (int l = 0; l < this.positions.length; l++) {
+                double e = (1.25 * k + random.nextDouble()) * (this.distance * k);
+                int m = (int)Math.round(Math.cos(d) * e);
+                int n = (int)Math.round(Math.sin(d) * e);
+                BlockPos blockPos = this.world.getBiomeSource().findBiome((m << 4) + 8, (n << 4) + 8, 112, this.validBiomes, random);
+                if (blockPos != null) {
+                    m = blockPos.getX() >> 4;
+                    n = blockPos.getZ() >> 4;
                 }
 
-                this.positions[var7] = new ChunkPos(var10, var11);
-                var4 += (Math.PI * 2) * var6 / this.spread;
-                if (var7 == this.spread) {
-                    var6 += 2 + var3.nextInt(5);
-                    this.spread = this.spread + 1 + var3.nextInt(2);
+                this.positions[l] = new ChunkPos(m, n);
+                d += (Math.PI * 2) * k / this.spread;
+                if (l == this.spread) {
+                    k += 2 + random.nextInt(5);
+                    this.spread = this.spread + 1 + random.nextInt(2);
                 }
             }
 
             this.positionsFound = true;
         }
 
-        for (ChunkPos var15 : this.positions) {
-            if (var1 == var15.x && var2 == var15.z) {
+        for (ChunkPos chunkPos : this.positions) {
+            if (i == chunkPos.x && j == chunkPos.z) {
                 return true;
             }
         }
@@ -86,27 +86,50 @@ public class StrongholdStructure extends StructureFeature {
     }
 
     @Override
-    protected List getPotentialPositions() {
-        ArrayList var1 = Lists.newArrayList();
+    protected List<BlockPos> getPotentialPositions() {
+        List<BlockPos> list = Lists.newArrayList();
 
-        for (ChunkPos var5 : this.positions) {
-            if (var5 != null) {
-                var1.add(var5.getCenterPos(64));
+        for (ChunkPos chunkPos : this.positions) {
+            if (chunkPos != null) {
+                list.add(chunkPos.getCenterPos(64));
             }
         }
 
-        return var1;
+        return list;
     }
 
     @Override
-    protected StructureStart createStructure(int var1, int var2) {
-        StrongholdStructure__Start var3 = new StrongholdStructure__Start(this.world, this.random, var1, var2);
+    protected StructureStart createStructure(int i, int j) {
+        StrongholdStructure.Start start = new StrongholdStructure.Start(this.world, this.random, i, j);
 
-        while (var3.getPieces().isEmpty() || ((StrongholdPieces__Start)var3.getPieces().get(0)).endPortalRoom == null) {
-            var3 = new StrongholdStructure__Start(this.world, this.random, var1, var2);
+        while (start.getPieces().isEmpty() || ((StrongholdPieces.Start)start.getPieces().get(0)).endPortalRoom == null) {
+            start = new StrongholdStructure.Start(this.world, this.random, i, j);
         }
 
-        return var3;
+        return start;
+    }
+
+    public static class Start extends StructureStart {
+        public Start() {
+        }
+
+        public Start(World world, Random random, int i, int j) {
+            super(i, j);
+            StrongholdPieces.resetWeights();
+            StrongholdPieces.Start start = new StrongholdPieces.Start(0, random, (i << 4) + 2, (j << 4) + 2);
+            this.pieces.add(start);
+            start.addChildren(start, this.pieces, random);
+            List<StructurePiece> list = start.children;
+
+            while (!list.isEmpty()) {
+                int k = random.nextInt(list.size());
+                StructurePiece structurePiece = list.remove(k);
+                structurePiece.addChildren(start, this.pieces, random);
+            }
+
+            this.findBounds();
+            this.moveBelowSeaLevel(world, random, 10);
+        }
     }
 }
 

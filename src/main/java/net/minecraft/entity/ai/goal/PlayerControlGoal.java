@@ -21,9 +21,9 @@ public class PlayerControlGoal extends Goal {
     private int movingTicks;
     private int maxMovingTicks;
 
-    public PlayerControlGoal(MobEntity var1, float var2) {
-        this.mob = var1;
-        this.maxVelocity = var2;
+    public PlayerControlGoal(MobEntity mobEntity, float f) {
+        this.mob = mobEntity;
+        this.maxVelocity = f;
         this.setControls(7);
     }
 
@@ -45,18 +45,18 @@ public class PlayerControlGoal extends Goal {
 
     @Override
     public void tick() {
-        PlayerEntity var1 = (PlayerEntity)this.mob.rider;
-        PathFinderMobEntity var2 = (PathFinderMobEntity)this.mob;
-        float var3 = MathHelper.wrapDegrees(var1.yaw - this.mob.yaw) * 0.5F;
-        if (var3 > 5.0F) {
-            var3 = 5.0F;
+        PlayerEntity playerEntity = (PlayerEntity)this.mob.rider;
+        PathFinderMobEntity pathFinderMobEntity = (PathFinderMobEntity)this.mob;
+        float f = MathHelper.wrapDegrees(playerEntity.yaw - this.mob.yaw) * 0.5F;
+        if (f > 5.0F) {
+            f = 5.0F;
         }
 
-        if (var3 < -5.0F) {
-            var3 = -5.0F;
+        if (f < -5.0F) {
+            f = -5.0F;
         }
 
-        this.mob.yaw = MathHelper.wrapDegrees(this.mob.yaw + var3);
+        this.mob.yaw = MathHelper.wrapDegrees(this.mob.yaw + f);
         if (this.speed < this.maxVelocity) {
             this.speed = this.speed + (this.maxVelocity - this.speed) * 0.01F;
         }
@@ -65,88 +65,87 @@ public class PlayerControlGoal extends Goal {
             this.speed = this.maxVelocity;
         }
 
-        int var4 = MathHelper.floor(this.mob.x);
-        int var5 = MathHelper.floor(this.mob.y);
-        int var6 = MathHelper.floor(this.mob.z);
-        float var7 = this.speed;
+        int i = MathHelper.floor(this.mob.x);
+        int j = MathHelper.floor(this.mob.y);
+        int k = MathHelper.floor(this.mob.z);
+        float g = this.speed;
         if (this.moving) {
             if (this.movingTicks++ > this.maxMovingTicks) {
                 this.moving = false;
             }
 
-            var7 += var7 * 1.15F * MathHelper.sin((float)this.movingTicks / this.maxMovingTicks * (float) Math.PI);
+            g += g * 1.15F * MathHelper.sin((float)this.movingTicks / this.maxMovingTicks * (float) Math.PI);
         }
 
-        float var8 = 0.91F;
+        float h = 0.91F;
         if (this.mob.onGround) {
-            var8 = this.mob.world.getBlockState(new BlockPos(MathHelper.floor(var4), MathHelper.floor(var5) - 1, MathHelper.floor(var6))).getBlock().slipperiness
-                * 0.91F;
+            h = this.mob.world.getBlockState(new BlockPos(MathHelper.floor(i), MathHelper.floor(j) - 1, MathHelper.floor(k))).getBlock().slipperiness * 0.91F;
         }
 
-        float var9 = 0.16277136F / (var8 * var8 * var8);
-        float var10 = MathHelper.sin(var2.yaw * (float) Math.PI / 180.0F);
-        float var11 = MathHelper.cos(var2.yaw * (float) Math.PI / 180.0F);
-        float var12 = var2.getSpeed() * var9;
-        float var13 = Math.max(var7, 1.0F);
-        var13 = var12 / var13;
-        float var14 = var7 * var13;
-        float var15 = -(var14 * var10);
-        float var16 = var14 * var11;
-        if (MathHelper.abs(var15) > MathHelper.abs(var16)) {
-            if (var15 < 0.0F) {
-                var15 -= this.mob.width / 2.0F;
+        float l = 0.16277136F / (h * h * h);
+        float m = MathHelper.sin(pathFinderMobEntity.yaw * (float) Math.PI / 180.0F);
+        float n = MathHelper.cos(pathFinderMobEntity.yaw * (float) Math.PI / 180.0F);
+        float o = pathFinderMobEntity.getSpeed() * l;
+        float p = Math.max(g, 1.0F);
+        p = o / p;
+        float q = g * p;
+        float r = -(q * m);
+        float s = q * n;
+        if (MathHelper.abs(r) > MathHelper.abs(s)) {
+            if (r < 0.0F) {
+                r -= this.mob.width / 2.0F;
             }
 
-            if (var15 > 0.0F) {
-                var15 += this.mob.width / 2.0F;
+            if (r > 0.0F) {
+                r += this.mob.width / 2.0F;
             }
 
-            var16 = 0.0F;
+            s = 0.0F;
         } else {
-            var15 = 0.0F;
-            if (var16 < 0.0F) {
-                var16 -= this.mob.width / 2.0F;
+            r = 0.0F;
+            if (s < 0.0F) {
+                s -= this.mob.width / 2.0F;
             }
 
-            if (var16 > 0.0F) {
-                var16 += this.mob.width / 2.0F;
-            }
-        }
-
-        int var17 = MathHelper.floor(this.mob.x + var15);
-        int var18 = MathHelper.floor(this.mob.z + var16);
-        int var19 = MathHelper.floor(this.mob.width + 1.0F);
-        int var20 = MathHelper.floor(this.mob.height + var1.height + 1.0F);
-        int var21 = MathHelper.floor(this.mob.width + 1.0F);
-        if (var4 != var17 || var6 != var18) {
-            Block var22 = this.mob.world.getBlockState(new BlockPos(var4, var5, var6)).getBlock();
-            boolean var23 = !this.canStepOnto(var22)
-                && (var22.getMaterial() != Material.AIR || !this.canStepOnto(this.mob.world.getBlockState(new BlockPos(var4, var5 - 1, var6)).getBlock()));
-            if (var23
-                && 0 == WalkNodeEvaluator.getBlockingType(this.mob.world, this.mob, var17, var5, var18, var19, var20, var21, false, false, true)
-                && 1 == WalkNodeEvaluator.getBlockingType(this.mob.world, this.mob, var4, var5 + 1, var6, var19, var20, var21, false, false, true)
-                && 1 == WalkNodeEvaluator.getBlockingType(this.mob.world, this.mob, var17, var5 + 1, var18, var19, var20, var21, false, false, true)) {
-                var2.getJumpControl().setActive();
+            if (s > 0.0F) {
+                s += this.mob.width / 2.0F;
             }
         }
 
-        if (!var1.abilities.creativeMode && this.speed >= this.maxVelocity * 0.5F && this.mob.getRandom().nextFloat() < 0.006F && !this.moving) {
-            ItemStack var25 = var1.getDisplayItemInHand();
-            if (var25 != null && var25.getItem() == Items.CARROT_ON_A_STICK) {
-                var25.takeDamageAndBreak(1, var1);
-                if (var25.size == 0) {
-                    ItemStack var26 = new ItemStack(Items.FISHING_ROD);
-                    var26.setNbt(var25.getNbt());
-                    var1.inventory.items[var1.inventory.selectedSlot] = var26;
+        int t = MathHelper.floor(this.mob.x + r);
+        int u = MathHelper.floor(this.mob.z + s);
+        int v = MathHelper.floor(this.mob.width + 1.0F);
+        int w = MathHelper.floor(this.mob.height + playerEntity.height + 1.0F);
+        int x = MathHelper.floor(this.mob.width + 1.0F);
+        if (i != t || k != u) {
+            Block block = this.mob.world.getBlockState(new BlockPos(i, j, k)).getBlock();
+            boolean bl = !this.canStepOnto(block)
+                && (block.getMaterial() != Material.AIR || !this.canStepOnto(this.mob.world.getBlockState(new BlockPos(i, j - 1, k)).getBlock()));
+            if (bl
+                && 0 == WalkNodeEvaluator.getBlockingType(this.mob.world, this.mob, t, j, u, v, w, x, false, false, true)
+                && 1 == WalkNodeEvaluator.getBlockingType(this.mob.world, this.mob, i, j + 1, k, v, w, x, false, false, true)
+                && 1 == WalkNodeEvaluator.getBlockingType(this.mob.world, this.mob, t, j + 1, u, v, w, x, false, false, true)) {
+                pathFinderMobEntity.getJumpControl().setActive();
+            }
+        }
+
+        if (!playerEntity.abilities.creativeMode && this.speed >= this.maxVelocity * 0.5F && this.mob.getRandom().nextFloat() < 0.006F && !this.moving) {
+            ItemStack itemStack = playerEntity.getDisplayItemInHand();
+            if (itemStack != null && itemStack.getItem() == Items.CARROT_ON_A_STICK) {
+                itemStack.takeDamageAndBreak(1, playerEntity);
+                if (itemStack.size == 0) {
+                    ItemStack itemStack2 = new ItemStack(Items.FISHING_ROD);
+                    itemStack2.setNbt(itemStack.getNbt());
+                    playerEntity.inventory.items[playerEntity.inventory.selectedSlot] = itemStack2;
                 }
             }
         }
 
-        this.mob.moveRelative(0.0F, var7);
+        this.mob.moveRelative(0.0F, g);
     }
 
-    private boolean canStepOnto(Block var1) {
-        return var1 instanceof StairsBlock || var1 instanceof SlabBlock;
+    private boolean canStepOnto(Block block) {
+        return block instanceof StairsBlock || block instanceof SlabBlock;
     }
 
     public boolean isMoving() {

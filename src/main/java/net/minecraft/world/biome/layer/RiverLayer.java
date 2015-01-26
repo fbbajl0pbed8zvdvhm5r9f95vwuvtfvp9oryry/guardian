@@ -4,40 +4,40 @@ import net.minecraft.world.biome.Biome;
 import net.minecraft.world.biome.IntCache;
 
 public class RiverLayer extends Layer {
-    public RiverLayer(long var1, Layer var3) {
-        super(var1);
-        super.parent = var3;
+    public RiverLayer(long l, Layer layer) {
+        super(l);
+        super.parent = layer;
     }
 
     @Override
-    public int[] getArea(int var1, int var2, int var3, int var4) {
-        int var5 = var1 - 1;
-        int var6 = var2 - 1;
-        int var7 = var3 + 2;
-        int var8 = var4 + 2;
-        int[] var9 = this.parent.getArea(var5, var6, var7, var8);
-        int[] var10 = IntCache.push(var3 * var4);
+    public int[] getArea(int i, int j, int k, int l) {
+        int m = i - 1;
+        int n = j - 1;
+        int o = k + 2;
+        int p = l + 2;
+        int[] is = this.parent.getArea(m, n, o, p);
+        int[] js = IntCache.push(k * l);
 
-        for (int var11 = 0; var11 < var4; var11++) {
-            for (int var12 = 0; var12 < var3; var12++) {
-                int var13 = this.makeCurves(var9[var12 + 0 + (var11 + 1) * var7]);
-                int var14 = this.makeCurves(var9[var12 + 2 + (var11 + 1) * var7]);
-                int var15 = this.makeCurves(var9[var12 + 1 + (var11 + 0) * var7]);
-                int var16 = this.makeCurves(var9[var12 + 1 + (var11 + 2) * var7]);
-                int var17 = this.makeCurves(var9[var12 + 1 + (var11 + 1) * var7]);
-                if (var17 == var13 && var17 == var15 && var17 == var14 && var17 == var16) {
-                    var10[var12 + var11 * var3] = -1;
+        for (int q = 0; q < l; q++) {
+            for (int r = 0; r < k; r++) {
+                int s = this.makeCurves(is[r + 0 + (q + 1) * o]);
+                int t = this.makeCurves(is[r + 2 + (q + 1) * o]);
+                int u = this.makeCurves(is[r + 1 + (q + 0) * o]);
+                int v = this.makeCurves(is[r + 1 + (q + 2) * o]);
+                int w = this.makeCurves(is[r + 1 + (q + 1) * o]);
+                if (w == s && w == u && w == t && w == v) {
+                    js[r + q * k] = -1;
                 } else {
-                    var10[var12 + var11 * var3] = Biome.RIVER.id;
+                    js[r + q * k] = Biome.RIVER.id;
                 }
             }
         }
 
-        return var10;
+        return js;
     }
 
-    private int makeCurves(int var1) {
-        return var1 >= 2 ? 2 + (var1 & 1) : var1;
+    private int makeCurves(int i) {
+        return i >= 2 ? 2 + (i & 1) : i;
     }
 }
 

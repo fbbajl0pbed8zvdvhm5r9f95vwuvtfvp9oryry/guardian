@@ -28,30 +28,30 @@ public class EnchantingTableBookModel extends Model {
     }
 
     @Override
-    public void render(Entity var1, float var2, float var3, float var4, float var5, float var6, float var7) {
-        this.setupAnimation(var2, var3, var4, var5, var6, var7, var1);
-        this.leftCover.render(var7);
-        this.rightCover.render(var7);
-        this.spine.render(var7);
-        this.leftPage.render(var7);
-        this.rightPage.render(var7);
-        this.leftFlippîngPage.render(var7);
-        this.rightFlippingPage.render(var7);
+    public void render(Entity entity, float f, float g, float h, float i, float j, float k) {
+        this.setupAnimation(f, g, h, i, j, k, entity);
+        this.leftCover.render(k);
+        this.rightCover.render(k);
+        this.spine.render(k);
+        this.leftPage.render(k);
+        this.rightPage.render(k);
+        this.leftFlippîngPage.render(k);
+        this.rightFlippingPage.render(k);
     }
 
     @Override
-    public void setupAnimation(float var1, float var2, float var3, float var4, float var5, float var6, Entity var7) {
-        float var8 = (MathHelper.sin(var1 * 0.02F) * 0.1F + 1.25F) * var4;
-        this.leftCover.rotationY = (float) Math.PI + var8;
-        this.rightCover.rotationY = -var8;
-        this.leftPage.rotationY = var8;
-        this.rightPage.rotationY = -var8;
-        this.leftFlippîngPage.rotationY = var8 - var8 * 2.0F * var2;
-        this.rightFlippingPage.rotationY = var8 - var8 * 2.0F * var3;
-        this.leftPage.x = MathHelper.sin(var8);
-        this.rightPage.x = MathHelper.sin(var8);
-        this.leftFlippîngPage.x = MathHelper.sin(var8);
-        this.rightFlippingPage.x = MathHelper.sin(var8);
+    public void setupAnimation(float f, float g, float h, float i, float j, float k, Entity entity) {
+        float l = (MathHelper.sin(f * 0.02F) * 0.1F + 1.25F) * i;
+        this.leftCover.rotationY = (float) Math.PI + l;
+        this.rightCover.rotationY = -l;
+        this.leftPage.rotationY = l;
+        this.rightPage.rotationY = -l;
+        this.leftFlippîngPage.rotationY = l - l * 2.0F * g;
+        this.rightFlippingPage.rotationY = l - l * 2.0F * h;
+        this.leftPage.x = MathHelper.sin(l);
+        this.rightPage.x = MathHelper.sin(l);
+        this.leftFlippîngPage.x = MathHelper.sin(l);
+        this.rightFlippingPage.x = MathHelper.sin(l);
     }
 }
 

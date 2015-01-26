@@ -21,8 +21,8 @@ public class RemoteClientPlayerEntity extends ClientPlayerEntity {
     private double lerpYaw;
     private double lerpPitch;
 
-    public RemoteClientPlayerEntity(World var1, GameProfile var2) {
-        super(var1, var2);
+    public RemoteClientPlayerEntity(World world, GameProfile gameProfile) {
+        super(world, gameProfile);
         this.stepHeight = 0.0F;
         this.noClip = true;
         this.sleepingCameraOffsetY = 0.25F;
@@ -30,18 +30,18 @@ public class RemoteClientPlayerEntity extends ClientPlayerEntity {
     }
 
     @Override
-    public boolean takeDamage(DamageSource var1, float var2) {
+    public boolean takeDamage(DamageSource damageSource, float f) {
         return true;
     }
 
     @Override
-    public void lerpPositionAndAngles(double var1, double var3, double var5, float var7, float var8, int var9, boolean var10) {
-        this.lerpX = var1;
-        this.lerpY = var3;
-        this.lerpZ = var5;
-        this.lerpYaw = var7;
-        this.lerpPitch = var8;
-        this.lerpSteps = var9;
+    public void lerpPositionAndAngles(double d, double e, double f, float g, float h, int i, boolean bl) {
+        this.lerpX = d;
+        this.lerpY = e;
+        this.lerpZ = f;
+        this.lerpYaw = g;
+        this.lerpPitch = h;
+        this.lerpSteps = i;
     }
 
     @Override
@@ -49,18 +49,18 @@ public class RemoteClientPlayerEntity extends ClientPlayerEntity {
         this.sleepingCameraOffsetY = 0.0F;
         super.tick();
         this.lastWalkAnimationSpeed = this.walkAnimationSpeed;
-        double var1 = this.x - this.lastX;
-        double var3 = this.z - this.lastZ;
-        float var5 = MathHelper.sqrt(var1 * var1 + var3 * var3) * 4.0F;
-        if (var5 > 1.0F) {
-            var5 = 1.0F;
+        double d = this.x - this.lastX;
+        double e = this.z - this.lastZ;
+        float f = MathHelper.sqrt(d * d + e * e) * 4.0F;
+        if (f > 1.0F) {
+            f = 1.0F;
         }
 
-        this.walkAnimationSpeed = this.walkAnimationSpeed + (var5 - this.walkAnimationSpeed) * 0.4F;
+        this.walkAnimationSpeed = this.walkAnimationSpeed + (f - this.walkAnimationSpeed) * 0.4F;
         this.walkAnimationProgress = this.walkAnimationProgress + this.walkAnimationSpeed;
         if (!this.usingItem && this.isUsingItem() && this.inventory.items[this.inventory.selectedSlot] != null) {
-            ItemStack var6 = this.inventory.items[this.inventory.selectedSlot];
-            this.setItemInUse(this.inventory.items[this.inventory.selectedSlot], var6.getItem().getUseDuration(var6));
+            ItemStack itemStack = this.inventory.items[this.inventory.selectedSlot];
+            this.setItemInUse(this.inventory.items[this.inventory.selectedSlot], itemStack.getItem().getUseDuration(itemStack));
             this.usingItem = true;
         } else if (this.usingItem && !this.isUsingItem()) {
             this.clearItemInUse();
@@ -71,62 +71,62 @@ public class RemoteClientPlayerEntity extends ClientPlayerEntity {
     @Override
     public void mobTick() {
         if (this.lerpSteps > 0) {
-            double var1 = this.x + (this.lerpX - this.x) / this.lerpSteps;
-            double var3 = this.y + (this.lerpY - this.y) / this.lerpSteps;
-            double var5 = this.z + (this.lerpZ - this.z) / this.lerpSteps;
-            double var7 = this.lerpYaw - this.yaw;
+            double d = this.x + (this.lerpX - this.x) / this.lerpSteps;
+            double e = this.y + (this.lerpY - this.y) / this.lerpSteps;
+            double f = this.z + (this.lerpZ - this.z) / this.lerpSteps;
+            double g = this.lerpYaw - this.yaw;
 
-            while (var7 < -180.0) {
-                var7 += 360.0;
+            while (g < -180.0) {
+                g += 360.0;
             }
 
-            while (var7 >= 180.0) {
-                var7 -= 360.0;
+            while (g >= 180.0) {
+                g -= 360.0;
             }
 
-            this.yaw = (float)(this.yaw + var7 / this.lerpSteps);
+            this.yaw = (float)(this.yaw + g / this.lerpSteps);
             this.pitch = (float)(this.pitch + (this.lerpPitch - this.pitch) / this.lerpSteps);
             this.lerpSteps--;
-            this.setPosition(var1, var3, var5);
+            this.setPosition(d, e, f);
             this.setRotation(this.yaw, this.pitch);
         }
 
         this.lastBob = this.bob;
         this.updateArmSwing();
-        float var9 = MathHelper.sqrt(this.velocityX * this.velocityX + this.velocityZ * this.velocityZ);
-        float var2 = (float)Math.atan(-this.velocityY * 0.2F) * 15.0F;
-        if (var9 > 0.1F) {
-            var9 = 0.1F;
+        float h = MathHelper.sqrt(this.velocityX * this.velocityX + this.velocityZ * this.velocityZ);
+        float i = (float)Math.atan(-this.velocityY * 0.2F) * 15.0F;
+        if (h > 0.1F) {
+            h = 0.1F;
         }
 
         if (!this.onGround || this.getHealth() <= 0.0F) {
-            var9 = 0.0F;
+            h = 0.0F;
         }
 
         if (this.onGround || this.getHealth() <= 0.0F) {
-            var2 = 0.0F;
+            i = 0.0F;
         }
 
-        this.bob = this.bob + (var9 - this.bob) * 0.4F;
-        this.tilt = this.tilt + (var2 - this.tilt) * 0.8F;
+        this.bob = this.bob + (h - this.bob) * 0.4F;
+        this.tilt = this.tilt + (i - this.tilt) * 0.8F;
     }
 
     @Override
-    public void setEquipment(int var1, ItemStack var2) {
-        if (var1 == 0) {
-            this.inventory.items[this.inventory.selectedSlot] = var2;
+    public void setEquipment(int i, ItemStack itemStack) {
+        if (i == 0) {
+            this.inventory.items[this.inventory.selectedSlot] = itemStack;
         } else {
-            this.inventory.armor[var1 - 1] = var2;
+            this.inventory.armor[i - 1] = itemStack;
         }
     }
 
     @Override
-    public void sendMessage(Text var1) {
-        Minecraft.getInstance().gui.getChat().addMessage(var1);
+    public void sendMessage(Text text) {
+        Minecraft.getInstance().gui.getChat().addMessage(text);
     }
 
     @Override
-    public boolean canUseCommand(int var1, String var2) {
+    public boolean canUseCommand(int i, String string) {
         return false;
     }
 

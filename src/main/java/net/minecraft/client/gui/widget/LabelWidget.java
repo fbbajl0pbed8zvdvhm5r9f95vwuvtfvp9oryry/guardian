@@ -16,7 +16,7 @@ public class LabelWidget extends GuiElement {
     protected int height = 20;
     public int x;
     public int y;
-    private List text;
+    private List<String> text;
     public int id;
     private boolean centered;
     public boolean visible = true;
@@ -28,25 +28,25 @@ public class LabelWidget extends GuiElement {
     private TextRenderer textRenderer;
     private int offset;
 
-    public LabelWidget(TextRenderer var1, int var2, int var3, int var4, int var5, int var6, int var7) {
-        this.textRenderer = var1;
-        this.id = var2;
-        this.x = var3;
-        this.y = var4;
-        this.width = var5;
-        this.height = var6;
+    public LabelWidget(TextRenderer textRenderer, int i, int j, int k, int l, int m, int n) {
+        this.textRenderer = textRenderer;
+        this.id = i;
+        this.x = j;
+        this.y = k;
+        this.width = l;
+        this.height = m;
         this.text = Lists.newArrayList();
         this.centered = false;
         this.hasBorder = false;
-        this.textColor = var7;
+        this.textColor = n;
         this.fillColor = -1;
         this.lineColor1 = -1;
         this.lineColor2 = -1;
         this.offset = 0;
     }
 
-    public void add(String var1) {
-        this.text.add(I18n.translate(var1));
+    public void add(String string) {
+        this.text.add(I18n.translate(string));
     }
 
     public LabelWidget setCentered() {
@@ -54,35 +54,35 @@ public class LabelWidget extends GuiElement {
         return this;
     }
 
-    public void render(Minecraft var1, int var2, int var3) {
+    public void render(Minecraft minecraft, int i, int j) {
         if (this.visible) {
             GlStateManager.enableBlend();
             GlStateManager.blendFuncSeparate(770, 771, 1, 0);
-            this.renderBorder(var1, var2, var3);
-            int var4 = this.y + this.height / 2 + this.offset / 2;
-            int var5 = var4 - this.text.size() * 10 / 2;
+            this.renderBorder(minecraft, i, j);
+            int k = this.y + this.height / 2 + this.offset / 2;
+            int l = k - this.text.size() * 10 / 2;
 
-            for (int var6 = 0; var6 < this.text.size(); var6++) {
+            for (int m = 0; m < this.text.size(); m++) {
                 if (this.centered) {
-                    this.drawCenteredString(this.textRenderer, (String)this.text.get(var6), this.x + this.width / 2, var5 + var6 * 10, this.textColor);
+                    this.drawCenteredString(this.textRenderer, this.text.get(m), this.x + this.width / 2, l + m * 10, this.textColor);
                 } else {
-                    this.drawString(this.textRenderer, (String)this.text.get(var6), this.x, var5 + var6 * 10, this.textColor);
+                    this.drawString(this.textRenderer, this.text.get(m), this.x, l + m * 10, this.textColor);
                 }
             }
         }
     }
 
-    protected void renderBorder(Minecraft var1, int var2, int var3) {
+    protected void renderBorder(Minecraft minecraft, int i, int j) {
         if (this.hasBorder) {
-            int var4 = this.width + this.offset * 2;
-            int var5 = this.height + this.offset * 2;
-            int var6 = this.x - this.offset;
-            int var7 = this.y - this.offset;
-            fill(var6, var7, var6 + var4, var7 + var5, this.fillColor);
-            this.drawHorizontalLine(var6, var6 + var4, var7, this.lineColor1);
-            this.drawHorizontalLine(var6, var6 + var4, var7 + var5, this.lineColor2);
-            this.drawVerticalLine(var6, var7, var7 + var5, this.lineColor1);
-            this.drawVerticalLine(var6 + var4, var7, var7 + var5, this.lineColor2);
+            int k = this.width + this.offset * 2;
+            int l = this.height + this.offset * 2;
+            int m = this.x - this.offset;
+            int n = this.y - this.offset;
+            fill(m, n, m + k, n + l, this.fillColor);
+            this.drawHorizontalLine(m, m + k, n, this.lineColor1);
+            this.drawHorizontalLine(m, m + k, n + l, this.lineColor2);
+            this.drawVerticalLine(m, n, n + l, this.lineColor1);
+            this.drawVerticalLine(m + k, n, n + l, this.lineColor2);
         }
     }
 }

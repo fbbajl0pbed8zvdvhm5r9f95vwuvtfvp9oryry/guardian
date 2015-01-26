@@ -11,30 +11,30 @@ public class BlockPatchFeature extends Feature {
     private Block block;
     private int size;
 
-    public BlockPatchFeature(Block var1, int var2) {
-        this.block = var1;
-        this.size = var2;
+    public BlockPatchFeature(Block block, int i) {
+        this.block = block;
+        this.size = i;
     }
 
     @Override
-    public boolean place(World var1, Random var2, BlockPos var3) {
-        if (var1.getBlockState(var3).getBlock().getMaterial() != Material.WATER) {
+    public boolean place(World world, Random random, BlockPos blockPos) {
+        if (world.getBlockState(blockPos).getBlock().getMaterial() != Material.WATER) {
             return false;
         }
 
-        int var4 = var2.nextInt(this.size - 2) + 2;
-        byte var5 = 2;
+        int i = random.nextInt(this.size - 2) + 2;
+        int j = 2;
 
-        for (int var6 = var3.getX() - var4; var6 <= var3.getX() + var4; var6++) {
-            for (int var7 = var3.getZ() - var4; var7 <= var3.getZ() + var4; var7++) {
-                int var8 = var6 - var3.getX();
-                int var9 = var7 - var3.getZ();
-                if (var8 * var8 + var9 * var9 <= var4 * var4) {
-                    for (int var10 = var3.getY() - var5; var10 <= var3.getY() + var5; var10++) {
-                        BlockPos var11 = new BlockPos(var6, var10, var7);
-                        Block var12 = var1.getBlockState(var11).getBlock();
-                        if (var12 == Blocks.DIRT || var12 == Blocks.GRASS) {
-                            var1.setBlockState(var11, this.block.defaultState(), 2);
+        for (int k = blockPos.getX() - i; k <= blockPos.getX() + i; k++) {
+            for (int l = blockPos.getZ() - i; l <= blockPos.getZ() + i; l++) {
+                int m = k - blockPos.getX();
+                int n = l - blockPos.getZ();
+                if (m * m + n * n <= i * i) {
+                    for (int o = blockPos.getY() - j; o <= blockPos.getY() + j; o++) {
+                        BlockPos blockPos2 = new BlockPos(k, o, l);
+                        Block block = world.getBlockState(blockPos2).getBlock();
+                        if (block == Blocks.DIRT || block == Blocks.GRASS) {
+                            world.setBlockState(blockPos2, this.block.defaultState(), 2);
                         }
                     }
                 }

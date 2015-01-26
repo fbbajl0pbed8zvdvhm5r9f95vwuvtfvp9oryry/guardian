@@ -9,44 +9,44 @@ import net.minecraft.client.sound.system.SoundManager;
 import net.minecraft.resource.Identifier;
 
 @Environment(EnvType.CLIENT)
-public class SoundPool implements SoundContainer {
-    private final List containers = Lists.newArrayList();
+public class SoundPool implements SoundContainer<Sound> {
+    private final List<SoundContainer<Sound>> containers = Lists.newArrayList();
     private final Random random = new Random();
     private final Identifier location;
     private final SoundCategory category;
     private double volumeMultiplier;
     private double pitchMultiplier;
 
-    public SoundPool(Identifier var1, double var2, double var4, SoundCategory var6) {
-        this.location = var1;
-        this.pitchMultiplier = var4;
-        this.volumeMultiplier = var2;
-        this.category = var6;
+    public SoundPool(Identifier identifier, double d, double e, SoundCategory soundCategory) {
+        this.location = identifier;
+        this.pitchMultiplier = e;
+        this.volumeMultiplier = d;
+        this.category = soundCategory;
     }
 
     @Override
     public int getWeight() {
-        int var1 = 0;
+        int i = 0;
 
-        for (SoundContainer var3 : this.containers) {
-            var1 += var3.getWeight();
+        for (SoundContainer<Sound> soundContainer : this.containers) {
+            i += soundContainer.getWeight();
         }
 
-        return var1;
+        return i;
     }
 
     public Sound get() {
-        int var1 = this.getWeight();
-        if (!this.containers.isEmpty() && var1 != 0) {
-            int var2 = this.random.nextInt(var1);
+        int i = this.getWeight();
+        if (!this.containers.isEmpty() && i != 0) {
+            int j = this.random.nextInt(i);
 
-            for (SoundContainer var4 : this.containers) {
-                var2 -= var4.getWeight();
-                if (var2 < 0) {
-                    Sound var5 = (Sound)var4.get();
-                    var5.setVolume(var5.getVolume() * this.volumeMultiplier);
-                    var5.setPitch(var5.getPitch() * this.pitchMultiplier);
-                    return var5;
+            for (SoundContainer<Sound> soundContainer : this.containers) {
+                j -= soundContainer.getWeight();
+                if (j < 0) {
+                    Sound sound = soundContainer.get();
+                    sound.setVolume(sound.getVolume() * this.volumeMultiplier);
+                    sound.setPitch(sound.getPitch() * this.pitchMultiplier);
+                    return sound;
                 }
             }
 
@@ -56,8 +56,8 @@ public class SoundPool implements SoundContainer {
         }
     }
 
-    public void add(SoundContainer var1) {
-        this.containers.add(var1);
+    public void add(SoundContainer<Sound> soundContainer) {
+        this.containers.add(soundContainer);
     }
 
     public Identifier getLocation() {

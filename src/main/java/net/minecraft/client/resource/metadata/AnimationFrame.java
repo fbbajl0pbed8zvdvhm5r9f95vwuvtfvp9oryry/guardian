@@ -8,13 +8,13 @@ public class AnimationFrame {
     private final int index;
     private final int time;
 
-    public AnimationFrame(int var1) {
-        this(var1, -1);
+    public AnimationFrame(int i) {
+        this(i, -1);
     }
 
-    public AnimationFrame(int var1, int var2) {
-        this.index = var1;
-        this.time = var2;
+    public AnimationFrame(int i, int j) {
+        this.index = i;
+        this.time = j;
     }
 
     public boolean isTimeUnknown() {

@@ -22,13 +22,13 @@ public class BatModel extends Model {
         this.textureHeight = 64;
         this.head = new ModelPart(this, 0, 0);
         this.head.addBox(-3.0F, -3.0F, -3.0F, 6, 6, 6);
-        ModelPart var1 = new ModelPart(this, 24, 0);
-        var1.addBox(-4.0F, -6.0F, -2.0F, 3, 4, 1);
-        this.head.addChild(var1);
-        ModelPart var2 = new ModelPart(this, 24, 0);
-        var2.flipped = true;
-        var2.addBox(1.0F, -6.0F, -2.0F, 3, 4, 1);
-        this.head.addChild(var2);
+        ModelPart modelPart = new ModelPart(this, 24, 0);
+        modelPart.addBox(-4.0F, -6.0F, -2.0F, 3, 4, 1);
+        this.head.addChild(modelPart);
+        ModelPart modelPart2 = new ModelPart(this, 24, 0);
+        modelPart2.flipped = true;
+        modelPart2.addBox(1.0F, -6.0F, -2.0F, 3, 4, 1);
+        this.head.addChild(modelPart2);
         this.body = new ModelPart(this, 0, 16);
         this.body.addBox(-3.0F, 4.0F, -3.0F, 6, 12, 6);
         this.body.setTextureCoords(0, 34).addBox(-5.0F, 16.0F, 0.0F, 10, 6, 1);
@@ -51,18 +51,18 @@ public class BatModel extends Model {
     }
 
     @Override
-    public void render(Entity var1, float var2, float var3, float var4, float var5, float var6, float var7) {
-        this.setupAnimation(var2, var3, var4, var5, var6, var7, var1);
-        this.head.render(var7);
-        this.body.render(var7);
+    public void render(Entity entity, float f, float g, float h, float i, float j, float k) {
+        this.setupAnimation(f, g, h, i, j, k, entity);
+        this.head.render(k);
+        this.body.render(k);
     }
 
     @Override
-    public void setupAnimation(float var1, float var2, float var3, float var4, float var5, float var6, Entity var7) {
-        if (((BatEntity)var7).isRoosting()) {
-            float var8 = 180.0F / (float)Math.PI;
-            this.head.rotationX = var5 / (180.0F / (float)Math.PI);
-            this.head.rotationY = (float) Math.PI - var4 / (180.0F / (float)Math.PI);
+    public void setupAnimation(float f, float g, float h, float i, float j, float k, Entity entity) {
+        if (((BatEntity)entity).isRoosting()) {
+            float l = 180.0F / (float)Math.PI;
+            this.head.rotationX = j / (180.0F / (float)Math.PI);
+            this.head.rotationY = (float) Math.PI - i / (180.0F / (float)Math.PI);
             this.head.rotationZ = (float) Math.PI;
             this.head.setPos(0.0F, -2.0F, 0.0F);
             this.rightWing.setPos(-3.0F, 0.0F, 3.0F);
@@ -75,16 +75,16 @@ public class BatModel extends Model {
             this.leftWing.rotationY = -this.rightWing.rotationY;
             this.leftWingTip.rotationY = -this.rightWingTip.rotationY;
         } else {
-            float var9 = 180.0F / (float)Math.PI;
-            this.head.rotationX = var5 / (180.0F / (float)Math.PI);
-            this.head.rotationY = var4 / (180.0F / (float)Math.PI);
+            float m = 180.0F / (float)Math.PI;
+            this.head.rotationX = j / (180.0F / (float)Math.PI);
+            this.head.rotationY = i / (180.0F / (float)Math.PI);
             this.head.rotationZ = 0.0F;
             this.head.setPos(0.0F, 0.0F, 0.0F);
             this.rightWing.setPos(0.0F, 0.0F, 0.0F);
             this.leftWing.setPos(0.0F, 0.0F, 0.0F);
-            this.body.rotationX = (float) (Math.PI / 4) + MathHelper.cos(var3 * 0.1F) * 0.15F;
+            this.body.rotationX = (float) (Math.PI / 4) + MathHelper.cos(h * 0.1F) * 0.15F;
             this.body.rotationY = 0.0F;
-            this.rightWing.rotationY = MathHelper.cos(var3 * 1.3F) * (float) Math.PI * 0.25F;
+            this.rightWing.rotationY = MathHelper.cos(h * 1.3F) * (float) Math.PI * 0.25F;
             this.leftWing.rotationY = -this.rightWing.rotationY;
             this.rightWingTip.rotationY = this.rightWing.rotationY * 0.5F;
             this.leftWingTip.rotationY = -this.rightWing.rotationY * 0.5F;

@@ -9,13 +9,13 @@ import org.lwjgl.opengl.GL11;
 @Environment(EnvType.CLIENT)
 public class GlListRenderChunkList extends RenderChunkList {
     @Override
-    public void render(BlockLayer var1) {
+    public void render(BlockLayer blockLayer) {
         if (this.ready) {
-            for (RenderChunk var3 : this.chunks) {
-                GlListRenderChunk var4 = (GlListRenderChunk)var3;
+            for (RenderChunk renderChunk : this.chunks) {
+                GlListRenderChunk glListRenderChunk = (GlListRenderChunk)renderChunk;
                 GlStateManager.pushMatrix();
-                this.glTranslatefOrigin(var3);
-                GL11.glCallList(var4.getGlList(var1, var4.getCompiledChunk()));
+                this.glTranslatefOrigin(renderChunk);
+                GL11.glCallList(glListRenderChunk.getGlList(blockLayer, glListRenderChunk.getCompiledChunk()));
                 GlStateManager.popMatrix();
             }
 

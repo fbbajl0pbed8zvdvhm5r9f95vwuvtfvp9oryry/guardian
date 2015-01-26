@@ -13,29 +13,29 @@ import net.minecraft.item.ItemStack;
 import net.minecraft.resource.Identifier;
 
 @Environment(EnvType.CLIENT)
-public abstract class AbstractArmorLayer implements EntityRenderLayer {
+public abstract class AbstractArmorLayer<T extends Model> implements EntityRenderLayer<LivingEntity> {
     protected static final Identifier ENCHANTMENT_GLINT_TEXTURE = new Identifier("textures/misc/enchanted_item_glint.png");
-    protected Model innerModel;
-    protected Model outerModel;
-    private final LivingEntityRenderer parent;
+    protected T innerModel;
+    protected T outerModel;
+    private final LivingEntityRenderer<?> parent;
     private float alpha = 1.0F;
     private float red = 1.0F;
     private float green = 1.0F;
     private float blue = 1.0F;
     private boolean hasColor;
-    private static final Map TEXTURE_CACHE = Maps.newHashMap();
+    private static final Map<String, Identifier> TEXTURE_CACHE = Maps.newHashMap();
 
-    public AbstractArmorLayer(LivingEntityRenderer var1) {
-        this.parent = var1;
+    public AbstractArmorLayer(LivingEntityRenderer<?> livingEntityRenderer) {
+        this.parent = livingEntityRenderer;
         this.hideAll();
     }
 
     @Override
-    public void render(LivingEntity var1, float var2, float var3, float var4, float var5, float var6, float var7, float var8) {
-        this.renderArmor(var1, var2, var3, var4, var5, var6, var7, var8, 4);
-        this.renderArmor(var1, var2, var3, var4, var5, var6, var7, var8, 3);
-        this.renderArmor(var1, var2, var3, var4, var5, var6, var7, var8, 2);
-        this.renderArmor(var1, var2, var3, var4, var5, var6, var7, var8, 1);
+    public void render(LivingEntity livingEntity, float f, float g, float h, float i, float j, float k, float l) {
+        this.renderArmor(livingEntity, f, g, h, i, j, k, l, 4);
+        this.renderArmor(livingEntity, f, g, h, i, j, k, l, 3);
+        this.renderArmor(livingEntity, f, g, h, i, j, k, l, 2);
+        this.renderArmor(livingEntity, f, g, h, i, j, k, l, 1);
     }
 
     @Override
@@ -43,73 +43,73 @@ public abstract class AbstractArmorLayer implements EntityRenderLayer {
         return false;
     }
 
-    private void renderArmor(LivingEntity var1, float var2, float var3, float var4, float var5, float var6, float var7, float var8, int var9) {
-        ItemStack var10 = this.getArmor(var1, var9);
-        if (var10 != null && var10.getItem() instanceof ArmorItem) {
-            ArmorItem var11 = (ArmorItem)var10.getItem();
-            Model var12 = this.getModel(var9);
-            var12.copyPropertiesFrom(this.parent.getModel());
-            var12.prepare(var1, var2, var3, var4);
-            this.setVisible(var12, var9);
-            boolean var13 = this.usesInnerModel(var9);
-            this.parent.bindTexture(this.getArmorTexture(var11, var13));
-            switch (var11.getTier()) {
+    private void renderArmor(LivingEntity livingEntity, float f, float g, float h, float i, float j, float k, float l, int m) {
+        ItemStack itemStack = this.getArmor(livingEntity, m);
+        if (itemStack != null && itemStack.getItem() instanceof ArmorItem) {
+            ArmorItem armorItem = (ArmorItem)itemStack.getItem();
+            T model = this.getModel(m);
+            model.copyPropertiesFrom(this.parent.getModel());
+            model.prepare(livingEntity, f, g, h);
+            this.setVisible(model, m);
+            boolean bl = this.usesInnerModel(m);
+            this.parent.bindTexture(this.getArmorTexture(armorItem, bl));
+            switch (armorItem.getTier()) {
                 case CLOTH:
-                    int var14 = var11.getColor(var10);
-                    float var15 = (var14 >> 16 & 0xFF) / 255.0F;
-                    float var16 = (var14 >> 8 & 0xFF) / 255.0F;
-                    float var17 = (var14 & 0xFF) / 255.0F;
-                    GlStateManager.color4f(this.red * var15, this.green * var16, this.blue * var17, this.alpha);
-                    var12.render(var1, var2, var3, var5, var6, var7, var8);
-                    this.parent.bindTexture(this.getArmorTexture(var11, var13, "overlay"));
+                    int n = armorItem.getColor(itemStack);
+                    float o = (n >> 16 & 0xFF) / 255.0F;
+                    float p = (n >> 8 & 0xFF) / 255.0F;
+                    float q = (n & 0xFF) / 255.0F;
+                    GlStateManager.color4f(this.red * o, this.green * p, this.blue * q, this.alpha);
+                    model.render(livingEntity, f, g, i, j, k, l);
+                    this.parent.bindTexture(this.getArmorTexture(armorItem, bl, "overlay"));
                 case CHAIN:
                 case IRON:
                 case GOLD:
                 case DIAMOND:
                     GlStateManager.color4f(this.red, this.green, this.blue, this.alpha);
-                    var12.render(var1, var2, var3, var5, var6, var7, var8);
+                    model.render(livingEntity, f, g, i, j, k, l);
                 default:
-                    if (!this.hasColor && var10.hasEnchantments()) {
-                        this.renderEnchantmentGlint(var1, var12, var2, var3, var4, var5, var6, var7, var8);
+                    if (!this.hasColor && itemStack.hasEnchantments()) {
+                        this.renderEnchantmentGlint(livingEntity, model, f, g, h, i, j, k, l);
                     }
             }
         }
     }
 
-    public ItemStack getArmor(LivingEntity var1, int var2) {
-        return var1.getArmor(var2 - 1);
+    public ItemStack getArmor(LivingEntity livingEntity, int i) {
+        return livingEntity.getArmor(i - 1);
     }
 
-    public Model getModel(int var1) {
-        return this.usesInnerModel(var1) ? this.innerModel : this.outerModel;
+    public T getModel(int i) {
+        return this.usesInnerModel(i) ? this.innerModel : this.outerModel;
     }
 
-    private boolean usesInnerModel(int var1) {
-        return var1 == 2;
+    private boolean usesInnerModel(int i) {
+        return i == 2;
     }
 
-    private void renderEnchantmentGlint(LivingEntity var1, Model var2, float var3, float var4, float var5, float var6, float var7, float var8, float var9) {
-        float var10 = var1.ticks + var5;
+    private void renderEnchantmentGlint(LivingEntity livingEntity, T model, float f, float g, float h, float i, float j, float k, float l) {
+        float m = livingEntity.ticks + h;
         this.parent.bindTexture(ENCHANTMENT_GLINT_TEXTURE);
         GlStateManager.enableBlend();
         GlStateManager.depthFunc(514);
         GlStateManager.depthMask(false);
-        float var11 = 0.5F;
-        GlStateManager.color4f(var11, var11, var11, 1.0F);
+        float n = 0.5F;
+        GlStateManager.color4f(n, n, n, 1.0F);
 
-        for (int var12 = 0; var12 < 2; var12++) {
+        for (int o = 0; o < 2; o++) {
             GlStateManager.disableLighting();
             GlStateManager.blendFunc(768, 1);
-            float var13 = 0.76F;
-            GlStateManager.color4f(0.5F * var13, 0.25F * var13, 0.8F * var13, 1.0F);
+            float p = 0.76F;
+            GlStateManager.color4f(0.5F * p, 0.25F * p, 0.8F * p, 1.0F);
             GlStateManager.matrixMode(5890);
             GlStateManager.loadIdentity();
-            float var14 = 0.33333334F;
-            GlStateManager.scalef(var14, var14, var14);
-            GlStateManager.rotatef(30.0F - var12 * 60.0F, 0.0F, 0.0F, 1.0F);
-            GlStateManager.translatef(0.0F, var10 * (0.001F + var12 * 0.003F) * 20.0F, 0.0F);
+            float q = 0.33333334F;
+            GlStateManager.scalef(q, q, q);
+            GlStateManager.rotatef(30.0F - o * 60.0F, 0.0F, 0.0F, 1.0F);
+            GlStateManager.translatef(0.0F, m * (0.001F + o * 0.003F) * 20.0F, 0.0F);
             GlStateManager.matrixMode(5888);
-            var2.render(var1, var3, var4, var6, var7, var8, var9);
+            model.render(livingEntity, f, g, i, j, k, l);
         }
 
         GlStateManager.matrixMode(5890);
@@ -121,25 +121,25 @@ public abstract class AbstractArmorLayer implements EntityRenderLayer {
         GlStateManager.disableBlend();
     }
 
-    private Identifier getArmorTexture(ArmorItem var1, boolean var2) {
-        return this.getArmorTexture(var1, var2, null);
+    private Identifier getArmorTexture(ArmorItem armorItem, boolean bl) {
+        return this.getArmorTexture(armorItem, bl, null);
     }
 
-    private Identifier getArmorTexture(ArmorItem var1, boolean var2, String var3) {
-        String var4 = String.format(
-            "textures/models/armor/%s_layer_%d%s.png", var1.getTier().getKey(), var2 ? 2 : 1, var3 == null ? "" : String.format("_%s", var3)
+    private Identifier getArmorTexture(ArmorItem armorItem, boolean bl, String string) {
+        String string2 = String.format(
+            "textures/models/armor/%s_layer_%d%s.png", armorItem.getTier().getKey(), bl ? 2 : 1, string == null ? "" : String.format("_%s", string)
         );
-        Identifier var5 = (Identifier)TEXTURE_CACHE.get(var4);
-        if (var5 == null) {
-            var5 = new Identifier(var4);
-            TEXTURE_CACHE.put(var4, var5);
+        Identifier identifier = TEXTURE_CACHE.get(string2);
+        if (identifier == null) {
+            identifier = new Identifier(string2);
+            TEXTURE_CACHE.put(string2, identifier);
         }
 
-        return var5;
+        return identifier;
     }
 
     protected abstract void hideAll();
 
-    protected abstract void setVisible(Model model, int i);
+    protected abstract void setVisible(T model, int i);
 }
 

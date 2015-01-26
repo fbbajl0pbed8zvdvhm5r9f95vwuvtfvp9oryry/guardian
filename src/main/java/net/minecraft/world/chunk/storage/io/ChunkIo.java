@@ -6,15 +6,15 @@ import java.util.List;
 
 public class ChunkIo implements Runnable {
     private static final ChunkIo INSTANCE = new ChunkIo();
-    private List tasks = Collections.synchronizedList(Lists.newArrayList());
+    private List<ChunkIoTask> tasks = Collections.synchronizedList(Lists.newArrayList());
     private volatile long registered;
     private volatile long completed;
     private volatile boolean waiting;
 
     private ChunkIo() {
-        Thread var1 = new Thread(this, "File IO Thread");
-        var1.setPriority(1);
-        var1.start();
+        Thread thread = new Thread(this, "File IO Thread");
+        thread.setPriority(1);
+        thread.start();
     }
 
     public static ChunkIo getInstance() {
@@ -29,38 +29,38 @@ public class ChunkIo implements Runnable {
     }
 
     private void runTasks() {
-        for (int var1 = 0; var1 < this.tasks.size(); var1++) {
-            ChunkIoTask var2 = (ChunkIoTask)this.tasks.get(var1);
-            boolean var3 = var2.run();
-            if (!var3) {
-                this.tasks.remove(var1--);
+        for (int i = 0; i < this.tasks.size(); i++) {
+            ChunkIoTask chunkIoTask = this.tasks.get(i);
+            boolean bl = chunkIoTask.run();
+            if (!bl) {
+                this.tasks.remove(i--);
                 this.completed++;
             }
 
             try {
                 Thread.sleep(this.waiting ? 0L : 10L);
-            } catch (InterruptedException var6) {
-                var6.printStackTrace();
+            } catch (InterruptedException interruptedException) {
+                interruptedException.printStackTrace();
             }
         }
 
         if (this.tasks.isEmpty()) {
             try {
                 Thread.sleep(25L);
-            } catch (InterruptedException var5) {
-                var5.printStackTrace();
+            } catch (InterruptedException interruptedException2) {
+                interruptedException2.printStackTrace();
             }
         }
     }
 
-    public void registerTask(ChunkIoTask var1) {
-        if (!this.tasks.contains(var1)) {
+    public void registerTask(ChunkIoTask chunkIoTask) {
+        if (!this.tasks.contains(chunkIoTask)) {
             this.registered++;
-            this.tasks.add(var1);
+            this.tasks.add(chunkIoTask);
         }
     }
 
-    public void waitUntilFinished() {
+    public void waitUntilFinished() throws InterruptedException {
         this.waiting = true;
 
         while (this.registered != this.completed) {

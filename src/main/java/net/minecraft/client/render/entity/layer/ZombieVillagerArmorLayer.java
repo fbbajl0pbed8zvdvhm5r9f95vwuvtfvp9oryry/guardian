@@ -7,8 +7,8 @@ import net.minecraft.client.render.model.entity.ZombieVillagerModel;
 
 @Environment(EnvType.CLIENT)
 public class ZombieVillagerArmorLayer extends ArmorLayer {
-    public ZombieVillagerArmorLayer(LivingEntityRenderer var1) {
-        super(var1);
+    public ZombieVillagerArmorLayer(LivingEntityRenderer<?> livingEntityRenderer) {
+        super(livingEntityRenderer);
     }
 
     @Override

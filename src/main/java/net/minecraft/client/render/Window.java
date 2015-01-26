@@ -13,21 +13,21 @@ public class Window {
     private int height;
     private int scale;
 
-    public Window(Minecraft var1) {
-        this.width = var1.width;
-        this.height = var1.height;
+    public Window(Minecraft minecraft) {
+        this.width = minecraft.width;
+        this.height = minecraft.height;
         this.scale = 1;
-        boolean var2 = var1.isUnicode();
-        int var3 = var1.options.guiScale;
-        if (var3 == 0) {
-            var3 = 1000;
+        boolean bl = minecraft.isUnicode();
+        int i = minecraft.options.guiScale;
+        if (i == 0) {
+            i = 1000;
         }
 
-        while (this.scale < var3 && this.width / (this.scale + 1) >= 320 && this.height / (this.scale + 1) >= 240) {
+        while (this.scale < i && this.width / (this.scale + 1) >= 320 && this.height / (this.scale + 1) >= 240) {
             this.scale++;
         }
 
-        if (var2 && this.scale % 2 != 0 && this.scale != 1) {
+        if (bl && this.scale % 2 != 0 && this.scale != 1) {
             this.scale--;
         }
 

@@ -2,6 +2,7 @@ package net.minecraft.client.entity.particle;
 
 import net.fabricmc.api.EnvType;
 import net.fabricmc.api.Environment;
+import net.minecraft.block.Blocks;
 import net.minecraft.client.Minecraft;
 import net.minecraft.client.render.vertex.BufferBuilder;
 import net.minecraft.entity.Entity;
@@ -10,9 +11,9 @@ import net.minecraft.world.World;
 
 @Environment(EnvType.CLIENT)
 public class BarrierParticle extends Particle {
-    protected BarrierParticle(World var1, double var2, double var4, double var6, Item var8) {
-        super(var1, var2, var4, var6, 0.0, 0.0, 0.0);
-        this.setTexture(Minecraft.getInstance().getItemRenderer().getModelShaper().getParticleIcon(var8));
+    protected BarrierParticle(World world, double d, double e, double f, Item item) {
+        super(world, d, e, f, 0.0, 0.0, 0.0);
+        this.setTexture(Minecraft.getInstance().getItemRenderer().getModelShaper().getParticleIcon(item));
         this.red = this.green = this.blue = 1.0F;
         this.velocityX = this.velocityY = this.velocityZ = 0.0;
         this.gravity = 0.0F;
@@ -25,20 +26,46 @@ public class BarrierParticle extends Particle {
     }
 
     @Override
-    public void render(BufferBuilder var1, Entity var2, float var3, float var4, float var5, float var6, float var7, float var8) {
-        float var9 = this.sprite.getUMin();
-        float var10 = this.sprite.getUMax();
-        float var11 = this.sprite.getVMin();
-        float var12 = this.sprite.getVMax();
-        float var13 = (float)(this.lastX + (this.x - this.lastX) * var3 - lerpCameraX);
-        float var14 = (float)(this.lastY + (this.y - this.lastY) * var3 - lerpCameraY);
-        float var15 = (float)(this.lastZ + (this.z - this.lastZ) * var3 - lerpCameraZ);
-        var1.color(this.red, this.green, this.blue);
-        float var16 = 0.5F;
-        var1.vertex(var13 - var4 * var16 - var7 * var16, var14 - var5 * var16, var15 - var6 * var16 - var8 * var16, var10, var12);
-        var1.vertex(var13 - var4 * var16 + var7 * var16, var14 + var5 * var16, var15 - var6 * var16 + var8 * var16, var10, var11);
-        var1.vertex(var13 + var4 * var16 + var7 * var16, var14 + var5 * var16, var15 + var6 * var16 + var8 * var16, var9, var11);
-        var1.vertex(var13 + var4 * var16 - var7 * var16, var14 - var5 * var16, var15 + var6 * var16 - var8 * var16, var9, var12);
+    public void render(BufferBuilder bufferBuilder, Entity entity, float f, float g, float h, float i, float j, float k) {
+        float l = this.sprite.getUMin();
+        float m = this.sprite.getUMax();
+        float n = this.sprite.getVMin();
+        float o = this.sprite.getVMax();
+        float p = 0.5F;
+        float q = (float)(this.lastX + (this.x - this.lastX) * f - lerpCameraX);
+        float r = (float)(this.lastY + (this.y - this.lastY) * f - lerpCameraY);
+        float s = (float)(this.lastZ + (this.z - this.lastZ) * f - lerpCameraZ);
+        int t = this.getLightLevel(f);
+        int u = t >> 16 & 65535;
+        int v = t & 65535;
+        bufferBuilder.vertex(q - g * 0.5F - j * 0.5F, r - h * 0.5F, s - i * 0.5F - k * 0.5F)
+            .texture(m, o)
+            .color(this.red, this.green, this.blue, 1.0F)
+            .texture(u, v)
+            .nextVertex();
+        bufferBuilder.vertex(q - g * 0.5F + j * 0.5F, r + h * 0.5F, s - i * 0.5F + k * 0.5F)
+            .texture(m, n)
+            .color(this.red, this.green, this.blue, 1.0F)
+            .texture(u, v)
+            .nextVertex();
+        bufferBuilder.vertex(q + g * 0.5F + j * 0.5F, r + h * 0.5F, s + i * 0.5F + k * 0.5F)
+            .texture(l, n)
+            .color(this.red, this.green, this.blue, 1.0F)
+            .texture(u, v)
+            .nextVertex();
+        bufferBuilder.vertex(q + g * 0.5F - j * 0.5F, r - h * 0.5F, s + i * 0.5F - k * 0.5F)
+            .texture(l, o)
+            .color(this.red, this.green, this.blue, 1.0F)
+            .texture(u, v)
+            .nextVertex();
+    }
+
+    @Environment(EnvType.CLIENT)
+    public static class Factory implements ParticleFactory {
+        @Override
+        public Particle create(int i, World world, double d, double e, double f, double g, double h, double j, int... is) {
+            return new BarrierParticle(world, d, e, f, Item.byBlock(Blocks.BARRIER));
+        }
     }
 }
 

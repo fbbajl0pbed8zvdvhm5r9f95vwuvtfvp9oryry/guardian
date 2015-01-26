@@ -6,14 +6,22 @@ import com.google.common.collect.Maps;
 import com.google.common.io.Files;
 import com.google.gson.Gson;
 import com.google.gson.GsonBuilder;
+import com.google.gson.JsonDeserializationContext;
+import com.google.gson.JsonDeserializer;
+import com.google.gson.JsonElement;
 import com.google.gson.JsonObject;
+import com.google.gson.JsonParseException;
+import com.google.gson.JsonSerializationContext;
+import com.google.gson.JsonSerializer;
 import java.io.BufferedReader;
 import java.io.BufferedWriter;
 import java.io.File;
+import java.io.FileNotFoundException;
 import java.io.IOException;
 import java.lang.reflect.ParameterizedType;
-import java.util.ArrayList;
+import java.lang.reflect.Type;
 import java.util.Collection;
+import java.util.List;
 import java.util.Map;
 import net.fabricmc.api.EnvType;
 import net.fabricmc.api.Environment;
@@ -21,27 +29,42 @@ import org.apache.commons.io.IOUtils;
 import org.apache.logging.log4j.LogManager;
 import org.apache.logging.log4j.Logger;
 
-public class StoredUserList {
+public class StoredUserList<K, V extends StoredUserEntry<K>> {
     protected static final Logger LOGGER = LogManager.getLogger();
     protected final Gson gson;
     private final File file;
-    private final Map users = Maps.newHashMap();
+    private final Map<String, V> users = Maps.newHashMap();
     private boolean enabled = true;
-    private static final ParameterizedType ENTRY_TYPE = new StoredUserList__44572668();
+    private static final ParameterizedType ENTRY_TYPE = new ParameterizedType() {
+        @Override
+        public Type[] getActualTypeArguments() {
+            return new Type[]{StoredUserEntry.class};
+        }
 
-    public StoredUserList(File var1) {
-        this.file = var1;
-        GsonBuilder var2 = new GsonBuilder().setPrettyPrinting();
-        var2.registerTypeHierarchyAdapter(StoredUserEntry.class, new StoredUserList__Serializer(this, null));
-        this.gson = var2.create();
+        @Override
+        public Type getRawType() {
+            return List.class;
+        }
+
+        @Override
+        public Type getOwnerType() {
+            return null;
+        }
+    };
+
+    public StoredUserList(File file) {
+        this.file = file;
+        GsonBuilder gsonBuilder = new GsonBuilder().setPrettyPrinting();
+        gsonBuilder.registerTypeHierarchyAdapter(StoredUserEntry.class, new StoredUserList.Serializer());
+        this.gson = gsonBuilder.create();
     }
 
     public boolean isEnabled() {
         return this.enabled;
     }
 
-    public void setEnabled(boolean var1) {
-        this.enabled = var1;
+    public void setEnabled(boolean bl) {
+        this.enabled = bl;
     }
 
     @Environment(EnvType.SERVER)
@@ -49,18 +72,18 @@ public class StoredUserList {
         return this.file;
     }
 
-    public StoredUserEntry get(Object var1) {
+    public V get(K object) {
         this.removeExpiredEntries();
-        return (StoredUserEntry)this.users.get(this.getKey(var1));
+        return this.users.get(this.getKey(object));
     }
 
-    public void add(StoredUserEntry var1) {
-        this.users.put(this.getKey(var1.getUser()), var1);
+    public void add(V storedUserEntry) {
+        this.users.put(this.getKey(storedUserEntry.getUser()), storedUserEntry);
 
         try {
             this.save();
-        } catch (IOException var3) {
-            LOGGER.warn("Could not save the list after adding a user.", var3);
+        } catch (IOException iOException) {
+            LOGGER.warn("Could not save the list after adding a user.", iOException);
         }
     }
 
@@ -68,18 +91,18 @@ public class StoredUserList {
         return this.users.keySet().toArray(new String[this.users.size()]);
     }
 
-    public void remove(Object var1) {
-        this.users.remove(this.getKey(var1));
+    public void remove(K object) {
+        this.users.remove(this.getKey(object));
 
         try {
             this.save();
-        } catch (IOException var3) {
-            LOGGER.warn("Could not save the list after removing a user.", var3);
+        } catch (IOException iOException) {
+            LOGGER.warn("Could not save the list after removing a user.", iOException);
         }
     }
 
-    protected boolean contains(Object var1) {
-        return this.users.containsKey(this.getKey(var1));
+    protected boolean contains(K object) {
+        return this.users.containsKey(this.getKey(object));
     }
 
     @Environment(EnvType.SERVER)
@@ -87,64 +110,84 @@ public class StoredUserList {
         return this.users.size() < 1;
     }
 
-    protected String getKey(Object var1) {
-        return var1.toString();
+    protected String getKey(K object) {
+        return object.toString();
     }
 
-    protected StoredUserEntry deserialize(JsonObject var1) {
-        return new StoredUserEntry((Object)null, var1);
+    protected StoredUserEntry<K> deserialize(JsonObject jsonObject) {
+        return new StoredUserEntry<>(null, jsonObject);
     }
 
     private void removeExpiredEntries() {
-        ArrayList var1 = Lists.newArrayList();
+        List<K> list = Lists.newArrayList();
 
-        for (StoredUserEntry var3 : this.users.values()) {
-            if (var3.hasExpired()) {
-                var1.add(var3.getUser());
+        for (V storedUserEntry : this.users.values()) {
+            if (storedUserEntry.hasExpired()) {
+                list.add(storedUserEntry.getUser());
             }
         }
 
-        for (Object var5 : var1) {
-            this.users.remove(var5);
+        for (K object : list) {
+            this.users.remove(object);
         }
     }
 
-    public void save() {
-        Collection var1 = this.users.values();
-        String var2 = this.gson.toJson(var1);
-        BufferedWriter var3 = null;
+    public void save() throws IOException {
+        Collection<V> collection = this.users.values();
+        String string = this.gson.toJson(collection);
+        BufferedWriter bufferedWriter = null;
 
         try {
-            var3 = Files.newWriter(this.file, Charsets.UTF_8);
-            var3.write(var2);
+            bufferedWriter = Files.newWriter(this.file, Charsets.UTF_8);
+            bufferedWriter.write(string);
         } finally {
-            IOUtils.closeQuietly(var3);
+            IOUtils.closeQuietly(bufferedWriter);
         }
     }
 
-    protected Map getEntries() {
+    protected Map<String, V> getEntries() {
         return this.users;
     }
 
     @Environment(EnvType.SERVER)
-    public void load() {
-        Object var1 = null;
-        BufferedReader var2 = null;
+    public void load() throws FileNotFoundException {
+        Collection<StoredUserEntry<K>> collection = null;
+        BufferedReader bufferedReader = null;
 
         try {
-            var2 = Files.newReader(this.file, Charsets.UTF_8);
-            var1 = (Collection)this.gson.fromJson(var2, ENTRY_TYPE);
+            bufferedReader = Files.newReader(this.file, Charsets.UTF_8);
+            collection = this.gson.fromJson(bufferedReader, ENTRY_TYPE);
         } finally {
-            IOUtils.closeQuietly(var2);
+            IOUtils.closeQuietly(bufferedReader);
         }
 
-        if (var1 != null) {
+        if (collection != null) {
             this.users.clear();
 
-            for (StoredUserEntry var4 : var1) {
-                if (var4.getUser() != null) {
-                    this.users.put(this.getKey(var4.getUser()), var4);
+            for (StoredUserEntry<K> storedUserEntry : collection) {
+                if (storedUserEntry.getUser() != null) {
+                    this.users.put(this.getKey(storedUserEntry.getUser()), (V)storedUserEntry);
                 }
+            }
+        }
+    }
+
+    class Serializer implements JsonDeserializer<StoredUserEntry<K>>, JsonSerializer<StoredUserEntry<K>> {
+        private Serializer() {
+        }
+
+        public JsonElement serialize(StoredUserEntry<K> storedUserEntry, Type type, JsonSerializationContext jsonSerializationContext) {
+            JsonObject jsonObject = new JsonObject();
+            storedUserEntry.serialize(jsonObject);
+            return jsonObject;
+        }
+
+        public StoredUserEntry<K> deserialize(JsonElement jsonElement, Type type, JsonDeserializationContext jsonDeserializationContext) throws JsonParseException {
+            if (jsonElement.isJsonObject()) {
+                JsonObject jsonObject = jsonElement.getAsJsonObject();
+                return StoredUserList.this.deserialize(jsonObject);
+            } else {
+                return null;
             }
         }
     }

@@ -14,88 +14,86 @@ public class ServerWorldEventListener implements WorldEventListener {
     private MinecraftServer server;
     private ServerWorld world;
 
-    public ServerWorldEventListener(MinecraftServer var1, ServerWorld var2) {
-        this.server = var1;
-        this.world = var2;
+    public ServerWorldEventListener(MinecraftServer minecraftServer, ServerWorld serverWorld) {
+        this.server = minecraftServer;
+        this.world = serverWorld;
     }
 
     @Override
-    public void addParticle(int var1, boolean var2, double var3, double var5, double var7, double var9, double var11, double var13, int... var15) {
+    public void addParticle(int i, boolean bl, double d, double e, double f, double g, double h, double j, int... is) {
     }
 
     @Override
-    public void notifyEntityAdded(Entity var1) {
-        this.world.getEntityMap().onEntityAdded(var1);
+    public void notifyEntityAdded(Entity entity) {
+        this.world.getEntityMap().onEntityAdded(entity);
     }
 
     @Override
-    public void notifyEntityRemoved(Entity var1) {
-        this.world.getEntityMap().onEntityRemoved(var1);
-        this.world.getScoreboard().onEntityRemoved(var1);
+    public void notifyEntityRemoved(Entity entity) {
+        this.world.getEntityMap().onEntityRemoved(entity);
+        this.world.getScoreboard().onEntityRemoved(entity);
     }
 
     @Override
-    public void playSound(String var1, double var2, double var4, double var6, float var8, float var9) {
+    public void playSound(String string, double d, double e, double f, float g, float h) {
+        this.server
+            .getPlayerManager()
+            .sendPacket(d, e, f, g > 1.0F ? 16.0F * g : 16.0, this.world.dimension.getId(), new SoundEventS2CPacket(string, d, e, f, g, h));
+    }
+
+    @Override
+    public void playSound(PlayerEntity playerEntity, String string, double d, double e, double f, float g, float h) {
+        this.server
+            .getPlayerManager()
+            .sendPacket(playerEntity, d, e, f, g > 1.0F ? 16.0F * g : 16.0, this.world.dimension.getId(), new SoundEventS2CPacket(string, d, e, f, g, h));
+    }
+
+    @Override
+    public void notifyRegionChanged(int i, int j, int k, int l, int m, int n) {
+    }
+
+    @Override
+    public void notifyBlockChanged(BlockPos blockPos) {
+        this.world.getChunkMap().onBlockChanged(blockPos);
+    }
+
+    @Override
+    public void notifyLightChanged(BlockPos blockPos) {
+    }
+
+    @Override
+    public void playRecordMusic(String string, BlockPos blockPos) {
+    }
+
+    @Override
+    public void doEvent(PlayerEntity playerEntity, int i, BlockPos blockPos, int j) {
         this.server
             .getPlayerManager()
             .sendPacket(
-                var2, var4, var6, var8 > 1.0F ? 16.0F * var8 : 16.0, this.world.dimension.getId(), new SoundEventS2CPacket(var1, var2, var4, var6, var8, var9)
-            );
-    }
-
-    @Override
-    public void playSound(PlayerEntity var1, String var2, double var3, double var5, double var7, float var9, float var10) {
-        this.server
-            .getPlayerManager()
-            .sendPacket(
-                var1,
-                var3,
-                var5,
-                var7,
-                var9 > 1.0F ? 16.0F * var9 : 16.0,
+                playerEntity,
+                blockPos.getX(),
+                blockPos.getY(),
+                blockPos.getZ(),
+                64.0,
                 this.world.dimension.getId(),
-                new SoundEventS2CPacket(var2, var3, var5, var7, var9, var10)
+                new WorldEventS2CPacket(i, blockPos, j, false)
             );
     }
 
     @Override
-    public void notifyRegionChanged(int var1, int var2, int var3, int var4, int var5, int var6) {
+    public void doGlobalEvent(int i, BlockPos blockPos, int j) {
+        this.server.getPlayerManager().sendPacket(new WorldEventS2CPacket(i, blockPos, j, true));
     }
 
     @Override
-    public void notifyBlockChanged(BlockPos var1) {
-        this.world.getChunkMap().onBlockChanged(var1);
-    }
-
-    @Override
-    public void notifyLightChanged(BlockPos var1) {
-    }
-
-    @Override
-    public void playRecordMusic(String var1, BlockPos var2) {
-    }
-
-    @Override
-    public void doEvent(PlayerEntity var1, int var2, BlockPos var3, int var4) {
-        this.server
-            .getPlayerManager()
-            .sendPacket(var1, var3.getX(), var3.getY(), var3.getZ(), 64.0, this.world.dimension.getId(), new WorldEventS2CPacket(var2, var3, var4, false));
-    }
-
-    @Override
-    public void doGlobalEvent(int var1, BlockPos var2, int var3) {
-        this.server.getPlayerManager().sendPacket(new WorldEventS2CPacket(var1, var2, var3, true));
-    }
-
-    @Override
-    public void updateBlockMiningProgress(int var1, BlockPos var2, int var3) {
-        for (ServerPlayerEntity var5 : this.server.getPlayerManager().getAll()) {
-            if (var5 != null && var5.world == this.world && var5.getNetworkId() != var1) {
-                double var6 = var2.getX() - var5.x;
-                double var8 = var2.getY() - var5.y;
-                double var10 = var2.getZ() - var5.z;
-                if (var6 * var6 + var8 * var8 + var10 * var10 < 1024.0) {
-                    var5.networkHandler.sendPacket(new BlockMiningProgressS2CPacket(var1, var2, var3));
+    public void updateBlockMiningProgress(int i, BlockPos blockPos, int j) {
+        for (ServerPlayerEntity serverPlayerEntity : this.server.getPlayerManager().getAll()) {
+            if (serverPlayerEntity != null && serverPlayerEntity.world == this.world && serverPlayerEntity.getNetworkId() != i) {
+                double d = blockPos.getX() - serverPlayerEntity.x;
+                double e = blockPos.getY() - serverPlayerEntity.y;
+                double f = blockPos.getZ() - serverPlayerEntity.z;
+                if (d * d + e * e + f * f < 1024.0) {
+                    serverPlayerEntity.networkHandler.sendPacket(new BlockMiningProgressS2CPacket(i, blockPos, j));
                 }
             }
         }

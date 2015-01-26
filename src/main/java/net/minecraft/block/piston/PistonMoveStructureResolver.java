@@ -1,7 +1,6 @@
 package net.minecraft.block.piston;
 
 import com.google.common.collect.Lists;
-import java.util.ArrayList;
 import java.util.List;
 import net.minecraft.block.Block;
 import net.minecraft.block.Blocks;
@@ -16,27 +15,27 @@ public class PistonMoveStructureResolver {
     private final BlockPos pistonPos;
     private final BlockPos startPos;
     private final Direction moveDir;
-    private final List toMove = Lists.newArrayList();
-    private final List toBreak = Lists.newArrayList();
+    private final List<BlockPos> toMove = Lists.newArrayList();
+    private final List<BlockPos> toBreak = Lists.newArrayList();
 
-    public PistonMoveStructureResolver(World var1, BlockPos var2, Direction var3, boolean var4) {
-        this.world = var1;
-        this.pistonPos = var2;
-        if (var4) {
-            this.moveDir = var3;
-            this.startPos = var2.offset(var3);
+    public PistonMoveStructureResolver(World world, BlockPos blockPos, Direction direction, boolean bl) {
+        this.world = world;
+        this.pistonPos = blockPos;
+        if (bl) {
+            this.moveDir = direction;
+            this.startPos = blockPos.offset(direction);
         } else {
-            this.moveDir = var3.getOpposite();
-            this.startPos = var2.offset(var3, 2);
+            this.moveDir = direction.getOpposite();
+            this.startPos = blockPos.offset(direction, 2);
         }
     }
 
     public boolean resolve() {
         this.toMove.clear();
         this.toBreak.clear();
-        Block var1 = this.world.getBlockState(this.startPos).getBlock();
-        if (!PistonBaseBlock.canMoveBlock(var1, this.world, this.startPos, this.moveDir, false)) {
-            if (var1.getPistonMoveBehavior() != 1) {
+        Block block = this.world.getBlockState(this.startPos).getBlock();
+        if (!PistonBaseBlock.canMoveBlock(block, this.world, this.startPos, this.moveDir, false)) {
+            if (block.getPistonMoveBehavior() != 1) {
                 return false;
             }
 
@@ -47,9 +46,9 @@ public class PistonMoveStructureResolver {
                 return false;
             }
 
-            for (int var2 = 0; var2 < this.toMove.size(); var2++) {
-                BlockPos var3 = (BlockPos)this.toMove.get(var2);
-                if (this.world.getBlockState(var3).getBlock() == Blocks.SLIME && !this.addNeighborColumns(var3)) {
+            for (int i = 0; i < this.toMove.size(); i++) {
+                BlockPos blockPos = this.toMove.get(i);
+                if (this.world.getBlockState(blockPos).getBlock() == Blocks.SLIME && !this.addNeighborColumns(blockPos)) {
                     return false;
                 }
             }
@@ -58,61 +57,61 @@ public class PistonMoveStructureResolver {
         }
     }
 
-    private boolean addColumn(BlockPos var1) {
-        Block var2 = this.world.getBlockState(var1).getBlock();
-        if (var2.getMaterial() == Material.AIR) {
+    private boolean addColumn(BlockPos blockPos) {
+        Block block = this.world.getBlockState(blockPos).getBlock();
+        if (block.getMaterial() == Material.AIR) {
             return true;
         }
 
-        if (!PistonBaseBlock.canMoveBlock(var2, this.world, var1, this.moveDir, false)) {
+        if (!PistonBaseBlock.canMoveBlock(block, this.world, blockPos, this.moveDir, false)) {
             return true;
         }
 
-        if (var1.equals(this.pistonPos)) {
+        if (blockPos.equals(this.pistonPos)) {
             return true;
         }
 
-        if (this.toMove.contains(var1)) {
+        if (this.toMove.contains(blockPos)) {
             return true;
         }
 
-        int var3 = 1;
-        if (var3 + this.toMove.size() > 12) {
+        int i = 1;
+        if (i + this.toMove.size() > 12) {
             return false;
         }
 
-        while (var2 == Blocks.SLIME) {
-            BlockPos var4 = var1.offset(this.moveDir.getOpposite(), var3);
-            var2 = this.world.getBlockState(var4).getBlock();
-            if (var2.getMaterial() == Material.AIR || !PistonBaseBlock.canMoveBlock(var2, this.world, var4, this.moveDir, false) || var4.equals(this.pistonPos)
-                )
-             {
+        while (block == Blocks.SLIME) {
+            BlockPos blockPos2 = blockPos.offset(this.moveDir.getOpposite(), i);
+            block = this.world.getBlockState(blockPos2).getBlock();
+            if (block.getMaterial() == Material.AIR
+                || !PistonBaseBlock.canMoveBlock(block, this.world, blockPos2, this.moveDir, false)
+                || blockPos2.equals(this.pistonPos)) {
                 break;
             }
 
-            if (++var3 + this.toMove.size() > 12) {
+            if (++i + this.toMove.size() > 12) {
                 return false;
             }
         }
 
-        int var11 = 0;
+        int j = 0;
 
-        for (int var5 = var3 - 1; var5 >= 0; var5--) {
-            this.toMove.add(var1.offset(this.moveDir.getOpposite(), var5));
-            var11++;
+        for (int k = i - 1; k >= 0; k--) {
+            this.toMove.add(blockPos.offset(this.moveDir.getOpposite(), k));
+            j++;
         }
 
-        int var12 = 1;
+        int l = 1;
 
         while (true) {
-            BlockPos var6 = var1.offset(this.moveDir, var12);
-            int var7 = this.toMove.indexOf(var6);
-            if (var7 > -1) {
-                this.insertColumn(var11, var7);
+            BlockPos blockPos3 = blockPos.offset(this.moveDir, l);
+            int m = this.toMove.indexOf(blockPos3);
+            if (m > -1) {
+                this.insertColumn(j, m);
 
-                for (int var8 = 0; var8 <= var7 + var11; var8++) {
-                    BlockPos var9 = (BlockPos)this.toMove.get(var8);
-                    if (this.world.getBlockState(var9).getBlock() == Blocks.SLIME && !this.addNeighborColumns(var9)) {
+                for (int n = 0; n <= m + j; n++) {
+                    BlockPos blockPos4 = this.toMove.get(n);
+                    if (this.world.getBlockState(blockPos4).getBlock() == Blocks.SLIME && !this.addNeighborColumns(blockPos4)) {
                         return false;
                     }
                 }
@@ -120,17 +119,17 @@ public class PistonMoveStructureResolver {
                 return true;
             }
 
-            var2 = this.world.getBlockState(var6).getBlock();
-            if (var2.getMaterial() == Material.AIR) {
+            block = this.world.getBlockState(blockPos3).getBlock();
+            if (block.getMaterial() == Material.AIR) {
                 return true;
             }
 
-            if (!PistonBaseBlock.canMoveBlock(var2, this.world, var6, this.moveDir, true) || var6.equals(this.pistonPos)) {
+            if (!PistonBaseBlock.canMoveBlock(block, this.world, blockPos3, this.moveDir, true) || blockPos3.equals(this.pistonPos)) {
                 return false;
             }
 
-            if (var2.getPistonMoveBehavior() == 1) {
-                this.toBreak.add(var6);
+            if (block.getPistonMoveBehavior() == 1) {
+                this.toBreak.add(blockPos3);
                 return true;
             }
 
@@ -138,28 +137,28 @@ public class PistonMoveStructureResolver {
                 return false;
             }
 
-            this.toMove.add(var6);
-            var11++;
-            var12++;
+            this.toMove.add(blockPos3);
+            j++;
+            l++;
         }
     }
 
-    private void insertColumn(int var1, int var2) {
-        ArrayList var3 = Lists.newArrayList();
-        ArrayList var4 = Lists.newArrayList();
-        ArrayList var5 = Lists.newArrayList();
-        var3.addAll(this.toMove.subList(0, var2));
-        var4.addAll(this.toMove.subList(this.toMove.size() - var1, this.toMove.size()));
-        var5.addAll(this.toMove.subList(var2, this.toMove.size() - var1));
+    private void insertColumn(int i, int j) {
+        List<BlockPos> list = Lists.newArrayList();
+        List<BlockPos> list2 = Lists.newArrayList();
+        List<BlockPos> list3 = Lists.newArrayList();
+        list.addAll(this.toMove.subList(0, j));
+        list2.addAll(this.toMove.subList(this.toMove.size() - i, this.toMove.size()));
+        list3.addAll(this.toMove.subList(j, this.toMove.size() - i));
         this.toMove.clear();
-        this.toMove.addAll(var3);
-        this.toMove.addAll(var4);
-        this.toMove.addAll(var5);
+        this.toMove.addAll(list);
+        this.toMove.addAll(list2);
+        this.toMove.addAll(list3);
     }
 
-    private boolean addNeighborColumns(BlockPos var1) {
-        for (Direction var5 : Direction.values()) {
-            if (var5.getAxis() != this.moveDir.getAxis() && !this.addColumn(var1.offset(var5))) {
+    private boolean addNeighborColumns(BlockPos blockPos) {
+        for (Direction direction : Direction.values()) {
+            if (direction.getAxis() != this.moveDir.getAxis() && !this.addColumn(blockPos.offset(direction))) {
                 return false;
             }
         }
@@ -167,11 +166,11 @@ public class PistonMoveStructureResolver {
         return true;
     }
 
-    public List getToMove() {
+    public List<BlockPos> getToMove() {
         return this.toMove;
     }
 
-    public List getToBreak() {
+    public List<BlockPos> getToBreak() {
         return this.toBreak;
     }
 }

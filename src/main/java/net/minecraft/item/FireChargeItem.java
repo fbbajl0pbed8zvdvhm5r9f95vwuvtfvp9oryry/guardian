@@ -13,25 +13,30 @@ public class FireChargeItem extends Item {
     }
 
     @Override
-    public boolean useOn(ItemStack var1, PlayerEntity var2, World var3, BlockPos var4, Direction var5, float var6, float var7, float var8) {
-        if (var3.isClient) {
+    public boolean useOn(ItemStack itemStack, PlayerEntity playerEntity, World world, BlockPos blockPos, Direction direction, float f, float g, float h) {
+        if (world.isClient) {
             return true;
         }
 
-        var4 = var4.offset(var5);
-        if (!var2.canUseItemOn(var4, var5, var1)) {
+        blockPos = blockPos.offset(direction);
+        if (!playerEntity.canUseItemOn(blockPos, direction, itemStack)) {
             return false;
         }
 
-        if (var3.getBlockState(var4).getBlock().getMaterial() == Material.AIR) {
-            var3.playSound(
-                var4.getX() + 0.5, var4.getY() + 0.5, var4.getZ() + 0.5, "item.fireCharge.use", 1.0F, (random.nextFloat() - random.nextFloat()) * 0.2F + 1.0F
+        if (world.getBlockState(blockPos).getBlock().getMaterial() == Material.AIR) {
+            world.playSound(
+                blockPos.getX() + 0.5,
+                blockPos.getY() + 0.5,
+                blockPos.getZ() + 0.5,
+                "item.fireCharge.use",
+                1.0F,
+                (random.nextFloat() - random.nextFloat()) * 0.2F + 1.0F
             );
-            var3.setBlockState(var4, Blocks.FIRE.defaultState());
+            world.setBlockState(blockPos, Blocks.FIRE.defaultState());
         }
 
-        if (!var2.abilities.creativeMode) {
-            var1.size--;
+        if (!playerEntity.abilities.creativeMode) {
+            itemStack.size--;
         }
 
         return true;

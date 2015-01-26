@@ -29,13 +29,13 @@ public class Particle extends Entity {
     public static double lerpCameraY;
     public static double lerpCameraZ;
 
-    protected Particle(World var1, double var2, double var4, double var6) {
-        super(var1);
+    protected Particle(World world, double d, double e, double f) {
+        super(world);
         this.setSize(0.2F, 0.2F);
-        this.setPosition(var2, var4, var6);
-        this.prevX = this.lastX = var2;
-        this.prevY = this.lastY = var4;
-        this.prevZ = this.lastZ = var6;
+        this.setPosition(d, e, f);
+        this.prevX = this.lastX = d;
+        this.prevY = this.lastY = e;
+        this.prevZ = this.lastZ = f;
         this.red = this.green = this.blue = 1.0F;
         this.offsetU = this.random.nextFloat() * 3.0F;
         this.offsetV = this.random.nextFloat() * 3.0F;
@@ -44,45 +44,45 @@ public class Particle extends Entity {
         this.age = 0;
     }
 
-    public Particle(World var1, double var2, double var4, double var6, double var8, double var10, double var12) {
-        this(var1, var2, var4, var6);
-        this.velocityX = var8 + (Math.random() * 2.0 - 1.0) * 0.4F;
-        this.velocityY = var10 + (Math.random() * 2.0 - 1.0) * 0.4F;
-        this.velocityZ = var12 + (Math.random() * 2.0 - 1.0) * 0.4F;
-        float var14 = (float)(Math.random() + Math.random() + 1.0) * 0.15F;
-        float var15 = MathHelper.sqrt(this.velocityX * this.velocityX + this.velocityY * this.velocityY + this.velocityZ * this.velocityZ);
-        this.velocityX = this.velocityX / var15 * var14 * 0.4F;
-        this.velocityY = this.velocityY / var15 * var14 * 0.4F + 0.1F;
-        this.velocityZ = this.velocityZ / var15 * var14 * 0.4F;
+    public Particle(World world, double d, double e, double f, double g, double h, double i) {
+        this(world, d, e, f);
+        this.velocityX = g + (Math.random() * 2.0 - 1.0) * 0.4F;
+        this.velocityY = h + (Math.random() * 2.0 - 1.0) * 0.4F;
+        this.velocityZ = i + (Math.random() * 2.0 - 1.0) * 0.4F;
+        float j = (float)(Math.random() + Math.random() + 1.0) * 0.15F;
+        float k = MathHelper.sqrt(this.velocityX * this.velocityX + this.velocityY * this.velocityY + this.velocityZ * this.velocityZ);
+        this.velocityX = this.velocityX / k * j * 0.4F;
+        this.velocityY = this.velocityY / k * j * 0.4F + 0.1F;
+        this.velocityZ = this.velocityZ / k * j * 0.4F;
     }
 
-    public Particle multiplyVelocity(float var1) {
-        this.velocityX *= var1;
-        this.velocityY = (this.velocityY - 0.1F) * var1 + 0.1F;
-        this.velocityZ *= var1;
+    public Particle multiplyVelocity(float f) {
+        this.velocityX *= f;
+        this.velocityY = (this.velocityY - 0.1F) * f + 0.1F;
+        this.velocityZ *= f;
         return this;
     }
 
-    public Particle multiplySize(float var1) {
-        this.setSize(0.2F * var1, 0.2F * var1);
-        this.size *= var1;
+    public Particle multiplySize(float f) {
+        this.setSize(0.2F * f, 0.2F * f);
+        this.size *= f;
         return this;
     }
 
-    public void setColor(float var1, float var2, float var3) {
-        this.red = var1;
-        this.green = var2;
-        this.blue = var3;
+    public void setColor(float f, float g, float h) {
+        this.red = f;
+        this.green = g;
+        this.blue = h;
     }
 
-    public void setAlpha(float var1) {
-        if (this.alpha == 1.0F && var1 < 1.0F) {
+    public void setAlpha(float f) {
+        if (this.alpha == 1.0F && f < 1.0F) {
             Minecraft.getInstance().particleManager.setTranslucent(this);
-        } else if (this.alpha < 1.0F && var1 == 1.0F) {
+        } else if (this.alpha < 1.0F && f == 1.0F) {
             Minecraft.getInstance().particleManager.setOpaque(this);
         }
 
-        this.alpha = var1;
+        this.alpha = f;
     }
 
     public float getRed() {
@@ -130,27 +130,45 @@ public class Particle extends Entity {
         }
     }
 
-    public void render(BufferBuilder var1, Entity var2, float var3, float var4, float var5, float var6, float var7, float var8) {
-        float var9 = this.spriteRow / 16.0F;
-        float var10 = var9 + 0.0624375F;
-        float var11 = this.spriteColumn / 16.0F;
-        float var12 = var11 + 0.0624375F;
-        float var13 = 0.1F * this.size;
+    public void render(BufferBuilder bufferBuilder, Entity entity, float f, float g, float h, float i, float j, float k) {
+        float l = this.spriteRow / 16.0F;
+        float m = l + 0.0624375F;
+        float n = this.spriteColumn / 16.0F;
+        float o = n + 0.0624375F;
+        float p = 0.1F * this.size;
         if (this.sprite != null) {
-            var9 = this.sprite.getUMin();
-            var10 = this.sprite.getUMax();
-            var11 = this.sprite.getVMin();
-            var12 = this.sprite.getVMax();
+            l = this.sprite.getUMin();
+            m = this.sprite.getUMax();
+            n = this.sprite.getVMin();
+            o = this.sprite.getVMax();
         }
 
-        float var14 = (float)(this.lastX + (this.x - this.lastX) * var3 - lerpCameraX);
-        float var15 = (float)(this.lastY + (this.y - this.lastY) * var3 - lerpCameraY);
-        float var16 = (float)(this.lastZ + (this.z - this.lastZ) * var3 - lerpCameraZ);
-        var1.color(this.red, this.green, this.blue, this.alpha);
-        var1.vertex(var14 - var4 * var13 - var7 * var13, var15 - var5 * var13, var16 - var6 * var13 - var8 * var13, var10, var12);
-        var1.vertex(var14 - var4 * var13 + var7 * var13, var15 + var5 * var13, var16 - var6 * var13 + var8 * var13, var10, var11);
-        var1.vertex(var14 + var4 * var13 + var7 * var13, var15 + var5 * var13, var16 + var6 * var13 + var8 * var13, var9, var11);
-        var1.vertex(var14 + var4 * var13 - var7 * var13, var15 - var5 * var13, var16 + var6 * var13 - var8 * var13, var9, var12);
+        float q = (float)(this.lastX + (this.x - this.lastX) * f - lerpCameraX);
+        float r = (float)(this.lastY + (this.y - this.lastY) * f - lerpCameraY);
+        float s = (float)(this.lastZ + (this.z - this.lastZ) * f - lerpCameraZ);
+        int t = this.getLightLevel(f);
+        int u = t >> 16 & 65535;
+        int v = t & 65535;
+        bufferBuilder.vertex(q - g * p - j * p, r - h * p, s - i * p - k * p)
+            .texture(m, o)
+            .color(this.red, this.green, this.blue, this.alpha)
+            .texture(u, v)
+            .nextVertex();
+        bufferBuilder.vertex(q - g * p + j * p, r + h * p, s - i * p + k * p)
+            .texture(m, n)
+            .color(this.red, this.green, this.blue, this.alpha)
+            .texture(u, v)
+            .nextVertex();
+        bufferBuilder.vertex(q + g * p + j * p, r + h * p, s + i * p + k * p)
+            .texture(l, n)
+            .color(this.red, this.green, this.blue, this.alpha)
+            .texture(u, v)
+            .nextVertex();
+        bufferBuilder.vertex(q + g * p - j * p, r - h * p, s + i * p - k * p)
+            .texture(l, o)
+            .color(this.red, this.green, this.blue, this.alpha)
+            .texture(u, v)
+            .nextVertex();
     }
 
     public int getAtlasType() {
@@ -158,29 +176,29 @@ public class Particle extends Entity {
     }
 
     @Override
-    public void writeCustomNbt(NbtCompound var1) {
+    public void writeCustomNbt(NbtCompound nbtCompound) {
     }
 
     @Override
-    public void readCustomNbt(NbtCompound var1) {
+    public void readCustomNbt(NbtCompound nbtCompound) {
     }
 
-    public void setTexture(TextureAtlasSprite var1) {
-        int var2 = this.getAtlasType();
-        if (var2 == 1) {
-            this.sprite = var1;
+    public void setTexture(TextureAtlasSprite textureAtlasSprite) {
+        int i = this.getAtlasType();
+        if (i == 1) {
+            this.sprite = textureAtlasSprite;
         } else {
             throw new RuntimeException("Invalid call to Particle.setTex, use coordinate methods");
         }
     }
 
-    public void setTextureCoordinates(int var1) {
+    public void setTextureCoordinates(int i) {
         if (this.getAtlasType() != 0) {
             throw new RuntimeException("Invalid call to Particle.setMiscTex");
         }
 
-        this.spriteRow = var1 % 16;
-        this.spriteColumn = var1 / 16;
+        this.spriteRow = i % 16;
+        this.spriteColumn = i / 16;
     }
 
     public void incrementSpriteRow() {

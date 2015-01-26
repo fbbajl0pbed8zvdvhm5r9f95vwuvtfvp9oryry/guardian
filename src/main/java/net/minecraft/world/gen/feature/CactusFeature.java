@@ -7,15 +7,17 @@ import net.minecraft.world.World;
 
 public class CactusFeature extends Feature {
     @Override
-    public boolean place(World var1, Random var2, BlockPos var3) {
-        for (int var4 = 0; var4 < 10; var4++) {
-            BlockPos var5 = var3.add(var2.nextInt(8) - var2.nextInt(8), var2.nextInt(4) - var2.nextInt(4), var2.nextInt(8) - var2.nextInt(8));
-            if (var1.isAir(var5)) {
-                int var6 = 1 + var2.nextInt(var2.nextInt(3) + 1);
+    public boolean place(World world, Random random, BlockPos blockPos) {
+        for (int i = 0; i < 10; i++) {
+            BlockPos blockPos2 = blockPos.add(
+                random.nextInt(8) - random.nextInt(8), random.nextInt(4) - random.nextInt(4), random.nextInt(8) - random.nextInt(8)
+            );
+            if (world.isAir(blockPos2)) {
+                int j = 1 + random.nextInt(random.nextInt(3) + 1);
 
-                for (int var7 = 0; var7 < var6; var7++) {
-                    if (Blocks.CACTUS.canSurvive(var1, var5)) {
-                        var1.setBlockState(var5.up(var7), Blocks.CACTUS.defaultState(), 2);
+                for (int k = 0; k < j; k++) {
+                    if (Blocks.CACTUS.canSurvive(world, blockPos2)) {
+                        world.setBlockState(blockPos2.up(k), Blocks.CACTUS.defaultState(), 2);
                     }
                 }
             }

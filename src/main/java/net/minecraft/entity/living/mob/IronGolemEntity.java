@@ -1,10 +1,11 @@
 package net.minecraft.entity.living.mob;
 
+import com.google.common.base.Predicate;
 import net.fabricmc.api.EnvType;
 import net.fabricmc.api.Environment;
 import net.minecraft.block.Block;
 import net.minecraft.block.Blocks;
-import net.minecraft.block.FlowerBlock__Type;
+import net.minecraft.block.FlowerBlock;
 import net.minecraft.block.material.Material;
 import net.minecraft.block.state.BlockState;
 import net.minecraft.entity.Entity;
@@ -40,8 +41,8 @@ public class IronGolemEntity extends GolemEntity {
     private int attackTicksLeft;
     private int lookingAtVillagerTicksLeft;
 
-    public IronGolemEntity(World var1) {
-        super(var1);
+    public IronGolemEntity(World world) {
+        super(world);
         this.setSize(1.4F, 2.9F);
         ((GroundPathNavigation)this.getNavigation()).setCanSwim(true);
         this.goalSelector.addGoal(1, new MeleeAttackGoal(this, 1.0, true));
@@ -54,7 +55,7 @@ public class IronGolemEntity extends GolemEntity {
         this.goalSelector.addGoal(8, new LookAroundGoal(this));
         this.targetSelector.addGoal(1, new TrackIronGolemTargetGoal(this));
         this.targetSelector.addGoal(2, new RevengeGoal(this, false));
-        this.targetSelector.addGoal(3, new IronGolemEntity__ActiveTargetGoal(this, MobEntity.class, 10, false, true, Monster.VISIBLE_MONSTER_FILTER));
+        this.targetSelector.addGoal(3, new IronGolemEntity.ActiveTargetGoal<>(this, MobEntity.class, 10, false, true, Monster.VISIBLE_MONSTER_FILTER));
     }
 
     @Override
@@ -71,8 +72,8 @@ public class IronGolemEntity extends GolemEntity {
             if (this.village == null) {
                 this.resetVillageRadius();
             } else {
-                BlockPos var1 = this.village.getCenter();
-                this.setVillagePosAndRadius(var1, (int)(this.village.getRadius() * 0.6F));
+                BlockPos blockPos = this.village.getCenter();
+                this.setVillagePosAndRadius(blockPos, (int)(this.village.getRadius() * 0.6F));
             }
         }
 
@@ -87,17 +88,17 @@ public class IronGolemEntity extends GolemEntity {
     }
 
     @Override
-    protected int updateBreathUnderwater(int var1) {
-        return var1;
+    protected int updateBreathUnderwater(int i) {
+        return i;
     }
 
     @Override
-    protected void pushAway(Entity var1) {
-        if (var1 instanceof Monster && !(var1 instanceof CreeperEntity) && this.getRandom().nextInt(20) == 0) {
-            this.setAttackTarget((LivingEntity)var1);
+    protected void pushAway(Entity entity) {
+        if (entity instanceof Monster && !(entity instanceof CreeperEntity) && this.getRandom().nextInt(20) == 0) {
+            this.setAttackTarget((LivingEntity)entity);
         }
 
-        super.pushAway(var1);
+        super.pushAway(entity);
     }
 
     @Override
@@ -112,12 +113,12 @@ public class IronGolemEntity extends GolemEntity {
         }
 
         if (this.velocityX * this.velocityX + this.velocityZ * this.velocityZ > 2.5000003E-7F && this.random.nextInt(5) == 0) {
-            int var1 = MathHelper.floor(this.x);
-            int var2 = MathHelper.floor(this.y - 0.2F);
-            int var3 = MathHelper.floor(this.z);
-            BlockState var4 = this.world.getBlockState(new BlockPos(var1, var2, var3));
-            Block var5 = var4.getBlock();
-            if (var5.getMaterial() != Material.AIR) {
+            int i = MathHelper.floor(this.x);
+            int j = MathHelper.floor(this.y - 0.2F);
+            int k = MathHelper.floor(this.z);
+            BlockState blockState = this.world.getBlockState(new BlockPos(i, j, k));
+            Block block = blockState.getBlock();
+            if (block.getMaterial() != Material.AIR) {
                 this.world
                     .addParticle(
                         ParticleType.BLOCK_CRACK,
@@ -127,57 +128,57 @@ public class IronGolemEntity extends GolemEntity {
                         4.0 * (this.random.nextFloat() - 0.5),
                         0.5,
                         (this.random.nextFloat() - 0.5) * 4.0,
-                        Block.serialize(var4)
+                        Block.serialize(blockState)
                     );
             }
         }
     }
 
     @Override
-    public boolean canAttack(Class var1) {
-        if (this.isPlayerCreated() && PlayerEntity.class.isAssignableFrom(var1)) {
+    public boolean canAttack(Class<? extends LivingEntity> class_) {
+        if (this.isPlayerCreated() && PlayerEntity.class.isAssignableFrom(class_)) {
             return false;
         } else {
-            return var1 == CreeperEntity.class ? false : super.canAttack(var1);
+            return class_ == CreeperEntity.class ? false : super.canAttack(class_);
         }
     }
 
     @Override
-    public void writeCustomNbt(NbtCompound var1) {
-        super.writeCustomNbt(var1);
-        var1.putBoolean("PlayerCreated", this.isPlayerCreated());
+    public void writeCustomNbt(NbtCompound nbtCompound) {
+        super.writeCustomNbt(nbtCompound);
+        nbtCompound.putBoolean("PlayerCreated", this.isPlayerCreated());
     }
 
     @Override
-    public void readCustomNbt(NbtCompound var1) {
-        super.readCustomNbt(var1);
-        this.setPlayerCreated(var1.getBoolean("PlayerCreated"));
+    public void readCustomNbt(NbtCompound nbtCompound) {
+        super.readCustomNbt(nbtCompound);
+        this.setPlayerCreated(nbtCompound.getBoolean("PlayerCreated"));
     }
 
     @Override
-    public boolean tryDamage(Entity var1) {
+    public boolean tryDamage(Entity entity) {
         this.attackTicksLeft = 10;
         this.world.doEntityEvent(this, (byte)4);
-        boolean var2 = var1.takeDamage(DamageSource.mob(this), 7 + this.random.nextInt(15));
-        if (var2) {
-            var1.velocityY += 0.4F;
-            this.damageEntity(this, var1);
+        boolean bl = entity.takeDamage(DamageSource.mob(this), 7 + this.random.nextInt(15));
+        if (bl) {
+            entity.velocityY += 0.4F;
+            this.damageEntity(this, entity);
         }
 
         this.playSound("mob.irongolem.throw", 1.0F, 1.0F);
-        return var2;
+        return bl;
     }
 
     @Environment(EnvType.CLIENT)
     @Override
-    public void doEvent(byte var1) {
-        if (var1 == 4) {
+    public void doEvent(byte b) {
+        if (b == 4) {
             this.attackTicksLeft = 10;
             this.playSound("mob.irongolem.throw", 1.0F, 1.0F);
-        } else if (var1 == 11) {
+        } else if (b == 11) {
             this.lookingAtVillagerTicksLeft = 400;
         } else {
-            super.doEvent(var1);
+            super.doEvent(b);
         }
     }
 
@@ -185,8 +186,8 @@ public class IronGolemEntity extends GolemEntity {
         return this.village;
     }
 
-    public void setLookingAtVillager(boolean var1) {
-        this.lookingAtVillagerTicksLeft = var1 ? 400 : 0;
+    public void setLookingAtVillager(boolean bl) {
+        this.lookingAtVillagerTicksLeft = bl ? 400 : 0;
         this.world.doEntityEvent(this, (byte)11);
     }
 
@@ -206,21 +207,21 @@ public class IronGolemEntity extends GolemEntity {
     }
 
     @Override
-    protected void playStepSound(BlockPos var1, Block var2) {
+    protected void playStepSound(BlockPos blockPos, Block block) {
         this.playSound("mob.irongolem.walk", 1.0F, 1.0F);
     }
 
     @Override
-    protected void dropItems(boolean var1, int var2) {
-        int var3 = this.random.nextInt(3);
+    protected void dropItems(boolean bl, int i) {
+        int j = this.random.nextInt(3);
 
-        for (int var4 = 0; var4 < var3; var4++) {
-            this.dropItem(Item.byBlock(Blocks.RED_FLOWER), 1, FlowerBlock__Type.POPPY.getId());
+        for (int k = 0; k < j; k++) {
+            this.dropItem(Item.byBlock(Blocks.RED_FLOWER), 1, FlowerBlock.Type.POPPY.getId());
         }
 
-        int var6 = 3 + this.random.nextInt(3);
+        int l = 3 + this.random.nextInt(3);
 
-        for (int var5 = 0; var5 < var6; var5++) {
+        for (int m = 0; m < l; m++) {
             this.dropItem(Items.IRON_INGOT, 1);
         }
     }
@@ -233,22 +234,63 @@ public class IronGolemEntity extends GolemEntity {
         return (this.syncedData.getByte(16) & 1) != 0;
     }
 
-    public void setPlayerCreated(boolean var1) {
-        byte var2 = this.syncedData.getByte(16);
-        if (var1) {
-            this.syncedData.update(16, (byte)(var2 | 1));
+    public void setPlayerCreated(boolean bl) {
+        byte b = this.syncedData.getByte(16);
+        if (bl) {
+            this.syncedData.update(16, (byte)(b | 1));
         } else {
-            this.syncedData.update(16, (byte)(var2 & -2));
+            this.syncedData.update(16, (byte)(b & -2));
         }
     }
 
     @Override
-    public void die(DamageSource var1) {
+    public void die(DamageSource damageSource) {
         if (!this.isPlayerCreated() && this.attackingPlayer != null && this.village != null) {
             this.village.updateReputation(this.attackingPlayer.getName(), -5);
         }
 
-        super.die(var1);
+        super.die(damageSource);
+    }
+
+    static class ActiveTargetGoal<T extends LivingEntity> extends net.minecraft.entity.ai.goal.ActiveTargetGoal<T> {
+        public ActiveTargetGoal(
+            final PathFinderMobEntity pathFinderMobEntity, Class<T> class_, int i, boolean bl, boolean bl2, final Predicate<? super T> predicate
+        ) {
+            super(pathFinderMobEntity, class_, i, bl, bl2, predicate);
+            this.targetFilter = new Predicate<T>() {
+                public boolean apply(T livingEntity) {
+                    if (predicate != null && !predicate.apply(livingEntity)) {
+                        return false;
+                    }
+
+                    if (livingEntity instanceof CreeperEntity) {
+                        return false;
+                    }
+
+                    if (livingEntity instanceof PlayerEntity) {
+                        double d = ActiveTargetGoal.this.getFollowRange();
+                        if (livingEntity.isSneaking()) {
+                            d *= 0.8F;
+                        }
+
+                        if (livingEntity.isInvisible()) {
+                            float f = ((PlayerEntity)livingEntity).getArmorEquippedRatio();
+                            if (f < 0.1F) {
+                                f = 0.1F;
+                            }
+
+                            d *= 0.7F * f;
+                        }
+
+                        if (livingEntity.distanceTo(pathFinderMobEntity) > d) {
+                            return false;
+                        }
+                    }
+
+                    return ActiveTargetGoal.this.canTarget(livingEntity, false);
+                }
+            };
+        }
     }
 }
 

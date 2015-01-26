@@ -44,39 +44,39 @@ public class MapColor {
     public final int color;
     public final int id;
 
-    private MapColor(int var1, int var2) {
-        if (var1 >= 0 && var1 <= 63) {
-            this.id = var1;
-            this.color = var2;
-            BY_ID[var1] = this;
+    private MapColor(int i, int j) {
+        if (i >= 0 && i <= 63) {
+            this.id = i;
+            this.color = j;
+            BY_ID[i] = this;
         } else {
             throw new IndexOutOfBoundsException("Map colour ID must be between 0 and 63 (inclusive)");
         }
     }
 
     @Environment(EnvType.CLIENT)
-    public int getColor(int var1) {
-        short var2 = 220;
-        if (var1 == 3) {
-            var2 = 135;
+    public int getColor(int i) {
+        int j = 220;
+        if (i == 3) {
+            j = 135;
         }
 
-        if (var1 == 2) {
-            var2 = 255;
+        if (i == 2) {
+            j = 255;
         }
 
-        if (var1 == 1) {
-            var2 = 220;
+        if (i == 1) {
+            j = 220;
         }
 
-        if (var1 == 0) {
-            var2 = 180;
+        if (i == 0) {
+            j = 180;
         }
 
-        int var3 = (this.color >> 16 & 0xFF) * var2 / 255;
-        int var4 = (this.color >> 8 & 0xFF) * var2 / 255;
-        int var5 = (this.color & 0xFF) * var2 / 255;
-        return 0xFF000000 | var3 << 16 | var4 << 8 | var5;
+        int k = (this.color >> 16 & 0xFF) * j / 255;
+        int l = (this.color >> 8 & 0xFF) * j / 255;
+        int m = (this.color & 0xFF) * j / 255;
+        return 0xFF000000 | k << 16 | l << 8 | m;
     }
 }
 

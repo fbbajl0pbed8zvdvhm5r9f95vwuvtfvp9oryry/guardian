@@ -6,7 +6,6 @@ import net.minecraft.client.gui.widget.ButtonWidget;
 import net.minecraft.client.gui.widget.EntryListWidget;
 import net.minecraft.client.gui.widget.OptionListWidget;
 import net.minecraft.client.options.GameOptions;
-import net.minecraft.client.options.GameOptions__Option;
 import net.minecraft.client.render.Window;
 import net.minecraft.client.render.platform.GLX;
 import net.minecraft.client.resource.language.I18n;
@@ -17,28 +16,28 @@ public class VideoOptionsScreen extends Screen {
     protected String title = "Video Settings";
     private GameOptions options;
     private EntryListWidget listWidget;
-    private static final GameOptions__Option[] VIDEO_OPTIONS = new GameOptions__Option[]{
-        GameOptions__Option.GRAPHICS,
-        GameOptions__Option.RENDER_DISTANCE,
-        GameOptions__Option.AMBIENT_OCCLUSION,
-        GameOptions__Option.FRAMERATE_LIMIT,
-        GameOptions__Option.ANAGLYPH,
-        GameOptions__Option.VIEW_BOBBING,
-        GameOptions__Option.GUI_SCALE,
-        GameOptions__Option.GAMMA,
-        GameOptions__Option.RENDER_CLOUDS,
-        GameOptions__Option.PARTICLES,
-        GameOptions__Option.USE_FULLSCREEN,
-        GameOptions__Option.ENABLE_VSYNC,
-        GameOptions__Option.MAPMAP_LEVELS,
-        GameOptions__Option.BLOCK_ALTERNATIVES,
-        GameOptions__Option.USE_VBO,
-        GameOptions__Option.ENTITY_SHADOWS
+    private static final GameOptions.Option[] VIDEO_OPTIONS = new GameOptions.Option[]{
+        GameOptions.Option.GRAPHICS,
+        GameOptions.Option.RENDER_DISTANCE,
+        GameOptions.Option.AMBIENT_OCCLUSION,
+        GameOptions.Option.FRAMERATE_LIMIT,
+        GameOptions.Option.ANAGLYPH,
+        GameOptions.Option.VIEW_BOBBING,
+        GameOptions.Option.GUI_SCALE,
+        GameOptions.Option.GAMMA,
+        GameOptions.Option.RENDER_CLOUDS,
+        GameOptions.Option.PARTICLES,
+        GameOptions.Option.USE_FULLSCREEN,
+        GameOptions.Option.ENABLE_VSYNC,
+        GameOptions.Option.MAPMAP_LEVELS,
+        GameOptions.Option.BLOCK_ALTERNATIVES,
+        GameOptions.Option.USE_VBO,
+        GameOptions.Option.ENTITY_SHADOWS
     };
 
-    public VideoOptionsScreen(Screen var1, GameOptions var2) {
-        this.parent = var1;
-        this.options = var2;
+    public VideoOptionsScreen(Screen screen, GameOptions gameOptions) {
+        this.parent = screen;
+        this.options = gameOptions;
     }
 
     @Override
@@ -47,19 +46,19 @@ public class VideoOptionsScreen extends Screen {
         this.buttons.clear();
         this.buttons.add(new ButtonWidget(200, this.width / 2 - 100, this.height - 27, I18n.translate("gui.done")));
         if (!GLX.useVbos) {
-            GameOptions__Option[] var1 = new GameOptions__Option[VIDEO_OPTIONS.length - 1];
-            int var2 = 0;
+            GameOptions.Option[] options = new GameOptions.Option[VIDEO_OPTIONS.length - 1];
+            int i = 0;
 
-            for (GameOptions__Option var6 : VIDEO_OPTIONS) {
-                if (var6 == GameOptions__Option.USE_VBO) {
+            for (GameOptions.Option option : VIDEO_OPTIONS) {
+                if (option == GameOptions.Option.USE_VBO) {
                     break;
                 }
 
-                var1[var2] = var6;
-                var2++;
+                options[i] = option;
+                i++;
             }
 
-            this.listWidget = new OptionListWidget(this.minecraft, this.width, this.height, 32, this.height - 32, 25, var1);
+            this.listWidget = new OptionListWidget(this.minecraft, this.width, this.height, 32, this.height - 32, 25, options);
         } else {
             this.listWidget = new OptionListWidget(this.minecraft, this.width, this.height, 32, this.height - 32, 25, VIDEO_OPTIONS);
         }
@@ -72,9 +71,9 @@ public class VideoOptionsScreen extends Screen {
     }
 
     @Override
-    protected void buttonClicked(ButtonWidget var1) {
-        if (var1.active) {
-            if (var1.id == 200) {
+    protected void buttonClicked(ButtonWidget buttonWidget) {
+        if (buttonWidget.active) {
+            if (buttonWidget.id == 200) {
                 this.minecraft.options.save();
                 this.minecraft.openScreen(this.parent);
             }
@@ -82,37 +81,37 @@ public class VideoOptionsScreen extends Screen {
     }
 
     @Override
-    protected void mouseClicked(int var1, int var2, int var3) {
-        int var4 = this.options.guiScale;
-        super.mouseClicked(var1, var2, var3);
-        this.listWidget.mouseClicked(var1, var2, var3);
-        if (this.options.guiScale != var4) {
-            Window var5 = new Window(this.minecraft);
-            int var6 = var5.getWidth();
-            int var7 = var5.getHeight();
-            this.init(this.minecraft, var6, var7);
+    protected void mouseClicked(int i, int j, int k) {
+        int l = this.options.guiScale;
+        super.mouseClicked(i, j, k);
+        this.listWidget.mouseClicked(i, j, k);
+        if (this.options.guiScale != l) {
+            Window window = new Window(this.minecraft);
+            int m = window.getWidth();
+            int n = window.getHeight();
+            this.init(this.minecraft, m, n);
         }
     }
 
     @Override
-    protected void mouseReleased(int var1, int var2, int var3) {
-        int var4 = this.options.guiScale;
-        super.mouseReleased(var1, var2, var3);
-        this.listWidget.mouseReleased(var1, var2, var3);
-        if (this.options.guiScale != var4) {
-            Window var5 = new Window(this.minecraft);
-            int var6 = var5.getWidth();
-            int var7 = var5.getHeight();
-            this.init(this.minecraft, var6, var7);
+    protected void mouseReleased(int i, int j, int k) {
+        int l = this.options.guiScale;
+        super.mouseReleased(i, j, k);
+        this.listWidget.mouseReleased(i, j, k);
+        if (this.options.guiScale != l) {
+            Window window = new Window(this.minecraft);
+            int m = window.getWidth();
+            int n = window.getHeight();
+            this.init(this.minecraft, m, n);
         }
     }
 
     @Override
-    public void render(int var1, int var2, float var3) {
+    public void render(int i, int j, float f) {
         this.renderBackground();
-        this.listWidget.render(var1, var2, var3);
+        this.listWidget.render(i, j, f);
         this.drawCenteredString(this.textRenderer, this.title, this.width / 2, 5, 16777215);
-        super.render(var1, var2, var3);
+        super.render(i, j, f);
     }
 }
 

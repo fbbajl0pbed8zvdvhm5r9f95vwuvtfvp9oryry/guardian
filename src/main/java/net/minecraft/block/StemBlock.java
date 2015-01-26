@@ -1,5 +1,6 @@
 package net.minecraft.block;
 
+import com.google.common.base.Predicate;
 import java.util.Random;
 import net.fabricmc.api.EnvType;
 import net.fabricmc.api.Environment;
@@ -13,121 +14,124 @@ import net.minecraft.item.ItemStack;
 import net.minecraft.item.Items;
 import net.minecraft.util.math.BlockPos;
 import net.minecraft.util.math.Direction;
-import net.minecraft.util.math.Direction__Plane;
 import net.minecraft.util.math.MathHelper;
 import net.minecraft.world.World;
 import net.minecraft.world.WorldView;
 
 public class StemBlock extends PlantBlock implements Fertilizable {
     public static final IntegerProperty AGE = IntegerProperty.of("age", 0, 7);
-    public static final DirectionProperty FACING = DirectionProperty.of("facing", new StemBlock__62242391());
+    public static final DirectionProperty FACING = DirectionProperty.of("facing", new Predicate<Direction>() {
+        public boolean apply(Direction direction) {
+            return direction != Direction.DOWN;
+        }
+    });
     private final Block plant;
 
-    protected StemBlock(Block var1) {
+    protected StemBlock(Block block) {
         this.setDefaultState(this.stateDefinition.any().set(AGE, 0).set(FACING, Direction.UP));
-        this.plant = var1;
+        this.plant = block;
         this.setTicksRandomly(true);
-        float var2 = 0.125F;
-        this.setShape(0.5F - var2, 0.0F, 0.5F - var2, 0.5F + var2, 0.25F, 0.5F + var2);
+        float f = 0.125F;
+        this.setShape(0.5F - f, 0.0F, 0.5F - f, 0.5F + f, 0.25F, 0.5F + f);
         this.setCreativeModeTab(null);
     }
 
     @Override
-    public BlockState resolveVirtualProperties(BlockState var1, WorldView var2, BlockPos var3) {
-        var1 = var1.set(FACING, Direction.UP);
+    public BlockState resolveVirtualProperties(BlockState blockState, WorldView worldView, BlockPos blockPos) {
+        blockState = blockState.set(FACING, Direction.UP);
 
-        for (Direction var5 : Direction__Plane.HORIZONTAL) {
-            if (var2.getBlockState(var3.offset(var5)).getBlock() == this.plant) {
-                var1 = var1.set(FACING, var5);
+        for (Direction direction : Direction.Plane.HORIZONTAL) {
+            if (worldView.getBlockState(blockPos.offset(direction)).getBlock() == this.plant) {
+                blockState = blockState.set(FACING, direction);
                 break;
             }
         }
 
-        return var1;
+        return blockState;
     }
 
     @Override
-    protected boolean canBePlacedOn(Block var1) {
-        return var1 == Blocks.FARMLAND;
+    protected boolean canBePlacedOn(Block block) {
+        return block == Blocks.FARMLAND;
     }
 
     @Override
-    public void tick(World var1, BlockPos var2, BlockState var3, Random var4) {
-        super.tick(var1, var2, var3, var4);
-        if (var1.getRawBrightness(var2.up()) >= 9) {
-            float var5 = WheatBlock.getGrowthSpeed(this, var1, var2);
-            if (var4.nextInt((int)(25.0F / var5) + 1) == 0) {
-                int var6 = (Integer)var3.get(AGE);
-                if (var6 < 7) {
-                    var3 = var3.set(AGE, var6 + 1);
-                    var1.setBlockState(var2, var3, 2);
+    public void tick(World world, BlockPos blockPos, BlockState blockState, Random random) {
+        super.tick(world, blockPos, blockState, random);
+        if (world.getRawBrightness(blockPos.up()) >= 9) {
+            float f = WheatBlock.getGrowthSpeed(this, world, blockPos);
+            if (random.nextInt((int)(25.0F / f) + 1) == 0) {
+                int i = blockState.get(AGE);
+                if (i < 7) {
+                    blockState = blockState.set(AGE, i + 1);
+                    world.setBlockState(blockPos, blockState, 2);
                 } else {
-                    for (Direction var8 : Direction__Plane.HORIZONTAL) {
-                        if (var1.getBlockState(var2.offset(var8)).getBlock() == this.plant) {
+                    for (Direction direction : Direction.Plane.HORIZONTAL) {
+                        if (world.getBlockState(blockPos.offset(direction)).getBlock() == this.plant) {
                             return;
                         }
                     }
 
-                    var2 = var2.offset(Direction__Plane.HORIZONTAL.pick(var4));
-                    Block var11 = var1.getBlockState(var2.down()).getBlock();
-                    if (var1.getBlockState(var2).getBlock().material == Material.AIR
-                        && (var11 == Blocks.FARMLAND || var11 == Blocks.DIRT || var11 == Blocks.GRASS)) {
-                        var1.setBlockState(var2, this.plant.defaultState());
+                    blockPos = blockPos.offset(Direction.Plane.HORIZONTAL.pick(random));
+                    Block block = world.getBlockState(blockPos.down()).getBlock();
+                    if (world.getBlockState(blockPos).getBlock().material == Material.AIR
+                        && (block == Blocks.FARMLAND || block == Blocks.DIRT || block == Blocks.GRASS)) {
+                        world.setBlockState(blockPos, this.plant.defaultState());
                     }
                 }
             }
         }
     }
 
-    public void grow(World var1, BlockPos var2, BlockState var3) {
-        int var4 = (Integer)var3.get(AGE) + MathHelper.nextInt(var1.random, 2, 5);
-        var1.setBlockState(var2, var3.set(AGE, Math.min(7, var4)), 2);
+    public void grow(World world, BlockPos blockPos, BlockState blockState) {
+        int i = blockState.get(AGE) + MathHelper.nextInt(world.random, 2, 5);
+        world.setBlockState(blockPos, blockState.set(AGE, Math.min(7, i)), 2);
     }
 
     @Environment(EnvType.CLIENT)
     @Override
-    public int getColor(BlockState var1) {
-        if (var1.getBlock() != this) {
-            return super.getColor(var1);
+    public int getColor(BlockState blockState) {
+        if (blockState.getBlock() != this) {
+            return super.getColor(blockState);
         }
 
-        int var2 = (Integer)var1.get(AGE);
-        int var3 = var2 * 32;
-        int var4 = 255 - var2 * 8;
-        int var5 = var2 * 4;
-        return var3 << 16 | var4 << 8 | var5;
+        int i = blockState.get(AGE);
+        int j = i * 32;
+        int k = 255 - i * 8;
+        int l = i * 4;
+        return j << 16 | k << 8 | l;
     }
 
     @Environment(EnvType.CLIENT)
     @Override
-    public int getColor(WorldView var1, BlockPos var2, int var3) {
-        return this.getColor(var1.getBlockState(var2));
+    public int getColor(WorldView worldView, BlockPos blockPos, int i) {
+        return this.getColor(worldView.getBlockState(blockPos));
     }
 
     @Override
     public void resetShape() {
-        float var1 = 0.125F;
-        this.setShape(0.5F - var1, 0.0F, 0.5F - var1, 0.5F + var1, 0.25F, 0.5F + var1);
+        float f = 0.125F;
+        this.setShape(0.5F - f, 0.0F, 0.5F - f, 0.5F + f, 0.25F, 0.5F + f);
     }
 
     @Override
-    public void updateShape(WorldView var1, BlockPos var2) {
-        this.maxY = ((Integer)var1.getBlockState(var2).get(AGE) * 2 + 2) / 16.0F;
-        float var3 = 0.125F;
-        this.setShape(0.5F - var3, 0.0F, 0.5F - var3, 0.5F + var3, (float)this.maxY, 0.5F + var3);
+    public void updateShape(WorldView worldView, BlockPos blockPos) {
+        this.maxY = (worldView.getBlockState(blockPos).get(AGE) * 2 + 2) / 16.0F;
+        float f = 0.125F;
+        this.setShape(0.5F - f, 0.0F, 0.5F - f, 0.5F + f, (float)this.maxY, 0.5F + f);
     }
 
     @Override
-    public void dropItems(World var1, BlockPos var2, BlockState var3, float var4, int var5) {
-        super.dropItems(var1, var2, var3, var4, var5);
-        if (!var1.isClient) {
-            Item var6 = this.getSeedsItem();
-            if (var6 != null) {
-                int var7 = (Integer)var3.get(AGE);
+    public void dropItems(World world, BlockPos blockPos, BlockState blockState, float f, int i) {
+        super.dropItems(world, blockPos, blockState, f, i);
+        if (!world.isClient) {
+            Item item = this.getSeedsItem();
+            if (item != null) {
+                int j = blockState.get(AGE);
 
-                for (int var8 = 0; var8 < 3; var8++) {
-                    if (var1.random.nextInt(15) <= var7) {
-                        dropItem(var1, var2, new ItemStack(var6));
+                for (int k = 0; k < 3; k++) {
+                    if (world.random.nextInt(15) <= j) {
+                        dropItem(world, blockPos, new ItemStack(item));
                     }
                 }
             }
@@ -143,40 +147,40 @@ public class StemBlock extends PlantBlock implements Fertilizable {
     }
 
     @Override
-    public Item getDropItem(BlockState var1, Random var2, int var3) {
+    public Item getDropItem(BlockState blockState, Random random, int i) {
         return null;
     }
 
     @Override
-    public boolean canGrow(World var1, BlockPos var2, BlockState var3, boolean var4) {
-        return (Integer)var3.get(AGE) != 7;
+    public boolean canGrow(World world, BlockPos blockPos, BlockState blockState, boolean bl) {
+        return blockState.get(AGE) != 7;
     }
 
     @Environment(EnvType.CLIENT)
     @Override
-    public Item getPickItem(World var1, BlockPos var2) {
-        Item var3 = this.getSeedsItem();
-        return var3 != null ? var3 : null;
+    public Item getPickItem(World world, BlockPos blockPos) {
+        Item item = this.getSeedsItem();
+        return item != null ? item : null;
     }
 
     @Override
-    public boolean canBeFertilized(World var1, Random var2, BlockPos var3, BlockState var4) {
+    public boolean canBeFertilized(World world, Random random, BlockPos blockPos, BlockState blockState) {
         return true;
     }
 
     @Override
-    public void grow(World var1, Random var2, BlockPos var3, BlockState var4) {
-        this.grow(var1, var3, var4);
+    public void grow(World world, Random random, BlockPos blockPos, BlockState blockState) {
+        this.grow(world, blockPos, blockState);
     }
 
     @Override
-    public BlockState getStateFromMetadata(int var1) {
-        return this.defaultState().set(AGE, var1);
+    public BlockState getStateFromMetadata(int i) {
+        return this.defaultState().set(AGE, i);
     }
 
     @Override
-    public int getMetadataFromState(BlockState var1) {
-        return (Integer)var1.get(AGE);
+    public int getMetadataFromState(BlockState blockState) {
+        return blockState.get(AGE);
     }
 
     @Override

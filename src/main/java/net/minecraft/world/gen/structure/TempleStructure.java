@@ -9,25 +9,25 @@ import java.util.Map.Entry;
 import net.minecraft.entity.living.mob.monster.WitchEntity;
 import net.minecraft.util.math.BlockPos;
 import net.minecraft.util.math.MathHelper;
+import net.minecraft.world.World;
 import net.minecraft.world.biome.Biome;
-import net.minecraft.world.biome.Biome__SpawnEntry;
 
 public class TempleStructure extends StructureFeature {
-    private static final List VALID_BIOMES = Arrays.asList(Biome.DESERT, Biome.DESERT_HILLS, Biome.JUNGLE, Biome.JUNGLE_HILLS, Biome.SWAMPLAND);
-    private List spawnEntries = Lists.newArrayList();
+    private static final List<Biome> VALID_BIOMES = Arrays.asList(Biome.DESERT, Biome.DESERT_HILLS, Biome.JUNGLE, Biome.JUNGLE_HILLS, Biome.SWAMPLAND);
+    private List<Biome.SpawnEntry> spawnEntries = Lists.newArrayList();
     private int distance = 32;
     private int minDistance = 8;
 
     public TempleStructure() {
-        this.spawnEntries.add(new Biome__SpawnEntry(WitchEntity.class, 1, 1, 1));
+        this.spawnEntries.add(new Biome.SpawnEntry(WitchEntity.class, 1, 1, 1));
     }
 
-    public TempleStructure(Map var1) {
+    public TempleStructure(Map<String, String> map) {
         this();
 
-        for (Entry var3 : var1.entrySet()) {
-            if (((String)var3.getKey()).equals("distance")) {
-                this.distance = MathHelper.parseInt((String)var3.getValue(), this.distance, this.minDistance + 1);
+        for (Entry<String, String> entry : map.entrySet()) {
+            if (entry.getKey().equals("distance")) {
+                this.distance = MathHelper.parseInt(entry.getValue(), this.distance, this.minDistance + 1);
             }
         }
     }
@@ -38,34 +38,34 @@ public class TempleStructure extends StructureFeature {
     }
 
     @Override
-    protected boolean isFeatureChunk(int var1, int var2) {
-        int var3 = var1;
-        int var4 = var2;
-        if (var1 < 0) {
-            var1 -= this.distance - 1;
+    protected boolean isFeatureChunk(int i, int j) {
+        int k = i;
+        int l = j;
+        if (i < 0) {
+            i -= this.distance - 1;
         }
 
-        if (var2 < 0) {
-            var2 -= this.distance - 1;
+        if (j < 0) {
+            j -= this.distance - 1;
         }
 
-        int var5 = var1 / this.distance;
-        int var6 = var2 / this.distance;
-        Random var7 = this.world.setRandomSeed(var5, var6, 14357617);
-        var5 *= this.distance;
-        var6 *= this.distance;
-        var5 += var7.nextInt(this.distance - this.minDistance);
-        var6 += var7.nextInt(this.distance - this.minDistance);
-        var1 = var3;
-        var2 = var4;
-        if (var1 == var5 && var2 == var6) {
-            Biome var8 = this.world.getBiomeSource().getBiome(new BlockPos(var1 * 16 + 8, 0, var2 * 16 + 8));
-            if (var8 == null) {
+        int m = i / this.distance;
+        int n = j / this.distance;
+        Random random = this.world.setRandomSeed(m, n, 14357617);
+        m *= this.distance;
+        n *= this.distance;
+        m += random.nextInt(this.distance - this.minDistance);
+        n += random.nextInt(this.distance - this.minDistance);
+        i = k;
+        j = l;
+        if (i == m && j == n) {
+            Biome biome = this.world.getBiomeSource().getBiome(new BlockPos(i * 16 + 8, 0, j * 16 + 8));
+            if (biome == null) {
                 return false;
             }
 
-            for (Biome var10 : VALID_BIOMES) {
-                if (var8 == var10) {
+            for (Biome biome2 : VALID_BIOMES) {
+                if (biome == biome2) {
                     return true;
                 }
             }
@@ -75,22 +75,44 @@ public class TempleStructure extends StructureFeature {
     }
 
     @Override
-    protected StructureStart createStructure(int var1, int var2) {
-        return new TempleStructure__Start(this.world, this.random, var1, var2);
+    protected StructureStart createStructure(int i, int j) {
+        return new TempleStructure.Start(this.world, this.random, i, j);
     }
 
-    public boolean isWitchHut(BlockPos var1) {
-        StructureStart var2 = this.findStructure(var1);
-        if (var2 != null && var2 instanceof TempleStructure__Start && !var2.pieces.isEmpty()) {
-            StructurePiece var3 = (StructurePiece)var2.pieces.getFirst();
-            return var3 instanceof TemplePieces__WitchHut;
+    public boolean isWitchHut(BlockPos blockPos) {
+        StructureStart structureStart = this.findStructure(blockPos);
+        if (structureStart != null && structureStart instanceof TempleStructure.Start && !structureStart.pieces.isEmpty()) {
+            StructurePiece structurePiece = structureStart.pieces.getFirst();
+            return structurePiece instanceof TemplePieces.WitchHut;
         } else {
             return false;
         }
     }
 
-    public List getSpawnEntries() {
+    public List<Biome.SpawnEntry> getSpawnEntries() {
         return this.spawnEntries;
+    }
+
+    public static class Start extends StructureStart {
+        public Start() {
+        }
+
+        public Start(World world, Random random, int i, int j) {
+            super(i, j);
+            Biome biome = world.getBiome(new BlockPos(i * 16 + 8, 0, j * 16 + 8));
+            if (biome == Biome.JUNGLE || biome == Biome.JUNGLE_HILLS) {
+                TemplePieces.JungleTemple jungleTemple = new TemplePieces.JungleTemple(random, i * 16, j * 16);
+                this.pieces.add(jungleTemple);
+            } else if (biome == Biome.SWAMPLAND) {
+                TemplePieces.WitchHut witchHut = new TemplePieces.WitchHut(random, i * 16, j * 16);
+                this.pieces.add(witchHut);
+            } else if (biome == Biome.DESERT || biome == Biome.DESERT_HILLS) {
+                TemplePieces.DesertPyramid desertPyramid = new TemplePieces.DesertPyramid(random, i * 16, j * 16);
+                this.pieces.add(desertPyramid);
+            }
+
+            this.findBounds();
+        }
     }
 }
 

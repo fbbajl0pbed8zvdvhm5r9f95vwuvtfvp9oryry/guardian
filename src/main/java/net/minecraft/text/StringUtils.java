@@ -8,20 +8,20 @@ public class StringUtils {
     private static final Pattern PATTERN = Pattern.compile("(?i)\\u00A7[0-9A-FK-OR]");
 
     @Environment(EnvType.CLIENT)
-    public static String getDurationString(int var0) {
-        int var1 = var0 / 20;
-        int var2 = var1 / 60;
-        var1 %= 60;
-        return var1 < 10 ? var2 + ":0" + var1 : var2 + ":" + var1;
+    public static String getDurationString(int i) {
+        int j = i / 20;
+        int k = j / 60;
+        j %= 60;
+        return j < 10 ? k + ":0" + j : k + ":" + j;
     }
 
     @Environment(EnvType.CLIENT)
-    public static String stripFormatting(String var0) {
-        return PATTERN.matcher(var0).replaceAll("");
+    public static String stripFormatting(String string) {
+        return PATTERN.matcher(string).replaceAll("");
     }
 
-    public static boolean isStringEmpty(String var0) {
-        return org.apache.commons.lang3.StringUtils.isEmpty(var0);
+    public static boolean isStringEmpty(String string) {
+        return org.apache.commons.lang3.StringUtils.isEmpty(string);
     }
 }
 

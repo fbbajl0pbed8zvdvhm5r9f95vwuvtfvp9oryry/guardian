@@ -7,6 +7,7 @@ import net.minecraft.item.Item;
 import net.minecraft.item.ItemStack;
 import net.minecraft.locale.I18n;
 import net.minecraft.stat.Stat;
+import net.minecraft.stat.StatProgress;
 import net.minecraft.text.Formatting;
 import net.minecraft.text.Text;
 import net.minecraft.text.TranslatableText;
@@ -21,37 +22,37 @@ public class AchievementStat extends Stat {
     public final ItemStack icon;
     private boolean challenge;
 
-    public AchievementStat(String var1, String var2, int var3, int var4, Item var5, AchievementStat var6) {
-        this(var1, var2, var3, var4, new ItemStack(var5), var6);
+    public AchievementStat(String string, String string2, int i, int j, Item item, AchievementStat achievementStat) {
+        this(string, string2, i, j, new ItemStack(item), achievementStat);
     }
 
-    public AchievementStat(String var1, String var2, int var3, int var4, Block var5, AchievementStat var6) {
-        this(var1, var2, var3, var4, new ItemStack(var5), var6);
+    public AchievementStat(String string, String string2, int i, int j, Block block, AchievementStat achievementStat) {
+        this(string, string2, i, j, new ItemStack(block), achievementStat);
     }
 
-    public AchievementStat(String var1, String var2, int var3, int var4, ItemStack var5, AchievementStat var6) {
-        super(var1, new TranslatableText("achievement." + var2));
-        this.icon = var5;
-        this.description = "achievement." + var2 + ".desc";
-        this.column = var3;
-        this.row = var4;
-        if (var3 < Achievements.minColumn) {
-            Achievements.minColumn = var3;
+    public AchievementStat(String string, String string2, int i, int j, ItemStack itemStack, AchievementStat achievementStat) {
+        super(string, new TranslatableText("achievement." + string2));
+        this.icon = itemStack;
+        this.description = "achievement." + string2 + ".desc";
+        this.column = i;
+        this.row = j;
+        if (i < Achievements.minColumn) {
+            Achievements.minColumn = i;
         }
 
-        if (var4 < Achievements.minRow) {
-            Achievements.minRow = var4;
+        if (j < Achievements.minRow) {
+            Achievements.minRow = j;
         }
 
-        if (var3 > Achievements.maxColumn) {
-            Achievements.maxColumn = var3;
+        if (i > Achievements.maxColumn) {
+            Achievements.maxColumn = i;
         }
 
-        if (var4 > Achievements.maxRow) {
-            Achievements.maxRow = var4;
+        if (j > Achievements.maxRow) {
+            Achievements.maxRow = j;
         }
 
-        this.parent = var6;
+        this.parent = achievementStat;
     }
 
     public AchievementStat setLocal() {
@@ -77,13 +78,13 @@ public class AchievementStat extends Stat {
 
     @Override
     public Text getDecoratedName() {
-        Text var1 = super.getDecoratedName();
-        var1.getStyle().setColor(this.isChallenge() ? Formatting.DARK_PURPLE : Formatting.GREEN);
-        return var1;
+        Text text = super.getDecoratedName();
+        text.getStyle().setColor(this.isChallenge() ? Formatting.DARK_PURPLE : Formatting.GREEN);
+        return text;
     }
 
-    public AchievementStat setProgressType(Class var1) {
-        return (AchievementStat)super.setProgressType(var1);
+    public AchievementStat setProgressType(Class<? extends StatProgress> class_) {
+        return (AchievementStat)super.setProgressType(class_);
     }
 
     @Environment(EnvType.CLIENT)
@@ -92,8 +93,8 @@ public class AchievementStat extends Stat {
     }
 
     @Environment(EnvType.CLIENT)
-    public AchievementStat setFormatter(AchievementStatFormatter var1) {
-        this.achievementFormatter = var1;
+    public AchievementStat setFormatter(AchievementStatFormatter achievementStatFormatter) {
+        this.achievementFormatter = achievementStatFormatter;
         return this;
     }
 

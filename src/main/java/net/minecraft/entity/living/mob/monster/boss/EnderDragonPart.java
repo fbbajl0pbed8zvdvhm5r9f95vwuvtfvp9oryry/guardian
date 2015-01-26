@@ -8,11 +8,11 @@ public class EnderDragonPart extends Entity {
     public final EnderDragon dragon;
     public final String name;
 
-    public EnderDragonPart(EnderDragon var1, String var2, float var3, float var4) {
-        super(var1.getWorld());
-        this.setSize(var3, var4);
-        this.dragon = var1;
-        this.name = var2;
+    public EnderDragonPart(EnderDragon enderDragon, String string, float f, float g) {
+        super(enderDragon.getWorld());
+        this.setSize(f, g);
+        this.dragon = enderDragon;
+        this.name = string;
     }
 
     @Override
@@ -20,11 +20,11 @@ public class EnderDragonPart extends Entity {
     }
 
     @Override
-    protected void readCustomNbt(NbtCompound var1) {
+    protected void readCustomNbt(NbtCompound nbtCompound) {
     }
 
     @Override
-    protected void writeCustomNbt(NbtCompound var1) {
+    protected void writeCustomNbt(NbtCompound nbtCompound) {
     }
 
     @Override
@@ -33,13 +33,13 @@ public class EnderDragonPart extends Entity {
     }
 
     @Override
-    public boolean takeDamage(DamageSource var1, float var2) {
-        return this.isInvulnerable(var1) ? false : this.dragon.takeDamage(this, var1, var2);
+    public boolean takeDamage(DamageSource damageSource, float f) {
+        return this.isInvulnerable(damageSource) ? false : this.dragon.takeDamage(this, damageSource, f);
     }
 
     @Override
-    public boolean is(Entity var1) {
-        return this == var1 || this.dragon == var1;
+    public boolean is(Entity entity) {
+        return this == entity || this.dragon == entity;
     }
 }
 

@@ -6,8 +6,8 @@ public enum LightType {
 
     public final int defaultValue;
 
-    LightType(int var3) {
-        this.defaultValue = var3;
+    LightType(int i) {
+        this.defaultValue = i;
     }
 }
 

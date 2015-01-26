@@ -6,7 +6,6 @@ import net.minecraft.client.gui.widget.ButtonWidget;
 import net.minecraft.client.network.handler.ClientPlayNetworkHandler;
 import net.minecraft.client.resource.language.I18n;
 import net.minecraft.network.packet.c2s.play.PlayerMovementActionC2SPacket;
-import net.minecraft.network.packet.c2s.play.PlayerMovementActionC2SPacket__Action;
 
 @Environment(EnvType.CLIENT)
 public class SleepingChatScreen extends ChatScreen {
@@ -17,15 +16,15 @@ public class SleepingChatScreen extends ChatScreen {
     }
 
     @Override
-    protected void keyPressed(char var1, int var2) {
-        if (var2 == 1) {
+    protected void keyPressed(char c, int i) {
+        if (i == 1) {
             this.stopSleeping();
-        } else if (var2 != 28 && var2 != 156) {
-            super.keyPressed(var1, var2);
+        } else if (i != 28 && i != 156) {
+            super.keyPressed(c, i);
         } else {
-            String var3 = this.chatField.getText().trim();
-            if (!var3.isEmpty()) {
-                this.minecraft.player.sendChat(var3);
+            String string = this.chatField.getText().trim();
+            if (!string.isEmpty()) {
+                this.minecraft.player.sendChat(string);
             }
 
             this.chatField.setText("");
@@ -34,17 +33,17 @@ public class SleepingChatScreen extends ChatScreen {
     }
 
     @Override
-    protected void buttonClicked(ButtonWidget var1) {
-        if (var1.id == 1) {
+    protected void buttonClicked(ButtonWidget buttonWidget) {
+        if (buttonWidget.id == 1) {
             this.stopSleeping();
         } else {
-            super.buttonClicked(var1);
+            super.buttonClicked(buttonWidget);
         }
     }
 
     private void stopSleeping() {
-        ClientPlayNetworkHandler var1 = this.minecraft.player.networkHandler;
-        var1.sendPacket(new PlayerMovementActionC2SPacket(this.minecraft.player, PlayerMovementActionC2SPacket__Action.STOP_SLEEPING));
+        ClientPlayNetworkHandler clientPlayNetworkHandler = this.minecraft.player.networkHandler;
+        clientPlayNetworkHandler.sendPacket(new PlayerMovementActionC2SPacket(this.minecraft.player, PlayerMovementActionC2SPacket.Action.STOP_SLEEPING));
     }
 }
 

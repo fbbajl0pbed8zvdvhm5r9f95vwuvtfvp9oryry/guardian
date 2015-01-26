@@ -9,34 +9,34 @@ import net.minecraft.entity.living.mob.passive.animal.tameable.WolfEntity;
 import net.minecraft.resource.Identifier;
 
 @Environment(EnvType.CLIENT)
-public class WolfRenderer extends MobRenderer {
+public class WolfRenderer extends MobRenderer<WolfEntity> {
     private static final Identifier WOLF_LOCATION = new Identifier("textures/entity/wolf/wolf.png");
     private static final Identifier TAME_WOLF_LOCATION = new Identifier("textures/entity/wolf/wolf_tame.png");
     private static final Identifier ANGRY_WOLF_LOCATION = new Identifier("textures/entity/wolf/wolf_angry.png");
 
-    public WolfRenderer(EntityRenderDispatcher var1, Model var2, float var3) {
-        super(var1, var2, var3);
+    public WolfRenderer(EntityRenderDispatcher entityRenderDispatcher, Model model, float f) {
+        super(entityRenderDispatcher, model, f);
         this.addLayer(new WolfCollarLayer(this));
     }
 
-    protected float getBob(WolfEntity var1, float var2) {
-        return var1.getTailBob();
+    protected float getBob(WolfEntity wolfEntity, float f) {
+        return wolfEntity.getTailBob();
     }
 
-    public void render(WolfEntity var1, double var2, double var4, double var6, float var8, float var9) {
-        if (var1.isWet()) {
-            float var10 = var1.getBrightness(var9) * var1.getShakeProgress(var9);
-            GlStateManager.color3f(var10, var10, var10);
+    public void render(WolfEntity wolfEntity, double d, double e, double f, float g, float h) {
+        if (wolfEntity.isWet()) {
+            float i = wolfEntity.getBrightness(h) * wolfEntity.getShakeProgress(h);
+            GlStateManager.color3f(i, i, i);
         }
 
-        super.render(var1, var2, var4, var6, var8, var9);
+        super.render(wolfEntity, d, e, f, g, h);
     }
 
-    protected Identifier getTextureLocation(WolfEntity var1) {
-        if (var1.isTamed()) {
+    protected Identifier getTextureLocation(WolfEntity wolfEntity) {
+        if (wolfEntity.isTamed()) {
             return TAME_WOLF_LOCATION;
         } else {
-            return var1.isAngry() ? ANGRY_WOLF_LOCATION : WOLF_LOCATION;
+            return wolfEntity.isAngry() ? ANGRY_WOLF_LOCATION : WOLF_LOCATION;
         }
     }
 }

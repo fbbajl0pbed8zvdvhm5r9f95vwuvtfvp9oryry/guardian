@@ -9,29 +9,29 @@ import net.minecraft.entity.living.mob.monster.EndermanEntity;
 import net.minecraft.resource.Identifier;
 
 @Environment(EnvType.CLIENT)
-public class EndermanEyesLayer implements EntityRenderLayer {
+public class EndermanEyesLayer implements EntityRenderLayer<EndermanEntity> {
     private static final Identifier ENDERMAN_EYES_LOCATION = new Identifier("textures/entity/enderman/enderman_eyes.png");
     private final EndermanRenderer parent;
 
-    public EndermanEyesLayer(EndermanRenderer var1) {
-        this.parent = var1;
+    public EndermanEyesLayer(EndermanRenderer endermanRenderer) {
+        this.parent = endermanRenderer;
     }
 
-    public void render(EndermanEntity var1, float var2, float var3, float var4, float var5, float var6, float var7, float var8) {
+    public void render(EndermanEntity endermanEntity, float f, float g, float h, float i, float j, float k, float l) {
         this.parent.bindTexture(ENDERMAN_EYES_LOCATION);
         GlStateManager.enableBlend();
         GlStateManager.disableAlphaTest();
         GlStateManager.blendFunc(1, 1);
         GlStateManager.disableLighting();
-        GlStateManager.depthMask(!var1.isInvisible());
-        char var9 = '\uf0f0';
-        int var10 = var9 % 65536;
-        int var11 = var9 / 65536;
-        GLX.multiTexCoord2f(GLX.GL_TEXTURE1, var10 / 1.0F, var11 / 1.0F);
+        GlStateManager.depthMask(!endermanEntity.isInvisible());
+        int m = 61680;
+        int n = m % 65536;
+        int o = m / 65536;
+        GLX.multiTexCoord2f(GLX.GL_TEXTURE1, n / 1.0F, o / 1.0F);
         GlStateManager.enableLighting();
         GlStateManager.color4f(1.0F, 1.0F, 1.0F, 1.0F);
-        this.parent.getModel().render(var1, var2, var3, var5, var6, var7, var8);
-        this.parent.setLightColor(var1, var4);
+        this.parent.getModel().render(endermanEntity, f, g, i, j, k, l);
+        this.parent.setLightColor(endermanEntity, h);
         GlStateManager.depthMask(true);
         GlStateManager.disableBlend();
         GlStateManager.enableAlphaTest();

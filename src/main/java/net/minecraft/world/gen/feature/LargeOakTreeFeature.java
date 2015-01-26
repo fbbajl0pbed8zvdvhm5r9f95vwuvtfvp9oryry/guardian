@@ -4,7 +4,6 @@ import com.google.common.collect.Lists;
 import java.util.List;
 import java.util.Random;
 import net.minecraft.block.AbstractLogBlock;
-import net.minecraft.block.AbstractLogBlock__LogAxis;
 import net.minecraft.block.Block;
 import net.minecraft.block.Blocks;
 import net.minecraft.block.material.Material;
@@ -26,10 +25,10 @@ public class LargeOakTreeFeature extends AbstractTreeFeature {
     int trunkWidth = 1;
     int maxTrunkHeight = 12;
     int foliageClusterHeight = 4;
-    List branches;
+    List<LargeOakTreeFeature.BranchPos> branches;
 
-    public LargeOakTreeFeature(boolean var1) {
-        super(var1);
+    public LargeOakTreeFeature(boolean bl) {
+        super(bl);
     }
 
     void makeBranches() {
@@ -38,34 +37,34 @@ public class LargeOakTreeFeature extends AbstractTreeFeature {
             this.trunkHeight = this.height - 1;
         }
 
-        int var1 = (int)(1.382 + Math.pow(this.foliageDensity * this.height / 13.0, 2.0));
-        if (var1 < 1) {
-            var1 = 1;
+        int i = (int)(1.382 + Math.pow(this.foliageDensity * this.height / 13.0, 2.0));
+        if (i < 1) {
+            i = 1;
         }
 
-        int var2 = this.origin.getY() + this.trunkHeight;
-        int var3 = this.height - this.foliageClusterHeight;
+        int j = this.origin.getY() + this.trunkHeight;
+        int k = this.height - this.foliageClusterHeight;
         this.branches = Lists.newArrayList();
-        this.branches.add(new LargeOakTreeFeature__BranchPos(this.origin.up(var3), var2));
+        this.branches.add(new LargeOakTreeFeature.BranchPos(this.origin.up(k), j));
 
-        for (; var3 >= 0; var3--) {
-            float var4 = this.getTreeShape(var3);
-            if (!(var4 < 0.0F)) {
-                for (int var5 = 0; var5 < var1; var5++) {
-                    double var6 = this.branchLengthScale * var4 * (this.random.nextFloat() + 0.328);
-                    double var8 = this.random.nextFloat() * 2.0F * Math.PI;
-                    double var10 = var6 * Math.sin(var8) + 0.5;
-                    double var12 = var6 * Math.cos(var8) + 0.5;
-                    BlockPos var14 = this.origin.add(var10, var3 - 1, var12);
-                    BlockPos var15 = var14.up(this.foliageClusterHeight);
-                    if (this.tryBranch(var14, var15) == -1) {
-                        int var16 = this.origin.getX() - var14.getX();
-                        int var17 = this.origin.getZ() - var14.getZ();
-                        double var18 = var14.getY() - Math.sqrt(var16 * var16 + var17 * var17) * this.branchSlope;
-                        int var20 = var18 > var2 ? var2 : (int)var18;
-                        BlockPos var21 = new BlockPos(this.origin.getX(), var20, this.origin.getZ());
-                        if (this.tryBranch(var21, var14) == -1) {
-                            this.branches.add(new LargeOakTreeFeature__BranchPos(var14, var21.getY()));
+        for (; k >= 0; k--) {
+            float f = this.getTreeShape(k);
+            if (!(f < 0.0F)) {
+                for (int l = 0; l < i; l++) {
+                    double d = this.branchLengthScale * f * (this.random.nextFloat() + 0.328);
+                    double e = this.random.nextFloat() * 2.0F * Math.PI;
+                    double g = d * Math.sin(e) + 0.5;
+                    double h = d * Math.cos(e) + 0.5;
+                    BlockPos blockPos = this.origin.add(g, k - 1, h);
+                    BlockPos blockPos2 = blockPos.up(this.foliageClusterHeight);
+                    if (this.tryBranch(blockPos, blockPos2) == -1) {
+                        int m = this.origin.getX() - blockPos.getX();
+                        int n = this.origin.getZ() - blockPos.getZ();
+                        double o = blockPos.getY() - Math.sqrt(m * m + n * n) * this.branchSlope;
+                        int p = o > j ? j : (int)o;
+                        BlockPos blockPos3 = new BlockPos(this.origin.getX(), p, this.origin.getZ());
+                        if (this.tryBranch(blockPos3, blockPos) == -1) {
+                            this.branches.add(new LargeOakTreeFeature.BranchPos(blockPos, blockPos3.getY()));
                         }
                     }
                 }
@@ -73,140 +72,140 @@ public class LargeOakTreeFeature extends AbstractTreeFeature {
         }
     }
 
-    void placeCluster(BlockPos var1, float var2, BlockState var3) {
-        int var4 = (int)(var2 + 0.618);
+    void placeCluster(BlockPos blockPos, float f, BlockState blockState) {
+        int i = (int)(f + 0.618);
 
-        for (int var5 = -var4; var5 <= var4; var5++) {
-            for (int var6 = -var4; var6 <= var4; var6++) {
-                if (Math.pow(Math.abs(var5) + 0.5, 2.0) + Math.pow(Math.abs(var6) + 0.5, 2.0) <= var2 * var2) {
-                    BlockPos var7 = var1.add(var5, 0, var6);
-                    Material var8 = this.world.getBlockState(var7).getBlock().getMaterial();
-                    if (var8 == Material.AIR || var8 == Material.LEAVES) {
-                        this.setBlockState(this.world, var7, var3);
+        for (int j = -i; j <= i; j++) {
+            for (int k = -i; k <= i; k++) {
+                if (Math.pow(Math.abs(j) + 0.5, 2.0) + Math.pow(Math.abs(k) + 0.5, 2.0) <= f * f) {
+                    BlockPos blockPos2 = blockPos.add(j, 0, k);
+                    Material material = this.world.getBlockState(blockPos2).getBlock().getMaterial();
+                    if (material == Material.AIR || material == Material.LEAVES) {
+                        this.setBlockState(this.world, blockPos2, blockState);
                     }
                 }
             }
         }
     }
 
-    float getTreeShape(int var1) {
-        if (var1 < this.height * 0.3F) {
+    float getTreeShape(int i) {
+        if (i < this.height * 0.3F) {
             return -1.0F;
         }
 
-        float var2 = this.height / 2.0F;
-        float var3 = var2 - var1;
-        float var4 = MathHelper.sqrt(var2 * var2 - var3 * var3);
-        if (var3 == 0.0F) {
-            var4 = var2;
-        } else if (Math.abs(var3) >= var2) {
+        float f = this.height / 2.0F;
+        float g = f - i;
+        float h = MathHelper.sqrt(f * f - g * g);
+        if (g == 0.0F) {
+            h = f;
+        } else if (Math.abs(g) >= f) {
             return 0.0F;
         }
 
-        return var4 * 0.5F;
+        return h * 0.5F;
     }
 
-    float getClusterShape(int var1) {
-        if (var1 < 0 || var1 >= this.foliageClusterHeight) {
+    float getClusterShape(int i) {
+        if (i < 0 || i >= this.foliageClusterHeight) {
             return -1.0F;
         } else {
-            return var1 != 0 && var1 != this.foliageClusterHeight - 1 ? 3.0F : 2.0F;
+            return i != 0 && i != this.foliageClusterHeight - 1 ? 3.0F : 2.0F;
         }
     }
 
-    void placeFoliageCluster(BlockPos var1) {
-        for (int var2 = 0; var2 < this.foliageClusterHeight; var2++) {
-            this.placeCluster(var1.up(var2), this.getClusterShape(var2), Blocks.LEAVES.defaultState());
+    void placeFoliageCluster(BlockPos blockPos) {
+        for (int i = 0; i < this.foliageClusterHeight; i++) {
+            this.placeCluster(blockPos.up(i), this.getClusterShape(i), Blocks.LEAVES.defaultState());
         }
     }
 
-    void placeBranch(BlockPos var1, BlockPos var2, Block var3) {
-        BlockPos var4 = var2.add(-var1.getX(), -var1.getY(), -var1.getZ());
-        int var5 = this.max(var4);
-        float var6 = (float)var4.getX() / var5;
-        float var7 = (float)var4.getY() / var5;
-        float var8 = (float)var4.getZ() / var5;
+    void placeBranch(BlockPos blockPos, BlockPos blockPos2, Block block) {
+        BlockPos blockPos3 = blockPos2.add(-blockPos.getX(), -blockPos.getY(), -blockPos.getZ());
+        int i = this.max(blockPos3);
+        float f = (float)blockPos3.getX() / i;
+        float g = (float)blockPos3.getY() / i;
+        float h = (float)blockPos3.getZ() / i;
 
-        for (int var9 = 0; var9 <= var5; var9++) {
-            BlockPos var10 = var1.add(0.5F + var9 * var6, 0.5F + var9 * var7, 0.5F + var9 * var8);
-            AbstractLogBlock__LogAxis var11 = this.getLogAxis(var1, var10);
-            this.setBlockState(this.world, var10, var3.defaultState().set(AbstractLogBlock.LOG_AXIS, var11));
+        for (int j = 0; j <= i; j++) {
+            BlockPos blockPos4 = blockPos.add(0.5F + j * f, 0.5F + j * g, 0.5F + j * h);
+            AbstractLogBlock.LogAxis logAxis = this.getLogAxis(blockPos, blockPos4);
+            this.setBlockState(this.world, blockPos4, block.defaultState().set(AbstractLogBlock.LOG_AXIS, logAxis));
         }
     }
 
-    private int max(BlockPos var1) {
-        int var2 = MathHelper.abs(var1.getX());
-        int var3 = MathHelper.abs(var1.getY());
-        int var4 = MathHelper.abs(var1.getZ());
-        if (var4 > var2 && var4 > var3) {
-            return var4;
+    private int max(BlockPos blockPos) {
+        int i = MathHelper.abs(blockPos.getX());
+        int j = MathHelper.abs(blockPos.getY());
+        int k = MathHelper.abs(blockPos.getZ());
+        if (k > i && k > j) {
+            return k;
         } else {
-            return var3 > var2 ? var3 : var2;
+            return j > i ? j : i;
         }
     }
 
-    private AbstractLogBlock__LogAxis getLogAxis(BlockPos var1, BlockPos var2) {
-        AbstractLogBlock__LogAxis var3 = AbstractLogBlock__LogAxis.Y;
-        int var4 = Math.abs(var2.getX() - var1.getX());
-        int var5 = Math.abs(var2.getZ() - var1.getZ());
-        int var6 = Math.max(var4, var5);
-        if (var6 > 0) {
-            if (var4 == var6) {
-                var3 = AbstractLogBlock__LogAxis.X;
-            } else if (var5 == var6) {
-                var3 = AbstractLogBlock__LogAxis.Z;
+    private AbstractLogBlock.LogAxis getLogAxis(BlockPos blockPos, BlockPos blockPos2) {
+        AbstractLogBlock.LogAxis logAxis = AbstractLogBlock.LogAxis.Y;
+        int i = Math.abs(blockPos2.getX() - blockPos.getX());
+        int j = Math.abs(blockPos2.getZ() - blockPos.getZ());
+        int k = Math.max(i, j);
+        if (k > 0) {
+            if (i == k) {
+                logAxis = AbstractLogBlock.LogAxis.X;
+            } else if (j == k) {
+                logAxis = AbstractLogBlock.LogAxis.Z;
             }
         }
 
-        return var3;
+        return logAxis;
     }
 
     void placeFoliage() {
-        for (LargeOakTreeFeature__BranchPos var2 : this.branches) {
-            this.placeFoliageCluster(var2);
+        for (LargeOakTreeFeature.BranchPos branchPos : this.branches) {
+            this.placeFoliageCluster(branchPos);
         }
     }
 
-    boolean shouldPlaceBranch(int var1) {
-        return var1 >= this.height * 0.2;
+    boolean shouldPlaceBranch(int i) {
+        return i >= this.height * 0.2;
     }
 
     void placeTrunk() {
-        BlockPos var1 = this.origin;
-        BlockPos var2 = this.origin.up(this.trunkHeight);
-        Block var3 = Blocks.LOG;
-        this.placeBranch(var1, var2, var3);
+        BlockPos blockPos = this.origin;
+        BlockPos blockPos2 = this.origin.up(this.trunkHeight);
+        Block block = Blocks.LOG;
+        this.placeBranch(blockPos, blockPos2, block);
         if (this.trunkWidth == 2) {
-            this.placeBranch(var1.east(), var2.east(), var3);
-            this.placeBranch(var1.east().south(), var2.east().south(), var3);
-            this.placeBranch(var1.south(), var2.south(), var3);
+            this.placeBranch(blockPos.east(), blockPos2.east(), block);
+            this.placeBranch(blockPos.east().south(), blockPos2.east().south(), block);
+            this.placeBranch(blockPos.south(), blockPos2.south(), block);
         }
     }
 
     void placeBranches() {
-        for (LargeOakTreeFeature__BranchPos var2 : this.branches) {
-            int var3 = var2.getBaseY();
-            BlockPos var4 = new BlockPos(this.origin.getX(), var3, this.origin.getZ());
-            if (!var4.equals(var2) && this.shouldPlaceBranch(var3 - this.origin.getY())) {
-                this.placeBranch(var4, var2, Blocks.LOG);
+        for (LargeOakTreeFeature.BranchPos branchPos : this.branches) {
+            int i = branchPos.getBaseY();
+            BlockPos blockPos = new BlockPos(this.origin.getX(), i, this.origin.getZ());
+            if (!blockPos.equals(branchPos) && this.shouldPlaceBranch(i - this.origin.getY())) {
+                this.placeBranch(blockPos, branchPos, Blocks.LOG);
             }
         }
     }
 
-    int tryBranch(BlockPos var1, BlockPos var2) {
-        BlockPos var3 = var2.add(-var1.getX(), -var1.getY(), -var1.getZ());
-        int var4 = this.max(var3);
-        float var5 = (float)var3.getX() / var4;
-        float var6 = (float)var3.getY() / var4;
-        float var7 = (float)var3.getZ() / var4;
-        if (var4 == 0) {
+    int tryBranch(BlockPos blockPos, BlockPos blockPos2) {
+        BlockPos blockPos3 = blockPos2.add(-blockPos.getX(), -blockPos.getY(), -blockPos.getZ());
+        int i = this.max(blockPos3);
+        float f = (float)blockPos3.getX() / i;
+        float g = (float)blockPos3.getY() / i;
+        float h = (float)blockPos3.getZ() / i;
+        if (i == 0) {
             return -1;
         }
 
-        for (int var8 = 0; var8 <= var4; var8++) {
-            BlockPos var9 = var1.add(0.5F + var8 * var5, 0.5F + var8 * var6, 0.5F + var8 * var7);
-            if (!this.canReplace(this.world.getBlockState(var9).getBlock())) {
-                return var8;
+        for (int j = 0; j <= i; j++) {
+            BlockPos blockPos4 = blockPos.add(0.5F + j * f, 0.5F + j * g, 0.5F + j * h);
+            if (!this.canReplace(this.world.getBlockState(blockPos4).getBlock())) {
+                return j;
             }
         }
 
@@ -219,10 +218,10 @@ public class LargeOakTreeFeature extends AbstractTreeFeature {
     }
 
     @Override
-    public boolean place(World var1, Random var2, BlockPos var3) {
-        this.world = var1;
-        this.origin = var3;
-        this.random = new Random(var2.nextLong());
+    public boolean place(World world, Random random, BlockPos blockPos) {
+        this.world = world;
+        this.origin = blockPos;
+        this.random = new Random(random.nextLong());
         if (this.height == 0) {
             this.height = 5 + this.random.nextInt(this.maxTrunkHeight);
         }
@@ -239,22 +238,35 @@ public class LargeOakTreeFeature extends AbstractTreeFeature {
     }
 
     private boolean canPlace() {
-        Block var1 = this.world.getBlockState(this.origin.down()).getBlock();
-        if (var1 != Blocks.DIRT && var1 != Blocks.GRASS && var1 != Blocks.FARMLAND) {
+        Block block = this.world.getBlockState(this.origin.down()).getBlock();
+        if (block != Blocks.DIRT && block != Blocks.GRASS && block != Blocks.FARMLAND) {
             return false;
         }
 
-        int var2 = this.tryBranch(this.origin, this.origin.up(this.height - 1));
-        if (var2 == -1) {
+        int i = this.tryBranch(this.origin, this.origin.up(this.height - 1));
+        if (i == -1) {
             return true;
         }
 
-        if (var2 < 6) {
+        if (i < 6) {
             return false;
         }
 
-        this.height = var2;
+        this.height = i;
         return true;
+    }
+
+    static class BranchPos extends BlockPos {
+        private final int baseY;
+
+        public BranchPos(BlockPos blockPos, int i) {
+            super(blockPos.getX(), blockPos.getY(), blockPos.getZ());
+            this.baseY = i;
+        }
+
+        public int getBaseY() {
+            return this.baseY;
+        }
     }
 }
 

@@ -10,29 +10,29 @@ import net.minecraft.client.resource.language.I18n;
 public class GeneratorOptionToggle extends ButtonWidget {
     private boolean value;
     private String key;
-    private final OverworldGeneratorOptionsWidget__Controller controller;
+    private final OverworldGeneratorOptionsWidget.Controller controller;
 
-    public GeneratorOptionToggle(OverworldGeneratorOptionsWidget__Controller var1, int var2, int var3, int var4, String var5, boolean var6) {
-        super(var2, var3, var4, 150, 20, "");
-        this.key = var5;
-        this.value = var6;
+    public GeneratorOptionToggle(OverworldGeneratorOptionsWidget.Controller controller, int i, int j, int k, String string, boolean bl) {
+        super(i, j, k, 150, 20, "");
+        this.key = string;
+        this.value = bl;
         this.message = this.updateMessage();
-        this.controller = var1;
+        this.controller = controller;
     }
 
     private String updateMessage() {
         return I18n.translate(this.key) + ": " + (this.value ? I18n.translate("gui.yes") : I18n.translate("gui.no"));
     }
 
-    public void setValue(boolean var1) {
-        this.value = var1;
+    public void setValue(boolean bl) {
+        this.value = bl;
         this.message = this.updateMessage();
-        this.controller.setValue(this.id, var1);
+        this.controller.setValue(this.id, bl);
     }
 
     @Override
-    public boolean mouseClicked(Minecraft var1, int var2, int var3) {
-        if (super.mouseClicked(var1, var2, var3)) {
+    public boolean mouseClicked(Minecraft minecraft, int i, int j) {
+        if (super.mouseClicked(minecraft, i, j)) {
             this.value = !this.value;
             this.message = this.updateMessage();
             this.controller.setValue(this.id, this.value);

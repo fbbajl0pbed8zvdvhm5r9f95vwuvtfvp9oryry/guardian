@@ -5,23 +5,23 @@ import net.minecraft.entity.living.player.PlayerEntity;
 import net.minecraft.util.math.MathHelper;
 
 public class HealthCriterion extends GenericCriterion {
-    public HealthCriterion(String var1) {
-        super(var1);
+    public HealthCriterion(String string) {
+        super(string);
     }
 
     @Override
-    public int countScore(List var1) {
-        float var2 = 0.0F;
+    public int countScore(List<PlayerEntity> list) {
+        float f = 0.0F;
 
-        for (PlayerEntity var4 : var1) {
-            var2 += var4.getHealth() + var4.getAbsorption();
+        for (PlayerEntity playerEntity : list) {
+            f += playerEntity.getHealth() + playerEntity.getAbsorption();
         }
 
-        if (var1.size() > 0) {
-            var2 /= var1.size();
+        if (list.size() > 0) {
+            f /= list.size();
         }
 
-        return MathHelper.ceil(var2);
+        return MathHelper.ceil(f);
     }
 
     @Override
@@ -30,8 +30,8 @@ public class HealthCriterion extends GenericCriterion {
     }
 
     @Override
-    public ScoreboardCriterion__RenderType getRenderType() {
-        return ScoreboardCriterion__RenderType.HEARTS;
+    public ScoreboardCriterion.RenderType getRenderType() {
+        return ScoreboardCriterion.RenderType.HEARTS;
     }
 }
 

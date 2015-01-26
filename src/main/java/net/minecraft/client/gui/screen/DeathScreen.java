@@ -25,38 +25,38 @@ public class DeathScreen extends Screen implements ConfirmationListener {
             this.buttons.add(new ButtonWidget(0, this.width / 2 - 100, this.height / 4 + 72, I18n.translate("deathScreen.respawn")));
             this.buttons.add(new ButtonWidget(1, this.width / 2 - 100, this.height / 4 + 96, I18n.translate("deathScreen.titleScreen")));
             if (this.minecraft.getSession() == null) {
-                ((ButtonWidget)this.buttons.get(1)).active = false;
+                this.buttons.get(1).active = false;
             }
         }
 
-        for (ButtonWidget var2 : this.buttons) {
-            var2.active = false;
+        for (ButtonWidget buttonWidget : this.buttons) {
+            buttonWidget.active = false;
         }
     }
 
     @Override
-    protected void keyPressed(char var1, int var2) {
+    protected void keyPressed(char c, int i) {
     }
 
     @Override
-    protected void buttonClicked(ButtonWidget var1) {
-        switch (var1.id) {
+    protected void buttonClicked(ButtonWidget buttonWidget) {
+        switch (buttonWidget.id) {
             case 0:
                 this.minecraft.player.respawn();
                 this.minecraft.openScreen(null);
                 break;
             case 1:
-                ConfirmScreen var2 = new ConfirmScreen(
+                ConfirmScreen confirmScreen = new ConfirmScreen(
                     this, I18n.translate("deathScreen.quit.confirm"), "", I18n.translate("deathScreen.titleScreen"), I18n.translate("deathScreen.respawn"), 0
                 );
-                this.minecraft.openScreen(var2);
-                var2.disableButtons(20);
+                this.minecraft.openScreen(confirmScreen);
+                confirmScreen.disableButtons(20);
         }
     }
 
     @Override
-    public void confirmResult(boolean var1, int var2) {
-        if (var1) {
+    public void confirmResult(boolean bl, int i) {
+        if (bl) {
             this.minecraft.world.disconnect();
             this.minecraft.setWorld(null);
             this.minecraft.openScreen(new TitleScreen());
@@ -67,22 +67,22 @@ public class DeathScreen extends Screen implements ConfirmationListener {
     }
 
     @Override
-    public void render(int var1, int var2, float var3) {
+    public void render(int i, int j, float f) {
         this.fillGradient(0, 0, this.width, this.height, 1615855616, -1602211792);
         GlStateManager.pushMatrix();
         GlStateManager.scalef(2.0F, 2.0F, 2.0F);
-        boolean var4 = this.minecraft.world.getData().isHardcore();
-        String var5 = var4 ? I18n.translate("deathScreen.title.hardcore") : I18n.translate("deathScreen.title");
-        this.drawCenteredString(this.textRenderer, var5, this.width / 2 / 2, 30, 16777215);
+        boolean bl = this.minecraft.world.getData().isHardcore();
+        String string = bl ? I18n.translate("deathScreen.title.hardcore") : I18n.translate("deathScreen.title");
+        this.drawCenteredString(this.textRenderer, string, this.width / 2 / 2, 30, 16777215);
         GlStateManager.popMatrix();
-        if (var4) {
+        if (bl) {
             this.drawCenteredString(this.textRenderer, I18n.translate("deathScreen.hardcoreInfo"), this.width / 2, 144, 16777215);
         }
 
         this.drawCenteredString(
             this.textRenderer, I18n.translate("deathScreen.score") + ": " + Formatting.YELLOW + this.minecraft.player.getScore(), this.width / 2, 100, 16777215
         );
-        super.render(var1, var2, var3);
+        super.render(i, j, f);
     }
 
     @Override
@@ -95,8 +95,8 @@ public class DeathScreen extends Screen implements ConfirmationListener {
         super.tick();
         this.ticksSinceDeath++;
         if (this.ticksSinceDeath == 20) {
-            for (ButtonWidget var2 : this.buttons) {
-                var2.active = true;
+            for (ButtonWidget buttonWidget : this.buttons) {
+                buttonWidget.active = true;
             }
         }
     }

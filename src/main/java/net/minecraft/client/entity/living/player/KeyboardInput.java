@@ -8,8 +8,8 @@ import net.minecraft.client.options.GameOptions;
 public class KeyboardInput extends Input {
     private final GameOptions options;
 
-    public KeyboardInput(GameOptions var1) {
-        this.options = var1;
+    public KeyboardInput(GameOptions gameOptions) {
+        this.options = gameOptions;
     }
 
     @Override

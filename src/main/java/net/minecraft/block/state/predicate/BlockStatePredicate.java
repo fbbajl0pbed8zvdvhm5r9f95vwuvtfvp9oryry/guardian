@@ -9,23 +9,23 @@ import net.minecraft.block.state.BlockState;
 import net.minecraft.block.state.StateDefinition;
 import net.minecraft.block.state.property.Property;
 
-public class BlockStatePredicate implements Predicate {
+public class BlockStatePredicate implements Predicate<BlockState> {
     private final StateDefinition stateDefinition;
-    private final Map properties = Maps.newHashMap();
+    private final Map<Property, Predicate> properties = Maps.newHashMap();
 
-    private BlockStatePredicate(StateDefinition var1) {
-        this.stateDefinition = var1;
+    private BlockStatePredicate(StateDefinition stateDefinition) {
+        this.stateDefinition = stateDefinition;
     }
 
-    public static BlockStatePredicate of(Block var0) {
-        return new BlockStatePredicate(var0.stateDefinition());
+    public static BlockStatePredicate of(Block block) {
+        return new BlockStatePredicate(block.stateDefinition());
     }
 
-    public boolean apply(BlockState var1) {
-        if (var1 != null && var1.getBlock().equals(this.stateDefinition.getBlock())) {
-            for (Entry var3 : this.properties.entrySet()) {
-                Comparable var4 = var1.get((Property)var3.getKey());
-                if (!((Predicate)var3.getValue()).apply(var4)) {
+    public boolean apply(BlockState blockState) {
+        if (blockState != null && blockState.getBlock().equals(this.stateDefinition.getBlock())) {
+            for (Entry<Property, Predicate> entry : this.properties.entrySet()) {
+                Object object = blockState.get(entry.getKey());
+                if (!entry.getValue().apply(object)) {
                     return false;
                 }
             }
@@ -36,12 +36,12 @@ public class BlockStatePredicate implements Predicate {
         }
     }
 
-    public BlockStatePredicate with(Property var1, Predicate var2) {
-        if (!this.stateDefinition.properties().contains(var1)) {
-            throw new IllegalArgumentException(this.stateDefinition + " cannot support property " + var1);
+    public <V extends Comparable<V>> BlockStatePredicate with(Property<V> property, Predicate<? extends V> predicate) {
+        if (!this.stateDefinition.properties().contains(property)) {
+            throw new IllegalArgumentException(this.stateDefinition + " cannot support property " + property);
         }
 
-        this.properties.put(var1, var2);
+        this.properties.put(property, predicate);
         return this;
     }
 }

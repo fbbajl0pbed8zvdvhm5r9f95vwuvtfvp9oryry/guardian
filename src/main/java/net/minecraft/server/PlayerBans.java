@@ -4,40 +4,40 @@ import com.google.gson.JsonObject;
 import com.mojang.authlib.GameProfile;
 import java.io.File;
 
-public class PlayerBans extends StoredUserList {
-    public PlayerBans(File var1) {
-        super(var1);
+public class PlayerBans extends StoredUserList<GameProfile, PlayerBanEntry> {
+    public PlayerBans(File file) {
+        super(file);
     }
 
     @Override
-    protected StoredUserEntry deserialize(JsonObject var1) {
-        return new PlayerBanEntry(var1);
+    protected StoredUserEntry<GameProfile> deserialize(JsonObject jsonObject) {
+        return new PlayerBanEntry(jsonObject);
     }
 
-    public boolean isBanned(GameProfile var1) {
-        return this.contains(var1);
+    public boolean isBanned(GameProfile gameProfile) {
+        return this.contains(gameProfile);
     }
 
     @Override
     public String[] getNames() {
-        String[] var1 = new String[this.getEntries().size()];
-        int var2 = 0;
+        String[] strings = new String[this.getEntries().size()];
+        int i = 0;
 
-        for (PlayerBanEntry var4 : this.getEntries().values()) {
-            var1[var2++] = ((GameProfile)var4.getUser()).getName();
+        for (PlayerBanEntry playerBanEntry : this.getEntries().values()) {
+            strings[i++] = playerBanEntry.getUser().getName();
         }
 
-        return var1;
+        return strings;
     }
 
-    protected String getKey(GameProfile var1) {
-        return var1.getId().toString();
+    protected String getKey(GameProfile gameProfile) {
+        return gameProfile.getId().toString();
     }
 
-    public GameProfile getProfile(String var1) {
-        for (PlayerBanEntry var3 : this.getEntries().values()) {
-            if (var1.equalsIgnoreCase(((GameProfile)var3.getUser()).getName())) {
-                return (GameProfile)var3.getUser();
+    public GameProfile getProfile(String string) {
+        for (PlayerBanEntry playerBanEntry : this.getEntries().values()) {
+            if (string.equalsIgnoreCase(playerBanEntry.getUser().getName())) {
+                return playerBanEntry.getUser();
             }
         }
 

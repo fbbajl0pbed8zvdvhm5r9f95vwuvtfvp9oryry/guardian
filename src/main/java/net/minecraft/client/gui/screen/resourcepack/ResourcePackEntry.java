@@ -6,76 +6,76 @@ import net.fabricmc.api.Environment;
 import net.minecraft.client.Minecraft;
 import net.minecraft.client.gui.GuiElement;
 import net.minecraft.client.gui.screen.ResourcePacksScreen;
-import net.minecraft.client.gui.widget.EntryListWidget__Entry;
+import net.minecraft.client.gui.widget.EntryListWidget;
 import net.minecraft.client.render.platform.GlStateManager;
 import net.minecraft.resource.Identifier;
 
 @Environment(EnvType.CLIENT)
-public abstract class ResourcePackEntry implements EntryListWidget__Entry {
+public abstract class ResourcePackEntry implements EntryListWidget.Entry {
     private static final Identifier RESOURCE_PACKS_LOCATION = new Identifier("textures/gui/resource_packs.png");
     protected final Minecraft minecraft;
     protected final ResourcePacksScreen parent;
 
-    public ResourcePackEntry(ResourcePacksScreen var1) {
-        this.parent = var1;
+    public ResourcePackEntry(ResourcePacksScreen resourcePacksScreen) {
+        this.parent = resourcePacksScreen;
         this.minecraft = Minecraft.getInstance();
     }
 
     @Override
-    public void render(int var1, int var2, int var3, int var4, int var5, int var6, int var7, boolean var8) {
+    public void render(int i, int j, int k, int l, int m, int n, int o, boolean bl) {
         this.bindIcon();
         GlStateManager.color4f(1.0F, 1.0F, 1.0F, 1.0F);
-        GuiElement.drawTexture(var2, var3, 0.0F, 0.0F, 32, 32, 32.0F, 32.0F);
-        if ((this.minecraft.options.touchscreen || var8) && this.canMove()) {
+        GuiElement.drawTexture(j, k, 0.0F, 0.0F, 32, 32, 32.0F, 32.0F);
+        if ((this.minecraft.options.touchscreen || bl) && this.canMove()) {
             this.minecraft.getTextureManager().bind(RESOURCE_PACKS_LOCATION);
-            GuiElement.fill(var2, var3, var2 + 32, var3 + 32, -1601138544);
+            GuiElement.fill(j, k, j + 32, k + 32, -1601138544);
             GlStateManager.color4f(1.0F, 1.0F, 1.0F, 1.0F);
-            int var9 = var6 - var2;
-            int var10 = var7 - var3;
+            int p = n - j;
+            int q = o - k;
             if (this.canMoveRight()) {
-                if (var9 < 32) {
-                    GuiElement.drawTexture(var2, var3, 0.0F, 32.0F, 32, 32, 256.0F, 256.0F);
+                if (p < 32) {
+                    GuiElement.drawTexture(j, k, 0.0F, 32.0F, 32, 32, 256.0F, 256.0F);
                 } else {
-                    GuiElement.drawTexture(var2, var3, 0.0F, 0.0F, 32, 32, 256.0F, 256.0F);
+                    GuiElement.drawTexture(j, k, 0.0F, 0.0F, 32, 32, 256.0F, 256.0F);
                 }
             } else {
                 if (this.canMoveLeft()) {
-                    if (var9 < 16) {
-                        GuiElement.drawTexture(var2, var3, 32.0F, 32.0F, 32, 32, 256.0F, 256.0F);
+                    if (p < 16) {
+                        GuiElement.drawTexture(j, k, 32.0F, 32.0F, 32, 32, 256.0F, 256.0F);
                     } else {
-                        GuiElement.drawTexture(var2, var3, 32.0F, 0.0F, 32, 32, 256.0F, 256.0F);
+                        GuiElement.drawTexture(j, k, 32.0F, 0.0F, 32, 32, 256.0F, 256.0F);
                     }
                 }
 
                 if (this.canMoveUp()) {
-                    if (var9 < 32 && var9 > 16 && var10 < 16) {
-                        GuiElement.drawTexture(var2, var3, 96.0F, 32.0F, 32, 32, 256.0F, 256.0F);
+                    if (p < 32 && p > 16 && q < 16) {
+                        GuiElement.drawTexture(j, k, 96.0F, 32.0F, 32, 32, 256.0F, 256.0F);
                     } else {
-                        GuiElement.drawTexture(var2, var3, 96.0F, 0.0F, 32, 32, 256.0F, 256.0F);
+                        GuiElement.drawTexture(j, k, 96.0F, 0.0F, 32, 32, 256.0F, 256.0F);
                     }
                 }
 
                 if (this.canMoveDown()) {
-                    if (var9 < 32 && var9 > 16 && var10 > 16) {
-                        GuiElement.drawTexture(var2, var3, 64.0F, 32.0F, 32, 32, 256.0F, 256.0F);
+                    if (p < 32 && p > 16 && q > 16) {
+                        GuiElement.drawTexture(j, k, 64.0F, 32.0F, 32, 32, 256.0F, 256.0F);
                     } else {
-                        GuiElement.drawTexture(var2, var3, 64.0F, 0.0F, 32, 32, 256.0F, 256.0F);
+                        GuiElement.drawTexture(j, k, 64.0F, 0.0F, 32, 32, 256.0F, 256.0F);
                     }
                 }
             }
         }
 
-        String var13 = this.getName();
-        int var14 = this.minecraft.textRenderer.getWidth(var13);
-        if (var14 > 157) {
-            var13 = this.minecraft.textRenderer.trim(var13, 157 - this.minecraft.textRenderer.getWidth("...")) + "...";
+        String string = this.getName();
+        int r = this.minecraft.textRenderer.getWidth(string);
+        if (r > 157) {
+            string = this.minecraft.textRenderer.trim(string, 157 - this.minecraft.textRenderer.getWidth("...")) + "...";
         }
 
-        this.minecraft.textRenderer.drawWithShadow(var13, var2 + 32 + 2, var3 + 1, 16777215);
-        List var11 = this.minecraft.textRenderer.split(this.getDescription(), 157);
+        this.minecraft.textRenderer.drawWithShadow(string, j + 32 + 2, k + 1, 16777215);
+        List<String> list = this.minecraft.textRenderer.split(this.getDescription(), 157);
 
-        for (int var12 = 0; var12 < 2 && var12 < var11.size(); var12++) {
-            this.minecraft.textRenderer.drawWithShadow((String)var11.get(var12), var2 + 32 + 2, var3 + 12 + 10 * var12, 8421504);
+        for (int s = 0; s < 2 && s < list.size(); s++) {
+            this.minecraft.textRenderer.drawWithShadow(list.get(s), j + 32 + 2, k + 12 + 10 * s, 8421504);
         }
     }
 
@@ -98,20 +98,20 @@ public abstract class ResourcePackEntry implements EntryListWidget__Entry {
     }
 
     protected boolean canMoveUp() {
-        List var1 = this.parent.getSiblingPacks(this);
-        int var2 = var1.indexOf(this);
-        return var2 > 0 && ((ResourcePackEntry)var1.get(var2 - 1)).canMove();
+        List<ResourcePackEntry> list = this.parent.getSiblingPacks(this);
+        int i = list.indexOf(this);
+        return i > 0 && list.get(i - 1).canMove();
     }
 
     protected boolean canMoveDown() {
-        List var1 = this.parent.getSiblingPacks(this);
-        int var2 = var1.indexOf(this);
-        return var2 >= 0 && var2 < var1.size() - 1 && ((ResourcePackEntry)var1.get(var2 + 1)).canMove();
+        List<ResourcePackEntry> list = this.parent.getSiblingPacks(this);
+        int i = list.indexOf(this);
+        return i >= 0 && i < list.size() - 1 && list.get(i + 1).canMove();
     }
 
     @Override
-    public boolean mouseClicked(int var1, int var2, int var3, int var4, int var5, int var6) {
-        if (this.canMove() && var5 <= 32) {
+    public boolean mouseClicked(int i, int j, int k, int l, int m, int n) {
+        if (this.canMove() && m <= 32) {
             if (this.canMoveRight()) {
                 this.parent.getSiblingPacks(this).remove(this);
                 this.parent.getAppliedPacks().add(0, this);
@@ -119,27 +119,27 @@ public abstract class ResourcePackEntry implements EntryListWidget__Entry {
                 return true;
             }
 
-            if (var5 < 16 && this.canMoveLeft()) {
+            if (m < 16 && this.canMoveLeft()) {
                 this.parent.getSiblingPacks(this).remove(this);
                 this.parent.getAvailablePacks().add(0, this);
                 this.parent.setChanged();
                 return true;
             }
 
-            if (var5 > 16 && var6 < 16 && this.canMoveUp()) {
-                List var9 = this.parent.getSiblingPacks(this);
-                int var10 = var9.indexOf(this);
-                var9.remove(this);
-                var9.add(var10 - 1, this);
+            if (m > 16 && n < 16 && this.canMoveUp()) {
+                List<ResourcePackEntry> list = this.parent.getSiblingPacks(this);
+                int o = list.indexOf(this);
+                list.remove(this);
+                list.add(o - 1, this);
                 this.parent.setChanged();
                 return true;
             }
 
-            if (var5 > 16 && var6 > 16 && this.canMoveDown()) {
-                List var7 = this.parent.getSiblingPacks(this);
-                int var8 = var7.indexOf(this);
-                var7.remove(this);
-                var7.add(var8 + 1, this);
+            if (m > 16 && n > 16 && this.canMoveDown()) {
+                List<ResourcePackEntry> list2 = this.parent.getSiblingPacks(this);
+                int p = list2.indexOf(this);
+                list2.remove(this);
+                list2.add(p + 1, this);
                 this.parent.setChanged();
                 return true;
             }
@@ -149,11 +149,11 @@ public abstract class ResourcePackEntry implements EntryListWidget__Entry {
     }
 
     @Override
-    public void renderOutOfBounds(int var1, int var2, int var3) {
+    public void renderOutOfBounds(int i, int j, int k) {
     }
 
     @Override
-    public void mouseReleased(int var1, int var2, int var3, int var4, int var5, int var6) {
+    public void mouseReleased(int i, int j, int k, int l, int m, int n) {
     }
 }
 

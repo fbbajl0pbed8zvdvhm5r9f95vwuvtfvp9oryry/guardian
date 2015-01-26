@@ -2,8 +2,9 @@ package net.minecraft.server.integrated.command;
 
 import net.minecraft.server.MinecraftServer;
 import net.minecraft.server.command.AbstractCommand;
+import net.minecraft.server.command.exception.CommandException;
 import net.minecraft.server.command.source.CommandSource;
-import net.minecraft.world.WorldSettings__GameMode;
+import net.minecraft.world.WorldSettings;
 
 public class PublishCommand extends AbstractCommand {
     @Override
@@ -12,17 +13,17 @@ public class PublishCommand extends AbstractCommand {
     }
 
     @Override
-    public String getUsage(CommandSource var1) {
+    public String getUsage(CommandSource commandSource) {
         return "commands.publish.usage";
     }
 
     @Override
-    public void run(CommandSource var1, String[] var2) {
-        String var3 = MinecraftServer.getInstance().publish(WorldSettings__GameMode.SURVIVAL, false);
-        if (var3 != null) {
-            sendSuccess(var1, this, "commands.publish.started", var3);
+    public void run(CommandSource commandSource, String[] strings) throws CommandException {
+        String string = MinecraftServer.getInstance().publish(WorldSettings.GameMode.SURVIVAL, false);
+        if (string != null) {
+            sendSuccess(commandSource, this, "commands.publish.started", string);
         } else {
-            sendSuccess(var1, this, "commands.publish.failed");
+            sendSuccess(commandSource, this, "commands.publish.failed");
         }
     }
 }

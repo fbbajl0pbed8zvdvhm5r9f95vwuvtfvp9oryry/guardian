@@ -11,7 +11,6 @@ import net.minecraft.stat.Stats;
 import net.minecraft.util.math.BlockPos;
 import net.minecraft.util.math.Direction;
 import net.minecraft.world.HitResult;
-import net.minecraft.world.HitResult__Type;
 import net.minecraft.world.World;
 
 public class EnderEyeItem extends Item {
@@ -20,86 +19,88 @@ public class EnderEyeItem extends Item {
     }
 
     @Override
-    public boolean useOn(ItemStack var1, PlayerEntity var2, World var3, BlockPos var4, Direction var5, float var6, float var7, float var8) {
-        BlockState var9 = var3.getBlockState(var4);
-        if (!var2.canUseItemOn(var4.offset(var5), var5, var1) || var9.getBlock() != Blocks.END_PORTAL_FRAME || (Boolean)var9.get(EndPortalFrameBlock.EYE)) {
+    public boolean useOn(ItemStack itemStack, PlayerEntity playerEntity, World world, BlockPos blockPos, Direction direction, float f, float g, float h) {
+        BlockState blockState = world.getBlockState(blockPos);
+        if (!playerEntity.canUseItemOn(blockPos.offset(direction), direction, itemStack)
+            || blockState.getBlock() != Blocks.END_PORTAL_FRAME
+            || blockState.get(EndPortalFrameBlock.EYE)) {
             return false;
         }
 
-        if (var3.isClient) {
+        if (world.isClient) {
             return true;
         }
 
-        var3.setBlockState(var4, var9.set(EndPortalFrameBlock.EYE, true), 2);
-        var3.updateNeighborComparators(var4, Blocks.END_PORTAL_FRAME);
-        var1.size--;
+        world.setBlockState(blockPos, blockState.set(EndPortalFrameBlock.EYE, true), 2);
+        world.updateNeighborComparators(blockPos, Blocks.END_PORTAL_FRAME);
+        itemStack.size--;
 
-        for (int var10 = 0; var10 < 16; var10++) {
-            double var11 = var4.getX() + (5.0F + random.nextFloat() * 6.0F) / 16.0F;
-            double var13 = var4.getY() + 0.8125F;
-            double var15 = var4.getZ() + (5.0F + random.nextFloat() * 6.0F) / 16.0F;
-            double var17 = 0.0;
-            double var19 = 0.0;
-            double var21 = 0.0;
-            var3.addParticle(ParticleType.SMOKE_NORMAL, var11, var13, var15, var17, var19, var21);
+        for (int i = 0; i < 16; i++) {
+            double d = blockPos.getX() + (5.0F + random.nextFloat() * 6.0F) / 16.0F;
+            double e = blockPos.getY() + 0.8125F;
+            double j = blockPos.getZ() + (5.0F + random.nextFloat() * 6.0F) / 16.0F;
+            double k = 0.0;
+            double l = 0.0;
+            double m = 0.0;
+            world.addParticle(ParticleType.SMOKE_NORMAL, d, e, j, k, l, m);
         }
 
-        Direction var23 = (Direction)var9.get(EndPortalFrameBlock.FACING);
-        int var24 = 0;
-        int var12 = 0;
-        boolean var25 = false;
-        boolean var14 = true;
-        Direction var26 = var23.clockwiseY();
+        Direction direction2 = blockState.get(EndPortalFrameBlock.FACING);
+        int n = 0;
+        int o = 0;
+        boolean bl = false;
+        boolean bl2 = true;
+        Direction direction3 = direction2.clockwiseY();
 
-        for (int var16 = -2; var16 <= 2; var16++) {
-            BlockPos var30 = var4.offset(var26, var16);
-            BlockState var18 = var3.getBlockState(var30);
-            if (var18.getBlock() == Blocks.END_PORTAL_FRAME) {
-                if (!(Boolean)var18.get(EndPortalFrameBlock.EYE)) {
-                    var14 = false;
+        for (int p = -2; p <= 2; p++) {
+            BlockPos blockPos2 = blockPos.offset(direction3, p);
+            BlockState blockState2 = world.getBlockState(blockPos2);
+            if (blockState2.getBlock() == Blocks.END_PORTAL_FRAME) {
+                if (!blockState2.get(EndPortalFrameBlock.EYE)) {
+                    bl2 = false;
                     break;
                 }
 
-                var12 = var16;
-                if (!var25) {
-                    var24 = var16;
-                    var25 = true;
+                o = p;
+                if (!bl) {
+                    n = p;
+                    bl = true;
                 }
             }
         }
 
-        if (var14 && var12 == var24 + 2) {
-            BlockPos var27 = var4.offset(var23, 4);
+        if (bl2 && o == n + 2) {
+            BlockPos blockPos3 = blockPos.offset(direction2, 4);
 
-            for (int var31 = var24; var31 <= var12; var31++) {
-                BlockPos var34 = var27.offset(var26, var31);
-                BlockState var37 = var3.getBlockState(var34);
-                if (var37.getBlock() != Blocks.END_PORTAL_FRAME || !(Boolean)var37.get(EndPortalFrameBlock.EYE)) {
-                    var14 = false;
+            for (int q = n; q <= o; q++) {
+                BlockPos blockPos4 = blockPos3.offset(direction3, q);
+                BlockState blockState3 = world.getBlockState(blockPos4);
+                if (blockState3.getBlock() != Blocks.END_PORTAL_FRAME || !blockState3.get(EndPortalFrameBlock.EYE)) {
+                    bl2 = false;
                     break;
                 }
             }
 
-            for (int var32 = var24 - 1; var32 <= var12 + 1; var32 += 4) {
-                var27 = var4.offset(var26, var32);
+            for (int r = n - 1; r <= o + 1; r += 4) {
+                blockPos3 = blockPos.offset(direction3, r);
 
-                for (int var35 = 1; var35 <= 3; var35++) {
-                    BlockPos var38 = var27.offset(var23, var35);
-                    BlockState var20 = var3.getBlockState(var38);
-                    if (var20.getBlock() != Blocks.END_PORTAL_FRAME || !(Boolean)var20.get(EndPortalFrameBlock.EYE)) {
-                        var14 = false;
+                for (int s = 1; s <= 3; s++) {
+                    BlockPos blockPos5 = blockPos3.offset(direction2, s);
+                    BlockState blockState4 = world.getBlockState(blockPos5);
+                    if (blockState4.getBlock() != Blocks.END_PORTAL_FRAME || !blockState4.get(EndPortalFrameBlock.EYE)) {
+                        bl2 = false;
                         break;
                     }
                 }
             }
 
-            if (var14) {
-                for (int var33 = var24; var33 <= var12; var33++) {
-                    var27 = var4.offset(var26, var33);
+            if (bl2) {
+                for (int t = n; t <= o; t++) {
+                    blockPos3 = blockPos.offset(direction3, t);
 
-                    for (int var36 = 1; var36 <= 3; var36++) {
-                        BlockPos var39 = var27.offset(var23, var36);
-                        var3.setBlockState(var39, Blocks.END_PORTAL.defaultState(), 2);
+                    for (int u = 1; u <= 3; u++) {
+                        BlockPos blockPos6 = blockPos3.offset(direction2, u);
+                        world.setBlockState(blockPos6, Blocks.END_PORTAL.defaultState(), 2);
                     }
                 }
             }
@@ -109,29 +110,29 @@ public class EnderEyeItem extends Item {
     }
 
     @Override
-    public ItemStack startUsing(ItemStack var1, World var2, PlayerEntity var3) {
-        HitResult var4 = this.getUseTarget(var2, var3, false);
-        if (var4 != null && var4.type == HitResult__Type.BLOCK && var2.getBlockState(var4.getPos()).getBlock() == Blocks.END_PORTAL_FRAME) {
-            return var1;
+    public ItemStack startUsing(ItemStack itemStack, World world, PlayerEntity playerEntity) {
+        HitResult hitResult = this.getUseTarget(world, playerEntity, false);
+        if (hitResult != null && hitResult.type == HitResult.Type.BLOCK && world.getBlockState(hitResult.getPos()).getBlock() == Blocks.END_PORTAL_FRAME) {
+            return itemStack;
         }
 
-        if (!var2.isClient) {
-            BlockPos var5 = var2.findNearestStructure("Stronghold", new BlockPos(var3));
-            if (var5 != null) {
-                EnderEyeEntity var6 = new EnderEyeEntity(var2, var3.x, var3.y, var3.z);
-                var6.setTarget(var5);
-                var2.addEntity(var6);
-                var2.playSound((Entity)var3, "random.bow", 0.5F, 0.4F / (random.nextFloat() * 0.4F + 0.8F));
-                var2.doEvent(null, 1002, new BlockPos(var3), 0);
-                if (!var3.abilities.creativeMode) {
-                    var1.size--;
+        if (!world.isClient) {
+            BlockPos blockPos = world.findNearestStructure("Stronghold", new BlockPos(playerEntity));
+            if (blockPos != null) {
+                EnderEyeEntity enderEyeEntity = new EnderEyeEntity(world, playerEntity.x, playerEntity.y, playerEntity.z);
+                enderEyeEntity.setTarget(blockPos);
+                world.addEntity(enderEyeEntity);
+                world.playSound((Entity)playerEntity, "random.bow", 0.5F, 0.4F / (random.nextFloat() * 0.4F + 0.8F));
+                world.doEvent(null, 1002, new BlockPos(playerEntity), 0);
+                if (!playerEntity.abilities.creativeMode) {
+                    itemStack.size--;
                 }
 
-                var3.incrementStat(Stats.ITEMS_USED[Item.getId(this)]);
+                playerEntity.incrementStat(Stats.ITEMS_USED[Item.getId(this)]);
             }
         }
 
-        return var1;
+        return itemStack;
     }
 }
 

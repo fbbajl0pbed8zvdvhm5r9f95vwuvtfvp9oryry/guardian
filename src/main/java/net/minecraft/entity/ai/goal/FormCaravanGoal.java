@@ -12,9 +12,9 @@ public class FormCaravanGoal extends Goal {
     private double speed;
     private int actionCountdown;
 
-    public FormCaravanGoal(VillagerEntity var1, double var2) {
-        this.villager = var1;
-        this.speed = var2;
+    public FormCaravanGoal(VillagerEntity villagerEntity, double d) {
+        this.villager = villagerEntity;
+        this.speed = d;
         this.setControls(1);
     }
 
@@ -28,22 +28,22 @@ public class FormCaravanGoal extends Goal {
             return false;
         }
 
-        List var1 = this.villager.world.getEntitiesOfType(VillagerEntity.class, this.villager.getShape().grown(6.0, 3.0, 6.0));
-        double var2 = Double.MAX_VALUE;
+        List<VillagerEntity> list = this.villager.world.getEntitiesOfType(VillagerEntity.class, this.villager.getShape().grown(6.0, 3.0, 6.0));
+        double d = Double.MAX_VALUE;
 
-        for (VillagerEntity var5 : var1) {
-            if (var5 != this.villager && !var5.getInCaravan() && var5.getBreedingAge() < 0) {
-                double var6 = var5.squaredDistanceTo(this.villager);
-                if (!(var6 > var2)) {
-                    var2 = var6;
-                    this.target = var5;
+        for (VillagerEntity villagerEntity : list) {
+            if (villagerEntity != this.villager && !villagerEntity.getInCaravan() && villagerEntity.getBreedingAge() < 0) {
+                double e = villagerEntity.squaredDistanceTo(this.villager);
+                if (!(e > d)) {
+                    d = e;
+                    this.target = villagerEntity;
                 }
             }
         }
 
         if (this.target == null) {
-            Vec3d var8 = TargetFinder.getTarget(this.villager, 16, 3);
-            if (var8 == null) {
+            Vec3d vec3d = TargetFinder.getTarget(this.villager, 16, 3);
+            if (vec3d == null) {
                 return false;
             }
         }
@@ -79,12 +79,12 @@ public class FormCaravanGoal extends Goal {
                 this.villager.getNavigation().moveTo(this.target, this.speed);
             }
         } else if (this.villager.getNavigation().isDone()) {
-            Vec3d var1 = TargetFinder.getTarget(this.villager, 16, 3);
-            if (var1 == null) {
+            Vec3d vec3d = TargetFinder.getTarget(this.villager, 16, 3);
+            if (vec3d == null) {
                 return;
             }
 
-            this.villager.getNavigation().moveTo(var1.x, var1.y, var1.z, this.speed);
+            this.villager.getNavigation().moveTo(vec3d.x, vec3d.y, vec3d.z, this.speed);
         }
     }
 }

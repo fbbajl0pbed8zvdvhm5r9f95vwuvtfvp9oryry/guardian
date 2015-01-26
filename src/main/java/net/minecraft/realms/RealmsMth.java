@@ -8,136 +8,136 @@ import org.apache.commons.lang3.StringUtils;
 
 @Environment(EnvType.CLIENT)
 public class RealmsMth {
-    public static float sin(float var0) {
-        return MathHelper.sin(var0);
+    public static float sin(float f) {
+        return MathHelper.sin(f);
     }
 
-    public static double nextDouble(Random var0, double var1, double var3) {
-        return MathHelper.nextDouble(var0, var1, var3);
+    public static double nextDouble(Random random, double d, double e) {
+        return MathHelper.nextDouble(random, d, e);
     }
 
-    public static int ceil(float var0) {
-        return MathHelper.ceil(var0);
+    public static int ceil(float f) {
+        return MathHelper.ceil(f);
     }
 
-    public static int flooar(double var0) {
-        return MathHelper.floor(var0);
+    public static int flooar(double d) {
+        return MathHelper.floor(d);
     }
 
-    public static int floorDiv(int var0, int var1) {
-        return MathHelper.floorDiv(var0, var1);
+    public static int floorDiv(int i, int j) {
+        return MathHelper.floorDiv(i, j);
     }
 
-    public static float abs(float var0) {
-        return MathHelper.abs(var0);
+    public static float abs(float f) {
+        return MathHelper.abs(f);
     }
 
-    public static int clamp(int var0, int var1, int var2) {
-        return MathHelper.clamp(var0, var1, var2);
+    public static int clamp(int i, int j, int k) {
+        return MathHelper.clamp(i, j, k);
     }
 
-    public static double clampedLerp(double var0, double var2, double var4) {
-        return MathHelper.clampedLerp(var0, var2, var4);
+    public static double clampedLerp(double d, double e, double f) {
+        return MathHelper.clampedLerp(d, e, f);
     }
 
-    public static int ceil(double var0) {
-        return MathHelper.ceil(var0);
+    public static int ceil(double d) {
+        return MathHelper.ceil(d);
     }
 
-    public static boolean isEmpty(String var0) {
-        return StringUtils.isEmpty(var0);
+    public static boolean isEmpty(String string) {
+        return StringUtils.isEmpty(string);
     }
 
-    public static long lfloor(double var0) {
-        return MathHelper.lfloor(var0);
+    public static long lfloor(double d) {
+        return MathHelper.lfloor(d);
     }
 
-    public static float sqrt(double var0) {
-        return MathHelper.sqrt(var0);
+    public static float sqrt(double d) {
+        return MathHelper.sqrt(d);
     }
 
-    public static double clamp(double var0, double var2, double var4) {
-        return MathHelper.clamp(var0, var2, var4);
+    public static double clamp(double d, double e, double f) {
+        return MathHelper.clamp(d, e, f);
     }
 
-    public static int parseInt(String var0, int var1) {
-        return MathHelper.parseInt(var0, var1);
+    public static int parseInt(String string, int i) {
+        return MathHelper.parseInt(string, i);
     }
 
-    public static double parseDouble(String var0, double var1) {
-        return MathHelper.parseDouble(var0, var1);
+    public static double parseDouble(String string, double d) {
+        return MathHelper.parseDouble(string, d);
     }
 
-    public static int log2(int var0) {
-        return MathHelper.log2(var0);
+    public static int log2(int i) {
+        return MathHelper.log2(i);
     }
 
-    public static int abs(double var0) {
-        return MathHelper.abs(var0);
+    public static int abs(double d) {
+        return MathHelper.abs(d);
     }
 
-    public static int smallestEmcompassingPowerOfTwo(int var0) {
-        return MathHelper.smallestEncompassingPowerOfTwo(var0);
+    public static int smallestEmcompassingPowerOfTwo(int i) {
+        return MathHelper.smallestEncompassingPowerOfTwo(i);
     }
 
-    public static float sqrt(float var0) {
-        return MathHelper.sqrt(var0);
+    public static float sqrt(float f) {
+        return MathHelper.sqrt(f);
     }
 
-    public static float cos(float var0) {
-        return MathHelper.cos(var0);
+    public static float cos(float f) {
+        return MathHelper.cos(f);
     }
 
-    public static int parseInt(String var0, int var1, int var2) {
-        return MathHelper.parseInt(var0, var1, var2);
+    public static int parseInt(String string, int i, int j) {
+        return MathHelper.parseInt(string, i, j);
     }
 
-    public static int fastFloor(double var0) {
-        return MathHelper.fastFloor(var0);
+    public static int fastFloor(double d) {
+        return MathHelper.fastFloor(d);
     }
 
-    public static double absMax(double var0, double var2) {
-        return MathHelper.absMax(var0, var2);
+    public static double absMax(double d, double e) {
+        return MathHelper.absMax(d, e);
     }
 
-    public static float nextFloat(Random var0, float var1, float var2) {
-        return MathHelper.nextFloat(var0, var1, var2);
+    public static float nextFloat(Random random, float f, float g) {
+        return MathHelper.nextFloat(random, f, g);
     }
 
-    public static double wrapDegrees(double var0) {
-        return MathHelper.wrapDegrees(var0);
+    public static double wrapDegrees(double d) {
+        return MathHelper.wrapDegrees(d);
     }
 
-    public static float wrapDegrees(float var0) {
-        return MathHelper.wrapDegrees(var0);
+    public static float wrapDegrees(float f) {
+        return MathHelper.wrapDegrees(f);
     }
 
-    public static float clamp(float var0, float var1, float var2) {
-        return MathHelper.clamp(var0, var1, var2);
+    public static float clamp(float f, float g, float h) {
+        return MathHelper.clamp(f, g, h);
     }
 
-    public static double parseDouble(String var0, double var1, double var3) {
-        return MathHelper.parseDouble(var0, var1, var3);
+    public static double parseDouble(String string, double d, double e) {
+        return MathHelper.parseDouble(string, d, e);
     }
 
-    public static int roundUp(int var0, int var1) {
-        return MathHelper.roundUp(var0, var1);
+    public static int roundUp(int i, int j) {
+        return MathHelper.roundUp(i, j);
     }
 
-    public static double average(long[] var0) {
-        return MathHelper.average(var0);
+    public static double average(long[] ls) {
+        return MathHelper.average(ls);
     }
 
-    public static int floor(float var0) {
-        return MathHelper.floor(var0);
+    public static int floor(float f) {
+        return MathHelper.floor(f);
     }
 
-    public static int abs(int var0) {
-        return MathHelper.abs(var0);
+    public static int abs(int i) {
+        return MathHelper.abs(i);
     }
 
-    public static int nextInt(Random var0, int var1, int var2) {
-        return MathHelper.nextInt(var0, var1, var2);
+    public static int nextInt(Random random, int i, int j) {
+        return MathHelper.nextInt(random, i, j);
     }
 }
 

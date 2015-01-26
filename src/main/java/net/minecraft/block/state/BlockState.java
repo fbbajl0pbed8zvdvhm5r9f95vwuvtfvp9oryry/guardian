@@ -6,15 +6,15 @@ import net.minecraft.block.Block;
 import net.minecraft.block.state.property.Property;
 
 public interface BlockState {
-    Collection properties();
+    Collection<Property> properties();
 
-    Comparable get(Property property);
+    <T extends Comparable<T>> T get(Property<T> property);
 
-    BlockState set(Property property, Comparable comparable);
+    <T extends Comparable<T>, V extends T> BlockState set(Property<T> property, V comparable);
 
-    BlockState next(Property property);
+    <T extends Comparable<T>> BlockState next(Property<T> property);
 
-    ImmutableMap values();
+    ImmutableMap<Property, Comparable> values();
 
     Block getBlock();
 }

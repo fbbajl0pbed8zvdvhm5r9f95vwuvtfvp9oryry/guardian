@@ -3,22 +3,83 @@ package net.minecraft.item;
 import java.util.List;
 import net.fabricmc.api.EnvType;
 import net.fabricmc.api.Environment;
+import net.minecraft.block.Blocks;
+import net.minecraft.block.DoublePlantBlock;
 import net.minecraft.enchantment.Enchantment;
 import net.minecraft.enchantment.EnchantmentCategory;
 import net.minecraft.enchantment.EnchantmentEntry;
 
 public abstract class CreativeModeTab {
     public static final CreativeModeTab[] ALL = new CreativeModeTab[12];
-    public static final CreativeModeTab BUILDING_BLOCKS = new CreativeModeTab__27543685(0, "buildingBlocks");
-    public static final CreativeModeTab DECORATIONS = new CreativeModeTab__35315259(1, "decorations");
-    public static final CreativeModeTab REDSTONE = new CreativeModeTab__26539849(2, "redstone");
-    public static final CreativeModeTab TRANSPORTATION = new CreativeModeTab__98745988(3, "transportation");
-    public static final CreativeModeTab MISC = new CreativeModeTab__37574280(4, "misc").setEnchantmentCategories(EnchantmentCategory.ALL);
-    public static final CreativeModeTab SEARCH = new CreativeModeTab__28820288(5, "search").setTexture("item_search.png");
-    public static final CreativeModeTab FOOD = new CreativeModeTab__79676865(6, "food");
-    public static final CreativeModeTab TOOLS = new CreativeModeTab__13019306(7, "tools")
-        .setEnchantmentCategories(EnchantmentCategory.DIGGER, EnchantmentCategory.FISHING_ROD, EnchantmentCategory.BREAKABLE);
-    public static final CreativeModeTab COMBAT = new CreativeModeTab__98228739(8, "combat")
+    public static final CreativeModeTab BUILDING_BLOCKS = new CreativeModeTab(0, "buildingBlocks") {
+        @Environment(EnvType.CLIENT)
+        @Override
+        public Item getIconItem() {
+            return Item.byBlock(Blocks.BRICKS);
+        }
+    };
+    public static final CreativeModeTab DECORATIONS = new CreativeModeTab(1, "decorations") {
+        @Environment(EnvType.CLIENT)
+        @Override
+        public Item getIconItem() {
+            return Item.byBlock(Blocks.DOUBLE_PLANT);
+        }
+
+        @Environment(EnvType.CLIENT)
+        @Override
+        public int getIconMetadata() {
+            return DoublePlantBlock.Variant.PAEONIA.getId();
+        }
+    };
+    public static final CreativeModeTab REDSTONE = new CreativeModeTab(2, "redstone") {
+        @Environment(EnvType.CLIENT)
+        @Override
+        public Item getIconItem() {
+            return Items.REDSTONE;
+        }
+    };
+    public static final CreativeModeTab TRANSPORTATION = new CreativeModeTab(3, "transportation") {
+        @Environment(EnvType.CLIENT)
+        @Override
+        public Item getIconItem() {
+            return Item.byBlock(Blocks.POWERED_RAIL);
+        }
+    };
+    public static final CreativeModeTab MISC = (new CreativeModeTab(4, "misc") {
+        @Environment(EnvType.CLIENT)
+        @Override
+        public Item getIconItem() {
+            return Items.LAVA_BUCKET;
+        }
+    }).setEnchantmentCategories(EnchantmentCategory.ALL);
+    public static final CreativeModeTab SEARCH = (new CreativeModeTab(5, "search") {
+        @Environment(EnvType.CLIENT)
+        @Override
+        public Item getIconItem() {
+            return Items.COMPASS;
+        }
+    }).setTexture("item_search.png");
+    public static final CreativeModeTab FOOD = new CreativeModeTab(6, "food") {
+        @Environment(EnvType.CLIENT)
+        @Override
+        public Item getIconItem() {
+            return Items.APPLE;
+        }
+    };
+    public static final CreativeModeTab TOOLS = (new CreativeModeTab(7, "tools") {
+        @Environment(EnvType.CLIENT)
+        @Override
+        public Item getIconItem() {
+            return Items.IRON_AXE;
+        }
+    }).setEnchantmentCategories(EnchantmentCategory.DIGGER, EnchantmentCategory.FISHING_ROD, EnchantmentCategory.BREAKABLE);
+    public static final CreativeModeTab COMBAT = (new CreativeModeTab(8, "combat") {
+            @Environment(EnvType.CLIENT)
+            @Override
+            public Item getIconItem() {
+                return Items.GOLDEN_SWORD;
+            }
+        })
         .setEnchantmentCategories(
             EnchantmentCategory.ARMOR,
             EnchantmentCategory.ARMOR_FEET,
@@ -28,9 +89,27 @@ public abstract class CreativeModeTab {
             EnchantmentCategory.BOW,
             EnchantmentCategory.WEAPON
         );
-    public static final CreativeModeTab BREWING = new CreativeModeTab__56430816(9, "brewing");
-    public static final CreativeModeTab MATERIALS = new CreativeModeTab__69967569(10, "materials");
-    public static final CreativeModeTab INVENTORY = new CreativeModeTab__33060003(11, "inventory").setTexture("inventory.png").hideScrollbar().hideTooltips();
+    public static final CreativeModeTab BREWING = new CreativeModeTab(9, "brewing") {
+        @Environment(EnvType.CLIENT)
+        @Override
+        public Item getIconItem() {
+            return Items.POTION;
+        }
+    };
+    public static final CreativeModeTab MATERIALS = new CreativeModeTab(10, "materials") {
+        @Environment(EnvType.CLIENT)
+        @Override
+        public Item getIconItem() {
+            return Items.STICK;
+        }
+    };
+    public static final CreativeModeTab INVENTORY = (new CreativeModeTab(11, "inventory") {
+        @Environment(EnvType.CLIENT)
+        @Override
+        public Item getIconItem() {
+            return Item.byBlock(Blocks.CHEST);
+        }
+    }).setTexture("inventory.png").hideScrollbar().hideTooltips();
     private final int id;
     private final String name;
     private String texture = "items.png";
@@ -40,10 +119,10 @@ public abstract class CreativeModeTab {
     @Environment(EnvType.CLIENT)
     private ItemStack item;
 
-    public CreativeModeTab(int var1, String var2) {
-        this.id = var1;
-        this.name = var2;
-        ALL[var1] = this;
+    public CreativeModeTab(int i, String string) {
+        this.id = i;
+        this.name = string;
+        ALL[i] = this;
     }
 
     @Environment(EnvType.CLIENT)
@@ -83,8 +162,8 @@ public abstract class CreativeModeTab {
         return this.texture;
     }
 
-    public CreativeModeTab setTexture(String var1) {
-        this.texture = var1;
+    public CreativeModeTab setTexture(String string) {
+        this.texture = string;
         return this;
     }
 
@@ -108,8 +187,8 @@ public abstract class CreativeModeTab {
         return this;
     }
 
-    public CreativeModeTab setEnchantmentCategories(EnchantmentCategory... var1) {
-        this.categories = var1;
+    public CreativeModeTab setEnchantmentCategories(EnchantmentCategory... enchantmentCategorys) {
+        this.categories = enchantmentCategorys;
         return this;
     }
 
@@ -129,13 +208,13 @@ public abstract class CreativeModeTab {
     }
 
     @Environment(EnvType.CLIENT)
-    public boolean hasEchantmentCategory(EnchantmentCategory var1) {
+    public boolean hasEchantmentCategory(EnchantmentCategory enchantmentCategory) {
         if (this.categories == null) {
             return false;
         }
 
-        for (EnchantmentCategory var5 : this.categories) {
-            if (var5 == var1) {
+        for (EnchantmentCategory enchantmentCategory2 : this.categories) {
+            if (enchantmentCategory2 == enchantmentCategory) {
                 return true;
             }
         }
@@ -144,32 +223,32 @@ public abstract class CreativeModeTab {
     }
 
     @Environment(EnvType.CLIENT)
-    public void addItems(List var1) {
-        for (Item var3 : Item.REGISTRY) {
-            if (var3 != null && var3.getCreativeModeTab() == this) {
-                var3.addToCreativeMenu(var3, this, var1);
+    public void addItems(List<ItemStack> list) {
+        for (Item item : Item.REGISTRY) {
+            if (item != null && item.getCreativeModeTab() == this) {
+                item.addToCreativeMenu(item, this, list);
             }
         }
 
         if (this.getEnchantmentCategories() != null) {
-            this.addEnchantedBooks(var1, this.getEnchantmentCategories());
+            this.addEnchantedBooks(list, this.getEnchantmentCategories());
         }
     }
 
     @Environment(EnvType.CLIENT)
-    public void addEnchantedBooks(List var1, EnchantmentCategory... var2) {
-        for (Enchantment var6 : Enchantment.ALL) {
-            if (var6 != null && var6.category != null) {
-                boolean var7 = false;
+    public void addEnchantedBooks(List<ItemStack> list, EnchantmentCategory... enchantmentCategorys) {
+        for (Enchantment enchantment : Enchantment.ALL) {
+            if (enchantment != null && enchantment.category != null) {
+                boolean bl = false;
 
-                for (int var8 = 0; var8 < var2.length && !var7; var8++) {
-                    if (var6.category == var2[var8]) {
-                        var7 = true;
+                for (int k = 0; k < enchantmentCategorys.length && !bl; k++) {
+                    if (enchantment.category == enchantmentCategorys[k]) {
+                        bl = true;
                     }
                 }
 
-                if (var7) {
-                    var1.add(Items.ENCHANTED_BOOK.withEnchantment(new EnchantmentEntry(var6, var6.getMaxLevel())));
+                if (bl) {
+                    list.add(Items.ENCHANTED_BOOK.withEnchantment(new EnchantmentEntry(enchantment, enchantment.getMaxLevel())));
                 }
             }
         }

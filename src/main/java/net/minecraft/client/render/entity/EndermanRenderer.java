@@ -11,31 +11,31 @@ import net.minecraft.entity.living.mob.monster.EndermanEntity;
 import net.minecraft.resource.Identifier;
 
 @Environment(EnvType.CLIENT)
-public class EndermanRenderer extends MobRenderer {
+public class EndermanRenderer extends MobRenderer<EndermanEntity> {
     private static final Identifier ENDERMAN_LOCATION = new Identifier("textures/entity/enderman/enderman.png");
     private EndermanModel model;
     private Random random = new Random();
 
-    public EndermanRenderer(EntityRenderDispatcher var1) {
-        super(var1, new EndermanModel(0.0F), 0.5F);
+    public EndermanRenderer(EntityRenderDispatcher entityRenderDispatcher) {
+        super(entityRenderDispatcher, new EndermanModel(0.0F), 0.5F);
         this.model = (EndermanModel)super.model;
         this.addLayer(new EndermanEyesLayer(this));
         this.addLayer(new EndermanCarriedBlockLayer(this));
     }
 
-    public void render(EndermanEntity var1, double var2, double var4, double var6, float var8, float var9) {
-        this.model.carryingBlock = var1.getCarriedBlock().getBlock().getMaterial() != Material.AIR;
-        this.model.angry = var1.isAngry();
-        if (var1.isAngry()) {
-            double var10 = 0.02;
-            var2 += this.random.nextGaussian() * var10;
-            var6 += this.random.nextGaussian() * var10;
+    public void render(EndermanEntity endermanEntity, double d, double e, double f, float g, float h) {
+        this.model.carryingBlock = endermanEntity.getCarriedBlock().getBlock().getMaterial() != Material.AIR;
+        this.model.angry = endermanEntity.isAngry();
+        if (endermanEntity.isAngry()) {
+            double i = 0.02;
+            d += this.random.nextGaussian() * i;
+            f += this.random.nextGaussian() * i;
         }
 
-        super.render(var1, var2, var4, var6, var8, var9);
+        super.render(endermanEntity, d, e, f, g, h);
     }
 
-    protected Identifier getTextureLocation(EndermanEntity var1) {
+    protected Identifier getTextureLocation(EndermanEntity endermanEntity) {
         return ENDERMAN_LOCATION;
     }
 }

@@ -7,12 +7,12 @@ import net.fabricmc.api.Environment;
 public class I18n {
     private static Locale locale;
 
-    static void setLocale(Locale var0) {
-        locale = var0;
+    static void setLocale(Locale locale) {
+        I18n.locale = locale;
     }
 
-    public static String translate(String var0, Object... var1) {
-        return locale.translate(var0, var1);
+    public static String translate(String string, Object... objects) {
+        return locale.translate(string, objects);
     }
 }
 

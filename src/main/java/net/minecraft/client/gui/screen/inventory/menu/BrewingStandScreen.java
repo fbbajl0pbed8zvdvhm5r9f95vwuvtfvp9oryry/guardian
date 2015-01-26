@@ -14,59 +14,59 @@ public class BrewingStandScreen extends InventoryMenuScreen {
     private final PlayerInventory playerInventory;
     private Inventory inventory;
 
-    public BrewingStandScreen(PlayerInventory var1, Inventory var2) {
-        super(new BrewingStandMenu(var1, var2));
-        this.playerInventory = var1;
-        this.inventory = var2;
+    public BrewingStandScreen(PlayerInventory playerInventory, Inventory inventory) {
+        super(new BrewingStandMenu(playerInventory, inventory));
+        this.playerInventory = playerInventory;
+        this.inventory = inventory;
     }
 
     @Override
-    protected void renderLabels(int var1, int var2) {
-        String var3 = this.inventory.getDisplayName().getString();
-        this.textRenderer.draw(var3, this.backgroundWidth / 2 - this.textRenderer.getWidth(var3) / 2, 6, 4210752);
+    protected void renderLabels(int i, int j) {
+        String string = this.inventory.getDisplayName().getString();
+        this.textRenderer.draw(string, this.backgroundWidth / 2 - this.textRenderer.getWidth(string) / 2, 6, 4210752);
         this.textRenderer.draw(this.playerInventory.getDisplayName().getString(), 8, this.backgroundHeight - 96 + 2, 4210752);
     }
 
     @Override
-    protected void renderMenuBackground(float var1, int var2, int var3) {
+    protected void renderMenuBackground(float f, int i, int j) {
         GlStateManager.color4f(1.0F, 1.0F, 1.0F, 1.0F);
         this.minecraft.getTextureManager().bind(MENU_LOCATION);
-        int var4 = (this.width - this.backgroundWidth) / 2;
-        int var5 = (this.height - this.backgroundHeight) / 2;
-        this.drawTexture(var4, var5, 0, 0, this.backgroundWidth, this.backgroundHeight);
-        int var6 = this.inventory.getData(0);
-        if (var6 > 0) {
-            int var7 = (int)(28.0F * (1.0F - var6 / 400.0F));
-            if (var7 > 0) {
-                this.drawTexture(var4 + 97, var5 + 16, 176, 0, 9, var7);
+        int k = (this.width - this.backgroundWidth) / 2;
+        int l = (this.height - this.backgroundHeight) / 2;
+        this.drawTexture(k, l, 0, 0, this.backgroundWidth, this.backgroundHeight);
+        int m = this.inventory.getData(0);
+        if (m > 0) {
+            int n = (int)(28.0F * (1.0F - m / 400.0F));
+            if (n > 0) {
+                this.drawTexture(k + 97, l + 16, 176, 0, 9, n);
             }
 
-            int var8 = var6 / 2 % 7;
-            switch (var8) {
+            int o = m / 2 % 7;
+            switch (o) {
                 case 0:
-                    var7 = 29;
+                    n = 29;
                     break;
                 case 1:
-                    var7 = 24;
+                    n = 24;
                     break;
                 case 2:
-                    var7 = 20;
+                    n = 20;
                     break;
                 case 3:
-                    var7 = 16;
+                    n = 16;
                     break;
                 case 4:
-                    var7 = 11;
+                    n = 11;
                     break;
                 case 5:
-                    var7 = 6;
+                    n = 6;
                     break;
                 case 6:
-                    var7 = 0;
+                    n = 0;
             }
 
-            if (var7 > 0) {
-                this.drawTexture(var4 + 65, var5 + 14 + 29 - var7, 185, 29 - var7, 12, var7);
+            if (n > 0) {
+                this.drawTexture(k + 65, l + 14 + 29 - n, 185, 29 - n, 12, n);
             }
         }
     }

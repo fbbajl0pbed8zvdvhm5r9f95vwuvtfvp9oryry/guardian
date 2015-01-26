@@ -28,32 +28,32 @@ public class CakeBlock extends Block {
     }
 
     @Override
-    public void updateShape(WorldView var1, BlockPos var2) {
-        float var3 = 0.0625F;
-        float var4 = (1 + (Integer)var1.getBlockState(var2).get(BITES) * 2) / 16.0F;
-        float var5 = 0.5F;
-        this.setShape(var4, 0.0F, var3, 1.0F - var3, var5, 1.0F - var3);
+    public void updateShape(WorldView worldView, BlockPos blockPos) {
+        float f = 0.0625F;
+        float g = (1 + worldView.getBlockState(blockPos).get(BITES) * 2) / 16.0F;
+        float h = 0.5F;
+        this.setShape(g, 0.0F, f, 1.0F - f, h, 1.0F - f);
     }
 
     @Override
     public void resetShape() {
-        float var1 = 0.0625F;
-        float var2 = 0.5F;
-        this.setShape(var1, 0.0F, var1, 1.0F - var1, var2, 1.0F - var1);
+        float f = 0.0625F;
+        float g = 0.5F;
+        this.setShape(f, 0.0F, f, 1.0F - f, g, 1.0F - f);
     }
 
     @Override
-    public Box getCollisionShape(World var1, BlockPos var2, BlockState var3) {
-        float var4 = 0.0625F;
-        float var5 = (1 + (Integer)var3.get(BITES) * 2) / 16.0F;
-        float var6 = 0.5F;
-        return new Box(var2.getX() + var5, var2.getY(), var2.getZ() + var4, var2.getX() + 1 - var4, var2.getY() + var6, var2.getZ() + 1 - var4);
+    public Box getCollisionShape(World world, BlockPos blockPos, BlockState blockState) {
+        float f = 0.0625F;
+        float g = (1 + blockState.get(BITES) * 2) / 16.0F;
+        float h = 0.5F;
+        return new Box(blockPos.getX() + g, blockPos.getY(), blockPos.getZ() + f, blockPos.getX() + 1 - f, blockPos.getY() + h, blockPos.getZ() + 1 - f);
     }
 
     @Environment(EnvType.CLIENT)
     @Override
-    public Box getOutlineShape(World var1, BlockPos var2) {
-        return this.getCollisionShape(var1, var2, var1.getBlockState(var2));
+    public Box getOutlineShape(World world, BlockPos blockPos) {
+        return this.getCollisionShape(world, blockPos, world.getBlockState(blockPos));
     }
 
     @Override
@@ -67,58 +67,58 @@ public class CakeBlock extends Block {
     }
 
     @Override
-    public boolean use(World var1, BlockPos var2, BlockState var3, PlayerEntity var4, Direction var5, float var6, float var7, float var8) {
-        this.eat(var1, var2, var3, var4);
+    public boolean use(World world, BlockPos blockPos, BlockState blockState, PlayerEntity playerEntity, Direction direction, float f, float g, float h) {
+        this.eat(world, blockPos, blockState, playerEntity);
         return true;
     }
 
     @Override
-    public void startMining(World var1, BlockPos var2, PlayerEntity var3) {
-        this.eat(var1, var2, var1.getBlockState(var2), var3);
+    public void startMining(World world, BlockPos blockPos, PlayerEntity playerEntity) {
+        this.eat(world, blockPos, world.getBlockState(blockPos), playerEntity);
     }
 
-    private void eat(World var1, BlockPos var2, BlockState var3, PlayerEntity var4) {
-        if (var4.canEat(false)) {
-            var4.incrementStat(Stats.CAKE_SLICES_EATEN);
-            var4.getHungerManager().add(2, 0.1F);
-            int var5 = (Integer)var3.get(BITES);
-            if (var5 < 6) {
-                var1.setBlockState(var2, var3.set(BITES, var5 + 1), 3);
+    private void eat(World world, BlockPos blockPos, BlockState blockState, PlayerEntity playerEntity) {
+        if (playerEntity.canEat(false)) {
+            playerEntity.incrementStat(Stats.CAKE_SLICES_EATEN);
+            playerEntity.getHungerManager().add(2, 0.1F);
+            int i = blockState.get(BITES);
+            if (i < 6) {
+                world.setBlockState(blockPos, blockState.set(BITES, i + 1), 3);
             } else {
-                var1.removeBlock(var2);
+                world.removeBlock(blockPos);
             }
         }
     }
 
     @Override
-    public boolean canBePlaced(World var1, BlockPos var2) {
-        return super.canBePlaced(var1, var2) ? this.canSurvive(var1, var2) : false;
+    public boolean canBePlaced(World world, BlockPos blockPos) {
+        return super.canBePlaced(world, blockPos) ? this.canSurvive(world, blockPos) : false;
     }
 
     @Override
-    public void neighborChanged(World var1, BlockPos var2, BlockState var3, Block var4) {
-        if (!this.canSurvive(var1, var2)) {
-            var1.removeBlock(var2);
+    public void neighborChanged(World world, BlockPos blockPos, BlockState blockState, Block block) {
+        if (!this.canSurvive(world, blockPos)) {
+            world.removeBlock(blockPos);
         }
     }
 
-    private boolean canSurvive(World var1, BlockPos var2) {
-        return var1.getBlockState(var2.down()).getBlock().getMaterial().isSolid();
+    private boolean canSurvive(World world, BlockPos blockPos) {
+        return world.getBlockState(blockPos.down()).getBlock().getMaterial().isSolid();
     }
 
     @Override
-    public int getBaseDropCount(Random var1) {
+    public int getBaseDropCount(Random random) {
         return 0;
     }
 
     @Override
-    public Item getDropItem(BlockState var1, Random var2, int var3) {
+    public Item getDropItem(BlockState blockState, Random random, int i) {
         return null;
     }
 
     @Environment(EnvType.CLIENT)
     @Override
-    public Item getPickItem(World var1, BlockPos var2) {
+    public Item getPickItem(World world, BlockPos blockPos) {
         return Items.CAKE;
     }
 
@@ -129,13 +129,13 @@ public class CakeBlock extends Block {
     }
 
     @Override
-    public BlockState getStateFromMetadata(int var1) {
-        return this.defaultState().set(BITES, var1);
+    public BlockState getStateFromMetadata(int i) {
+        return this.defaultState().set(BITES, i);
     }
 
     @Override
-    public int getMetadataFromState(BlockState var1) {
-        return (Integer)var1.get(BITES);
+    public int getMetadataFromState(BlockState blockState) {
+        return blockState.get(BITES);
     }
 
     @Override
@@ -144,8 +144,8 @@ public class CakeBlock extends Block {
     }
 
     @Override
-    public int getAnalogSignal(World var1, BlockPos var2) {
-        return (7 - (Integer)var1.getBlockState(var2).get(BITES)) * 2;
+    public int getAnalogSignal(World world, BlockPos blockPos) {
+        return (7 - world.getBlockState(blockPos).get(BITES)) * 2;
     }
 
     @Override

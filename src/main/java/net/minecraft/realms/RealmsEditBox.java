@@ -9,8 +9,8 @@ import net.minecraft.client.gui.widget.TextFieldWidget;
 public class RealmsEditBox {
     private final TextFieldWidget proxy;
 
-    public RealmsEditBox(int var1, int var2, int var3, int var4, int var5) {
-        this.proxy = new TextFieldWidget(var1, Minecraft.getInstance().textRenderer, var2, var3, var4, var5);
+    public RealmsEditBox(int i, int j, int k, int l, int m) {
+        this.proxy = new TextFieldWidget(i, Minecraft.getInstance().textRenderer, j, k, l, m);
     }
 
     public String getText() {
@@ -21,36 +21,36 @@ public class RealmsEditBox {
         this.proxy.tick();
     }
 
-    public void setFocused(boolean var1) {
-        this.proxy.setFocused(var1);
+    public void setFocused(boolean bl) {
+        this.proxy.setFocused(bl);
     }
 
-    public void setText(String var1) {
-        this.proxy.setText(var1);
+    public void setText(String string) {
+        this.proxy.setText(string);
     }
 
-    public void keyPressed(char var1, int var2) {
-        this.proxy.keyPressed(var1, var2);
+    public void keyPressed(char c, int i) {
+        this.proxy.keyPressed(c, i);
     }
 
     public boolean isFocused() {
         return this.proxy.isFocused();
     }
 
-    public void mouseClicked(int var1, int var2, int var3) {
-        this.proxy.mouseClicked(var1, var2, var3);
+    public void mouseClicked(int i, int j, int k) {
+        this.proxy.mouseClicked(i, j, k);
     }
 
     public void render() {
         this.proxy.render();
     }
 
-    public void setMaxLength(int var1) {
-        this.proxy.setMaxLength(var1);
+    public void setMaxLength(int i) {
+        this.proxy.setMaxLength(i);
     }
 
-    public void setEditable(boolean var1) {
-        this.proxy.setEditable(var1);
+    public void setEditable(boolean bl) {
+        this.proxy.setEditable(bl);
     }
 }
 

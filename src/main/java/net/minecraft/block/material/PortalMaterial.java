@@ -1,8 +1,8 @@
 package net.minecraft.block.material;
 
 public class PortalMaterial extends Material {
-    public PortalMaterial(MapColor var1) {
-        super(var1);
+    public PortalMaterial(MapColor mapColor) {
+        super(mapColor);
     }
 
     @Override

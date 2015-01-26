@@ -10,10 +10,10 @@ public class BakedQuad {
     protected final int tintIndex;
     protected final Direction face;
 
-    public BakedQuad(int[] var1, int var2, Direction var3) {
-        this.vertices = var1;
-        this.tintIndex = var2;
-        this.face = var3;
+    public BakedQuad(int[] is, int i, Direction direction) {
+        this.vertices = is;
+        this.tintIndex = i;
+        this.face = direction;
     }
 
     public int[] getVertices() {

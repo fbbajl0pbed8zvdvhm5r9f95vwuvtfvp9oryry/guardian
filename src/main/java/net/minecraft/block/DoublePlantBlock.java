@@ -17,20 +17,21 @@ import net.minecraft.item.Item;
 import net.minecraft.item.ItemStack;
 import net.minecraft.item.Items;
 import net.minecraft.stat.Stats;
+import net.minecraft.util.StringSerializable;
 import net.minecraft.util.math.BlockPos;
 import net.minecraft.util.math.Direction;
 import net.minecraft.world.World;
 import net.minecraft.world.WorldView;
 
 public class DoublePlantBlock extends PlantBlock implements Fertilizable {
-    public static final EnumProperty VARIANT = EnumProperty.of("variant", DoublePlantBlock__Variant.class);
-    public static final EnumProperty HALF = EnumProperty.of("half", DoublePlantBlock__Half.class);
-    public static final EnumProperty FACING = HorizontalFacingBlock.FACING;
+    public static final EnumProperty<DoublePlantBlock.Variant> VARIANT = EnumProperty.of("variant", DoublePlantBlock.Variant.class);
+    public static final EnumProperty<DoublePlantBlock.Half> HALF = EnumProperty.of("half", DoublePlantBlock.Half.class);
+    public static final EnumProperty<Direction> FACING = HorizontalFacingBlock.FACING;
 
     public DoublePlantBlock() {
         super(Material.REPLACEABLE_PLANT);
         this.setDefaultState(
-            this.stateDefinition.any().set(VARIANT, DoublePlantBlock__Variant.SUNFLOWER).set(HALF, DoublePlantBlock__Half.LOWER).set(FACING, Direction.NORTH)
+            this.stateDefinition.any().set(VARIANT, DoublePlantBlock.Variant.SUNFLOWER).set(HALF, DoublePlantBlock.Half.LOWER).set(FACING, Direction.NORTH)
         );
         this.setStrength(0.0F);
         this.setSounds(GRASS_SOUNDS);
@@ -38,77 +39,77 @@ public class DoublePlantBlock extends PlantBlock implements Fertilizable {
     }
 
     @Override
-    public void updateShape(WorldView var1, BlockPos var2) {
+    public void updateShape(WorldView worldView, BlockPos blockPos) {
         this.setShape(0.0F, 0.0F, 0.0F, 1.0F, 1.0F, 1.0F);
     }
 
-    public DoublePlantBlock__Variant getVariant(WorldView var1, BlockPos var2) {
-        BlockState var3 = var1.getBlockState(var2);
-        if (var3.getBlock() == this) {
-            var3 = this.resolveVirtualProperties(var3, var1, var2);
-            return (DoublePlantBlock__Variant)var3.get(VARIANT);
+    public DoublePlantBlock.Variant getVariant(WorldView worldView, BlockPos blockPos) {
+        BlockState blockState = worldView.getBlockState(blockPos);
+        if (blockState.getBlock() == this) {
+            blockState = this.resolveVirtualProperties(blockState, worldView, blockPos);
+            return blockState.get(VARIANT);
         } else {
-            return DoublePlantBlock__Variant.FERN;
+            return DoublePlantBlock.Variant.FERN;
         }
     }
 
     @Override
-    public boolean canBePlaced(World var1, BlockPos var2) {
-        return super.canBePlaced(var1, var2) && var1.isAir(var2.up());
+    public boolean canBePlaced(World world, BlockPos blockPos) {
+        return super.canBePlaced(world, blockPos) && world.isAir(blockPos.up());
     }
 
     @Override
-    public boolean canBeReplaced(World var1, BlockPos var2) {
-        BlockState var3 = var1.getBlockState(var2);
-        if (var3.getBlock() != this) {
+    public boolean canBeReplaced(World world, BlockPos blockPos) {
+        BlockState blockState = world.getBlockState(blockPos);
+        if (blockState.getBlock() != this) {
             return true;
         }
 
-        DoublePlantBlock__Variant var4 = (DoublePlantBlock__Variant)this.resolveVirtualProperties(var3, var1, var2).get(VARIANT);
-        return var4 == DoublePlantBlock__Variant.FERN || var4 == DoublePlantBlock__Variant.GRASS;
+        DoublePlantBlock.Variant variant = this.resolveVirtualProperties(blockState, world, blockPos).get(VARIANT);
+        return variant == DoublePlantBlock.Variant.FERN || variant == DoublePlantBlock.Variant.GRASS;
     }
 
     @Override
-    protected void canSurviveOrBreak(World var1, BlockPos var2, BlockState var3) {
-        if (!this.canSurvive(var1, var2, var3)) {
-            boolean var4 = var3.get(HALF) == DoublePlantBlock__Half.UPPER;
-            BlockPos var5 = var4 ? var2 : var2.up();
-            BlockPos var6 = var4 ? var2.down() : var2;
-            Block var7 = var4 ? this : var1.getBlockState(var5).getBlock();
-            Block var8 = var4 ? var1.getBlockState(var6).getBlock() : this;
-            if (var7 == this) {
-                var1.setBlockState(var5, Blocks.AIR.defaultState(), 2);
+    protected void canSurviveOrBreak(World world, BlockPos blockPos, BlockState blockState) {
+        if (!this.canSurvive(world, blockPos, blockState)) {
+            boolean bl = blockState.get(HALF) == DoublePlantBlock.Half.UPPER;
+            BlockPos blockPos2 = bl ? blockPos : blockPos.up();
+            BlockPos blockPos3 = bl ? blockPos.down() : blockPos;
+            Block block = bl ? this : world.getBlockState(blockPos2).getBlock();
+            Block block2 = bl ? world.getBlockState(blockPos3).getBlock() : this;
+            if (block == this) {
+                world.setBlockState(blockPos2, Blocks.AIR.defaultState(), 2);
             }
 
-            if (var8 == this) {
-                var1.setBlockState(var6, Blocks.AIR.defaultState(), 3);
-                if (!var4) {
-                    this.dropItems(var1, var6, var3, 0);
+            if (block2 == this) {
+                world.setBlockState(blockPos3, Blocks.AIR.defaultState(), 3);
+                if (!bl) {
+                    this.dropItems(world, blockPos3, blockState, 0);
                 }
             }
         }
     }
 
     @Override
-    public boolean canSurvive(World var1, BlockPos var2, BlockState var3) {
-        if (var3.get(HALF) == DoublePlantBlock__Half.UPPER) {
-            return var1.getBlockState(var2.down()).getBlock() == this;
+    public boolean canSurvive(World world, BlockPos blockPos, BlockState blockState) {
+        if (blockState.get(HALF) == DoublePlantBlock.Half.UPPER) {
+            return world.getBlockState(blockPos.down()).getBlock() == this;
         }
 
-        BlockState var4 = var1.getBlockState(var2.up());
-        return var4.getBlock() == this && super.canSurvive(var1, var2, var4);
+        BlockState blockState2 = world.getBlockState(blockPos.up());
+        return blockState2.getBlock() == this && super.canSurvive(world, blockPos, blockState2);
     }
 
     @Override
-    public Item getDropItem(BlockState var1, Random var2, int var3) {
-        if (var1.get(HALF) == DoublePlantBlock__Half.UPPER) {
+    public Item getDropItem(BlockState blockState, Random random, int i) {
+        if (blockState.get(HALF) == DoublePlantBlock.Half.UPPER) {
             return null;
         } else {
-            DoublePlantBlock__Variant var4 = (DoublePlantBlock__Variant)var1.get(VARIANT);
-            if (var4 == DoublePlantBlock__Variant.FERN) {
+            DoublePlantBlock.Variant variant = blockState.get(VARIANT);
+            if (variant == DoublePlantBlock.Variant.FERN) {
                 return null;
-            } else if (var4 == DoublePlantBlock__Variant.GRASS) {
-                return var2.nextInt(8) == 0 ? Items.WHEAT_SEEDS : null;
+            } else if (variant == DoublePlantBlock.Variant.GRASS) {
+                return random.nextInt(8) == 0 ? Items.WHEAT_SEEDS : null;
             } else {
                 return Item.byBlock(this);
             }
@@ -116,135 +117,135 @@ public class DoublePlantBlock extends PlantBlock implements Fertilizable {
     }
 
     @Override
-    public int getDropItemMetadata(BlockState var1) {
-        return var1.get(HALF) != DoublePlantBlock__Half.UPPER && var1.get(VARIANT) != DoublePlantBlock__Variant.GRASS
-            ? ((DoublePlantBlock__Variant)var1.get(VARIANT)).getId()
+    public int getDropItemMetadata(BlockState blockState) {
+        return blockState.get(HALF) != DoublePlantBlock.Half.UPPER && blockState.get(VARIANT) != DoublePlantBlock.Variant.GRASS
+            ? blockState.get(VARIANT).getId()
             : 0;
     }
 
     @Environment(EnvType.CLIENT)
     @Override
-    public int getColor(WorldView var1, BlockPos var2, int var3) {
-        DoublePlantBlock__Variant var4 = this.getVariant(var1, var2);
-        return var4 != DoublePlantBlock__Variant.GRASS && var4 != DoublePlantBlock__Variant.FERN ? 16777215 : BiomeColors.getGrassColor(var1, var2);
+    public int getColor(WorldView worldView, BlockPos blockPos, int i) {
+        DoublePlantBlock.Variant variant = this.getVariant(worldView, blockPos);
+        return variant != DoublePlantBlock.Variant.GRASS && variant != DoublePlantBlock.Variant.FERN
+            ? 16777215
+            : BiomeColors.getGrassColor(worldView, blockPos);
     }
 
-    public void place(World var1, BlockPos var2, DoublePlantBlock__Variant var3, int var4) {
-        var1.setBlockState(var2, this.defaultState().set(HALF, DoublePlantBlock__Half.LOWER).set(VARIANT, var3), var4);
-        var1.setBlockState(var2.up(), this.defaultState().set(HALF, DoublePlantBlock__Half.UPPER), var4);
-    }
-
-    @Override
-    public void onPlaced(World var1, BlockPos var2, BlockState var3, LivingEntity var4, ItemStack var5) {
-        var1.setBlockState(var2.up(), this.defaultState().set(HALF, DoublePlantBlock__Half.UPPER), 2);
+    public void place(World world, BlockPos blockPos, DoublePlantBlock.Variant variant, int i) {
+        world.setBlockState(blockPos, this.defaultState().set(HALF, DoublePlantBlock.Half.LOWER).set(VARIANT, variant), i);
+        world.setBlockState(blockPos.up(), this.defaultState().set(HALF, DoublePlantBlock.Half.UPPER), i);
     }
 
     @Override
-    public void afterMinedByPlayer(World var1, PlayerEntity var2, BlockPos var3, BlockState var4, BlockEntity var5) {
-        if (var1.isClient
-            || var2.getItemInHand() == null
-            || var2.getItemInHand().getItem() != Items.SHEARS
-            || var4.get(HALF) != DoublePlantBlock__Half.LOWER
-            || !this.onMinedByPlayer(var1, var3, var4, var2)) {
-            super.afterMinedByPlayer(var1, var2, var3, var4, var5);
+    public void onPlaced(World world, BlockPos blockPos, BlockState blockState, LivingEntity livingEntity, ItemStack itemStack) {
+        world.setBlockState(blockPos.up(), this.defaultState().set(HALF, DoublePlantBlock.Half.UPPER), 2);
+    }
+
+    @Override
+    public void afterMinedByPlayer(World world, PlayerEntity playerEntity, BlockPos blockPos, BlockState blockState, BlockEntity blockEntity) {
+        if (world.isClient
+            || playerEntity.getItemInHand() == null
+            || playerEntity.getItemInHand().getItem() != Items.SHEARS
+            || blockState.get(HALF) != DoublePlantBlock.Half.LOWER
+            || !this.onMinedByPlayer(world, blockPos, blockState, playerEntity)) {
+            super.afterMinedByPlayer(world, playerEntity, blockPos, blockState, blockEntity);
         }
     }
 
     @Override
-    public void beforeMinedByPlayer(World var1, BlockPos var2, BlockState var3, PlayerEntity var4) {
-        if (var3.get(HALF) == DoublePlantBlock__Half.UPPER) {
-            if (var1.getBlockState(var2.down()).getBlock() == this) {
-                if (!var4.abilities.creativeMode) {
-                    BlockState var5 = var1.getBlockState(var2.down());
-                    DoublePlantBlock__Variant var6 = (DoublePlantBlock__Variant)var5.get(VARIANT);
-                    if (var6 != DoublePlantBlock__Variant.FERN && var6 != DoublePlantBlock__Variant.GRASS) {
-                        var1.breakBlock(var2.down(), true);
-                    } else if (!var1.isClient) {
-                        if (var4.getItemInHand() != null && var4.getItemInHand().getItem() == Items.SHEARS) {
-                            this.onMinedByPlayer(var1, var2, var5, var4);
-                            var1.removeBlock(var2.down());
+    public void beforeMinedByPlayer(World world, BlockPos blockPos, BlockState blockState, PlayerEntity playerEntity) {
+        if (blockState.get(HALF) == DoublePlantBlock.Half.UPPER) {
+            if (world.getBlockState(blockPos.down()).getBlock() == this) {
+                if (!playerEntity.abilities.creativeMode) {
+                    BlockState blockState2 = world.getBlockState(blockPos.down());
+                    DoublePlantBlock.Variant variant = blockState2.get(VARIANT);
+                    if (variant != DoublePlantBlock.Variant.FERN && variant != DoublePlantBlock.Variant.GRASS) {
+                        world.breakBlock(blockPos.down(), true);
+                    } else if (!world.isClient) {
+                        if (playerEntity.getItemInHand() != null && playerEntity.getItemInHand().getItem() == Items.SHEARS) {
+                            this.onMinedByPlayer(world, blockPos, blockState2, playerEntity);
+                            world.removeBlock(blockPos.down());
                         } else {
-                            var1.breakBlock(var2.down(), true);
+                            world.breakBlock(blockPos.down(), true);
                         }
                     } else {
-                        var1.removeBlock(var2.down());
+                        world.removeBlock(blockPos.down());
                     }
                 } else {
-                    var1.removeBlock(var2.down());
+                    world.removeBlock(blockPos.down());
                 }
             }
-        } else if (var4.abilities.creativeMode && var1.getBlockState(var2.up()).getBlock() == this) {
-            var1.setBlockState(var2.up(), Blocks.AIR.defaultState(), 2);
+        } else if (playerEntity.abilities.creativeMode && world.getBlockState(blockPos.up()).getBlock() == this) {
+            world.setBlockState(blockPos.up(), Blocks.AIR.defaultState(), 2);
         }
 
-        super.beforeMinedByPlayer(var1, var2, var3, var4);
+        super.beforeMinedByPlayer(world, blockPos, blockState, playerEntity);
     }
 
-    private boolean onMinedByPlayer(World var1, BlockPos var2, BlockState var3, PlayerEntity var4) {
-        DoublePlantBlock__Variant var5 = (DoublePlantBlock__Variant)var3.get(VARIANT);
-        if (var5 != DoublePlantBlock__Variant.FERN && var5 != DoublePlantBlock__Variant.GRASS) {
+    private boolean onMinedByPlayer(World world, BlockPos blockPos, BlockState blockState, PlayerEntity playerEntity) {
+        DoublePlantBlock.Variant variant = blockState.get(VARIANT);
+        if (variant != DoublePlantBlock.Variant.FERN && variant != DoublePlantBlock.Variant.GRASS) {
             return false;
         }
 
-        var4.incrementStat(Stats.BLOCKS_MINED[Block.getId(this)]);
-        int var6 = (var5 == DoublePlantBlock__Variant.GRASS ? TallPlantBlock__Type.GRASS : TallPlantBlock__Type.FERN).getId();
-        dropItem(var1, var2, new ItemStack(Blocks.TALLGRASS, 2, var6));
+        playerEntity.incrementStat(Stats.BLOCKS_MINED[Block.getId(this)]);
+        int i = (variant == DoublePlantBlock.Variant.GRASS ? TallPlantBlock.Type.GRASS : TallPlantBlock.Type.FERN).getId();
+        dropItem(world, blockPos, new ItemStack(Blocks.TALLGRASS, 2, i));
         return true;
     }
 
     @Override
-    public int getPickItemMetadata(World var1, BlockPos var2) {
-        return this.getVariant(var1, var2).getId();
+    public int getPickItemMetadata(World world, BlockPos blockPos) {
+        return this.getVariant(world, blockPos).getId();
     }
 
     @Environment(EnvType.CLIENT)
     @Override
-    public void addToCreativeMenu(Item var1, CreativeModeTab var2, List var3) {
-        for (DoublePlantBlock__Variant var7 : DoublePlantBlock__Variant.values()) {
-            var3.add(new ItemStack(var1, 1, var7.getId()));
+    public void addToCreativeMenu(Item item, CreativeModeTab creativeModeTab, List<ItemStack> list) {
+        for (DoublePlantBlock.Variant variant : DoublePlantBlock.Variant.values()) {
+            list.add(new ItemStack(item, 1, variant.getId()));
         }
     }
 
     @Override
-    public boolean canGrow(World var1, BlockPos var2, BlockState var3, boolean var4) {
-        DoublePlantBlock__Variant var5 = this.getVariant(var1, var2);
-        return var5 != DoublePlantBlock__Variant.GRASS && var5 != DoublePlantBlock__Variant.FERN;
+    public boolean canGrow(World world, BlockPos blockPos, BlockState blockState, boolean bl) {
+        DoublePlantBlock.Variant variant = this.getVariant(world, blockPos);
+        return variant != DoublePlantBlock.Variant.GRASS && variant != DoublePlantBlock.Variant.FERN;
     }
 
     @Override
-    public boolean canBeFertilized(World var1, Random var2, BlockPos var3, BlockState var4) {
+    public boolean canBeFertilized(World world, Random random, BlockPos blockPos, BlockState blockState) {
         return true;
     }
 
     @Override
-    public void grow(World var1, Random var2, BlockPos var3, BlockState var4) {
-        dropItem(var1, var3, new ItemStack(this, 1, this.getVariant(var1, var3).getId()));
+    public void grow(World world, Random random, BlockPos blockPos, BlockState blockState) {
+        dropItem(world, blockPos, new ItemStack(this, 1, this.getVariant(world, blockPos).getId()));
     }
 
     @Override
-    public BlockState getStateFromMetadata(int var1) {
-        return (var1 & 8) > 0
-            ? this.defaultState().set(HALF, DoublePlantBlock__Half.UPPER)
-            : this.defaultState().set(HALF, DoublePlantBlock__Half.LOWER).set(VARIANT, DoublePlantBlock__Variant.byId(var1 & 7));
+    public BlockState getStateFromMetadata(int i) {
+        return (i & 8) > 0
+            ? this.defaultState().set(HALF, DoublePlantBlock.Half.UPPER)
+            : this.defaultState().set(HALF, DoublePlantBlock.Half.LOWER).set(VARIANT, DoublePlantBlock.Variant.byId(i & 7));
     }
 
     @Override
-    public BlockState resolveVirtualProperties(BlockState var1, WorldView var2, BlockPos var3) {
-        if (var1.get(HALF) == DoublePlantBlock__Half.UPPER) {
-            BlockState var4 = var2.getBlockState(var3.down());
-            if (var4.getBlock() == this) {
-                var1 = var1.set(VARIANT, var4.get(VARIANT));
+    public BlockState resolveVirtualProperties(BlockState blockState, WorldView worldView, BlockPos blockPos) {
+        if (blockState.get(HALF) == DoublePlantBlock.Half.UPPER) {
+            BlockState blockState2 = worldView.getBlockState(blockPos.down());
+            if (blockState2.getBlock() == this) {
+                blockState = blockState.set(VARIANT, blockState2.get(VARIANT));
             }
         }
 
-        return var1;
+        return blockState;
     }
 
     @Override
-    public int getMetadataFromState(BlockState var1) {
-        return var1.get(HALF) == DoublePlantBlock__Half.UPPER
-            ? 8 | ((Direction)var1.get(FACING)).getIdHorizontal()
-            : ((DoublePlantBlock__Variant)var1.get(VARIANT)).getId();
+    public int getMetadataFromState(BlockState blockState) {
+        return blockState.get(HALF) == DoublePlantBlock.Half.UPPER ? 8 | blockState.get(FACING).getIdHorizontal() : blockState.get(VARIANT).getId();
     }
 
     @Override
@@ -254,8 +255,79 @@ public class DoublePlantBlock extends PlantBlock implements Fertilizable {
 
     @Environment(EnvType.CLIENT)
     @Override
-    public Block__OffsetType getOffsetType() {
-        return Block__OffsetType.XZ;
+    public Block.OffsetType getOffsetType() {
+        return Block.OffsetType.XZ;
+    }
+
+    public enum Half implements StringSerializable {
+        UPPER,
+        LOWER;
+
+        @Override
+        public String toString() {
+            return this.serializeToString();
+        }
+
+        @Override
+        public String serializeToString() {
+            return this == UPPER ? "upper" : "lower";
+        }
+    }
+
+    public enum Variant implements StringSerializable {
+        SUNFLOWER(0, "sunflower"),
+        SYRINGA(1, "syringa"),
+        GRASS(2, "double_grass", "grass"),
+        FERN(3, "double_fern", "fern"),
+        ROSE(4, "double_rose", "rose"),
+        PAEONIA(5, "paeonia");
+
+        private static final DoublePlantBlock.Variant[] BY_ID = new DoublePlantBlock.Variant[values().length];
+        private final int id;
+        private final String key;
+        private final String name;
+
+        Variant(int i, String string) {
+            this(i, string, string);
+        }
+
+        Variant(int i, String string, String string2) {
+            this.id = i;
+            this.key = string;
+            this.name = string2;
+        }
+
+        public int getId() {
+            return this.id;
+        }
+
+        @Override
+        public String toString() {
+            return this.key;
+        }
+
+        public static DoublePlantBlock.Variant byId(int i) {
+            if (i < 0 || i >= BY_ID.length) {
+                i = 0;
+            }
+
+            return BY_ID[i];
+        }
+
+        @Override
+        public String serializeToString() {
+            return this.key;
+        }
+
+        public String getName() {
+            return this.name;
+        }
+
+        static {
+            for (DoublePlantBlock.Variant variant : values()) {
+                BY_ID[variant.getId()] = variant;
+            }
+        }
     }
 }
 

@@ -13,18 +13,18 @@ public class EggItem extends Item {
     }
 
     @Override
-    public ItemStack startUsing(ItemStack var1, World var2, PlayerEntity var3) {
-        if (!var3.abilities.creativeMode) {
-            var1.size--;
+    public ItemStack startUsing(ItemStack itemStack, World world, PlayerEntity playerEntity) {
+        if (!playerEntity.abilities.creativeMode) {
+            itemStack.size--;
         }
 
-        var2.playSound((Entity)var3, "random.bow", 0.5F, 0.4F / (random.nextFloat() * 0.4F + 0.8F));
-        if (!var2.isClient) {
-            var2.addEntity(new EggEntity(var2, var3));
+        world.playSound((Entity)playerEntity, "random.bow", 0.5F, 0.4F / (random.nextFloat() * 0.4F + 0.8F));
+        if (!world.isClient) {
+            world.addEntity(new EggEntity(world, playerEntity));
         }
 
-        var3.incrementStat(Stats.ITEMS_USED[Item.getId(this)]);
-        return var1;
+        playerEntity.incrementStat(Stats.ITEMS_USED[Item.getId(this)]);
+        return itemStack;
     }
 }
 

@@ -2,17 +2,17 @@ package net.minecraft.crafting;
 
 import com.google.common.collect.Lists;
 import com.google.common.collect.Maps;
-import java.util.ArrayList;
 import java.util.Collections;
-import java.util.HashMap;
+import java.util.Comparator;
 import java.util.List;
+import java.util.Map;
 import net.minecraft.block.Block;
 import net.minecraft.block.Blocks;
-import net.minecraft.block.PlanksBlock__Variant;
-import net.minecraft.block.RedSandstoneSlab__Variant;
-import net.minecraft.block.StoneBlock__Variant;
-import net.minecraft.block.StoneSlabBlock__Variant;
-import net.minecraft.block.WallBlock__Variant;
+import net.minecraft.block.PlanksBlock;
+import net.minecraft.block.RedSandstoneSlab;
+import net.minecraft.block.StoneBlock;
+import net.minecraft.block.StoneSlabBlock;
+import net.minecraft.block.WallBlock;
 import net.minecraft.crafting.recipe.BannerRecipes;
 import net.minecraft.crafting.recipe.CloneBookRecipe;
 import net.minecraft.crafting.recipe.CloneMapRecipe;
@@ -32,7 +32,7 @@ import net.minecraft.world.World;
 
 public class CraftingManager {
     private static final CraftingManager INSTANCE = new CraftingManager();
-    private final List recipes = Lists.newArrayList();
+    private final List<Recipe> recipes = Lists.newArrayList();
 
     public static CraftingManager getInstance() {
         return INSTANCE;
@@ -57,16 +57,16 @@ public class CraftingManager {
         this.registerShapeless(new ItemStack(Items.BOOK, 1), Items.PAPER, Items.PAPER, Items.PAPER, Items.LEATHER);
         this.registerShapeless(new ItemStack(Items.WRITABLE_BOOK, 1), Items.BOOK, new ItemStack(Items.DYE, 1, DyeColor.BLACK.getMetadata()), Items.FEATHER);
         this.registerShaped(
-            new ItemStack(Blocks.FENCE, 3), "W#W", "W#W", '#', Items.STICK, 'W', new ItemStack(Blocks.PLANKS, 1, PlanksBlock__Variant.OAK.getId())
+            new ItemStack(Blocks.FENCE, 3), "W#W", "W#W", '#', Items.STICK, 'W', new ItemStack(Blocks.PLANKS, 1, PlanksBlock.Variant.OAK.getId())
         );
         this.registerShaped(
-            new ItemStack(Blocks.BIRCH_FENCE, 3), "W#W", "W#W", '#', Items.STICK, 'W', new ItemStack(Blocks.PLANKS, 1, PlanksBlock__Variant.BIRCH.getId())
+            new ItemStack(Blocks.BIRCH_FENCE, 3), "W#W", "W#W", '#', Items.STICK, 'W', new ItemStack(Blocks.PLANKS, 1, PlanksBlock.Variant.BIRCH.getId())
         );
         this.registerShaped(
-            new ItemStack(Blocks.SPRUCE_FENCE, 3), "W#W", "W#W", '#', Items.STICK, 'W', new ItemStack(Blocks.PLANKS, 1, PlanksBlock__Variant.SPRUCE.getId())
+            new ItemStack(Blocks.SPRUCE_FENCE, 3), "W#W", "W#W", '#', Items.STICK, 'W', new ItemStack(Blocks.PLANKS, 1, PlanksBlock.Variant.SPRUCE.getId())
         );
         this.registerShaped(
-            new ItemStack(Blocks.JUNGLE_FENCE, 3), "W#W", "W#W", '#', Items.STICK, 'W', new ItemStack(Blocks.PLANKS, 1, PlanksBlock__Variant.JUNGLE.getId())
+            new ItemStack(Blocks.JUNGLE_FENCE, 3), "W#W", "W#W", '#', Items.STICK, 'W', new ItemStack(Blocks.PLANKS, 1, PlanksBlock.Variant.JUNGLE.getId())
         );
         this.registerShaped(
             new ItemStack(Blocks.ACACIA_FENCE, 3),
@@ -75,7 +75,7 @@ public class CraftingManager {
             '#',
             Items.STICK,
             'W',
-            new ItemStack(Blocks.PLANKS, 1, 4 + PlanksBlock__Variant.ACACIA.getId() - 4)
+            new ItemStack(Blocks.PLANKS, 1, 4 + PlanksBlock.Variant.ACACIA.getId() - 4)
         );
         this.registerShaped(
             new ItemStack(Blocks.DARK_OAK_FENCE, 3),
@@ -84,16 +84,16 @@ public class CraftingManager {
             '#',
             Items.STICK,
             'W',
-            new ItemStack(Blocks.PLANKS, 1, 4 + PlanksBlock__Variant.DARK_OAK.getId() - 4)
+            new ItemStack(Blocks.PLANKS, 1, 4 + PlanksBlock.Variant.DARK_OAK.getId() - 4)
         );
-        this.registerShaped(new ItemStack(Blocks.COBBLESTONE_WALL, 6, WallBlock__Variant.NORMAL.getId()), "###", "###", '#', Blocks.COBBLESTONE);
-        this.registerShaped(new ItemStack(Blocks.COBBLESTONE_WALL, 6, WallBlock__Variant.MOSSY.getId()), "###", "###", '#', Blocks.MOSSY_COBBLESTONE);
+        this.registerShaped(new ItemStack(Blocks.COBBLESTONE_WALL, 6, WallBlock.Variant.NORMAL.getId()), "###", "###", '#', Blocks.COBBLESTONE);
+        this.registerShaped(new ItemStack(Blocks.COBBLESTONE_WALL, 6, WallBlock.Variant.MOSSY.getId()), "###", "###", '#', Blocks.MOSSY_COBBLESTONE);
         this.registerShaped(new ItemStack(Blocks.NETHER_BRICK_FENCE, 6), "###", "###", '#', Blocks.NETHER_BRICKS);
         this.registerShaped(
-            new ItemStack(Blocks.FENCE_GATE, 1), "#W#", "#W#", '#', Items.STICK, 'W', new ItemStack(Blocks.PLANKS, 1, PlanksBlock__Variant.OAK.getId())
+            new ItemStack(Blocks.FENCE_GATE, 1), "#W#", "#W#", '#', Items.STICK, 'W', new ItemStack(Blocks.PLANKS, 1, PlanksBlock.Variant.OAK.getId())
         );
         this.registerShaped(
-            new ItemStack(Blocks.BIRCH_FENCE_GATE, 1), "#W#", "#W#", '#', Items.STICK, 'W', new ItemStack(Blocks.PLANKS, 1, PlanksBlock__Variant.BIRCH.getId())
+            new ItemStack(Blocks.BIRCH_FENCE_GATE, 1), "#W#", "#W#", '#', Items.STICK, 'W', new ItemStack(Blocks.PLANKS, 1, PlanksBlock.Variant.BIRCH.getId())
         );
         this.registerShaped(
             new ItemStack(Blocks.SPRUCE_FENCE_GATE, 1),
@@ -102,7 +102,7 @@ public class CraftingManager {
             '#',
             Items.STICK,
             'W',
-            new ItemStack(Blocks.PLANKS, 1, PlanksBlock__Variant.SPRUCE.getId())
+            new ItemStack(Blocks.PLANKS, 1, PlanksBlock.Variant.SPRUCE.getId())
         );
         this.registerShaped(
             new ItemStack(Blocks.JUNGLE_FENCE_GATE, 1),
@@ -111,7 +111,7 @@ public class CraftingManager {
             '#',
             Items.STICK,
             'W',
-            new ItemStack(Blocks.PLANKS, 1, PlanksBlock__Variant.JUNGLE.getId())
+            new ItemStack(Blocks.PLANKS, 1, PlanksBlock.Variant.JUNGLE.getId())
         );
         this.registerShaped(
             new ItemStack(Blocks.ACACIA_FENCE_GATE, 1),
@@ -120,7 +120,7 @@ public class CraftingManager {
             '#',
             Items.STICK,
             'W',
-            new ItemStack(Blocks.PLANKS, 1, 4 + PlanksBlock__Variant.ACACIA.getId() - 4)
+            new ItemStack(Blocks.PLANKS, 1, 4 + PlanksBlock.Variant.ACACIA.getId() - 4)
         );
         this.registerShaped(
             new ItemStack(Blocks.DARK_OAK_FENCE_GATE, 1),
@@ -129,7 +129,7 @@ public class CraftingManager {
             '#',
             Items.STICK,
             'W',
-            new ItemStack(Blocks.PLANKS, 1, 4 + PlanksBlock__Variant.DARK_OAK.getId() - 4)
+            new ItemStack(Blocks.PLANKS, 1, 4 + PlanksBlock.Variant.DARK_OAK.getId() - 4)
         );
         this.registerShaped(new ItemStack(Blocks.JUKEBOX, 1), "###", "#X#", "###", '#', Blocks.PLANKS, 'X', Items.DIAMOND);
         this.registerShaped(new ItemStack(Items.LEAD, 2), "~~ ", "~O ", "  ~", '~', Items.STRING, 'O', Items.SLIME_BALL);
@@ -143,59 +143,57 @@ public class CraftingManager {
         this.registerShaped(new ItemStack(Blocks.QUARTZ_BLOCK, 1), "##", "##", '#', Items.QUARTZ);
         this.registerShaped(new ItemStack(Blocks.WOOL, 1), "##", "##", '#', Items.STRING);
         this.registerShaped(new ItemStack(Blocks.TNT, 1), "X#X", "#X#", "X#X", 'X', Items.GUNPOWDER, '#', Blocks.SAND);
-        this.registerShaped(new ItemStack(Blocks.STONE_SLAB, 6, StoneSlabBlock__Variant.COBBLESTONE.getId()), "###", '#', Blocks.COBBLESTONE);
+        this.registerShaped(new ItemStack(Blocks.STONE_SLAB, 6, StoneSlabBlock.Variant.COBBLESTONE.getId()), "###", '#', Blocks.COBBLESTONE);
         this.registerShaped(
-            new ItemStack(Blocks.STONE_SLAB, 6, StoneSlabBlock__Variant.STONE.getId()),
+            new ItemStack(Blocks.STONE_SLAB, 6, StoneSlabBlock.Variant.STONE.getId()),
             "###",
             '#',
-            new ItemStack(Blocks.STONE, StoneBlock__Variant.STONE.getId())
+            new ItemStack(Blocks.STONE, StoneBlock.Variant.STONE.getId())
         );
-        this.registerShaped(new ItemStack(Blocks.STONE_SLAB, 6, StoneSlabBlock__Variant.SAND.getId()), "###", '#', Blocks.SANDSTONE);
-        this.registerShaped(new ItemStack(Blocks.STONE_SLAB, 6, StoneSlabBlock__Variant.BRICK.getId()), "###", '#', Blocks.BRICKS);
-        this.registerShaped(new ItemStack(Blocks.STONE_SLAB, 6, StoneSlabBlock__Variant.SMOOTHBRICK.getId()), "###", '#', Blocks.STONE_BRICKS);
-        this.registerShaped(new ItemStack(Blocks.STONE_SLAB, 6, StoneSlabBlock__Variant.NETHERBRICK.getId()), "###", '#', Blocks.NETHER_BRICKS);
-        this.registerShaped(new ItemStack(Blocks.STONE_SLAB, 6, StoneSlabBlock__Variant.QUARTZ.getId()), "###", '#', Blocks.QUARTZ_BLOCK);
-        this.registerShaped(new ItemStack(Blocks.RED_SANDSTONE_SLAB, 6, RedSandstoneSlab__Variant.RED_SANDSTONE.getId()), "###", '#', Blocks.RED_SANDSTONE);
-        this.registerShaped(new ItemStack(Blocks.WOODEN_SLAB, 6, 0), "###", '#', new ItemStack(Blocks.PLANKS, 1, PlanksBlock__Variant.OAK.getId()));
+        this.registerShaped(new ItemStack(Blocks.STONE_SLAB, 6, StoneSlabBlock.Variant.SAND.getId()), "###", '#', Blocks.SANDSTONE);
+        this.registerShaped(new ItemStack(Blocks.STONE_SLAB, 6, StoneSlabBlock.Variant.BRICK.getId()), "###", '#', Blocks.BRICKS);
+        this.registerShaped(new ItemStack(Blocks.STONE_SLAB, 6, StoneSlabBlock.Variant.SMOOTHBRICK.getId()), "###", '#', Blocks.STONE_BRICKS);
+        this.registerShaped(new ItemStack(Blocks.STONE_SLAB, 6, StoneSlabBlock.Variant.NETHERBRICK.getId()), "###", '#', Blocks.NETHER_BRICKS);
+        this.registerShaped(new ItemStack(Blocks.STONE_SLAB, 6, StoneSlabBlock.Variant.QUARTZ.getId()), "###", '#', Blocks.QUARTZ_BLOCK);
+        this.registerShaped(new ItemStack(Blocks.RED_SANDSTONE_SLAB, 6, RedSandstoneSlab.Variant.RED_SANDSTONE.getId()), "###", '#', Blocks.RED_SANDSTONE);
+        this.registerShaped(new ItemStack(Blocks.WOODEN_SLAB, 6, 0), "###", '#', new ItemStack(Blocks.PLANKS, 1, PlanksBlock.Variant.OAK.getId()));
         this.registerShaped(
-            new ItemStack(Blocks.WOODEN_SLAB, 6, PlanksBlock__Variant.BIRCH.getId()),
+            new ItemStack(Blocks.WOODEN_SLAB, 6, PlanksBlock.Variant.BIRCH.getId()),
             "###",
             '#',
-            new ItemStack(Blocks.PLANKS, 1, PlanksBlock__Variant.BIRCH.getId())
-        );
-        this.registerShaped(
-            new ItemStack(Blocks.WOODEN_SLAB, 6, PlanksBlock__Variant.SPRUCE.getId()),
-            "###",
-            '#',
-            new ItemStack(Blocks.PLANKS, 1, PlanksBlock__Variant.SPRUCE.getId())
+            new ItemStack(Blocks.PLANKS, 1, PlanksBlock.Variant.BIRCH.getId())
         );
         this.registerShaped(
-            new ItemStack(Blocks.WOODEN_SLAB, 6, PlanksBlock__Variant.JUNGLE.getId()),
+            new ItemStack(Blocks.WOODEN_SLAB, 6, PlanksBlock.Variant.SPRUCE.getId()),
             "###",
             '#',
-            new ItemStack(Blocks.PLANKS, 1, PlanksBlock__Variant.JUNGLE.getId())
+            new ItemStack(Blocks.PLANKS, 1, PlanksBlock.Variant.SPRUCE.getId())
         );
         this.registerShaped(
-            new ItemStack(Blocks.WOODEN_SLAB, 6, 4 + PlanksBlock__Variant.ACACIA.getId() - 4),
+            new ItemStack(Blocks.WOODEN_SLAB, 6, PlanksBlock.Variant.JUNGLE.getId()),
             "###",
             '#',
-            new ItemStack(Blocks.PLANKS, 1, 4 + PlanksBlock__Variant.ACACIA.getId() - 4)
+            new ItemStack(Blocks.PLANKS, 1, PlanksBlock.Variant.JUNGLE.getId())
         );
         this.registerShaped(
-            new ItemStack(Blocks.WOODEN_SLAB, 6, 4 + PlanksBlock__Variant.DARK_OAK.getId() - 4),
+            new ItemStack(Blocks.WOODEN_SLAB, 6, 4 + PlanksBlock.Variant.ACACIA.getId() - 4),
             "###",
             '#',
-            new ItemStack(Blocks.PLANKS, 1, 4 + PlanksBlock__Variant.DARK_OAK.getId() - 4)
+            new ItemStack(Blocks.PLANKS, 1, 4 + PlanksBlock.Variant.ACACIA.getId() - 4)
+        );
+        this.registerShaped(
+            new ItemStack(Blocks.WOODEN_SLAB, 6, 4 + PlanksBlock.Variant.DARK_OAK.getId() - 4),
+            "###",
+            '#',
+            new ItemStack(Blocks.PLANKS, 1, 4 + PlanksBlock.Variant.DARK_OAK.getId() - 4)
         );
         this.registerShaped(new ItemStack(Blocks.LADDER, 3), "# #", "###", "# #", '#', Items.STICK);
-        this.registerShaped(new ItemStack(Items.WOODEN_DOOR, 3), "##", "##", "##", '#', new ItemStack(Blocks.PLANKS, 1, PlanksBlock__Variant.OAK.getId()));
-        this.registerShaped(new ItemStack(Items.SPRUCE_DOOR, 3), "##", "##", "##", '#', new ItemStack(Blocks.PLANKS, 1, PlanksBlock__Variant.SPRUCE.getId()));
-        this.registerShaped(new ItemStack(Items.BIRCH_DOOR, 3), "##", "##", "##", '#', new ItemStack(Blocks.PLANKS, 1, PlanksBlock__Variant.BIRCH.getId()));
-        this.registerShaped(new ItemStack(Items.JUNGLE_DOOR, 3), "##", "##", "##", '#', new ItemStack(Blocks.PLANKS, 1, PlanksBlock__Variant.JUNGLE.getId()));
-        this.registerShaped(new ItemStack(Items.ACACIA_DOOR, 3), "##", "##", "##", '#', new ItemStack(Blocks.PLANKS, 1, PlanksBlock__Variant.ACACIA.getId()));
-        this.registerShaped(
-            new ItemStack(Items.DARK_OAK_DOOR, 3), "##", "##", "##", '#', new ItemStack(Blocks.PLANKS, 1, PlanksBlock__Variant.DARK_OAK.getId())
-        );
+        this.registerShaped(new ItemStack(Items.WOODEN_DOOR, 3), "##", "##", "##", '#', new ItemStack(Blocks.PLANKS, 1, PlanksBlock.Variant.OAK.getId()));
+        this.registerShaped(new ItemStack(Items.SPRUCE_DOOR, 3), "##", "##", "##", '#', new ItemStack(Blocks.PLANKS, 1, PlanksBlock.Variant.SPRUCE.getId()));
+        this.registerShaped(new ItemStack(Items.BIRCH_DOOR, 3), "##", "##", "##", '#', new ItemStack(Blocks.PLANKS, 1, PlanksBlock.Variant.BIRCH.getId()));
+        this.registerShaped(new ItemStack(Items.JUNGLE_DOOR, 3), "##", "##", "##", '#', new ItemStack(Blocks.PLANKS, 1, PlanksBlock.Variant.JUNGLE.getId()));
+        this.registerShaped(new ItemStack(Items.ACACIA_DOOR, 3), "##", "##", "##", '#', new ItemStack(Blocks.PLANKS, 1, PlanksBlock.Variant.ACACIA.getId()));
+        this.registerShaped(new ItemStack(Items.DARK_OAK_DOOR, 3), "##", "##", "##", '#', new ItemStack(Blocks.PLANKS, 1, PlanksBlock.Variant.DARK_OAK.getId()));
         this.registerShaped(new ItemStack(Blocks.TRAPDOOR, 2), "###", "###", '#', Blocks.PLANKS);
         this.registerShaped(new ItemStack(Items.IRON_DOOR, 3), "##", "##", "##", '#', Items.IRON_INGOT);
         this.registerShaped(new ItemStack(Blocks.IRON_TRAPDOOR, 1), "##", "##", '#', Items.IRON_INGOT);
@@ -203,28 +201,28 @@ public class CraftingManager {
         this.registerShaped(new ItemStack(Items.CAKE, 1), "AAA", "BEB", "CCC", 'A', Items.MILK_BUCKET, 'B', Items.SUGAR, 'C', Items.WHEAT, 'E', Items.EGG);
         this.registerShaped(new ItemStack(Items.SUGAR, 1), "#", '#', Items.REEDS);
         this.registerShaped(
-            new ItemStack(Blocks.PLANKS, 4, PlanksBlock__Variant.OAK.getId()), "#", '#', new ItemStack(Blocks.LOG, 1, PlanksBlock__Variant.OAK.getId())
+            new ItemStack(Blocks.PLANKS, 4, PlanksBlock.Variant.OAK.getId()), "#", '#', new ItemStack(Blocks.LOG, 1, PlanksBlock.Variant.OAK.getId())
         );
         this.registerShaped(
-            new ItemStack(Blocks.PLANKS, 4, PlanksBlock__Variant.SPRUCE.getId()), "#", '#', new ItemStack(Blocks.LOG, 1, PlanksBlock__Variant.SPRUCE.getId())
+            new ItemStack(Blocks.PLANKS, 4, PlanksBlock.Variant.SPRUCE.getId()), "#", '#', new ItemStack(Blocks.LOG, 1, PlanksBlock.Variant.SPRUCE.getId())
         );
         this.registerShaped(
-            new ItemStack(Blocks.PLANKS, 4, PlanksBlock__Variant.BIRCH.getId()), "#", '#', new ItemStack(Blocks.LOG, 1, PlanksBlock__Variant.BIRCH.getId())
+            new ItemStack(Blocks.PLANKS, 4, PlanksBlock.Variant.BIRCH.getId()), "#", '#', new ItemStack(Blocks.LOG, 1, PlanksBlock.Variant.BIRCH.getId())
         );
         this.registerShaped(
-            new ItemStack(Blocks.PLANKS, 4, PlanksBlock__Variant.JUNGLE.getId()), "#", '#', new ItemStack(Blocks.LOG, 1, PlanksBlock__Variant.JUNGLE.getId())
+            new ItemStack(Blocks.PLANKS, 4, PlanksBlock.Variant.JUNGLE.getId()), "#", '#', new ItemStack(Blocks.LOG, 1, PlanksBlock.Variant.JUNGLE.getId())
         );
         this.registerShaped(
-            new ItemStack(Blocks.PLANKS, 4, 4 + PlanksBlock__Variant.ACACIA.getId() - 4),
+            new ItemStack(Blocks.PLANKS, 4, 4 + PlanksBlock.Variant.ACACIA.getId() - 4),
             "#",
             '#',
-            new ItemStack(Blocks.LOG2, 1, PlanksBlock__Variant.ACACIA.getId() - 4)
+            new ItemStack(Blocks.LOG2, 1, PlanksBlock.Variant.ACACIA.getId() - 4)
         );
         this.registerShaped(
-            new ItemStack(Blocks.PLANKS, 4, 4 + PlanksBlock__Variant.DARK_OAK.getId() - 4),
+            new ItemStack(Blocks.PLANKS, 4, 4 + PlanksBlock.Variant.DARK_OAK.getId() - 4),
             "#",
             '#',
-            new ItemStack(Blocks.LOG2, 1, PlanksBlock__Variant.DARK_OAK.getId() - 4)
+            new ItemStack(Blocks.LOG2, 1, PlanksBlock.Variant.DARK_OAK.getId() - 4)
         );
         this.registerShaped(new ItemStack(Items.STICK, 4), "#", "#", '#', Blocks.PLANKS);
         this.registerShaped(new ItemStack(Blocks.TORCH, 4), "X", "#", 'X', Items.COAL, '#', Items.STICK);
@@ -250,21 +248,19 @@ public class CraftingManager {
         this.registerShaped(new ItemStack(Items.FLOWER_POT, 1), "# #", " # ", '#', Items.BRICK);
         this.registerShapeless(new ItemStack(Items.FLINT_AND_STEEL, 1), new ItemStack(Items.IRON_INGOT, 1), new ItemStack(Items.FLINT, 1));
         this.registerShaped(new ItemStack(Items.BREAD, 1), "###", '#', Items.WHEAT);
-        this.registerShaped(new ItemStack(Blocks.OAK_STAIRS, 4), "#  ", "## ", "###", '#', new ItemStack(Blocks.PLANKS, 1, PlanksBlock__Variant.OAK.getId()));
+        this.registerShaped(new ItemStack(Blocks.OAK_STAIRS, 4), "#  ", "## ", "###", '#', new ItemStack(Blocks.PLANKS, 1, PlanksBlock.Variant.OAK.getId()));
+        this.registerShaped(new ItemStack(Blocks.BIRCH_STAIRS, 4), "#  ", "## ", "###", '#', new ItemStack(Blocks.PLANKS, 1, PlanksBlock.Variant.BIRCH.getId()));
         this.registerShaped(
-            new ItemStack(Blocks.BIRCH_STAIRS, 4), "#  ", "## ", "###", '#', new ItemStack(Blocks.PLANKS, 1, PlanksBlock__Variant.BIRCH.getId())
+            new ItemStack(Blocks.SPRUCE_STAIRS, 4), "#  ", "## ", "###", '#', new ItemStack(Blocks.PLANKS, 1, PlanksBlock.Variant.SPRUCE.getId())
         );
         this.registerShaped(
-            new ItemStack(Blocks.SPRUCE_STAIRS, 4), "#  ", "## ", "###", '#', new ItemStack(Blocks.PLANKS, 1, PlanksBlock__Variant.SPRUCE.getId())
+            new ItemStack(Blocks.JUNGLE_STAIRS, 4), "#  ", "## ", "###", '#', new ItemStack(Blocks.PLANKS, 1, PlanksBlock.Variant.JUNGLE.getId())
         );
         this.registerShaped(
-            new ItemStack(Blocks.JUNGLE_STAIRS, 4), "#  ", "## ", "###", '#', new ItemStack(Blocks.PLANKS, 1, PlanksBlock__Variant.JUNGLE.getId())
+            new ItemStack(Blocks.ACACIA_STAIRS, 4), "#  ", "## ", "###", '#', new ItemStack(Blocks.PLANKS, 1, 4 + PlanksBlock.Variant.ACACIA.getId() - 4)
         );
         this.registerShaped(
-            new ItemStack(Blocks.ACACIA_STAIRS, 4), "#  ", "## ", "###", '#', new ItemStack(Blocks.PLANKS, 1, 4 + PlanksBlock__Variant.ACACIA.getId() - 4)
-        );
-        this.registerShaped(
-            new ItemStack(Blocks.DARK_OAK_STAIRS, 4), "#  ", "## ", "###", '#', new ItemStack(Blocks.PLANKS, 1, 4 + PlanksBlock__Variant.DARK_OAK.getId() - 4)
+            new ItemStack(Blocks.DARK_OAK_STAIRS, 4), "#  ", "## ", "###", '#', new ItemStack(Blocks.PLANKS, 1, 4 + PlanksBlock.Variant.DARK_OAK.getId() - 4)
         );
         this.registerShaped(new ItemStack(Items.FISHING_ROD, 1), "  #", " #X", "# X", '#', Items.STICK, 'X', Items.STRING);
         this.registerShaped(new ItemStack(Items.CARROT_ON_A_STICK, 1), "# ", " X", '#', Items.FISHING_ROD, 'X', Items.CARROT).setCopyNbt();
@@ -293,7 +289,7 @@ public class CraftingManager {
             'X',
             Items.REDSTONE,
             'I',
-            new ItemStack(Blocks.STONE, 1, StoneBlock__Variant.STONE.getId())
+            new ItemStack(Blocks.STONE, 1, StoneBlock.Variant.STONE.getId())
         );
         this.registerShaped(
             new ItemStack(Items.COMPARATOR, 1),
@@ -305,14 +301,14 @@ public class CraftingManager {
             'X',
             Items.QUARTZ,
             'I',
-            new ItemStack(Blocks.STONE, 1, StoneBlock__Variant.STONE.getId())
+            new ItemStack(Blocks.STONE, 1, StoneBlock.Variant.STONE.getId())
         );
         this.registerShaped(new ItemStack(Items.CLOCK, 1), " # ", "#X#", " # ", '#', Items.GOLD_INGOT, 'X', Items.REDSTONE);
         this.registerShaped(new ItemStack(Items.COMPASS, 1), " # ", "#X#", " # ", '#', Items.IRON_INGOT, 'X', Items.REDSTONE);
         this.registerShaped(new ItemStack(Items.EMPTY_MAP, 1), "###", "#X#", "###", '#', Items.PAPER, 'X', Items.COMPASS);
-        this.registerShaped(new ItemStack(Blocks.STONE_BUTTON, 1), "#", '#', new ItemStack(Blocks.STONE, 1, StoneBlock__Variant.STONE.getId()));
+        this.registerShaped(new ItemStack(Blocks.STONE_BUTTON, 1), "#", '#', new ItemStack(Blocks.STONE, 1, StoneBlock.Variant.STONE.getId()));
         this.registerShaped(new ItemStack(Blocks.WOODEN_BUTTON, 1), "#", '#', Blocks.PLANKS);
-        this.registerShaped(new ItemStack(Blocks.STONE_PRESSURE_PLATE, 1), "##", '#', new ItemStack(Blocks.STONE, 1, StoneBlock__Variant.STONE.getId()));
+        this.registerShaped(new ItemStack(Blocks.STONE_PRESSURE_PLATE, 1), "##", '#', new ItemStack(Blocks.STONE, 1, StoneBlock.Variant.STONE.getId()));
         this.registerShaped(new ItemStack(Blocks.WOODEN_PRESSURE_PLATE, 1), "##", '#', Blocks.PLANKS);
         this.registerShaped(new ItemStack(Blocks.HEAVY_WEIGHTED_PRESSURE_PLATE, 1), "##", '#', Items.IRON_INGOT);
         this.registerShaped(new ItemStack(Blocks.LIGHT_WEIGHTED_PRESSURE_PLATE, 1), "##", '#', Items.GOLD_INGOT);
@@ -339,118 +335,130 @@ public class CraftingManager {
             '/',
             Items.STICK,
             '_',
-            new ItemStack(Blocks.STONE_SLAB, 1, StoneSlabBlock__Variant.STONE.getId())
+            new ItemStack(Blocks.STONE_SLAB, 1, StoneSlabBlock.Variant.STONE.getId())
         );
-        Collections.sort(this.recipes, new CraftingManager__57536588(this));
+        Collections.sort(this.recipes, new Comparator<Recipe>() {
+            public int compare(Recipe recipe, Recipe recipe2) {
+                if (recipe instanceof ShapelessRecipe && recipe2 instanceof ShapedRecipe) {
+                    return 1;
+                } else if (recipe2 instanceof ShapelessRecipe && recipe instanceof ShapedRecipe) {
+                    return -1;
+                } else if (recipe2.size() < recipe.size()) {
+                    return -1;
+                } else {
+                    return recipe2.size() > recipe.size() ? 1 : 0;
+                }
+            }
+        });
     }
 
-    public ShapedRecipe registerShaped(ItemStack var1, Object... var2) {
-        String var3 = "";
-        int var4 = 0;
-        int var5 = 0;
-        int var6 = 0;
-        if (var2[var4] instanceof String[]) {
-            String[] var11 = (String[])var2[var4++];
+    public ShapedRecipe registerShaped(ItemStack itemStack, Object... objects) {
+        String string = "";
+        int i = 0;
+        int j = 0;
+        int k = 0;
+        if (objects[i] instanceof String[]) {
+            String[] strings = (String[])objects[i++];
 
-            for (int var8 = 0; var8 < var11.length; var8++) {
-                String var9 = var11[var8];
-                var6++;
-                var5 = var9.length();
-                var3 = var3 + var9;
+            for (int l = 0; l < strings.length; l++) {
+                String string2 = strings[l];
+                k++;
+                j = string2.length();
+                string = string + string2;
             }
         } else {
-            while (var2[var4] instanceof String) {
-                String var7 = (String)var2[var4++];
-                var6++;
-                var5 = var7.length();
-                var3 = var3 + var7;
+            while (objects[i] instanceof String) {
+                String string3 = (String)objects[i++];
+                k++;
+                j = string3.length();
+                string = string + string3;
             }
         }
 
-        HashMap var12 = Maps.newHashMap();
+        Map<Character, ItemStack> map = Maps.newHashMap();
 
-        while (var4 < var2.length) {
-            Character var13 = (Character)var2[var4];
-            ItemStack var15 = null;
-            if (var2[var4 + 1] instanceof Item) {
-                var15 = new ItemStack((Item)var2[var4 + 1]);
-            } else if (var2[var4 + 1] instanceof Block) {
-                var15 = new ItemStack((Block)var2[var4 + 1], 1, 32767);
-            } else if (var2[var4 + 1] instanceof ItemStack) {
-                var15 = (ItemStack)var2[var4 + 1];
+        while (i < objects.length) {
+            Character character = (Character)objects[i];
+            ItemStack itemStack2 = null;
+            if (objects[i + 1] instanceof Item) {
+                itemStack2 = new ItemStack((Item)objects[i + 1]);
+            } else if (objects[i + 1] instanceof Block) {
+                itemStack2 = new ItemStack((Block)objects[i + 1], 1, 32767);
+            } else if (objects[i + 1] instanceof ItemStack) {
+                itemStack2 = (ItemStack)objects[i + 1];
             }
 
-            var12.put(var13, var15);
-            var4 += 2;
+            map.put(character, itemStack2);
+            i += 2;
         }
 
-        ItemStack[] var14 = new ItemStack[var5 * var6];
+        ItemStack[] itemStacks = new ItemStack[j * k];
 
-        for (int var16 = 0; var16 < var5 * var6; var16++) {
-            char var10 = var3.charAt(var16);
-            if (var12.containsKey(var10)) {
-                var14[var16] = ((ItemStack)var12.get(var10)).copy();
+        for (int m = 0; m < j * k; m++) {
+            char c = string.charAt(m);
+            if (map.containsKey(c)) {
+                itemStacks[m] = map.get(c).copy();
             } else {
-                var14[var16] = null;
+                itemStacks[m] = null;
             }
         }
 
-        ShapedRecipe var17 = new ShapedRecipe(var5, var6, var14, var1);
-        this.recipes.add(var17);
-        return var17;
+        ShapedRecipe shapedRecipe = new ShapedRecipe(j, k, itemStacks, itemStack);
+        this.recipes.add(shapedRecipe);
+        return shapedRecipe;
     }
 
-    public void registerShapeless(ItemStack var1, Object... var2) {
-        ArrayList var3 = Lists.newArrayList();
+    public void registerShapeless(ItemStack itemStack, Object... objects) {
+        List<ItemStack> list = Lists.newArrayList();
 
-        for (Object var7 : var2) {
-            if (var7 instanceof ItemStack) {
-                var3.add(((ItemStack)var7).copy());
-            } else if (var7 instanceof Item) {
-                var3.add(new ItemStack((Item)var7));
+        for (Object object : objects) {
+            if (object instanceof ItemStack) {
+                list.add(((ItemStack)object).copy());
+            } else if (object instanceof Item) {
+                list.add(new ItemStack((Item)object));
             } else {
-                if (!(var7 instanceof Block)) {
-                    throw new IllegalArgumentException("Invalid shapeless recipe: unknown type " + var7.getClass().getName() + "!");
+                if (!(object instanceof Block)) {
+                    throw new IllegalArgumentException("Invalid shapeless recipe: unknown type " + object.getClass().getName() + "!");
                 }
 
-                var3.add(new ItemStack((Block)var7));
+                list.add(new ItemStack((Block)object));
             }
         }
 
-        this.recipes.add(new ShapelessRecipe(var1, var3));
+        this.recipes.add(new ShapelessRecipe(itemStack, list));
     }
 
-    public void register(Recipe var1) {
-        this.recipes.add(var1);
+    public void register(Recipe recipe) {
+        this.recipes.add(recipe);
     }
 
-    public ItemStack getResult(CraftingInventory var1, World var2) {
-        for (Recipe var4 : this.recipes) {
-            if (var4.matches(var1, var2)) {
-                return var4.getResult(var1);
+    public ItemStack getResult(CraftingInventory craftingInventory, World world) {
+        for (Recipe recipe : this.recipes) {
+            if (recipe.matches(craftingInventory, world)) {
+                return recipe.getResult(craftingInventory);
             }
         }
 
         return null;
     }
 
-    public ItemStack[] getRemainder(CraftingInventory var1, World var2) {
-        for (Recipe var4 : this.recipes) {
-            if (var4.matches(var1, var2)) {
-                return var4.getRemainder(var1);
+    public ItemStack[] getRemainder(CraftingInventory craftingInventory, World world) {
+        for (Recipe recipe : this.recipes) {
+            if (recipe.matches(craftingInventory, world)) {
+                return recipe.getRemainder(craftingInventory);
             }
         }
 
-        ItemStack[] var5 = new ItemStack[var1.getSize()];
+        ItemStack[] itemStacks = new ItemStack[craftingInventory.getSize()];
 
-        for (int var6 = 0; var6 < var5.length; var6++) {
-            var5[var6] = var1.getItem(var6);
+        for (int i = 0; i < itemStacks.length; i++) {
+            itemStacks[i] = craftingInventory.getItem(i);
         }
 
-        return var5;
+        return itemStacks;
     }
 
-    public List getRecipes() {
+    public List<Recipe> getRecipes() {
         return this.recipes;
     }
 }

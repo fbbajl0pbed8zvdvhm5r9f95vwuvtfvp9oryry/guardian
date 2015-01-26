@@ -4,13 +4,12 @@ import java.util.List;
 import net.minecraft.network.packet.s2c.play.EntityEventS2CPacket;
 import net.minecraft.server.MinecraftServer;
 import net.minecraft.server.command.exception.CommandException;
-import net.minecraft.server.command.source.CommandResults__Type;
+import net.minecraft.server.command.source.CommandResults;
 import net.minecraft.server.command.source.CommandSource;
 import net.minecraft.server.entity.living.player.ServerPlayerEntity;
 import net.minecraft.text.LiteralText;
 import net.minecraft.util.math.BlockPos;
 import net.minecraft.world.GameRules;
-import net.minecraft.world.GameRules__Type;
 
 public class GameRuleCommand extends AbstractCommand {
     @Override
@@ -24,59 +23,59 @@ public class GameRuleCommand extends AbstractCommand {
     }
 
     @Override
-    public String getUsage(CommandSource var1) {
+    public String getUsage(CommandSource commandSource) {
         return "commands.gamerule.usage";
     }
 
     @Override
-    public void run(CommandSource var1, String[] var2) {
-        GameRules var3 = this.getGameRules();
-        String var4 = var2.length > 0 ? var2[0] : "";
-        String var5 = var2.length > 1 ? parseString(var2, 1) : "";
-        switch (var2.length) {
+    public void run(CommandSource commandSource, String[] strings) throws CommandException {
+        GameRules gameRules = this.getGameRules();
+        String string = strings.length > 0 ? strings[0] : "";
+        String string2 = strings.length > 1 ? parseString(strings, 1) : "";
+        switch (strings.length) {
             case 0:
-                var1.sendMessage(new LiteralText(listArgs(var3.getAll())));
+                commandSource.sendMessage(new LiteralText(listArgs(gameRules.getAll())));
                 break;
             case 1:
-                if (!var3.contains(var4)) {
-                    throw new CommandException("commands.gamerule.norule", var4);
+                if (!gameRules.contains(string)) {
+                    throw new CommandException("commands.gamerule.norule", string);
                 }
 
-                String var6 = var3.get(var4);
-                var1.sendMessage(new LiteralText(var4).append(" = ").append(var6));
-                var1.addResult(CommandResults__Type.QUERY_RESULT, var3.getInt(var4));
+                String string3 = gameRules.get(string);
+                commandSource.sendMessage(new LiteralText(string).append(" = ").append(string3));
+                commandSource.addResult(CommandResults.Type.QUERY_RESULT, gameRules.getInt(string));
                 break;
             default:
-                if (var3.isType(var4, GameRules__Type.BOOLEAN_VALUE) && !"true".equals(var5) && !"false".equals(var5)) {
-                    throw new CommandException("commands.generic.boolean.invalid", var5);
+                if (gameRules.isType(string, GameRules.Type.BOOLEAN_VALUE) && !"true".equals(string2) && !"false".equals(string2)) {
+                    throw new CommandException("commands.generic.boolean.invalid", string2);
                 }
 
-                var3.set(var4, var5);
-                dispatchEntityEvent(var3, var4);
-                sendSuccess(var1, this, "commands.gamerule.success");
+                gameRules.set(string, string2);
+                dispatchEntityEvent(gameRules, string);
+                sendSuccess(commandSource, this, "commands.gamerule.success");
         }
     }
 
-    public static void dispatchEntityEvent(GameRules var0, String var1) {
-        if ("reducedDebugInfo".equals(var1)) {
-            int var2 = var0.getBoolean(var1) ? 22 : 23;
+    public static void dispatchEntityEvent(GameRules gameRules, String string) {
+        if ("reducedDebugInfo".equals(string)) {
+            byte b = (byte)(gameRules.getBoolean(string) ? 22 : 23);
 
-            for (ServerPlayerEntity var4 : MinecraftServer.getInstance().getPlayerManager().getAll()) {
-                var4.networkHandler.sendPacket(new EntityEventS2CPacket(var4, (byte)var2));
+            for (ServerPlayerEntity serverPlayerEntity : MinecraftServer.getInstance().getPlayerManager().getAll()) {
+                serverPlayerEntity.networkHandler.sendPacket(new EntityEventS2CPacket(serverPlayerEntity, b));
             }
         }
     }
 
     @Override
-    public List getSuggestions(CommandSource var1, String[] var2, BlockPos var3) {
-        if (var2.length == 1) {
-            return suggestMatching(var2, this.getGameRules().getAll());
+    public List<String> getSuggestions(CommandSource commandSource, String[] strings, BlockPos blockPos) {
+        if (strings.length == 1) {
+            return suggestMatching(strings, this.getGameRules().getAll());
         }
 
-        if (var2.length == 2) {
-            GameRules var4 = this.getGameRules();
-            if (var4.isType(var2[0], GameRules__Type.BOOLEAN_VALUE)) {
-                return suggestMatching(var2, "true", "false");
+        if (strings.length == 2) {
+            GameRules gameRules = this.getGameRules();
+            if (gameRules.isType(strings[0], GameRules.Type.BOOLEAN_VALUE)) {
+                return suggestMatching(strings, "true", "false");
             }
         }
 

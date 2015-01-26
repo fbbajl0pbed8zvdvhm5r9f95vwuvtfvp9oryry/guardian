@@ -12,11 +12,13 @@ import net.minecraft.entity.living.LivingEntity;
 import net.minecraft.entity.living.player.PlayerEntity;
 import net.minecraft.item.CreativeModeTab;
 import net.minecraft.item.ItemStack;
+import net.minecraft.server.world.ServerWorld;
 import net.minecraft.stat.Stats;
 import net.minecraft.util.HttpUtil;
 import net.minecraft.util.math.BlockPos;
 import net.minecraft.util.math.Direction;
 import net.minecraft.world.World;
+import net.minecraft.world.chunk.WorldChunk;
 
 public class BeaconBlock extends BlockWithBlockEntity {
     public BeaconBlock() {
@@ -26,20 +28,20 @@ public class BeaconBlock extends BlockWithBlockEntity {
     }
 
     @Override
-    public BlockEntity createBlockEntity(World var1, int var2) {
+    public BlockEntity createBlockEntity(World world, int i) {
         return new BeaconBlockEntity();
     }
 
     @Override
-    public boolean use(World var1, BlockPos var2, BlockState var3, PlayerEntity var4, Direction var5, float var6, float var7, float var8) {
-        if (var1.isClient) {
+    public boolean use(World world, BlockPos blockPos, BlockState blockState, PlayerEntity playerEntity, Direction direction, float f, float g, float h) {
+        if (world.isClient) {
             return true;
         }
 
-        BlockEntity var9 = var1.getBlockEntity(var2);
-        if (var9 instanceof BeaconBlockEntity) {
-            var4.openChestMenu((BeaconBlockEntity)var9);
-            var4.incrementStat(Stats.BEACON_INTERACTIONS);
+        BlockEntity blockEntity = world.getBlockEntity(blockPos);
+        if (blockEntity instanceof BeaconBlockEntity) {
+            playerEntity.openChestMenu((BeaconBlockEntity)blockEntity);
+            playerEntity.incrementStat(Stats.BEACON_INTERACTIONS);
         }
 
         return true;
@@ -61,22 +63,22 @@ public class BeaconBlock extends BlockWithBlockEntity {
     }
 
     @Override
-    public void onPlaced(World var1, BlockPos var2, BlockState var3, LivingEntity var4, ItemStack var5) {
-        super.onPlaced(var1, var2, var3, var4, var5);
-        if (var5.hasCustomHoverName()) {
-            BlockEntity var6 = var1.getBlockEntity(var2);
-            if (var6 instanceof BeaconBlockEntity) {
-                ((BeaconBlockEntity)var6).setCustomName(var5.getHoverName());
+    public void onPlaced(World world, BlockPos blockPos, BlockState blockState, LivingEntity livingEntity, ItemStack itemStack) {
+        super.onPlaced(world, blockPos, blockState, livingEntity, itemStack);
+        if (itemStack.hasCustomHoverName()) {
+            BlockEntity blockEntity = world.getBlockEntity(blockPos);
+            if (blockEntity instanceof BeaconBlockEntity) {
+                ((BeaconBlockEntity)blockEntity).setCustomName(itemStack.getHoverName());
             }
         }
     }
 
     @Override
-    public void neighborChanged(World var1, BlockPos var2, BlockState var3, Block var4) {
-        BlockEntity var5 = var1.getBlockEntity(var2);
-        if (var5 instanceof BeaconBlockEntity) {
-            ((BeaconBlockEntity)var5).update();
-            var1.addBlockEvent(var2, this, 1, 0);
+    public void neighborChanged(World world, BlockPos blockPos, BlockState blockState, Block block) {
+        BlockEntity blockEntity = world.getBlockEntity(blockPos);
+        if (blockEntity instanceof BeaconBlockEntity) {
+            ((BeaconBlockEntity)blockEntity).update();
+            world.addBlockEvent(blockPos, this, 1, 0);
         }
     }
 
@@ -86,8 +88,34 @@ public class BeaconBlock extends BlockWithBlockEntity {
         return BlockLayer.CUTOUT;
     }
 
-    public static void updateBeam(World var0, BlockPos var1) {
-        HttpUtil.DOWNLOAD_THREAD_FACTORY.submit(new BeaconBlock__83737086(var0, var1));
+    public static void updateBeam(final World world, final BlockPos blockPos) {
+        HttpUtil.DOWNLOAD_THREAD_FACTORY.submit(new Runnable() {
+            @Override
+            public void run() {
+                WorldChunk worldChunk = world.getChunk(blockPos);
+
+                for (int i = blockPos.getY() - 1; i >= 0; i--) {
+                    final BlockPos blockPosx = new BlockPos(blockPos.getX(), i, blockPos.getZ());
+                    if (!worldChunk.hasSkyAccess(blockPosx)) {
+                        break;
+                    }
+
+                    BlockState blockState = world.getBlockState(blockPosx);
+                    if (blockState.getBlock() == Blocks.BEACON) {
+                        ((ServerWorld)world).executeTask(new Runnable() {
+                            @Override
+                            public void run() {
+                                BlockEntity blockEntity = world.getBlockEntity(blockPos);
+                                if (blockEntity instanceof BeaconBlockEntity) {
+                                    ((BeaconBlockEntity)blockEntity).update();
+                                    world.addBlockEvent(blockPos, Blocks.BEACON, 1, 0);
+                                }
+                            }
+                        });
+                    }
+                }
+            }
+        });
     }
 }
 

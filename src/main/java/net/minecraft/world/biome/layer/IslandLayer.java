@@ -3,26 +3,26 @@ package net.minecraft.world.biome.layer;
 import net.minecraft.world.biome.IntCache;
 
 public class IslandLayer extends Layer {
-    public IslandLayer(long var1) {
-        super(var1);
+    public IslandLayer(long l) {
+        super(l);
     }
 
     @Override
-    public int[] getArea(int var1, int var2, int var3, int var4) {
-        int[] var5 = IntCache.push(var3 * var4);
+    public int[] getArea(int i, int j, int k, int l) {
+        int[] is = IntCache.push(k * l);
 
-        for (int var6 = 0; var6 < var4; var6++) {
-            for (int var7 = 0; var7 < var3; var7++) {
-                this.setChunkSeed(var1 + var7, var2 + var6);
-                var5[var7 + var6 * var3] = this.nextInt(10) == 0 ? 1 : 0;
+        for (int m = 0; m < l; m++) {
+            for (int n = 0; n < k; n++) {
+                this.setChunkSeed(i + n, j + m);
+                is[n + m * k] = this.nextInt(10) == 0 ? 1 : 0;
             }
         }
 
-        if (var1 > -var3 && var1 <= 0 && var2 > -var4 && var2 <= 0) {
-            var5[-var1 + -var2 * var3] = 1;
+        if (i > -k && i <= 0 && j > -l && j <= 0) {
+            is[-i + -j * k] = 1;
         }
 
-        return var5;
+        return is;
     }
 }
 

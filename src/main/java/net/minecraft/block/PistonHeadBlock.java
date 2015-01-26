@@ -13,6 +13,7 @@ import net.minecraft.block.state.property.EnumProperty;
 import net.minecraft.entity.Entity;
 import net.minecraft.entity.living.player.PlayerEntity;
 import net.minecraft.item.Item;
+import net.minecraft.util.StringSerializable;
 import net.minecraft.util.math.BlockPos;
 import net.minecraft.util.math.Box;
 import net.minecraft.util.math.Direction;
@@ -21,41 +22,41 @@ import net.minecraft.world.WorldView;
 
 public class PistonHeadBlock extends Block {
     public static final DirectionProperty FACING = DirectionProperty.of("facing");
-    public static final EnumProperty TYPE = EnumProperty.of("type", PistonHeadBlock__Type.class);
+    public static final EnumProperty<PistonHeadBlock.Type> TYPE = EnumProperty.of("type", PistonHeadBlock.Type.class);
     public static final BooleanProperty SHORT = BooleanProperty.of("short");
 
     public PistonHeadBlock() {
         super(Material.PISTON);
-        this.setDefaultState(this.stateDefinition.any().set(FACING, Direction.NORTH).set(TYPE, PistonHeadBlock__Type.DEFAULT).set(SHORT, false));
+        this.setDefaultState(this.stateDefinition.any().set(FACING, Direction.NORTH).set(TYPE, PistonHeadBlock.Type.DEFAULT).set(SHORT, false));
         this.setSounds(STONE_SOUNDS);
         this.setStrength(0.5F);
     }
 
     @Override
-    public void beforeMinedByPlayer(World var1, BlockPos var2, BlockState var3, PlayerEntity var4) {
-        if (var4.abilities.creativeMode) {
-            Direction var5 = (Direction)var3.get(FACING);
-            if (var5 != null) {
-                BlockPos var6 = var2.offset(var5.getOpposite());
-                Block var7 = var1.getBlockState(var6).getBlock();
-                if (var7 == Blocks.PISTON || var7 == Blocks.STICKY_PISTON) {
-                    var1.removeBlock(var6);
+    public void beforeMinedByPlayer(World world, BlockPos blockPos, BlockState blockState, PlayerEntity playerEntity) {
+        if (playerEntity.abilities.creativeMode) {
+            Direction direction = blockState.get(FACING);
+            if (direction != null) {
+                BlockPos blockPos2 = blockPos.offset(direction.getOpposite());
+                Block block = world.getBlockState(blockPos2).getBlock();
+                if (block == Blocks.PISTON || block == Blocks.STICKY_PISTON) {
+                    world.removeBlock(blockPos2);
                 }
             }
         }
 
-        super.beforeMinedByPlayer(var1, var2, var3, var4);
+        super.beforeMinedByPlayer(world, blockPos, blockState, playerEntity);
     }
 
     @Override
-    public void onRemoved(World var1, BlockPos var2, BlockState var3) {
-        super.onRemoved(var1, var2, var3);
-        Direction var4 = ((Direction)var3.get(FACING)).getOpposite();
-        var2 = var2.offset(var4);
-        BlockState var5 = var1.getBlockState(var2);
-        if ((var5.getBlock() == Blocks.PISTON || var5.getBlock() == Blocks.STICKY_PISTON) && (Boolean)var5.get(PistonBaseBlock.EXTENDED)) {
-            var5.getBlock().dropItems(var1, var2, var5, 0);
-            var1.removeBlock(var2);
+    public void onRemoved(World world, BlockPos blockPos, BlockState blockState) {
+        super.onRemoved(world, blockPos, blockState);
+        Direction direction = blockState.get(FACING).getOpposite();
+        blockPos = blockPos.offset(direction);
+        BlockState blockState2 = world.getBlockState(blockPos);
+        if ((blockState2.getBlock() == Blocks.PISTON || blockState2.getBlock() == Blocks.STICKY_PISTON) && blockState2.get(PistonBaseBlock.EXTENDED)) {
+            blockState2.getBlock().dropItems(world, blockPos, blockState2, 0);
+            world.removeBlock(blockPos);
         }
     }
 
@@ -70,36 +71,36 @@ public class PistonHeadBlock extends Block {
     }
 
     @Override
-    public boolean canBePlaced(World var1, BlockPos var2) {
+    public boolean canBePlaced(World world, BlockPos blockPos) {
         return false;
     }
 
     @Override
-    public boolean canBePlaced(World var1, BlockPos var2, Direction var3) {
+    public boolean canBePlaced(World world, BlockPos blockPos, Direction direction) {
         return false;
     }
 
     @Override
-    public int getBaseDropCount(Random var1) {
+    public int getBaseDropCount(Random random) {
         return 0;
     }
 
     @Override
-    public void addCollisions(World var1, BlockPos var2, BlockState var3, Box var4, List var5, Entity var6) {
-        this.setHeadShapeForCollisions(var3);
-        super.addCollisions(var1, var2, var3, var4, var5, var6);
-        this.setArmShapeForCollisions(var3);
-        super.addCollisions(var1, var2, var3, var4, var5, var6);
+    public void addCollisions(World world, BlockPos blockPos, BlockState blockState, Box box, List<Box> list, Entity entity) {
+        this.setHeadShapeForCollisions(blockState);
+        super.addCollisions(world, blockPos, blockState, box, list, entity);
+        this.setArmShapeForCollisions(blockState);
+        super.addCollisions(world, blockPos, blockState, box, list, entity);
         this.setShape(0.0F, 0.0F, 0.0F, 1.0F, 1.0F, 1.0F);
     }
 
-    private void setArmShapeForCollisions(BlockState var1) {
-        float var2 = 0.25F;
-        float var3 = 0.375F;
-        float var4 = 0.625F;
-        float var5 = 0.25F;
-        float var6 = 0.75F;
-        switch ((Direction)var1.get(FACING)) {
+    private void setArmShapeForCollisions(BlockState blockState) {
+        float f = 0.25F;
+        float g = 0.375F;
+        float h = 0.625F;
+        float i = 0.25F;
+        float j = 0.75F;
+        switch ((Direction)blockState.get(FACING)) {
             case DOWN:
                 this.setShape(0.375F, 0.25F, 0.375F, 0.625F, 1.0F, 0.625F);
                 break;
@@ -121,15 +122,15 @@ public class PistonHeadBlock extends Block {
     }
 
     @Override
-    public void updateShape(WorldView var1, BlockPos var2) {
-        this.setHeadShapeForCollisions(var1.getBlockState(var2));
+    public void updateShape(WorldView worldView, BlockPos blockPos) {
+        this.setHeadShapeForCollisions(worldView.getBlockState(blockPos));
     }
 
-    public void setHeadShapeForCollisions(BlockState var1) {
-        float var2 = 0.25F;
-        Direction var3 = (Direction)var1.get(FACING);
-        if (var3 != null) {
-            switch (var3) {
+    public void setHeadShapeForCollisions(BlockState blockState) {
+        float f = 0.25F;
+        Direction direction = blockState.get(FACING);
+        if (direction != null) {
+            switch (direction) {
                 case DOWN:
                     this.setShape(0.0F, 0.0F, 0.0F, 1.0F, 0.25F, 1.0F);
                     break;
@@ -152,53 +153,74 @@ public class PistonHeadBlock extends Block {
     }
 
     @Override
-    public void neighborChanged(World var1, BlockPos var2, BlockState var3, Block var4) {
-        Direction var5 = (Direction)var3.get(FACING);
-        BlockPos var6 = var2.offset(var5.getOpposite());
-        BlockState var7 = var1.getBlockState(var6);
-        if (var7.getBlock() != Blocks.PISTON && var7.getBlock() != Blocks.STICKY_PISTON) {
-            var1.removeBlock(var2);
+    public void neighborChanged(World world, BlockPos blockPos, BlockState blockState, Block block) {
+        Direction direction = blockState.get(FACING);
+        BlockPos blockPos2 = blockPos.offset(direction.getOpposite());
+        BlockState blockState2 = world.getBlockState(blockPos2);
+        if (blockState2.getBlock() != Blocks.PISTON && blockState2.getBlock() != Blocks.STICKY_PISTON) {
+            world.removeBlock(blockPos);
         } else {
-            var7.getBlock().neighborChanged(var1, var6, var7, var4);
+            blockState2.getBlock().neighborChanged(world, blockPos2, blockState2, block);
         }
     }
 
     @Environment(EnvType.CLIENT)
     @Override
-    public boolean shouldRenderFace(WorldView var1, BlockPos var2, Direction var3) {
+    public boolean shouldRenderFace(WorldView worldView, BlockPos blockPos, Direction direction) {
         return true;
     }
 
-    public static Direction getFacing(int var0) {
-        int var1 = var0 & 7;
-        return var1 > 5 ? null : Direction.byId(var1);
+    public static Direction getFacing(int i) {
+        int j = i & 7;
+        return j > 5 ? null : Direction.byId(j);
     }
 
     @Override
-    public BlockState getStateFromMetadata(int var1) {
-        return this.defaultState().set(FACING, getFacing(var1)).set(TYPE, (var1 & 8) > 0 ? PistonHeadBlock__Type.STICKY : PistonHeadBlock__Type.DEFAULT);
+    public BlockState getStateFromMetadata(int i) {
+        return this.defaultState().set(FACING, getFacing(i)).set(TYPE, (i & 8) > 0 ? PistonHeadBlock.Type.STICKY : PistonHeadBlock.Type.DEFAULT);
     }
 
     @Environment(EnvType.CLIENT)
     @Override
-    public Item getPickItem(World var1, BlockPos var2) {
-        return var1.getBlockState(var2).get(TYPE) == PistonHeadBlock__Type.STICKY ? Item.byBlock(Blocks.STICKY_PISTON) : Item.byBlock(Blocks.PISTON);
+    public Item getPickItem(World world, BlockPos blockPos) {
+        return world.getBlockState(blockPos).get(TYPE) == PistonHeadBlock.Type.STICKY ? Item.byBlock(Blocks.STICKY_PISTON) : Item.byBlock(Blocks.PISTON);
     }
 
     @Override
-    public int getMetadataFromState(BlockState var1) {
-        int var2 = 0;
-        var2 |= ((Direction)var1.get(FACING)).getId();
-        if (var1.get(TYPE) == PistonHeadBlock__Type.STICKY) {
-            var2 |= 8;
+    public int getMetadataFromState(BlockState blockState) {
+        int i = 0;
+        i |= blockState.get(FACING).getId();
+        if (blockState.get(TYPE) == PistonHeadBlock.Type.STICKY) {
+            i |= 8;
         }
 
-        return var2;
+        return i;
     }
 
     @Override
     protected StateDefinition createStateDefinition() {
         return new StateDefinition(this, FACING, TYPE, SHORT);
+    }
+
+    public enum Type implements StringSerializable {
+        DEFAULT("normal"),
+        STICKY("sticky");
+
+        private final String key;
+
+        Type(String string) {
+            this.key = string;
+        }
+
+        @Override
+        public String toString() {
+            return this.key;
+        }
+
+        @Override
+        public String serializeToString() {
+            return this.key;
+        }
     }
 }
 

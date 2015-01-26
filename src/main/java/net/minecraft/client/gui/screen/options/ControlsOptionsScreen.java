@@ -8,14 +8,13 @@ import net.minecraft.client.gui.widget.ButtonWidget;
 import net.minecraft.client.gui.widget.OptionButtonWidget;
 import net.minecraft.client.gui.widget.OptionSliderWidget;
 import net.minecraft.client.options.GameOptions;
-import net.minecraft.client.options.GameOptions__Option;
 import net.minecraft.client.options.KeyBinding;
 import net.minecraft.client.resource.language.I18n;
 
 @Environment(EnvType.CLIENT)
 public class ControlsOptionsScreen extends Screen {
-    private static final GameOptions__Option[] OPTIONS = new GameOptions__Option[]{
-        GameOptions__Option.INVERT_MOUSE, GameOptions__Option.SENSITIVITY, GameOptions__Option.TOUCHSCREEN
+    private static final GameOptions.Option[] OPTIONS = new GameOptions.Option[]{
+        GameOptions.Option.INVERT_MOUSE, GameOptions.Option.SENSITIVITY, GameOptions.Option.TOUCHSCREEN
     };
     private Screen parent;
     protected String title = "Controls";
@@ -25,9 +24,9 @@ public class ControlsOptionsScreen extends Screen {
     private ControlsListWidget controlsList;
     private ButtonWidget resetAllButton;
 
-    public ControlsOptionsScreen(Screen var1, GameOptions var2) {
-        this.parent = var1;
-        this.options = var2;
+    public ControlsOptionsScreen(Screen screen, GameOptions gameOptions) {
+        this.parent = screen;
+        this.options = gameOptions;
     }
 
     @Override
@@ -37,19 +36,19 @@ public class ControlsOptionsScreen extends Screen {
         this.buttons
             .add(this.resetAllButton = new ButtonWidget(201, this.width / 2 - 155 + 160, this.height - 29, 150, 20, I18n.translate("controls.resetAll")));
         this.title = I18n.translate("controls.title");
-        int var1 = 0;
+        int i = 0;
 
-        for (GameOptions__Option var5 : OPTIONS) {
-            if (var5.isFloat()) {
-                this.buttons.add(new OptionSliderWidget(var5.getId(), this.width / 2 - 155 + var1 % 2 * 160, 18 + 24 * (var1 >> 1), var5));
+        for (GameOptions.Option option : OPTIONS) {
+            if (option.isFloat()) {
+                this.buttons.add(new OptionSliderWidget(option.getId(), this.width / 2 - 155 + i % 2 * 160, 18 + 24 * (i >> 1), option));
             } else {
                 this.buttons
                     .add(
-                        new OptionButtonWidget(var5.getId(), this.width / 2 - 155 + var1 % 2 * 160, 18 + 24 * (var1 >> 1), var5, this.options.getAsString(var5))
+                        new OptionButtonWidget(option.getId(), this.width / 2 - 155 + i % 2 * 160, 18 + 24 * (i >> 1), option, this.options.getAsString(option))
                     );
             }
 
-            var1++;
+            i++;
         }
     }
 
@@ -60,74 +59,74 @@ public class ControlsOptionsScreen extends Screen {
     }
 
     @Override
-    protected void buttonClicked(ButtonWidget var1) {
-        if (var1.id == 200) {
+    protected void buttonClicked(ButtonWidget buttonWidget) {
+        if (buttonWidget.id == 200) {
             this.minecraft.openScreen(this.parent);
-        } else if (var1.id == 201) {
-            for (KeyBinding var5 : this.minecraft.options.keyBindings) {
-                var5.setKeyCode(var5.getDefaultKeyCode());
+        } else if (buttonWidget.id == 201) {
+            for (KeyBinding keyBinding : this.minecraft.options.keyBindings) {
+                keyBinding.setKeyCode(keyBinding.getDefaultKeyCode());
             }
 
             KeyBinding.resetMapping();
-        } else if (var1.id < 100 && var1 instanceof OptionButtonWidget) {
-            this.options.set(((OptionButtonWidget)var1).getOption(), 1);
-            var1.message = this.options.getAsString(GameOptions__Option.byId(var1.id));
+        } else if (buttonWidget.id < 100 && buttonWidget instanceof OptionButtonWidget) {
+            this.options.set(((OptionButtonWidget)buttonWidget).getOption(), 1);
+            buttonWidget.message = this.options.getAsString(GameOptions.Option.byId(buttonWidget.id));
         }
     }
 
     @Override
-    protected void mouseClicked(int var1, int var2, int var3) {
+    protected void mouseClicked(int i, int j, int k) {
         if (this.selectedKeyBinding != null) {
-            this.options.setKeyCode(this.selectedKeyBinding, -100 + var3);
+            this.options.setKeyCode(this.selectedKeyBinding, -100 + k);
             this.selectedKeyBinding = null;
             KeyBinding.resetMapping();
-        } else if (var3 != 0 || !this.controlsList.mouseClicked(var1, var2, var3)) {
-            super.mouseClicked(var1, var2, var3);
+        } else if (k != 0 || !this.controlsList.mouseClicked(i, j, k)) {
+            super.mouseClicked(i, j, k);
         }
     }
 
     @Override
-    protected void mouseReleased(int var1, int var2, int var3) {
-        if (var3 != 0 || !this.controlsList.mouseReleased(var1, var2, var3)) {
-            super.mouseReleased(var1, var2, var3);
+    protected void mouseReleased(int i, int j, int k) {
+        if (k != 0 || !this.controlsList.mouseReleased(i, j, k)) {
+            super.mouseReleased(i, j, k);
         }
     }
 
     @Override
-    protected void keyPressed(char var1, int var2) {
+    protected void keyPressed(char c, int i) {
         if (this.selectedKeyBinding != null) {
-            if (var2 == 1) {
+            if (i == 1) {
                 this.options.setKeyCode(this.selectedKeyBinding, 0);
-            } else if (var2 != 0) {
-                this.options.setKeyCode(this.selectedKeyBinding, var2);
-            } else if (var1 > 0) {
-                this.options.setKeyCode(this.selectedKeyBinding, var1 + 256);
+            } else if (i != 0) {
+                this.options.setKeyCode(this.selectedKeyBinding, i);
+            } else if (c > 0) {
+                this.options.setKeyCode(this.selectedKeyBinding, c + 256);
             }
 
             this.selectedKeyBinding = null;
             this.time = Minecraft.getTime();
             KeyBinding.resetMapping();
         } else {
-            super.keyPressed(var1, var2);
+            super.keyPressed(c, i);
         }
     }
 
     @Override
-    public void render(int var1, int var2, float var3) {
+    public void render(int i, int j, float f) {
         this.renderBackground();
-        this.controlsList.render(var1, var2, var3);
+        this.controlsList.render(i, j, f);
         this.drawCenteredString(this.textRenderer, this.title, this.width / 2, 8, 16777215);
-        boolean var4 = true;
+        boolean bl = true;
 
-        for (KeyBinding var8 : this.options.keyBindings) {
-            if (var8.getKeyCode() != var8.getDefaultKeyCode()) {
-                var4 = false;
+        for (KeyBinding keyBinding : this.options.keyBindings) {
+            if (keyBinding.getKeyCode() != keyBinding.getDefaultKeyCode()) {
+                bl = false;
                 break;
             }
         }
 
-        this.resetAllButton.active = !var4;
-        super.render(var1, var2, var3);
+        this.resetAllButton.active = !bl;
+        super.render(i, j, f);
     }
 }
 

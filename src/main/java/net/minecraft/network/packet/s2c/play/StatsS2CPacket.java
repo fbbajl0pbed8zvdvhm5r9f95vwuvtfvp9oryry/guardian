@@ -1,6 +1,7 @@
 package net.minecraft.network.packet.s2c.play;
 
 import com.google.common.collect.Maps;
+import java.io.IOException;
 import java.util.Map;
 import java.util.Map.Entry;
 import net.fabricmc.api.EnvType;
@@ -11,46 +12,46 @@ import net.minecraft.network.packet.Packet;
 import net.minecraft.stat.Stat;
 import net.minecraft.stat.Stats;
 
-public class StatsS2CPacket implements Packet {
-    private Map stats;
+public class StatsS2CPacket implements Packet<ClientPlayPacketHandler> {
+    private Map<Stat, Integer> stats;
 
     public StatsS2CPacket() {
     }
 
-    public StatsS2CPacket(Map var1) {
-        this.stats = var1;
+    public StatsS2CPacket(Map<Stat, Integer> map) {
+        this.stats = map;
     }
 
-    public void handle(ClientPlayPacketHandler var1) {
-        var1.handleStats(this);
+    public void handle(ClientPlayPacketHandler clientPlayPacketHandler) {
+        clientPlayPacketHandler.handleStats(this);
     }
 
     @Override
-    public void read(PacketByteBuf var1) {
-        int var2 = var1.readVarInt();
+    public void read(PacketByteBuf packetByteBuf) throws IOException {
+        int i = packetByteBuf.readVarInt();
         this.stats = Maps.newHashMap();
 
-        for (int var3 = 0; var3 < var2; var3++) {
-            Stat var4 = Stats.byKey(var1.readString(32767));
-            int var5 = var1.readVarInt();
-            if (var4 != null) {
-                this.stats.put(var4, var5);
+        for (int j = 0; j < i; j++) {
+            Stat stat = Stats.byKey(packetByteBuf.readString(32767));
+            int k = packetByteBuf.readVarInt();
+            if (stat != null) {
+                this.stats.put(stat, k);
             }
         }
     }
 
     @Override
-    public void write(PacketByteBuf var1) {
-        var1.writeVarInt(this.stats.size());
+    public void write(PacketByteBuf packetByteBuf) throws IOException {
+        packetByteBuf.writeVarInt(this.stats.size());
 
-        for (Entry var3 : this.stats.entrySet()) {
-            var1.writeString(((Stat)var3.getKey()).key);
-            var1.writeVarInt((Integer)var3.getValue());
+        for (Entry<Stat, Integer> entry : this.stats.entrySet()) {
+            packetByteBuf.writeString(entry.getKey().key);
+            packetByteBuf.writeVarInt(entry.getValue());
         }
     }
 
     @Environment(EnvType.CLIENT)
-    public Map getStats() {
+    public Map<Stat, Integer> getStats() {
         return this.stats;
     }
 }

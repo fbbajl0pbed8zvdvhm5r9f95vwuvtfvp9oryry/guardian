@@ -9,9 +9,9 @@ public class RealmsServerAddress {
     private final String address;
     private final int port;
 
-    protected RealmsServerAddress(String var1, int var2) {
-        this.address = var1;
-        this.port = var2;
+    protected RealmsServerAddress(String string, int i) {
+        this.address = string;
+        this.port = i;
     }
 
     public String getAddress() {
@@ -22,9 +22,9 @@ public class RealmsServerAddress {
         return this.port;
     }
 
-    public static RealmsServerAddress parse(String var0) {
-        ServerAddress var1 = ServerAddress.parse(var0);
-        return new RealmsServerAddress(var1.getAddress(), var1.getPort());
+    public static RealmsServerAddress parse(String string) {
+        ServerAddress serverAddress = ServerAddress.parse(string);
+        return new RealmsServerAddress(serverAddress.getAddress(), serverAddress.getPort());
     }
 }
 

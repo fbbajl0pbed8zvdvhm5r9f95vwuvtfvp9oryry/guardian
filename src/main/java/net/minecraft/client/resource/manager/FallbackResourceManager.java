@@ -1,9 +1,11 @@
 package net.minecraft.client.resource.manager;
 
 import com.google.common.collect.Lists;
+import java.io.ByteArrayOutputStream;
 import java.io.FileNotFoundException;
+import java.io.IOException;
 import java.io.InputStream;
-import java.util.ArrayList;
+import java.io.PrintStream;
 import java.util.List;
 import java.util.Set;
 import net.fabricmc.api.EnvType;
@@ -19,72 +21,110 @@ import org.apache.logging.log4j.Logger;
 @Environment(EnvType.CLIENT)
 public class FallbackResourceManager implements ResourceManager {
     private static final Logger LOGGER = LogManager.getLogger();
-    protected final List fallbacks = Lists.newArrayList();
+    protected final List<ResourcePack> fallbacks = Lists.newArrayList();
     private final ResourceMetadataSerializerRegistry metadataSerializers;
 
-    public FallbackResourceManager(ResourceMetadataSerializerRegistry var1) {
-        this.metadataSerializers = var1;
+    public FallbackResourceManager(ResourceMetadataSerializerRegistry resourceMetadataSerializerRegistry) {
+        this.metadataSerializers = resourceMetadataSerializerRegistry;
     }
 
-    public void add(ResourcePack var1) {
-        this.fallbacks.add(var1);
+    public void add(ResourcePack resourcePack) {
+        this.fallbacks.add(resourcePack);
     }
 
     @Override
-    public Set getNamespaces() {
+    public Set<String> getNamespaces() {
         return null;
     }
 
     @Override
-    public Resource getResource(Identifier var1) {
-        ResourcePack var2 = null;
-        Identifier var3 = getMetadataLocation(var1);
+    public Resource getResource(Identifier identifier) throws IOException {
+        ResourcePack resourcePack = null;
+        Identifier identifier2 = getMetadataLocation(identifier);
 
-        for (int var4 = this.fallbacks.size() - 1; var4 >= 0; var4--) {
-            ResourcePack var5 = (ResourcePack)this.fallbacks.get(var4);
-            if (var2 == null && var5.hasResource(var3)) {
-                var2 = var5;
+        for (int i = this.fallbacks.size() - 1; i >= 0; i--) {
+            ResourcePack resourcePack2 = this.fallbacks.get(i);
+            if (resourcePack == null && resourcePack2.hasResource(identifier2)) {
+                resourcePack = resourcePack2;
             }
 
-            if (var5.hasResource(var1)) {
-                InputStream var6 = null;
-                if (var2 != null) {
-                    var6 = this.wrapResource(var3, var2);
+            if (resourcePack2.hasResource(identifier)) {
+                InputStream inputStream = null;
+                if (resourcePack != null) {
+                    inputStream = this.wrapResource(identifier2, resourcePack);
                 }
 
-                return new SimpleResource(var5.getName(), var1, this.wrapResource(var1, var5), var6, this.metadataSerializers);
+                return new SimpleResource(
+                    resourcePack2.getName(), identifier, this.wrapResource(identifier, resourcePack2), inputStream, this.metadataSerializers
+                );
             }
         }
 
-        throw new FileNotFoundException(var1.toString());
+        throw new FileNotFoundException(identifier.toString());
     }
 
-    protected InputStream wrapResource(Identifier var1, ResourcePack var2) {
-        InputStream var3 = var2.getResource(var1);
-        return LOGGER.isDebugEnabled() ? new FallbackResourceManager__WrappedResource(var3, var1, var2.getName()) : var3;
+    protected InputStream wrapResource(Identifier identifier, ResourcePack resourcePack) throws IOException {
+        InputStream inputStream = resourcePack.getResource(identifier);
+        return LOGGER.isDebugEnabled() ? new FallbackResourceManager.WrappedResource(inputStream, identifier, resourcePack.getName()) : inputStream;
     }
 
     @Override
-    public List getResources(Identifier var1) {
-        ArrayList var2 = Lists.newArrayList();
-        Identifier var3 = getMetadataLocation(var1);
+    public List<Resource> getResources(Identifier identifier) throws IOException {
+        List<Resource> list = Lists.newArrayList();
+        Identifier identifier2 = getMetadataLocation(identifier);
 
-        for (ResourcePack var5 : this.fallbacks) {
-            if (var5.hasResource(var1)) {
-                InputStream var6 = var5.hasResource(var3) ? this.wrapResource(var3, var5) : null;
-                var2.add(new SimpleResource(var5.getName(), var1, this.wrapResource(var1, var5), var6, this.metadataSerializers));
+        for (ResourcePack resourcePack : this.fallbacks) {
+            if (resourcePack.hasResource(identifier)) {
+                InputStream inputStream = resourcePack.hasResource(identifier2) ? this.wrapResource(identifier2, resourcePack) : null;
+                list.add(
+                    new SimpleResource(resourcePack.getName(), identifier, this.wrapResource(identifier, resourcePack), inputStream, this.metadataSerializers)
+                );
             }
         }
 
-        if (var2.isEmpty()) {
-            throw new FileNotFoundException(var1.toString());
+        if (list.isEmpty()) {
+            throw new FileNotFoundException(identifier.toString());
         } else {
-            return var2;
+            return list;
         }
     }
 
-    static Identifier getMetadataLocation(Identifier var0) {
-        return new Identifier(var0.getNamespace(), var0.getPath() + ".mcmeta");
+    static Identifier getMetadataLocation(Identifier identifier) {
+        return new Identifier(identifier.getNamespace(), identifier.getPath() + ".mcmeta");
+    }
+
+    @Environment(EnvType.CLIENT)
+    static class WrappedResource extends InputStream {
+        private final InputStream resource;
+        private final String resourceLeakWarning;
+        private boolean closed = false;
+
+        public WrappedResource(InputStream inputStream, Identifier identifier, String string) {
+            this.resource = inputStream;
+            ByteArrayOutputStream byteArrayOutputStream = new ByteArrayOutputStream();
+            new Exception().printStackTrace(new PrintStream(byteArrayOutputStream));
+            this.resourceLeakWarning = "Leaked resource: '" + identifier + "' loaded from pack: '" + string + "'\n" + byteArrayOutputStream.toString();
+        }
+
+        @Override
+        public void close() throws IOException {
+            this.resource.close();
+            this.closed = true;
+        }
+
+        @Override
+        protected void finalize() throws Throwable {
+            if (!this.closed) {
+                FallbackResourceManager.LOGGER.warn(this.resourceLeakWarning);
+            }
+
+            super.finalize();
+        }
+
+        @Override
+        public int read() throws IOException {
+            return this.resource.read();
+        }
     }
 }
 

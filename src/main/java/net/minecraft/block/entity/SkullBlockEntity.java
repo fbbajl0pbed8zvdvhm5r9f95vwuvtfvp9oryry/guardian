@@ -18,29 +18,29 @@ public class SkullBlockEntity extends BlockEntity {
     private GameProfile profile = null;
 
     @Override
-    public void writeNbt(NbtCompound var1) {
-        super.writeNbt(var1);
-        var1.putByte("SkullType", (byte)(this.skullType & 0xFF));
-        var1.putByte("Rot", (byte)(this.rotation & 0xFF));
+    public void writeNbt(NbtCompound nbtCompound) {
+        super.writeNbt(nbtCompound);
+        nbtCompound.putByte("SkullType", (byte)(this.skullType & 0xFF));
+        nbtCompound.putByte("Rot", (byte)(this.rotation & 0xFF));
         if (this.profile != null) {
-            NbtCompound var2 = new NbtCompound();
-            NbtUtils.writeProfile(var2, this.profile);
-            var1.put("Owner", var2);
+            NbtCompound nbtCompound2 = new NbtCompound();
+            NbtUtils.writeProfile(nbtCompound2, this.profile);
+            nbtCompound.put("Owner", nbtCompound2);
         }
     }
 
     @Override
-    public void readNbt(NbtCompound var1) {
-        super.readNbt(var1);
-        this.skullType = var1.getByte("SkullType");
-        this.rotation = var1.getByte("Rot");
+    public void readNbt(NbtCompound nbtCompound) {
+        super.readNbt(nbtCompound);
+        this.skullType = nbtCompound.getByte("SkullType");
+        this.rotation = nbtCompound.getByte("Rot");
         if (this.skullType == 3) {
-            if (var1.contains("Owner", 10)) {
-                this.profile = NbtUtils.readProfile(var1.getCompound("Owner"));
-            } else if (var1.contains("ExtraType", 8)) {
-                String var2 = var1.getString("ExtraType");
-                if (!StringUtils.isStringEmpty(var2)) {
-                    this.profile = new GameProfile(null, var2);
+            if (nbtCompound.contains("Owner", 10)) {
+                this.profile = NbtUtils.readProfile(nbtCompound.getCompound("Owner"));
+            } else if (nbtCompound.contains("ExtraType", 8)) {
+                String string = nbtCompound.getString("ExtraType");
+                if (!StringUtils.isStringEmpty(string)) {
+                    this.profile = new GameProfile(null, string);
                     this.updateProfile();
                 }
             }
@@ -53,19 +53,19 @@ public class SkullBlockEntity extends BlockEntity {
 
     @Override
     public Packet createUpdatePacket() {
-        NbtCompound var1 = new NbtCompound();
-        this.writeNbt(var1);
-        return new BlockEntityUpdateS2CPacket(this.pos, 4, var1);
+        NbtCompound nbtCompound = new NbtCompound();
+        this.writeNbt(nbtCompound);
+        return new BlockEntityUpdateS2CPacket(this.pos, 4, nbtCompound);
     }
 
-    public void setSkullType(int var1) {
-        this.skullType = var1;
+    public void setSkullType(int i) {
+        this.skullType = i;
         this.profile = null;
     }
 
-    public void setProfile(GameProfile var1) {
+    public void setProfile(GameProfile gameProfile) {
         this.skullType = 3;
-        this.profile = var1;
+        this.profile = gameProfile;
         this.updateProfile();
     }
 
@@ -74,29 +74,29 @@ public class SkullBlockEntity extends BlockEntity {
         this.markDirty();
     }
 
-    public static GameProfile updateProfile(GameProfile var0) {
-        if (var0 != null && !StringUtils.isStringEmpty(var0.getName())) {
-            if (var0.isComplete() && var0.getProperties().containsKey("textures")) {
-                return var0;
+    public static GameProfile updateProfile(GameProfile gameProfile) {
+        if (gameProfile != null && !StringUtils.isStringEmpty(gameProfile.getName())) {
+            if (gameProfile.isComplete() && gameProfile.getProperties().containsKey("textures")) {
+                return gameProfile;
             }
 
             if (MinecraftServer.getInstance() == null) {
-                return var0;
+                return gameProfile;
             }
 
-            GameProfile var1 = MinecraftServer.getInstance().getGameProfileCache().get(var0.getName());
-            if (var1 == null) {
-                return var0;
+            GameProfile gameProfile2 = MinecraftServer.getInstance().getGameProfileCache().get(gameProfile.getName());
+            if (gameProfile2 == null) {
+                return gameProfile;
             }
 
-            Property var2 = Iterables.getFirst(var1.getProperties().get("textures"), null);
-            if (var2 == null) {
-                var1 = MinecraftServer.getInstance().getSessionService().fillProfileProperties(var1, true);
+            Property property = Iterables.getFirst(gameProfile2.getProperties().get("textures"), null);
+            if (property == null) {
+                gameProfile2 = MinecraftServer.getInstance().getSessionService().fillProfileProperties(gameProfile2, true);
             }
 
-            return var1;
+            return gameProfile2;
         } else {
-            return var0;
+            return gameProfile;
         }
     }
 
@@ -109,8 +109,8 @@ public class SkullBlockEntity extends BlockEntity {
         return this.rotation;
     }
 
-    public void setRotation(int var1) {
-        this.rotation = var1;
+    public void setRotation(int i) {
+        this.rotation = i;
     }
 }
 

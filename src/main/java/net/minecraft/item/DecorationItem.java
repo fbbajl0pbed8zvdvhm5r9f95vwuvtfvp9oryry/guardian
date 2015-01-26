@@ -9,45 +9,45 @@ import net.minecraft.util.math.Direction;
 import net.minecraft.world.World;
 
 public class DecorationItem extends Item {
-    private final Class type;
+    private final Class<? extends DecorationEntity> type;
 
-    public DecorationItem(Class var1) {
-        this.type = var1;
+    public DecorationItem(Class<? extends DecorationEntity> class_) {
+        this.type = class_;
         this.setCreativeModeTab(CreativeModeTab.DECORATIONS);
     }
 
     @Override
-    public boolean useOn(ItemStack var1, PlayerEntity var2, World var3, BlockPos var4, Direction var5, float var6, float var7, float var8) {
-        if (var5 == Direction.DOWN) {
+    public boolean useOn(ItemStack itemStack, PlayerEntity playerEntity, World world, BlockPos blockPos, Direction direction, float f, float g, float h) {
+        if (direction == Direction.DOWN) {
             return false;
         }
 
-        if (var5 == Direction.UP) {
+        if (direction == Direction.UP) {
             return false;
         }
 
-        BlockPos var9 = var4.offset(var5);
-        if (!var2.canUseItemOn(var9, var5, var1)) {
+        BlockPos blockPos2 = blockPos.offset(direction);
+        if (!playerEntity.canUseItemOn(blockPos2, direction, itemStack)) {
             return false;
         }
 
-        DecorationEntity var10 = this.place(var3, var9, var5);
-        if (var10 != null && var10.canSurvive()) {
-            if (!var3.isClient) {
-                var3.addEntity(var10);
+        DecorationEntity decorationEntity = this.place(world, blockPos2, direction);
+        if (decorationEntity != null && decorationEntity.canSurvive()) {
+            if (!world.isClient) {
+                world.addEntity(decorationEntity);
             }
 
-            var1.size--;
+            itemStack.size--;
         }
 
         return true;
     }
 
-    private DecorationEntity place(World var1, BlockPos var2, Direction var3) {
+    private DecorationEntity place(World world, BlockPos blockPos, Direction direction) {
         if (this.type == PaintingEntity.class) {
-            return new PaintingEntity(var1, var2, var3);
+            return new PaintingEntity(world, blockPos, direction);
         } else {
-            return this.type == ItemFrameEntity.class ? new ItemFrameEntity(var1, var2, var3) : null;
+            return this.type == ItemFrameEntity.class ? new ItemFrameEntity(world, blockPos, direction) : null;
         }
     }
 }

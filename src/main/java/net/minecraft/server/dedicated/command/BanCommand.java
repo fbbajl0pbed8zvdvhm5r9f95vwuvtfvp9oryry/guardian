@@ -23,45 +23,45 @@ public class BanCommand extends AbstractCommand {
     }
 
     @Override
-    public String getUsage(CommandSource var1) {
+    public String getUsage(CommandSource commandSource) {
         return "commands.ban.usage";
     }
 
     @Override
-    public boolean canUse(CommandSource var1) {
-        return MinecraftServer.getInstance().getPlayerManager().getBans().isEnabled() && super.canUse(var1);
+    public boolean canUse(CommandSource commandSource) {
+        return MinecraftServer.getInstance().getPlayerManager().getBans().isEnabled() && super.canUse(commandSource);
     }
 
     @Override
-    public void run(CommandSource var1, String[] var2) {
-        if (var2.length >= 1 && var2[0].length() > 0) {
-            MinecraftServer var3 = MinecraftServer.getInstance();
-            GameProfile var4 = var3.getGameProfileCache().get(var2[0]);
-            if (var4 == null) {
-                throw new CommandException("commands.ban.failed", var2[0]);
+    public void run(CommandSource commandSource, String[] strings) throws CommandException {
+        if (strings.length >= 1 && strings[0].length() > 0) {
+            MinecraftServer minecraftServer = MinecraftServer.getInstance();
+            GameProfile gameProfile = minecraftServer.getGameProfileCache().get(strings[0]);
+            if (gameProfile == null) {
+                throw new CommandException("commands.ban.failed", strings[0]);
             }
 
-            String var5 = null;
-            if (var2.length >= 2) {
-                var5 = parseText(var1, var2, 1).getString();
+            String string = null;
+            if (strings.length >= 2) {
+                string = parseText(commandSource, strings, 1).getString();
             }
 
-            PlayerBanEntry var6 = new PlayerBanEntry(var4, null, var1.getName(), null, var5);
-            var3.getPlayerManager().getBans().add(var6);
-            ServerPlayerEntity var7 = var3.getPlayerManager().get(var2[0]);
-            if (var7 != null) {
-                var7.networkHandler.disconnect("You are banned from this server.");
+            PlayerBanEntry playerBanEntry = new PlayerBanEntry(gameProfile, null, commandSource.getName(), null, string);
+            minecraftServer.getPlayerManager().getBans().add(playerBanEntry);
+            ServerPlayerEntity serverPlayerEntity = minecraftServer.getPlayerManager().get(strings[0]);
+            if (serverPlayerEntity != null) {
+                serverPlayerEntity.networkHandler.disconnect("You are banned from this server.");
             }
 
-            sendSuccess(var1, this, "commands.ban.success", var2[0]);
+            sendSuccess(commandSource, this, "commands.ban.success", strings[0]);
         } else {
             throw new IncorrectUsageException("commands.ban.usage");
         }
     }
 
     @Override
-    public List getSuggestions(CommandSource var1, String[] var2, BlockPos var3) {
-        return var2.length >= 1 ? suggestMatching(var2, MinecraftServer.getInstance().getPlayerNames()) : null;
+    public List<String> getSuggestions(CommandSource commandSource, String[] strings, BlockPos blockPos) {
+        return strings.length >= 1 ? suggestMatching(strings, MinecraftServer.getInstance().getPlayerNames()) : null;
     }
 }
 

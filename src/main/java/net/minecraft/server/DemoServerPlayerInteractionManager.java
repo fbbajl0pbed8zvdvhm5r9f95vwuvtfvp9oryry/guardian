@@ -14,39 +14,39 @@ public class DemoServerPlayerInteractionManager extends ServerPlayerInteractionM
     private int reminderTicks;
     private int ticks;
 
-    public DemoServerPlayerInteractionManager(World var1) {
-        super(var1);
+    public DemoServerPlayerInteractionManager(World world) {
+        super(world);
     }
 
     @Override
     public void tick() {
         super.tick();
         this.ticks++;
-        long var1 = this.world.getTime();
-        long var3 = var1 / 24000L + 1L;
+        long l = this.world.getTime();
+        long m = l / 24000L + 1L;
         if (!this.sentHelp && this.ticks > 20) {
             this.sentHelp = true;
             this.player.networkHandler.sendPacket(new GameEventS2CPacket(5, 0.0F));
         }
 
-        this.demoEnded = var1 > 120500L;
+        this.demoEnded = l > 120500L;
         if (this.demoEnded) {
             this.reminderTicks++;
         }
 
-        if (var1 % 24000L == 500L) {
-            if (var3 <= 6L) {
-                this.player.sendMessage(new TranslatableText("demo.day." + var3));
+        if (l % 24000L == 500L) {
+            if (m <= 6L) {
+                this.player.sendMessage(new TranslatableText("demo.day." + m));
             }
-        } else if (var3 == 1L) {
-            if (var1 == 100L) {
+        } else if (m == 1L) {
+            if (l == 100L) {
                 this.player.networkHandler.sendPacket(new GameEventS2CPacket(5, 101.0F));
-            } else if (var1 == 175L) {
+            } else if (l == 175L) {
                 this.player.networkHandler.sendPacket(new GameEventS2CPacket(5, 102.0F));
-            } else if (var1 == 250L) {
+            } else if (l == 250L) {
                 this.player.networkHandler.sendPacket(new GameEventS2CPacket(5, 103.0F));
             }
-        } else if (var3 == 5L && var1 % 24000L == 22000L) {
+        } else if (m == 5L && l % 24000L == 22000L) {
             this.player.sendMessage(new TranslatableText("demo.day.warning"));
         }
     }
@@ -59,43 +59,43 @@ public class DemoServerPlayerInteractionManager extends ServerPlayerInteractionM
     }
 
     @Override
-    public void startMiningBlock(BlockPos var1, Direction var2) {
+    public void startMiningBlock(BlockPos blockPos, Direction direction) {
         if (this.demoEnded) {
             this.sendDemoReminder();
         } else {
-            super.startMiningBlock(var1, var2);
+            super.startMiningBlock(blockPos, direction);
         }
     }
 
     @Override
-    public void finishMiningBlock(BlockPos var1) {
+    public void finishMiningBlock(BlockPos blockPos) {
         if (!this.demoEnded) {
-            super.finishMiningBlock(var1);
+            super.finishMiningBlock(blockPos);
         }
     }
 
     @Override
-    public boolean tryMineBlock(BlockPos var1) {
-        return this.demoEnded ? false : super.tryMineBlock(var1);
+    public boolean tryMineBlock(BlockPos blockPos) {
+        return this.demoEnded ? false : super.tryMineBlock(blockPos);
     }
 
     @Override
-    public boolean useItem(PlayerEntity var1, World var2, ItemStack var3) {
+    public boolean useItem(PlayerEntity playerEntity, World world, ItemStack itemStack) {
         if (this.demoEnded) {
             this.sendDemoReminder();
             return false;
         } else {
-            return super.useItem(var1, var2, var3);
+            return super.useItem(playerEntity, world, itemStack);
         }
     }
 
     @Override
-    public boolean useBlock(PlayerEntity var1, World var2, ItemStack var3, BlockPos var4, Direction var5, float var6, float var7, float var8) {
+    public boolean useBlock(PlayerEntity playerEntity, World world, ItemStack itemStack, BlockPos blockPos, Direction direction, float f, float g, float h) {
         if (this.demoEnded) {
             this.sendDemoReminder();
             return false;
         } else {
-            return super.useBlock(var1, var2, var3, var4, var5, var6, var7, var8);
+            return super.useBlock(playerEntity, world, itemStack, blockPos, direction, f, g, h);
         }
     }
 }

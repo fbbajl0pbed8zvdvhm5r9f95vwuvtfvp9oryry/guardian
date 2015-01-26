@@ -3,7 +3,7 @@ package net.minecraft.server;
 import net.fabricmc.api.EnvType;
 import net.fabricmc.api.Environment;
 import net.minecraft.entity.Entity;
-import net.minecraft.server.command.source.CommandResults__Type;
+import net.minecraft.server.command.source.CommandResults;
 import net.minecraft.server.command.source.CommandSource;
 import net.minecraft.text.LiteralText;
 import net.minecraft.text.Text;
@@ -41,13 +41,13 @@ public class Console implements CommandSource {
     }
 
     @Override
-    public boolean canUseCommand(int var1, String var2) {
+    public boolean canUseCommand(int i, String string) {
         return true;
     }
 
     @Override
-    public void sendMessage(Text var1) {
-        this.text.append(var1.getString());
+    public void sendMessage(Text text) {
+        this.text.append(text.getString());
     }
 
     @Override
@@ -71,7 +71,7 @@ public class Console implements CommandSource {
     }
 
     @Override
-    public void addResult(CommandResults__Type var1, int var2) {
+    public void addResult(CommandResults.Type type, int i) {
     }
 
     @Override

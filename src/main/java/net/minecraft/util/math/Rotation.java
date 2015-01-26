@@ -8,34 +8,34 @@ public class Rotation {
     protected final float yaw;
     protected final float roll;
 
-    public Rotation(float var1, float var2, float var3) {
-        this.pitch = var1;
-        this.yaw = var2;
-        this.roll = var3;
+    public Rotation(float f, float g, float h) {
+        this.pitch = f;
+        this.yaw = g;
+        this.roll = h;
     }
 
-    public Rotation(NbtList var1) {
-        this.pitch = var1.getFloat(0);
-        this.yaw = var1.getFloat(1);
-        this.roll = var1.getFloat(2);
+    public Rotation(NbtList nbtList) {
+        this.pitch = nbtList.getFloat(0);
+        this.yaw = nbtList.getFloat(1);
+        this.roll = nbtList.getFloat(2);
     }
 
     public NbtList toNbt() {
-        NbtList var1 = new NbtList();
-        var1.addElement(new NbtFloat(this.pitch));
-        var1.addElement(new NbtFloat(this.yaw));
-        var1.addElement(new NbtFloat(this.roll));
-        return var1;
+        NbtList nbtList = new NbtList();
+        nbtList.addElement(new NbtFloat(this.pitch));
+        nbtList.addElement(new NbtFloat(this.yaw));
+        nbtList.addElement(new NbtFloat(this.roll));
+        return nbtList;
     }
 
     @Override
-    public boolean equals(Object var1) {
-        if (!(var1 instanceof Rotation)) {
+    public boolean equals(Object object) {
+        if (!(object instanceof Rotation)) {
             return false;
         }
 
-        Rotation var2 = (Rotation)var1;
-        return this.pitch == var2.pitch && this.yaw == var2.yaw && this.roll == var2.roll;
+        Rotation rotation = (Rotation)object;
+        return this.pitch == rotation.pitch && this.yaw == rotation.yaw && this.roll == rotation.roll;
     }
 
     public float getPitch() {

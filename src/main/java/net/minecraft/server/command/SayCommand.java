@@ -2,6 +2,7 @@ package net.minecraft.server.command;
 
 import java.util.List;
 import net.minecraft.server.MinecraftServer;
+import net.minecraft.server.command.exception.CommandException;
 import net.minecraft.server.command.exception.IncorrectUsageException;
 import net.minecraft.server.command.source.CommandSource;
 import net.minecraft.text.Text;
@@ -20,23 +21,25 @@ public class SayCommand extends AbstractCommand {
     }
 
     @Override
-    public String getUsage(CommandSource var1) {
+    public String getUsage(CommandSource commandSource) {
         return "commands.say.usage";
     }
 
     @Override
-    public void run(CommandSource var1, String[] var2) {
-        if (var2.length > 0 && var2[0].length() > 0) {
-            Text var3 = parseText(var1, var2, 0, true);
-            MinecraftServer.getInstance().getPlayerManager().sendSystemMessage(new TranslatableText("chat.type.announcement", var1.getDisplayName(), var3));
+    public void run(CommandSource commandSource, String[] strings) throws CommandException {
+        if (strings.length > 0 && strings[0].length() > 0) {
+            Text text = parseText(commandSource, strings, 0, true);
+            MinecraftServer.getInstance()
+                .getPlayerManager()
+                .sendSystemMessage(new TranslatableText("chat.type.announcement", commandSource.getDisplayName(), text));
         } else {
             throw new IncorrectUsageException("commands.say.usage");
         }
     }
 
     @Override
-    public List getSuggestions(CommandSource var1, String[] var2, BlockPos var3) {
-        return var2.length >= 1 ? suggestMatching(var2, MinecraftServer.getInstance().getPlayerNames()) : null;
+    public List<String> getSuggestions(CommandSource commandSource, String[] strings, BlockPos blockPos) {
+        return strings.length >= 1 ? suggestMatching(strings, MinecraftServer.getInstance().getPlayerNames()) : null;
     }
 }
 

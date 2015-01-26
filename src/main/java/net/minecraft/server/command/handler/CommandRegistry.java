@@ -3,7 +3,6 @@ package net.minecraft.server.command.handler;
 import com.google.common.collect.Lists;
 import com.google.common.collect.Maps;
 import com.google.common.collect.Sets;
-import java.util.ArrayList;
 import java.util.List;
 import java.util.Map;
 import java.util.Set;
@@ -14,7 +13,7 @@ import net.minecraft.server.command.Command;
 import net.minecraft.server.command.TargetSelector;
 import net.minecraft.server.command.exception.CommandException;
 import net.minecraft.server.command.exception.IncorrectUsageException;
-import net.minecraft.server.command.source.CommandResults__Type;
+import net.minecraft.server.command.source.CommandResults;
 import net.minecraft.server.command.source.CommandSource;
 import net.minecraft.text.Formatting;
 import net.minecraft.text.TranslatableText;
@@ -24,117 +23,119 @@ import org.apache.logging.log4j.Logger;
 
 public class CommandRegistry implements CommandHandler {
     private static final Logger LOGGER = LogManager.getLogger();
-    private final Map commandsByName = Maps.newHashMap();
-    private final Set commands = Sets.newHashSet();
+    private final Map<String, Command> commandsByName = Maps.newHashMap();
+    private final Set<Command> commands = Sets.newHashSet();
 
     @Override
-    public int run(CommandSource var1, String var2) {
-        var2 = var2.trim();
-        if (var2.startsWith("/")) {
-            var2 = var2.substring(1);
+    public int run(CommandSource commandSource, String string) {
+        string = string.trim();
+        if (string.startsWith("/")) {
+            string = string.substring(1);
         }
 
-        String[] var3 = var2.split(" ");
-        String var4 = var3[0];
-        var3 = getCommandArgs(var3);
-        Command var5 = (Command)this.commandsByName.get(var4);
-        int var6 = this.getIndexOfTargetSelector(var5, var3);
-        int var7 = 0;
-        if (var5 == null) {
-            TranslatableText var8 = new TranslatableText("commands.generic.notFound");
-            var8.getStyle().setColor(Formatting.RED);
-            var1.sendMessage(var8);
-        } else if (var5.canUse(var1)) {
-            if (var6 > -1) {
-                List var14 = TargetSelector.select(var1, var3[var6], Entity.class);
-                String var9 = var3[var6];
-                var1.addResult(CommandResults__Type.AFFECTED_ENTITIES, var14.size());
+        String[] strings = string.split(" ");
+        String string2 = strings[0];
+        strings = getCommandArgs(strings);
+        Command command = this.commandsByName.get(string2);
+        int i = this.getIndexOfTargetSelector(command, strings);
+        int j = 0;
+        if (command == null) {
+            TranslatableText translatableText = new TranslatableText("commands.generic.notFound");
+            translatableText.getStyle().setColor(Formatting.RED);
+            commandSource.sendMessage(translatableText);
+        } else if (command.canUse(commandSource)) {
+            if (i > -1) {
+                List<Entity> list = TargetSelector.select(commandSource, strings[i], Entity.class);
+                String string3 = strings[i];
+                commandSource.addResult(CommandResults.Type.AFFECTED_ENTITIES, list.size());
 
-                for (Entity var11 : var14) {
-                    var3[var6] = var11.getUuid().toString();
-                    if (this.run(var1, var3, var5, var2)) {
-                        var7++;
+                for (Entity entity : list) {
+                    strings[i] = entity.getUuid().toString();
+                    if (this.run(commandSource, strings, command, string)) {
+                        j++;
                     }
                 }
 
-                var3[var6] = var9;
+                strings[i] = string3;
             } else {
-                var1.addResult(CommandResults__Type.AFFECTED_ENTITIES, 1);
-                if (this.run(var1, var3, var5, var2)) {
-                    var7++;
+                commandSource.addResult(CommandResults.Type.AFFECTED_ENTITIES, 1);
+                if (this.run(commandSource, strings, command, string)) {
+                    j++;
                 }
             }
         } else {
-            TranslatableText var15 = new TranslatableText("commands.generic.permission");
-            var15.getStyle().setColor(Formatting.RED);
-            var1.sendMessage(var15);
+            TranslatableText translatableText2 = new TranslatableText("commands.generic.permission");
+            translatableText2.getStyle().setColor(Formatting.RED);
+            commandSource.sendMessage(translatableText2);
         }
 
-        var1.addResult(CommandResults__Type.SUCCESS_COUNT, var7);
-        return var7;
+        commandSource.addResult(CommandResults.Type.SUCCESS_COUNT, j);
+        return j;
     }
 
-    protected boolean run(CommandSource var1, String[] var2, Command var3, String var4) {
+    protected boolean run(CommandSource commandSource, String[] strings, Command command, String string) {
         try {
-            var3.run(var1, var2);
+            command.run(commandSource, strings);
             return true;
-        } catch (IncorrectUsageException var7) {
-            TranslatableText var11 = new TranslatableText("commands.generic.usage", new TranslatableText(var7.getMessage(), var7.getArgs()));
-            var11.getStyle().setColor(Formatting.RED);
-            var1.sendMessage(var11);
-        } catch (CommandException var8) {
-            TranslatableText var10 = new TranslatableText(var8.getMessage(), var8.getArgs());
-            var10.getStyle().setColor(Formatting.RED);
-            var1.sendMessage(var10);
-        } catch (Throwable var9) {
-            TranslatableText var6 = new TranslatableText("commands.generic.exception");
-            var6.getStyle().setColor(Formatting.RED);
-            var1.sendMessage(var6);
-            LOGGER.error("Couldn't process command: '" + var4 + "'", var9);
+        } catch (IncorrectUsageException incorrectUsageException) {
+            TranslatableText translatableText = new TranslatableText(
+                "commands.generic.usage", new TranslatableText(incorrectUsageException.getMessage(), incorrectUsageException.getArgs())
+            );
+            translatableText.getStyle().setColor(Formatting.RED);
+            commandSource.sendMessage(translatableText);
+        } catch (CommandException commandException) {
+            TranslatableText translatableText2 = new TranslatableText(commandException.getMessage(), commandException.getArgs());
+            translatableText2.getStyle().setColor(Formatting.RED);
+            commandSource.sendMessage(translatableText2);
+        } catch (Throwable throwable) {
+            TranslatableText translatableText3 = new TranslatableText("commands.generic.exception");
+            translatableText3.getStyle().setColor(Formatting.RED);
+            commandSource.sendMessage(translatableText3);
+            LOGGER.error("Couldn't process command: '" + string + "'", throwable);
         }
 
         return false;
     }
 
-    public Command register(Command var1) {
-        this.commandsByName.put(var1.getName(), var1);
-        this.commands.add(var1);
+    public Command register(Command command) {
+        this.commandsByName.put(command.getName(), command);
+        this.commands.add(command);
 
-        for (String var3 : var1.getAliases()) {
-            Command var4 = (Command)this.commandsByName.get(var3);
-            if (var4 == null || !var4.getName().equals(var3)) {
-                this.commandsByName.put(var3, var1);
+        for (String string : command.getAliases()) {
+            Command command2 = this.commandsByName.get(string);
+            if (command2 == null || !command2.getName().equals(string)) {
+                this.commandsByName.put(string, command);
             }
         }
 
-        return var1;
+        return command;
     }
 
-    private static String[] getCommandArgs(String[] var0) {
-        String[] var1 = new String[var0.length - 1];
-        System.arraycopy(var0, 1, var1, 0, var0.length - 1);
-        return var1;
+    private static String[] getCommandArgs(String[] strings) {
+        String[] strings2 = new String[strings.length - 1];
+        System.arraycopy(strings, 1, strings2, 0, strings.length - 1);
+        return strings2;
     }
 
     @Override
-    public List getSuggestions(CommandSource var1, String var2, BlockPos var3) {
-        String[] var4 = var2.split(" ", -1);
-        String var5 = var4[0];
-        if (var4.length == 1) {
-            ArrayList var9 = Lists.newArrayList();
+    public List<String> getSuggestions(CommandSource commandSource, String string, BlockPos blockPos) {
+        String[] strings = string.split(" ", -1);
+        String string2 = strings[0];
+        if (strings.length == 1) {
+            List<String> list = Lists.newArrayList();
 
-            for (Entry var8 : this.commandsByName.entrySet()) {
-                if (AbstractCommand.doesStringStartWith(var5, (String)var8.getKey()) && ((Command)var8.getValue()).canUse(var1)) {
-                    var9.add(var8.getKey());
+            for (Entry<String, Command> entry : this.commandsByName.entrySet()) {
+                if (AbstractCommand.doesStringStartWith(string2, entry.getKey()) && entry.getValue().canUse(commandSource)) {
+                    list.add(entry.getKey());
                 }
             }
 
-            return var9;
+            return list;
         } else {
-            if (var4.length > 1) {
-                Command var6 = (Command)this.commandsByName.get(var5);
-                if (var6 != null && var6.canUse(var1)) {
-                    return var6.getSuggestions(var1, getCommandArgs(var4), var3);
+            if (strings.length > 1) {
+                Command command = this.commandsByName.get(string2);
+                if (command != null && command.canUse(commandSource)) {
+                    return command.getSuggestions(commandSource, getCommandArgs(strings), blockPos);
                 }
             }
 
@@ -143,31 +144,31 @@ public class CommandRegistry implements CommandHandler {
     }
 
     @Override
-    public List getAvailableCommands(CommandSource var1) {
-        ArrayList var2 = Lists.newArrayList();
+    public List<Command> getAvailableCommands(CommandSource commandSource) {
+        List<Command> list = Lists.newArrayList();
 
-        for (Command var4 : this.commands) {
-            if (var4.canUse(var1)) {
-                var2.add(var4);
+        for (Command command : this.commands) {
+            if (command.canUse(commandSource)) {
+                list.add(command);
             }
         }
 
-        return var2;
+        return list;
     }
 
     @Override
-    public Map getCommands() {
+    public Map<String, Command> getCommands() {
         return this.commandsByName;
     }
 
-    private int getIndexOfTargetSelector(Command var1, String[] var2) {
-        if (var1 == null) {
+    private int getIndexOfTargetSelector(Command command, String[] strings) {
+        if (command == null) {
             return -1;
         }
 
-        for (int var3 = 0; var3 < var2.length; var3++) {
-            if (var1.hasTargetSelectorAt(var2, var3) && TargetSelector.matchesMultiple(var2[var3])) {
-                return var3;
+        for (int i = 0; i < strings.length; i++) {
+            if (command.hasTargetSelectorAt(strings, i) && TargetSelector.matchesMultiple(strings[i])) {
+                return i;
             }
         }
 

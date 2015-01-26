@@ -14,10 +14,10 @@ public abstract class GoToBlockGoal extends Goal {
     private boolean reachedTarget;
     private int range;
 
-    public GoToBlockGoal(PathFinderMobEntity var1, double var2, int var4) {
-        this.entity = var1;
-        this.speed = var2;
-        this.range = var4;
+    public GoToBlockGoal(PathFinderMobEntity pathFinderMobEntity, double d, int i) {
+        this.entity = pathFinderMobEntity;
+        this.speed = d;
+        this.range = i;
         this.setControls(5);
     }
 
@@ -67,17 +67,17 @@ public abstract class GoToBlockGoal extends Goal {
     }
 
     private boolean findNearestBlock() {
-        int var1 = this.range;
-        boolean var2 = true;
-        BlockPos var3 = new BlockPos(this.entity);
+        int i = this.range;
+        int j = 1;
+        BlockPos blockPos = new BlockPos(this.entity);
 
-        for (byte var4 = 0; var4 <= 1; var4 = (byte)(var4 > 0 ? -var4 : 1 - var4)) {
-            for (int var5 = 0; var5 < var1; var5++) {
-                for (byte var6 = 0; var6 <= var5; var6 = (byte)(var6 > 0 ? -var6 : 1 - var6)) {
-                    for (byte var7 = (byte)(var6 < var5 && var6 > -var5 ? var5 : 0); var7 <= var5; var7 = (byte)(var7 > 0 ? -var7 : 1 - var7)) {
-                        BlockPos var8 = var3.add(var6, var4 - 1, var7);
-                        if (this.entity.isValidGoalTarget(var8) && this.isValidTarget(this.entity.world, var8)) {
-                            this.target = var8;
+        for (int k = 0; k <= 1; k = k > 0 ? -k : 1 - k) {
+            for (int l = 0; l < i; l++) {
+                for (int m = 0; m <= l; m = m > 0 ? -m : 1 - m) {
+                    for (int n = m < l && m > -l ? l : 0; n <= l; n = n > 0 ? -n : 1 - n) {
+                        BlockPos blockPos2 = blockPos.add(m, k - 1, n);
+                        if (this.entity.isValidGoalTarget(blockPos2) && this.isValidTarget(this.entity.world, blockPos2)) {
+                            this.target = blockPos2;
                             return true;
                         }
                     }

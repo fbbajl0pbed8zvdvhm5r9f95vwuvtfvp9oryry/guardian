@@ -13,61 +13,61 @@ public class EnderChestInventory extends SimpleInventory {
         super("container.enderchest", false, 27);
     }
 
-    public void setCurrentBlockEntity(EnderChestBlockEntity var1) {
-        this.enderChest = var1;
+    public void setCurrentBlockEntity(EnderChestBlockEntity enderChestBlockEntity) {
+        this.enderChest = enderChestBlockEntity;
     }
 
-    public void readNbt(NbtList var1) {
-        for (int var2 = 0; var2 < this.getSize(); var2++) {
-            this.setItem(var2, null);
+    public void readNbt(NbtList nbtList) {
+        for (int i = 0; i < this.getSize(); i++) {
+            this.setItem(i, null);
         }
 
-        for (int var5 = 0; var5 < var1.size(); var5++) {
-            NbtCompound var3 = var1.getCompound(var5);
-            int var4 = var3.getByte("Slot") & 255;
-            if (var4 >= 0 && var4 < this.getSize()) {
-                this.setItem(var4, ItemStack.fromNbt(var3));
+        for (int j = 0; j < nbtList.size(); j++) {
+            NbtCompound nbtCompound = nbtList.getCompound(j);
+            int k = nbtCompound.getByte("Slot") & 255;
+            if (k >= 0 && k < this.getSize()) {
+                this.setItem(k, ItemStack.fromNbt(nbtCompound));
             }
         }
     }
 
     public NbtList toNbt() {
-        NbtList var1 = new NbtList();
+        NbtList nbtList = new NbtList();
 
-        for (int var2 = 0; var2 < this.getSize(); var2++) {
-            ItemStack var3 = this.getItem(var2);
-            if (var3 != null) {
-                NbtCompound var4 = new NbtCompound();
-                var4.putByte("Slot", (byte)var2);
-                var3.writeNbt(var4);
-                var1.addElement(var4);
+        for (int i = 0; i < this.getSize(); i++) {
+            ItemStack itemStack = this.getItem(i);
+            if (itemStack != null) {
+                NbtCompound nbtCompound = new NbtCompound();
+                nbtCompound.putByte("Slot", (byte)i);
+                itemStack.writeNbt(nbtCompound);
+                nbtList.addElement(nbtCompound);
             }
         }
 
-        return var1;
+        return nbtList;
     }
 
     @Override
-    public boolean isValid(PlayerEntity var1) {
-        return this.enderChest != null && !this.enderChest.isValid(var1) ? false : super.isValid(var1);
+    public boolean isValid(PlayerEntity playerEntity) {
+        return this.enderChest != null && !this.enderChest.isValid(playerEntity) ? false : super.isValid(playerEntity);
     }
 
     @Override
-    public void onOpen(PlayerEntity var1) {
+    public void onOpen(PlayerEntity playerEntity) {
         if (this.enderChest != null) {
             this.enderChest.onOpen();
         }
 
-        super.onOpen(var1);
+        super.onOpen(playerEntity);
     }
 
     @Override
-    public void onClose(PlayerEntity var1) {
+    public void onClose(PlayerEntity playerEntity) {
         if (this.enderChest != null) {
             this.enderChest.onClose();
         }
 
-        super.onClose(var1);
+        super.onClose(playerEntity);
         this.enderChest = null;
     }
 }

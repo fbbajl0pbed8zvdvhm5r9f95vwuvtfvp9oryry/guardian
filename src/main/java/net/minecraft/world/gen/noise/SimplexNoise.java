@@ -18,156 +18,156 @@ public class SimplexNoise {
         this(new Random());
     }
 
-    public SimplexNoise(Random var1) {
-        this.offsetX = var1.nextDouble() * 256.0;
-        this.offsetY = var1.nextDouble() * 256.0;
-        this.offsetZ = var1.nextDouble() * 256.0;
-        int var2 = 0;
+    public SimplexNoise(Random random) {
+        this.offsetX = random.nextDouble() * 256.0;
+        this.offsetY = random.nextDouble() * 256.0;
+        this.offsetZ = random.nextDouble() * 256.0;
+        int i = 0;
 
-        while (var2 < 256) {
-            this.permutations[var2] = var2++;
+        while (i < 256) {
+            this.permutations[i] = i++;
         }
 
-        for (int var5 = 0; var5 < 256; var5++) {
-            int var3 = var1.nextInt(256 - var5) + var5;
-            int var4 = this.permutations[var5];
-            this.permutations[var5] = this.permutations[var3];
-            this.permutations[var3] = var4;
-            this.permutations[var5 + 256] = this.permutations[var5];
+        for (int j = 0; j < 256; j++) {
+            int k = random.nextInt(256 - j) + j;
+            int l = this.permutations[j];
+            this.permutations[j] = this.permutations[k];
+            this.permutations[k] = l;
+            this.permutations[j + 256] = this.permutations[j];
         }
     }
 
-    private static int fastFloor(double var0) {
-        return var0 > 0.0 ? (int)var0 : (int)var0 - 1;
+    private static int fastFloor(double d) {
+        return d > 0.0 ? (int)d : (int)d - 1;
     }
 
-    private static double dot(int[] var0, double var1, double var3) {
-        return var0[0] * var1 + var0[1] * var3;
+    private static double dot(int[] is, double d, double e) {
+        return is[0] * d + is[1] * e;
     }
 
-    public double getValue(double var1, double var3) {
-        double var11 = 0.5 * (SQRT_THREE - 1.0);
-        double var13 = (var1 + var3) * var11;
-        int var15 = fastFloor(var1 + var13);
-        int var16 = fastFloor(var3 + var13);
-        double var17 = (3.0 - SQRT_THREE) / 6.0;
-        double var19 = (var15 + var16) * var17;
-        double var21 = var15 - var19;
-        double var23 = var16 - var19;
-        double var25 = var1 - var21;
-        double var27 = var3 - var23;
-        byte var29;
-        byte var30;
-        if (var25 > var27) {
-            var29 = 1;
-            var30 = 0;
+    public double getValue(double d, double e) {
+        double f = 0.5 * (SQRT_THREE - 1.0);
+        double g = (d + e) * f;
+        int i = fastFloor(d + g);
+        int j = fastFloor(e + g);
+        double h = (3.0 - SQRT_THREE) / 6.0;
+        double k = (i + j) * h;
+        double l = i - k;
+        double m = j - k;
+        double n = d - l;
+        double o = e - m;
+        int p;
+        int q;
+        if (n > o) {
+            p = 1;
+            q = 0;
         } else {
-            var29 = 0;
-            var30 = 1;
+            p = 0;
+            q = 1;
         }
 
-        double var31 = var25 - var29 + var17;
-        double var33 = var27 - var30 + var17;
-        double var35 = var25 - 1.0 + 2.0 * var17;
-        double var37 = var27 - 1.0 + 2.0 * var17;
-        int var39 = var15 & 0xFF;
-        int var40 = var16 & 0xFF;
-        int var41 = this.permutations[var39 + this.permutations[var40]] % 12;
-        int var42 = this.permutations[var39 + var29 + this.permutations[var40 + var30]] % 12;
-        int var43 = this.permutations[var39 + 1 + this.permutations[var40 + 1]] % 12;
-        double var44 = 0.5 - var25 * var25 - var27 * var27;
-        double var5;
-        if (var44 < 0.0) {
-            var5 = 0.0;
+        double t = n - p + h;
+        double u = o - q + h;
+        double v = n - 1.0 + 2.0 * h;
+        double w = o - 1.0 + 2.0 * h;
+        int x = i & 0xFF;
+        int y = j & 0xFF;
+        int z = this.permutations[x + this.permutations[y]] % 12;
+        int ab = this.permutations[x + p + this.permutations[y + q]] % 12;
+        int bb = this.permutations[x + 1 + this.permutations[y + 1]] % 12;
+        double cb = 0.5 - n * n - o * o;
+        double db;
+        if (cb < 0.0) {
+            db = 0.0;
         } else {
-            var44 *= var44;
-            var5 = var44 * var44 * dot(GRADIENTS[var41], var25, var27);
+            cb *= cb;
+            db = cb * cb * dot(GRADIENTS[z], n, o);
         }
 
-        double var46 = 0.5 - var31 * var31 - var33 * var33;
-        double var7;
-        if (var46 < 0.0) {
-            var7 = 0.0;
+        double fb = 0.5 - t * t - u * u;
+        double gb;
+        if (fb < 0.0) {
+            gb = 0.0;
         } else {
-            var46 *= var46;
-            var7 = var46 * var46 * dot(GRADIENTS[var42], var31, var33);
+            fb *= fb;
+            gb = fb * fb * dot(GRADIENTS[ab], t, u);
         }
 
-        double var48 = 0.5 - var35 * var35 - var37 * var37;
-        double var9;
-        if (var48 < 0.0) {
-            var9 = 0.0;
+        double ib = 0.5 - v * v - w * w;
+        double jb;
+        if (ib < 0.0) {
+            jb = 0.0;
         } else {
-            var48 *= var48;
-            var9 = var48 * var48 * dot(GRADIENTS[var43], var35, var37);
+            ib *= ib;
+            jb = ib * ib * dot(GRADIENTS[bb], v, w);
         }
 
-        return 70.0 * (var5 + var7 + var9);
+        return 70.0 * (db + gb + jb);
     }
 
-    public void add(double[] var1, double var2, double var4, int var6, int var7, double var8, double var10, double var12) {
-        int var14 = 0;
+    public void add(double[] ds, double d, double e, int i, int j, double f, double g, double h) {
+        int k = 0;
 
-        for (int var15 = 0; var15 < var7; var15++) {
-            double var16 = (var4 + var15) * var10 + this.offsetY;
+        for (int l = 0; l < j; l++) {
+            double m = (e + l) * g + this.offsetY;
 
-            for (int var18 = 0; var18 < var6; var18++) {
-                double var19 = (var2 + var18) * var8 + this.offsetX;
-                double var27 = (var19 + var16) * SKEW_FACTOR_2D;
-                int var29 = fastFloor(var19 + var27);
-                int var30 = fastFloor(var16 + var27);
-                double var31 = (var29 + var30) * UNSKEW_FACTOR_2D;
-                double var33 = var29 - var31;
-                double var35 = var30 - var31;
-                double var37 = var19 - var33;
-                double var39 = var16 - var35;
-                byte var41;
-                byte var42;
-                if (var37 > var39) {
-                    var41 = 1;
-                    var42 = 0;
+            for (int n = 0; n < i; n++) {
+                double o = (d + n) * f + this.offsetX;
+                double p = (o + m) * SKEW_FACTOR_2D;
+                int q = fastFloor(o + p);
+                int r = fastFloor(m + p);
+                double s = (q + r) * UNSKEW_FACTOR_2D;
+                double t = q - s;
+                double u = r - s;
+                double v = o - t;
+                double w = m - u;
+                int x;
+                int y;
+                if (v > w) {
+                    x = 1;
+                    y = 0;
                 } else {
-                    var41 = 0;
-                    var42 = 1;
+                    x = 0;
+                    y = 1;
                 }
 
-                double var43 = var37 - var41 + UNSKEW_FACTOR_2D;
-                double var45 = var39 - var42 + UNSKEW_FACTOR_2D;
-                double var47 = var37 - 1.0 + 2.0 * UNSKEW_FACTOR_2D;
-                double var49 = var39 - 1.0 + 2.0 * UNSKEW_FACTOR_2D;
-                int var51 = var29 & 0xFF;
-                int var52 = var30 & 0xFF;
-                int var53 = this.permutations[var51 + this.permutations[var52]] % 12;
-                int var54 = this.permutations[var51 + var41 + this.permutations[var52 + var42]] % 12;
-                int var55 = this.permutations[var51 + 1 + this.permutations[var52 + 1]] % 12;
-                double var56 = 0.5 - var37 * var37 - var39 * var39;
-                double var21;
-                if (var56 < 0.0) {
-                    var21 = 0.0;
+                double bb = v - x + UNSKEW_FACTOR_2D;
+                double cb = w - y + UNSKEW_FACTOR_2D;
+                double db = v - 1.0 + 2.0 * UNSKEW_FACTOR_2D;
+                double eb = w - 1.0 + 2.0 * UNSKEW_FACTOR_2D;
+                int fb = q & 0xFF;
+                int gb = r & 0xFF;
+                int hb = this.permutations[fb + this.permutations[gb]] % 12;
+                int ib = this.permutations[fb + x + this.permutations[gb + y]] % 12;
+                int jb = this.permutations[fb + 1 + this.permutations[gb + 1]] % 12;
+                double kb = 0.5 - v * v - w * w;
+                double lb;
+                if (kb < 0.0) {
+                    lb = 0.0;
                 } else {
-                    var56 *= var56;
-                    var21 = var56 * var56 * dot(GRADIENTS[var53], var37, var39);
+                    kb *= kb;
+                    lb = kb * kb * dot(GRADIENTS[hb], v, w);
                 }
 
-                double var58 = 0.5 - var43 * var43 - var45 * var45;
-                double var23;
-                if (var58 < 0.0) {
-                    var23 = 0.0;
+                double nb = 0.5 - bb * bb - cb * cb;
+                double ob;
+                if (nb < 0.0) {
+                    ob = 0.0;
                 } else {
-                    var58 *= var58;
-                    var23 = var58 * var58 * dot(GRADIENTS[var54], var43, var45);
+                    nb *= nb;
+                    ob = nb * nb * dot(GRADIENTS[ib], bb, cb);
                 }
 
-                double var60 = 0.5 - var47 * var47 - var49 * var49;
-                double var25;
-                if (var60 < 0.0) {
-                    var25 = 0.0;
+                double qb = 0.5 - db * db - eb * eb;
+                double rb;
+                if (qb < 0.0) {
+                    rb = 0.0;
                 } else {
-                    var60 *= var60;
-                    var25 = var60 * var60 * dot(GRADIENTS[var55], var47, var49);
+                    qb *= qb;
+                    rb = qb * qb * dot(GRADIENTS[jb], db, eb);
                 }
 
-                var1[var14++] += 70.0 * (var21 + var23 + var25) * var12;
+                ds[k++] += 70.0 * (lb + ob + rb) * h;
             }
         }
     }

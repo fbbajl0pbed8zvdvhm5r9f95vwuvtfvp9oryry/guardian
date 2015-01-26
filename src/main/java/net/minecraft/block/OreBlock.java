@@ -17,13 +17,13 @@ public class OreBlock extends Block {
         this(Material.STONE.getColor());
     }
 
-    public OreBlock(MapColor var1) {
-        super(Material.STONE, var1);
+    public OreBlock(MapColor mapColor) {
+        super(Material.STONE, mapColor);
         this.setCreativeModeTab(CreativeModeTab.BUILDING_BLOCKS);
     }
 
     @Override
-    public Item getDropItem(BlockState var1, Random var2, int var3) {
+    public Item getDropItem(BlockState blockState, Random random, int i) {
         if (this == Blocks.COAL_ORE) {
             return Items.COAL;
         } else if (this == Blocks.DIAMOND_ORE) {
@@ -38,52 +38,52 @@ public class OreBlock extends Block {
     }
 
     @Override
-    public int getBaseDropCount(Random var1) {
-        return this == Blocks.LAPIS_ORE ? 4 + var1.nextInt(5) : 1;
+    public int getBaseDropCount(Random random) {
+        return this == Blocks.LAPIS_ORE ? 4 + random.nextInt(5) : 1;
     }
 
     @Override
-    public int getDropCount(int var1, Random var2) {
-        if (var1 > 0 && Item.byBlock(this) != this.getDropItem((BlockState)this.stateDefinition().all().iterator().next(), var2, var1)) {
-            int var3 = var2.nextInt(var1 + 2) - 1;
-            if (var3 < 0) {
-                var3 = 0;
+    public int getDropCount(int i, Random random) {
+        if (i > 0 && Item.byBlock(this) != this.getDropItem(this.stateDefinition().all().iterator().next(), random, i)) {
+            int j = random.nextInt(i + 2) - 1;
+            if (j < 0) {
+                j = 0;
             }
 
-            return this.getBaseDropCount(var2) * (var3 + 1);
+            return this.getBaseDropCount(random) * (j + 1);
         } else {
-            return this.getBaseDropCount(var2);
+            return this.getBaseDropCount(random);
         }
     }
 
     @Override
-    public void dropItems(World var1, BlockPos var2, BlockState var3, float var4, int var5) {
-        super.dropItems(var1, var2, var3, var4, var5);
-        if (this.getDropItem(var3, var1.random, var5) != Item.byBlock(this)) {
-            int var6 = 0;
+    public void dropItems(World world, BlockPos blockPos, BlockState blockState, float f, int i) {
+        super.dropItems(world, blockPos, blockState, f, i);
+        if (this.getDropItem(blockState, world.random, i) != Item.byBlock(this)) {
+            int j = 0;
             if (this == Blocks.COAL_ORE) {
-                var6 = MathHelper.nextInt(var1.random, 0, 2);
+                j = MathHelper.nextInt(world.random, 0, 2);
             } else if (this == Blocks.DIAMOND_ORE) {
-                var6 = MathHelper.nextInt(var1.random, 3, 7);
+                j = MathHelper.nextInt(world.random, 3, 7);
             } else if (this == Blocks.EMERALD_ORE) {
-                var6 = MathHelper.nextInt(var1.random, 3, 7);
+                j = MathHelper.nextInt(world.random, 3, 7);
             } else if (this == Blocks.LAPIS_ORE) {
-                var6 = MathHelper.nextInt(var1.random, 2, 5);
+                j = MathHelper.nextInt(world.random, 2, 5);
             } else if (this == Blocks.QUARTZ_ORE) {
-                var6 = MathHelper.nextInt(var1.random, 2, 5);
+                j = MathHelper.nextInt(world.random, 2, 5);
             }
 
-            this.dropXp(var1, var2, var6);
+            this.dropXp(world, blockPos, j);
         }
     }
 
     @Override
-    public int getPickItemMetadata(World var1, BlockPos var2) {
+    public int getPickItemMetadata(World world, BlockPos blockPos) {
         return 0;
     }
 
     @Override
-    public int getDropItemMetadata(BlockState var1) {
+    public int getDropItemMetadata(BlockState blockState) {
         return this == Blocks.LAPIS_ORE ? DyeColor.BLUE.getMetadata() : 0;
     }
 }

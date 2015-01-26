@@ -5,12 +5,13 @@ import net.minecraft.block.state.BlockState;
 import net.minecraft.block.state.property.EnumProperty;
 import net.minecraft.entity.living.LivingEntity;
 import net.minecraft.item.CreativeModeTab;
+import net.minecraft.util.StringSerializable;
 import net.minecraft.util.math.BlockPos;
 import net.minecraft.util.math.Direction;
 import net.minecraft.world.World;
 
 public abstract class AbstractLogBlock extends AxisBlock {
-    public static final EnumProperty LOG_AXIS = EnumProperty.of("axis", AbstractLogBlock__LogAxis.class);
+    public static final EnumProperty<AbstractLogBlock.LogAxis> LOG_AXIS = EnumProperty.of("axis", AbstractLogBlock.LogAxis.class);
 
     public AbstractLogBlock() {
         super(Material.WOOD);
@@ -20,22 +21,59 @@ public abstract class AbstractLogBlock extends AxisBlock {
     }
 
     @Override
-    public void onRemoved(World var1, BlockPos var2, BlockState var3) {
-        byte var4 = 4;
-        int var5 = var4 + 1;
-        if (var1.isAreaLoaded(var2.add(-var5, -var5, -var5), var2.add(var5, var5, var5))) {
-            for (BlockPos var7 : BlockPos.iterateRegion(var2.add(-var4, -var4, -var4), var2.add(var4, var4, var4))) {
-                BlockState var8 = var1.getBlockState(var7);
-                if (var8.getBlock().getMaterial() == Material.LEAVES && !(Boolean)var8.get(AbstractLeavesBlock.CHECK_DECAY)) {
-                    var1.setBlockState(var7, var8.set(AbstractLeavesBlock.CHECK_DECAY, true), 4);
+    public void onRemoved(World world, BlockPos blockPos, BlockState blockState) {
+        int i = 4;
+        int j = i + 1;
+        if (world.isAreaLoaded(blockPos.add(-j, -j, -j), blockPos.add(j, j, j))) {
+            for (BlockPos blockPos2 : BlockPos.iterateRegion(blockPos.add(-i, -i, -i), blockPos.add(i, i, i))) {
+                BlockState blockState2 = world.getBlockState(blockPos2);
+                if (blockState2.getBlock().getMaterial() == Material.LEAVES && !blockState2.get(AbstractLeavesBlock.CHECK_DECAY)) {
+                    world.setBlockState(blockPos2, blockState2.set(AbstractLeavesBlock.CHECK_DECAY, true), 4);
                 }
             }
         }
     }
 
     @Override
-    public BlockState getPlacementState(World var1, BlockPos var2, Direction var3, float var4, float var5, float var6, int var7, LivingEntity var8) {
-        return super.getPlacementState(var1, var2, var3, var4, var5, var6, var7, var8).set(LOG_AXIS, AbstractLogBlock__LogAxis.byAxis(var3.getAxis()));
+    public BlockState getPlacementState(World world, BlockPos blockPos, Direction direction, float f, float g, float h, int i, LivingEntity livingEntity) {
+        return super.getPlacementState(world, blockPos, direction, f, g, h, i, livingEntity)
+            .set(LOG_AXIS, AbstractLogBlock.LogAxis.byAxis(direction.getAxis()));
+    }
+
+    public enum LogAxis implements StringSerializable {
+        X("x"),
+        Y("y"),
+        Z("z"),
+        NONE("none");
+
+        private final String key;
+
+        LogAxis(String string) {
+            this.key = string;
+        }
+
+        @Override
+        public String toString() {
+            return this.key;
+        }
+
+        public static AbstractLogBlock.LogAxis byAxis(Direction.Axis axis) {
+            switch (axis) {
+                case X:
+                    return X;
+                case Y:
+                    return Y;
+                case Z:
+                    return Z;
+                default:
+                    return NONE;
+            }
+        }
+
+        @Override
+        public String serializeToString() {
+            return this.key;
+        }
     }
 }
 

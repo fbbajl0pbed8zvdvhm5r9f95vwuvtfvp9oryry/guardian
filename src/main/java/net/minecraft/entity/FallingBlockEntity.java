@@ -1,7 +1,7 @@
 package net.minecraft.entity;
 
 import com.google.common.collect.Lists;
-import java.util.ArrayList;
+import java.util.List;
 import net.fabricmc.api.EnvType;
 import net.fabricmc.api.Environment;
 import net.minecraft.block.AnvilBlock;
@@ -33,22 +33,22 @@ public class FallingBlockEntity extends Entity {
     private float fallHurtAmount = 2.0F;
     public NbtCompound nbt;
 
-    public FallingBlockEntity(World var1) {
-        super(var1);
+    public FallingBlockEntity(World world) {
+        super(world);
     }
 
-    public FallingBlockEntity(World var1, double var2, double var4, double var6, BlockState var8) {
-        super(var1);
-        this.state = var8;
+    public FallingBlockEntity(World world, double d, double e, double f, BlockState blockState) {
+        super(world);
+        this.state = blockState;
         this.blocksBuilding = true;
         this.setSize(0.98F, 0.98F);
-        this.setPosition(var2, var4, var6);
+        this.setPosition(d, e, f);
         this.velocityX = 0.0;
         this.velocityY = 0.0;
         this.velocityZ = 0.0;
-        this.lastX = var2;
-        this.lastY = var4;
-        this.lastZ = var6;
+        this.lastX = d;
+        this.lastY = e;
+        this.lastZ = f;
     }
 
     @Override
@@ -67,17 +67,17 @@ public class FallingBlockEntity extends Entity {
 
     @Override
     public void tick() {
-        Block var1 = this.state.getBlock();
-        if (var1.getMaterial() == Material.AIR) {
+        Block block = this.state.getBlock();
+        if (block.getMaterial() == Material.AIR) {
             this.remove();
         } else {
             this.lastX = this.x;
             this.lastY = this.y;
             this.lastZ = this.z;
             if (this.fallingTicks++ == 0) {
-                BlockPos var2 = new BlockPos(this);
-                if (this.world.getBlockState(var2).getBlock() == var1) {
-                    this.world.removeBlock(var2);
+                BlockPos blockPos = new BlockPos(this);
+                if (this.world.getBlockState(blockPos).getBlock() == block) {
+                    this.world.removeBlock(blockPos);
                 } else if (!this.world.isClient) {
                     this.remove();
                     return;
@@ -90,45 +90,46 @@ public class FallingBlockEntity extends Entity {
             this.velocityY *= 0.98F;
             this.velocityZ *= 0.98F;
             if (!this.world.isClient) {
-                BlockPos var8 = new BlockPos(this);
+                BlockPos blockPos2 = new BlockPos(this);
                 if (this.onGround) {
                     this.velocityX *= 0.7F;
                     this.velocityZ *= 0.7F;
                     this.velocityY *= -0.5;
-                    if (this.world.getBlockState(var8).getBlock() != Blocks.MOVING_BLOCK) {
+                    if (this.world.getBlockState(blockPos2).getBlock() != Blocks.MOVING_BLOCK) {
                         this.remove();
-                        if (!this.brokeAnvil
-                            && this.world.canPlace(var1, var8, true, Direction.UP, null, null)
-                            && !FallingBlock.canFallThrough(this.world, var8.down())
-                            && this.world.setBlockState(var8, this.state, 3)) {
-                            if (var1 instanceof FallingBlock) {
-                                ((FallingBlock)var1).onTickFallingBlockEntity(this.world, var8);
-                            }
-
-                            if (this.nbt != null && var1 instanceof BlockEntityProvider) {
-                                BlockEntity var3 = this.world.getBlockEntity(var8);
-                                if (var3 != null) {
-                                    NbtCompound var4 = new NbtCompound();
-                                    var3.writeNbt(var4);
-
-                                    for (String var6 : this.nbt.getKeys()) {
-                                        NbtElement var7 = this.nbt.get(var6);
-                                        if (!var6.equals("x") && !var6.equals("y") && !var6.equals("z")) {
-                                            var4.put(var6, var7.copy());
-                                        }
-                                    }
-
-                                    var3.readNbt(var4);
-                                    var3.markDirty();
+                        if (!this.brokeAnvil) {
+                            if (this.world.canPlace(block, blockPos2, true, Direction.UP, null, null)
+                                && !FallingBlock.canFallThrough(this.world, blockPos2.down())
+                                && this.world.setBlockState(blockPos2, this.state, 3)) {
+                                if (block instanceof FallingBlock) {
+                                    ((FallingBlock)block).onTickFallingBlockEntity(this.world, blockPos2);
                                 }
+
+                                if (this.nbt != null && block instanceof BlockEntityProvider) {
+                                    BlockEntity blockEntity = this.world.getBlockEntity(blockPos2);
+                                    if (blockEntity != null) {
+                                        NbtCompound nbtCompound = new NbtCompound();
+                                        blockEntity.writeNbt(nbtCompound);
+
+                                        for (String string : this.nbt.getKeys()) {
+                                            NbtElement nbtElement = this.nbt.get(string);
+                                            if (!string.equals("x") && !string.equals("y") && !string.equals("z")) {
+                                                nbtCompound.put(string, nbtElement.copy());
+                                            }
+                                        }
+
+                                        blockEntity.readNbt(nbtCompound);
+                                        blockEntity.markDirty();
+                                    }
+                                }
+                            } else if (this.dropping && this.world.getGameRules().getBoolean("doEntityDrops")) {
+                                this.dropItem(new ItemStack(block, 1, block.getDropItemMetadata(this.state)), 0.0F);
                             }
-                        } else if (this.dropping && !this.brokeAnvil && this.world.getGameRules().getBoolean("doEntityDrops")) {
-                            this.dropItem(new ItemStack(var1, 1, var1.getDropItemMetadata(this.state)), 0.0F);
                         }
                     }
-                } else if (this.fallingTicks > 100 && !this.world.isClient && (var8.getY() < 1 || var8.getY() > 256) || this.fallingTicks > 600) {
+                } else if (this.fallingTicks > 100 && !this.world.isClient && (blockPos2.getY() < 1 || blockPos2.getY() > 256) || this.fallingTicks > 600) {
                     if (this.dropping && this.world.getGameRules().getBoolean("doEntityDrops")) {
-                        this.dropItem(new ItemStack(var1, 1, var1.getDropItemMetadata(this.state)), 0.0F);
+                        this.dropItem(new ItemStack(block, 1, block.getDropItemMetadata(this.state)), 0.0F);
                     }
 
                     this.remove();
@@ -138,25 +139,25 @@ public class FallingBlockEntity extends Entity {
     }
 
     @Override
-    public void takeFallDamage(float var1, float var2) {
-        Block var3 = this.state.getBlock();
+    public void takeFallDamage(float f, float g) {
+        Block block = this.state.getBlock();
         if (this.hurtingEntities) {
-            int var4 = MathHelper.ceil(var1 - 1.0F);
-            if (var4 > 0) {
-                ArrayList var5 = Lists.newArrayList(this.world.getEntities(this, this.getShape()));
-                boolean var6 = var3 == Blocks.ANVIL;
-                DamageSource var7 = var6 ? DamageSource.ANVIL : DamageSource.FALLING_BLOCK;
+            int i = MathHelper.ceil(f - 1.0F);
+            if (i > 0) {
+                List<Entity> list = Lists.newArrayList(this.world.getEntities(this, this.getShape()));
+                boolean bl = block == Blocks.ANVIL;
+                DamageSource damageSource = bl ? DamageSource.ANVIL : DamageSource.FALLING_BLOCK;
 
-                for (Entity var9 : var5) {
-                    var9.takeDamage(var7, Math.min(MathHelper.floor(var4 * this.fallHurtAmount), this.maxFallHurt));
+                for (Entity entity : list) {
+                    entity.takeDamage(damageSource, Math.min(MathHelper.floor(i * this.fallHurtAmount), this.maxFallHurt));
                 }
 
-                if (var6 && this.random.nextFloat() < 0.05F + var4 * 0.05) {
-                    int var10 = (Integer)this.state.get(AnvilBlock.DAMAGE);
-                    if (++var10 > 2) {
+                if (bl && this.random.nextFloat() < 0.05F + i * 0.05) {
+                    int j = this.state.get(AnvilBlock.DAMAGE);
+                    if (++j > 2) {
                         this.brokeAnvil = true;
                     } else {
-                        this.state = this.state.set(AnvilBlock.DAMAGE, var10);
+                        this.state = this.state.set(AnvilBlock.DAMAGE, j);
                     }
                 }
             }
@@ -164,51 +165,51 @@ public class FallingBlockEntity extends Entity {
     }
 
     @Override
-    protected void writeCustomNbt(NbtCompound var1) {
-        Block var2 = this.state != null ? this.state.getBlock() : Blocks.AIR;
-        Identifier var3 = (Identifier)Block.REGISTRY.getKey(var2);
-        var1.putString("Block", var3 == null ? "" : var3.toString());
-        var1.putByte("Data", (byte)var2.getMetadataFromState(this.state));
-        var1.putByte("Time", (byte)this.fallingTicks);
-        var1.putBoolean("DropItem", this.dropping);
-        var1.putBoolean("HurtEntities", this.hurtingEntities);
-        var1.putFloat("FallHurtAmount", this.fallHurtAmount);
-        var1.putInt("FallHurtMax", this.maxFallHurt);
+    protected void writeCustomNbt(NbtCompound nbtCompound) {
+        Block block = this.state != null ? this.state.getBlock() : Blocks.AIR;
+        Identifier identifier = Block.REGISTRY.getKey(block);
+        nbtCompound.putString("Block", identifier == null ? "" : identifier.toString());
+        nbtCompound.putByte("Data", (byte)block.getMetadataFromState(this.state));
+        nbtCompound.putByte("Time", (byte)this.fallingTicks);
+        nbtCompound.putBoolean("DropItem", this.dropping);
+        nbtCompound.putBoolean("HurtEntities", this.hurtingEntities);
+        nbtCompound.putFloat("FallHurtAmount", this.fallHurtAmount);
+        nbtCompound.putInt("FallHurtMax", this.maxFallHurt);
         if (this.nbt != null) {
-            var1.put("TileEntityData", this.nbt);
+            nbtCompound.put("TileEntityData", this.nbt);
         }
     }
 
     @Override
-    protected void readCustomNbt(NbtCompound var1) {
-        int var2 = var1.getByte("Data") & 255;
-        if (var1.contains("Block", 8)) {
-            this.state = Block.byKey(var1.getString("Block")).getStateFromMetadata(var2);
-        } else if (var1.contains("TileID", 99)) {
-            this.state = Block.byId(var1.getInt("TileID")).getStateFromMetadata(var2);
+    protected void readCustomNbt(NbtCompound nbtCompound) {
+        int i = nbtCompound.getByte("Data") & 255;
+        if (nbtCompound.contains("Block", 8)) {
+            this.state = Block.byKey(nbtCompound.getString("Block")).getStateFromMetadata(i);
+        } else if (nbtCompound.contains("TileID", 99)) {
+            this.state = Block.byId(nbtCompound.getInt("TileID")).getStateFromMetadata(i);
         } else {
-            this.state = Block.byId(var1.getByte("Tile") & 255).getStateFromMetadata(var2);
+            this.state = Block.byId(nbtCompound.getByte("Tile") & 255).getStateFromMetadata(i);
         }
 
-        this.fallingTicks = var1.getByte("Time") & 255;
-        Block var3 = this.state.getBlock();
-        if (var1.contains("HurtEntities", 99)) {
-            this.hurtingEntities = var1.getBoolean("HurtEntities");
-            this.fallHurtAmount = var1.getFloat("FallHurtAmount");
-            this.maxFallHurt = var1.getInt("FallHurtMax");
-        } else if (var3 == Blocks.ANVIL) {
+        this.fallingTicks = nbtCompound.getByte("Time") & 255;
+        Block block = this.state.getBlock();
+        if (nbtCompound.contains("HurtEntities", 99)) {
+            this.hurtingEntities = nbtCompound.getBoolean("HurtEntities");
+            this.fallHurtAmount = nbtCompound.getFloat("FallHurtAmount");
+            this.maxFallHurt = nbtCompound.getInt("FallHurtMax");
+        } else if (block == Blocks.ANVIL) {
             this.hurtingEntities = true;
         }
 
-        if (var1.contains("DropItem", 99)) {
-            this.dropping = var1.getBoolean("DropItem");
+        if (nbtCompound.contains("DropItem", 99)) {
+            this.dropping = nbtCompound.getBoolean("DropItem");
         }
 
-        if (var1.contains("TileEntityData", 10)) {
-            this.nbt = var1.getCompound("TileEntityData");
+        if (nbtCompound.contains("TileEntityData", 10)) {
+            this.nbt = nbtCompound.getCompound("TileEntityData");
         }
 
-        if (var3 == null || var3.getMaterial() == Material.AIR) {
+        if (block == null || block.getMaterial() == Material.AIR) {
             this.state = Blocks.SAND.defaultState();
         }
     }
@@ -218,17 +219,17 @@ public class FallingBlockEntity extends Entity {
         return this.world;
     }
 
-    public void setHurtingEntities(boolean var1) {
-        this.hurtingEntities = var1;
+    public void setHurtingEntities(boolean bl) {
+        this.hurtingEntities = bl;
     }
 
     @Override
-    public void populateCrashReport(CrashReportCategory var1) {
-        super.populateCrashReport(var1);
+    public void populateCrashReport(CrashReportCategory crashReportCategory) {
+        super.populateCrashReport(crashReportCategory);
         if (this.state != null) {
-            Block var2 = this.state.getBlock();
-            var1.add("Immitating block ID", Block.getId(var2));
-            var1.add("Immitating block data", var2.getMetadataFromState(this.state));
+            Block block = this.state.getBlock();
+            crashReportCategory.add("Immitating block ID", Block.getId(block));
+            crashReportCategory.add("Immitating block data", block.getMetadataFromState(this.state));
         }
     }
 

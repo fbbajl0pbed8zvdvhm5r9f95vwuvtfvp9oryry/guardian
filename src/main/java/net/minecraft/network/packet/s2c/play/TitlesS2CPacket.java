@@ -1,5 +1,6 @@
 package net.minecraft.network.packet.s2c.play;
 
+import java.io.IOException;
 import net.fabricmc.api.EnvType;
 import net.fabricmc.api.Environment;
 import net.minecraft.client.network.handler.ClientPlayPacketHandler;
@@ -7,8 +8,8 @@ import net.minecraft.network.PacketByteBuf;
 import net.minecraft.network.packet.Packet;
 import net.minecraft.text.Text;
 
-public class TitlesS2CPacket implements Packet {
-    private TitlesS2CPacket__Type type;
+public class TitlesS2CPacket implements Packet<ClientPlayPacketHandler> {
+    private TitlesS2CPacket.Type type;
     private Text text;
     private int fadeIn;
     private int duration;
@@ -17,56 +18,56 @@ public class TitlesS2CPacket implements Packet {
     public TitlesS2CPacket() {
     }
 
-    public TitlesS2CPacket(TitlesS2CPacket__Type var1, Text var2) {
-        this(var1, var2, -1, -1, -1);
+    public TitlesS2CPacket(TitlesS2CPacket.Type type, Text text) {
+        this(type, text, -1, -1, -1);
     }
 
-    public TitlesS2CPacket(int var1, int var2, int var3) {
-        this(TitlesS2CPacket__Type.TIMES, null, var1, var2, var3);
+    public TitlesS2CPacket(int i, int j, int k) {
+        this(TitlesS2CPacket.Type.TIMES, null, i, j, k);
     }
 
-    public TitlesS2CPacket(TitlesS2CPacket__Type var1, Text var2, int var3, int var4, int var5) {
-        this.type = var1;
-        this.text = var2;
-        this.fadeIn = var3;
-        this.duration = var4;
-        this.fadeOut = var5;
-    }
-
-    @Override
-    public void read(PacketByteBuf var1) {
-        this.type = (TitlesS2CPacket__Type)var1.readEnum(TitlesS2CPacket__Type.class);
-        if (this.type == TitlesS2CPacket__Type.TITLE || this.type == TitlesS2CPacket__Type.SUBTITLE) {
-            this.text = var1.readText();
-        }
-
-        if (this.type == TitlesS2CPacket__Type.TIMES) {
-            this.fadeIn = var1.readInt();
-            this.duration = var1.readInt();
-            this.fadeOut = var1.readInt();
-        }
+    public TitlesS2CPacket(TitlesS2CPacket.Type type, Text text, int i, int j, int k) {
+        this.type = type;
+        this.text = text;
+        this.fadeIn = i;
+        this.duration = j;
+        this.fadeOut = k;
     }
 
     @Override
-    public void write(PacketByteBuf var1) {
-        var1.writeEnum(this.type);
-        if (this.type == TitlesS2CPacket__Type.TITLE || this.type == TitlesS2CPacket__Type.SUBTITLE) {
-            var1.writeText(this.text);
+    public void read(PacketByteBuf packetByteBuf) throws IOException {
+        this.type = packetByteBuf.readEnum(TitlesS2CPacket.Type.class);
+        if (this.type == TitlesS2CPacket.Type.TITLE || this.type == TitlesS2CPacket.Type.SUBTITLE) {
+            this.text = packetByteBuf.readText();
         }
 
-        if (this.type == TitlesS2CPacket__Type.TIMES) {
-            var1.writeInt(this.fadeIn);
-            var1.writeInt(this.duration);
-            var1.writeInt(this.fadeOut);
+        if (this.type == TitlesS2CPacket.Type.TIMES) {
+            this.fadeIn = packetByteBuf.readInt();
+            this.duration = packetByteBuf.readInt();
+            this.fadeOut = packetByteBuf.readInt();
         }
     }
 
-    public void handle(ClientPlayPacketHandler var1) {
-        var1.handleTitles(this);
+    @Override
+    public void write(PacketByteBuf packetByteBuf) throws IOException {
+        packetByteBuf.writeEnum(this.type);
+        if (this.type == TitlesS2CPacket.Type.TITLE || this.type == TitlesS2CPacket.Type.SUBTITLE) {
+            packetByteBuf.writeText(this.text);
+        }
+
+        if (this.type == TitlesS2CPacket.Type.TIMES) {
+            packetByteBuf.writeInt(this.fadeIn);
+            packetByteBuf.writeInt(this.duration);
+            packetByteBuf.writeInt(this.fadeOut);
+        }
+    }
+
+    public void handle(ClientPlayPacketHandler clientPlayPacketHandler) {
+        clientPlayPacketHandler.handleTitles(this);
     }
 
     @Environment(EnvType.CLIENT)
-    public TitlesS2CPacket__Type getType() {
+    public TitlesS2CPacket.Type getType() {
         return this.type;
     }
 
@@ -88,6 +89,35 @@ public class TitlesS2CPacket implements Packet {
     @Environment(EnvType.CLIENT)
     public int getFadeOut() {
         return this.fadeOut;
+    }
+
+    public enum Type {
+        TITLE,
+        SUBTITLE,
+        TIMES,
+        CLEAR,
+        RESET;
+
+        public static TitlesS2CPacket.Type byName(String string) {
+            for (TitlesS2CPacket.Type type : values()) {
+                if (type.name().equalsIgnoreCase(string)) {
+                    return type;
+                }
+            }
+
+            return TITLE;
+        }
+
+        public static String[] getNames() {
+            String[] strings = new String[values().length];
+            int i = 0;
+
+            for (TitlesS2CPacket.Type type : values()) {
+                strings[i++] = type.name().toLowerCase();
+            }
+
+            return strings;
+        }
     }
 }
 

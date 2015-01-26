@@ -13,17 +13,17 @@ public class RealmsBridge extends RealmsScreen {
     private static final Logger LOGGER = LogManager.getLogger();
     private Screen parent;
 
-    public void createMainMenuScreen(Screen var1) {
-        this.parent = var1;
+    public void createMainMenuScreen(Screen screen) {
+        this.parent = screen;
 
         try {
-            Class var2 = Class.forName("com.mojang.realmsclient.RealmsMainScreen");
-            Constructor var3 = var2.getDeclaredConstructor(RealmsScreen.class);
-            var3.setAccessible(true);
-            Object var4 = var3.newInstance(this);
-            Minecraft.getInstance().openScreen(((RealmsScreen)var4).getWrapped());
-        } catch (Exception var5) {
-            LOGGER.error("Realms module missing", var5);
+            Class<?> class_ = Class.forName("com.mojang.realmsclient.RealmsMainScreen");
+            Constructor<?> constructor = class_.getDeclaredConstructor(RealmsScreen.class);
+            constructor.setAccessible(true);
+            Object object = constructor.newInstance(this);
+            Minecraft.getInstance().openScreen(((RealmsScreen)object).getWrapped());
+        } catch (Exception exception) {
+            LOGGER.error("Realms module missing", exception);
         }
     }
 

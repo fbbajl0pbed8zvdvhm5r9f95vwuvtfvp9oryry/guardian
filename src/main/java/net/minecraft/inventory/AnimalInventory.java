@@ -5,13 +5,13 @@ import net.fabricmc.api.Environment;
 import net.minecraft.text.Text;
 
 public class AnimalInventory extends SimpleInventory {
-    public AnimalInventory(String var1, int var2) {
-        super(var1, false, var2);
+    public AnimalInventory(String string, int i) {
+        super(string, false, i);
     }
 
     @Environment(EnvType.CLIENT)
-    public AnimalInventory(Text var1, int var2) {
-        super(var1, var2);
+    public AnimalInventory(Text text, int i) {
+        super(text, i);
     }
 }
 

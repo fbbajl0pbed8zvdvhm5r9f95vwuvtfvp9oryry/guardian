@@ -3,6 +3,7 @@ package net.minecraft.server.command.source;
 import io.netty.buffer.ByteBuf;
 import java.text.SimpleDateFormat;
 import java.util.Date;
+import java.util.concurrent.Callable;
 import net.fabricmc.api.EnvType;
 import net.fabricmc.api.Environment;
 import net.minecraft.entity.living.player.PlayerEntity;
@@ -11,7 +12,6 @@ import net.minecraft.server.MinecraftServer;
 import net.minecraft.server.command.handler.CommandHandler;
 import net.minecraft.text.LiteralText;
 import net.minecraft.text.Text;
-import net.minecraft.text.Text__Serializer;
 import net.minecraft.util.crash.CrashException;
 import net.minecraft.util.crash.CrashReport;
 import net.minecraft.util.crash.CrashReportCategory;
@@ -34,43 +34,43 @@ public abstract class CommandExecutor implements CommandSource {
         return this.lastOutput;
     }
 
-    public void writeNbt(NbtCompound var1) {
-        var1.putString("Command", this.command);
-        var1.putInt("SuccessCount", this.successCount);
-        var1.putString("CustomName", this.name);
-        var1.putBoolean("TrackOutput", this.trackOutput);
+    public void writeNbt(NbtCompound nbtCompound) {
+        nbtCompound.putString("Command", this.command);
+        nbtCompound.putInt("SuccessCount", this.successCount);
+        nbtCompound.putString("CustomName", this.name);
+        nbtCompound.putBoolean("TrackOutput", this.trackOutput);
         if (this.lastOutput != null && this.trackOutput) {
-            var1.putString("LastOutput", Text__Serializer.toJson(this.lastOutput));
+            nbtCompound.putString("LastOutput", Text.Serializer.toJson(this.lastOutput));
         }
 
-        this.results.writeNbt(var1);
+        this.results.writeNbt(nbtCompound);
     }
 
-    public void readNbt(NbtCompound var1) {
-        this.command = var1.getString("Command");
-        this.successCount = var1.getInt("SuccessCount");
-        if (var1.contains("CustomName", 8)) {
-            this.name = var1.getString("CustomName");
+    public void readNbt(NbtCompound nbtCompound) {
+        this.command = nbtCompound.getString("Command");
+        this.successCount = nbtCompound.getInt("SuccessCount");
+        if (nbtCompound.contains("CustomName", 8)) {
+            this.name = nbtCompound.getString("CustomName");
         }
 
-        if (var1.contains("TrackOutput", 1)) {
-            this.trackOutput = var1.getBoolean("TrackOutput");
+        if (nbtCompound.contains("TrackOutput", 1)) {
+            this.trackOutput = nbtCompound.getBoolean("TrackOutput");
         }
 
-        if (var1.contains("LastOutput", 8) && this.trackOutput) {
-            this.lastOutput = Text__Serializer.fromJson(var1.getString("LastOutput"));
+        if (nbtCompound.contains("LastOutput", 8) && this.trackOutput) {
+            this.lastOutput = Text.Serializer.fromJson(nbtCompound.getString("LastOutput"));
         }
 
-        this.results.readNbt(var1);
+        this.results.readNbt(nbtCompound);
     }
 
     @Override
-    public boolean canUseCommand(int var1, String var2) {
-        return var1 <= 2;
+    public boolean canUseCommand(int i, String string) {
+        return i <= 2;
     }
 
-    public void setCommand(String var1) {
-        this.command = var1;
+    public void setCommand(String string) {
+        this.command = string;
         this.successCount = 0;
     }
 
@@ -78,24 +78,32 @@ public abstract class CommandExecutor implements CommandSource {
         return this.command;
     }
 
-    public void run(World var1) {
-        if (var1.isClient) {
+    public void run(World world) {
+        if (world.isClient) {
             this.successCount = 0;
         }
 
-        MinecraftServer var2 = MinecraftServer.getInstance();
-        if (var2 != null && var2.hasGameDirectory() && var2.areCommandBlocksEnabled()) {
-            CommandHandler var3 = var2.getCommandHandler();
+        MinecraftServer minecraftServer = MinecraftServer.getInstance();
+        if (minecraftServer != null && minecraftServer.hasGameDirectory() && minecraftServer.areCommandBlocksEnabled()) {
+            CommandHandler commandHandler = minecraftServer.getCommandHandler();
 
             try {
                 this.lastOutput = null;
-                this.successCount = var3.run(this, this.command);
-            } catch (Throwable var7) {
-                CrashReport var5 = CrashReport.of(var7, "Executing command block");
-                CrashReportCategory var6 = var5.addCategory("Command to be executed");
-                var6.add("Command", new CommandExecutor__49466204(this));
-                var6.add("Name", new CommandExecutor__98411100(this));
-                throw new CrashException(var5);
+                this.successCount = commandHandler.run(this, this.command);
+            } catch (Throwable throwable) {
+                CrashReport crashReport = CrashReport.of(throwable, "Executing command block");
+                CrashReportCategory crashReportCategory = crashReport.addCategory("Command to be executed");
+                crashReportCategory.add("Command", new Callable<String>() {
+                    public String call() throws Exception {
+                        return CommandExecutor.this.getCommand();
+                    }
+                });
+                crashReportCategory.add("Name", new Callable<String>() {
+                    public String call() throws Exception {
+                        return CommandExecutor.this.getName();
+                    }
+                });
+                throw new CrashException(crashReport);
             }
         } else {
             this.successCount = 0;
@@ -112,27 +120,27 @@ public abstract class CommandExecutor implements CommandSource {
         return new LiteralText(this.getName());
     }
 
-    public void setName(String var1) {
-        this.name = var1;
+    public void setName(String string) {
+        this.name = string;
     }
 
     @Override
-    public void sendMessage(Text var1) {
+    public void sendMessage(Text text) {
         if (this.trackOutput && this.getCommandSourceWorld() != null && !this.getCommandSourceWorld().isClient) {
-            this.lastOutput = new LiteralText("[" + DATE_FORMAT.format(new Date()) + "] ").append(var1);
+            this.lastOutput = new LiteralText("[" + DATE_FORMAT.format(new Date()) + "] ").append(text);
             this.markDirty();
         }
     }
 
     @Override
     public boolean sendCommandSuccessToOps() {
-        MinecraftServer var1 = MinecraftServer.getInstance();
-        return var1 == null || !var1.hasGameDirectory() || var1.worlds[0].getGameRules().getBoolean("commandBlockOutput");
+        MinecraftServer minecraftServer = MinecraftServer.getInstance();
+        return minecraftServer == null || !minecraftServer.hasGameDirectory() || minecraftServer.worlds[0].getGameRules().getBoolean("commandBlockOutput");
     }
 
     @Override
-    public void addResult(CommandResults__Type var1, int var2) {
-        this.results.add(this, var1, var2);
+    public void addResult(CommandResults.Type type, int i) {
+        this.results.add(this, type, i);
     }
 
     public abstract void markDirty();
@@ -143,25 +151,25 @@ public abstract class CommandExecutor implements CommandSource {
     @Environment(EnvType.CLIENT)
     public abstract void writeInfo(ByteBuf byteBuf);
 
-    public void setLastOutput(Text var1) {
-        this.lastOutput = var1;
+    public void setLastOutput(Text text) {
+        this.lastOutput = text;
     }
 
-    public void setTrackOutput(boolean var1) {
-        this.trackOutput = var1;
+    public void setTrackOutput(boolean bl) {
+        this.trackOutput = bl;
     }
 
     public boolean trackOutput() {
         return this.trackOutput;
     }
 
-    public boolean openScreen(PlayerEntity var1) {
-        if (!var1.abilities.creativeMode) {
+    public boolean openScreen(PlayerEntity playerEntity) {
+        if (!playerEntity.abilities.creativeMode) {
             return false;
         }
 
-        if (var1.getCommandSourceWorld().isClient) {
-            var1.openCommandBlockMenu(this);
+        if (playerEntity.getCommandSourceWorld().isClient) {
+            playerEntity.openCommandBlockMenu(this);
         }
 
         return true;

@@ -6,19 +6,19 @@ import net.minecraft.item.ItemStack;
 import net.minecraft.resource.Identifier;
 
 public class UnbreakingEnchantment extends Enchantment {
-    protected UnbreakingEnchantment(int var1, Identifier var2, int var3) {
-        super(var1, var2, var3, EnchantmentCategory.BREAKABLE);
+    protected UnbreakingEnchantment(int i, Identifier identifier, int j) {
+        super(i, identifier, j, EnchantmentCategory.BREAKABLE);
         this.setKey("durability");
     }
 
     @Override
-    public int getMinXpRequirement(int var1) {
-        return 5 + (var1 - 1) * 8;
+    public int getMinXpRequirement(int i) {
+        return 5 + (i - 1) * 8;
     }
 
     @Override
-    public int getMaxXpRequirement(int var1) {
-        return super.getMinXpRequirement(var1) + 50;
+    public int getMaxXpRequirement(int i) {
+        return super.getMinXpRequirement(i) + 50;
     }
 
     @Override
@@ -27,12 +27,12 @@ public class UnbreakingEnchantment extends Enchantment {
     }
 
     @Override
-    public boolean canEnchant(ItemStack var1) {
-        return var1.isDamageable() ? true : super.canEnchant(var1);
+    public boolean canEnchant(ItemStack itemStack) {
+        return itemStack.isDamageable() ? true : super.canEnchant(itemStack);
     }
 
-    public static boolean shouldReduceDamage(ItemStack var0, int var1, Random var2) {
-        return var0.getItem() instanceof ArmorItem && var2.nextFloat() < 0.6F ? false : var2.nextInt(var1 + 1) > 0;
+    public static boolean shouldReduceDamage(ItemStack itemStack, int i, Random random) {
+        return itemStack.getItem() instanceof ArmorItem && random.nextFloat() < 0.6F ? false : random.nextInt(i + 1) > 0;
     }
 }
 

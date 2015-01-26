@@ -2,6 +2,10 @@ package net.minecraft.server.network.handler;
 
 import com.google.common.base.Charsets;
 import com.mojang.authlib.GameProfile;
+import com.mojang.authlib.exceptions.AuthenticationUnavailableException;
+import io.netty.channel.ChannelFuture;
+import io.netty.channel.ChannelFutureListener;
+import java.math.BigInteger;
 import java.security.PrivateKey;
 import java.util.Arrays;
 import java.util.Random;
@@ -9,6 +13,7 @@ import java.util.UUID;
 import java.util.concurrent.atomic.AtomicInteger;
 import javax.crypto.SecretKey;
 import net.minecraft.network.Connection;
+import net.minecraft.network.encryption.EncryptionUtils;
 import net.minecraft.network.packet.c2s.login.HelloC2SPacket;
 import net.minecraft.network.packet.c2s.login.KeyC2SPacket;
 import net.minecraft.network.packet.s2c.login.CompressionThresholdS2CPacket;
@@ -31,27 +36,27 @@ public class ServerLoginNetworkHandler implements ServerLoginPacketHandler, Tick
     private final byte[] nonce = new byte[4];
     private final MinecraftServer server;
     public final Connection connection;
-    private ServerLoginNetworkHandler__Stage stage = ServerLoginNetworkHandler__Stage.HELLO;
+    private ServerLoginNetworkHandler.Stage stage = ServerLoginNetworkHandler.Stage.HELLO;
     private int ticks;
     private GameProfile profile;
     private String key = "";
     private SecretKey secretKey;
     private ServerPlayerEntity player;
 
-    public ServerLoginNetworkHandler(MinecraftServer var1, Connection var2) {
-        this.server = var1;
-        this.connection = var2;
+    public ServerLoginNetworkHandler(MinecraftServer minecraftServer, Connection connection) {
+        this.server = minecraftServer;
+        this.connection = connection;
         RANDOM.nextBytes(this.nonce);
     }
 
     @Override
     public void tick() {
-        if (this.stage == ServerLoginNetworkHandler__Stage.READY_TO_ACCEPT) {
+        if (this.stage == ServerLoginNetworkHandler.Stage.READY_TO_ACCEPT) {
             this.acceptLogin();
-        } else if (this.stage == ServerLoginNetworkHandler__Stage.DELAY_ACCEPT) {
-            ServerPlayerEntity var1 = this.server.getPlayerManager().get(this.profile.getId());
-            if (var1 == null) {
-                this.stage = ServerLoginNetworkHandler__Stage.READY_TO_ACCEPT;
+        } else if (this.stage == ServerLoginNetworkHandler.Stage.DELAY_ACCEPT) {
+            ServerPlayerEntity serverPlayerEntity = this.server.getPlayerManager().get(this.profile.getId());
+            if (serverPlayerEntity == null) {
+                this.stage = ServerLoginNetworkHandler.Stage.READY_TO_ACCEPT;
                 this.server.getPlayerManager().onLogin(this.connection, this.player);
                 this.player = null;
             }
@@ -62,14 +67,14 @@ public class ServerLoginNetworkHandler implements ServerLoginPacketHandler, Tick
         }
     }
 
-    public void disconnect(String var1) {
+    public void disconnect(String string) {
         try {
-            LOGGER.info("Disconnecting " + this.getConnectionInfo() + ": " + var1);
-            LiteralText var2 = new LiteralText(var1);
-            this.connection.send(new LoginFailS2CPacket(var2));
-            this.connection.disconnect(var2);
-        } catch (Exception var3) {
-            LOGGER.error("Error whilst disconnecting player", var3);
+            LOGGER.info("Disconnecting " + this.getConnectionInfo() + ": " + string);
+            LiteralText literalText = new LiteralText(string);
+            this.connection.send(new LoginFailS2CPacket(literalText));
+            this.connection.disconnect(literalText);
+        } catch (Exception exception) {
+            LOGGER.error("Error whilst disconnecting player", exception);
         }
     }
 
@@ -78,20 +83,28 @@ public class ServerLoginNetworkHandler implements ServerLoginPacketHandler, Tick
             this.profile = this.createFakeProfile(this.profile);
         }
 
-        String var1 = this.server.getPlayerManager().canLogin(this.connection.getAddress(), this.profile);
-        if (var1 != null) {
-            this.disconnect(var1);
+        String string = this.server.getPlayerManager().canLogin(this.connection.getAddress(), this.profile);
+        if (string != null) {
+            this.disconnect(string);
         } else {
-            this.stage = ServerLoginNetworkHandler__Stage.ACCEPTED;
+            this.stage = ServerLoginNetworkHandler.Stage.ACCEPTED;
             if (this.server.getNetworkCompressionThreshold() >= 0 && !this.connection.isLocal()) {
                 this.connection
-                    .send(new CompressionThresholdS2CPacket(this.server.getNetworkCompressionThreshold()), new ServerLoginNetworkHandler__99845901(this));
+                    .send(
+                        new CompressionThresholdS2CPacket(this.server.getNetworkCompressionThreshold()),
+                        new ChannelFutureListener() {
+                            public void operationComplete(ChannelFuture channelFuture) throws Exception {
+                                ServerLoginNetworkHandler.this.connection
+                                    .setCompressionThreshold(ServerLoginNetworkHandler.this.server.getNetworkCompressionThreshold());
+                            }
+                        }
+                    );
             }
 
             this.connection.send(new LoginSuccessS2CPacket(this.profile));
-            ServerPlayerEntity var2 = this.server.getPlayerManager().get(this.profile.getId());
-            if (var2 != null) {
-                this.stage = ServerLoginNetworkHandler__Stage.DELAY_ACCEPT;
+            ServerPlayerEntity serverPlayerEntity = this.server.getPlayerManager().get(this.profile.getId());
+            if (serverPlayerEntity != null) {
+                this.stage = ServerLoginNetworkHandler.Stage.DELAY_ACCEPT;
                 this.player = this.server.getPlayerManager().createForLogin(this.profile);
             } else {
                 this.server.getPlayerManager().onLogin(this.connection, this.server.getPlayerManager().createForLogin(this.profile));
@@ -100,8 +113,8 @@ public class ServerLoginNetworkHandler implements ServerLoginPacketHandler, Tick
     }
 
     @Override
-    public void onDisconnect(Text var1) {
-        LOGGER.info(this.getConnectionInfo() + " lost connection: " + var1.getString());
+    public void onDisconnect(Text text) {
+        LOGGER.info(this.getConnectionInfo() + " lost connection: " + text.getString());
     }
 
     public String getConnectionInfo() {
@@ -111,34 +124,90 @@ public class ServerLoginNetworkHandler implements ServerLoginPacketHandler, Tick
     }
 
     @Override
-    public void handleHello(HelloC2SPacket var1) {
-        Validate.validState(this.stage == ServerLoginNetworkHandler__Stage.HELLO, "Unexpected hello packet");
-        this.profile = var1.getProfile();
+    public void handleHello(HelloC2SPacket helloC2SPacket) {
+        Validate.validState(this.stage == ServerLoginNetworkHandler.Stage.HELLO, "Unexpected hello packet");
+        this.profile = helloC2SPacket.getProfile();
         if (this.server.isOnlineMode() && !this.connection.isLocal()) {
-            this.stage = ServerLoginNetworkHandler__Stage.KEY;
+            this.stage = ServerLoginNetworkHandler.Stage.KEY;
             this.connection.send(new HelloS2CPacket(this.key, this.server.getKeyPair().getPublic(), this.nonce));
         } else {
-            this.stage = ServerLoginNetworkHandler__Stage.READY_TO_ACCEPT;
+            this.stage = ServerLoginNetworkHandler.Stage.READY_TO_ACCEPT;
         }
     }
 
     @Override
-    public void handleKey(KeyC2SPacket var1) {
-        Validate.validState(this.stage == ServerLoginNetworkHandler__Stage.KEY, "Unexpected key packet");
-        PrivateKey var2 = this.server.getKeyPair().getPrivate();
-        if (!Arrays.equals(this.nonce, var1.getNonce(var2))) {
+    public void handleKey(KeyC2SPacket keyC2SPacket) {
+        Validate.validState(this.stage == ServerLoginNetworkHandler.Stage.KEY, "Unexpected key packet");
+        PrivateKey privateKey = this.server.getKeyPair().getPrivate();
+        if (!Arrays.equals(this.nonce, keyC2SPacket.getNonce(privateKey))) {
             throw new IllegalStateException("Invalid nonce!");
         }
 
-        this.secretKey = var1.getSecretKey(var2);
-        this.stage = ServerLoginNetworkHandler__Stage.AUTHENTICATING;
+        this.secretKey = keyC2SPacket.getSecretKey(privateKey);
+        this.stage = ServerLoginNetworkHandler.Stage.AUTHENTICATING;
         this.connection.setupEncryption(this.secretKey);
-        new ServerLoginNetworkHandler__15575233(this, "User Authenticator #" + authenticatorThreadId.incrementAndGet()).start();
+        (new Thread("User Authenticator #" + authenticatorThreadId.incrementAndGet()) {
+                @Override
+                public void run() {
+                    GameProfile gameProfile = ServerLoginNetworkHandler.this.profile;
+
+                    try {
+                        String string = new BigInteger(
+                                EncryptionUtils.digest(
+                                    ServerLoginNetworkHandler.this.key,
+                                    ServerLoginNetworkHandler.this.server.getKeyPair().getPublic(),
+                                    ServerLoginNetworkHandler.this.secretKey
+                                )
+                            )
+                            .toString(16);
+                        ServerLoginNetworkHandler.this.profile = ServerLoginNetworkHandler.this.server
+                            .getSessionService()
+                            .hasJoinedServer(new GameProfile(null, gameProfile.getName()), string);
+                        if (ServerLoginNetworkHandler.this.profile != null) {
+                            ServerLoginNetworkHandler.LOGGER
+                                .info(
+                                    "UUID of player "
+                                        + ServerLoginNetworkHandler.this.profile.getName()
+                                        + " is "
+                                        + ServerLoginNetworkHandler.this.profile.getId()
+                                );
+                            ServerLoginNetworkHandler.this.stage = ServerLoginNetworkHandler.Stage.READY_TO_ACCEPT;
+                        } else if (ServerLoginNetworkHandler.this.server.isSingleplayer()) {
+                            ServerLoginNetworkHandler.LOGGER.warn("Failed to verify username but will let them in anyway!");
+                            ServerLoginNetworkHandler.this.profile = ServerLoginNetworkHandler.this.createFakeProfile(gameProfile);
+                            ServerLoginNetworkHandler.this.stage = ServerLoginNetworkHandler.Stage.READY_TO_ACCEPT;
+                        } else {
+                            ServerLoginNetworkHandler.this.disconnect("Failed to verify username!");
+                            ServerLoginNetworkHandler.LOGGER
+                                .error("Username '" + ServerLoginNetworkHandler.this.profile.getName() + "' tried to join with an invalid session");
+                        }
+                    } catch (AuthenticationUnavailableException authenticationUnavailableException) {
+                        if (ServerLoginNetworkHandler.this.server.isSingleplayer()) {
+                            ServerLoginNetworkHandler.LOGGER.warn("Authentication servers are down but will let them in anyway!");
+                            ServerLoginNetworkHandler.this.profile = ServerLoginNetworkHandler.this.createFakeProfile(gameProfile);
+                            ServerLoginNetworkHandler.this.stage = ServerLoginNetworkHandler.Stage.READY_TO_ACCEPT;
+                        } else {
+                            ServerLoginNetworkHandler.this.disconnect("Authentication servers are down. Please try again later, sorry!");
+                            ServerLoginNetworkHandler.LOGGER.error("Couldn't verify username because servers are unavailable");
+                        }
+                    }
+                }
+            })
+            .start();
     }
 
-    protected GameProfile createFakeProfile(GameProfile var1) {
-        UUID var2 = UUID.nameUUIDFromBytes(("OfflinePlayer:" + var1.getName()).getBytes(Charsets.UTF_8));
-        return new GameProfile(var2, var1.getName());
+    protected GameProfile createFakeProfile(GameProfile gameProfile) {
+        UUID uUID = UUID.nameUUIDFromBytes(("OfflinePlayer:" + gameProfile.getName()).getBytes(Charsets.UTF_8));
+        return new GameProfile(uUID, gameProfile.getName());
+    }
+
+    enum Stage {
+        HELLO,
+        KEY,
+        AUTHENTICATING,
+        READY_TO_ACCEPT,
+        DELAY_ACCEPT,
+        ACCEPTED;
     }
 }
 

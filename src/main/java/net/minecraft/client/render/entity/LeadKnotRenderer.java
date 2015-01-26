@@ -8,29 +8,29 @@ import net.minecraft.entity.decoration.LeadKnotEntity;
 import net.minecraft.resource.Identifier;
 
 @Environment(EnvType.CLIENT)
-public class LeadKnotRenderer extends EntityRenderer {
+public class LeadKnotRenderer extends EntityRenderer<LeadKnotEntity> {
     private static final Identifier LEAD_KNOT_LOCATION = new Identifier("textures/entity/lead_knot.png");
     private LeashModel model = new LeashModel();
 
-    public LeadKnotRenderer(EntityRenderDispatcher var1) {
-        super(var1);
+    public LeadKnotRenderer(EntityRenderDispatcher entityRenderDispatcher) {
+        super(entityRenderDispatcher);
     }
 
-    public void render(LeadKnotEntity var1, double var2, double var4, double var6, float var8, float var9) {
+    public void render(LeadKnotEntity leadKnotEntity, double d, double e, double f, float g, float h) {
         GlStateManager.pushMatrix();
         GlStateManager.disableCull();
-        GlStateManager.translatef((float)var2, (float)var4, (float)var6);
-        float var10 = 0.0625F;
+        GlStateManager.translatef((float)d, (float)e, (float)f);
+        float i = 0.0625F;
         GlStateManager.enableRescaleNormal();
         GlStateManager.scalef(-1.0F, -1.0F, 1.0F);
         GlStateManager.enableAlphaTest();
-        this.bindTexture(var1);
-        this.model.render(var1, 0.0F, 0.0F, 0.0F, 0.0F, 0.0F, var10);
+        this.bindTexture(leadKnotEntity);
+        this.model.render(leadKnotEntity, 0.0F, 0.0F, 0.0F, 0.0F, 0.0F, i);
         GlStateManager.popMatrix();
-        super.render(var1, var2, var4, var6, var8, var9);
+        super.render(leadKnotEntity, d, e, f, g, h);
     }
 
-    protected Identifier getTextureLocation(LeadKnotEntity var1) {
+    protected Identifier getTextureLocation(LeadKnotEntity leadKnotEntity) {
         return LEAD_KNOT_LOCATION;
     }
 }

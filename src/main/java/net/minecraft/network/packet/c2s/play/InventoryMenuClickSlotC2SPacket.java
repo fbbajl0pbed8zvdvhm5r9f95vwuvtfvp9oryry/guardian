@@ -1,5 +1,6 @@
 package net.minecraft.network.packet.c2s.play;
 
+import java.io.IOException;
 import net.fabricmc.api.EnvType;
 import net.fabricmc.api.Environment;
 import net.minecraft.item.ItemStack;
@@ -7,7 +8,7 @@ import net.minecraft.network.PacketByteBuf;
 import net.minecraft.network.packet.Packet;
 import net.minecraft.server.network.handler.ServerPlayPacketHandler;
 
-public class InventoryMenuClickSlotC2SPacket implements Packet {
+public class InventoryMenuClickSlotC2SPacket implements Packet<ServerPlayPacketHandler> {
     private int menuId;
     private int slot;
     private int clickData;
@@ -19,37 +20,37 @@ public class InventoryMenuClickSlotC2SPacket implements Packet {
     }
 
     @Environment(EnvType.CLIENT)
-    public InventoryMenuClickSlotC2SPacket(int var1, int var2, int var3, int var4, ItemStack var5, short var6) {
-        this.menuId = var1;
-        this.slot = var2;
-        this.clickData = var3;
-        this.item = var5 != null ? var5.copy() : null;
-        this.interactionId = var6;
-        this.action = var4;
+    public InventoryMenuClickSlotC2SPacket(int i, int j, int k, int l, ItemStack itemStack, short s) {
+        this.menuId = i;
+        this.slot = j;
+        this.clickData = k;
+        this.item = itemStack != null ? itemStack.copy() : null;
+        this.interactionId = s;
+        this.action = l;
     }
 
-    public void handle(ServerPlayPacketHandler var1) {
-        var1.handleInventoryMenuClickSlot(this);
-    }
-
-    @Override
-    public void read(PacketByteBuf var1) {
-        this.menuId = var1.readByte();
-        this.slot = var1.readShort();
-        this.clickData = var1.readByte();
-        this.interactionId = var1.readShort();
-        this.action = var1.readByte();
-        this.item = var1.readItem();
+    public void handle(ServerPlayPacketHandler serverPlayPacketHandler) {
+        serverPlayPacketHandler.handleInventoryMenuClickSlot(this);
     }
 
     @Override
-    public void write(PacketByteBuf var1) {
-        var1.writeByte(this.menuId);
-        var1.writeShort(this.slot);
-        var1.writeByte(this.clickData);
-        var1.writeShort(this.interactionId);
-        var1.writeByte(this.action);
-        var1.writeItem(this.item);
+    public void read(PacketByteBuf packetByteBuf) throws IOException {
+        this.menuId = packetByteBuf.readByte();
+        this.slot = packetByteBuf.readShort();
+        this.clickData = packetByteBuf.readByte();
+        this.interactionId = packetByteBuf.readShort();
+        this.action = packetByteBuf.readByte();
+        this.item = packetByteBuf.readItem();
+    }
+
+    @Override
+    public void write(PacketByteBuf packetByteBuf) throws IOException {
+        packetByteBuf.writeByte(this.menuId);
+        packetByteBuf.writeShort(this.slot);
+        packetByteBuf.writeByte(this.clickData);
+        packetByteBuf.writeShort(this.interactionId);
+        packetByteBuf.writeByte(this.action);
+        packetByteBuf.writeItem(this.item);
     }
 
     public int getMenuId() {

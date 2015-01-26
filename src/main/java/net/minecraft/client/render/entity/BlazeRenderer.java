@@ -7,14 +7,14 @@ import net.minecraft.entity.living.mob.monster.BlazeEntity;
 import net.minecraft.resource.Identifier;
 
 @Environment(EnvType.CLIENT)
-public class BlazeRenderer extends MobRenderer {
+public class BlazeRenderer extends MobRenderer<BlazeEntity> {
     private static final Identifier BLAZE_LOCATION = new Identifier("textures/entity/blaze.png");
 
-    public BlazeRenderer(EntityRenderDispatcher var1) {
-        super(var1, new BlazeModel(), 0.5F);
+    public BlazeRenderer(EntityRenderDispatcher entityRenderDispatcher) {
+        super(entityRenderDispatcher, new BlazeModel(), 0.5F);
     }
 
-    protected Identifier getTextureLocation(BlazeEntity var1) {
+    protected Identifier getTextureLocation(BlazeEntity blazeEntity) {
         return BLAZE_LOCATION;
     }
 }

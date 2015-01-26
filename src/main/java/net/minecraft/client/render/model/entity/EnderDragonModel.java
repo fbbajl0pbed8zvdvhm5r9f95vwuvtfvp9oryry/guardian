@@ -25,7 +25,7 @@ public class EnderDragonModel extends Model {
     private ModelPart wingTip;
     private float tickDelta;
 
-    public EnderDragonModel(float var1) {
+    public EnderDragonModel(float f) {
         this.textureWidth = 256;
         this.textureHeight = 256;
         this.setTexturePos("body.body", 0, 0);
@@ -47,18 +47,18 @@ public class EnderDragonModel extends Model {
         this.setTexturePos("head.scale", 0, 0);
         this.setTexturePos("neck.scale", 48, 0);
         this.setTexturePos("head.nostril", 112, 0);
-        float var2 = -16.0F;
+        float g = -16.0F;
         this.head = new ModelPart(this, "head");
-        this.head.addBox("upperlip", -6.0F, -1.0F, -8.0F + var2, 12, 5, 16);
-        this.head.addBox("upperhead", -8.0F, -8.0F, 6.0F + var2, 16, 16, 16);
+        this.head.addBox("upperlip", -6.0F, -1.0F, -8.0F + g, 12, 5, 16);
+        this.head.addBox("upperhead", -8.0F, -8.0F, 6.0F + g, 16, 16, 16);
         this.head.flipped = true;
-        this.head.addBox("scale", -5.0F, -12.0F, 12.0F + var2, 2, 4, 6);
-        this.head.addBox("nostril", -5.0F, -3.0F, -6.0F + var2, 2, 2, 4);
+        this.head.addBox("scale", -5.0F, -12.0F, 12.0F + g, 2, 4, 6);
+        this.head.addBox("nostril", -5.0F, -3.0F, -6.0F + g, 2, 2, 4);
         this.head.flipped = false;
-        this.head.addBox("scale", 3.0F, -12.0F, 12.0F + var2, 2, 4, 6);
-        this.head.addBox("nostril", 3.0F, -3.0F, -6.0F + var2, 2, 2, 4);
+        this.head.addBox("scale", 3.0F, -12.0F, 12.0F + g, 2, 4, 6);
+        this.head.addBox("nostril", 3.0F, -3.0F, -6.0F + g, 2, 2, 4);
         this.jaw = new ModelPart(this, "jaw");
-        this.jaw.setPos(0.0F, 4.0F, 8.0F + var2);
+        this.jaw.setPos(0.0F, 4.0F, 8.0F + g);
         this.jaw.addBox("jaw", -6.0F, 0.0F, -16.0F, 12, 4, 16);
         this.head.addChild(this.jaw);
         this.neck = new ModelPart(this, "neck");
@@ -104,78 +104,80 @@ public class EnderDragonModel extends Model {
     }
 
     @Override
-    public void prepare(LivingEntity var1, float var2, float var3, float var4) {
-        this.tickDelta = var4;
+    public void prepare(LivingEntity livingEntity, float f, float g, float h) {
+        this.tickDelta = h;
     }
 
     @Override
-    public void render(Entity var1, float var2, float var3, float var4, float var5, float var6, float var7) {
+    public void render(Entity entity, float f, float g, float h, float i, float j, float k) {
         GlStateManager.pushMatrix();
-        EnderDragonEntity var8 = (EnderDragonEntity)var1;
-        float var9 = var8.lastWingPosition + (var8.wingPosition - var8.lastWingPosition) * this.tickDelta;
-        this.jaw.rotationX = (float)(Math.sin(var9 * (float) Math.PI * 2.0F) + 1.0) * 0.2F;
-        float var10 = (float)(Math.sin(var9 * (float) Math.PI * 2.0F - 1.0F) + 1.0);
-        var10 = (var10 * var10 * 1.0F + var10 * 2.0F) * 0.05F;
-        GlStateManager.translatef(0.0F, var10 - 2.0F, -3.0F);
-        GlStateManager.rotatef(var10 * 2.0F, 1.0F, 0.0F, 0.0F);
-        float var11 = -30.0F;
-        float var13 = 0.0F;
-        float var14 = 1.5F;
-        double[] var15 = var8.getSegmentProperties(6, this.tickDelta);
-        float var16 = this.tickRotation(var8.getSegmentProperties(5, this.tickDelta)[0] - var8.getSegmentProperties(10, this.tickDelta)[0]);
-        float var17 = this.tickRotation(var8.getSegmentProperties(5, this.tickDelta)[0] + var16 / 2.0F);
-        var11 += 2.0F;
-        float var18 = var9 * (float) Math.PI * 2.0F;
-        var11 = 20.0F;
-        float var12 = -12.0F;
+        EnderDragonEntity enderDragonEntity = (EnderDragonEntity)entity;
+        float l = enderDragonEntity.lastWingPosition + (enderDragonEntity.wingPosition - enderDragonEntity.lastWingPosition) * this.tickDelta;
+        this.jaw.rotationX = (float)(Math.sin(l * (float) Math.PI * 2.0F) + 1.0) * 0.2F;
+        float m = (float)(Math.sin(l * (float) Math.PI * 2.0F - 1.0F) + 1.0);
+        m = (m * m * 1.0F + m * 2.0F) * 0.05F;
+        GlStateManager.translatef(0.0F, m - 2.0F, -3.0F);
+        GlStateManager.rotatef(m * 2.0F, 1.0F, 0.0F, 0.0F);
+        float n = -30.0F;
+        float o = 0.0F;
+        float p = 1.5F;
+        double[] ds = enderDragonEntity.getSegmentProperties(6, this.tickDelta);
+        float q = this.tickRotation(
+            enderDragonEntity.getSegmentProperties(5, this.tickDelta)[0] - enderDragonEntity.getSegmentProperties(10, this.tickDelta)[0]
+        );
+        float r = this.tickRotation(enderDragonEntity.getSegmentProperties(5, this.tickDelta)[0] + q / 2.0F);
+        n += 2.0F;
+        float s = l * (float) Math.PI * 2.0F;
+        n = 20.0F;
+        float t = -12.0F;
 
-        for (int var19 = 0; var19 < 5; var19++) {
-            double[] var20 = var8.getSegmentProperties(5 - var19, this.tickDelta);
-            float var21 = (float)Math.cos(var19 * 0.45F + var18) * 0.15F;
-            this.neck.rotationY = this.tickRotation(var20[0] - var15[0]) * (float) Math.PI / 180.0F * var14;
-            this.neck.rotationX = var21 + (float)(var20[1] - var15[1]) * (float) Math.PI / 180.0F * var14 * 5.0F;
-            this.neck.rotationZ = -this.tickRotation(var20[0] - var17) * (float) Math.PI / 180.0F * var14;
-            this.neck.y = var11;
-            this.neck.z = var12;
-            this.neck.x = var13;
-            var11 = (float)(var11 + Math.sin(this.neck.rotationX) * 10.0);
-            var12 = (float)(var12 - Math.cos(this.neck.rotationY) * Math.cos(this.neck.rotationX) * 10.0);
-            var13 = (float)(var13 - Math.sin(this.neck.rotationY) * Math.cos(this.neck.rotationX) * 10.0);
-            this.neck.render(var7);
+        for (int u = 0; u < 5; u++) {
+            double[] es = enderDragonEntity.getSegmentProperties(5 - u, this.tickDelta);
+            float v = (float)Math.cos(u * 0.45F + s) * 0.15F;
+            this.neck.rotationY = this.tickRotation(es[0] - ds[0]) * (float) Math.PI / 180.0F * p;
+            this.neck.rotationX = v + (float)(es[1] - ds[1]) * (float) Math.PI / 180.0F * p * 5.0F;
+            this.neck.rotationZ = -this.tickRotation(es[0] - r) * (float) Math.PI / 180.0F * p;
+            this.neck.y = n;
+            this.neck.z = t;
+            this.neck.x = o;
+            n = (float)(n + Math.sin(this.neck.rotationX) * 10.0);
+            t = (float)(t - Math.cos(this.neck.rotationY) * Math.cos(this.neck.rotationX) * 10.0);
+            o = (float)(o - Math.sin(this.neck.rotationY) * Math.cos(this.neck.rotationX) * 10.0);
+            this.neck.render(k);
         }
 
-        this.head.y = var11;
-        this.head.z = var12;
-        this.head.x = var13;
-        double[] var30 = var8.getSegmentProperties(0, this.tickDelta);
-        this.head.rotationY = this.tickRotation(var30[0] - var15[0]) * (float) Math.PI / 180.0F * 1.0F;
-        this.head.rotationZ = -this.tickRotation(var30[0] - var17) * (float) Math.PI / 180.0F * 1.0F;
-        this.head.render(var7);
+        this.head.y = n;
+        this.head.z = t;
+        this.head.x = o;
+        double[] fs = enderDragonEntity.getSegmentProperties(0, this.tickDelta);
+        this.head.rotationY = this.tickRotation(fs[0] - ds[0]) * (float) Math.PI / 180.0F * 1.0F;
+        this.head.rotationZ = -this.tickRotation(fs[0] - r) * (float) Math.PI / 180.0F * 1.0F;
+        this.head.render(k);
         GlStateManager.pushMatrix();
         GlStateManager.translatef(0.0F, 1.0F, 0.0F);
-        GlStateManager.rotatef(-var16 * var14 * 1.0F, 0.0F, 0.0F, 1.0F);
+        GlStateManager.rotatef(-q * p * 1.0F, 0.0F, 0.0F, 1.0F);
         GlStateManager.translatef(0.0F, -1.0F, 0.0F);
         this.body.rotationZ = 0.0F;
-        this.body.render(var7);
+        this.body.render(k);
 
-        for (int var32 = 0; var32 < 2; var32++) {
+        for (int w = 0; w < 2; w++) {
             GlStateManager.enableCull();
-            float var34 = var9 * (float) Math.PI * 2.0F;
-            this.wing.rotationX = 0.125F - (float)Math.cos(var34) * 0.2F;
+            float x = l * (float) Math.PI * 2.0F;
+            this.wing.rotationX = 0.125F - (float)Math.cos(x) * 0.2F;
             this.wing.rotationY = 0.25F;
-            this.wing.rotationZ = (float)(Math.sin(var34) + 0.125) * 0.8F;
-            this.wingTip.rotationZ = -((float)(Math.sin(var34 + 2.0F) + 0.5)) * 0.75F;
-            this.rearLeg.rotationX = 1.0F + var10 * 0.1F;
-            this.rearLegTip.rotationX = 0.5F + var10 * 0.1F;
-            this.rearFoot.rotationX = 0.75F + var10 * 0.1F;
-            this.frontLeg.rotationX = 1.3F + var10 * 0.1F;
-            this.frontLegTip.rotationX = -0.5F - var10 * 0.1F;
-            this.frontFoot.rotationX = 0.75F + var10 * 0.1F;
-            this.wing.render(var7);
-            this.frontLeg.render(var7);
-            this.rearLeg.render(var7);
+            this.wing.rotationZ = (float)(Math.sin(x) + 0.125) * 0.8F;
+            this.wingTip.rotationZ = -((float)(Math.sin(x + 2.0F) + 0.5)) * 0.75F;
+            this.rearLeg.rotationX = 1.0F + m * 0.1F;
+            this.rearLegTip.rotationX = 0.5F + m * 0.1F;
+            this.rearFoot.rotationX = 0.75F + m * 0.1F;
+            this.frontLeg.rotationX = 1.3F + m * 0.1F;
+            this.frontLegTip.rotationX = -0.5F - m * 0.1F;
+            this.frontFoot.rotationX = 0.75F + m * 0.1F;
+            this.wing.render(k);
+            this.frontLeg.render(k);
+            this.rearLeg.render(k);
             GlStateManager.scalef(-1.0F, 1.0F, 1.0F);
-            if (var32 == 0) {
+            if (w == 0) {
                 GlStateManager.cullFace(1028);
             }
         }
@@ -183,41 +185,41 @@ public class EnderDragonModel extends Model {
         GlStateManager.popMatrix();
         GlStateManager.cullFace(1029);
         GlStateManager.disableCull();
-        float var33 = -((float)Math.sin(var9 * (float) Math.PI * 2.0F)) * 0.0F;
-        var18 = var9 * (float) Math.PI * 2.0F;
-        var11 = 10.0F;
-        var12 = 60.0F;
-        var13 = 0.0F;
-        var15 = var8.getSegmentProperties(11, this.tickDelta);
+        float y = -((float)Math.sin(l * (float) Math.PI * 2.0F)) * 0.0F;
+        s = l * (float) Math.PI * 2.0F;
+        n = 10.0F;
+        t = 60.0F;
+        o = 0.0F;
+        ds = enderDragonEntity.getSegmentProperties(11, this.tickDelta);
 
-        for (int var35 = 0; var35 < 12; var35++) {
-            var30 = var8.getSegmentProperties(12 + var35, this.tickDelta);
-            var33 = (float)(var33 + Math.sin(var35 * 0.45F + var18) * 0.05F);
-            this.neck.rotationY = (this.tickRotation(var30[0] - var15[0]) * var14 + 180.0F) * (float) Math.PI / 180.0F;
-            this.neck.rotationX = var33 + (float)(var30[1] - var15[1]) * (float) Math.PI / 180.0F * var14 * 5.0F;
-            this.neck.rotationZ = this.tickRotation(var30[0] - var17) * (float) Math.PI / 180.0F * var14;
-            this.neck.y = var11;
-            this.neck.z = var12;
-            this.neck.x = var13;
-            var11 = (float)(var11 + Math.sin(this.neck.rotationX) * 10.0);
-            var12 = (float)(var12 - Math.cos(this.neck.rotationY) * Math.cos(this.neck.rotationX) * 10.0);
-            var13 = (float)(var13 - Math.sin(this.neck.rotationY) * Math.cos(this.neck.rotationX) * 10.0);
-            this.neck.render(var7);
+        for (int z = 0; z < 12; z++) {
+            fs = enderDragonEntity.getSegmentProperties(12 + z, this.tickDelta);
+            y = (float)(y + Math.sin(z * 0.45F + s) * 0.05F);
+            this.neck.rotationY = (this.tickRotation(fs[0] - ds[0]) * p + 180.0F) * (float) Math.PI / 180.0F;
+            this.neck.rotationX = y + (float)(fs[1] - ds[1]) * (float) Math.PI / 180.0F * p * 5.0F;
+            this.neck.rotationZ = this.tickRotation(fs[0] - r) * (float) Math.PI / 180.0F * p;
+            this.neck.y = n;
+            this.neck.z = t;
+            this.neck.x = o;
+            n = (float)(n + Math.sin(this.neck.rotationX) * 10.0);
+            t = (float)(t - Math.cos(this.neck.rotationY) * Math.cos(this.neck.rotationX) * 10.0);
+            o = (float)(o - Math.sin(this.neck.rotationY) * Math.cos(this.neck.rotationX) * 10.0);
+            this.neck.render(k);
         }
 
         GlStateManager.popMatrix();
     }
 
-    private float tickRotation(double var1) {
-        while (var1 >= 180.0) {
-            var1 -= 360.0;
+    private float tickRotation(double d) {
+        while (d >= 180.0) {
+            d -= 360.0;
         }
 
-        while (var1 < -180.0) {
-            var1 += 360.0;
+        while (d < -180.0) {
+            d += 360.0;
         }
 
-        return (float)var1;
+        return (float)d;
     }
 }
 

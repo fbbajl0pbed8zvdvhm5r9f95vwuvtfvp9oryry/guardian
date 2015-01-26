@@ -12,21 +12,21 @@ public class HugeExplosionParticle extends Particle {
     private int age;
     private int maxAge = 8;
 
-    protected HugeExplosionParticle(World var1, double var2, double var4, double var6, double var8, double var10, double var12) {
-        super(var1, var2, var4, var6, 0.0, 0.0, 0.0);
+    protected HugeExplosionParticle(World world, double d, double e, double f, double g, double h, double i) {
+        super(world, d, e, f, 0.0, 0.0, 0.0);
     }
 
     @Override
-    public void render(BufferBuilder var1, Entity var2, float var3, float var4, float var5, float var6, float var7, float var8) {
+    public void render(BufferBuilder bufferBuilder, Entity entity, float f, float g, float h, float i, float j, float k) {
     }
 
     @Override
     public void tick() {
-        for (int var1 = 0; var1 < 6; var1++) {
-            double var2 = this.x + (this.random.nextDouble() - this.random.nextDouble()) * 4.0;
-            double var4 = this.y + (this.random.nextDouble() - this.random.nextDouble()) * 4.0;
-            double var6 = this.z + (this.random.nextDouble() - this.random.nextDouble()) * 4.0;
-            this.world.addParticle(ParticleType.EXPLOSION_LARGE, var2, var4, var6, (float)this.age / this.maxAge, 0.0, 0.0);
+        for (int i = 0; i < 6; i++) {
+            double d = this.x + (this.random.nextDouble() - this.random.nextDouble()) * 4.0;
+            double e = this.y + (this.random.nextDouble() - this.random.nextDouble()) * 4.0;
+            double f = this.z + (this.random.nextDouble() - this.random.nextDouble()) * 4.0;
+            this.world.addParticle(ParticleType.EXPLOSION_LARGE, d, e, f, (float)this.age / this.maxAge, 0.0, 0.0);
         }
 
         this.age++;
@@ -38,6 +38,14 @@ public class HugeExplosionParticle extends Particle {
     @Override
     public int getAtlasType() {
         return 1;
+    }
+
+    @Environment(EnvType.CLIENT)
+    public static class Factory implements ParticleFactory {
+        @Override
+        public Particle create(int i, World world, double d, double e, double f, double g, double h, double j, int... is) {
+            return new HugeExplosionParticle(world, d, e, f, g, h, j);
+        }
     }
 }
 

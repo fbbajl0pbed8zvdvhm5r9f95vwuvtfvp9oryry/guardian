@@ -1,9 +1,11 @@
 package net.minecraft.world.village;
 
 import com.google.common.collect.Lists;
+import com.mojang.authlib.GameProfile;
 import java.util.Iterator;
 import java.util.List;
 import java.util.TreeMap;
+import java.util.UUID;
 import net.minecraft.block.Block;
 import net.minecraft.block.DoorBlock;
 import net.minecraft.block.material.Material;
@@ -13,6 +15,8 @@ import net.minecraft.entity.living.mob.passive.VillagerEntity;
 import net.minecraft.entity.living.player.PlayerEntity;
 import net.minecraft.nbt.NbtCompound;
 import net.minecraft.nbt.NbtList;
+import net.minecraft.server.GameProfileCache;
+import net.minecraft.server.MinecraftServer;
 import net.minecraft.util.math.BlockPos;
 import net.minecraft.util.math.Box;
 import net.minecraft.util.math.MathHelper;
@@ -21,7 +25,7 @@ import net.minecraft.world.World;
 
 public class Village {
     private World world;
-    private final List doors = Lists.newArrayList();
+    private final List<VillageDoor> doors = Lists.newArrayList();
     private BlockPos combinedDoorPositions = BlockPos.ORIGIN;
     private BlockPos center = BlockPos.ORIGIN;
     private int radius;
@@ -29,68 +33,68 @@ public class Village {
     private int ticks;
     private int populationSize;
     private int lastMatingTicks;
-    private TreeMap playerReputations = new TreeMap();
-    private List attackers = Lists.newArrayList();
+    private TreeMap<String, Integer> playerReputations = new TreeMap<>();
+    private List<Village.Attacker> attackers = Lists.newArrayList();
     private int golems;
 
     public Village() {
     }
 
-    public Village(World var1) {
-        this.world = var1;
+    public Village(World world) {
+        this.world = world;
     }
 
-    public void setWorld(World var1) {
-        this.world = var1;
+    public void setWorld(World world) {
+        this.world = world;
     }
 
-    public void tick(int var1) {
-        this.ticks = var1;
+    public void tick(int i) {
+        this.ticks = i;
         this.removeInvalidDoors();
         this.cleanUpAttackers();
-        if (var1 % 20 == 0) {
+        if (i % 20 == 0) {
             this.updatePopulationSize();
         }
 
-        if (var1 % 30 == 0) {
+        if (i % 30 == 0) {
             this.updateIronGolemCount();
         }
 
-        int var2 = this.populationSize / 10;
-        if (this.golems < var2 && this.doors.size() > 20 && this.world.random.nextInt(7000) == 0) {
-            Vec3d var3 = this.getSpawnPosForIronGolem(this.center, 2, 4, 2);
-            if (var3 != null) {
-                IronGolemEntity var4 = new IronGolemEntity(this.world);
-                var4.setPosition(var3.x, var3.y, var3.z);
-                this.world.addEntity(var4);
+        int j = this.populationSize / 10;
+        if (this.golems < j && this.doors.size() > 20 && this.world.random.nextInt(7000) == 0) {
+            Vec3d vec3d = this.getSpawnPosForIronGolem(this.center, 2, 4, 2);
+            if (vec3d != null) {
+                IronGolemEntity ironGolemEntity = new IronGolemEntity(this.world);
+                ironGolemEntity.setPosition(vec3d.x, vec3d.y, vec3d.z);
+                this.world.addEntity(ironGolemEntity);
                 this.golems++;
             }
         }
     }
 
-    private Vec3d getSpawnPosForIronGolem(BlockPos var1, int var2, int var3, int var4) {
-        for (int var5 = 0; var5 < 10; var5++) {
-            BlockPos var6 = var1.add(this.world.random.nextInt(16) - 8, this.world.random.nextInt(6) - 3, this.world.random.nextInt(16) - 8);
-            if (this.contains(var6) && this.canIronGolemSpawn(new BlockPos(var2, var3, var4), var6)) {
-                return new Vec3d(var6.getX(), var6.getY(), var6.getZ());
+    private Vec3d getSpawnPosForIronGolem(BlockPos blockPos, int i, int j, int k) {
+        for (int l = 0; l < 10; l++) {
+            BlockPos blockPos2 = blockPos.add(this.world.random.nextInt(16) - 8, this.world.random.nextInt(6) - 3, this.world.random.nextInt(16) - 8);
+            if (this.contains(blockPos2) && this.canIronGolemSpawn(new BlockPos(i, j, k), blockPos2)) {
+                return new Vec3d(blockPos2.getX(), blockPos2.getY(), blockPos2.getZ());
             }
         }
 
         return null;
     }
 
-    private boolean canIronGolemSpawn(BlockPos var1, BlockPos var2) {
-        if (!World.hasSolidTop(this.world, var2.down())) {
+    private boolean canIronGolemSpawn(BlockPos blockPos, BlockPos blockPos2) {
+        if (!World.hasSolidTop(this.world, blockPos2.down())) {
             return false;
         }
 
-        int var3 = var2.getX() - var1.getX() / 2;
-        int var4 = var2.getZ() - var1.getZ() / 2;
+        int i = blockPos2.getX() - blockPos.getX() / 2;
+        int j = blockPos2.getZ() - blockPos.getZ() / 2;
 
-        for (int var5 = var3; var5 < var3 + var1.getX(); var5++) {
-            for (int var6 = var2.getY(); var6 < var2.getY() + var1.getY(); var6++) {
-                for (int var7 = var4; var7 < var4 + var1.getZ(); var7++) {
-                    if (this.world.getBlockState(new BlockPos(var5, var6, var7)).getBlock().isSolid()) {
+        for (int k = i; k < i + blockPos.getX(); k++) {
+            for (int l = blockPos2.getY(); l < blockPos2.getY() + blockPos.getY(); l++) {
+                for (int m = j; m < j + blockPos.getZ(); m++) {
+                    if (this.world.getBlockState(new BlockPos(k, l, m)).getBlock().isSolid()) {
                         return false;
                     }
                 }
@@ -101,7 +105,7 @@ public class Village {
     }
 
     private void updateIronGolemCount() {
-        List var1 = this.world
+        List<IronGolemEntity> list = this.world
             .getEntitiesOfType(
                 IronGolemEntity.class,
                 new Box(
@@ -113,11 +117,11 @@ public class Village {
                     this.center.getZ() + this.radius
                 )
             );
-        this.golems = var1.size();
+        this.golems = list.size();
     }
 
     private void updatePopulationSize() {
-        List var1 = this.world
+        List<VillagerEntity> list = this.world
             .getEntitiesOfType(
                 VillagerEntity.class,
                 new Box(
@@ -129,7 +133,7 @@ public class Village {
                     this.center.getZ() + this.radius
                 )
             );
-        this.populationSize = var1.size();
+        this.populationSize = list.size();
         if (this.populationSize == 0) {
             this.playerReputations.clear();
         }
@@ -155,261 +159,276 @@ public class Village {
         return this.populationSize;
     }
 
-    public boolean contains(BlockPos var1) {
-        return this.center.squaredDistanceTo(var1) < this.radius * this.radius;
+    public boolean contains(BlockPos blockPos) {
+        return this.center.squaredDistanceTo(blockPos) < this.radius * this.radius;
     }
 
-    public List getDoors() {
+    public List<VillageDoor> getDoors() {
         return this.doors;
     }
 
-    public VillageDoor getNearestDoor(BlockPos var1) {
-        VillageDoor var2 = null;
-        int var3 = Integer.MAX_VALUE;
+    public VillageDoor getNearestDoor(BlockPos blockPos) {
+        VillageDoor villageDoor = null;
+        int i = Integer.MAX_VALUE;
 
-        for (VillageDoor var5 : this.doors) {
-            int var6 = var5.squaredDistanceTo(var1);
-            if (var6 < var3) {
-                var2 = var5;
-                var3 = var6;
+        for (VillageDoor villageDoor2 : this.doors) {
+            int j = villageDoor2.squaredDistanceTo(blockPos);
+            if (j < i) {
+                villageDoor = villageDoor2;
+                i = j;
             }
         }
 
-        return var2;
+        return villageDoor;
     }
 
-    public VillageDoor getNearestTickingDoor(BlockPos var1) {
-        VillageDoor var2 = null;
-        int var3 = Integer.MAX_VALUE;
+    public VillageDoor getNearestTickingDoor(BlockPos blockPos) {
+        VillageDoor villageDoor = null;
+        int i = Integer.MAX_VALUE;
 
-        for (VillageDoor var5 : this.doors) {
-            int var6 = var5.squaredDistanceTo(var1);
-            if (var6 > 256) {
-                var6 *= 1000;
+        for (VillageDoor villageDoor2 : this.doors) {
+            int j = villageDoor2.squaredDistanceTo(blockPos);
+            if (j > 256) {
+                j *= 1000;
             } else {
-                var6 = var5.getRestrictedTicks();
+                j = villageDoor2.getRestrictedTicks();
             }
 
-            if (var6 < var3) {
-                var2 = var5;
-                var3 = var6;
+            if (j < i) {
+                villageDoor = villageDoor2;
+                i = j;
             }
         }
 
-        return var2;
+        return villageDoor;
     }
 
-    public VillageDoor getDoor(BlockPos var1) {
-        if (this.center.squaredDistanceTo(var1) > this.radius * this.radius) {
+    public VillageDoor getDoor(BlockPos blockPos) {
+        if (this.center.squaredDistanceTo(blockPos) > this.radius * this.radius) {
             return null;
         }
 
-        for (VillageDoor var3 : this.doors) {
-            if (var3.getPos().getX() == var1.getX() && var3.getPos().getZ() == var1.getZ() && Math.abs(var3.getPos().getY() - var1.getY()) <= 1) {
-                return var3;
+        for (VillageDoor villageDoor : this.doors) {
+            if (villageDoor.getPos().getX() == blockPos.getX()
+                && villageDoor.getPos().getZ() == blockPos.getZ()
+                && Math.abs(villageDoor.getPos().getY() - blockPos.getY()) <= 1) {
+                return villageDoor;
             }
         }
 
         return null;
     }
 
-    public void addDoor(VillageDoor var1) {
-        this.doors.add(var1);
-        this.combinedDoorPositions = this.combinedDoorPositions.add(var1.getPos());
+    public void addDoor(VillageDoor villageDoor) {
+        this.doors.add(villageDoor);
+        this.combinedDoorPositions = this.combinedDoorPositions.add(villageDoor.getPos());
         this.updateCenterAndRadius();
-        this.lastUpdateTick = var1.getLastUpdateTick();
+        this.lastUpdateTick = villageDoor.getLastUpdateTick();
     }
 
     public boolean isEmpty() {
         return this.doors.isEmpty();
     }
 
-    public void addOrUpdateAttacker(LivingEntity var1) {
-        for (Village__Attacker var3 : this.attackers) {
-            if (var3.attacker == var1) {
-                var3.lastUpdateTick = this.ticks;
+    public void addOrUpdateAttacker(LivingEntity livingEntity) {
+        for (Village.Attacker attacker : this.attackers) {
+            if (attacker.attacker == livingEntity) {
+                attacker.lastUpdateTick = this.ticks;
                 return;
             }
         }
 
-        this.attackers.add(new Village__Attacker(this, var1, this.ticks));
+        this.attackers.add(new Village.Attacker(livingEntity, this.ticks));
     }
 
-    public LivingEntity getNearestAttacker(LivingEntity var1) {
-        double var2 = Double.MAX_VALUE;
-        Village__Attacker var4 = null;
+    public LivingEntity getNearestAttacker(LivingEntity livingEntity) {
+        double d = Double.MAX_VALUE;
+        Village.Attacker attacker = null;
 
-        for (int var5 = 0; var5 < this.attackers.size(); var5++) {
-            Village__Attacker var6 = (Village__Attacker)this.attackers.get(var5);
-            double var7 = var6.attacker.squaredDistanceTo(var1);
-            if (!(var7 > var2)) {
-                var4 = var6;
-                var2 = var7;
+        for (int i = 0; i < this.attackers.size(); i++) {
+            Village.Attacker attacker2 = this.attackers.get(i);
+            double e = attacker2.attacker.squaredDistanceTo(livingEntity);
+            if (!(e > d)) {
+                attacker = attacker2;
+                d = e;
             }
         }
 
-        return var4 != null ? var4.attacker : null;
+        return attacker != null ? attacker.attacker : null;
     }
 
-    public PlayerEntity getNearestPlayer(LivingEntity var1) {
-        double var2 = Double.MAX_VALUE;
-        PlayerEntity var4 = null;
+    public PlayerEntity getNearestPlayer(LivingEntity livingEntity) {
+        double d = Double.MAX_VALUE;
+        PlayerEntity playerEntity = null;
 
-        for (String var6 : this.playerReputations.keySet()) {
-            if (this.hasBadReputation(var6)) {
-                PlayerEntity var7 = this.world.getPlayer(var6);
-                if (var7 != null) {
-                    double var8 = var7.squaredDistanceTo(var1);
-                    if (!(var8 > var2)) {
-                        var4 = var7;
-                        var2 = var8;
+        for (String string : this.playerReputations.keySet()) {
+            if (this.hasBadReputation(string)) {
+                PlayerEntity playerEntity2 = this.world.getPlayer(string);
+                if (playerEntity2 != null) {
+                    double e = playerEntity2.squaredDistanceTo(livingEntity);
+                    if (!(e > d)) {
+                        playerEntity = playerEntity2;
+                        d = e;
                     }
                 }
             }
         }
 
-        return var4;
+        return playerEntity;
     }
 
     private void cleanUpAttackers() {
-        Iterator var1 = this.attackers.iterator();
+        Iterator<Village.Attacker> iterator = this.attackers.iterator();
 
-        while (var1.hasNext()) {
-            Village__Attacker var2 = (Village__Attacker)var1.next();
-            if (!var2.attacker.isAlive() || Math.abs(this.ticks - var2.lastUpdateTick) > 300) {
-                var1.remove();
+        while (iterator.hasNext()) {
+            Village.Attacker attacker = iterator.next();
+            if (!attacker.attacker.isAlive() || Math.abs(this.ticks - attacker.lastUpdateTick) > 300) {
+                iterator.remove();
             }
         }
     }
 
     private void removeInvalidDoors() {
-        boolean var1 = false;
-        boolean var2 = this.world.random.nextInt(50) == 0;
-        Iterator var3 = this.doors.iterator();
+        boolean bl = false;
+        boolean bl2 = this.world.random.nextInt(50) == 0;
+        Iterator<VillageDoor> iterator = this.doors.iterator();
 
-        while (var3.hasNext()) {
-            VillageDoor var4 = (VillageDoor)var3.next();
-            if (var2) {
-                var4.resetRestrictedTicks();
+        while (iterator.hasNext()) {
+            VillageDoor villageDoor = iterator.next();
+            if (bl2) {
+                villageDoor.resetRestrictedTicks();
             }
 
-            if (!this.isWoodenDoor(var4.getPos()) || Math.abs(this.ticks - var4.getLastUpdateTick()) > 1200) {
-                this.combinedDoorPositions = this.combinedDoorPositions.subtract(var4.getPos());
-                var1 = true;
-                var4.setOutSideVillage(true);
-                var3.remove();
+            if (!this.isWoodenDoor(villageDoor.getPos()) || Math.abs(this.ticks - villageDoor.getLastUpdateTick()) > 1200) {
+                this.combinedDoorPositions = this.combinedDoorPositions.subtract(villageDoor.getPos());
+                bl = true;
+                villageDoor.setOutSideVillage(true);
+                iterator.remove();
             }
         }
 
-        if (var1) {
+        if (bl) {
             this.updateCenterAndRadius();
         }
     }
 
-    private boolean isWoodenDoor(BlockPos var1) {
-        Block var2 = this.world.getBlockState(var1).getBlock();
-        return var2 instanceof DoorBlock ? var2.getMaterial() == Material.WOOD : false;
+    private boolean isWoodenDoor(BlockPos blockPos) {
+        Block block = this.world.getBlockState(blockPos).getBlock();
+        return block instanceof DoorBlock ? block.getMaterial() == Material.WOOD : false;
     }
 
     private void updateCenterAndRadius() {
-        int var1 = this.doors.size();
-        if (var1 == 0) {
+        int i = this.doors.size();
+        if (i == 0) {
             this.center = new BlockPos(0, 0, 0);
             this.radius = 0;
         } else {
-            this.center = new BlockPos(
-                this.combinedDoorPositions.getX() / var1, this.combinedDoorPositions.getY() / var1, this.combinedDoorPositions.getZ() / var1
-            );
-            int var2 = 0;
+            this.center = new BlockPos(this.combinedDoorPositions.getX() / i, this.combinedDoorPositions.getY() / i, this.combinedDoorPositions.getZ() / i);
+            int j = 0;
 
-            for (VillageDoor var4 : this.doors) {
-                var2 = Math.max(var4.squaredDistanceTo(this.center), var2);
+            for (VillageDoor villageDoor : this.doors) {
+                j = Math.max(villageDoor.squaredDistanceTo(this.center), j);
             }
 
-            this.radius = Math.max(32, (int)Math.sqrt(var2) + 1);
+            this.radius = Math.max(32, (int)Math.sqrt(j) + 1);
         }
     }
 
-    public int getReputation(String var1) {
-        Integer var2 = (Integer)this.playerReputations.get(var1);
-        return var2 != null ? var2 : 0;
+    public int getReputation(String string) {
+        Integer integer = this.playerReputations.get(string);
+        return integer != null ? integer : 0;
     }
 
-    public int updateReputation(String var1, int var2) {
-        int var3 = this.getReputation(var1);
-        int var4 = MathHelper.clamp(var3 + var2, -30, 10);
-        this.playerReputations.put(var1, var4);
-        return var4;
+    public int updateReputation(String string, int i) {
+        int j = this.getReputation(string);
+        int k = MathHelper.clamp(j + i, -30, 10);
+        this.playerReputations.put(string, k);
+        return k;
     }
 
-    public boolean hasBadReputation(String var1) {
-        return this.getReputation(var1) <= -15;
+    public boolean hasBadReputation(String string) {
+        return this.getReputation(string) <= -15;
     }
 
-    public void readNbt(NbtCompound var1) {
-        this.populationSize = var1.getInt("PopSize");
-        this.radius = var1.getInt("Radius");
-        this.golems = var1.getInt("Golems");
-        this.lastUpdateTick = var1.getInt("Stable");
-        this.ticks = var1.getInt("Tick");
-        this.lastMatingTicks = var1.getInt("MTick");
-        this.center = new BlockPos(var1.getInt("CX"), var1.getInt("CY"), var1.getInt("CZ"));
-        this.combinedDoorPositions = new BlockPos(var1.getInt("ACX"), var1.getInt("ACY"), var1.getInt("ACZ"));
-        NbtList var2 = var1.getList("Doors", 10);
+    public void readNbt(NbtCompound nbtCompound) {
+        this.populationSize = nbtCompound.getInt("PopSize");
+        this.radius = nbtCompound.getInt("Radius");
+        this.golems = nbtCompound.getInt("Golems");
+        this.lastUpdateTick = nbtCompound.getInt("Stable");
+        this.ticks = nbtCompound.getInt("Tick");
+        this.lastMatingTicks = nbtCompound.getInt("MTick");
+        this.center = new BlockPos(nbtCompound.getInt("CX"), nbtCompound.getInt("CY"), nbtCompound.getInt("CZ"));
+        this.combinedDoorPositions = new BlockPos(nbtCompound.getInt("ACX"), nbtCompound.getInt("ACY"), nbtCompound.getInt("ACZ"));
+        NbtList nbtList = nbtCompound.getList("Doors", 10);
 
-        for (int var3 = 0; var3 < var2.size(); var3++) {
-            NbtCompound var4 = var2.getCompound(var3);
-            VillageDoor var5 = new VillageDoor(
-                new BlockPos(var4.getInt("X"), var4.getInt("Y"), var4.getInt("Z")), var4.getInt("IDX"), var4.getInt("IDZ"), var4.getInt("TS")
+        for (int i = 0; i < nbtList.size(); i++) {
+            NbtCompound nbtCompound2 = nbtList.getCompound(i);
+            VillageDoor villageDoor = new VillageDoor(
+                new BlockPos(nbtCompound2.getInt("X"), nbtCompound2.getInt("Y"), nbtCompound2.getInt("Z")),
+                nbtCompound2.getInt("IDX"),
+                nbtCompound2.getInt("IDZ"),
+                nbtCompound2.getInt("TS")
             );
-            this.doors.add(var5);
+            this.doors.add(villageDoor);
         }
 
-        NbtList var6 = var1.getList("Players", 10);
+        NbtList nbtList2 = nbtCompound.getList("Players", 10);
 
-        for (int var7 = 0; var7 < var6.size(); var7++) {
-            NbtCompound var8 = var6.getCompound(var7);
-            this.playerReputations.put(var8.getString("Name"), var8.getInt("S"));
+        for (int j = 0; j < nbtList2.size(); j++) {
+            NbtCompound nbtCompound3 = nbtList2.getCompound(j);
+            if (nbtCompound3.contains("UUID")) {
+                GameProfileCache gameProfileCache = MinecraftServer.getInstance().getGameProfileCache();
+                GameProfile gameProfile = gameProfileCache.get(UUID.fromString(nbtCompound3.getString("UUID")));
+                if (gameProfile != null) {
+                    this.playerReputations.put(gameProfile.getName(), nbtCompound3.getInt("S"));
+                }
+            } else {
+                this.playerReputations.put(nbtCompound3.getString("Name"), nbtCompound3.getInt("S"));
+            }
         }
     }
 
-    public void writeNbt(NbtCompound var1) {
-        var1.putInt("PopSize", this.populationSize);
-        var1.putInt("Radius", this.radius);
-        var1.putInt("Golems", this.golems);
-        var1.putInt("Stable", this.lastUpdateTick);
-        var1.putInt("Tick", this.ticks);
-        var1.putInt("MTick", this.lastMatingTicks);
-        var1.putInt("CX", this.center.getX());
-        var1.putInt("CY", this.center.getY());
-        var1.putInt("CZ", this.center.getZ());
-        var1.putInt("ACX", this.combinedDoorPositions.getX());
-        var1.putInt("ACY", this.combinedDoorPositions.getY());
-        var1.putInt("ACZ", this.combinedDoorPositions.getZ());
-        NbtList var2 = new NbtList();
+    public void writeNbt(NbtCompound nbtCompound) {
+        nbtCompound.putInt("PopSize", this.populationSize);
+        nbtCompound.putInt("Radius", this.radius);
+        nbtCompound.putInt("Golems", this.golems);
+        nbtCompound.putInt("Stable", this.lastUpdateTick);
+        nbtCompound.putInt("Tick", this.ticks);
+        nbtCompound.putInt("MTick", this.lastMatingTicks);
+        nbtCompound.putInt("CX", this.center.getX());
+        nbtCompound.putInt("CY", this.center.getY());
+        nbtCompound.putInt("CZ", this.center.getZ());
+        nbtCompound.putInt("ACX", this.combinedDoorPositions.getX());
+        nbtCompound.putInt("ACY", this.combinedDoorPositions.getY());
+        nbtCompound.putInt("ACZ", this.combinedDoorPositions.getZ());
+        NbtList nbtList = new NbtList();
 
-        for (VillageDoor var4 : this.doors) {
-            NbtCompound var5 = new NbtCompound();
-            var5.putInt("X", var4.getPos().getX());
-            var5.putInt("Y", var4.getPos().getY());
-            var5.putInt("Z", var4.getPos().getZ());
-            var5.putInt("IDX", var4.getIndoorsOffsetX());
-            var5.putInt("IDZ", var4.getIndoorsOffsetZ());
-            var5.putInt("TS", var4.getLastUpdateTick());
-            var2.addElement(var5);
+        for (VillageDoor villageDoor : this.doors) {
+            NbtCompound nbtCompound2 = new NbtCompound();
+            nbtCompound2.putInt("X", villageDoor.getPos().getX());
+            nbtCompound2.putInt("Y", villageDoor.getPos().getY());
+            nbtCompound2.putInt("Z", villageDoor.getPos().getZ());
+            nbtCompound2.putInt("IDX", villageDoor.getIndoorsOffsetX());
+            nbtCompound2.putInt("IDZ", villageDoor.getIndoorsOffsetZ());
+            nbtCompound2.putInt("TS", villageDoor.getLastUpdateTick());
+            nbtList.addElement(nbtCompound2);
         }
 
-        var1.put("Doors", var2);
-        NbtList var7 = new NbtList();
+        nbtCompound.put("Doors", nbtList);
+        NbtList nbtList2 = new NbtList();
 
-        for (String var9 : this.playerReputations.keySet()) {
-            NbtCompound var6 = new NbtCompound();
-            var6.putString("Name", var9);
-            var6.putInt("S", (Integer)this.playerReputations.get(var9));
-            var7.addElement(var6);
+        for (String string : this.playerReputations.keySet()) {
+            NbtCompound nbtCompound3 = new NbtCompound();
+            GameProfileCache gameProfileCache = MinecraftServer.getInstance().getGameProfileCache();
+            GameProfile gameProfile = gameProfileCache.get(string);
+            if (gameProfile != null) {
+                nbtCompound3.putString("UUID", gameProfile.getId().toString());
+                nbtCompound3.putInt("S", this.playerReputations.get(string));
+                nbtList2.addElement(nbtCompound3);
+            }
         }
 
-        var1.put("Players", var7);
+        nbtCompound.put("Players", nbtList2);
     }
 
     public void stopMating() {
@@ -420,9 +439,19 @@ public class Village {
         return this.lastMatingTicks == 0 || this.ticks - this.lastMatingTicks >= 3600;
     }
 
-    public void updateAllReputations(int var1) {
-        for (String var3 : this.playerReputations.keySet()) {
-            this.updateReputation(var3, var1);
+    public void updateAllReputations(int i) {
+        for (String string : this.playerReputations.keySet()) {
+            this.updateReputation(string, i);
+        }
+    }
+
+    class Attacker {
+        public LivingEntity attacker;
+        public int lastUpdateTick;
+
+        Attacker(LivingEntity livingEntity, int i) {
+            this.attacker = livingEntity;
+            this.lastUpdateTick = i;
         }
     }
 }

@@ -10,28 +10,28 @@ import net.minecraft.resource.Identifier;
 import net.minecraft.util.math.MathHelper;
 
 @Environment(EnvType.CLIENT)
-public class EnderCrystalRenderer extends EntityRenderer {
+public class EnderCrystalRenderer extends EntityRenderer<EnderCrystalEntity> {
     private static final Identifier ENDER_CRYSTAL_LOCATION = new Identifier("textures/entity/endercrystal/endercrystal.png");
     private Model model = new EnderCrystalModel(0.0F, true);
 
-    public EnderCrystalRenderer(EntityRenderDispatcher var1) {
-        super(var1);
+    public EnderCrystalRenderer(EntityRenderDispatcher entityRenderDispatcher) {
+        super(entityRenderDispatcher);
         this.shadowSize = 0.5F;
     }
 
-    public void render(EnderCrystalEntity var1, double var2, double var4, double var6, float var8, float var9) {
-        float var10 = var1.renderTicks + var9;
+    public void render(EnderCrystalEntity enderCrystalEntity, double d, double e, double f, float g, float h) {
+        float i = enderCrystalEntity.renderTicks + h;
         GlStateManager.pushMatrix();
-        GlStateManager.translatef((float)var2, (float)var4, (float)var6);
+        GlStateManager.translatef((float)d, (float)e, (float)f);
         this.bindTexture(ENDER_CRYSTAL_LOCATION);
-        float var11 = MathHelper.sin(var10 * 0.2F) / 2.0F + 0.5F;
-        var11 = var11 * var11 + var11;
-        this.model.render(var1, 0.0F, var10 * 3.0F, var11 * 0.2F, 0.0F, 0.0F, 0.0625F);
+        float j = MathHelper.sin(i * 0.2F) / 2.0F + 0.5F;
+        j = j * j + j;
+        this.model.render(enderCrystalEntity, 0.0F, i * 3.0F, j * 0.2F, 0.0F, 0.0F, 0.0625F);
         GlStateManager.popMatrix();
-        super.render(var1, var2, var4, var6, var8, var9);
+        super.render(enderCrystalEntity, d, e, f, g, h);
     }
 
-    protected Identifier getTextureLocation(EnderCrystalEntity var1) {
+    protected Identifier getTextureLocation(EnderCrystalEntity enderCrystalEntity) {
         return ENDER_CRYSTAL_LOCATION;
     }
 }

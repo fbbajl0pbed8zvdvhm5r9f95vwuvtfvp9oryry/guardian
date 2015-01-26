@@ -4,10 +4,12 @@ import io.netty.buffer.Unpooled;
 import net.fabricmc.api.EnvType;
 import net.fabricmc.api.Environment;
 import net.minecraft.block.entity.BeaconBlockEntity;
+import net.minecraft.client.Minecraft;
 import net.minecraft.client.gui.widget.ButtonWidget;
 import net.minecraft.client.render.platform.GlStateManager;
 import net.minecraft.client.render.platform.Lighting;
 import net.minecraft.client.resource.language.I18n;
+import net.minecraft.entity.living.effect.StatusEffect;
 import net.minecraft.entity.living.player.PlayerInventory;
 import net.minecraft.inventory.Inventory;
 import net.minecraft.inventory.menu.BeaconMenu;
@@ -24,12 +26,12 @@ public class BeaconScreen extends InventoryMenuScreen {
     private static final Logger LOGGER = LogManager.getLogger();
     private static final Identifier MENU_LOCATION = new Identifier("textures/gui/container/beacon.png");
     private Inventory inventory;
-    private BeaconScreen__DoneButtonWidget doneButton;
+    private BeaconScreen.DoneButtonWidget doneButton;
     private boolean acceptsPayment;
 
-    public BeaconScreen(PlayerInventory var1, Inventory var2) {
-        super(new BeaconMenu(var1, var2));
-        this.inventory = var2;
+    public BeaconScreen(PlayerInventory playerInventory, Inventory inventory) {
+        super(new BeaconMenu(playerInventory, inventory));
+        this.inventory = inventory;
         this.backgroundWidth = 230;
         this.backgroundHeight = 219;
     }
@@ -37,8 +39,8 @@ public class BeaconScreen extends InventoryMenuScreen {
     @Override
     public void init() {
         super.init();
-        this.buttons.add(this.doneButton = new BeaconScreen__DoneButtonWidget(this, -1, this.x + 164, this.y + 107));
-        this.buttons.add(new BeaconScreen__CancelButtonWidget(this, -2, this.x + 190, this.y + 107));
+        this.buttons.add(this.doneButton = new BeaconScreen.DoneButtonWidget(-1, this.x + 164, this.y + 107));
+        this.buttons.add(new BeaconScreen.CancelButtonWidget(-2, this.x + 190, this.y + 107));
         this.acceptsPayment = true;
         this.doneButton.active = false;
     }
@@ -46,86 +48,86 @@ public class BeaconScreen extends InventoryMenuScreen {
     @Override
     public void tick() {
         super.tick();
-        int var1 = this.inventory.getData(0);
-        int var2 = this.inventory.getData(1);
-        int var3 = this.inventory.getData(2);
-        if (this.acceptsPayment && var1 >= 0) {
+        int i = this.inventory.getData(0);
+        int j = this.inventory.getData(1);
+        int k = this.inventory.getData(2);
+        if (this.acceptsPayment && i >= 0) {
             this.acceptsPayment = false;
 
-            for (int var4 = 0; var4 <= 2; var4++) {
-                int var5 = BeaconBlockEntity.EFFECTS[var4].length;
-                int var6 = var5 * 22 + (var5 - 1) * 2;
+            for (int l = 0; l <= 2; l++) {
+                int m = BeaconBlockEntity.EFFECTS[l].length;
+                int n = m * 22 + (m - 1) * 2;
 
-                for (int var7 = 0; var7 < var5; var7++) {
-                    int var8 = BeaconBlockEntity.EFFECTS[var4][var7].id;
-                    BeaconScreen__EffectButtonWidget var9 = new BeaconScreen__EffectButtonWidget(
-                        this, var4 << 8 | var8, this.x + 76 + var7 * 24 - var6 / 2, this.y + 22 + var4 * 25, var8, var4
+                for (int o = 0; o < m; o++) {
+                    int p = BeaconBlockEntity.EFFECTS[l][o].id;
+                    BeaconScreen.EffectButtonWidget effectButtonWidget = new BeaconScreen.EffectButtonWidget(
+                        l << 8 | p, this.x + 76 + o * 24 - n / 2, this.y + 22 + l * 25, p, l
                     );
-                    this.buttons.add(var9);
-                    if (var4 >= var1) {
-                        var9.active = false;
-                    } else if (var8 == var2) {
-                        var9.setDisabled(true);
+                    this.buttons.add(effectButtonWidget);
+                    if (l >= i) {
+                        effectButtonWidget.active = false;
+                    } else if (p == j) {
+                        effectButtonWidget.setDisabled(true);
                     }
                 }
             }
 
-            byte var10 = 3;
-            int var11 = BeaconBlockEntity.EFFECTS[var10].length + 1;
-            int var12 = var11 * 22 + (var11 - 1) * 2;
+            int q = 3;
+            int r = BeaconBlockEntity.EFFECTS[q].length + 1;
+            int s = r * 22 + (r - 1) * 2;
 
-            for (int var13 = 0; var13 < var11 - 1; var13++) {
-                int var15 = BeaconBlockEntity.EFFECTS[var10][var13].id;
-                BeaconScreen__EffectButtonWidget var16 = new BeaconScreen__EffectButtonWidget(
-                    this, var10 << 8 | var15, this.x + 167 + var13 * 24 - var12 / 2, this.y + 47, var15, var10
+            for (int t = 0; t < r - 1; t++) {
+                int u = BeaconBlockEntity.EFFECTS[q][t].id;
+                BeaconScreen.EffectButtonWidget effectButtonWidget2 = new BeaconScreen.EffectButtonWidget(
+                    q << 8 | u, this.x + 167 + t * 24 - s / 2, this.y + 47, u, q
                 );
-                this.buttons.add(var16);
-                if (var10 >= var1) {
-                    var16.active = false;
-                } else if (var15 == var3) {
-                    var16.setDisabled(true);
+                this.buttons.add(effectButtonWidget2);
+                if (q >= i) {
+                    effectButtonWidget2.active = false;
+                } else if (u == k) {
+                    effectButtonWidget2.setDisabled(true);
                 }
             }
 
-            if (var2 > 0) {
-                BeaconScreen__EffectButtonWidget var14 = new BeaconScreen__EffectButtonWidget(
-                    this, var10 << 8 | var2, this.x + 167 + (var11 - 1) * 24 - var12 / 2, this.y + 47, var2, var10
+            if (j > 0) {
+                BeaconScreen.EffectButtonWidget effectButtonWidget3 = new BeaconScreen.EffectButtonWidget(
+                    q << 8 | j, this.x + 167 + (r - 1) * 24 - s / 2, this.y + 47, j, q
                 );
-                this.buttons.add(var14);
-                if (var10 >= var1) {
-                    var14.active = false;
-                } else if (var2 == var3) {
-                    var14.setDisabled(true);
+                this.buttons.add(effectButtonWidget3);
+                if (q >= i) {
+                    effectButtonWidget3.active = false;
+                } else if (j == k) {
+                    effectButtonWidget3.setDisabled(true);
                 }
             }
         }
 
-        this.doneButton.active = this.inventory.getItem(0) != null && var2 > 0;
+        this.doneButton.active = this.inventory.getItem(0) != null && j > 0;
     }
 
     @Override
-    protected void buttonClicked(ButtonWidget var1) {
-        if (var1.id == -2) {
+    protected void buttonClicked(ButtonWidget buttonWidget) {
+        if (buttonWidget.id == -2) {
             this.minecraft.openScreen(null);
-        } else if (var1.id == -1) {
-            String var2 = "MC|Beacon";
-            PacketByteBuf var3 = new PacketByteBuf(Unpooled.buffer());
-            var3.writeInt(this.inventory.getData(1));
-            var3.writeInt(this.inventory.getData(2));
-            this.minecraft.getNetworkHandler().sendPacket(new CustomPayloadC2SPacket(var2, var3));
+        } else if (buttonWidget.id == -1) {
+            String string = "MC|Beacon";
+            PacketByteBuf packetByteBuf = new PacketByteBuf(Unpooled.buffer());
+            packetByteBuf.writeInt(this.inventory.getData(1));
+            packetByteBuf.writeInt(this.inventory.getData(2));
+            this.minecraft.getNetworkHandler().sendPacket(new CustomPayloadC2SPacket(string, packetByteBuf));
             this.minecraft.openScreen(null);
-        } else if (var1 instanceof BeaconScreen__EffectButtonWidget) {
-            if (((BeaconScreen__EffectButtonWidget)var1).isDisabled()) {
+        } else if (buttonWidget instanceof BeaconScreen.EffectButtonWidget) {
+            if (((BeaconScreen.EffectButtonWidget)buttonWidget).isDisabled()) {
                 return;
             }
 
-            int var5 = var1.id;
-            int var6 = var5 & 0xFF;
-            int var4 = var5 >> 8;
-            if (var4 < 3) {
-                this.inventory.setData(1, var6);
+            int i = buttonWidget.id;
+            int j = i & 0xFF;
+            int k = i >> 8;
+            if (k < 3) {
+                this.inventory.setData(1, j);
             } else {
-                this.inventory.setData(2, var6);
+                this.inventory.setData(2, j);
             }
 
             this.buttons.clear();
@@ -135,14 +137,14 @@ public class BeaconScreen extends InventoryMenuScreen {
     }
 
     @Override
-    protected void renderLabels(int var1, int var2) {
+    protected void renderLabels(int i, int j) {
         Lighting.turnOff();
         this.drawCenteredString(this.textRenderer, I18n.translate("tile.beacon.primary"), 62, 10, 14737632);
         this.drawCenteredString(this.textRenderer, I18n.translate("tile.beacon.secondary"), 169, 10, 14737632);
 
-        for (ButtonWidget var4 : this.buttons) {
-            if (var4.isHovered()) {
-                var4.renderTooltip(var1 - this.x, var2 - this.y);
+        for (ButtonWidget buttonWidget : this.buttons) {
+            if (buttonWidget.isHovered()) {
+                buttonWidget.renderTooltip(i - this.x, j - this.y);
                 break;
             }
         }
@@ -151,18 +153,119 @@ public class BeaconScreen extends InventoryMenuScreen {
     }
 
     @Override
-    protected void renderMenuBackground(float var1, int var2, int var3) {
+    protected void renderMenuBackground(float f, int i, int j) {
         GlStateManager.color4f(1.0F, 1.0F, 1.0F, 1.0F);
         this.minecraft.getTextureManager().bind(MENU_LOCATION);
-        int var4 = (this.width - this.backgroundWidth) / 2;
-        int var5 = (this.height - this.backgroundHeight) / 2;
-        this.drawTexture(var4, var5, 0, 0, this.backgroundWidth, this.backgroundHeight);
+        int k = (this.width - this.backgroundWidth) / 2;
+        int l = (this.height - this.backgroundHeight) / 2;
+        this.drawTexture(k, l, 0, 0, this.backgroundWidth, this.backgroundHeight);
         this.itemRenderer.zOffset = 100.0F;
-        this.itemRenderer.renderGuiItem(new ItemStack(Items.EMERALD), var4 + 42, var5 + 109);
-        this.itemRenderer.renderGuiItem(new ItemStack(Items.DIAMOND), var4 + 42 + 22, var5 + 109);
-        this.itemRenderer.renderGuiItem(new ItemStack(Items.GOLD_INGOT), var4 + 42 + 44, var5 + 109);
-        this.itemRenderer.renderGuiItem(new ItemStack(Items.IRON_INGOT), var4 + 42 + 66, var5 + 109);
+        this.itemRenderer.renderGuiItem(new ItemStack(Items.EMERALD), k + 42, l + 109);
+        this.itemRenderer.renderGuiItem(new ItemStack(Items.DIAMOND), k + 42 + 22, l + 109);
+        this.itemRenderer.renderGuiItem(new ItemStack(Items.GOLD_INGOT), k + 42 + 44, l + 109);
+        this.itemRenderer.renderGuiItem(new ItemStack(Items.IRON_INGOT), k + 42 + 66, l + 109);
         this.itemRenderer.zOffset = 0.0F;
+    }
+
+    @Environment(EnvType.CLIENT)
+    static class BeaconButtonWidget extends ButtonWidget {
+        private final Identifier textureLocation;
+        private final int u;
+        private final int v;
+        private boolean disabled;
+
+        protected BeaconButtonWidget(int i, int j, int k, Identifier identifier, int l, int m) {
+            super(i, j, k, 22, 22, "");
+            this.textureLocation = identifier;
+            this.u = l;
+            this.v = m;
+        }
+
+        @Override
+        public void render(Minecraft minecraft, int i, int j) {
+            if (this.visible) {
+                minecraft.getTextureManager().bind(BeaconScreen.MENU_LOCATION);
+                GlStateManager.color4f(1.0F, 1.0F, 1.0F, 1.0F);
+                this.hovered = i >= this.x && j >= this.y && i < this.x + this.width && j < this.y + this.height;
+                int k = 219;
+                int l = 0;
+                if (!this.active) {
+                    l += this.width * 2;
+                } else if (this.disabled) {
+                    l += this.width * 1;
+                } else if (this.hovered) {
+                    l += this.width * 3;
+                }
+
+                this.drawTexture(this.x, this.y, l, k, this.width, this.height);
+                if (!BeaconScreen.MENU_LOCATION.equals(this.textureLocation)) {
+                    minecraft.getTextureManager().bind(this.textureLocation);
+                }
+
+                this.drawTexture(this.x + 2, this.y + 2, this.u, this.v, 18, 18);
+            }
+        }
+
+        public boolean isDisabled() {
+            return this.disabled;
+        }
+
+        public void setDisabled(boolean bl) {
+            this.disabled = bl;
+        }
+    }
+
+    @Environment(EnvType.CLIENT)
+    class CancelButtonWidget extends BeaconScreen.BeaconButtonWidget {
+        public CancelButtonWidget(int i, int j, int k) {
+            super(i, j, k, BeaconScreen.MENU_LOCATION, 112, 220);
+        }
+
+        @Override
+        public void renderTooltip(int i, int j) {
+            BeaconScreen.this.renderTooltip(I18n.translate("gui.cancel"), i, j);
+        }
+    }
+
+    @Environment(EnvType.CLIENT)
+    class DoneButtonWidget extends BeaconScreen.BeaconButtonWidget {
+        public DoneButtonWidget(int i, int j, int k) {
+            super(i, j, k, BeaconScreen.MENU_LOCATION, 90, 220);
+        }
+
+        @Override
+        public void renderTooltip(int i, int j) {
+            BeaconScreen.this.renderTooltip(I18n.translate("gui.done"), i, j);
+        }
+    }
+
+    @Environment(EnvType.CLIENT)
+    class EffectButtonWidget extends BeaconScreen.BeaconButtonWidget {
+        private final int effectId;
+        private final int effectStrength;
+
+        public EffectButtonWidget(int i, int j, int k, int l, int m) {
+            super(
+                i,
+                j,
+                k,
+                InventoryMenuScreen.MENU_LOCATION,
+                0 + StatusEffect.BY_ID[l].getIconIndex() % 8 * 18,
+                198 + StatusEffect.BY_ID[l].getIconIndex() / 8 * 18
+            );
+            this.effectId = l;
+            this.effectStrength = m;
+        }
+
+        @Override
+        public void renderTooltip(int i, int j) {
+            String string = I18n.translate(StatusEffect.BY_ID[this.effectId].getTranslationKey());
+            if (this.effectStrength >= 3 && this.effectId != StatusEffect.REGENERATION.id) {
+                string = string + " II";
+            }
+
+            BeaconScreen.this.renderTooltip(string, i, j);
+        }
     }
 }
 

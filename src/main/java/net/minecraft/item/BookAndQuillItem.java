@@ -12,30 +12,30 @@ public class BookAndQuillItem extends Item {
     }
 
     @Override
-    public ItemStack startUsing(ItemStack var1, World var2, PlayerEntity var3) {
-        var3.openEditBookScreen(var1);
-        var3.incrementStat(Stats.ITEMS_USED[Item.getId(this)]);
-        return var1;
+    public ItemStack startUsing(ItemStack itemStack, World world, PlayerEntity playerEntity) {
+        playerEntity.openEditBookScreen(itemStack);
+        playerEntity.incrementStat(Stats.ITEMS_USED[Item.getId(this)]);
+        return itemStack;
     }
 
-    public static boolean isValid(NbtCompound var0) {
-        if (var0 == null) {
+    public static boolean isValid(NbtCompound nbtCompound) {
+        if (nbtCompound == null) {
             return false;
         }
 
-        if (!var0.contains("pages", 9)) {
+        if (!nbtCompound.contains("pages", 9)) {
             return false;
         }
 
-        NbtList var1 = var0.getList("pages", 8);
+        NbtList nbtList = nbtCompound.getList("pages", 8);
 
-        for (int var2 = 0; var2 < var1.size(); var2++) {
-            String var3 = var1.getString(var2);
-            if (var3 == null) {
+        for (int i = 0; i < nbtList.size(); i++) {
+            String string = nbtList.getString(i);
+            if (string == null) {
                 return false;
             }
 
-            if (var3.length() > 32767) {
+            if (string.length() > 32767) {
                 return false;
             }
         }

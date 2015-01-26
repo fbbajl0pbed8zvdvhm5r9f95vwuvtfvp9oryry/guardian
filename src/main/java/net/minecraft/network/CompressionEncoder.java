@@ -5,40 +5,40 @@ import io.netty.channel.ChannelHandlerContext;
 import io.netty.handler.codec.MessageToByteEncoder;
 import java.util.zip.Deflater;
 
-public class CompressionEncoder extends MessageToByteEncoder {
+public class CompressionEncoder extends MessageToByteEncoder<ByteBuf> {
     private final byte[] buffer = new byte[8192];
     private final Deflater deflator;
     private int threshold;
 
-    public CompressionEncoder(int var1) {
-        this.threshold = var1;
+    public CompressionEncoder(int i) {
+        this.threshold = i;
         this.deflator = new Deflater();
     }
 
-    protected void encode(ChannelHandlerContext var1, ByteBuf var2, ByteBuf var3) {
-        int var4 = var2.readableBytes();
-        PacketByteBuf var5 = new PacketByteBuf(var3);
-        if (var4 < this.threshold) {
-            var5.writeVarInt(0);
-            var5.writeBytes(var2);
+    protected void encode(ChannelHandlerContext channelHandlerContext, ByteBuf byteBuf, ByteBuf byteBuf2) throws Exception {
+        int i = byteBuf.readableBytes();
+        PacketByteBuf packetByteBuf = new PacketByteBuf(byteBuf2);
+        if (i < this.threshold) {
+            packetByteBuf.writeVarInt(0);
+            packetByteBuf.writeBytes(byteBuf);
         } else {
-            byte[] var6 = new byte[var4];
-            var2.readBytes(var6);
-            var5.writeVarInt(var6.length);
-            this.deflator.setInput(var6, 0, var4);
+            byte[] bs = new byte[i];
+            byteBuf.readBytes(bs);
+            packetByteBuf.writeVarInt(bs.length);
+            this.deflator.setInput(bs, 0, i);
             this.deflator.finish();
 
             while (!this.deflator.finished()) {
-                int var7 = this.deflator.deflate(this.buffer);
-                var5.writeBytes(this.buffer, 0, var7);
+                int j = this.deflator.deflate(this.buffer);
+                packetByteBuf.writeBytes(this.buffer, 0, j);
             }
 
             this.deflator.reset();
         }
     }
 
-    public void setThreshold(int var1) {
-        this.threshold = var1;
+    public void setThreshold(int i) {
+        this.threshold = i;
     }
 }
 

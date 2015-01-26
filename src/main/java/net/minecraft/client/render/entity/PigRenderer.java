@@ -8,15 +8,15 @@ import net.minecraft.entity.living.mob.passive.animal.PigEntity;
 import net.minecraft.resource.Identifier;
 
 @Environment(EnvType.CLIENT)
-public class PigRenderer extends MobRenderer {
+public class PigRenderer extends MobRenderer<PigEntity> {
     private static final Identifier PIG_LOCATION = new Identifier("textures/entity/pig/pig.png");
 
-    public PigRenderer(EntityRenderDispatcher var1, Model var2, float var3) {
-        super(var1, var2, var3);
+    public PigRenderer(EntityRenderDispatcher entityRenderDispatcher, Model model, float f) {
+        super(entityRenderDispatcher, model, f);
         this.addLayer(new PigSaddleLayer(this));
     }
 
-    protected Identifier getTextureLocation(PigEntity var1) {
+    protected Identifier getTextureLocation(PigEntity pigEntity) {
         return PIG_LOCATION;
     }
 }

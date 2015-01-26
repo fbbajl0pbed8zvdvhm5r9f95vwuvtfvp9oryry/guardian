@@ -19,56 +19,56 @@ public class SpectatorGui extends GuiElement implements SpectatorMenuListener {
     private long lastHotbarSelectTime;
     private SpectatorMenu menu;
 
-    public SpectatorGui(Minecraft var1) {
-        this.minecraft = var1;
+    public SpectatorGui(Minecraft minecraft) {
+        this.minecraft = minecraft;
     }
 
-    public void selectSlot(int var1) {
+    public void selectSlot(int i) {
         this.lastHotbarSelectTime = Minecraft.getTime();
         if (this.menu != null) {
-            this.menu.selectSlot(var1);
+            this.menu.selectSlot(i);
         } else {
             this.menu = new SpectatorMenu(this);
         }
     }
 
     private float getHotbarAlpha() {
-        long var1 = this.lastHotbarSelectTime - Minecraft.getTime() + 5000L;
-        return MathHelper.clamp((float)var1 / 2000.0F, 0.0F, 1.0F);
+        long l = this.lastHotbarSelectTime - Minecraft.getTime() + 5000L;
+        return MathHelper.clamp((float)l / 2000.0F, 0.0F, 1.0F);
     }
 
-    public void renderHotbar(Window var1, float var2) {
+    public void renderHotbar(Window window, float f) {
         if (this.menu != null) {
-            float var3 = this.getHotbarAlpha();
-            if (var3 <= 0.0F) {
+            float g = this.getHotbarAlpha();
+            if (g <= 0.0F) {
                 this.menu.close();
             } else {
-                int var4 = var1.getWidth() / 2;
-                float var5 = this.drawOffset;
+                int i = window.getWidth() / 2;
+                float h = this.drawOffset;
                 this.drawOffset = -90.0F;
-                float var6 = var1.getHeight() - 22.0F * var3;
-                SpectatorMenuPage var7 = this.menu.getSelectedPage();
-                this.renderMenu(var1, var3, var4, var6, var7);
-                this.drawOffset = var5;
+                float j = window.getHeight() - 22.0F * g;
+                SpectatorMenuPage spectatorMenuPage = this.menu.getSelectedPage();
+                this.renderMenu(window, g, i, j, spectatorMenuPage);
+                this.drawOffset = h;
             }
         }
     }
 
-    protected void renderMenu(Window var1, float var2, int var3, float var4, SpectatorMenuPage var5) {
+    protected void renderMenu(Window window, float f, int i, float g, SpectatorMenuPage spectatorMenuPage) {
         GlStateManager.enableRescaleNormal();
         GlStateManager.enableBlend();
         GlStateManager.blendFuncSeparate(770, 771, 1, 0);
-        GlStateManager.color4f(1.0F, 1.0F, 1.0F, var2);
+        GlStateManager.color4f(1.0F, 1.0F, 1.0F, f);
         this.minecraft.getTextureManager().bind(WIDGETS_LOCATION);
-        this.drawTexture(var3 - 91, var4, 0, 0, 182, 22);
-        if (var5.getSelectedSlot() >= 0) {
-            this.drawTexture(var3 - 91 - 1 + var5.getSelectedSlot() * 20, var4 - 1.0F, 0, 22, 24, 22);
+        this.drawTexture(i - 91, g, 0, 0, 182, 22);
+        if (spectatorMenuPage.getSelectedSlot() >= 0) {
+            this.drawTexture(i - 91 - 1 + spectatorMenuPage.getSelectedSlot() * 20, g - 1.0F, 0, 22, 24, 22);
         }
 
         Lighting.turnOnGui();
 
-        for (int var6 = 0; var6 < 9; var6++) {
-            this.renderSlot(var6, var1.getWidth() / 2 - 90 + var6 * 20 + 2, var4 + 3.0F, var2, var5.getItem(var6));
+        for (int j = 0; j < 9; j++) {
+            this.renderSlot(j, window.getWidth() / 2 - 90 + j * 20 + 2, g + 3.0F, f, spectatorMenuPage.getItem(j));
         }
 
         Lighting.turnOff();
@@ -76,39 +76,39 @@ public class SpectatorGui extends GuiElement implements SpectatorMenuListener {
         GlStateManager.disableBlend();
     }
 
-    private void renderSlot(int var1, int var2, float var3, float var4, SpectatorMenuItem var5) {
+    private void renderSlot(int i, int j, float f, float g, SpectatorMenuItem spectatorMenuItem) {
         this.minecraft.getTextureManager().bind(SPECTATOR_WIDGETS_LOCATION);
-        if (var5 != SpectatorMenu.EMPTY_SLOT) {
-            int var6 = (int)(var4 * 255.0F);
+        if (spectatorMenuItem != SpectatorMenu.EMPTY_SLOT) {
+            int k = (int)(g * 255.0F);
             GlStateManager.pushMatrix();
-            GlStateManager.translatef(var2, var3, 0.0F);
-            float var7 = var5.isEnabled() ? 1.0F : 0.25F;
-            GlStateManager.color4f(var7, var7, var7, var4);
-            var5.render(var7, var6);
+            GlStateManager.translatef(j, f, 0.0F);
+            float h = spectatorMenuItem.isEnabled() ? 1.0F : 0.25F;
+            GlStateManager.color4f(h, h, h, g);
+            spectatorMenuItem.render(h, k);
             GlStateManager.popMatrix();
-            String var8 = String.valueOf(GameOptions.getKeyName(this.minecraft.options.hotbarKeyBindings[var1].getKeyCode()));
-            if (var6 > 3 && var5.isEnabled()) {
+            String string = String.valueOf(GameOptions.getKeyName(this.minecraft.options.hotbarKeyBindings[i].getKeyCode()));
+            if (k > 3 && spectatorMenuItem.isEnabled()) {
                 this.minecraft
                     .textRenderer
-                    .drawWithShadow(var8, var2 + 19 - 2 - this.minecraft.textRenderer.getWidth(var8), var3 + 6.0F + 3.0F, 16777215 + (var6 << 24));
+                    .drawWithShadow(string, j + 19 - 2 - this.minecraft.textRenderer.getWidth(string), f + 6.0F + 3.0F, 16777215 + (k << 24));
             }
         }
     }
 
-    public void renderTooltip(Window var1) {
-        int var2 = (int)(this.getHotbarAlpha() * 255.0F);
-        if (var2 > 3 && this.menu != null) {
-            SpectatorMenuItem var3 = this.menu.getSelectedItem();
-            String var4 = var3 != SpectatorMenu.EMPTY_SLOT
-                ? var3.getDisplayName().getFormattedString()
+    public void renderTooltip(Window window) {
+        int i = (int)(this.getHotbarAlpha() * 255.0F);
+        if (i > 3 && this.menu != null) {
+            SpectatorMenuItem spectatorMenuItem = this.menu.getSelectedItem();
+            String string = spectatorMenuItem != SpectatorMenu.EMPTY_SLOT
+                ? spectatorMenuItem.getDisplayName().getFormattedString()
                 : this.menu.getCategory().getPrompt().getFormattedString();
-            if (var4 != null) {
-                int var5 = (var1.getWidth() - this.minecraft.textRenderer.getWidth(var4)) / 2;
-                int var6 = var1.getHeight() - 35;
+            if (string != null) {
+                int j = (window.getWidth() - this.minecraft.textRenderer.getWidth(string)) / 2;
+                int k = window.getHeight() - 35;
                 GlStateManager.pushMatrix();
                 GlStateManager.enableBlend();
                 GlStateManager.blendFuncSeparate(770, 771, 1, 0);
-                this.minecraft.textRenderer.drawWithShadow(var4, var5, var6, 16777215 + (var2 << 24));
+                this.minecraft.textRenderer.drawWithShadow(string, j, k, 16777215 + (i << 24));
                 GlStateManager.disableBlend();
                 GlStateManager.popMatrix();
             }
@@ -116,7 +116,7 @@ public class SpectatorGui extends GuiElement implements SpectatorMenuListener {
     }
 
     @Override
-    public void onSpectatorMenuClosed(SpectatorMenu var1) {
+    public void onSpectatorMenuClosed(SpectatorMenu spectatorMenu) {
         this.menu = null;
         this.lastHotbarSelectTime = 0L;
     }
@@ -125,15 +125,15 @@ public class SpectatorGui extends GuiElement implements SpectatorMenuListener {
         return this.menu != null;
     }
 
-    public void mouseScrolled(int var1) {
-        int var2 = this.menu.getSelectedSlot() + var1;
+    public void mouseScrolled(int i) {
+        int j = this.menu.getSelectedSlot() + i;
 
-        while (var2 >= 0 && var2 <= 8 && (this.menu.getItem(var2) == SpectatorMenu.EMPTY_SLOT || !this.menu.getItem(var2).isEnabled())) {
-            var2 += var1;
+        while (j >= 0 && j <= 8 && (this.menu.getItem(j) == SpectatorMenu.EMPTY_SLOT || !this.menu.getItem(j).isEnabled())) {
+            j += i;
         }
 
-        if (var2 >= 0 && var2 <= 8) {
-            this.menu.selectSlot(var2);
+        if (j >= 0 && j <= 8) {
+            this.menu.selectSlot(j);
             this.lastHotbarSelectTime = Minecraft.getTime();
         }
     }
@@ -141,9 +141,9 @@ public class SpectatorGui extends GuiElement implements SpectatorMenuListener {
     public void mouseMiddleClicked() {
         this.lastHotbarSelectTime = Minecraft.getTime();
         if (this.isMenuActive()) {
-            int var1 = this.menu.getSelectedSlot();
-            if (var1 != -1) {
-                this.menu.selectSlot(var1);
+            int i = this.menu.getSelectedSlot();
+            if (i != -1) {
+                this.menu.selectSlot(i);
             }
         } else {
             this.menu = new SpectatorMenu(this);

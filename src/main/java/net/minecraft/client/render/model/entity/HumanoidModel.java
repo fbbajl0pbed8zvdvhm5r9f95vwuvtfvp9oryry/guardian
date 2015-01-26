@@ -26,84 +26,84 @@ public class HumanoidModel extends Model {
         this(0.0F);
     }
 
-    public HumanoidModel(float var1) {
-        this(var1, 0.0F, 64, 32);
+    public HumanoidModel(float f) {
+        this(f, 0.0F, 64, 32);
     }
 
-    public HumanoidModel(float var1, float var2, int var3, int var4) {
-        this.textureWidth = var3;
-        this.textureHeight = var4;
+    public HumanoidModel(float f, float g, int i, int j) {
+        this.textureWidth = i;
+        this.textureHeight = j;
         this.head = new ModelPart(this, 0, 0);
-        this.head.addBox(-4.0F, -8.0F, -4.0F, 8, 8, 8, var1);
-        this.head.setPos(0.0F, 0.0F + var2, 0.0F);
+        this.head.addBox(-4.0F, -8.0F, -4.0F, 8, 8, 8, f);
+        this.head.setPos(0.0F, 0.0F + g, 0.0F);
         this.hat = new ModelPart(this, 32, 0);
-        this.hat.addBox(-4.0F, -8.0F, -4.0F, 8, 8, 8, var1 + 0.5F);
-        this.hat.setPos(0.0F, 0.0F + var2, 0.0F);
+        this.hat.addBox(-4.0F, -8.0F, -4.0F, 8, 8, 8, f + 0.5F);
+        this.hat.setPos(0.0F, 0.0F + g, 0.0F);
         this.body = new ModelPart(this, 16, 16);
-        this.body.addBox(-4.0F, 0.0F, -2.0F, 8, 12, 4, var1);
-        this.body.setPos(0.0F, 0.0F + var2, 0.0F);
+        this.body.addBox(-4.0F, 0.0F, -2.0F, 8, 12, 4, f);
+        this.body.setPos(0.0F, 0.0F + g, 0.0F);
         this.rightArm = new ModelPart(this, 40, 16);
-        this.rightArm.addBox(-3.0F, -2.0F, -2.0F, 4, 12, 4, var1);
-        this.rightArm.setPos(-5.0F, 2.0F + var2, 0.0F);
+        this.rightArm.addBox(-3.0F, -2.0F, -2.0F, 4, 12, 4, f);
+        this.rightArm.setPos(-5.0F, 2.0F + g, 0.0F);
         this.leftArm = new ModelPart(this, 40, 16);
         this.leftArm.flipped = true;
-        this.leftArm.addBox(-1.0F, -2.0F, -2.0F, 4, 12, 4, var1);
-        this.leftArm.setPos(5.0F, 2.0F + var2, 0.0F);
+        this.leftArm.addBox(-1.0F, -2.0F, -2.0F, 4, 12, 4, f);
+        this.leftArm.setPos(5.0F, 2.0F + g, 0.0F);
         this.rightLeg = new ModelPart(this, 0, 16);
-        this.rightLeg.addBox(-2.0F, 0.0F, -2.0F, 4, 12, 4, var1);
-        this.rightLeg.setPos(-1.9F, 12.0F + var2, 0.0F);
+        this.rightLeg.addBox(-2.0F, 0.0F, -2.0F, 4, 12, 4, f);
+        this.rightLeg.setPos(-1.9F, 12.0F + g, 0.0F);
         this.leftLeg = new ModelPart(this, 0, 16);
         this.leftLeg.flipped = true;
-        this.leftLeg.addBox(-2.0F, 0.0F, -2.0F, 4, 12, 4, var1);
-        this.leftLeg.setPos(1.9F, 12.0F + var2, 0.0F);
+        this.leftLeg.addBox(-2.0F, 0.0F, -2.0F, 4, 12, 4, f);
+        this.leftLeg.setPos(1.9F, 12.0F + g, 0.0F);
     }
 
     @Override
-    public void render(Entity var1, float var2, float var3, float var4, float var5, float var6, float var7) {
-        this.setupAnimation(var2, var3, var4, var5, var6, var7, var1);
+    public void render(Entity entity, float f, float g, float h, float i, float j, float k) {
+        this.setupAnimation(f, g, h, i, j, k, entity);
         GlStateManager.pushMatrix();
         if (this.isBaby) {
-            float var8 = 2.0F;
-            GlStateManager.scalef(1.5F / var8, 1.5F / var8, 1.5F / var8);
-            GlStateManager.translatef(0.0F, 16.0F * var7, 0.0F);
-            this.head.render(var7);
+            float l = 2.0F;
+            GlStateManager.scalef(1.5F / l, 1.5F / l, 1.5F / l);
+            GlStateManager.translatef(0.0F, 16.0F * k, 0.0F);
+            this.head.render(k);
             GlStateManager.popMatrix();
             GlStateManager.pushMatrix();
-            GlStateManager.scalef(1.0F / var8, 1.0F / var8, 1.0F / var8);
-            GlStateManager.translatef(0.0F, 24.0F * var7, 0.0F);
-            this.body.render(var7);
-            this.rightArm.render(var7);
-            this.leftArm.render(var7);
-            this.rightLeg.render(var7);
-            this.leftLeg.render(var7);
-            this.hat.render(var7);
+            GlStateManager.scalef(1.0F / l, 1.0F / l, 1.0F / l);
+            GlStateManager.translatef(0.0F, 24.0F * k, 0.0F);
+            this.body.render(k);
+            this.rightArm.render(k);
+            this.leftArm.render(k);
+            this.rightLeg.render(k);
+            this.leftLeg.render(k);
+            this.hat.render(k);
         } else {
-            if (var1.isSneaking()) {
+            if (entity.isSneaking()) {
                 GlStateManager.translatef(0.0F, 0.2F, 0.0F);
             }
 
-            this.head.render(var7);
-            this.body.render(var7);
-            this.rightArm.render(var7);
-            this.leftArm.render(var7);
-            this.rightLeg.render(var7);
-            this.leftLeg.render(var7);
-            this.hat.render(var7);
+            this.head.render(k);
+            this.body.render(k);
+            this.rightArm.render(k);
+            this.leftArm.render(k);
+            this.rightLeg.render(k);
+            this.leftLeg.render(k);
+            this.hat.render(k);
         }
 
         GlStateManager.popMatrix();
     }
 
     @Override
-    public void setupAnimation(float var1, float var2, float var3, float var4, float var5, float var6, Entity var7) {
-        this.head.rotationY = var4 / (180.0F / (float)Math.PI);
-        this.head.rotationX = var5 / (180.0F / (float)Math.PI);
-        this.rightArm.rotationX = MathHelper.cos(var1 * 0.6662F + (float) Math.PI) * 2.0F * var2 * 0.5F;
-        this.leftArm.rotationX = MathHelper.cos(var1 * 0.6662F) * 2.0F * var2 * 0.5F;
+    public void setupAnimation(float f, float g, float h, float i, float j, float k, Entity entity) {
+        this.head.rotationY = i / (180.0F / (float)Math.PI);
+        this.head.rotationX = j / (180.0F / (float)Math.PI);
+        this.rightArm.rotationX = MathHelper.cos(f * 0.6662F + (float) Math.PI) * 2.0F * g * 0.5F;
+        this.leftArm.rotationX = MathHelper.cos(f * 0.6662F) * 2.0F * g * 0.5F;
         this.rightArm.rotationZ = 0.0F;
         this.leftArm.rotationZ = 0.0F;
-        this.rightLeg.rotationX = MathHelper.cos(var1 * 0.6662F) * 1.4F * var2;
-        this.leftLeg.rotationX = MathHelper.cos(var1 * 0.6662F + (float) Math.PI) * 1.4F * var2;
+        this.rightLeg.rotationX = MathHelper.cos(f * 0.6662F) * 1.4F * g;
+        this.leftLeg.rotationX = MathHelper.cos(f * 0.6662F + (float) Math.PI) * 1.4F * g;
         this.rightLeg.rotationY = 0.0F;
         this.leftLeg.rotationY = 0.0F;
         if (this.riding) {
@@ -136,8 +136,8 @@ public class HumanoidModel extends Model {
 
         this.leftArm.rotationY = 0.0F;
         if (this.attackAnimationProgress > -9990.0F) {
-            float var8 = this.attackAnimationProgress;
-            this.body.rotationY = MathHelper.sin(MathHelper.sqrt(var8) * (float) Math.PI * 2.0F) * 0.2F;
+            float l = this.attackAnimationProgress;
+            this.body.rotationY = MathHelper.sin(MathHelper.sqrt(l) * (float) Math.PI * 2.0F) * 0.2F;
             this.rightArm.z = MathHelper.sin(this.body.rotationY) * 5.0F;
             this.rightArm.x = -MathHelper.cos(this.body.rotationY) * 5.0F;
             this.leftArm.z = -MathHelper.sin(this.body.rotationY) * 5.0F;
@@ -145,13 +145,13 @@ public class HumanoidModel extends Model {
             this.rightArm.rotationY = this.rightArm.rotationY + this.body.rotationY;
             this.leftArm.rotationY = this.leftArm.rotationY + this.body.rotationY;
             this.leftArm.rotationX = this.leftArm.rotationX + this.body.rotationY;
-            var8 = 1.0F - this.attackAnimationProgress;
-            var8 *= var8;
-            var8 *= var8;
-            var8 = 1.0F - var8;
-            float var9 = MathHelper.sin(var8 * (float) Math.PI);
-            float var10 = MathHelper.sin(this.attackAnimationProgress * (float) Math.PI) * -(this.head.rotationX - 0.7F) * 0.75F;
-            this.rightArm.rotationX = (float)(this.rightArm.rotationX - (var9 * 1.2 + var10));
+            l = 1.0F - this.attackAnimationProgress;
+            l *= l;
+            l *= l;
+            l = 1.0F - l;
+            float m = MathHelper.sin(l * (float) Math.PI);
+            float n = MathHelper.sin(this.attackAnimationProgress * (float) Math.PI) * -(this.head.rotationX - 0.7F) * 0.75F;
+            this.rightArm.rotationX = (float)(this.rightArm.rotationX - (m * 1.2 + n));
             this.rightArm.rotationY = this.rightArm.rotationY + this.body.rotationY * 2.0F;
             this.rightArm.rotationZ = this.rightArm.rotationZ + MathHelper.sin(this.attackAnimationProgress * (float) Math.PI) * -0.4F;
         }
@@ -174,54 +174,54 @@ public class HumanoidModel extends Model {
             this.head.y = 0.0F;
         }
 
-        this.rightArm.rotationZ = this.rightArm.rotationZ + (MathHelper.cos(var3 * 0.09F) * 0.05F + 0.05F);
-        this.leftArm.rotationZ = this.leftArm.rotationZ - (MathHelper.cos(var3 * 0.09F) * 0.05F + 0.05F);
-        this.rightArm.rotationX = this.rightArm.rotationX + MathHelper.sin(var3 * 0.067F) * 0.05F;
-        this.leftArm.rotationX = this.leftArm.rotationX - MathHelper.sin(var3 * 0.067F) * 0.05F;
+        this.rightArm.rotationZ = this.rightArm.rotationZ + (MathHelper.cos(h * 0.09F) * 0.05F + 0.05F);
+        this.leftArm.rotationZ = this.leftArm.rotationZ - (MathHelper.cos(h * 0.09F) * 0.05F + 0.05F);
+        this.rightArm.rotationX = this.rightArm.rotationX + MathHelper.sin(h * 0.067F) * 0.05F;
+        this.leftArm.rotationX = this.leftArm.rotationX - MathHelper.sin(h * 0.067F) * 0.05F;
         if (this.aimingBow) {
-            float var15 = 0.0F;
-            float var16 = 0.0F;
+            float o = 0.0F;
+            float p = 0.0F;
             this.rightArm.rotationZ = 0.0F;
             this.leftArm.rotationZ = 0.0F;
-            this.rightArm.rotationY = -(0.1F - var15 * 0.6F) + this.head.rotationY;
-            this.leftArm.rotationY = 0.1F - var15 * 0.6F + this.head.rotationY + 0.4F;
+            this.rightArm.rotationY = -(0.1F - o * 0.6F) + this.head.rotationY;
+            this.leftArm.rotationY = 0.1F - o * 0.6F + this.head.rotationY + 0.4F;
             this.rightArm.rotationX = (float) (-Math.PI / 2) + this.head.rotationX;
             this.leftArm.rotationX = (float) (-Math.PI / 2) + this.head.rotationX;
-            this.rightArm.rotationX -= var15 * 1.2F - var16 * 0.4F;
-            this.leftArm.rotationX -= var15 * 1.2F - var16 * 0.4F;
-            this.rightArm.rotationZ = this.rightArm.rotationZ + (MathHelper.cos(var3 * 0.09F) * 0.05F + 0.05F);
-            this.leftArm.rotationZ = this.leftArm.rotationZ - (MathHelper.cos(var3 * 0.09F) * 0.05F + 0.05F);
-            this.rightArm.rotationX = this.rightArm.rotationX + MathHelper.sin(var3 * 0.067F) * 0.05F;
-            this.leftArm.rotationX = this.leftArm.rotationX - MathHelper.sin(var3 * 0.067F) * 0.05F;
+            this.rightArm.rotationX -= o * 1.2F - p * 0.4F;
+            this.leftArm.rotationX -= o * 1.2F - p * 0.4F;
+            this.rightArm.rotationZ = this.rightArm.rotationZ + (MathHelper.cos(h * 0.09F) * 0.05F + 0.05F);
+            this.leftArm.rotationZ = this.leftArm.rotationZ - (MathHelper.cos(h * 0.09F) * 0.05F + 0.05F);
+            this.rightArm.rotationX = this.rightArm.rotationX + MathHelper.sin(h * 0.067F) * 0.05F;
+            this.leftArm.rotationX = this.leftArm.rotationX - MathHelper.sin(h * 0.067F) * 0.05F;
         }
 
         copyRotation(this.head, this.hat);
     }
 
     @Override
-    public void copyPropertiesFrom(Model var1) {
-        super.copyPropertiesFrom(var1);
-        if (var1 instanceof HumanoidModel) {
-            HumanoidModel var2 = (HumanoidModel)var1;
-            this.itemInLeftHand = var2.itemInLeftHand;
-            this.itemInRightHand = var2.itemInRightHand;
-            this.sneaking = var2.sneaking;
-            this.aimingBow = var2.aimingBow;
+    public void copyPropertiesFrom(Model model) {
+        super.copyPropertiesFrom(model);
+        if (model instanceof HumanoidModel) {
+            HumanoidModel humanoidModel = (HumanoidModel)model;
+            this.itemInLeftHand = humanoidModel.itemInLeftHand;
+            this.itemInRightHand = humanoidModel.itemInRightHand;
+            this.sneaking = humanoidModel.sneaking;
+            this.aimingBow = humanoidModel.aimingBow;
         }
     }
 
-    public void setVisible(boolean var1) {
-        this.head.visible = var1;
-        this.hat.visible = var1;
-        this.body.visible = var1;
-        this.rightArm.visible = var1;
-        this.leftArm.visible = var1;
-        this.rightLeg.visible = var1;
-        this.leftLeg.visible = var1;
+    public void setVisible(boolean bl) {
+        this.head.visible = bl;
+        this.hat.visible = bl;
+        this.body.visible = bl;
+        this.rightArm.visible = bl;
+        this.leftArm.visible = bl;
+        this.rightLeg.visible = bl;
+        this.leftLeg.visible = bl;
     }
 
-    public void translateRightArm(float var1) {
-        this.rightArm.transform(var1);
+    public void translateRightArm(float f) {
+        this.rightArm.transform(f);
     }
 }
 

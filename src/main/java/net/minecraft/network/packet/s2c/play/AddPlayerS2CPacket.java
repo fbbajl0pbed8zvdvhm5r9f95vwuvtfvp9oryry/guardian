@@ -1,5 +1,6 @@
 package net.minecraft.network.packet.s2c.play;
 
+import java.io.IOException;
 import java.util.List;
 import java.util.UUID;
 import net.fabricmc.api.EnvType;
@@ -13,7 +14,7 @@ import net.minecraft.network.PacketByteBuf;
 import net.minecraft.network.packet.Packet;
 import net.minecraft.util.math.MathHelper;
 
-public class AddPlayerS2CPacket implements Packet {
+public class AddPlayerS2CPacket implements Packet<ClientPlayPacketHandler> {
     private int id;
     private UUID uuid;
     private int x;
@@ -23,56 +24,56 @@ public class AddPlayerS2CPacket implements Packet {
     private byte pitch;
     private int itemInHand;
     private SyncedData syncedData;
-    private List dataEntries;
+    private List<SyncedData.Entry> dataEntries;
 
     public AddPlayerS2CPacket() {
     }
 
-    public AddPlayerS2CPacket(PlayerEntity var1) {
-        this.id = var1.getNetworkId();
-        this.uuid = var1.getGameProfile().getId();
-        this.x = MathHelper.floor(var1.x * 32.0);
-        this.y = MathHelper.floor(var1.y * 32.0);
-        this.z = MathHelper.floor(var1.z * 32.0);
-        this.yaw = (byte)(var1.yaw * 256.0F / 360.0F);
-        this.pitch = (byte)(var1.pitch * 256.0F / 360.0F);
-        ItemStack var2 = var1.inventory.getSelectedItem();
-        this.itemInHand = var2 == null ? 0 : Item.getId(var2.getItem());
-        this.syncedData = var1.getSyncedData();
+    public AddPlayerS2CPacket(PlayerEntity playerEntity) {
+        this.id = playerEntity.getNetworkId();
+        this.uuid = playerEntity.getGameProfile().getId();
+        this.x = MathHelper.floor(playerEntity.x * 32.0);
+        this.y = MathHelper.floor(playerEntity.y * 32.0);
+        this.z = MathHelper.floor(playerEntity.z * 32.0);
+        this.yaw = (byte)(playerEntity.yaw * 256.0F / 360.0F);
+        this.pitch = (byte)(playerEntity.pitch * 256.0F / 360.0F);
+        ItemStack itemStack = playerEntity.inventory.getSelectedItem();
+        this.itemInHand = itemStack == null ? 0 : Item.getId(itemStack.getItem());
+        this.syncedData = playerEntity.getSyncedData();
     }
 
     @Override
-    public void read(PacketByteBuf var1) {
-        this.id = var1.readVarInt();
-        this.uuid = var1.readUuid();
-        this.x = var1.readInt();
-        this.y = var1.readInt();
-        this.z = var1.readInt();
-        this.yaw = var1.readByte();
-        this.pitch = var1.readByte();
-        this.itemInHand = var1.readShort();
-        this.dataEntries = SyncedData.read(var1);
+    public void read(PacketByteBuf packetByteBuf) throws IOException {
+        this.id = packetByteBuf.readVarInt();
+        this.uuid = packetByteBuf.readUuid();
+        this.x = packetByteBuf.readInt();
+        this.y = packetByteBuf.readInt();
+        this.z = packetByteBuf.readInt();
+        this.yaw = packetByteBuf.readByte();
+        this.pitch = packetByteBuf.readByte();
+        this.itemInHand = packetByteBuf.readShort();
+        this.dataEntries = SyncedData.read(packetByteBuf);
     }
 
     @Override
-    public void write(PacketByteBuf var1) {
-        var1.writeVarInt(this.id);
-        var1.writeUuid(this.uuid);
-        var1.writeInt(this.x);
-        var1.writeInt(this.y);
-        var1.writeInt(this.z);
-        var1.writeByte(this.yaw);
-        var1.writeByte(this.pitch);
-        var1.writeShort(this.itemInHand);
-        this.syncedData.write(var1);
+    public void write(PacketByteBuf packetByteBuf) throws IOException {
+        packetByteBuf.writeVarInt(this.id);
+        packetByteBuf.writeUuid(this.uuid);
+        packetByteBuf.writeInt(this.x);
+        packetByteBuf.writeInt(this.y);
+        packetByteBuf.writeInt(this.z);
+        packetByteBuf.writeByte(this.yaw);
+        packetByteBuf.writeByte(this.pitch);
+        packetByteBuf.writeShort(this.itemInHand);
+        this.syncedData.write(packetByteBuf);
     }
 
-    public void handle(ClientPlayPacketHandler var1) {
-        var1.handleAddPlayer(this);
+    public void handle(ClientPlayPacketHandler clientPlayPacketHandler) {
+        clientPlayPacketHandler.handleAddPlayer(this);
     }
 
     @Environment(EnvType.CLIENT)
-    public List getDataEntries() {
+    public List<SyncedData.Entry> getDataEntries() {
         if (this.dataEntries == null) {
             this.dataEntries = this.syncedData.getAll();
         }

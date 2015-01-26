@@ -21,8 +21,8 @@ public class RepeaterBlock extends DiodeBlock {
     public static final BooleanProperty LOCKED = BooleanProperty.of("locked");
     public static final IntegerProperty DELAY = IntegerProperty.of("delay", 1, 4);
 
-    protected RepeaterBlock(boolean var1) {
-        super(var1);
+    protected RepeaterBlock(boolean bl) {
+        super(bl);
         this.setDefaultState(this.stateDefinition.any().set(FACING, Direction.NORTH).set(DELAY, 1).set(LOCKED, false));
     }
 
@@ -32,98 +32,98 @@ public class RepeaterBlock extends DiodeBlock {
     }
 
     @Override
-    public BlockState resolveVirtualProperties(BlockState var1, WorldView var2, BlockPos var3) {
-        return var1.set(LOCKED, this.isLocked(var2, var3, var1));
+    public BlockState resolveVirtualProperties(BlockState blockState, WorldView worldView, BlockPos blockPos) {
+        return blockState.set(LOCKED, this.isLocked(worldView, blockPos, blockState));
     }
 
     @Override
-    public boolean use(World var1, BlockPos var2, BlockState var3, PlayerEntity var4, Direction var5, float var6, float var7, float var8) {
-        if (!var4.abilities.canModifyWorld) {
+    public boolean use(World world, BlockPos blockPos, BlockState blockState, PlayerEntity playerEntity, Direction direction, float f, float g, float h) {
+        if (!playerEntity.abilities.canModifyWorld) {
             return false;
         }
 
-        var1.setBlockState(var2, var3.next(DELAY), 3);
+        world.setBlockState(blockPos, blockState.next(DELAY), 3);
         return true;
     }
 
     @Override
-    protected int getDelay(BlockState var1) {
-        return (Integer)var1.get(DELAY) * 2;
+    protected int getDelay(BlockState blockState) {
+        return blockState.get(DELAY) * 2;
     }
 
     @Override
-    protected BlockState setUnpowered(BlockState var1) {
-        Integer var2 = (Integer)var1.get(DELAY);
-        Boolean var3 = (Boolean)var1.get(LOCKED);
-        Direction var4 = (Direction)var1.get(FACING);
-        return Blocks.POWERED_REPEATER.defaultState().set(FACING, var4).set(DELAY, var2).set(LOCKED, var3);
+    protected BlockState setUnpowered(BlockState blockState) {
+        Integer integer = blockState.get(DELAY);
+        Boolean boolean_ = blockState.get(LOCKED);
+        Direction direction = blockState.get(FACING);
+        return Blocks.POWERED_REPEATER.defaultState().set(FACING, direction).set(DELAY, integer).set(LOCKED, boolean_);
     }
 
     @Override
-    protected BlockState setPowered(BlockState var1) {
-        Integer var2 = (Integer)var1.get(DELAY);
-        Boolean var3 = (Boolean)var1.get(LOCKED);
-        Direction var4 = (Direction)var1.get(FACING);
-        return Blocks.REPEATER.defaultState().set(FACING, var4).set(DELAY, var2).set(LOCKED, var3);
+    protected BlockState setPowered(BlockState blockState) {
+        Integer integer = blockState.get(DELAY);
+        Boolean boolean_ = blockState.get(LOCKED);
+        Direction direction = blockState.get(FACING);
+        return Blocks.REPEATER.defaultState().set(FACING, direction).set(DELAY, integer).set(LOCKED, boolean_);
     }
 
     @Override
-    public Item getDropItem(BlockState var1, Random var2, int var3) {
+    public Item getDropItem(BlockState blockState, Random random, int i) {
         return Items.REPEATER;
     }
 
     @Environment(EnvType.CLIENT)
     @Override
-    public Item getPickItem(World var1, BlockPos var2) {
+    public Item getPickItem(World world, BlockPos blockPos) {
         return Items.REPEATER;
     }
 
     @Override
-    public boolean isLocked(WorldView var1, BlockPos var2, BlockState var3) {
-        return this.getInputSignalFromSides(var1, var2, var3) > 0;
+    public boolean isLocked(WorldView worldView, BlockPos blockPos, BlockState blockState) {
+        return this.getInputSignalFromSides(worldView, blockPos, blockState) > 0;
     }
 
     @Override
-    protected boolean isValidSideInput(Block var1) {
-        return isDiode(var1);
+    protected boolean isValidSideInput(Block block) {
+        return isDiode(block);
     }
 
     @Environment(EnvType.CLIENT)
     @Override
-    public void randomDisplayTick(World var1, BlockPos var2, BlockState var3, Random var4) {
+    public void randomDisplayTick(World world, BlockPos blockPos, BlockState blockState, Random random) {
         if (this.powered) {
-            Direction var5 = (Direction)var3.get(FACING);
-            double var6 = var2.getX() + 0.5F + (var4.nextFloat() - 0.5F) * 0.2;
-            double var8 = var2.getY() + 0.4F + (var4.nextFloat() - 0.5F) * 0.2;
-            double var10 = var2.getZ() + 0.5F + (var4.nextFloat() - 0.5F) * 0.2;
-            float var12 = -5.0F;
-            if (var4.nextBoolean()) {
-                var12 = (Integer)var3.get(DELAY) * 2 - 1;
+            Direction direction = blockState.get(FACING);
+            double d = blockPos.getX() + 0.5F + (random.nextFloat() - 0.5F) * 0.2;
+            double e = blockPos.getY() + 0.4F + (random.nextFloat() - 0.5F) * 0.2;
+            double f = blockPos.getZ() + 0.5F + (random.nextFloat() - 0.5F) * 0.2;
+            float g = -5.0F;
+            if (random.nextBoolean()) {
+                g = blockState.get(DELAY) * 2 - 1;
             }
 
-            var12 /= 16.0F;
-            double var13 = var12 * var5.getOffsetX();
-            double var15 = var12 * var5.getOffsetZ();
-            var1.addParticle(ParticleType.REDSTONE, var6 + var13, var8, var10 + var15, 0.0, 0.0, 0.0);
+            g /= 16.0F;
+            double h = g * direction.getOffsetX();
+            double i = g * direction.getOffsetZ();
+            world.addParticle(ParticleType.REDSTONE, d + h, e, f + i, 0.0, 0.0, 0.0);
         }
     }
 
     @Override
-    public void onRemoved(World var1, BlockPos var2, BlockState var3) {
-        super.onRemoved(var1, var2, var3);
-        this.updateNeighbors(var1, var2, var3);
+    public void onRemoved(World world, BlockPos blockPos, BlockState blockState) {
+        super.onRemoved(world, blockPos, blockState);
+        this.updateNeighbors(world, blockPos, blockState);
     }
 
     @Override
-    public BlockState getStateFromMetadata(int var1) {
-        return this.defaultState().set(FACING, Direction.byIdHorizontal(var1)).set(LOCKED, false).set(DELAY, 1 + (var1 >> 2));
+    public BlockState getStateFromMetadata(int i) {
+        return this.defaultState().set(FACING, Direction.byIdHorizontal(i)).set(LOCKED, false).set(DELAY, 1 + (i >> 2));
     }
 
     @Override
-    public int getMetadataFromState(BlockState var1) {
-        int var2 = 0;
-        var2 |= ((Direction)var1.get(FACING)).getIdHorizontal();
-        return var2 | (Integer)var1.get(DELAY) - 1 << 2;
+    public int getMetadataFromState(BlockState blockState) {
+        int i = 0;
+        i |= blockState.get(FACING).getIdHorizontal();
+        return i | blockState.get(DELAY) - 1 << 2;
     }
 
     @Override

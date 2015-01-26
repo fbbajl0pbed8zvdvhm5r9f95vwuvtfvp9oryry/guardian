@@ -15,17 +15,17 @@ public class ToolRecipes {
         {Items.WOODEN_HOE, Items.STONE_HOE, Items.IRON_HOE, Items.DIAMOND_HOE, Items.GOLDEN_HOE}
     };
 
-    public void register(CraftingManager var1) {
-        for (int var2 = 0; var2 < this.recipes[0].length; var2++) {
-            Object var3 = this.recipes[0][var2];
+    public void register(CraftingManager craftingManager) {
+        for (int i = 0; i < this.recipes[0].length; i++) {
+            Object object = this.recipes[0][i];
 
-            for (int var4 = 0; var4 < this.recipes.length - 1; var4++) {
-                Item var5 = (Item)this.recipes[var4 + 1][var2];
-                var1.registerShaped(new ItemStack(var5), this.patterns[var4], '#', Items.STICK, 'X', var3);
+            for (int j = 0; j < this.recipes.length - 1; j++) {
+                Item item = (Item)this.recipes[j + 1][i];
+                craftingManager.registerShaped(new ItemStack(item), this.patterns[j], '#', Items.STICK, 'X', object);
             }
         }
 
-        var1.registerShaped(new ItemStack(Items.SHEARS), " #", "# ", '#', Items.IRON_INGOT);
+        craftingManager.registerShaped(new ItemStack(Items.SHEARS), " #", "# ", '#', Items.IRON_INGOT);
     }
 }
 

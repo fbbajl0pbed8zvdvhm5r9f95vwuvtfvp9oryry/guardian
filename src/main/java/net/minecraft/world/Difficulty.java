@@ -10,17 +10,17 @@ public enum Difficulty {
     private final int id;
     private final String key;
 
-    Difficulty(int var3, String var4) {
-        this.id = var3;
-        this.key = var4;
+    Difficulty(int i, String string) {
+        this.id = i;
+        this.key = string;
     }
 
     public int getId() {
         return this.id;
     }
 
-    public static Difficulty byId(int var0) {
-        return BY_ID[var0 % BY_ID.length];
+    public static Difficulty byId(int i) {
+        return BY_ID[i % BY_ID.length];
     }
 
     public String getKey() {
@@ -28,8 +28,8 @@ public enum Difficulty {
     }
 
     static {
-        for (Difficulty var3 : values()) {
-            BY_ID[var3.id] = var3;
+        for (Difficulty difficulty : values()) {
+            BY_ID[difficulty.id] = difficulty;
         }
     }
 }

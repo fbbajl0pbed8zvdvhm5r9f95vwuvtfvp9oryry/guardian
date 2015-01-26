@@ -13,9 +13,9 @@ public class VillagerMatingGoal extends Goal {
     private int breedTimer;
     Village village;
 
-    public VillagerMatingGoal(VillagerEntity var1) {
-        this.villager = var1;
-        this.world = var1.world;
+    public VillagerMatingGoal(VillagerEntity villagerEntity) {
+        this.villager = villagerEntity;
+        this.world = villagerEntity.world;
         this.setControls(3);
     }
 
@@ -35,12 +35,12 @@ public class VillagerMatingGoal extends Goal {
         }
 
         if (this.checkVillageValidity() && this.villager.consumeAvailableFood(true)) {
-            Entity var1 = this.world.getNearestEntity(VillagerEntity.class, this.villager.getShape().grown(8.0, 3.0, 8.0), this.villager);
-            if (var1 == null) {
+            Entity entity = this.world.getNearestEntity(VillagerEntity.class, this.villager.getShape().grown(8.0, 3.0, 8.0), this.villager);
+            if (entity == null) {
                 return false;
             }
 
-            this.mate = (VillagerEntity)var1;
+            this.mate = (VillagerEntity)entity;
             return this.mate.getBreedingAge() == 0 && this.mate.consumeAvailableFood(true);
         } else {
             return false;
@@ -85,20 +85,20 @@ public class VillagerMatingGoal extends Goal {
             return false;
         }
 
-        int var1 = (int)(this.village.getDoorCount() * 0.35);
-        return this.village.getPopulationSize() < var1;
+        int i = (int)(this.village.getDoorCount() * 0.35);
+        return this.village.getPopulationSize() < i;
     }
 
     private void breed() {
-        VillagerEntity var1 = this.villager.makeChild(this.mate);
+        VillagerEntity villagerEntity = this.villager.makeChild(this.mate);
         this.mate.setBreedingAge(6000);
         this.villager.setBreedingAge(6000);
         this.mate.setWilling(false);
         this.villager.setWilling(false);
-        var1.setBreedingAge(-24000);
-        var1.setPositionAndAngles(this.villager.x, this.villager.y, this.villager.z, 0.0F, 0.0F);
-        this.world.addEntity(var1);
-        this.world.doEntityEvent(var1, (byte)12);
+        villagerEntity.setBreedingAge(-24000);
+        villagerEntity.setPositionAndAngles(this.villager.x, this.villager.y, this.villager.z, 0.0F, 0.0F);
+        this.world.addEntity(villagerEntity);
+        this.world.doEntityEvent(villagerEntity, (byte)12);
     }
 }
 

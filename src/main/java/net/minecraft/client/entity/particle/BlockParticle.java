@@ -16,39 +16,39 @@ public class BlockParticle extends Particle {
     private BlockState state;
     private BlockPos pos;
 
-    protected BlockParticle(World var1, double var2, double var4, double var6, double var8, double var10, double var12, BlockState var14) {
-        super(var1, var2, var4, var6, var8, var10, var12);
-        this.state = var14;
-        this.setTexture(Minecraft.getInstance().getBlockRenderDispatcher().getModelShaper().getParticleIcon(var14));
-        this.gravity = var14.getBlock().gravity;
+    protected BlockParticle(World world, double d, double e, double f, double g, double h, double i, BlockState blockState) {
+        super(world, d, e, f, g, h, i);
+        this.state = blockState;
+        this.setTexture(Minecraft.getInstance().getBlockRenderDispatcher().getModelShaper().getParticleIcon(blockState));
+        this.gravity = blockState.getBlock().gravity;
         this.red = this.green = this.blue = 0.6F;
         this.size /= 2.0F;
     }
 
-    public BlockParticle init(BlockPos var1) {
-        this.pos = var1;
+    public BlockParticle init(BlockPos blockPos) {
+        this.pos = blockPos;
         if (this.state.getBlock() == Blocks.GRASS) {
             return this;
         }
 
-        int var2 = this.state.getBlock().getColor(this.world, var1);
-        this.red *= (var2 >> 16 & 0xFF) / 255.0F;
-        this.green *= (var2 >> 8 & 0xFF) / 255.0F;
-        this.blue *= (var2 & 0xFF) / 255.0F;
+        int i = this.state.getBlock().getColor(this.world, blockPos);
+        this.red *= (i >> 16 & 0xFF) / 255.0F;
+        this.green *= (i >> 8 & 0xFF) / 255.0F;
+        this.blue *= (i & 0xFF) / 255.0F;
         return this;
     }
 
     public BlockParticle updateColor() {
         this.pos = new BlockPos(this.x, this.y, this.z);
-        Block var1 = this.state.getBlock();
-        if (var1 == Blocks.GRASS) {
+        Block block = this.state.getBlock();
+        if (block == Blocks.GRASS) {
             return this;
         }
 
-        int var2 = var1.getColor(this.state);
-        this.red *= (var2 >> 16 & 0xFF) / 255.0F;
-        this.green *= (var2 >> 8 & 0xFF) / 255.0F;
-        this.blue *= (var2 & 0xFF) / 255.0F;
+        int i = block.getColor(this.state);
+        this.red *= (i >> 16 & 0xFF) / 255.0F;
+        this.green *= (i >> 8 & 0xFF) / 255.0F;
+        this.blue *= (i & 0xFF) / 255.0F;
         return this;
     }
 
@@ -58,38 +58,64 @@ public class BlockParticle extends Particle {
     }
 
     @Override
-    public void render(BufferBuilder var1, Entity var2, float var3, float var4, float var5, float var6, float var7, float var8) {
-        float var9 = (this.spriteRow + this.offsetU / 4.0F) / 16.0F;
-        float var10 = var9 + 0.015609375F;
-        float var11 = (this.spriteColumn + this.offsetV / 4.0F) / 16.0F;
-        float var12 = var11 + 0.015609375F;
-        float var13 = 0.1F * this.size;
+    public void render(BufferBuilder bufferBuilder, Entity entity, float f, float g, float h, float i, float j, float k) {
+        float l = (this.spriteRow + this.offsetU / 4.0F) / 16.0F;
+        float m = l + 0.015609375F;
+        float n = (this.spriteColumn + this.offsetV / 4.0F) / 16.0F;
+        float o = n + 0.015609375F;
+        float p = 0.1F * this.size;
         if (this.sprite != null) {
-            var9 = this.sprite.getU(this.offsetU / 4.0F * 16.0F);
-            var10 = this.sprite.getU((this.offsetU + 1.0F) / 4.0F * 16.0F);
-            var11 = this.sprite.getV(this.offsetV / 4.0F * 16.0F);
-            var12 = this.sprite.getV((this.offsetV + 1.0F) / 4.0F * 16.0F);
+            l = this.sprite.getU(this.offsetU / 4.0F * 16.0F);
+            m = this.sprite.getU((this.offsetU + 1.0F) / 4.0F * 16.0F);
+            n = this.sprite.getV(this.offsetV / 4.0F * 16.0F);
+            o = this.sprite.getV((this.offsetV + 1.0F) / 4.0F * 16.0F);
         }
 
-        float var14 = (float)(this.lastX + (this.x - this.lastX) * var3 - lerpCameraX);
-        float var15 = (float)(this.lastY + (this.y - this.lastY) * var3 - lerpCameraY);
-        float var16 = (float)(this.lastZ + (this.z - this.lastZ) * var3 - lerpCameraZ);
-        var1.color(this.red, this.green, this.blue);
-        var1.vertex(var14 - var4 * var13 - var7 * var13, var15 - var5 * var13, var16 - var6 * var13 - var8 * var13, var9, var12);
-        var1.vertex(var14 - var4 * var13 + var7 * var13, var15 + var5 * var13, var16 - var6 * var13 + var8 * var13, var9, var11);
-        var1.vertex(var14 + var4 * var13 + var7 * var13, var15 + var5 * var13, var16 + var6 * var13 + var8 * var13, var10, var11);
-        var1.vertex(var14 + var4 * var13 - var7 * var13, var15 - var5 * var13, var16 + var6 * var13 - var8 * var13, var10, var12);
+        float q = (float)(this.lastX + (this.x - this.lastX) * f - lerpCameraX);
+        float r = (float)(this.lastY + (this.y - this.lastY) * f - lerpCameraY);
+        float s = (float)(this.lastZ + (this.z - this.lastZ) * f - lerpCameraZ);
+        int t = this.getLightLevel(f);
+        int u = t >> 16 & 65535;
+        int v = t & 65535;
+        bufferBuilder.vertex(q - g * p - j * p, r - h * p, s - i * p - k * p)
+            .texture(l, o)
+            .color(this.red, this.green, this.blue, 1.0F)
+            .texture(u, v)
+            .nextVertex();
+        bufferBuilder.vertex(q - g * p + j * p, r + h * p, s - i * p + k * p)
+            .texture(l, n)
+            .color(this.red, this.green, this.blue, 1.0F)
+            .texture(u, v)
+            .nextVertex();
+        bufferBuilder.vertex(q + g * p + j * p, r + h * p, s + i * p + k * p)
+            .texture(m, n)
+            .color(this.red, this.green, this.blue, 1.0F)
+            .texture(u, v)
+            .nextVertex();
+        bufferBuilder.vertex(q + g * p - j * p, r - h * p, s + i * p - k * p)
+            .texture(m, o)
+            .color(this.red, this.green, this.blue, 1.0F)
+            .texture(u, v)
+            .nextVertex();
     }
 
     @Override
-    public int getLightLevel(float var1) {
-        int var2 = super.getLightLevel(var1);
-        int var3 = 0;
+    public int getLightLevel(float f) {
+        int i = super.getLightLevel(f);
+        int j = 0;
         if (this.world.isChunkLoaded(this.pos)) {
-            var3 = this.world.getLightColor(this.pos, 0);
+            j = this.world.getLightColor(this.pos, 0);
         }
 
-        return var2 == 0 ? var3 : var2;
+        return i == 0 ? j : i;
+    }
+
+    @Environment(EnvType.CLIENT)
+    public static class Factory implements ParticleFactory {
+        @Override
+        public Particle create(int i, World world, double d, double e, double f, double g, double h, double j, int... is) {
+            return new BlockParticle(world, d, e, f, g, h, j, Block.deserialize(is[0])).updateColor();
+        }
     }
 }
 

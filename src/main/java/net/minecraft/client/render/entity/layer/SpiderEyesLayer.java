@@ -9,36 +9,36 @@ import net.minecraft.entity.living.mob.monster.SpiderEntity;
 import net.minecraft.resource.Identifier;
 
 @Environment(EnvType.CLIENT)
-public class SpiderEyesLayer implements EntityRenderLayer {
+public class SpiderEyesLayer implements EntityRenderLayer<SpiderEntity> {
     private static final Identifier SPIDER_EYES_LOCATION = new Identifier("textures/entity/spider_eyes.png");
     private final SpiderRenderer parent;
 
-    public SpiderEyesLayer(SpiderRenderer var1) {
-        this.parent = var1;
+    public SpiderEyesLayer(SpiderRenderer spiderRenderer) {
+        this.parent = spiderRenderer;
     }
 
-    public void render(SpiderEntity var1, float var2, float var3, float var4, float var5, float var6, float var7, float var8) {
+    public void render(SpiderEntity spiderEntity, float f, float g, float h, float i, float j, float k, float l) {
         this.parent.bindTexture(SPIDER_EYES_LOCATION);
         GlStateManager.enableBlend();
         GlStateManager.disableAlphaTest();
         GlStateManager.blendFunc(1, 1);
-        if (var1.isInvisible()) {
+        if (spiderEntity.isInvisible()) {
             GlStateManager.depthMask(false);
         } else {
             GlStateManager.depthMask(true);
         }
 
-        int var9 = 61680;
-        int var10 = var9 % 65536;
-        int var11 = var9 / 65536;
-        GLX.multiTexCoord2f(GLX.GL_TEXTURE1, var10 / 1.0F, var11 / 1.0F);
+        int m = 61680;
+        int n = m % 65536;
+        int o = m / 65536;
+        GLX.multiTexCoord2f(GLX.GL_TEXTURE1, n / 1.0F, o / 1.0F);
         GlStateManager.color4f(1.0F, 1.0F, 1.0F, 1.0F);
-        this.parent.getModel().render(var1, var2, var3, var5, var6, var7, var8);
-        var9 = var1.getLightLevel(var4);
-        var10 = var9 % 65536;
-        var11 = var9 / 65536;
-        GLX.multiTexCoord2f(GLX.GL_TEXTURE1, var10 / 1.0F, var11 / 1.0F);
-        this.parent.setLightColor(var1, var4);
+        this.parent.getModel().render(spiderEntity, f, g, i, j, k, l);
+        m = spiderEntity.getLightLevel(h);
+        n = m % 65536;
+        o = m / 65536;
+        GLX.multiTexCoord2f(GLX.GL_TEXTURE1, n / 1.0F, o / 1.0F);
+        this.parent.setLightColor(spiderEntity, h);
         GlStateManager.disableBlend();
         GlStateManager.enableAlphaTest();
     }

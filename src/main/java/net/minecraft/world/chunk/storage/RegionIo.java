@@ -8,51 +8,51 @@ import java.io.IOException;
 import java.util.Map;
 
 public class RegionIo {
-    private static final Map REGION_FILES = Maps.newHashMap();
+    private static final Map<File, RegionFile> REGION_FILES = Maps.newHashMap();
 
-    public static synchronized RegionFile getRegionFile(File var0, int var1, int var2) {
-        File var3 = new File(var0, "region");
-        File var4 = new File(var3, "r." + (var1 >> 5) + "." + (var2 >> 5) + ".mca");
-        RegionFile var5 = (RegionFile)REGION_FILES.get(var4);
-        if (var5 != null) {
-            return var5;
+    public static synchronized RegionFile getRegionFile(File file, int i, int j) {
+        File file2 = new File(file, "region");
+        File file3 = new File(file2, "r." + (i >> 5) + "." + (j >> 5) + ".mca");
+        RegionFile regionFile = REGION_FILES.get(file3);
+        if (regionFile != null) {
+            return regionFile;
         }
 
-        if (!var3.exists()) {
-            var3.mkdirs();
+        if (!file2.exists()) {
+            file2.mkdirs();
         }
 
         if (REGION_FILES.size() >= 256) {
             flush();
         }
 
-        RegionFile var6 = new RegionFile(var4);
-        REGION_FILES.put(var4, var6);
-        return var6;
+        RegionFile regionFile2 = new RegionFile(file3);
+        REGION_FILES.put(file3, regionFile2);
+        return regionFile2;
     }
 
     public static synchronized void flush() {
-        for (RegionFile var1 : REGION_FILES.values()) {
+        for (RegionFile regionFile : REGION_FILES.values()) {
             try {
-                if (var1 != null) {
-                    var1.close();
+                if (regionFile != null) {
+                    regionFile.close();
                 }
-            } catch (IOException var3) {
-                var3.printStackTrace();
+            } catch (IOException iOException) {
+                iOException.printStackTrace();
             }
         }
 
         REGION_FILES.clear();
     }
 
-    public static DataInputStream getChunkInputStream(File var0, int var1, int var2) {
-        RegionFile var3 = getRegionFile(var0, var1, var2);
-        return var3.getChunkInputStream(var1 & 31, var2 & 31);
+    public static DataInputStream getChunkInputStream(File file, int i, int j) {
+        RegionFile regionFile = getRegionFile(file, i, j);
+        return regionFile.getChunkInputStream(i & 31, j & 31);
     }
 
-    public static DataOutputStream getChunkOutputStream(File var0, int var1, int var2) {
-        RegionFile var3 = getRegionFile(var0, var1, var2);
-        return var3.getChunkOutputStream(var1 & 31, var2 & 31);
+    public static DataOutputStream getChunkOutputStream(File file, int i, int j) {
+        RegionFile regionFile = getRegionFile(file, i, j);
+        return regionFile.getChunkOutputStream(i & 31, j & 31);
     }
 }
 

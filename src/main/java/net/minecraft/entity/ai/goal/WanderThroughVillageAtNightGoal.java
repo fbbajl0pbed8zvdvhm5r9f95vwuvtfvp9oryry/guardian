@@ -18,14 +18,14 @@ public class WanderThroughVillageAtNightGoal extends Goal {
     private Path path;
     private VillageDoor villageDoor;
     private boolean friendly;
-    private List doors = Lists.newArrayList();
+    private List<VillageDoor> doors = Lists.newArrayList();
 
-    public WanderThroughVillageAtNightGoal(PathFinderMobEntity var1, double var2, boolean var4) {
-        this.entity = var1;
-        this.speed = var2;
-        this.friendly = var4;
+    public WanderThroughVillageAtNightGoal(PathFinderMobEntity pathFinderMobEntity, double d, boolean bl) {
+        this.entity = pathFinderMobEntity;
+        this.speed = d;
+        this.friendly = bl;
         this.setControls(1);
-        if (!(var1.getNavigation() instanceof GroundPathNavigation)) {
+        if (!(pathFinderMobEntity.getNavigation() instanceof GroundPathNavigation)) {
             throw new IllegalArgumentException("Unsupported mob for MoveThroughVillageGoal");
         }
     }
@@ -37,35 +37,35 @@ public class WanderThroughVillageAtNightGoal extends Goal {
             return false;
         }
 
-        Village var1 = this.entity.world.getVillages().getNearestVillage(new BlockPos(this.entity), 0);
-        if (var1 == null) {
+        Village village = this.entity.world.getVillages().getNearestVillage(new BlockPos(this.entity), 0);
+        if (village == null) {
             return false;
         }
 
-        this.villageDoor = this.findDoor(var1);
+        this.villageDoor = this.findDoor(village);
         if (this.villageDoor == null) {
             return false;
         }
 
-        GroundPathNavigation var2 = (GroundPathNavigation)this.entity.getNavigation();
-        boolean var3 = var2.canPassThroughDoors();
-        var2.setCanOpenDoors(false);
-        this.path = var2.findPath(this.villageDoor.getPos());
-        var2.setCanOpenDoors(var3);
+        GroundPathNavigation groundPathNavigation = (GroundPathNavigation)this.entity.getNavigation();
+        boolean bl = groundPathNavigation.canPassThroughDoors();
+        groundPathNavigation.setCanOpenDoors(false);
+        this.path = groundPathNavigation.findPath(this.villageDoor.getPos());
+        groundPathNavigation.setCanOpenDoors(bl);
         if (this.path != null) {
             return true;
         }
 
-        Vec3d var4 = TargetFinder.getTargetAwayFromPosition(
+        Vec3d vec3d = TargetFinder.getTargetAwayFromPosition(
             this.entity, 10, 7, new Vec3d(this.villageDoor.getPos().getX(), this.villageDoor.getPos().getY(), this.villageDoor.getPos().getZ())
         );
-        if (var4 == null) {
+        if (vec3d == null) {
             return false;
         }
 
-        var2.setCanOpenDoors(false);
-        this.path = this.entity.getNavigation().findPath(var4.x, var4.y, var4.z);
-        var2.setCanOpenDoors(var3);
+        groundPathNavigation.setCanOpenDoors(false);
+        this.path = this.entity.getNavigation().findPath(vec3d.x, vec3d.y, vec3d.z);
+        groundPathNavigation.setCanOpenDoors(bl);
         return this.path != null;
     }
 
@@ -75,8 +75,8 @@ public class WanderThroughVillageAtNightGoal extends Goal {
             return false;
         }
 
-        float var1 = this.entity.width + 4.0F;
-        return this.entity.getSquaredDistanceTo(this.villageDoor.getPos()) > var1 * var1;
+        float f = this.entity.width + 4.0F;
+        return this.entity.getSquaredDistanceTo(this.villageDoor.getPos()) > f * f;
     }
 
     @Override
@@ -91,24 +91,24 @@ public class WanderThroughVillageAtNightGoal extends Goal {
         }
     }
 
-    private VillageDoor findDoor(Village var1) {
-        VillageDoor var2 = null;
-        int var3 = Integer.MAX_VALUE;
+    private VillageDoor findDoor(Village village) {
+        VillageDoor villageDoor = null;
+        int i = Integer.MAX_VALUE;
 
-        for (VillageDoor var6 : var1.getDoors()) {
-            int var7 = var6.squaredDistanceTo(MathHelper.floor(this.entity.x), MathHelper.floor(this.entity.y), MathHelper.floor(this.entity.z));
-            if (var7 < var3 && !this.isDoorInRange(var6)) {
-                var2 = var6;
-                var3 = var7;
+        for (VillageDoor villageDoor2 : village.getDoors()) {
+            int j = villageDoor2.squaredDistanceTo(MathHelper.floor(this.entity.x), MathHelper.floor(this.entity.y), MathHelper.floor(this.entity.z));
+            if (j < i && !this.isDoorInRange(villageDoor2)) {
+                villageDoor = villageDoor2;
+                i = j;
             }
         }
 
-        return var2;
+        return villageDoor;
     }
 
-    private boolean isDoorInRange(VillageDoor var1) {
-        for (VillageDoor var3 : this.doors) {
-            if (var1.getPos().equals(var3.getPos())) {
+    private boolean isDoorInRange(VillageDoor villageDoor) {
+        for (VillageDoor villageDoor2 : this.doors) {
+            if (villageDoor.getPos().equals(villageDoor2.getPos())) {
                 return true;
             }
         }

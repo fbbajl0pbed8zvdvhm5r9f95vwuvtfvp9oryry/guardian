@@ -10,10 +10,10 @@ public class ChatMessage {
     private final Text text;
     private final int id;
 
-    public ChatMessage(int var1, Text var2, int var3) {
-        this.text = var2;
-        this.timeOfCreation = var1;
-        this.id = var3;
+    public ChatMessage(int i, Text text, int j) {
+        this.text = text;
+        this.timeOfCreation = i;
+        this.id = j;
     }
 
     public Text getText() {

@@ -1,51 +1,52 @@
 package net.minecraft.network.packet.s2c.play;
 
+import java.io.IOException;
 import net.fabricmc.api.EnvType;
 import net.fabricmc.api.Environment;
 import net.minecraft.client.network.handler.ClientPlayPacketHandler;
 import net.minecraft.network.PacketByteBuf;
 import net.minecraft.network.packet.Packet;
 import net.minecraft.scoreboard.ScoreboardObjective;
-import net.minecraft.scoreboard.criterion.ScoreboardCriterion__RenderType;
+import net.minecraft.scoreboard.criterion.ScoreboardCriterion;
 
-public class ScoreboardObjectiveS2CPacket implements Packet {
+public class ScoreboardObjectiveS2CPacket implements Packet<ClientPlayPacketHandler> {
     private String name;
     private String displayName;
-    private ScoreboardCriterion__RenderType renderType;
+    private ScoreboardCriterion.RenderType renderType;
     private int action;
 
     public ScoreboardObjectiveS2CPacket() {
     }
 
-    public ScoreboardObjectiveS2CPacket(ScoreboardObjective var1, int var2) {
-        this.name = var1.getName();
-        this.displayName = var1.getDisplayName();
-        this.renderType = var1.getCriterion().getRenderType();
-        this.action = var2;
+    public ScoreboardObjectiveS2CPacket(ScoreboardObjective scoreboardObjective, int i) {
+        this.name = scoreboardObjective.getName();
+        this.displayName = scoreboardObjective.getDisplayName();
+        this.renderType = scoreboardObjective.getCriterion().getRenderType();
+        this.action = i;
     }
 
     @Override
-    public void read(PacketByteBuf var1) {
-        this.name = var1.readString(16);
-        this.action = var1.readByte();
+    public void read(PacketByteBuf packetByteBuf) throws IOException {
+        this.name = packetByteBuf.readString(16);
+        this.action = packetByteBuf.readByte();
         if (this.action == 0 || this.action == 2) {
-            this.displayName = var1.readString(32);
-            this.renderType = ScoreboardCriterion__RenderType.byKey(var1.readString(16));
+            this.displayName = packetByteBuf.readString(32);
+            this.renderType = ScoreboardCriterion.RenderType.byKey(packetByteBuf.readString(16));
         }
     }
 
     @Override
-    public void write(PacketByteBuf var1) {
-        var1.writeString(this.name);
-        var1.writeByte(this.action);
+    public void write(PacketByteBuf packetByteBuf) throws IOException {
+        packetByteBuf.writeString(this.name);
+        packetByteBuf.writeByte(this.action);
         if (this.action == 0 || this.action == 2) {
-            var1.writeString(this.displayName);
-            var1.writeString(this.renderType.getKey());
+            packetByteBuf.writeString(this.displayName);
+            packetByteBuf.writeString(this.renderType.getKey());
         }
     }
 
-    public void handle(ClientPlayPacketHandler var1) {
-        var1.handleScoreboardObjective(this);
+    public void handle(ClientPlayPacketHandler clientPlayPacketHandler) {
+        clientPlayPacketHandler.handleScoreboardObjective(this);
     }
 
     @Environment(EnvType.CLIENT)
@@ -64,7 +65,7 @@ public class ScoreboardObjectiveS2CPacket implements Packet {
     }
 
     @Environment(EnvType.CLIENT)
-    public ScoreboardCriterion__RenderType getRenderType() {
+    public ScoreboardCriterion.RenderType getRenderType() {
         return this.renderType;
     }
 }

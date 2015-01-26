@@ -4,7 +4,6 @@ import net.fabricmc.api.EnvType;
 import net.fabricmc.api.Environment;
 import net.minecraft.block.Block;
 import net.minecraft.block.SlabBlock;
-import net.minecraft.block.SlabBlock__Half;
 import net.minecraft.block.state.BlockState;
 import net.minecraft.block.state.property.Property;
 import net.minecraft.entity.living.player.PlayerEntity;
@@ -16,96 +15,101 @@ public class SlabItem extends BlockItem {
     private final SlabBlock singleSlab;
     private final SlabBlock doubleSlab;
 
-    public SlabItem(Block var1, SlabBlock var2, SlabBlock var3) {
-        super(var1);
-        this.singleSlab = var2;
-        this.doubleSlab = var3;
+    public SlabItem(Block block, SlabBlock slabBlock, SlabBlock slabBlock2) {
+        super(block);
+        this.singleSlab = slabBlock;
+        this.doubleSlab = slabBlock2;
         this.setMaxDamage(0);
         this.setHasCustomData(true);
     }
 
     @Override
-    public int getBlockMetadata(int var1) {
-        return var1;
+    public int getBlockMetadata(int i) {
+        return i;
     }
 
     @Override
-    public String getTranslationKey(ItemStack var1) {
-        return this.singleSlab.getName(var1.getMetadata());
+    public String getTranslationKey(ItemStack itemStack) {
+        return this.singleSlab.getName(itemStack.getMetadata());
     }
 
     @Override
-    public boolean useOn(ItemStack var1, PlayerEntity var2, World var3, BlockPos var4, Direction var5, float var6, float var7, float var8) {
-        if (var1.size == 0) {
+    public boolean useOn(ItemStack itemStack, PlayerEntity playerEntity, World world, BlockPos blockPos, Direction direction, float f, float g, float h) {
+        if (itemStack.size == 0) {
             return false;
         }
 
-        if (!var2.canUseItemOn(var4.offset(var5), var5, var1)) {
+        if (!playerEntity.canUseItemOn(blockPos.offset(direction), direction, itemStack)) {
             return false;
         }
 
-        Object var9 = this.singleSlab.getVariant(var1);
-        BlockState var10 = var3.getBlockState(var4);
-        if (var10.getBlock() == this.singleSlab) {
-            Property var11 = this.singleSlab.getVariantProperty();
-            Comparable var12 = var10.get(var11);
-            SlabBlock__Half var13 = (SlabBlock__Half)var10.get(SlabBlock.HALF);
-            if ((var5 == Direction.UP && var13 == SlabBlock__Half.BOTTOM || var5 == Direction.DOWN && var13 == SlabBlock__Half.TOP) && var12 == var9) {
-                BlockState var14 = this.doubleSlab.defaultState().set(var11, var12);
-                if (var3.isUnobstructed(this.doubleSlab.getCollisionShape(var3, var4, var14)) && var3.setBlockState(var4, var14, 3)) {
-                    var3.playSound(
-                        var4.getX() + 0.5F,
-                        var4.getY() + 0.5F,
-                        var4.getZ() + 0.5F,
+        Object object = this.singleSlab.getVariant(itemStack);
+        BlockState blockState = world.getBlockState(blockPos);
+        if (blockState.getBlock() == this.singleSlab) {
+            Property property = this.singleSlab.getVariantProperty();
+            Comparable comparable = blockState.get(property);
+            SlabBlock.Half half = blockState.get(SlabBlock.HALF);
+            if ((direction == Direction.UP && half == SlabBlock.Half.BOTTOM || direction == Direction.DOWN && half == SlabBlock.Half.TOP)
+                && comparable == object) {
+                BlockState blockState2 = this.doubleSlab.defaultState().set(property, comparable);
+                if (world.isUnobstructed(this.doubleSlab.getCollisionShape(world, blockPos, blockState2)) && world.setBlockState(blockPos, blockState2, 3)) {
+                    world.playSound(
+                        blockPos.getX() + 0.5F,
+                        blockPos.getY() + 0.5F,
+                        blockPos.getZ() + 0.5F,
                         this.doubleSlab.sounds.getPlacing(),
                         (this.doubleSlab.sounds.getVolume() + 1.0F) / 2.0F,
                         this.doubleSlab.sounds.getPitch() * 0.8F
                     );
-                    var1.size--;
+                    itemStack.size--;
                 }
 
                 return true;
             }
         }
 
-        return this.combineSlabs(var1, var3, var4.offset(var5), var9) ? true : super.useOn(var1, var2, var3, var4, var5, var6, var7, var8);
+        return this.combineSlabs(itemStack, world, blockPos.offset(direction), object)
+            ? true
+            : super.useOn(itemStack, playerEntity, world, blockPos, direction, f, g, h);
     }
 
     @Environment(EnvType.CLIENT)
     @Override
-    public boolean onPlace(World var1, BlockPos var2, Direction var3, PlayerEntity var4, ItemStack var5) {
-        BlockPos var6 = var2;
-        Property var7 = this.singleSlab.getVariantProperty();
-        Object var8 = this.singleSlab.getVariant(var5);
-        BlockState var9 = var1.getBlockState(var2);
-        if (var9.getBlock() == this.singleSlab) {
-            boolean var10 = var9.get(SlabBlock.HALF) == SlabBlock__Half.TOP;
-            if ((var3 == Direction.UP && !var10 || var3 == Direction.DOWN && var10) && var8 == var9.get(var7)) {
+    public boolean onPlace(World world, BlockPos blockPos, Direction direction, PlayerEntity playerEntity, ItemStack itemStack) {
+        BlockPos blockPos2 = blockPos;
+        Property property = this.singleSlab.getVariantProperty();
+        Object object = this.singleSlab.getVariant(itemStack);
+        BlockState blockState = world.getBlockState(blockPos);
+        if (blockState.getBlock() == this.singleSlab) {
+            boolean bl = blockState.get(SlabBlock.HALF) == SlabBlock.Half.TOP;
+            if ((direction == Direction.UP && !bl || direction == Direction.DOWN && bl) && object == blockState.get(property)) {
                 return true;
             }
         }
 
-        var2 = var2.offset(var3);
-        BlockState var12 = var1.getBlockState(var2);
-        return var12.getBlock() == this.singleSlab && var8 == var12.get(var7) ? true : super.onPlace(var1, var6, var3, var4, var5);
+        blockPos = blockPos.offset(direction);
+        BlockState blockState2 = world.getBlockState(blockPos);
+        return blockState2.getBlock() == this.singleSlab && object == blockState2.get(property)
+            ? true
+            : super.onPlace(world, blockPos2, direction, playerEntity, itemStack);
     }
 
-    private boolean combineSlabs(ItemStack var1, World var2, BlockPos var3, Object var4) {
-        BlockState var5 = var2.getBlockState(var3);
-        if (var5.getBlock() == this.singleSlab) {
-            Comparable var6 = var5.get(this.singleSlab.getVariantProperty());
-            if (var6 == var4) {
-                BlockState var7 = this.doubleSlab.defaultState().set(this.singleSlab.getVariantProperty(), var6);
-                if (var2.isUnobstructed(this.doubleSlab.getCollisionShape(var2, var3, var7)) && var2.setBlockState(var3, var7, 3)) {
-                    var2.playSound(
-                        var3.getX() + 0.5F,
-                        var3.getY() + 0.5F,
-                        var3.getZ() + 0.5F,
+    private boolean combineSlabs(ItemStack itemStack, World world, BlockPos blockPos, Object object) {
+        BlockState blockState = world.getBlockState(blockPos);
+        if (blockState.getBlock() == this.singleSlab) {
+            Comparable comparable = blockState.get((Property<Comparable>)this.singleSlab.getVariantProperty());
+            if (comparable == object) {
+                BlockState blockState2 = this.doubleSlab.defaultState().set(this.singleSlab.getVariantProperty(), comparable);
+                if (world.isUnobstructed(this.doubleSlab.getCollisionShape(world, blockPos, blockState2)) && world.setBlockState(blockPos, blockState2, 3)) {
+                    world.playSound(
+                        blockPos.getX() + 0.5F,
+                        blockPos.getY() + 0.5F,
+                        blockPos.getZ() + 0.5F,
                         this.doubleSlab.sounds.getPlacing(),
                         (this.doubleSlab.sounds.getVolume() + 1.0F) / 2.0F,
                         this.doubleSlab.sounds.getPitch() * 0.8F
                     );
-                    var1.size--;
+                    itemStack.size--;
                 }
 
                 return true;

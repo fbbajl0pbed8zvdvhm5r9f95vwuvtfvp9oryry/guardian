@@ -10,20 +10,20 @@ public class AttackGoal extends Goal {
     LivingEntity target;
     int cooldown;
 
-    public AttackGoal(MobEntity var1) {
-        this.mob = var1;
-        this.world = var1.world;
+    public AttackGoal(MobEntity mobEntity) {
+        this.mob = mobEntity;
+        this.world = mobEntity.world;
         this.setControls(3);
     }
 
     @Override
     public boolean canStart() {
-        LivingEntity var1 = this.mob.getAttackTarget();
-        if (var1 == null) {
+        LivingEntity livingEntity = this.mob.getAttackTarget();
+        if (livingEntity == null) {
             return false;
         }
 
-        this.target = var1;
+        this.target = livingEntity;
         return true;
     }
 
@@ -45,18 +45,18 @@ public class AttackGoal extends Goal {
     @Override
     public void tick() {
         this.mob.getLookControl().setLookatValues(this.target, 30.0F, 30.0F);
-        double var1 = this.mob.width * 2.0F * (this.mob.width * 2.0F);
-        double var3 = this.mob.squaredDistanceTo(this.target.x, this.target.getShape().minY, this.target.z);
-        double var5 = 0.8;
-        if (var3 > var1 && var3 < 16.0) {
-            var5 = 1.33;
-        } else if (var3 < 225.0) {
-            var5 = 0.6;
+        double d = this.mob.width * 2.0F * (this.mob.width * 2.0F);
+        double e = this.mob.squaredDistanceTo(this.target.x, this.target.getShape().minY, this.target.z);
+        double f = 0.8;
+        if (e > d && e < 16.0) {
+            f = 1.33;
+        } else if (e < 225.0) {
+            f = 0.6;
         }
 
-        this.mob.getNavigation().moveTo(this.target, var5);
+        this.mob.getNavigation().moveTo(this.target, f);
         this.cooldown = Math.max(this.cooldown - 1, 0);
-        if (!(var3 > var1)) {
+        if (!(e > d)) {
             if (this.cooldown <= 0) {
                 this.cooldown = 20;
                 this.mob.tryDamage(this.target);

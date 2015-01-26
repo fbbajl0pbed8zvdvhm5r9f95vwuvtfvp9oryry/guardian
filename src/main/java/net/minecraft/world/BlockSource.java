@@ -9,9 +9,9 @@ public class BlockSource implements IBlockSource {
     private final World world;
     private final BlockPos pos;
 
-    public BlockSource(World var1, BlockPos var2) {
-        this.world = var1;
-        this.pos = var2;
+    public BlockSource(World world, BlockPos blockPos) {
+        this.world = world;
+        this.pos = blockPos;
     }
 
     @Override
@@ -46,13 +46,13 @@ public class BlockSource implements IBlockSource {
 
     @Override
     public int getBlockMetadata() {
-        BlockState var1 = this.world.getBlockState(this.pos);
-        return var1.getBlock().getMetadataFromState(var1);
+        BlockState blockState = this.world.getBlockState(this.pos);
+        return blockState.getBlock().getMetadataFromState(blockState);
     }
 
     @Override
-    public BlockEntity getBlockEntity() {
-        return this.world.getBlockEntity(this.pos);
+    public <T extends BlockEntity> T getBlockEntity() {
+        return (T)this.world.getBlockEntity(this.pos);
     }
 }
 

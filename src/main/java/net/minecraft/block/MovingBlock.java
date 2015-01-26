@@ -22,49 +22,49 @@ import net.minecraft.world.WorldView;
 
 public class MovingBlock extends BlockWithBlockEntity {
     public static final DirectionProperty FACING = PistonHeadBlock.FACING;
-    public static final EnumProperty TYPE = PistonHeadBlock.TYPE;
+    public static final EnumProperty<PistonHeadBlock.Type> TYPE = PistonHeadBlock.TYPE;
 
     public MovingBlock() {
         super(Material.PISTON);
-        this.setDefaultState(this.stateDefinition.any().set(FACING, Direction.NORTH).set(TYPE, PistonHeadBlock__Type.DEFAULT));
+        this.setDefaultState(this.stateDefinition.any().set(FACING, Direction.NORTH).set(TYPE, PistonHeadBlock.Type.DEFAULT));
         this.setStrength(-1.0F);
     }
 
     @Override
-    public BlockEntity createBlockEntity(World var1, int var2) {
+    public BlockEntity createBlockEntity(World world, int i) {
         return null;
     }
 
-    public static BlockEntity createMovingBlockEntity(BlockState var0, Direction var1, boolean var2, boolean var3) {
-        return new MovingBlockEntity(var0, var1, var2, var3);
+    public static BlockEntity createMovingBlockEntity(BlockState blockState, Direction direction, boolean bl, boolean bl2) {
+        return new MovingBlockEntity(blockState, direction, bl, bl2);
     }
 
     @Override
-    public void onRemoved(World var1, BlockPos var2, BlockState var3) {
-        BlockEntity var4 = var1.getBlockEntity(var2);
-        if (var4 instanceof MovingBlockEntity) {
-            ((MovingBlockEntity)var4).finish();
+    public void onRemoved(World world, BlockPos blockPos, BlockState blockState) {
+        BlockEntity blockEntity = world.getBlockEntity(blockPos);
+        if (blockEntity instanceof MovingBlockEntity) {
+            ((MovingBlockEntity)blockEntity).finish();
         } else {
-            super.onRemoved(var1, var2, var3);
+            super.onRemoved(world, blockPos, blockState);
         }
     }
 
     @Override
-    public boolean canBePlaced(World var1, BlockPos var2) {
+    public boolean canBePlaced(World world, BlockPos blockPos) {
         return false;
     }
 
     @Override
-    public boolean canBePlaced(World var1, BlockPos var2, Direction var3) {
+    public boolean canBePlaced(World world, BlockPos blockPos, Direction direction) {
         return false;
     }
 
     @Override
-    public void onBroken(World var1, BlockPos var2, BlockState var3) {
-        BlockPos var4 = var2.offset(((Direction)var3.get(FACING)).getOpposite());
-        BlockState var5 = var1.getBlockState(var4);
-        if (var5.getBlock() instanceof PistonBaseBlock && (Boolean)var5.get(PistonBaseBlock.EXTENDED)) {
-            var1.removeBlock(var4);
+    public void onBroken(World world, BlockPos blockPos, BlockState blockState) {
+        BlockPos blockPos2 = blockPos.offset(blockState.get(FACING).getOpposite());
+        BlockState blockState2 = world.getBlockState(blockPos2);
+        if (blockState2.getBlock() instanceof PistonBaseBlock && blockState2.get(PistonBaseBlock.EXTENDED)) {
+            world.removeBlock(blockPos2);
         }
     }
 
@@ -79,9 +79,9 @@ public class MovingBlock extends BlockWithBlockEntity {
     }
 
     @Override
-    public boolean use(World var1, BlockPos var2, BlockState var3, PlayerEntity var4, Direction var5, float var6, float var7, float var8) {
-        if (!var1.isClient && var1.getBlockEntity(var2) == null) {
-            var1.removeBlock(var2);
+    public boolean use(World world, BlockPos blockPos, BlockState blockState, PlayerEntity playerEntity, Direction direction, float f, float g, float h) {
+        if (!world.isClient && world.getBlockEntity(blockPos) == null) {
+            world.removeBlock(blockPos);
             return true;
         } else {
             return false;
@@ -89,142 +89,142 @@ public class MovingBlock extends BlockWithBlockEntity {
     }
 
     @Override
-    public Item getDropItem(BlockState var1, Random var2, int var3) {
+    public Item getDropItem(BlockState blockState, Random random, int i) {
         return null;
     }
 
     @Override
-    public void dropItems(World var1, BlockPos var2, BlockState var3, float var4, int var5) {
-        if (!var1.isClient) {
-            MovingBlockEntity var6 = this.getMovingBlockEntity(var1, var2);
-            if (var6 != null) {
-                BlockState var7 = var6.getMovedState();
-                var7.getBlock().dropItems(var1, var2, var7, 0);
+    public void dropItems(World world, BlockPos blockPos, BlockState blockState, float f, int i) {
+        if (!world.isClient) {
+            MovingBlockEntity movingBlockEntity = this.getMovingBlockEntity(world, blockPos);
+            if (movingBlockEntity != null) {
+                BlockState blockState2 = movingBlockEntity.getMovedState();
+                blockState2.getBlock().dropItems(world, blockPos, blockState2, 0);
             }
         }
     }
 
     @Override
-    public HitResult rayTrace(World var1, BlockPos var2, Vec3d var3, Vec3d var4) {
+    public HitResult rayTrace(World world, BlockPos blockPos, Vec3d vec3d, Vec3d vec3d2) {
         return null;
     }
 
     @Override
-    public void neighborChanged(World var1, BlockPos var2, BlockState var3, Block var4) {
-        if (!var1.isClient) {
-            var1.getBlockEntity(var2);
+    public void neighborChanged(World world, BlockPos blockPos, BlockState blockState, Block block) {
+        if (!world.isClient) {
+            world.getBlockEntity(blockPos);
         }
     }
 
     @Override
-    public Box getCollisionShape(World var1, BlockPos var2, BlockState var3) {
-        MovingBlockEntity var4 = this.getMovingBlockEntity(var1, var2);
-        if (var4 == null) {
+    public Box getCollisionShape(World world, BlockPos blockPos, BlockState blockState) {
+        MovingBlockEntity movingBlockEntity = this.getMovingBlockEntity(world, blockPos);
+        if (movingBlockEntity == null) {
             return null;
         }
 
-        float var5 = var4.getProgress(0.0F);
-        if (var4.isExtending()) {
-            var5 = 1.0F - var5;
+        float f = movingBlockEntity.getProgress(0.0F);
+        if (movingBlockEntity.isExtending()) {
+            f = 1.0F - f;
         }
 
-        return this.getCollisionShape(var1, var2, var4.getMovedState(), var5, var4.getFacing());
+        return this.getCollisionShape(world, blockPos, movingBlockEntity.getMovedState(), f, movingBlockEntity.getFacing());
     }
 
     @Override
-    public void updateShape(WorldView var1, BlockPos var2) {
-        MovingBlockEntity var3 = this.getMovingBlockEntity(var1, var2);
-        if (var3 != null) {
-            BlockState var4 = var3.getMovedState();
-            Block var5 = var4.getBlock();
-            if (var5 == this || var5.getMaterial() == Material.AIR) {
+    public void updateShape(WorldView worldView, BlockPos blockPos) {
+        MovingBlockEntity movingBlockEntity = this.getMovingBlockEntity(worldView, blockPos);
+        if (movingBlockEntity != null) {
+            BlockState blockState = movingBlockEntity.getMovedState();
+            Block block = blockState.getBlock();
+            if (block == this || block.getMaterial() == Material.AIR) {
                 return;
             }
 
-            float var6 = var3.getProgress(0.0F);
-            if (var3.isExtending()) {
-                var6 = 1.0F - var6;
+            float f = movingBlockEntity.getProgress(0.0F);
+            if (movingBlockEntity.isExtending()) {
+                f = 1.0F - f;
             }
 
-            var5.updateShape(var1, var2);
-            if (var5 == Blocks.PISTON || var5 == Blocks.STICKY_PISTON) {
-                var6 = 0.0F;
+            block.updateShape(worldView, blockPos);
+            if (block == Blocks.PISTON || block == Blocks.STICKY_PISTON) {
+                f = 0.0F;
             }
 
-            Direction var7 = var3.getFacing();
-            this.minX = var5.getMinX() - var7.getOffsetX() * var6;
-            this.minY = var5.getMinY() - var7.getOffsetY() * var6;
-            this.minZ = var5.getMinZ() - var7.getOffsetZ() * var6;
-            this.maxX = var5.getMaxX() - var7.getOffsetX() * var6;
-            this.maxY = var5.getMaxY() - var7.getOffsetY() * var6;
-            this.maxZ = var5.getMaxZ() - var7.getOffsetZ() * var6;
+            Direction direction = movingBlockEntity.getFacing();
+            this.minX = block.getMinX() - direction.getOffsetX() * f;
+            this.minY = block.getMinY() - direction.getOffsetY() * f;
+            this.minZ = block.getMinZ() - direction.getOffsetZ() * f;
+            this.maxX = block.getMaxX() - direction.getOffsetX() * f;
+            this.maxY = block.getMaxY() - direction.getOffsetY() * f;
+            this.maxZ = block.getMaxZ() - direction.getOffsetZ() * f;
         }
     }
 
-    public Box getCollisionShape(World var1, BlockPos var2, BlockState var3, float var4, Direction var5) {
-        if (var3.getBlock() != this && var3.getBlock().getMaterial() != Material.AIR) {
-            Box var6 = var3.getBlock().getCollisionShape(var1, var2, var3);
-            if (var6 == null) {
+    public Box getCollisionShape(World world, BlockPos blockPos, BlockState blockState, float f, Direction direction) {
+        if (blockState.getBlock() != this && blockState.getBlock().getMaterial() != Material.AIR) {
+            Box box = blockState.getBlock().getCollisionShape(world, blockPos, blockState);
+            if (box == null) {
                 return null;
             }
 
-            double var7 = var6.minX;
-            double var9 = var6.minY;
-            double var11 = var6.minZ;
-            double var13 = var6.maxX;
-            double var15 = var6.maxY;
-            double var17 = var6.maxZ;
-            if (var5.getOffsetX() < 0) {
-                var7 -= var5.getOffsetX() * var4;
+            double d = box.minX;
+            double e = box.minY;
+            double g = box.minZ;
+            double h = box.maxX;
+            double i = box.maxY;
+            double j = box.maxZ;
+            if (direction.getOffsetX() < 0) {
+                d -= direction.getOffsetX() * f;
             } else {
-                var13 -= var5.getOffsetX() * var4;
+                h -= direction.getOffsetX() * f;
             }
 
-            if (var5.getOffsetY() < 0) {
-                var9 -= var5.getOffsetY() * var4;
+            if (direction.getOffsetY() < 0) {
+                e -= direction.getOffsetY() * f;
             } else {
-                var15 -= var5.getOffsetY() * var4;
+                i -= direction.getOffsetY() * f;
             }
 
-            if (var5.getOffsetZ() < 0) {
-                var11 -= var5.getOffsetZ() * var4;
+            if (direction.getOffsetZ() < 0) {
+                g -= direction.getOffsetZ() * f;
             } else {
-                var17 -= var5.getOffsetZ() * var4;
+                j -= direction.getOffsetZ() * f;
             }
 
-            return new Box(var7, var9, var11, var13, var15, var17);
+            return new Box(d, e, g, h, i, j);
         } else {
             return null;
         }
     }
 
-    private MovingBlockEntity getMovingBlockEntity(WorldView var1, BlockPos var2) {
-        BlockEntity var3 = var1.getBlockEntity(var2);
-        return var3 instanceof MovingBlockEntity ? (MovingBlockEntity)var3 : null;
+    private MovingBlockEntity getMovingBlockEntity(WorldView worldView, BlockPos blockPos) {
+        BlockEntity blockEntity = worldView.getBlockEntity(blockPos);
+        return blockEntity instanceof MovingBlockEntity ? (MovingBlockEntity)blockEntity : null;
     }
 
     @Environment(EnvType.CLIENT)
     @Override
-    public Item getPickItem(World var1, BlockPos var2) {
+    public Item getPickItem(World world, BlockPos blockPos) {
         return null;
     }
 
     @Override
-    public BlockState getStateFromMetadata(int var1) {
+    public BlockState getStateFromMetadata(int i) {
         return this.defaultState()
-            .set(FACING, PistonHeadBlock.getFacing(var1))
-            .set(TYPE, (var1 & 8) > 0 ? PistonHeadBlock__Type.STICKY : PistonHeadBlock__Type.DEFAULT);
+            .set(FACING, PistonHeadBlock.getFacing(i))
+            .set(TYPE, (i & 8) > 0 ? PistonHeadBlock.Type.STICKY : PistonHeadBlock.Type.DEFAULT);
     }
 
     @Override
-    public int getMetadataFromState(BlockState var1) {
-        int var2 = 0;
-        var2 |= ((Direction)var1.get(FACING)).getId();
-        if (var1.get(TYPE) == PistonHeadBlock__Type.STICKY) {
-            var2 |= 8;
+    public int getMetadataFromState(BlockState blockState) {
+        int i = 0;
+        i |= blockState.get(FACING).getId();
+        if (blockState.get(TYPE) == PistonHeadBlock.Type.STICKY) {
+            i |= 8;
         }
 
-        return var2;
+        return i;
     }
 
     @Override

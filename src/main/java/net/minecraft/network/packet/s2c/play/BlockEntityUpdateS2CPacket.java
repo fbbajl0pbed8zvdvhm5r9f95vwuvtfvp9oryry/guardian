@@ -1,5 +1,6 @@
 package net.minecraft.network.packet.s2c.play;
 
+import java.io.IOException;
 import net.fabricmc.api.EnvType;
 import net.fabricmc.api.Environment;
 import net.minecraft.client.network.handler.ClientPlayPacketHandler;
@@ -8,7 +9,7 @@ import net.minecraft.network.PacketByteBuf;
 import net.minecraft.network.packet.Packet;
 import net.minecraft.util.math.BlockPos;
 
-public class BlockEntityUpdateS2CPacket implements Packet {
+public class BlockEntityUpdateS2CPacket implements Packet<ClientPlayPacketHandler> {
     private BlockPos pos;
     private int type;
     private NbtCompound nbt;
@@ -16,28 +17,28 @@ public class BlockEntityUpdateS2CPacket implements Packet {
     public BlockEntityUpdateS2CPacket() {
     }
 
-    public BlockEntityUpdateS2CPacket(BlockPos var1, int var2, NbtCompound var3) {
-        this.pos = var1;
-        this.type = var2;
-        this.nbt = var3;
+    public BlockEntityUpdateS2CPacket(BlockPos blockPos, int i, NbtCompound nbtCompound) {
+        this.pos = blockPos;
+        this.type = i;
+        this.nbt = nbtCompound;
     }
 
     @Override
-    public void read(PacketByteBuf var1) {
-        this.pos = var1.readBlockPos();
-        this.type = var1.readUnsignedByte();
-        this.nbt = var1.readNbtCompound();
+    public void read(PacketByteBuf packetByteBuf) throws IOException {
+        this.pos = packetByteBuf.readBlockPos();
+        this.type = packetByteBuf.readUnsignedByte();
+        this.nbt = packetByteBuf.readNbtCompound();
     }
 
     @Override
-    public void write(PacketByteBuf var1) {
-        var1.writeBlockPos(this.pos);
-        var1.writeByte((byte)this.type);
-        var1.writeNbtCompound(this.nbt);
+    public void write(PacketByteBuf packetByteBuf) throws IOException {
+        packetByteBuf.writeBlockPos(this.pos);
+        packetByteBuf.writeByte((byte)this.type);
+        packetByteBuf.writeNbtCompound(this.nbt);
     }
 
-    public void handle(ClientPlayPacketHandler var1) {
-        var1.handleBlockEntityUpdate(this);
+    public void handle(ClientPlayPacketHandler clientPlayPacketHandler) {
+        clientPlayPacketHandler.handleBlockEntityUpdate(this);
     }
 
     @Environment(EnvType.CLIENT)

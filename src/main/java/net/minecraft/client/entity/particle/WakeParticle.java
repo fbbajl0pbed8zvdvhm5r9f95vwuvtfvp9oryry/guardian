@@ -6,8 +6,8 @@ import net.minecraft.world.World;
 
 @Environment(EnvType.CLIENT)
 public class WakeParticle extends Particle {
-    protected WakeParticle(World var1, double var2, double var4, double var6, double var8, double var10, double var12) {
-        super(var1, var2, var4, var6, 0.0, 0.0, 0.0);
+    protected WakeParticle(World world, double d, double e, double f, double g, double h, double i) {
+        super(world, d, e, f, 0.0, 0.0, 0.0);
         this.velocityX *= 0.3F;
         this.velocityY = Math.random() * 0.2F + 0.1F;
         this.velocityZ *= 0.3F;
@@ -18,9 +18,9 @@ public class WakeParticle extends Particle {
         this.setSize(0.01F, 0.01F);
         this.lifetime = (int)(8.0 / (Math.random() * 0.8 + 0.2));
         this.gravity = 0.0F;
-        this.velocityX = var8;
-        this.velocityY = var10;
-        this.velocityZ = var12;
+        this.velocityX = g;
+        this.velocityY = h;
+        this.velocityZ = i;
     }
 
     @Override
@@ -33,12 +33,20 @@ public class WakeParticle extends Particle {
         this.velocityX *= 0.98F;
         this.velocityY *= 0.98F;
         this.velocityZ *= 0.98F;
-        int var1 = 60 - this.lifetime;
-        float var2 = var1 * 0.001F;
-        this.setSize(var2, var2);
-        this.setTextureCoordinates(19 + var1 % 4);
+        int i = 60 - this.lifetime;
+        float f = i * 0.001F;
+        this.setSize(f, f);
+        this.setTextureCoordinates(19 + i % 4);
         if (this.lifetime-- <= 0) {
             this.remove();
+        }
+    }
+
+    @Environment(EnvType.CLIENT)
+    public static class Factory implements ParticleFactory {
+        @Override
+        public Particle create(int i, World world, double d, double e, double f, double g, double h, double j, int... is) {
+            return new WakeParticle(world, d, e, f, g, h, j);
         }
     }
 }

@@ -4,8 +4,8 @@ import net.minecraft.entity.Entity;
 import net.minecraft.world.World;
 
 public abstract class GlobalEntity extends Entity {
-    public GlobalEntity(World var1) {
-        super(var1);
+    public GlobalEntity(World world) {
+        super(world);
     }
 }
 

@@ -1,6 +1,7 @@
 package net.minecraft.server;
 
 import com.google.common.base.Charsets;
+import com.google.common.base.Predicate;
 import com.google.common.collect.Iterators;
 import com.google.common.collect.Lists;
 import com.google.common.collect.Maps;
@@ -8,14 +9,13 @@ import com.google.common.io.Files;
 import com.mojang.authlib.Agent;
 import com.mojang.authlib.GameProfile;
 import com.mojang.authlib.ProfileLookupCallback;
+import com.mojang.authlib.yggdrasil.ProfileNotFoundException;
 import java.io.File;
 import java.io.FileNotFoundException;
 import java.io.IOException;
 import java.text.ParseException;
-import java.util.ArrayList;
 import java.util.Collection;
 import java.util.Date;
-import java.util.HashMap;
 import java.util.List;
 import java.util.Locale;
 import java.util.Map;
@@ -37,77 +37,116 @@ public class UserConverter {
     public static final File WHITELIST_FILE = new File("white-list.txt");
 
     @Environment(EnvType.SERVER)
-    static List parsePlayerList(File var0, Map var1) {
-        List var2 = Files.readLines(var0, Charsets.UTF_8);
+    static List<String> parsePlayerList(File file, Map<String, String[]> map) throws IOException {
+        List<String> list = Files.readLines(file, Charsets.UTF_8);
 
-        for (String var4 : var2) {
-            var4 = var4.trim();
-            if (!var4.startsWith("#") && var4.length() >= 1) {
-                String[] var5 = var4.split("\\|");
-                var1.put(var5[0].toLowerCase(Locale.ROOT), var5);
+        for (String string : list) {
+            string = string.trim();
+            if (!string.startsWith("#") && string.length() >= 1) {
+                String[] strings = string.split("\\|");
+                map.put(strings[0].toLowerCase(Locale.ROOT), strings);
             }
         }
 
-        return var2;
+        return list;
     }
 
-    public static String convertMobOwner(String var0) {
-        if (!StringUtils.isStringEmpty(var0) && var0.length() <= 16) {
-            MinecraftServer var1 = MinecraftServer.getInstance();
-            GameProfile var2 = var1.getGameProfileCache().get(var0);
-            if (var2 != null && var2.getId() != null) {
-                return var2.getId().toString();
-            } else if (!var1.isSingleplayer() && var1.isOnlineMode()) {
-                ArrayList var3 = Lists.newArrayList();
-                UserConverter__92276164 var4 = new UserConverter__92276164(var1, var3);
-                findProfiles(var1, Lists.newArrayList(var0), var4);
-                return var3.size() > 0 && ((GameProfile)var3.get(0)).getId() != null ? ((GameProfile)var3.get(0)).getId().toString() : "";
+    public static String convertMobOwner(String string) {
+        if (!StringUtils.isStringEmpty(string) && string.length() <= 16) {
+            final MinecraftServer minecraftServer = MinecraftServer.getInstance();
+            GameProfile gameProfile = minecraftServer.getGameProfileCache().get(string);
+            if (gameProfile != null && gameProfile.getId() != null) {
+                return gameProfile.getId().toString();
+            } else if (!minecraftServer.isSingleplayer() && minecraftServer.isOnlineMode()) {
+                final List<GameProfile> list = Lists.newArrayList();
+                ProfileLookupCallback profileLookupCallback = new ProfileLookupCallback() {
+                    @Override
+                    public void onProfileLookupSucceeded(GameProfile gameProfile) {
+                        minecraftServer.getGameProfileCache().add(gameProfile);
+                        list.add(gameProfile);
+                    }
+
+                    @Override
+                    public void onProfileLookupFailed(GameProfile gameProfile, Exception exception) {
+                        UserConverter.LOGGER.warn("Could not lookup user whitelist entry for " + gameProfile.getName(), exception);
+                    }
+                };
+                findProfiles(minecraftServer, Lists.newArrayList(string), profileLookupCallback);
+                return list.size() > 0 && list.get(0).getId() != null ? list.get(0).getId().toString() : "";
             } else {
-                return PlayerEntity.getUuid(new GameProfile(null, var0)).toString();
+                return PlayerEntity.getUuid(new GameProfile(null, string)).toString();
             }
         } else {
-            return var0;
+            return string;
         }
     }
 
-    private static void findProfiles(MinecraftServer var0, Collection var1, ProfileLookupCallback var2) {
-        String[] var3 = Iterators.toArray(Iterators.filter(var1.iterator(), new UserConverter__68315233()), String.class);
-        if (var0.isOnlineMode()) {
-            var0.getGameProfileRepository().findProfilesByNames(var3, Agent.MINECRAFT, var2);
+    private static void findProfiles(MinecraftServer minecraftServer, Collection<String> collection, ProfileLookupCallback profileLookupCallback) {
+        String[] strings = Iterators.toArray(Iterators.filter(collection.iterator(), new Predicate<String>() {
+            public boolean apply(String string) {
+                return !StringUtils.isStringEmpty(string);
+            }
+        }), String.class);
+        if (minecraftServer.isOnlineMode()) {
+            minecraftServer.getGameProfileRepository().findProfilesByNames(strings, Agent.MINECRAFT, profileLookupCallback);
         } else {
-            for (String var7 : var3) {
-                UUID var8 = PlayerEntity.getUuid(new GameProfile(null, var7));
-                GameProfile var9 = new GameProfile(var8, var7);
-                var2.onProfileLookupSucceeded(var9);
+            for (String string : strings) {
+                UUID uUID = PlayerEntity.getUuid(new GameProfile(null, string));
+                GameProfile gameProfile = new GameProfile(uUID, string);
+                profileLookupCallback.onProfileLookupSucceeded(gameProfile);
             }
         }
     }
 
     @Environment(EnvType.SERVER)
-    public static boolean convertPlayerBans(MinecraftServer var0) {
-        PlayerBans var1 = new PlayerBans(PlayerManager.PLAYER_BANS_FILE);
+    public static boolean convertPlayerBans(final MinecraftServer minecraftServer) {
+        final PlayerBans playerBans = new PlayerBans(PlayerManager.PLAYER_BANS_FILE);
         if (PLAYER_BANS_FILE.exists() && PLAYER_BANS_FILE.isFile()) {
-            if (var1.getFile().exists()) {
+            if (playerBans.getFile().exists()) {
                 try {
-                    var1.load();
-                } catch (FileNotFoundException var6) {
-                    LOGGER.warn("Could not load existing file " + var1.getFile().getName(), var6);
+                    playerBans.load();
+                } catch (FileNotFoundException fileNotFoundException) {
+                    LOGGER.warn("Could not load existing file " + playerBans.getFile().getName(), fileNotFoundException);
                 }
             }
 
             try {
-                HashMap var2 = Maps.newHashMap();
-                parsePlayerList(PLAYER_BANS_FILE, var2);
-                UserConverter__15880480 var3 = new UserConverter__15880480(var0, var2, var1);
-                findProfiles(var0, var2.keySet(), var3);
-                var1.save();
+                final Map<String, String[]> map = Maps.newHashMap();
+                parsePlayerList(PLAYER_BANS_FILE, map);
+                ProfileLookupCallback profileLookupCallback = new ProfileLookupCallback() {
+                    @Override
+                    public void onProfileLookupSucceeded(GameProfile gameProfile) {
+                        minecraftServer.getGameProfileCache().add(gameProfile);
+                        String[] strings = map.get(gameProfile.getName().toLowerCase(Locale.ROOT));
+                        if (strings == null) {
+                            UserConverter.LOGGER.warn("Could not convert user banlist entry for " + gameProfile.getName());
+                            throw new UserConverter.ConversionException("Profile not in the conversionlist");
+                        }
+
+                        Date date = strings.length > 1 ? UserConverter.parseDateOrDefault(strings[1], null) : null;
+                        String string = strings.length > 2 ? strings[2] : null;
+                        Date date2 = strings.length > 3 ? UserConverter.parseDateOrDefault(strings[3], null) : null;
+                        String string2 = strings.length > 4 ? strings[4] : null;
+                        playerBans.add(new PlayerBanEntry(gameProfile, date, string, date2, string2));
+                    }
+
+                    @Override
+                    public void onProfileLookupFailed(GameProfile gameProfile, Exception exception) {
+                        UserConverter.LOGGER.warn("Could not lookup user banlist entry for " + gameProfile.getName(), exception);
+                        if (!(exception instanceof ProfileNotFoundException)) {
+                            throw new UserConverter.ConversionException("Could not request user " + gameProfile.getName() + " from backend systems", exception);
+                        }
+                    }
+                };
+                findProfiles(minecraftServer, map.keySet(), profileLookupCallback);
+                playerBans.save();
                 markUserListConverted(PLAYER_BANS_FILE);
                 return true;
-            } catch (IOException var4) {
-                LOGGER.warn("Could not read old user banlist to convert it!", var4);
+            } catch (IOException iOException) {
+                LOGGER.warn("Could not read old user banlist to convert it!", iOException);
                 return false;
-            } catch (UserConverter__ConversionException var5) {
-                LOGGER.error("Conversion failed, please try again later", var5);
+            } catch (UserConverter.ConversionException conversionException) {
+                LOGGER.error("Conversion failed, please try again later", conversionException);
                 return false;
             }
         } else {
@@ -116,35 +155,35 @@ public class UserConverter {
     }
 
     @Environment(EnvType.SERVER)
-    public static boolean convertIpBans(MinecraftServer var0) {
-        IpBans var1 = new IpBans(PlayerManager.IP_BANS_FILE);
+    public static boolean convertIpBans(MinecraftServer minecraftServer) {
+        IpBans ipBans = new IpBans(PlayerManager.IP_BANS_FILE);
         if (IP_BANS_FILE.exists() && IP_BANS_FILE.isFile()) {
-            if (var1.getFile().exists()) {
+            if (ipBans.getFile().exists()) {
                 try {
-                    var1.load();
-                } catch (FileNotFoundException var11) {
-                    LOGGER.warn("Could not load existing file " + var1.getFile().getName(), var11);
+                    ipBans.load();
+                } catch (FileNotFoundException fileNotFoundException) {
+                    LOGGER.warn("Could not load existing file " + ipBans.getFile().getName(), fileNotFoundException);
                 }
             }
 
             try {
-                HashMap var2 = Maps.newHashMap();
-                parsePlayerList(IP_BANS_FILE, var2);
+                Map<String, String[]> map = Maps.newHashMap();
+                parsePlayerList(IP_BANS_FILE, map);
 
-                for (String var4 : var2.keySet()) {
-                    String[] var5 = (String[])var2.get(var4);
-                    Date var6 = var5.length > 1 ? parseDateOrDefault(var5[1], null) : null;
-                    String var7 = var5.length > 2 ? var5[2] : null;
-                    Date var8 = var5.length > 3 ? parseDateOrDefault(var5[3], null) : null;
-                    String var9 = var5.length > 4 ? var5[4] : null;
-                    var1.add(new IpBanEntry(var4, var6, var7, var8, var9));
+                for (String string : map.keySet()) {
+                    String[] strings = map.get(string);
+                    Date date = strings.length > 1 ? parseDateOrDefault(strings[1], null) : null;
+                    String string2 = strings.length > 2 ? strings[2] : null;
+                    Date date2 = strings.length > 3 ? parseDateOrDefault(strings[3], null) : null;
+                    String string3 = strings.length > 4 ? strings[4] : null;
+                    ipBans.add(new IpBanEntry(string, date, string2, date2, string3));
                 }
 
-                var1.save();
+                ipBans.save();
                 markUserListConverted(IP_BANS_FILE);
                 return true;
-            } catch (IOException var10) {
-                LOGGER.warn("Could not parse old ip banlist to convert it!", var10);
+            } catch (IOException iOException) {
+                LOGGER.warn("Could not parse old ip banlist to convert it!", iOException);
                 return false;
             }
         } else {
@@ -153,29 +192,43 @@ public class UserConverter {
     }
 
     @Environment(EnvType.SERVER)
-    public static boolean convertOps(MinecraftServer var0) {
-        Ops var1 = new Ops(PlayerManager.OPS_FILE);
+    public static boolean convertOps(final MinecraftServer minecraftServer) {
+        final Ops ops = new Ops(PlayerManager.OPS_FILE);
         if (OPS_FILE.exists() && OPS_FILE.isFile()) {
-            if (var1.getFile().exists()) {
+            if (ops.getFile().exists()) {
                 try {
-                    var1.load();
-                } catch (FileNotFoundException var6) {
-                    LOGGER.warn("Could not load existing file " + var1.getFile().getName(), var6);
+                    ops.load();
+                } catch (FileNotFoundException fileNotFoundException) {
+                    LOGGER.warn("Could not load existing file " + ops.getFile().getName(), fileNotFoundException);
                 }
             }
 
             try {
-                List var2 = Files.readLines(OPS_FILE, Charsets.UTF_8);
-                UserConverter__76178471 var3 = new UserConverter__76178471(var0, var1);
-                findProfiles(var0, var2, var3);
-                var1.save();
+                List<String> list = Files.readLines(OPS_FILE, Charsets.UTF_8);
+                ProfileLookupCallback profileLookupCallback = new ProfileLookupCallback() {
+                    @Override
+                    public void onProfileLookupSucceeded(GameProfile gameProfile) {
+                        minecraftServer.getGameProfileCache().add(gameProfile);
+                        ops.add(new OpEntry(gameProfile, minecraftServer.getOpPermissionLevel()));
+                    }
+
+                    @Override
+                    public void onProfileLookupFailed(GameProfile gameProfile, Exception exception) {
+                        UserConverter.LOGGER.warn("Could not lookup oplist entry for " + gameProfile.getName(), exception);
+                        if (!(exception instanceof ProfileNotFoundException)) {
+                            throw new UserConverter.ConversionException("Could not request user " + gameProfile.getName() + " from backend systems", exception);
+                        }
+                    }
+                };
+                findProfiles(minecraftServer, list, profileLookupCallback);
+                ops.save();
                 markUserListConverted(OPS_FILE);
                 return true;
-            } catch (IOException var4) {
-                LOGGER.warn("Could not read old oplist to convert it!", var4);
+            } catch (IOException iOException) {
+                LOGGER.warn("Could not read old oplist to convert it!", iOException);
                 return false;
-            } catch (UserConverter__ConversionException var5) {
-                LOGGER.error("Conversion failed, please try again later", var5);
+            } catch (UserConverter.ConversionException conversionException) {
+                LOGGER.error("Conversion failed, please try again later", conversionException);
                 return false;
             }
         } else {
@@ -184,29 +237,43 @@ public class UserConverter {
     }
 
     @Environment(EnvType.SERVER)
-    public static boolean convertWhitelist(MinecraftServer var0) {
-        Whitelist var1 = new Whitelist(PlayerManager.WHITELIST_FILE);
+    public static boolean convertWhitelist(final MinecraftServer minecraftServer) {
+        final Whitelist whitelist = new Whitelist(PlayerManager.WHITELIST_FILE);
         if (WHITELIST_FILE.exists() && WHITELIST_FILE.isFile()) {
-            if (var1.getFile().exists()) {
+            if (whitelist.getFile().exists()) {
                 try {
-                    var1.load();
-                } catch (FileNotFoundException var6) {
-                    LOGGER.warn("Could not load existing file " + var1.getFile().getName(), var6);
+                    whitelist.load();
+                } catch (FileNotFoundException fileNotFoundException) {
+                    LOGGER.warn("Could not load existing file " + whitelist.getFile().getName(), fileNotFoundException);
                 }
             }
 
             try {
-                List var2 = Files.readLines(WHITELIST_FILE, Charsets.UTF_8);
-                UserConverter__44367826 var3 = new UserConverter__44367826(var0, var1);
-                findProfiles(var0, var2, var3);
-                var1.save();
+                List<String> list = Files.readLines(WHITELIST_FILE, Charsets.UTF_8);
+                ProfileLookupCallback profileLookupCallback = new ProfileLookupCallback() {
+                    @Override
+                    public void onProfileLookupSucceeded(GameProfile gameProfile) {
+                        minecraftServer.getGameProfileCache().add(gameProfile);
+                        whitelist.add(new WhitelistEntry(gameProfile));
+                    }
+
+                    @Override
+                    public void onProfileLookupFailed(GameProfile gameProfile, Exception exception) {
+                        UserConverter.LOGGER.warn("Could not lookup user whitelist entry for " + gameProfile.getName(), exception);
+                        if (!(exception instanceof ProfileNotFoundException)) {
+                            throw new UserConverter.ConversionException("Could not request user " + gameProfile.getName() + " from backend systems", exception);
+                        }
+                    }
+                };
+                findProfiles(minecraftServer, list, profileLookupCallback);
+                whitelist.save();
                 markUserListConverted(WHITELIST_FILE);
                 return true;
-            } catch (IOException var4) {
-                LOGGER.warn("Could not read old whitelist to convert it!", var4);
+            } catch (IOException iOException) {
+                LOGGER.warn("Could not read old whitelist to convert it!", iOException);
                 return false;
-            } catch (UserConverter__ConversionException var5) {
-                LOGGER.error("Conversion failed, please try again later", var5);
+            } catch (UserConverter.ConversionException conversionException) {
+                LOGGER.error("Conversion failed, please try again later", conversionException);
                 return false;
             }
         } else {
@@ -215,31 +282,79 @@ public class UserConverter {
     }
 
     @Environment(EnvType.SERVER)
-    public static boolean convertPlayers(DedicatedServer var0, ServerProperties var1) {
-        File var2 = getWorldPlayersDir(var1);
-        File var3 = new File(var2.getParentFile(), "playerdata");
-        File var4 = new File(var2.getParentFile(), "unknownplayers");
-        if (var2.exists() && var2.isDirectory()) {
-            File[] var5 = var2.listFiles();
-            ArrayList var6 = Lists.newArrayList();
+    public static boolean convertPlayers(final DedicatedServer dedicatedServer, ServerProperties serverProperties) {
+        final File file = getWorldPlayersDir(serverProperties);
+        final File file2 = new File(file.getParentFile(), "playerdata");
+        final File file3 = new File(file.getParentFile(), "unknownplayers");
+        if (file.exists() && file.isDirectory()) {
+            File[] files = file.listFiles();
+            List<String> list = Lists.newArrayList();
 
-            for (File var10 : var5) {
-                String var11 = var10.getName();
-                if (var11.toLowerCase(Locale.ROOT).endsWith(".dat")) {
-                    String var12 = var11.substring(0, var11.length() - ".dat".length());
-                    if (var12.length() > 0) {
-                        var6.add(var12);
+            for (File file4 : files) {
+                String string = file4.getName();
+                if (string.toLowerCase(Locale.ROOT).endsWith(".dat")) {
+                    String string2 = string.substring(0, string.length() - ".dat".length());
+                    if (string2.length() > 0) {
+                        list.add(string2);
                     }
                 }
             }
 
             try {
-                String[] var14 = var6.toArray(new String[var6.size()]);
-                UserConverter__61654844 var15 = new UserConverter__61654844(var0, var3, var4, var2, var14);
-                findProfiles(var0, Lists.newArrayList(var14), var15);
+                final String[] strings = list.toArray(new String[list.size()]);
+                ProfileLookupCallback profileLookupCallback = new ProfileLookupCallback() {
+                    @Override
+                    public void onProfileLookupSucceeded(GameProfile gameProfile) {
+                        dedicatedServer.getGameProfileCache().add(gameProfile);
+                        UUID uUID = gameProfile.getId();
+                        if (uUID == null) {
+                            throw new UserConverter.ConversionException("Missing UUID for user profile " + gameProfile.getName());
+                        }
+
+                        this.convertPlayerFile(file2, this.getPlayerFileName(gameProfile), uUID.toString());
+                    }
+
+                    @Override
+                    public void onProfileLookupFailed(GameProfile gameProfile, Exception exception) {
+                        UserConverter.LOGGER.warn("Could not lookup user uuid for " + gameProfile.getName(), exception);
+                        if (exception instanceof ProfileNotFoundException) {
+                            String string = this.getPlayerFileName(gameProfile);
+                            this.convertPlayerFile(file3, string, string);
+                        } else {
+                            throw new UserConverter.ConversionException("Could not request user " + gameProfile.getName() + " from backend systems", exception);
+                        }
+                    }
+
+                    private void convertPlayerFile(File filex, String string, String string2) {
+                        File file2x = new File(file, string + ".dat");
+                        File file3x = new File(file, string2 + ".dat");
+                        UserConverter.mkdirs(file);
+                        if (!file2x.renameTo(file3x)) {
+                            throw new UserConverter.ConversionException("Could not convert file for " + string);
+                        }
+                    }
+
+                    private String getPlayerFileName(GameProfile gameProfile) {
+                        String string = null;
+
+                        for (int i = 0; i < strings.length; i++) {
+                            if (strings[i] != null && strings[i].equalsIgnoreCase(gameProfile.getName())) {
+                                string = strings[i];
+                                break;
+                            }
+                        }
+
+                        if (string == null) {
+                            throw new UserConverter.ConversionException("Could not find the filename for " + gameProfile.getName() + " anymore");
+                        } else {
+                            return string;
+                        }
+                    }
+                };
+                findProfiles(dedicatedServer, Lists.newArrayList(strings), profileLookupCallback);
                 return true;
-            } catch (UserConverter__ConversionException var13) {
-                LOGGER.error("Conversion failed, please try again later", var13);
+            } catch (UserConverter.ConversionException conversionException) {
+                LOGGER.error("Conversion failed, please try again later", conversionException);
                 return false;
             }
         } else {
@@ -248,65 +363,65 @@ public class UserConverter {
     }
 
     @Environment(EnvType.SERVER)
-    private static void mkdirs(File var0) {
-        if (var0.exists()) {
-            if (!var0.isDirectory()) {
-                throw new UserConverter__ConversionException("Can't create directory " + var0.getName() + " in world save directory.", null);
+    private static void mkdirs(File file) {
+        if (file.exists()) {
+            if (!file.isDirectory()) {
+                throw new UserConverter.ConversionException("Can't create directory " + file.getName() + " in world save directory.");
             }
         } else {
-            if (!var0.mkdirs()) {
-                throw new UserConverter__ConversionException("Can't create directory " + var0.getName() + " in world save directory.", null);
+            if (!file.mkdirs()) {
+                throw new UserConverter.ConversionException("Can't create directory " + file.getName() + " in world save directory.");
             }
         }
     }
 
     @Environment(EnvType.SERVER)
-    public static boolean areUsersConverted(ServerProperties var0) {
-        boolean var1 = areUserListsConverted(var0);
-        return var1 && arePlayersConverted(var0);
+    public static boolean areUsersConverted(ServerProperties serverProperties) {
+        boolean bl = areUserListsConverted(serverProperties);
+        return bl && arePlayersConverted(serverProperties);
     }
 
     @Environment(EnvType.SERVER)
-    private static boolean areUserListsConverted(ServerProperties var0) {
-        boolean var1 = false;
+    private static boolean areUserListsConverted(ServerProperties serverProperties) {
+        boolean bl = false;
         if (PLAYER_BANS_FILE.exists() && PLAYER_BANS_FILE.isFile()) {
-            var1 = true;
+            bl = true;
         }
 
-        boolean var2 = false;
+        boolean bl2 = false;
         if (IP_BANS_FILE.exists() && IP_BANS_FILE.isFile()) {
-            var2 = true;
+            bl2 = true;
         }
 
-        boolean var3 = false;
+        boolean bl3 = false;
         if (OPS_FILE.exists() && OPS_FILE.isFile()) {
-            var3 = true;
+            bl3 = true;
         }
 
-        boolean var4 = false;
+        boolean bl4 = false;
         if (WHITELIST_FILE.exists() && WHITELIST_FILE.isFile()) {
-            var4 = true;
+            bl4 = true;
         }
 
-        if (!var1 && !var2 && !var3 && !var4) {
+        if (!bl && !bl2 && !bl3 && !bl4) {
             return true;
         }
 
         LOGGER.warn("**** FAILED TO START THE SERVER AFTER ACCOUNT CONVERSION!");
         LOGGER.warn("** please remove the following files and restart the server:");
-        if (var1) {
+        if (bl) {
             LOGGER.warn("* " + PLAYER_BANS_FILE.getName());
         }
 
-        if (var2) {
+        if (bl2) {
             LOGGER.warn("* " + IP_BANS_FILE.getName());
         }
 
-        if (var3) {
+        if (bl3) {
             LOGGER.warn("* " + OPS_FILE.getName());
         }
 
-        if (var4) {
+        if (bl4) {
             LOGGER.warn("* " + WHITELIST_FILE.getName());
         }
 
@@ -314,41 +429,52 @@ public class UserConverter {
     }
 
     @Environment(EnvType.SERVER)
-    private static boolean arePlayersConverted(ServerProperties var0) {
-        File var1 = getWorldPlayersDir(var0);
-        if (!var1.exists() || !var1.isDirectory() || var1.list().length <= 0 && var1.delete()) {
+    private static boolean arePlayersConverted(ServerProperties serverProperties) {
+        File file = getWorldPlayersDir(serverProperties);
+        if (!file.exists() || !file.isDirectory() || file.list().length <= 0 && file.delete()) {
             return true;
         }
 
         LOGGER.warn("**** DETECTED OLD PLAYER DIRECTORY IN THE WORLD SAVE");
         LOGGER.warn("**** THIS USUALLY HAPPENS WHEN THE AUTOMATIC CONVERSION FAILED IN SOME WAY");
-        LOGGER.warn("** please restart the server and if the problem persists, remove the directory '{}'", new Object[]{var1.getPath()});
+        LOGGER.warn("** please restart the server and if the problem persists, remove the directory '{}'", new Object[]{file.getPath()});
         return false;
     }
 
     @Environment(EnvType.SERVER)
-    private static File getWorldPlayersDir(ServerProperties var0) {
-        String var1 = var0.getString("level-name", "world");
-        File var2 = new File(var1);
-        return new File(var2, "players");
+    private static File getWorldPlayersDir(ServerProperties serverProperties) {
+        String string = serverProperties.getString("level-name", "world");
+        File file = new File(string);
+        return new File(file, "players");
     }
 
     @Environment(EnvType.SERVER)
-    private static void markUserListConverted(File var0) {
-        File var1 = new File(var0.getName() + ".converted");
-        var0.renameTo(var1);
+    private static void markUserListConverted(File file) {
+        File file2 = new File(file.getName() + ".converted");
+        file.renameTo(file2);
     }
 
     @Environment(EnvType.SERVER)
-    private static Date parseDateOrDefault(String var0, Date var1) {
-        Date var2;
+    private static Date parseDateOrDefault(String string, Date date) {
+        Date date2;
         try {
-            var2 = BanEntry.DATE_FORMAT.parse(var0);
-        } catch (ParseException var4) {
-            var2 = var1;
+            date2 = BanEntry.DATE_FORMAT.parse(string);
+        } catch (ParseException parseException) {
+            date2 = date;
         }
 
-        return var2;
+        return date2;
+    }
+
+    @Environment(EnvType.SERVER)
+    static class ConversionException extends RuntimeException {
+        private ConversionException(String string, Throwable throwable) {
+            super(string, throwable);
+        }
+
+        private ConversionException(String string) {
+            super(string);
+        }
     }
 }
 

@@ -17,7 +17,7 @@ public class AirBlock extends Block {
     }
 
     @Override
-    public Box getCollisionShape(World var1, BlockPos var2, BlockState var3) {
+    public Box getCollisionShape(World world, BlockPos blockPos, BlockState blockState) {
         return null;
     }
 
@@ -27,16 +27,16 @@ public class AirBlock extends Block {
     }
 
     @Override
-    public boolean canRayTrace(BlockState var1, boolean var2) {
+    public boolean canRayTrace(BlockState blockState, boolean bl) {
         return false;
     }
 
     @Override
-    public void dropItems(World var1, BlockPos var2, BlockState var3, float var4, int var5) {
+    public void dropItems(World world, BlockPos blockPos, BlockState blockState, float f, int i) {
     }
 
     @Override
-    public boolean canBeReplaced(World var1, BlockPos var2) {
+    public boolean canBeReplaced(World world, BlockPos blockPos) {
         return true;
     }
 }

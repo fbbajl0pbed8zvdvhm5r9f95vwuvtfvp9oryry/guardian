@@ -8,28 +8,28 @@ public class BlockStateStorage {
     private final short[] states = new short[65536];
     private final BlockState defaultState = Blocks.AIR.defaultState();
 
-    public BlockState get(int var1, int var2, int var3) {
-        int var4 = var1 << 12 | var3 << 8 | var2;
-        return this.get(var4);
+    public BlockState get(int i, int j, int k) {
+        int l = i << 12 | k << 8 | j;
+        return this.get(l);
     }
 
-    public BlockState get(int var1) {
-        if (var1 >= 0 && var1 < this.states.length) {
-            BlockState var2 = (BlockState)Block.STATE_REGISTRY.get(this.states[var1]);
-            return var2 != null ? var2 : this.defaultState;
+    public BlockState get(int i) {
+        if (i >= 0 && i < this.states.length) {
+            BlockState blockState = Block.STATE_REGISTRY.get(this.states[i]);
+            return blockState != null ? blockState : this.defaultState;
         } else {
             throw new IndexOutOfBoundsException("The coordinate is out of range");
         }
     }
 
-    public void set(int var1, int var2, int var3, BlockState var4) {
-        int var5 = var1 << 12 | var3 << 8 | var2;
-        this.set(var5, var4);
+    public void set(int i, int j, int k, BlockState blockState) {
+        int l = i << 12 | k << 8 | j;
+        this.set(l, blockState);
     }
 
-    public void set(int var1, BlockState var2) {
-        if (var1 >= 0 && var1 < this.states.length) {
-            this.states[var1] = (short)Block.STATE_REGISTRY.getId(var2);
+    public void set(int i, BlockState blockState) {
+        if (i >= 0 && i < this.states.length) {
+            this.states[i] = (short)Block.STATE_REGISTRY.getId(blockState);
         } else {
             throw new IndexOutOfBoundsException("The coordinate is out of range");
         }

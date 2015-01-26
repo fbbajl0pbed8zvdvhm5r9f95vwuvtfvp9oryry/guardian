@@ -7,9 +7,7 @@ import net.fabricmc.api.Environment;
 import net.minecraft.block.Blocks;
 import net.minecraft.block.ColoredBlock;
 import net.minecraft.block.DirtBlock;
-import net.minecraft.block.DirtBlock__Variant;
 import net.minecraft.block.SandBlock;
-import net.minecraft.block.SandBlock__Variant;
 import net.minecraft.block.material.Material;
 import net.minecraft.block.state.BlockState;
 import net.minecraft.item.DyeColor;
@@ -28,14 +26,14 @@ public class MesaBiome extends Biome {
     private boolean mutated;
     private boolean hasTrees;
 
-    public MesaBiome(int var1, boolean var2, boolean var3) {
-        super(var1);
-        this.mutated = var2;
-        this.hasTrees = var3;
+    public MesaBiome(int i, boolean bl, boolean bl2) {
+        super(i);
+        this.mutated = bl;
+        this.hasTrees = bl2;
         this.disableRain();
         this.setTemperatureAndDownfall(2.0F, 0.0F);
         this.passiveEntries.clear();
-        this.surfaceBlock = Blocks.SAND.defaultState().set(SandBlock.VARIANT, SandBlock__Variant.RED_SAND);
+        this.surfaceBlock = Blocks.SAND.defaultState().set(SandBlock.VARIANT, SandBlock.Variant.RED_SAND);
         this.subsurfaceBlock = Blocks.STAINED_HARDENED_CLAY.defaultState();
         this.decorator.treeAttempts = -999;
         this.decorator.deadBushAttempts = 20;
@@ -43,136 +41,136 @@ public class MesaBiome extends Biome {
         this.decorator.cactusAttempts = 5;
         this.decorator.flowerAttempts = 0;
         this.passiveEntries.clear();
-        if (var3) {
+        if (bl2) {
             this.decorator.treeAttempts = 5;
         }
     }
 
     @Override
-    public AbstractTreeFeature pickTree(Random var1) {
+    public AbstractTreeFeature pickTree(Random random) {
         return this.tree;
     }
 
     @Environment(EnvType.CLIENT)
     @Override
-    public int getFoliageColor(BlockPos var1) {
+    public int getFoliageColor(BlockPos blockPos) {
         return 10387789;
     }
 
     @Environment(EnvType.CLIENT)
     @Override
-    public int getGrassColor(BlockPos var1) {
+    public int getGrassColor(BlockPos blockPos) {
         return 9470285;
     }
 
     @Override
-    public void decorate(World var1, Random var2, BlockPos var3) {
-        super.decorate(var1, var2, var3);
+    public void decorate(World world, Random random, BlockPos blockPos) {
+        super.decorate(world, random, blockPos);
     }
 
     @Override
-    public void prepareAndBuildSurfaces(World var1, Random var2, BlockStateStorage var3, int var4, int var5, double var6) {
-        if (this.clayLayers == null || this.seed != var1.getSeed()) {
-            this.placeClayLayers(var1.getSeed());
+    public void prepareAndBuildSurfaces(World world, Random random, BlockStateStorage blockStateStorage, int i, int j, double d) {
+        if (this.clayLayers == null || this.seed != world.getSeed()) {
+            this.placeClayLayers(world.getSeed());
         }
 
-        if (this.clayPillarNoise == null || this.claySurfaceNoise == null || this.seed != var1.getSeed()) {
-            Random var8 = new Random(this.seed);
-            this.clayPillarNoise = new PerlinSimplexNoise(var8, 4);
-            this.claySurfaceNoise = new PerlinSimplexNoise(var8, 1);
+        if (this.clayPillarNoise == null || this.claySurfaceNoise == null || this.seed != world.getSeed()) {
+            Random random2 = new Random(this.seed);
+            this.clayPillarNoise = new PerlinSimplexNoise(random2, 4);
+            this.claySurfaceNoise = new PerlinSimplexNoise(random2, 1);
         }
 
-        this.seed = var1.getSeed();
-        double var22 = 0.0;
+        this.seed = world.getSeed();
+        double e = 0.0;
         if (this.mutated) {
-            int var10 = (var4 & -16) + (var5 & 15);
-            int var11 = (var5 & -16) + (var4 & 15);
-            double var12 = Math.min(Math.abs(var6), this.clayPillarNoise.getValue(var10 * 0.25, var11 * 0.25));
-            if (var12 > 0.0) {
-                double var14 = 0.001953125;
-                double var16 = Math.abs(this.claySurfaceNoise.getValue(var10 * var14, var11 * var14));
-                var22 = var12 * var12 * 2.5;
-                double var18 = Math.ceil(var16 * 50.0) + 14.0;
-                if (var22 > var18) {
-                    var22 = var18;
+            int k = (i & -16) + (j & 15);
+            int l = (j & -16) + (i & 15);
+            double f = Math.min(Math.abs(d), this.clayPillarNoise.getValue(k * 0.25, l * 0.25));
+            if (f > 0.0) {
+                double g = 0.001953125;
+                double h = Math.abs(this.claySurfaceNoise.getValue(k * g, l * g));
+                e = f * f * 2.5;
+                double m = Math.ceil(h * 50.0) + 14.0;
+                if (e > m) {
+                    e = m;
                 }
 
-                var22 += 64.0;
+                e += 64.0;
             }
         }
 
-        int var24 = var4 & 15;
-        int var25 = var5 & 15;
-        byte var26 = 63;
-        BlockState var13 = Blocks.STAINED_HARDENED_CLAY.defaultState();
-        BlockState var27 = this.subsurfaceBlock;
-        int var15 = (int)(var6 / 3.0 + 3.0 + var2.nextDouble() * 0.25);
-        boolean var28 = Math.cos(var6 / 3.0 * Math.PI) > 0.0;
-        int var17 = -1;
-        boolean var29 = false;
+        int n = i & 15;
+        int o = j & 15;
+        int p = 63;
+        BlockState blockState = Blocks.STAINED_HARDENED_CLAY.defaultState();
+        BlockState blockState2 = this.subsurfaceBlock;
+        int q = (int)(d / 3.0 + 3.0 + random.nextDouble() * 0.25);
+        boolean bl = Math.cos(d / 3.0 * Math.PI) > 0.0;
+        int r = -1;
+        boolean bl2 = false;
 
-        for (int var19 = 255; var19 >= 0; var19--) {
-            if (var3.get(var25, var19, var24).getBlock().getMaterial() == Material.AIR && var19 < (int)var22) {
-                var3.set(var25, var19, var24, Blocks.STONE.defaultState());
+        for (int s = 255; s >= 0; s--) {
+            if (blockStateStorage.get(o, s, n).getBlock().getMaterial() == Material.AIR && s < (int)e) {
+                blockStateStorage.set(o, s, n, Blocks.STONE.defaultState());
             }
 
-            if (var19 <= var2.nextInt(5)) {
-                var3.set(var25, var19, var24, Blocks.BEDROCK.defaultState());
+            if (s <= random.nextInt(5)) {
+                blockStateStorage.set(o, s, n, Blocks.BEDROCK.defaultState());
             } else {
-                BlockState var20 = var3.get(var25, var19, var24);
-                if (var20.getBlock().getMaterial() == Material.AIR) {
-                    var17 = -1;
-                } else if (var20.getBlock() == Blocks.STONE) {
-                    if (var17 == -1) {
-                        var29 = false;
-                        if (var15 <= 0) {
-                            var13 = null;
-                            var27 = Blocks.STONE.defaultState();
-                        } else if (var19 >= 59 && var19 <= 64) {
-                            var13 = Blocks.STAINED_HARDENED_CLAY.defaultState();
-                            var27 = this.subsurfaceBlock;
+                BlockState blockState3 = blockStateStorage.get(o, s, n);
+                if (blockState3.getBlock().getMaterial() == Material.AIR) {
+                    r = -1;
+                } else if (blockState3.getBlock() == Blocks.STONE) {
+                    if (r == -1) {
+                        bl2 = false;
+                        if (q <= 0) {
+                            blockState = null;
+                            blockState2 = Blocks.STONE.defaultState();
+                        } else if (s >= 59 && s <= 64) {
+                            blockState = Blocks.STAINED_HARDENED_CLAY.defaultState();
+                            blockState2 = this.subsurfaceBlock;
                         }
 
-                        if (var19 < 63 && (var13 == null || var13.getBlock().getMaterial() == Material.AIR)) {
-                            var13 = Blocks.WATER.defaultState();
+                        if (s < 63 && (blockState == null || blockState.getBlock().getMaterial() == Material.AIR)) {
+                            blockState = Blocks.WATER.defaultState();
                         }
 
-                        var17 = var15 + Math.max(0, var19 - 63);
-                        if (var19 >= 62) {
-                            if (this.hasTrees && var19 > 86 + var15 * 2) {
-                                if (var28) {
-                                    var3.set(var25, var19, var24, Blocks.DIRT.defaultState().set(DirtBlock.VARIANT, DirtBlock__Variant.COARSE_DIRT));
+                        r = q + Math.max(0, s - 63);
+                        if (s >= 62) {
+                            if (this.hasTrees && s > 86 + q * 2) {
+                                if (bl) {
+                                    blockStateStorage.set(o, s, n, Blocks.DIRT.defaultState().set(DirtBlock.VARIANT, DirtBlock.Variant.COARSE_DIRT));
                                 } else {
-                                    var3.set(var25, var19, var24, Blocks.GRASS.defaultState());
+                                    blockStateStorage.set(o, s, n, Blocks.GRASS.defaultState());
                                 }
-                            } else if (var19 > 66 + var15) {
-                                BlockState var21;
-                                if (var19 < 64 || var19 > 127) {
-                                    var21 = Blocks.STAINED_HARDENED_CLAY.defaultState().set(ColoredBlock.COLOR, DyeColor.ORANGE);
-                                } else if (var28) {
-                                    var21 = Blocks.HARDENED_CLAY.defaultState();
+                            } else if (s > 66 + q) {
+                                BlockState blockState4;
+                                if (s < 64 || s > 127) {
+                                    blockState4 = Blocks.STAINED_HARDENED_CLAY.defaultState().set(ColoredBlock.COLOR, DyeColor.ORANGE);
+                                } else if (bl) {
+                                    blockState4 = Blocks.HARDENED_CLAY.defaultState();
                                 } else {
-                                    var21 = this.getClayLayer(var4, var19, var5);
+                                    blockState4 = this.getClayLayer(i, s, j);
                                 }
 
-                                var3.set(var25, var19, var24, var21);
+                                blockStateStorage.set(o, s, n, blockState4);
                             } else {
-                                var3.set(var25, var19, var24, this.surfaceBlock);
-                                var29 = true;
+                                blockStateStorage.set(o, s, n, this.surfaceBlock);
+                                bl2 = true;
                             }
                         } else {
-                            var3.set(var25, var19, var24, var27);
-                            if (var27.getBlock() == Blocks.STAINED_HARDENED_CLAY) {
-                                var3.set(var25, var19, var24, var27.getBlock().defaultState().set(ColoredBlock.COLOR, DyeColor.ORANGE));
+                            blockStateStorage.set(o, s, n, blockState2);
+                            if (blockState2.getBlock() == Blocks.STAINED_HARDENED_CLAY) {
+                                blockStateStorage.set(o, s, n, blockState2.getBlock().defaultState().set(ColoredBlock.COLOR, DyeColor.ORANGE));
                             }
                         }
-                    } else if (var17 > 0) {
-                        var17--;
-                        if (var29) {
-                            var3.set(var25, var19, var24, Blocks.STAINED_HARDENED_CLAY.defaultState().set(ColoredBlock.COLOR, DyeColor.ORANGE));
+                    } else if (r > 0) {
+                        r--;
+                        if (bl2) {
+                            blockStateStorage.set(o, s, n, Blocks.STAINED_HARDENED_CLAY.defaultState().set(ColoredBlock.COLOR, DyeColor.ORANGE));
                         } else {
-                            BlockState var30 = this.getClayLayer(var4, var19, var5);
-                            var3.set(var25, var19, var24, var30);
+                            BlockState blockState7 = this.getClayLayer(i, s, j);
+                            blockStateStorage.set(o, s, n, blockState7);
                         }
                     }
                 }
@@ -180,90 +178,90 @@ public class MesaBiome extends Biome {
         }
     }
 
-    private void placeClayLayers(long var1) {
+    private void placeClayLayers(long l) {
         this.clayLayers = new BlockState[64];
         Arrays.fill(this.clayLayers, Blocks.HARDENED_CLAY.defaultState());
-        Random var3 = new Random(var1);
-        this.clayOffsetNoise = new PerlinSimplexNoise(var3, 1);
+        Random random = new Random(l);
+        this.clayOffsetNoise = new PerlinSimplexNoise(random, 1);
 
-        for (int var12 = 0; var12 < 64; var12++) {
-            var12 += var3.nextInt(5) + 1;
-            if (var12 < 64) {
-                this.clayLayers[var12] = Blocks.STAINED_HARDENED_CLAY.defaultState().set(ColoredBlock.COLOR, DyeColor.ORANGE);
+        for (int i = 0; i < 64; i++) {
+            i += random.nextInt(5) + 1;
+            if (i < 64) {
+                this.clayLayers[i] = Blocks.STAINED_HARDENED_CLAY.defaultState().set(ColoredBlock.COLOR, DyeColor.ORANGE);
             }
         }
 
-        int var13 = var3.nextInt(4) + 2;
+        int j = random.nextInt(4) + 2;
 
-        for (int var5 = 0; var5 < var13; var5++) {
-            int var6 = var3.nextInt(3) + 1;
-            int var7 = var3.nextInt(64);
+        for (int k = 0; k < j; k++) {
+            int m = random.nextInt(3) + 1;
+            int n = random.nextInt(64);
 
-            for (int var8 = 0; var7 + var8 < 64 && var8 < var6; var8++) {
-                this.clayLayers[var7 + var8] = Blocks.STAINED_HARDENED_CLAY.defaultState().set(ColoredBlock.COLOR, DyeColor.YELLOW);
+            for (int o = 0; n + o < 64 && o < m; o++) {
+                this.clayLayers[n + o] = Blocks.STAINED_HARDENED_CLAY.defaultState().set(ColoredBlock.COLOR, DyeColor.YELLOW);
             }
         }
 
-        int var14 = var3.nextInt(4) + 2;
+        int p = random.nextInt(4) + 2;
 
-        for (int var15 = 0; var15 < var14; var15++) {
-            int var17 = var3.nextInt(3) + 2;
-            int var20 = var3.nextInt(64);
+        for (int q = 0; q < p; q++) {
+            int r = random.nextInt(3) + 2;
+            int s = random.nextInt(64);
 
-            for (int var9 = 0; var20 + var9 < 64 && var9 < var17; var9++) {
-                this.clayLayers[var20 + var9] = Blocks.STAINED_HARDENED_CLAY.defaultState().set(ColoredBlock.COLOR, DyeColor.BROWN);
+            for (int t = 0; s + t < 64 && t < r; t++) {
+                this.clayLayers[s + t] = Blocks.STAINED_HARDENED_CLAY.defaultState().set(ColoredBlock.COLOR, DyeColor.BROWN);
             }
         }
 
-        int var16 = var3.nextInt(4) + 2;
+        int u = random.nextInt(4) + 2;
 
-        for (int var18 = 0; var18 < var16; var18++) {
-            int var21 = var3.nextInt(3) + 1;
-            int var23 = var3.nextInt(64);
+        for (int v = 0; v < u; v++) {
+            int w = random.nextInt(3) + 1;
+            int x = random.nextInt(64);
 
-            for (int var10 = 0; var23 + var10 < 64 && var10 < var21; var10++) {
-                this.clayLayers[var23 + var10] = Blocks.STAINED_HARDENED_CLAY.defaultState().set(ColoredBlock.COLOR, DyeColor.RED);
+            for (int y = 0; x + y < 64 && y < w; y++) {
+                this.clayLayers[x + y] = Blocks.STAINED_HARDENED_CLAY.defaultState().set(ColoredBlock.COLOR, DyeColor.RED);
             }
         }
 
-        int var19 = var3.nextInt(3) + 3;
-        int var22 = 0;
+        int z = random.nextInt(3) + 3;
+        int ab = 0;
 
-        for (int var24 = 0; var24 < var19; var24++) {
-            byte var25 = 1;
-            var22 += var3.nextInt(16) + 4;
+        for (int bb = 0; bb < z; bb++) {
+            int cb = 1;
+            ab += random.nextInt(16) + 4;
 
-            for (int var11 = 0; var22 + var11 < 64 && var11 < var25; var11++) {
-                this.clayLayers[var22 + var11] = Blocks.STAINED_HARDENED_CLAY.defaultState().set(ColoredBlock.COLOR, DyeColor.WHITE);
-                if (var22 + var11 > 1 && var3.nextBoolean()) {
-                    this.clayLayers[var22 + var11 - 1] = Blocks.STAINED_HARDENED_CLAY.defaultState().set(ColoredBlock.COLOR, DyeColor.SILVER);
+            for (int db = 0; ab + db < 64 && db < cb; db++) {
+                this.clayLayers[ab + db] = Blocks.STAINED_HARDENED_CLAY.defaultState().set(ColoredBlock.COLOR, DyeColor.WHITE);
+                if (ab + db > 1 && random.nextBoolean()) {
+                    this.clayLayers[ab + db - 1] = Blocks.STAINED_HARDENED_CLAY.defaultState().set(ColoredBlock.COLOR, DyeColor.SILVER);
                 }
 
-                if (var22 + var11 < 63 && var3.nextBoolean()) {
-                    this.clayLayers[var22 + var11 + 1] = Blocks.STAINED_HARDENED_CLAY.defaultState().set(ColoredBlock.COLOR, DyeColor.SILVER);
+                if (ab + db < 63 && random.nextBoolean()) {
+                    this.clayLayers[ab + db + 1] = Blocks.STAINED_HARDENED_CLAY.defaultState().set(ColoredBlock.COLOR, DyeColor.SILVER);
                 }
             }
         }
     }
 
-    private BlockState getClayLayer(int var1, int var2, int var3) {
-        int var4 = (int)Math.round(this.clayOffsetNoise.getValue(var1 * 1.0 / 512.0, var1 * 1.0 / 512.0) * 2.0);
-        return this.clayLayers[(var2 + var4 + 64) % 64];
+    private BlockState getClayLayer(int i, int j, int k) {
+        int l = (int)Math.round(this.clayOffsetNoise.getValue(i * 1.0 / 512.0, i * 1.0 / 512.0) * 2.0);
+        return this.clayLayers[(j + l + 64) % 64];
     }
 
     @Override
-    protected Biome mutate(int var1) {
-        boolean var2 = this.id == Biome.MESA.id;
-        MesaBiome var3 = new MesaBiome(var1, var2, this.hasTrees);
-        if (!var2) {
-            var3.setHeight(HILLS_HEIGHT);
-            var3.setName(this.name + " M");
+    protected Biome mutate(int i) {
+        boolean bl = this.id == Biome.MESA.id;
+        MesaBiome mesaBiome = new MesaBiome(i, bl, this.hasTrees);
+        if (!bl) {
+            mesaBiome.setHeight(HILLS_HEIGHT);
+            mesaBiome.setName(this.name + " M");
         } else {
-            var3.setName(this.name + " (Bryce)");
+            mesaBiome.setName(this.name + " (Bryce)");
         }
 
-        var3.setColor(this.biomeColor, true);
-        return var3;
+        mesaBiome.setColor(this.biomeColor, true);
+        return mesaBiome;
     }
 }
 

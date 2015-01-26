@@ -10,6 +10,7 @@ import net.minecraft.util.ProgressListener;
 import net.minecraft.util.math.BlockPos;
 import net.minecraft.util.math.ChunkPos;
 import net.minecraft.world.World;
+import net.minecraft.world.biome.Biome;
 import net.minecraft.world.chunk.ChunkSource;
 import net.minecraft.world.chunk.EmptyChunk;
 import net.minecraft.world.chunk.WorldChunk;
@@ -20,46 +21,46 @@ import org.apache.logging.log4j.Logger;
 public class ClientChunkCache implements ChunkSource {
     private static final Logger LOGGER = LogManager.getLogger();
     private WorldChunk empty;
-    private Long2ObjectHashMap chunksByPos = new Long2ObjectHashMap();
-    private List chunks = Lists.newArrayList();
+    private Long2ObjectHashMap<WorldChunk> chunksByPos = new Long2ObjectHashMap<>();
+    private List<WorldChunk> chunks = Lists.newArrayList();
     private World world;
 
-    public ClientChunkCache(World var1) {
-        this.empty = new EmptyChunk(var1, 0, 0);
-        this.world = var1;
+    public ClientChunkCache(World world) {
+        this.empty = new EmptyChunk(world, 0, 0);
+        this.world = world;
     }
 
     @Override
-    public boolean hasChunk(int var1, int var2) {
+    public boolean hasChunk(int i, int j) {
         return true;
     }
 
-    public void unloadChunk(int var1, int var2) {
-        WorldChunk var3 = this.getChunk(var1, var2);
-        if (!var3.isEmpty()) {
-            var3.unload();
+    public void unloadChunk(int i, int j) {
+        WorldChunk worldChunk = this.getChunk(i, j);
+        if (!worldChunk.isEmpty()) {
+            worldChunk.unload();
         }
 
-        this.chunksByPos.remove(ChunkPos.toLong(var1, var2));
-        this.chunks.remove(var3);
+        this.chunksByPos.remove(ChunkPos.toLong(i, j));
+        this.chunks.remove(worldChunk);
     }
 
-    public WorldChunk loadChunk(int var1, int var2) {
-        WorldChunk var3 = new WorldChunk(this.world, var1, var2);
-        this.chunksByPos.put(ChunkPos.toLong(var1, var2), var3);
-        this.chunks.add(var3);
-        var3.setLoaded(true);
-        return var3;
-    }
-
-    @Override
-    public WorldChunk getChunk(int var1, int var2) {
-        WorldChunk var3 = (WorldChunk)this.chunksByPos.get(ChunkPos.toLong(var1, var2));
-        return var3 == null ? this.empty : var3;
+    public WorldChunk loadChunk(int i, int j) {
+        WorldChunk worldChunk = new WorldChunk(this.world, i, j);
+        this.chunksByPos.put(ChunkPos.toLong(i, j), worldChunk);
+        this.chunks.add(worldChunk);
+        worldChunk.setLoaded(true);
+        return worldChunk;
     }
 
     @Override
-    public boolean save(boolean var1, ProgressListener var2) {
+    public WorldChunk getChunk(int i, int j) {
+        WorldChunk worldChunk = this.chunksByPos.get(ChunkPos.toLong(i, j));
+        return worldChunk == null ? this.empty : worldChunk;
+    }
+
+    @Override
+    public boolean save(boolean bl, ProgressListener progressListener) {
         return true;
     }
 
@@ -69,14 +70,14 @@ public class ClientChunkCache implements ChunkSource {
 
     @Override
     public boolean tick() {
-        long var1 = System.currentTimeMillis();
+        long l = System.currentTimeMillis();
 
-        for (WorldChunk var4 : this.chunks) {
-            var4.tick(System.currentTimeMillis() - var1 > 5L);
+        for (WorldChunk worldChunk : this.chunks) {
+            worldChunk.tick(System.currentTimeMillis() - l > 5L);
         }
 
-        if (System.currentTimeMillis() - var1 > 100L) {
-            LOGGER.info("Warning: Clientside chunk ticking took {} ms", new Object[]{System.currentTimeMillis() - var1});
+        if (System.currentTimeMillis() - l > 100L) {
+            LOGGER.info("Warning: Clientside chunk ticking took {} ms", new Object[]{System.currentTimeMillis() - l});
         }
 
         return false;
@@ -88,11 +89,11 @@ public class ClientChunkCache implements ChunkSource {
     }
 
     @Override
-    public void populateChunk(ChunkSource var1, int var2, int var3) {
+    public void populateChunk(ChunkSource chunkSource, int i, int j) {
     }
 
     @Override
-    public boolean populateChunkAfterTerrain(ChunkSource var1, WorldChunk var2, int var3, int var4) {
+    public boolean populateChunkAfterTerrain(ChunkSource chunkSource, WorldChunk worldChunk, int i, int j) {
         return false;
     }
 
@@ -102,12 +103,12 @@ public class ClientChunkCache implements ChunkSource {
     }
 
     @Override
-    public List getSpawnEntries(MobCategory var1, BlockPos var2) {
+    public List<Biome.SpawnEntry> getSpawnEntries(MobCategory mobCategory, BlockPos blockPos) {
         return null;
     }
 
     @Override
-    public BlockPos findNearestStructure(World var1, String var2, BlockPos var3) {
+    public BlockPos findNearestStructure(World world, String string, BlockPos blockPos) {
         return null;
     }
 
@@ -117,12 +118,12 @@ public class ClientChunkCache implements ChunkSource {
     }
 
     @Override
-    public void placeStructures(WorldChunk var1, int var2, int var3) {
+    public void placeStructures(WorldChunk worldChunk, int i, int j) {
     }
 
     @Override
-    public WorldChunk getChunk(BlockPos var1) {
-        return this.getChunk(var1.getX() >> 4, var1.getZ() >> 4);
+    public WorldChunk getChunk(BlockPos blockPos) {
+        return this.getChunk(blockPos.getX() >> 4, blockPos.getZ() >> 4);
     }
 }
 

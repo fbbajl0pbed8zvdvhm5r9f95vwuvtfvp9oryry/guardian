@@ -36,22 +36,62 @@ import net.minecraft.world.explosion.Explosion;
 
 public class Block {
     private static final Identifier AIR_KEY = new Identifier("air");
-    public static final DefaultedIdRegistry REGISTRY = new DefaultedIdRegistry(AIR_KEY);
-    public static final CrudeIncrementalIntIdentityHashMap STATE_REGISTRY = new CrudeIncrementalIntIdentityHashMap();
+    public static final DefaultedIdRegistry<Identifier, Block> REGISTRY = new DefaultedIdRegistry<>(AIR_KEY);
+    public static final CrudeIncrementalIntIdentityHashMap<BlockState> STATE_REGISTRY = new CrudeIncrementalIntIdentityHashMap<>();
     private CreativeModeTab creativeModeTab;
-    public static final Block__Sounds DEFAULT_SOUNDS = new Block__Sounds("stone", 1.0F, 1.0F);
-    public static final Block__Sounds WOOD_SOUNDS = new Block__Sounds("wood", 1.0F, 1.0F);
-    public static final Block__Sounds GRAVEL_SOUNDS = new Block__Sounds("gravel", 1.0F, 1.0F);
-    public static final Block__Sounds GRASS_SOUNDS = new Block__Sounds("grass", 1.0F, 1.0F);
-    public static final Block__Sounds STONE_SOUNDS = new Block__Sounds("stone", 1.0F, 1.0F);
-    public static final Block__Sounds METAL_SOUNDS = new Block__Sounds("stone", 1.0F, 1.5F);
-    public static final Block__Sounds GLASS_SOUNDS = new Block__96978149("stone", 1.0F, 1.0F);
-    public static final Block__Sounds CLOTH_SOUNDS = new Block__Sounds("cloth", 1.0F, 1.0F);
-    public static final Block__Sounds SAND_SOUNDS = new Block__Sounds("sand", 1.0F, 1.0F);
-    public static final Block__Sounds SNOW_SOUNDS = new Block__Sounds("snow", 1.0F, 1.0F);
-    public static final Block__Sounds LADDER_SOUNDS = new Block__48198598("ladder", 1.0F, 1.0F);
-    public static final Block__Sounds ANVIL_SOUNDS = new Block__23487049("anvil", 0.3F, 1.0F);
-    public static final Block__Sounds SLIME_SOUNDS = new Block__66925778("slime", 1.0F, 1.0F);
+    public static final Block.Sounds DEFAULT_SOUNDS = new Block.Sounds("stone", 1.0F, 1.0F);
+    public static final Block.Sounds WOOD_SOUNDS = new Block.Sounds("wood", 1.0F, 1.0F);
+    public static final Block.Sounds GRAVEL_SOUNDS = new Block.Sounds("gravel", 1.0F, 1.0F);
+    public static final Block.Sounds GRASS_SOUNDS = new Block.Sounds("grass", 1.0F, 1.0F);
+    public static final Block.Sounds STONE_SOUNDS = new Block.Sounds("stone", 1.0F, 1.0F);
+    public static final Block.Sounds METAL_SOUNDS = new Block.Sounds("stone", 1.0F, 1.5F);
+    public static final Block.Sounds GLASS_SOUNDS = new Block.Sounds("stone", 1.0F, 1.0F) {
+        @Override
+        public String getBreaking() {
+            return "dig.glass";
+        }
+
+        @Override
+        public String getPlacing() {
+            return "step.stone";
+        }
+    };
+    public static final Block.Sounds CLOTH_SOUNDS = new Block.Sounds("cloth", 1.0F, 1.0F);
+    public static final Block.Sounds SAND_SOUNDS = new Block.Sounds("sand", 1.0F, 1.0F);
+    public static final Block.Sounds SNOW_SOUNDS = new Block.Sounds("snow", 1.0F, 1.0F);
+    public static final Block.Sounds LADDER_SOUNDS = new Block.Sounds("ladder", 1.0F, 1.0F) {
+        @Override
+        public String getBreaking() {
+            return "dig.wood";
+        }
+    };
+    public static final Block.Sounds ANVIL_SOUNDS = new Block.Sounds("anvil", 0.3F, 1.0F) {
+        @Override
+        public String getBreaking() {
+            return "dig.stone";
+        }
+
+        @Override
+        public String getPlacing() {
+            return "random.anvil_land";
+        }
+    };
+    public static final Block.Sounds SLIME_SOUNDS = new Block.Sounds("slime", 1.0F, 1.0F) {
+        @Override
+        public String getBreaking() {
+            return "mob.slime.big";
+        }
+
+        @Override
+        public String getPlacing() {
+            return "mob.slime.big";
+        }
+
+        @Override
+        public String getStepping() {
+            return "mob.slime.small";
+        }
+    };
     protected boolean opaqueCube;
     protected int opacity;
     protected boolean isTranslucent;
@@ -68,7 +108,7 @@ public class Block {
     protected double maxX;
     protected double maxY;
     protected double maxZ;
-    public Block__Sounds sounds = DEFAULT_SOUNDS;
+    public Block.Sounds sounds = DEFAULT_SOUNDS;
     public float gravity = 1.0F;
     protected final Material material;
     protected final MapColor mapColor;
@@ -77,37 +117,37 @@ public class Block {
     private BlockState defaultState;
     private String key;
 
-    public static int getId(Block var0) {
-        return REGISTRY.getId(var0);
+    public static int getId(Block block) {
+        return REGISTRY.getId(block);
     }
 
-    public static int serialize(BlockState var0) {
-        Block var1 = var0.getBlock();
-        return getId(var1) + (var1.getMetadataFromState(var0) << 12);
+    public static int serialize(BlockState blockState) {
+        Block block = blockState.getBlock();
+        return getId(block) + (block.getMetadataFromState(blockState) << 12);
     }
 
-    public static Block byId(int var0) {
-        return (Block)REGISTRY.get(var0);
+    public static Block byId(int i) {
+        return REGISTRY.get(i);
     }
 
-    public static BlockState deserialize(int var0) {
-        int var1 = var0 & 4095;
-        int var2 = var0 >> 12 & 15;
-        return byId(var1).getStateFromMetadata(var2);
+    public static BlockState deserialize(int i) {
+        int j = i & 4095;
+        int k = i >> 12 & 15;
+        return byId(j).getStateFromMetadata(k);
     }
 
-    public static Block byItem(Item var0) {
-        return var0 instanceof BlockItem ? ((BlockItem)var0).getBlock() : null;
+    public static Block byItem(Item item) {
+        return item instanceof BlockItem ? ((BlockItem)item).getBlock() : null;
     }
 
-    public static Block byKey(String var0) {
-        Identifier var1 = new Identifier(var0);
-        if (REGISTRY.containsKey(var1)) {
-            return (Block)REGISTRY.get(var1);
+    public static Block byKey(String string) {
+        Identifier identifier = new Identifier(string);
+        if (REGISTRY.containsKey(identifier)) {
+            return REGISTRY.get(identifier);
         }
 
         try {
-            return (Block)REGISTRY.get(Integer.parseInt(var0));
+            return REGISTRY.get(Integer.parseInt(string));
         } catch (NumberFormatException var3) {
             return null;
         }
@@ -138,58 +178,58 @@ public class Block {
         return this.material;
     }
 
-    public MapColor getMapColor(BlockState var1) {
+    public MapColor getMapColor(BlockState blockState) {
         return this.mapColor;
     }
 
-    public BlockState getStateFromMetadata(int var1) {
+    public BlockState getStateFromMetadata(int i) {
         return this.defaultState();
     }
 
-    public int getMetadataFromState(BlockState var1) {
-        if (var1 != null && !var1.properties().isEmpty()) {
-            throw new IllegalArgumentException("Don't know how to convert " + var1 + " back into data...");
+    public int getMetadataFromState(BlockState blockState) {
+        if (blockState != null && !blockState.properties().isEmpty()) {
+            throw new IllegalArgumentException("Don't know how to convert " + blockState + " back into data...");
         } else {
             return 0;
         }
     }
 
-    public BlockState resolveVirtualProperties(BlockState var1, WorldView var2, BlockPos var3) {
-        return var1;
+    public BlockState resolveVirtualProperties(BlockState blockState, WorldView worldView, BlockPos blockPos) {
+        return blockState;
     }
 
-    public Block(Material var1, MapColor var2) {
-        this.material = var1;
-        this.mapColor = var2;
+    public Block(Material material, MapColor mapColor) {
+        this.material = material;
+        this.mapColor = mapColor;
         this.setShape(0.0F, 0.0F, 0.0F, 1.0F, 1.0F, 1.0F);
         this.opaqueCube = this.isSolidRender();
         this.opacity = this.isSolidRender() ? 255 : 0;
-        this.isTranslucent = !var1.isOpaque();
+        this.isTranslucent = !material.isOpaque();
         this.stateDefinition = this.createStateDefinition();
         this.setDefaultState(this.stateDefinition.any());
     }
 
-    protected Block(Material var1) {
-        this(var1, var1.getColor());
+    protected Block(Material material) {
+        this(material, material.getColor());
     }
 
-    protected Block setSounds(Block__Sounds var1) {
-        this.sounds = var1;
+    protected Block setSounds(Block.Sounds sounds) {
+        this.sounds = sounds;
         return this;
     }
 
-    protected Block setOpacity(int var1) {
-        this.opacity = var1;
+    protected Block setOpacity(int i) {
+        this.opacity = i;
         return this;
     }
 
-    protected Block setLight(float var1) {
-        this.light = (int)(15.0F * var1);
+    protected Block setLight(float f) {
+        this.light = (int)(15.0F * f);
         return this;
     }
 
-    protected Block setBlastResistance(float var1) {
-        this.blastResistance = var1 * 3.0F;
+    protected Block setBlastResistance(float f) {
+        this.blastResistance = f * 3.0F;
         return this;
     }
 
@@ -209,7 +249,7 @@ public class Block {
         return true;
     }
 
-    public boolean canWalkThrough(WorldView var1, BlockPos var2) {
+    public boolean canWalkThrough(WorldView worldView, BlockPos blockPos) {
         return !this.material.blocksMovement();
     }
 
@@ -217,14 +257,14 @@ public class Block {
         return 3;
     }
 
-    public boolean canBeReplaced(World var1, BlockPos var2) {
+    public boolean canBeReplaced(World world, BlockPos blockPos) {
         return false;
     }
 
-    protected Block setStrength(float var1) {
-        this.miningTime = var1;
-        if (this.blastResistance < var1 * 5.0F) {
-            this.blastResistance = var1 * 5.0F;
+    protected Block setStrength(float f) {
+        this.miningTime = f;
+        if (this.blastResistance < f * 5.0F) {
+            this.blastResistance = f * 5.0F;
         }
 
         return this;
@@ -235,12 +275,12 @@ public class Block {
         return this;
     }
 
-    public float getMiningTime(World var1, BlockPos var2) {
+    public float getMiningTime(World world, BlockPos blockPos) {
         return this.miningTime;
     }
 
-    protected Block setTicksRandomly(boolean var1) {
-        this.ticksRandomly = var1;
+    protected Block setTicksRandomly(boolean bl) {
+        this.ticksRandomly = bl;
         return this;
     }
 
@@ -252,76 +292,76 @@ public class Block {
         return this.hasBlockEntity;
     }
 
-    protected final void setShape(float var1, float var2, float var3, float var4, float var5, float var6) {
-        this.minX = var1;
-        this.minY = var2;
-        this.minZ = var3;
-        this.maxX = var4;
-        this.maxY = var5;
-        this.maxZ = var6;
+    protected final void setShape(float f, float g, float h, float i, float j, float k) {
+        this.minX = f;
+        this.minY = g;
+        this.minZ = h;
+        this.maxX = i;
+        this.maxY = j;
+        this.maxZ = k;
     }
 
-    public boolean isFaceSolid(WorldView var1, BlockPos var2, Direction var3) {
-        return var1.getBlockState(var2).getBlock().getMaterial().isSolid();
+    public boolean isFaceSolid(WorldView worldView, BlockPos blockPos, Direction direction) {
+        return worldView.getBlockState(blockPos).getBlock().getMaterial().isSolid();
     }
 
     @Environment(EnvType.CLIENT)
-    public int getLightColor(WorldView var1, BlockPos var2) {
-        Block var3 = var1.getBlockState(var2).getBlock();
-        int var4 = var1.getLightColor(var2, var3.getLight());
-        if (var4 == 0 && var3 instanceof SlabBlock) {
-            var2 = var2.down();
-            var3 = var1.getBlockState(var2).getBlock();
-            return var1.getLightColor(var2, var3.getLight());
+    public int getLightColor(WorldView worldView, BlockPos blockPos) {
+        Block block = worldView.getBlockState(blockPos).getBlock();
+        int i = worldView.getLightColor(blockPos, block.getLight());
+        if (i == 0 && block instanceof SlabBlock) {
+            blockPos = blockPos.down();
+            block = worldView.getBlockState(blockPos).getBlock();
+            return worldView.getLightColor(blockPos, block.getLight());
         } else {
-            return var4;
+            return i;
         }
     }
 
     @Environment(EnvType.CLIENT)
-    public boolean shouldRenderFace(WorldView var1, BlockPos var2, Direction var3) {
-        if (var3 == Direction.DOWN && this.minY > 0.0) {
+    public boolean shouldRenderFace(WorldView worldView, BlockPos blockPos, Direction direction) {
+        if (direction == Direction.DOWN && this.minY > 0.0) {
             return true;
-        } else if (var3 == Direction.UP && this.maxY < 1.0) {
+        } else if (direction == Direction.UP && this.maxY < 1.0) {
             return true;
-        } else if (var3 == Direction.NORTH && this.minZ > 0.0) {
+        } else if (direction == Direction.NORTH && this.minZ > 0.0) {
             return true;
-        } else if (var3 == Direction.SOUTH && this.maxZ < 1.0) {
+        } else if (direction == Direction.SOUTH && this.maxZ < 1.0) {
             return true;
-        } else if (var3 == Direction.WEST && this.minX > 0.0) {
+        } else if (direction == Direction.WEST && this.minX > 0.0) {
             return true;
         } else {
-            return var3 == Direction.EAST && this.maxX < 1.0 ? true : !var1.getBlockState(var2).getBlock().isSolidRender();
+            return direction == Direction.EAST && this.maxX < 1.0 ? true : !worldView.getBlockState(blockPos).getBlock().isSolidRender();
         }
     }
 
     @Environment(EnvType.CLIENT)
-    public Box getOutlineShape(World var1, BlockPos var2) {
+    public Box getOutlineShape(World world, BlockPos blockPos) {
         return new Box(
-            var2.getX() + this.minX,
-            var2.getY() + this.minY,
-            var2.getZ() + this.minZ,
-            var2.getX() + this.maxX,
-            var2.getY() + this.maxY,
-            var2.getZ() + this.maxZ
+            blockPos.getX() + this.minX,
+            blockPos.getY() + this.minY,
+            blockPos.getZ() + this.minZ,
+            blockPos.getX() + this.maxX,
+            blockPos.getY() + this.maxY,
+            blockPos.getZ() + this.maxZ
         );
     }
 
-    public void addCollisions(World var1, BlockPos var2, BlockState var3, Box var4, List var5, Entity var6) {
-        Box var7 = this.getCollisionShape(var1, var2, var3);
-        if (var7 != null && var4.intersects(var7)) {
-            var5.add(var7);
+    public void addCollisions(World world, BlockPos blockPos, BlockState blockState, Box box, List<Box> list, Entity entity) {
+        Box box2 = this.getCollisionShape(world, blockPos, blockState);
+        if (box2 != null && box.intersects(box2)) {
+            list.add(box2);
         }
     }
 
-    public Box getCollisionShape(World var1, BlockPos var2, BlockState var3) {
+    public Box getCollisionShape(World world, BlockPos blockPos, BlockState blockState) {
         return new Box(
-            var2.getX() + this.minX,
-            var2.getY() + this.minY,
-            var2.getZ() + this.minZ,
-            var2.getX() + this.maxX,
-            var2.getY() + this.maxY,
-            var2.getZ() + this.maxZ
+            blockPos.getX() + this.minX,
+            blockPos.getY() + this.minY,
+            blockPos.getZ() + this.minZ,
+            blockPos.getX() + this.maxX,
+            blockPos.getY() + this.maxY,
+            blockPos.getZ() + this.maxZ
         );
     }
 
@@ -329,7 +369,7 @@ public class Block {
         return true;
     }
 
-    public boolean canRayTrace(BlockState var1, boolean var2) {
+    public boolean canRayTrace(BlockState blockState, boolean bl) {
         return this.canRayTrace();
     }
 
@@ -337,203 +377,203 @@ public class Block {
         return true;
     }
 
-    public void randomTick(World var1, BlockPos var2, BlockState var3, Random var4) {
-        this.tick(var1, var2, var3, var4);
+    public void randomTick(World world, BlockPos blockPos, BlockState blockState, Random random) {
+        this.tick(world, blockPos, blockState, random);
     }
 
-    public void tick(World var1, BlockPos var2, BlockState var3, Random var4) {
+    public void tick(World world, BlockPos blockPos, BlockState blockState, Random random) {
     }
 
-    public void onBroken(World var1, BlockPos var2, BlockState var3) {
+    public void onBroken(World world, BlockPos blockPos, BlockState blockState) {
     }
 
     @Environment(EnvType.CLIENT)
-    public void randomDisplayTick(World var1, BlockPos var2, BlockState var3, Random var4) {
+    public void randomDisplayTick(World world, BlockPos blockPos, BlockState blockState, Random random) {
     }
 
-    public void neighborChanged(World var1, BlockPos var2, BlockState var3, Block var4) {
+    public void neighborChanged(World world, BlockPos blockPos, BlockState blockState, Block block) {
     }
 
-    public int getTickRate(World var1) {
+    public int getTickRate(World world) {
         return 10;
     }
 
-    public void onAdded(World var1, BlockPos var2, BlockState var3) {
+    public void onAdded(World world, BlockPos blockPos, BlockState blockState) {
     }
 
-    public void onRemoved(World var1, BlockPos var2, BlockState var3) {
+    public void onRemoved(World world, BlockPos blockPos, BlockState blockState) {
     }
 
-    public int getBaseDropCount(Random var1) {
+    public int getBaseDropCount(Random random) {
         return 1;
     }
 
-    public Item getDropItem(BlockState var1, Random var2, int var3) {
+    public Item getDropItem(BlockState blockState, Random random, int i) {
         return Item.byBlock(this);
     }
 
-    public float getMiningSpeed(PlayerEntity var1, World var2, BlockPos var3) {
-        float var4 = this.getMiningTime(var2, var3);
-        if (var4 < 0.0F) {
+    public float getMiningSpeed(PlayerEntity playerEntity, World world, BlockPos blockPos) {
+        float f = this.getMiningTime(world, blockPos);
+        if (f < 0.0F) {
             return 0.0F;
         } else {
-            return !var1.canMineBlock(this) ? var1.getMiningSpeed(this) / var4 / 100.0F : var1.getMiningSpeed(this) / var4 / 30.0F;
+            return !playerEntity.canMineBlock(this) ? playerEntity.getMiningSpeed(this) / f / 100.0F : playerEntity.getMiningSpeed(this) / f / 30.0F;
         }
     }
 
-    public final void dropItems(World var1, BlockPos var2, BlockState var3, int var4) {
-        this.dropItems(var1, var2, var3, 1.0F, var4);
+    public final void dropItems(World world, BlockPos blockPos, BlockState blockState, int i) {
+        this.dropItems(world, blockPos, blockState, 1.0F, i);
     }
 
-    public void dropItems(World var1, BlockPos var2, BlockState var3, float var4, int var5) {
-        if (!var1.isClient) {
-            int var6 = this.getDropCount(var5, var1.random);
+    public void dropItems(World world, BlockPos blockPos, BlockState blockState, float f, int i) {
+        if (!world.isClient) {
+            int j = this.getDropCount(i, world.random);
 
-            for (int var7 = 0; var7 < var6; var7++) {
-                if (!(var1.random.nextFloat() > var4)) {
-                    Item var8 = this.getDropItem(var3, var1.random, var5);
-                    if (var8 != null) {
-                        dropItem(var1, var2, new ItemStack(var8, 1, this.getDropItemMetadata(var3)));
+            for (int k = 0; k < j; k++) {
+                if (!(world.random.nextFloat() > f)) {
+                    Item item = this.getDropItem(blockState, world.random, i);
+                    if (item != null) {
+                        dropItem(world, blockPos, new ItemStack(item, 1, this.getDropItemMetadata(blockState)));
                     }
                 }
             }
         }
     }
 
-    public static void dropItem(World var0, BlockPos var1, ItemStack var2) {
-        if (!var0.isClient && var0.getGameRules().getBoolean("doTileDrops")) {
-            float var3 = 0.5F;
-            double var4 = var0.random.nextFloat() * var3 + (1.0F - var3) * 0.5;
-            double var6 = var0.random.nextFloat() * var3 + (1.0F - var3) * 0.5;
-            double var8 = var0.random.nextFloat() * var3 + (1.0F - var3) * 0.5;
-            ItemEntity var10 = new ItemEntity(var0, var1.getX() + var4, var1.getY() + var6, var1.getZ() + var8, var2);
-            var10.setDefaultPickUpDelay();
-            var0.addEntity(var10);
+    public static void dropItem(World world, BlockPos blockPos, ItemStack itemStack) {
+        if (!world.isClient && world.getGameRules().getBoolean("doTileDrops")) {
+            float f = 0.5F;
+            double d = world.random.nextFloat() * f + (1.0F - f) * 0.5;
+            double e = world.random.nextFloat() * f + (1.0F - f) * 0.5;
+            double g = world.random.nextFloat() * f + (1.0F - f) * 0.5;
+            ItemEntity itemEntity = new ItemEntity(world, blockPos.getX() + d, blockPos.getY() + e, blockPos.getZ() + g, itemStack);
+            itemEntity.setDefaultPickUpDelay();
+            world.addEntity(itemEntity);
         }
     }
 
-    protected void dropXp(World var1, BlockPos var2, int var3) {
-        if (!var1.isClient) {
-            while (var3 > 0) {
-                int var4 = ExperienceOrbEntity.roundSize(var3);
-                var3 -= var4;
-                var1.addEntity(new ExperienceOrbEntity(var1, var2.getX() + 0.5, var2.getY() + 0.5, var2.getZ() + 0.5, var4));
+    protected void dropXp(World world, BlockPos blockPos, int i) {
+        if (!world.isClient) {
+            while (i > 0) {
+                int j = ExperienceOrbEntity.roundSize(i);
+                i -= j;
+                world.addEntity(new ExperienceOrbEntity(world, blockPos.getX() + 0.5, blockPos.getY() + 0.5, blockPos.getZ() + 0.5, j));
             }
         }
     }
 
-    public int getDropItemMetadata(BlockState var1) {
+    public int getDropItemMetadata(BlockState blockState) {
         return 0;
     }
 
-    public float getBlastResistance(Entity var1) {
+    public float getBlastResistance(Entity entity) {
         return this.blastResistance / 5.0F;
     }
 
-    public HitResult rayTrace(World var1, BlockPos var2, Vec3d var3, Vec3d var4) {
-        this.updateShape(var1, var2);
-        var3 = var3.add(-var2.getX(), -var2.getY(), -var2.getZ());
-        var4 = var4.add(-var2.getX(), -var2.getY(), -var2.getZ());
-        Vec3d var5 = var3.intermediateWithX(var4, this.minX);
-        Vec3d var6 = var3.intermediateWithX(var4, this.maxX);
-        Vec3d var7 = var3.intermediateWithY(var4, this.minY);
-        Vec3d var8 = var3.intermediateWithY(var4, this.maxY);
-        Vec3d var9 = var3.intermediateWithZ(var4, this.minZ);
-        Vec3d var10 = var3.intermediateWithZ(var4, this.maxZ);
-        if (!this.containsX(var5)) {
-            var5 = null;
+    public HitResult rayTrace(World world, BlockPos blockPos, Vec3d vec3d, Vec3d vec3d2) {
+        this.updateShape(world, blockPos);
+        vec3d = vec3d.add(-blockPos.getX(), -blockPos.getY(), -blockPos.getZ());
+        vec3d2 = vec3d2.add(-blockPos.getX(), -blockPos.getY(), -blockPos.getZ());
+        Vec3d vec3d3 = vec3d.intermediateWithX(vec3d2, this.minX);
+        Vec3d vec3d4 = vec3d.intermediateWithX(vec3d2, this.maxX);
+        Vec3d vec3d5 = vec3d.intermediateWithY(vec3d2, this.minY);
+        Vec3d vec3d6 = vec3d.intermediateWithY(vec3d2, this.maxY);
+        Vec3d vec3d7 = vec3d.intermediateWithZ(vec3d2, this.minZ);
+        Vec3d vec3d8 = vec3d.intermediateWithZ(vec3d2, this.maxZ);
+        if (!this.containsX(vec3d3)) {
+            vec3d3 = null;
         }
 
-        if (!this.containsX(var6)) {
-            var6 = null;
+        if (!this.containsX(vec3d4)) {
+            vec3d4 = null;
         }
 
-        if (!this.containsY(var7)) {
-            var7 = null;
+        if (!this.containsY(vec3d5)) {
+            vec3d5 = null;
         }
 
-        if (!this.containsY(var8)) {
-            var8 = null;
+        if (!this.containsY(vec3d6)) {
+            vec3d6 = null;
         }
 
-        if (!this.containsZ(var9)) {
-            var9 = null;
+        if (!this.containsZ(vec3d7)) {
+            vec3d7 = null;
         }
 
-        if (!this.containsZ(var10)) {
-            var10 = null;
+        if (!this.containsZ(vec3d8)) {
+            vec3d8 = null;
         }
 
-        Vec3d var11 = null;
-        if (var5 != null && (var11 == null || var3.squaredDistanceTo(var5) < var3.squaredDistanceTo(var11))) {
-            var11 = var5;
+        Vec3d vec3d9 = null;
+        if (vec3d3 != null && (vec3d9 == null || vec3d.squaredDistanceTo(vec3d3) < vec3d.squaredDistanceTo(vec3d9))) {
+            vec3d9 = vec3d3;
         }
 
-        if (var6 != null && (var11 == null || var3.squaredDistanceTo(var6) < var3.squaredDistanceTo(var11))) {
-            var11 = var6;
+        if (vec3d4 != null && (vec3d9 == null || vec3d.squaredDistanceTo(vec3d4) < vec3d.squaredDistanceTo(vec3d9))) {
+            vec3d9 = vec3d4;
         }
 
-        if (var7 != null && (var11 == null || var3.squaredDistanceTo(var7) < var3.squaredDistanceTo(var11))) {
-            var11 = var7;
+        if (vec3d5 != null && (vec3d9 == null || vec3d.squaredDistanceTo(vec3d5) < vec3d.squaredDistanceTo(vec3d9))) {
+            vec3d9 = vec3d5;
         }
 
-        if (var8 != null && (var11 == null || var3.squaredDistanceTo(var8) < var3.squaredDistanceTo(var11))) {
-            var11 = var8;
+        if (vec3d6 != null && (vec3d9 == null || vec3d.squaredDistanceTo(vec3d6) < vec3d.squaredDistanceTo(vec3d9))) {
+            vec3d9 = vec3d6;
         }
 
-        if (var9 != null && (var11 == null || var3.squaredDistanceTo(var9) < var3.squaredDistanceTo(var11))) {
-            var11 = var9;
+        if (vec3d7 != null && (vec3d9 == null || vec3d.squaredDistanceTo(vec3d7) < vec3d.squaredDistanceTo(vec3d9))) {
+            vec3d9 = vec3d7;
         }
 
-        if (var10 != null && (var11 == null || var3.squaredDistanceTo(var10) < var3.squaredDistanceTo(var11))) {
-            var11 = var10;
+        if (vec3d8 != null && (vec3d9 == null || vec3d.squaredDistanceTo(vec3d8) < vec3d.squaredDistanceTo(vec3d9))) {
+            vec3d9 = vec3d8;
         }
 
-        if (var11 == null) {
+        if (vec3d9 == null) {
             return null;
         }
 
-        Direction var12 = null;
-        if (var11 == var5) {
-            var12 = Direction.WEST;
+        Direction direction = null;
+        if (vec3d9 == vec3d3) {
+            direction = Direction.WEST;
         }
 
-        if (var11 == var6) {
-            var12 = Direction.EAST;
+        if (vec3d9 == vec3d4) {
+            direction = Direction.EAST;
         }
 
-        if (var11 == var7) {
-            var12 = Direction.DOWN;
+        if (vec3d9 == vec3d5) {
+            direction = Direction.DOWN;
         }
 
-        if (var11 == var8) {
-            var12 = Direction.UP;
+        if (vec3d9 == vec3d6) {
+            direction = Direction.UP;
         }
 
-        if (var11 == var9) {
-            var12 = Direction.NORTH;
+        if (vec3d9 == vec3d7) {
+            direction = Direction.NORTH;
         }
 
-        if (var11 == var10) {
-            var12 = Direction.SOUTH;
+        if (vec3d9 == vec3d8) {
+            direction = Direction.SOUTH;
         }
 
-        return new HitResult(var11.add(var2.getX(), var2.getY(), var2.getZ()), var12, var2);
+        return new HitResult(vec3d9.add(blockPos.getX(), blockPos.getY(), blockPos.getZ()), direction, blockPos);
     }
 
-    private boolean containsX(Vec3d var1) {
-        return var1 == null ? false : var1.y >= this.minY && var1.y <= this.maxY && var1.z >= this.minZ && var1.z <= this.maxZ;
+    private boolean containsX(Vec3d vec3d) {
+        return vec3d == null ? false : vec3d.y >= this.minY && vec3d.y <= this.maxY && vec3d.z >= this.minZ && vec3d.z <= this.maxZ;
     }
 
-    private boolean containsY(Vec3d var1) {
-        return var1 == null ? false : var1.x >= this.minX && var1.x <= this.maxX && var1.z >= this.minZ && var1.z <= this.maxZ;
+    private boolean containsY(Vec3d vec3d) {
+        return vec3d == null ? false : vec3d.x >= this.minX && vec3d.x <= this.maxX && vec3d.z >= this.minZ && vec3d.z <= this.maxZ;
     }
 
-    private boolean containsZ(Vec3d var1) {
-        return var1 == null ? false : var1.x >= this.minX && var1.x <= this.maxX && var1.y >= this.minY && var1.y <= this.maxY;
+    private boolean containsZ(Vec3d vec3d) {
+        return vec3d == null ? false : vec3d.x >= this.minX && vec3d.x <= this.maxX && vec3d.y >= this.minY && vec3d.y <= this.maxY;
     }
 
-    public void onExploded(World var1, BlockPos var2, Explosion var3) {
+    public void onExploded(World world, BlockPos blockPos, Explosion explosion) {
     }
 
     @Environment(EnvType.CLIENT)
@@ -541,37 +581,37 @@ public class Block {
         return BlockLayer.SOLID;
     }
 
-    public boolean canBePlaced(World var1, BlockPos var2, Direction var3, ItemStack var4) {
-        return this.canBePlaced(var1, var2, var3);
+    public boolean canBePlaced(World world, BlockPos blockPos, Direction direction, ItemStack itemStack) {
+        return this.canBePlaced(world, blockPos, direction);
     }
 
-    public boolean canBePlaced(World var1, BlockPos var2, Direction var3) {
-        return this.canBePlaced(var1, var2);
+    public boolean canBePlaced(World world, BlockPos blockPos, Direction direction) {
+        return this.canBePlaced(world, blockPos);
     }
 
-    public boolean canBePlaced(World var1, BlockPos var2) {
-        return var1.getBlockState(var2).getBlock().material.isReplaceable();
+    public boolean canBePlaced(World world, BlockPos blockPos) {
+        return world.getBlockState(blockPos).getBlock().material.isReplaceable();
     }
 
-    public boolean use(World var1, BlockPos var2, BlockState var3, PlayerEntity var4, Direction var5, float var6, float var7, float var8) {
+    public boolean use(World world, BlockPos blockPos, BlockState blockState, PlayerEntity playerEntity, Direction direction, float f, float g, float h) {
         return false;
     }
 
-    public void onSteppedOn(World var1, BlockPos var2, Entity var3) {
+    public void onSteppedOn(World world, BlockPos blockPos, Entity entity) {
     }
 
-    public BlockState getPlacementState(World var1, BlockPos var2, Direction var3, float var4, float var5, float var6, int var7, LivingEntity var8) {
-        return this.getStateFromMetadata(var7);
+    public BlockState getPlacementState(World world, BlockPos blockPos, Direction direction, float f, float g, float h, int i, LivingEntity livingEntity) {
+        return this.getStateFromMetadata(i);
     }
 
-    public void startMining(World var1, BlockPos var2, PlayerEntity var3) {
+    public void startMining(World world, BlockPos blockPos, PlayerEntity playerEntity) {
     }
 
-    public Vec3d applyMaterialDrag(World var1, BlockPos var2, Entity var3, Vec3d var4) {
-        return var4;
+    public Vec3d applyMaterialDrag(World world, BlockPos blockPos, Entity entity, Vec3d vec3d) {
+        return vec3d;
     }
 
-    public void updateShape(WorldView var1, BlockPos var2) {
+    public void updateShape(WorldView worldView, BlockPos blockPos) {
     }
 
     public final double getMinX() {
@@ -598,7 +638,7 @@ public class Block {
         return this.maxZ;
     }
 
-    public int getSignal(WorldView var1, BlockPos var2, BlockState var3, Direction var4) {
+    public int getSignal(WorldView worldView, BlockPos blockPos, BlockState blockState, Direction direction) {
         return 0;
     }
 
@@ -608,45 +648,45 @@ public class Block {
     }
 
     @Environment(EnvType.CLIENT)
-    public int getColor(BlockState var1) {
+    public int getColor(BlockState blockState) {
         return 16777215;
     }
 
     @Environment(EnvType.CLIENT)
-    public int getColor(WorldView var1, BlockPos var2, int var3) {
+    public int getColor(WorldView worldView, BlockPos blockPos, int i) {
         return 16777215;
     }
 
     @Environment(EnvType.CLIENT)
-    public final int getColor(WorldView var1, BlockPos var2) {
-        return this.getColor(var1, var2, 0);
+    public final int getColor(WorldView worldView, BlockPos blockPos) {
+        return this.getColor(worldView, blockPos, 0);
     }
 
     public boolean isSignalSource() {
         return false;
     }
 
-    public void onEntityCollision(World var1, BlockPos var2, BlockState var3, Entity var4) {
+    public void onEntityCollision(World world, BlockPos blockPos, BlockState blockState, Entity entity) {
     }
 
-    public int getDirectSignal(WorldView var1, BlockPos var2, BlockState var3, Direction var4) {
+    public int getDirectSignal(WorldView worldView, BlockPos blockPos, BlockState blockState, Direction direction) {
         return 0;
     }
 
     public void resetShape() {
     }
 
-    public void afterMinedByPlayer(World var1, PlayerEntity var2, BlockPos var3, BlockState var4, BlockEntity var5) {
-        var2.incrementStat(Stats.BLOCKS_MINED[getId(this)]);
-        var2.addFatigue(0.025F);
-        if (this.hasSilkTouchDrops() && EnchantmentHelper.hasSilkTouch(var2)) {
-            ItemStack var7 = this.getSilkTouchDrop(var4);
-            if (var7 != null) {
-                dropItem(var1, var3, var7);
+    public void afterMinedByPlayer(World world, PlayerEntity playerEntity, BlockPos blockPos, BlockState blockState, BlockEntity blockEntity) {
+        playerEntity.incrementStat(Stats.BLOCKS_MINED[getId(this)]);
+        playerEntity.addFatigue(0.025F);
+        if (this.hasSilkTouchDrops() && EnchantmentHelper.hasSilkTouch(playerEntity)) {
+            ItemStack itemStack = this.getSilkTouchDrop(blockState);
+            if (itemStack != null) {
+                dropItem(world, blockPos, itemStack);
             }
         } else {
-            int var6 = EnchantmentHelper.getFortuneLevel(var2);
-            this.dropItems(var1, var3, var4, var6);
+            int i = EnchantmentHelper.getFortuneLevel(playerEntity);
+            this.dropItems(world, blockPos, blockState, i);
         }
     }
 
@@ -654,25 +694,25 @@ public class Block {
         return this.isCube() && !this.hasBlockEntity;
     }
 
-    protected ItemStack getSilkTouchDrop(BlockState var1) {
-        int var2 = 0;
-        Item var3 = Item.byBlock(this);
-        if (var3 != null && var3.hasCustomData()) {
-            var2 = this.getMetadataFromState(var1);
+    protected ItemStack getSilkTouchDrop(BlockState blockState) {
+        int i = 0;
+        Item item = Item.byBlock(this);
+        if (item != null && item.hasCustomData()) {
+            i = this.getMetadataFromState(blockState);
         }
 
-        return new ItemStack(var3, 1, var2);
+        return new ItemStack(item, 1, i);
     }
 
-    public int getDropCount(int var1, Random var2) {
-        return this.getBaseDropCount(var2);
+    public int getDropCount(int i, Random random) {
+        return this.getBaseDropCount(random);
     }
 
-    public void onPlaced(World var1, BlockPos var2, BlockState var3, LivingEntity var4, ItemStack var5) {
+    public void onPlaced(World world, BlockPos blockPos, BlockState blockState, LivingEntity livingEntity, ItemStack itemStack) {
     }
 
-    public Block setKey(String var1) {
-        this.key = var1;
+    public Block setKey(String string) {
+        this.key = string;
         return this;
     }
 
@@ -684,7 +724,7 @@ public class Block {
         return "tile." + this.key;
     }
 
-    public boolean doEvent(World var1, BlockPos var2, BlockState var3, int var4, int var5) {
+    public boolean doEvent(World world, BlockPos blockPos, BlockState blockState, int i, int j) {
         return false;
     }
 
@@ -706,31 +746,31 @@ public class Block {
         return this.blocksAmbientLight() ? 0.2F : 1.0F;
     }
 
-    public void onFallenOn(World var1, BlockPos var2, Entity var3, float var4) {
-        var3.takeFallDamage(var4, 1.0F);
+    public void onFallenOn(World world, BlockPos blockPos, Entity entity, float f) {
+        entity.takeFallDamage(f, 1.0F);
     }
 
-    public void beforeCollision(World var1, Entity var2) {
-        var2.velocityY = 0.0;
+    public void beforeCollision(World world, Entity entity) {
+        entity.velocityY = 0.0;
     }
 
     @Environment(EnvType.CLIENT)
-    public Item getPickItem(World var1, BlockPos var2) {
+    public Item getPickItem(World world, BlockPos blockPos) {
         return Item.byBlock(this);
     }
 
-    public int getPickItemMetadata(World var1, BlockPos var2) {
-        return this.getDropItemMetadata(var1.getBlockState(var2));
+    public int getPickItemMetadata(World world, BlockPos blockPos) {
+        return this.getDropItemMetadata(world.getBlockState(blockPos));
     }
 
-    public Block setCreativeModeTab(CreativeModeTab var1) {
-        this.creativeModeTab = var1;
+    public Block setCreativeModeTab(CreativeModeTab creativeModeTab) {
+        this.creativeModeTab = creativeModeTab;
         return this;
     }
 
     @Environment(EnvType.CLIENT)
-    public void addToCreativeMenu(Item var1, CreativeModeTab var2, List var3) {
-        var3.add(new ItemStack(var1, 1, 0));
+    public void addToCreativeMenu(Item item, CreativeModeTab creativeModeTab, List<ItemStack> list) {
+        list.add(new ItemStack(item, 1, 0));
     }
 
     @Environment(EnvType.CLIENT)
@@ -738,10 +778,10 @@ public class Block {
         return this.creativeModeTab;
     }
 
-    public void beforeMinedByPlayer(World var1, BlockPos var2, BlockState var3, PlayerEntity var4) {
+    public void beforeMinedByPlayer(World world, BlockPos blockPos, BlockState blockState, PlayerEntity playerEntity) {
     }
 
-    public void randomPrecipitationTick(World var1, BlockPos var2) {
+    public void randomPrecipitationTick(World world, BlockPos blockPos) {
     }
 
     @Environment(EnvType.CLIENT)
@@ -753,19 +793,19 @@ public class Block {
         return true;
     }
 
-    public boolean shouldDropItemsOnExplosion(Explosion var1) {
+    public boolean shouldDropItemsOnExplosion(Explosion explosion) {
         return true;
     }
 
-    public boolean is(Block var1) {
-        return this == var1;
+    public boolean is(Block block) {
+        return this == block;
     }
 
-    public static boolean areEqual(Block var0, Block var1) {
-        if (var0 == null || var1 == null) {
+    public static boolean areEqual(Block block, Block block2) {
+        if (block == null || block2 == null) {
             return false;
         } else {
-            return var0 == var1 ? true : var0.is(var1);
+            return block == block2 ? true : block.is(block2);
         }
     }
 
@@ -773,13 +813,13 @@ public class Block {
         return false;
     }
 
-    public int getAnalogSignal(World var1, BlockPos var2) {
+    public int getAnalogSignal(World world, BlockPos blockPos) {
         return 0;
     }
 
     @Environment(EnvType.CLIENT)
-    public BlockState getStateForRendering(BlockState var1) {
-        return var1;
+    public BlockState getStateForRendering(BlockState blockState) {
+        return blockState;
     }
 
     protected StateDefinition createStateDefinition() {
@@ -790,8 +830,8 @@ public class Block {
         return this.stateDefinition;
     }
 
-    protected final void setDefaultState(BlockState var1) {
-        this.defaultState = var1;
+    protected final void setDefaultState(BlockState blockState) {
+        this.defaultState = blockState;
     }
 
     public final BlockState defaultState() {
@@ -799,8 +839,8 @@ public class Block {
     }
 
     @Environment(EnvType.CLIENT)
-    public Block__OffsetType getOffsetType() {
-        return Block__OffsetType.NONE;
+    public Block.OffsetType getOffsetType() {
+        return Block.OffsetType.NONE;
     }
 
     @Override
@@ -813,15 +853,15 @@ public class Block {
         register(1, "stone", new StoneBlock().setStrength(1.5F).setBlastResistance(10.0F).setSounds(STONE_SOUNDS).setKey("stone"));
         register(2, "grass", new GrassBlock().setStrength(0.6F).setSounds(GRASS_SOUNDS).setKey("grass"));
         register(3, "dirt", new DirtBlock().setStrength(0.5F).setSounds(GRAVEL_SOUNDS).setKey("dirt"));
-        Block var0 = new Block(Material.STONE)
+        Block block = new Block(Material.STONE)
             .setStrength(2.0F)
             .setBlastResistance(10.0F)
             .setSounds(STONE_SOUNDS)
             .setKey("stonebrick")
             .setCreativeModeTab(CreativeModeTab.BUILDING_BLOCKS);
-        register(4, "cobblestone", var0);
-        Block var1 = new PlanksBlock().setStrength(2.0F).setBlastResistance(5.0F).setSounds(WOOD_SOUNDS).setKey("wood");
-        register(5, "planks", var1);
+        register(4, "cobblestone", block);
+        Block block2 = new PlanksBlock().setStrength(2.0F).setBlastResistance(5.0F).setSounds(WOOD_SOUNDS).setKey("wood");
+        register(5, "planks", block2);
         register(6, "sapling", new SaplingBlock().setStrength(0.0F).setSounds(GRASS_SOUNDS).setKey("sapling"));
         register(
             7,
@@ -859,8 +899,8 @@ public class Block {
                 .setCreativeModeTab(CreativeModeTab.BUILDING_BLOCKS)
         );
         register(23, "dispenser", new DispenserBlock().setStrength(3.5F).setSounds(STONE_SOUNDS).setKey("dispenser"));
-        Block var2 = new SandstoneBlock().setSounds(STONE_SOUNDS).setStrength(0.8F).setKey("sandStone");
-        register(24, "sandstone", var2);
+        Block block3 = new SandstoneBlock().setSounds(STONE_SOUNDS).setStrength(0.8F).setKey("sandStone");
+        register(24, "sandstone", block3);
         register(25, "noteblock", new NoteBlock().setStrength(0.8F).setKey("musicBlock"));
         register(26, "bed", new BedBlock().setSounds(WOOD_SOUNDS).setStrength(0.2F).setKey("bed").disableStats());
         register(27, "golden_rail", new PoweredRailBlock().setStrength(0.7F).setSounds(METAL_SOUNDS).setKey("goldenRail"));
@@ -875,10 +915,10 @@ public class Block {
         register(36, "piston_extension", new MovingBlock());
         register(37, "yellow_flower", new YellowFlowerBlock().setStrength(0.0F).setSounds(GRASS_SOUNDS).setKey("flower1"));
         register(38, "red_flower", new RedFlowerBlock().setStrength(0.0F).setSounds(GRASS_SOUNDS).setKey("flower2"));
-        Block var3 = new MushroomPlantBlock().setStrength(0.0F).setSounds(GRASS_SOUNDS).setLight(0.125F).setKey("mushroom");
-        register(39, "brown_mushroom", var3);
-        Block var4 = new MushroomPlantBlock().setStrength(0.0F).setSounds(GRASS_SOUNDS).setKey("mushroom");
-        register(40, "red_mushroom", var4);
+        Block block4 = new MushroomPlantBlock().setStrength(0.0F).setSounds(GRASS_SOUNDS).setLight(0.125F).setKey("mushroom");
+        register(39, "brown_mushroom", block4);
+        Block block5 = new MushroomPlantBlock().setStrength(0.0F).setSounds(GRASS_SOUNDS).setKey("mushroom");
+        register(40, "red_mushroom", block5);
         register(
             41,
             "gold_block",
@@ -901,13 +941,13 @@ public class Block {
         );
         register(43, "double_stone_slab", new DoubleStoneSlabBlock().setStrength(2.0F).setBlastResistance(10.0F).setSounds(STONE_SOUNDS).setKey("stoneSlab"));
         register(44, "stone_slab", new SingleStoneSlabBlock().setStrength(2.0F).setBlastResistance(10.0F).setSounds(STONE_SOUNDS).setKey("stoneSlab"));
-        Block var5 = new Block(Material.STONE, MapColor.RED)
+        Block block6 = new Block(Material.STONE, MapColor.RED)
             .setStrength(2.0F)
             .setBlastResistance(10.0F)
             .setSounds(STONE_SOUNDS)
             .setKey("brick")
             .setCreativeModeTab(CreativeModeTab.BUILDING_BLOCKS);
-        register(45, "brick_block", var5);
+        register(45, "brick_block", block6);
         register(46, "tnt", new TntBlock().setStrength(0.0F).setSounds(GRASS_SOUNDS).setKey("tnt"));
         register(47, "bookshelf", new BookshelfBlock().setStrength(1.5F).setSounds(WOOD_SOUNDS).setKey("bookshelf"));
         register(
@@ -924,7 +964,7 @@ public class Block {
         register(50, "torch", new TorchBlock().setStrength(0.0F).setLight(0.9375F).setSounds(WOOD_SOUNDS).setKey("torch"));
         register(51, "fire", new FireBlock().setStrength(0.0F).setLight(1.0F).setSounds(CLOTH_SOUNDS).setKey("fire").disableStats());
         register(52, "mob_spawner", new MobSpawnerBlock().setStrength(5.0F).setSounds(METAL_SOUNDS).setKey("mobSpawner").disableStats());
-        register(53, "oak_stairs", new StairsBlock(var1.defaultState().set(PlanksBlock.VARIANT, PlanksBlock__Variant.OAK)).setKey("stairsWood"));
+        register(53, "oak_stairs", new StairsBlock(block2.defaultState().set(PlanksBlock.VARIANT, PlanksBlock.Variant.OAK)).setKey("stairsWood"));
         register(54, "chest", new ChestBlock(0).setStrength(2.5F).setSounds(WOOD_SOUNDS).setKey("chest"));
         register(55, "redstone_wire", new RedstoneWireBlock().setStrength(0.0F).setSounds(DEFAULT_SOUNDS).setKey("redstoneDust").disableStats());
         register(56, "diamond_ore", new OreBlock().setStrength(3.0F).setBlastResistance(5.0F).setSounds(STONE_SOUNDS).setKey("oreDiamond"));
@@ -940,8 +980,8 @@ public class Block {
         );
         register(58, "crafting_table", new CraftingTableBlock().setStrength(2.5F).setSounds(WOOD_SOUNDS).setKey("workbench"));
         register(59, "wheat", new WheatBlock().setKey("crops"));
-        Block var6 = new FarmlandBlock().setStrength(0.6F).setSounds(GRAVEL_SOUNDS).setKey("farmland");
-        register(60, "farmland", var6);
+        Block block7 = new FarmlandBlock().setStrength(0.6F).setSounds(GRAVEL_SOUNDS).setKey("farmland");
+        register(60, "farmland", block7);
         register(
             61, "furnace", new FurnaceBlock(false).setStrength(3.5F).setSounds(STONE_SOUNDS).setKey("furnace").setCreativeModeTab(CreativeModeTab.DECORATIONS)
         );
@@ -950,13 +990,13 @@ public class Block {
         register(64, "wooden_door", new DoorBlock(Material.WOOD).setStrength(3.0F).setSounds(WOOD_SOUNDS).setKey("doorOak").disableStats());
         register(65, "ladder", new LadderBlock().setStrength(0.4F).setSounds(LADDER_SOUNDS).setKey("ladder"));
         register(66, "rail", new RailBlock().setStrength(0.7F).setSounds(METAL_SOUNDS).setKey("rail"));
-        register(67, "stone_stairs", new StairsBlock(var0.defaultState()).setKey("stairsStone"));
+        register(67, "stone_stairs", new StairsBlock(block.defaultState()).setKey("stairsStone"));
         register(68, "wall_sign", new WallSignBlock().setStrength(1.0F).setSounds(WOOD_SOUNDS).setKey("sign").disableStats());
         register(69, "lever", new LeverBlock().setStrength(0.5F).setSounds(WOOD_SOUNDS).setKey("lever"));
         register(
             70,
             "stone_pressure_plate",
-            new PressurePlateBlock(Material.STONE, PressurePlateBlock__ActivationRule.MOBS)
+            new PressurePlateBlock(Material.STONE, PressurePlateBlock.ActivationRule.MOBS)
                 .setStrength(0.5F)
                 .setSounds(STONE_SOUNDS)
                 .setKey("pressurePlateStone")
@@ -965,7 +1005,7 @@ public class Block {
         register(
             72,
             "wooden_pressure_plate",
-            new PressurePlateBlock(Material.WOOD, PressurePlateBlock__ActivationRule.EVERYTHING)
+            new PressurePlateBlock(Material.WOOD, PressurePlateBlock.ActivationRule.EVERYTHING)
                 .setStrength(0.5F)
                 .setSounds(WOOD_SOUNDS)
                 .setKey("pressurePlateWood")
@@ -1002,14 +1042,10 @@ public class Block {
         register(
             85,
             "fence",
-            new FenceBlock(Material.WOOD, PlanksBlock__Variant.OAK.getColor())
-                .setStrength(2.0F)
-                .setBlastResistance(5.0F)
-                .setSounds(WOOD_SOUNDS)
-                .setKey("fence")
+            new FenceBlock(Material.WOOD, PlanksBlock.Variant.OAK.getColor()).setStrength(2.0F).setBlastResistance(5.0F).setSounds(WOOD_SOUNDS).setKey("fence")
         );
-        Block var7 = new PumpkinBlock().setStrength(1.0F).setSounds(WOOD_SOUNDS).setKey("pumpkin");
-        register(86, "pumpkin", var7);
+        Block block8 = new PumpkinBlock().setStrength(1.0F).setSounds(WOOD_SOUNDS).setKey("pumpkin");
+        register(86, "pumpkin", block8);
         register(87, "netherrack", new NetherrackBlock().setStrength(0.4F).setSounds(STONE_SOUNDS).setKey("hellrock"));
         register(88, "soul_sand", new SoulSandBlock().setStrength(0.5F).setSounds(SAND_SOUNDS).setKey("hellsand"));
         register(89, "glowstone", new GlowstoneBlock(Material.GLASS).setStrength(0.3F).setSounds(GLASS_SOUNDS).setLight(1.0F).setKey("lightgem"));
@@ -1021,43 +1057,45 @@ public class Block {
         register(95, "stained_glass", new StainedGlassBlock(Material.GLASS).setStrength(0.3F).setSounds(GLASS_SOUNDS).setKey("stainedGlass"));
         register(96, "trapdoor", new TrapdoorBlock(Material.WOOD).setStrength(3.0F).setSounds(WOOD_SOUNDS).setKey("trapdoor").disableStats());
         register(97, "monster_egg", new InfestedBlock().setStrength(0.75F).setKey("monsterStoneEgg"));
-        Block var8 = new StonebrickBlock().setStrength(1.5F).setBlastResistance(10.0F).setSounds(STONE_SOUNDS).setKey("stonebricksmooth");
-        register(98, "stonebrick", var8);
-        register(99, "brown_mushroom_block", new MushroomBlock(Material.WOOD, MapColor.DIRT, var3).setStrength(0.2F).setSounds(WOOD_SOUNDS).setKey("mushroom"));
-        register(100, "red_mushroom_block", new MushroomBlock(Material.WOOD, MapColor.RED, var4).setStrength(0.2F).setSounds(WOOD_SOUNDS).setKey("mushroom"));
+        Block block9 = new StonebrickBlock().setStrength(1.5F).setBlastResistance(10.0F).setSounds(STONE_SOUNDS).setKey("stonebricksmooth");
+        register(98, "stonebrick", block9);
+        register(
+            99, "brown_mushroom_block", new MushroomBlock(Material.WOOD, MapColor.DIRT, block4).setStrength(0.2F).setSounds(WOOD_SOUNDS).setKey("mushroom")
+        );
+        register(100, "red_mushroom_block", new MushroomBlock(Material.WOOD, MapColor.RED, block5).setStrength(0.2F).setSounds(WOOD_SOUNDS).setKey("mushroom"));
         register(101, "iron_bars", new PaneBlock(Material.IRON, true).setStrength(5.0F).setBlastResistance(10.0F).setSounds(METAL_SOUNDS).setKey("fenceIron"));
         register(102, "glass_pane", new PaneBlock(Material.GLASS, false).setStrength(0.3F).setSounds(GLASS_SOUNDS).setKey("thinGlass"));
-        Block var9 = new MelonBlock().setStrength(1.0F).setSounds(WOOD_SOUNDS).setKey("melon");
-        register(103, "melon_block", var9);
-        register(104, "pumpkin_stem", new StemBlock(var7).setStrength(0.0F).setSounds(WOOD_SOUNDS).setKey("pumpkinStem"));
-        register(105, "melon_stem", new StemBlock(var9).setStrength(0.0F).setSounds(WOOD_SOUNDS).setKey("pumpkinStem"));
+        Block block10 = new MelonBlock().setStrength(1.0F).setSounds(WOOD_SOUNDS).setKey("melon");
+        register(103, "melon_block", block10);
+        register(104, "pumpkin_stem", new StemBlock(block8).setStrength(0.0F).setSounds(WOOD_SOUNDS).setKey("pumpkinStem"));
+        register(105, "melon_stem", new StemBlock(block10).setStrength(0.0F).setSounds(WOOD_SOUNDS).setKey("pumpkinStem"));
         register(106, "vine", new VineBlock().setStrength(0.2F).setSounds(GRASS_SOUNDS).setKey("vine"));
         register(
             107,
             "fence_gate",
-            new FenceGateBlock(PlanksBlock__Variant.OAK).setStrength(2.0F).setBlastResistance(5.0F).setSounds(WOOD_SOUNDS).setKey("fenceGate")
+            new FenceGateBlock(PlanksBlock.Variant.OAK).setStrength(2.0F).setBlastResistance(5.0F).setSounds(WOOD_SOUNDS).setKey("fenceGate")
         );
-        register(108, "brick_stairs", new StairsBlock(var5.defaultState()).setKey("stairsBrick"));
+        register(108, "brick_stairs", new StairsBlock(block6.defaultState()).setKey("stairsBrick"));
         register(
             109,
             "stone_brick_stairs",
-            new StairsBlock(var8.defaultState().set(StonebrickBlock.VARIANT, StonebrickBlock__Variant.DEFAULT)).setKey("stairsStoneBrickSmooth")
+            new StairsBlock(block9.defaultState().set(StonebrickBlock.VARIANT, StonebrickBlock.Variant.DEFAULT)).setKey("stairsStoneBrickSmooth")
         );
         register(110, "mycelium", new MyceliumBlock().setStrength(0.6F).setSounds(GRASS_SOUNDS).setKey("mycel"));
         register(111, "waterlily", new LilyPadBlock().setStrength(0.0F).setSounds(GRASS_SOUNDS).setKey("waterlily"));
-        Block var10 = new NetherBrickBlock()
+        Block block11 = new NetherBrickBlock()
             .setStrength(2.0F)
             .setBlastResistance(10.0F)
             .setSounds(STONE_SOUNDS)
             .setKey("netherBrick")
             .setCreativeModeTab(CreativeModeTab.BUILDING_BLOCKS);
-        register(112, "nether_brick", var10);
+        register(112, "nether_brick", block11);
         register(
             113,
             "nether_brick_fence",
             new FenceBlock(Material.STONE, MapColor.NETHER).setStrength(2.0F).setBlastResistance(10.0F).setSounds(STONE_SOUNDS).setKey("netherFence")
         );
-        register(114, "nether_brick_stairs", new StairsBlock(var10.defaultState()).setKey("stairsNetherBrick"));
+        register(114, "nether_brick_stairs", new StairsBlock(block11.defaultState()).setKey("stairsNetherBrick"));
         register(115, "nether_wart", new NetherWartBlock().setKey("netherStalk"));
         register(116, "enchanting_table", new EnchantingTableBlock().setStrength(5.0F).setBlastResistance(2000.0F).setKey("enchantmentTable"));
         register(117, "brewing_stand", new BrewingStandBlock().setStrength(0.5F).setLight(0.125F).setKey("brewingStand"));
@@ -1096,7 +1134,7 @@ public class Block {
         register(125, "double_wooden_slab", new DoubleWoodenSlabBlock().setStrength(2.0F).setBlastResistance(5.0F).setSounds(WOOD_SOUNDS).setKey("woodSlab"));
         register(126, "wooden_slab", new SingleWoodenSlabBlock().setStrength(2.0F).setBlastResistance(5.0F).setSounds(WOOD_SOUNDS).setKey("woodSlab"));
         register(127, "cocoa", new CocoaBlock().setStrength(0.2F).setBlastResistance(5.0F).setSounds(WOOD_SOUNDS).setKey("cocoa"));
-        register(128, "sandstone_stairs", new StairsBlock(var2.defaultState().set(SandstoneBlock.TYPE, SandstoneBlock__Type.SMOOTH)).setKey("stairsSandStone"));
+        register(128, "sandstone_stairs", new StairsBlock(block3.defaultState().set(SandstoneBlock.TYPE, SandstoneBlock.Type.SMOOTH)).setKey("stairsSandStone"));
         register(129, "emerald_ore", new OreBlock().setStrength(3.0F).setBlastResistance(5.0F).setSounds(STONE_SOUNDS).setKey("oreEmerald"));
         register(
             130,
@@ -1115,12 +1153,12 @@ public class Block {
                 .setKey("blockEmerald")
                 .setCreativeModeTab(CreativeModeTab.BUILDING_BLOCKS)
         );
-        register(134, "spruce_stairs", new StairsBlock(var1.defaultState().set(PlanksBlock.VARIANT, PlanksBlock__Variant.SPRUCE)).setKey("stairsWoodSpruce"));
-        register(135, "birch_stairs", new StairsBlock(var1.defaultState().set(PlanksBlock.VARIANT, PlanksBlock__Variant.BIRCH)).setKey("stairsWoodBirch"));
-        register(136, "jungle_stairs", new StairsBlock(var1.defaultState().set(PlanksBlock.VARIANT, PlanksBlock__Variant.JUNGLE)).setKey("stairsWoodJungle"));
+        register(134, "spruce_stairs", new StairsBlock(block2.defaultState().set(PlanksBlock.VARIANT, PlanksBlock.Variant.SPRUCE)).setKey("stairsWoodSpruce"));
+        register(135, "birch_stairs", new StairsBlock(block2.defaultState().set(PlanksBlock.VARIANT, PlanksBlock.Variant.BIRCH)).setKey("stairsWoodBirch"));
+        register(136, "jungle_stairs", new StairsBlock(block2.defaultState().set(PlanksBlock.VARIANT, PlanksBlock.Variant.JUNGLE)).setKey("stairsWoodJungle"));
         register(137, "command_block", new CommandBlock().setUnbreakable().setBlastResistance(6000000.0F).setKey("commandBlock"));
         register(138, "beacon", new BeaconBlock().setKey("beacon").setLight(1.0F));
-        register(139, "cobblestone_wall", new WallBlock(var0).setKey("cobbleWall"));
+        register(139, "cobblestone_wall", new WallBlock(block).setKey("cobbleWall"));
         register(140, "flower_pot", new FlowerPotBlock().setStrength(0.0F).setSounds(DEFAULT_SOUNDS).setKey("flowerPot"));
         register(141, "carrots", new CarrotsBlock().setKey("carrots"));
         register(142, "potatoes", new PotatoesBlock().setKey("potatoes"));
@@ -1155,9 +1193,9 @@ public class Block {
         );
         register(153, "quartz_ore", new OreBlock(MapColor.NETHER).setStrength(3.0F).setBlastResistance(5.0F).setSounds(STONE_SOUNDS).setKey("netherquartz"));
         register(154, "hopper", new HopperBlock().setStrength(3.0F).setBlastResistance(8.0F).setSounds(METAL_SOUNDS).setKey("hopper"));
-        Block var11 = new QuartzBlock().setSounds(STONE_SOUNDS).setStrength(0.8F).setKey("quartzBlock");
-        register(155, "quartz_block", var11);
-        register(156, "quartz_stairs", new StairsBlock(var11.defaultState().set(QuartzBlock.VARIANT, QuartzBlock__Variant.DEFAULT)).setKey("stairsQuartz"));
+        Block block12 = new QuartzBlock().setSounds(STONE_SOUNDS).setStrength(0.8F).setKey("quartzBlock");
+        register(155, "quartz_block", block12);
+        register(156, "quartz_stairs", new StairsBlock(block12.defaultState().set(QuartzBlock.VARIANT, QuartzBlock.Variant.DEFAULT)).setKey("stairsQuartz"));
         register(157, "activator_rail", new PoweredRailBlock().setStrength(0.7F).setSounds(METAL_SOUNDS).setKey("activatorRail"));
         register(158, "dropper", new DropperBlock().setStrength(3.5F).setSounds(STONE_SOUNDS).setKey("dropper"));
         register(
@@ -1168,9 +1206,9 @@ public class Block {
         register(160, "stained_glass_pane", new StainedGlassPaneBlock().setStrength(0.3F).setSounds(GLASS_SOUNDS).setKey("thinStainedGlass"));
         register(161, "leaves2", new Leaves2Block().setKey("leaves"));
         register(162, "log2", new Log2Block().setKey("log"));
-        register(163, "acacia_stairs", new StairsBlock(var1.defaultState().set(PlanksBlock.VARIANT, PlanksBlock__Variant.ACACIA)).setKey("stairsWoodAcacia"));
+        register(163, "acacia_stairs", new StairsBlock(block2.defaultState().set(PlanksBlock.VARIANT, PlanksBlock.Variant.ACACIA)).setKey("stairsWoodAcacia"));
         register(
-            164, "dark_oak_stairs", new StairsBlock(var1.defaultState().set(PlanksBlock.VARIANT, PlanksBlock__Variant.DARK_OAK)).setKey("stairsWoodDarkOak")
+            164, "dark_oak_stairs", new StairsBlock(block2.defaultState().set(PlanksBlock.VARIANT, PlanksBlock.Variant.DARK_OAK)).setKey("stairsWoodDarkOak")
         );
         register(165, "slime", new SlimeBlock().setKey("slime").setSounds(SLIME_SOUNDS));
         register(166, "barrier", new BarrierBlock().setKey("barrier"));
@@ -1194,15 +1232,15 @@ public class Block {
         );
         register(174, "packed_ice", new PackedIceBlock().setStrength(0.5F).setSounds(GLASS_SOUNDS).setKey("icePacked"));
         register(175, "double_plant", new DoublePlantBlock());
-        register(176, "standing_banner", new BannerBlock__Standing().setStrength(1.0F).setSounds(WOOD_SOUNDS).setKey("banner").disableStats());
-        register(177, "wall_banner", new BannerBlock__Wall().setStrength(1.0F).setSounds(WOOD_SOUNDS).setKey("banner").disableStats());
+        register(176, "standing_banner", new BannerBlock.Standing().setStrength(1.0F).setSounds(WOOD_SOUNDS).setKey("banner").disableStats());
+        register(177, "wall_banner", new BannerBlock.Wall().setStrength(1.0F).setSounds(WOOD_SOUNDS).setKey("banner").disableStats());
         register(178, "daylight_detector_inverted", new DaylightDetectorBlock(true));
-        Block var12 = new RedSandstoneBlock().setSounds(STONE_SOUNDS).setStrength(0.8F).setKey("redSandStone");
-        register(179, "red_sandstone", var12);
+        Block block13 = new RedSandstoneBlock().setSounds(STONE_SOUNDS).setStrength(0.8F).setKey("redSandStone");
+        register(179, "red_sandstone", block13);
         register(
             180,
             "red_sandstone_stairs",
-            new StairsBlock(var12.defaultState().set(RedSandstoneBlock.TYPE, RedSandstoneBlock__Type.SMOOTH)).setKey("stairsRedSandStone")
+            new StairsBlock(block13.defaultState().set(RedSandstoneBlock.TYPE, RedSandstoneBlock.Type.SMOOTH)).setKey("stairsRedSandStone")
         );
         register(
             181,
@@ -1213,32 +1251,32 @@ public class Block {
         register(
             183,
             "spruce_fence_gate",
-            new FenceGateBlock(PlanksBlock__Variant.SPRUCE).setStrength(2.0F).setBlastResistance(5.0F).setSounds(WOOD_SOUNDS).setKey("spruceFenceGate")
+            new FenceGateBlock(PlanksBlock.Variant.SPRUCE).setStrength(2.0F).setBlastResistance(5.0F).setSounds(WOOD_SOUNDS).setKey("spruceFenceGate")
         );
         register(
             184,
             "birch_fence_gate",
-            new FenceGateBlock(PlanksBlock__Variant.BIRCH).setStrength(2.0F).setBlastResistance(5.0F).setSounds(WOOD_SOUNDS).setKey("birchFenceGate")
+            new FenceGateBlock(PlanksBlock.Variant.BIRCH).setStrength(2.0F).setBlastResistance(5.0F).setSounds(WOOD_SOUNDS).setKey("birchFenceGate")
         );
         register(
             185,
             "jungle_fence_gate",
-            new FenceGateBlock(PlanksBlock__Variant.JUNGLE).setStrength(2.0F).setBlastResistance(5.0F).setSounds(WOOD_SOUNDS).setKey("jungleFenceGate")
+            new FenceGateBlock(PlanksBlock.Variant.JUNGLE).setStrength(2.0F).setBlastResistance(5.0F).setSounds(WOOD_SOUNDS).setKey("jungleFenceGate")
         );
         register(
             186,
             "dark_oak_fence_gate",
-            new FenceGateBlock(PlanksBlock__Variant.DARK_OAK).setStrength(2.0F).setBlastResistance(5.0F).setSounds(WOOD_SOUNDS).setKey("darkOakFenceGate")
+            new FenceGateBlock(PlanksBlock.Variant.DARK_OAK).setStrength(2.0F).setBlastResistance(5.0F).setSounds(WOOD_SOUNDS).setKey("darkOakFenceGate")
         );
         register(
             187,
             "acacia_fence_gate",
-            new FenceGateBlock(PlanksBlock__Variant.ACACIA).setStrength(2.0F).setBlastResistance(5.0F).setSounds(WOOD_SOUNDS).setKey("acaciaFenceGate")
+            new FenceGateBlock(PlanksBlock.Variant.ACACIA).setStrength(2.0F).setBlastResistance(5.0F).setSounds(WOOD_SOUNDS).setKey("acaciaFenceGate")
         );
         register(
             188,
             "spruce_fence",
-            new FenceBlock(Material.WOOD, PlanksBlock__Variant.SPRUCE.getColor())
+            new FenceBlock(Material.WOOD, PlanksBlock.Variant.SPRUCE.getColor())
                 .setStrength(2.0F)
                 .setBlastResistance(5.0F)
                 .setSounds(WOOD_SOUNDS)
@@ -1247,7 +1285,7 @@ public class Block {
         register(
             189,
             "birch_fence",
-            new FenceBlock(Material.WOOD, PlanksBlock__Variant.BIRCH.getColor())
+            new FenceBlock(Material.WOOD, PlanksBlock.Variant.BIRCH.getColor())
                 .setStrength(2.0F)
                 .setBlastResistance(5.0F)
                 .setSounds(WOOD_SOUNDS)
@@ -1256,7 +1294,7 @@ public class Block {
         register(
             190,
             "jungle_fence",
-            new FenceBlock(Material.WOOD, PlanksBlock__Variant.JUNGLE.getColor())
+            new FenceBlock(Material.WOOD, PlanksBlock.Variant.JUNGLE.getColor())
                 .setStrength(2.0F)
                 .setBlastResistance(5.0F)
                 .setSounds(WOOD_SOUNDS)
@@ -1265,7 +1303,7 @@ public class Block {
         register(
             191,
             "dark_oak_fence",
-            new FenceBlock(Material.WOOD, PlanksBlock__Variant.DARK_OAK.getColor())
+            new FenceBlock(Material.WOOD, PlanksBlock.Variant.DARK_OAK.getColor())
                 .setStrength(2.0F)
                 .setBlastResistance(5.0F)
                 .setSounds(WOOD_SOUNDS)
@@ -1274,7 +1312,7 @@ public class Block {
         register(
             192,
             "acacia_fence",
-            new FenceBlock(Material.WOOD, PlanksBlock__Variant.ACACIA.getColor())
+            new FenceBlock(Material.WOOD, PlanksBlock.Variant.ACACIA.getColor())
                 .setStrength(2.0F)
                 .setBlastResistance(5.0F)
                 .setSounds(WOOD_SOUNDS)
@@ -1287,38 +1325,77 @@ public class Block {
         register(197, "dark_oak_door", new DoorBlock(Material.WOOD).setStrength(3.0F).setSounds(WOOD_SOUNDS).setKey("doorDarkOak").disableStats());
         REGISTRY.validate();
 
-        for (Block var14 : REGISTRY) {
-            if (var14.material == Material.AIR) {
-                var14.useNeighborLight = false;
+        for (Block block14 : REGISTRY) {
+            if (block14.material == Material.AIR) {
+                block14.useNeighborLight = false;
             } else {
-                boolean var15 = false;
-                boolean var16 = var14 instanceof StairsBlock;
-                boolean var17 = var14 instanceof SlabBlock;
-                boolean var18 = var14 == var6;
-                boolean var19 = var14.isTranslucent;
-                boolean var20 = var14.opacity == 0;
-                if (var16 || var17 || var18 || var19 || var20) {
-                    var15 = true;
+                boolean bl = false;
+                boolean bl2 = block14 instanceof StairsBlock;
+                boolean bl3 = block14 instanceof SlabBlock;
+                boolean bl4 = block14 == block7;
+                boolean bl5 = block14.isTranslucent;
+                boolean bl6 = block14.opacity == 0;
+                if (bl2 || bl3 || bl4 || bl5 || bl6) {
+                    bl = true;
                 }
 
-                var14.useNeighborLight = var15;
+                block14.useNeighborLight = bl;
             }
         }
 
-        for (Block var22 : REGISTRY) {
-            for (BlockState var24 : var22.stateDefinition().all()) {
-                int var25 = REGISTRY.getId(var22) << 4 | var22.getMetadataFromState(var24);
-                STATE_REGISTRY.put(var24, var25);
+        for (Block block15 : REGISTRY) {
+            for (BlockState blockState : block15.stateDefinition().all()) {
+                int i = REGISTRY.getId(block15) << 4 | block15.getMetadataFromState(blockState);
+                STATE_REGISTRY.put(blockState, i);
             }
         }
     }
 
-    private static void register(int var0, Identifier var1, Block var2) {
-        REGISTRY.register(var0, var1, var2);
+    private static void register(int i, Identifier identifier, Block block) {
+        REGISTRY.register(i, identifier, block);
     }
 
-    private static void register(int var0, String var1, Block var2) {
-        register(var0, new Identifier(var1), var2);
+    private static void register(int i, String string, Block block) {
+        register(i, new Identifier(string), block);
+    }
+
+    @Environment(EnvType.CLIENT)
+    public enum OffsetType {
+        NONE,
+        XZ,
+        XYZ;
+    }
+
+    public static class Sounds {
+        public final String key;
+        public final float volume;
+        public final float pitch;
+
+        public Sounds(String string, float f, float g) {
+            this.key = string;
+            this.volume = f;
+            this.pitch = g;
+        }
+
+        public float getVolume() {
+            return this.volume;
+        }
+
+        public float getPitch() {
+            return this.pitch;
+        }
+
+        public String getBreaking() {
+            return "dig." + this.key;
+        }
+
+        public String getStepping() {
+            return "step." + this.key;
+        }
+
+        public String getPlacing() {
+            return this.getBreaking();
+        }
     }
 }
 

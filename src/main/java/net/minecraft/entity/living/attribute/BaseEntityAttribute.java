@@ -6,11 +6,11 @@ public abstract class BaseEntityAttribute implements EntityAttribute {
     private final double defaultValue;
     private boolean trackable;
 
-    protected BaseEntityAttribute(EntityAttribute var1, String var2, double var3) {
-        this.parent = var1;
-        this.name = var2;
-        this.defaultValue = var3;
-        if (var2 == null) {
+    protected BaseEntityAttribute(EntityAttribute entityAttribute, String string, double d) {
+        this.parent = entityAttribute;
+        this.name = string;
+        this.defaultValue = d;
+        if (string == null) {
             throw new IllegalArgumentException("Name cannot be null!");
         }
     }
@@ -30,8 +30,8 @@ public abstract class BaseEntityAttribute implements EntityAttribute {
         return this.trackable;
     }
 
-    public BaseEntityAttribute setTrackable(boolean var1) {
-        this.trackable = var1;
+    public BaseEntityAttribute setTrackable(boolean bl) {
+        this.trackable = bl;
         return this;
     }
 
@@ -46,8 +46,8 @@ public abstract class BaseEntityAttribute implements EntityAttribute {
     }
 
     @Override
-    public boolean equals(Object var1) {
-        return var1 instanceof EntityAttribute && this.name.equals(((EntityAttribute)var1).getName());
+    public boolean equals(Object object) {
+        return object instanceof EntityAttribute && this.name.equals(((EntityAttribute)object).getName());
     }
 }
 

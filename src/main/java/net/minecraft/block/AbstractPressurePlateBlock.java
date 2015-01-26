@@ -13,25 +13,25 @@ import net.minecraft.world.World;
 import net.minecraft.world.WorldView;
 
 public abstract class AbstractPressurePlateBlock extends Block {
-    protected AbstractPressurePlateBlock(Material var1) {
-        this(var1, var1.getColor());
+    protected AbstractPressurePlateBlock(Material material) {
+        this(material, material.getColor());
     }
 
-    protected AbstractPressurePlateBlock(Material var1, MapColor var2) {
-        super(var1, var2);
+    protected AbstractPressurePlateBlock(Material material, MapColor mapColor) {
+        super(material, mapColor);
         this.setCreativeModeTab(CreativeModeTab.REDSTONE);
         this.setTicksRandomly(true);
     }
 
     @Override
-    public void updateShape(WorldView var1, BlockPos var2) {
-        this.updateShape(var1.getBlockState(var2));
+    public void updateShape(WorldView worldView, BlockPos blockPos) {
+        this.updateShape(worldView.getBlockState(blockPos));
     }
 
-    protected void updateShape(BlockState var1) {
-        boolean var2 = this.getOutputSignal(var1) > 0;
-        float var3 = 0.0625F;
-        if (var2) {
+    protected void updateShape(BlockState blockState) {
+        boolean bl = this.getOutputSignal(blockState) > 0;
+        float f = 0.0625F;
+        if (bl) {
             this.setShape(0.0625F, 0.0F, 0.0625F, 0.9375F, 0.03125F, 0.9375F);
         } else {
             this.setShape(0.0625F, 0.0F, 0.0625F, 0.9375F, 0.0625F, 0.9375F);
@@ -39,12 +39,12 @@ public abstract class AbstractPressurePlateBlock extends Block {
     }
 
     @Override
-    public int getTickRate(World var1) {
+    public int getTickRate(World world) {
         return 20;
     }
 
     @Override
-    public Box getCollisionShape(World var1, BlockPos var2, BlockState var3) {
+    public Box getCollisionShape(World world, BlockPos blockPos, BlockState blockState) {
         return null;
     }
 
@@ -59,100 +59,107 @@ public abstract class AbstractPressurePlateBlock extends Block {
     }
 
     @Override
-    public boolean canWalkThrough(WorldView var1, BlockPos var2) {
+    public boolean canWalkThrough(WorldView worldView, BlockPos blockPos) {
         return true;
     }
 
     @Override
-    public boolean canBePlaced(World var1, BlockPos var2) {
-        return this.canSitOnTop(var1, var2.down());
+    public boolean canBePlaced(World world, BlockPos blockPos) {
+        return this.canSitOnTop(world, blockPos.down());
     }
 
     @Override
-    public void neighborChanged(World var1, BlockPos var2, BlockState var3, Block var4) {
-        if (!this.canSitOnTop(var1, var2.down())) {
-            this.dropItems(var1, var2, var3, 0);
-            var1.removeBlock(var2);
+    public void neighborChanged(World world, BlockPos blockPos, BlockState blockState, Block block) {
+        if (!this.canSitOnTop(world, blockPos.down())) {
+            this.dropItems(world, blockPos, blockState, 0);
+            world.removeBlock(blockPos);
         }
     }
 
-    private boolean canSitOnTop(World var1, BlockPos var2) {
-        return World.hasSolidTop(var1, var2) || var1.getBlockState(var2).getBlock() instanceof FenceBlock;
+    private boolean canSitOnTop(World world, BlockPos blockPos) {
+        return World.hasSolidTop(world, blockPos) || world.getBlockState(blockPos).getBlock() instanceof FenceBlock;
     }
 
     @Override
-    public void randomTick(World var1, BlockPos var2, BlockState var3, Random var4) {
+    public void randomTick(World world, BlockPos blockPos, BlockState blockState, Random random) {
     }
 
     @Override
-    public void tick(World var1, BlockPos var2, BlockState var3, Random var4) {
-        if (!var1.isClient) {
-            int var5 = this.getOutputSignal(var3);
-            if (var5 > 0) {
-                this.updateOutputState(var1, var2, var3, var5);
+    public void tick(World world, BlockPos blockPos, BlockState blockState, Random random) {
+        if (!world.isClient) {
+            int i = this.getOutputSignal(blockState);
+            if (i > 0) {
+                this.updateOutputState(world, blockPos, blockState, i);
             }
         }
     }
 
     @Override
-    public void onEntityCollision(World var1, BlockPos var2, BlockState var3, Entity var4) {
-        if (!var1.isClient) {
-            int var5 = this.getOutputSignal(var3);
-            if (var5 == 0) {
-                this.updateOutputState(var1, var2, var3, var5);
+    public void onEntityCollision(World world, BlockPos blockPos, BlockState blockState, Entity entity) {
+        if (!world.isClient) {
+            int i = this.getOutputSignal(blockState);
+            if (i == 0) {
+                this.updateOutputState(world, blockPos, blockState, i);
             }
         }
     }
 
-    protected void updateOutputState(World var1, BlockPos var2, BlockState var3, int var4) {
-        int var5 = this.calculateOutputSignal(var1, var2);
-        boolean var6 = var4 > 0;
-        boolean var7 = var5 > 0;
-        if (var4 != var5) {
-            var3 = this.setOutputSignal(var3, var5);
-            var1.setBlockState(var2, var3, 2);
-            this.updateNeighbors(var1, var2);
-            var1.notifyRegionChanged(var2, var2);
+    protected void updateOutputState(World world, BlockPos blockPos, BlockState blockState, int i) {
+        int j = this.calculateOutputSignal(world, blockPos);
+        boolean bl = i > 0;
+        boolean bl2 = j > 0;
+        if (i != j) {
+            blockState = this.setOutputSignal(blockState, j);
+            world.setBlockState(blockPos, blockState, 2);
+            this.updateNeighbors(world, blockPos);
+            world.notifyRegionChanged(blockPos, blockPos);
         }
 
-        if (!var7 && var6) {
-            var1.playSound(var2.getX() + 0.5, var2.getY() + 0.1, var2.getZ() + 0.5, "random.click", 0.3F, 0.5F);
-        } else if (var7 && !var6) {
-            var1.playSound(var2.getX() + 0.5, var2.getY() + 0.1, var2.getZ() + 0.5, "random.click", 0.3F, 0.6F);
+        if (!bl2 && bl) {
+            world.playSound(blockPos.getX() + 0.5, blockPos.getY() + 0.1, blockPos.getZ() + 0.5, "random.click", 0.3F, 0.5F);
+        } else if (bl2 && !bl) {
+            world.playSound(blockPos.getX() + 0.5, blockPos.getY() + 0.1, blockPos.getZ() + 0.5, "random.click", 0.3F, 0.6F);
         }
 
-        if (var7) {
-            var1.scheduleTick(var2, this, this.getTickRate(var1));
+        if (bl2) {
+            world.scheduleTick(blockPos, this, this.getTickRate(world));
         }
     }
 
-    protected Box getActivationBounds(BlockPos var1) {
-        float var2 = 0.125F;
-        return new Box(var1.getX() + 0.125F, var1.getY(), var1.getZ() + 0.125F, var1.getX() + 1 - 0.125F, var1.getY() + 0.25, var1.getZ() + 1 - 0.125F);
+    protected Box getActivationBounds(BlockPos blockPos) {
+        float f = 0.125F;
+        return new Box(
+            blockPos.getX() + 0.125F,
+            blockPos.getY(),
+            blockPos.getZ() + 0.125F,
+            blockPos.getX() + 1 - 0.125F,
+            blockPos.getY() + 0.25,
+            blockPos.getZ() + 1 - 0.125F
+        );
     }
 
     @Override
-    public void onRemoved(World var1, BlockPos var2, BlockState var3) {
-        if (this.getOutputSignal(var3) > 0) {
-            this.updateNeighbors(var1, var2);
+    public void onRemoved(World world, BlockPos blockPos, BlockState blockState) {
+        if (this.getOutputSignal(blockState) > 0) {
+            this.updateNeighbors(world, blockPos);
         }
 
-        super.onRemoved(var1, var2, var3);
+        super.onRemoved(world, blockPos, blockState);
     }
 
-    protected void updateNeighbors(World var1, BlockPos var2) {
-        var1.updateNeighbors(var2, this);
-        var1.updateNeighbors(var2.down(), this);
-    }
-
-    @Override
-    public int getSignal(WorldView var1, BlockPos var2, BlockState var3, Direction var4) {
-        return this.getOutputSignal(var3);
+    protected void updateNeighbors(World world, BlockPos blockPos) {
+        world.updateNeighbors(blockPos, this);
+        world.updateNeighbors(blockPos.down(), this);
     }
 
     @Override
-    public int getDirectSignal(WorldView var1, BlockPos var2, BlockState var3, Direction var4) {
-        return var4 == Direction.UP ? this.getOutputSignal(var3) : 0;
+    public int getSignal(WorldView worldView, BlockPos blockPos, BlockState blockState, Direction direction) {
+        return this.getOutputSignal(blockState);
+    }
+
+    @Override
+    public int getDirectSignal(WorldView worldView, BlockPos blockPos, BlockState blockState, Direction direction) {
+        return direction == Direction.UP ? this.getOutputSignal(blockState) : 0;
     }
 
     @Override
@@ -162,9 +169,9 @@ public abstract class AbstractPressurePlateBlock extends Block {
 
     @Override
     public void resetShape() {
-        float var1 = 0.5F;
-        float var2 = 0.125F;
-        float var3 = 0.5F;
+        float f = 0.5F;
+        float g = 0.125F;
+        float h = 0.5F;
         this.setShape(0.0F, 0.375F, 0.0F, 1.0F, 0.625F, 1.0F);
     }
 

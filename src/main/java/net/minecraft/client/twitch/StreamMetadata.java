@@ -12,26 +12,26 @@ public class StreamMetadata {
     private static final Gson GSON = new Gson();
     private final String name;
     private String description;
-    private Map payload;
+    private Map<String, String> payload;
 
-    public StreamMetadata(String var1, String var2) {
-        this.name = var1;
-        this.description = var2;
+    public StreamMetadata(String string, String string2) {
+        this.name = string;
+        this.description = string2;
     }
 
-    public StreamMetadata(String var1) {
-        this(var1, null);
+    public StreamMetadata(String string) {
+        this(string, null);
     }
 
-    public void setDescription(String var1) {
-        this.description = var1;
+    public void setDescription(String string) {
+        this.description = string;
     }
 
     public String getDescription() {
         return this.description == null ? this.name : this.description;
     }
 
-    public void put(String var1, String var2) {
+    public void put(String string, String string2) {
         if (this.payload == null) {
             this.payload = Maps.newHashMap();
         }
@@ -40,23 +40,23 @@ public class StreamMetadata {
             throw new IllegalArgumentException("Metadata payload is full, cannot add more to it!");
         }
 
-        if (var1 == null) {
+        if (string == null) {
             throw new IllegalArgumentException("Metadata payload key cannot be null!");
         }
 
-        if (var1.length() > 255) {
+        if (string.length() > 255) {
             throw new IllegalArgumentException("Metadata payload key is too long!");
         }
 
-        if (var2 == null) {
+        if (string2 == null) {
             throw new IllegalArgumentException("Metadata payload value cannot be null!");
         }
 
-        if (var2.length() > 255) {
+        if (string2.length() > 255) {
             throw new IllegalArgumentException("Metadata payload value is too long!");
         }
 
-        this.payload.put(var1, var2);
+        this.payload.put(string, string2);
     }
 
     public String serialize() {

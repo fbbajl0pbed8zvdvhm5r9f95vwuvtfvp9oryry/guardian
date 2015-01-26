@@ -1,48 +1,49 @@
 package net.minecraft.network.packet.c2s.play;
 
+import java.io.IOException;
 import net.minecraft.network.PacketByteBuf;
 import net.minecraft.network.packet.Packet;
 import net.minecraft.server.network.handler.ServerPlayPacketHandler;
 import net.minecraft.util.math.BlockPos;
 import org.apache.commons.lang3.StringUtils;
 
-public class CommandSuggestionsC2SPacket implements Packet {
+public class CommandSuggestionsC2SPacket implements Packet<ServerPlayPacketHandler> {
     private String command;
     private BlockPos pos;
 
     public CommandSuggestionsC2SPacket() {
     }
 
-    public CommandSuggestionsC2SPacket(String var1) {
-        this(var1, null);
+    public CommandSuggestionsC2SPacket(String string) {
+        this(string, null);
     }
 
-    public CommandSuggestionsC2SPacket(String var1, BlockPos var2) {
-        this.command = var1;
-        this.pos = var2;
+    public CommandSuggestionsC2SPacket(String string, BlockPos blockPos) {
+        this.command = string;
+        this.pos = blockPos;
     }
 
     @Override
-    public void read(PacketByteBuf var1) {
-        this.command = var1.readString(32767);
-        boolean var2 = var1.readBoolean();
-        if (var2) {
-            this.pos = var1.readBlockPos();
+    public void read(PacketByteBuf packetByteBuf) throws IOException {
+        this.command = packetByteBuf.readString(32767);
+        boolean bl = packetByteBuf.readBoolean();
+        if (bl) {
+            this.pos = packetByteBuf.readBlockPos();
         }
     }
 
     @Override
-    public void write(PacketByteBuf var1) {
-        var1.writeString(StringUtils.substring(this.command, 0, 32767));
-        boolean var2 = this.pos != null;
-        var1.writeBoolean(var2);
-        if (var2) {
-            var1.writeBlockPos(this.pos);
+    public void write(PacketByteBuf packetByteBuf) throws IOException {
+        packetByteBuf.writeString(StringUtils.substring(this.command, 0, 32767));
+        boolean bl = this.pos != null;
+        packetByteBuf.writeBoolean(bl);
+        if (bl) {
+            packetByteBuf.writeBlockPos(this.pos);
         }
     }
 
-    public void handle(ServerPlayPacketHandler var1) {
-        var1.handleCommandSuggestions(this);
+    public void handle(ServerPlayPacketHandler serverPlayPacketHandler) {
+        serverPlayPacketHandler.handleCommandSuggestions(this);
     }
 
     public String getCommand() {

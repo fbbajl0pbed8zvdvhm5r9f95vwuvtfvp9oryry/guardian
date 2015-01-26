@@ -1,16 +1,16 @@
 package net.minecraft.network.packet.s2c.play;
 
+import java.io.IOException;
 import net.fabricmc.api.EnvType;
 import net.fabricmc.api.Environment;
 import net.minecraft.client.network.handler.ClientPlayPacketHandler;
 import net.minecraft.entity.decoration.PaintingEntity;
-import net.minecraft.entity.decoration.PaintingEntity__Motive;
 import net.minecraft.network.PacketByteBuf;
 import net.minecraft.network.packet.Packet;
 import net.minecraft.util.math.BlockPos;
 import net.minecraft.util.math.Direction;
 
-public class AddPaintingS2CPacket implements Packet {
+public class AddPaintingS2CPacket implements Packet<ClientPlayPacketHandler> {
     private int id;
     private BlockPos pos;
     private Direction facing;
@@ -19,31 +19,31 @@ public class AddPaintingS2CPacket implements Packet {
     public AddPaintingS2CPacket() {
     }
 
-    public AddPaintingS2CPacket(PaintingEntity var1) {
-        this.id = var1.getNetworkId();
-        this.pos = var1.getBlockPos();
-        this.facing = var1.dir;
-        this.motive = var1.motive.name;
+    public AddPaintingS2CPacket(PaintingEntity paintingEntity) {
+        this.id = paintingEntity.getNetworkId();
+        this.pos = paintingEntity.getBlockPos();
+        this.facing = paintingEntity.dir;
+        this.motive = paintingEntity.motive.name;
     }
 
     @Override
-    public void read(PacketByteBuf var1) {
-        this.id = var1.readVarInt();
-        this.motive = var1.readString(PaintingEntity__Motive.SKULL_AND_ROSES_LENGTH);
-        this.pos = var1.readBlockPos();
-        this.facing = Direction.byIdHorizontal(var1.readUnsignedByte());
+    public void read(PacketByteBuf packetByteBuf) throws IOException {
+        this.id = packetByteBuf.readVarInt();
+        this.motive = packetByteBuf.readString(PaintingEntity.Motive.SKULL_AND_ROSES_LENGTH);
+        this.pos = packetByteBuf.readBlockPos();
+        this.facing = Direction.byIdHorizontal(packetByteBuf.readUnsignedByte());
     }
 
     @Override
-    public void write(PacketByteBuf var1) {
-        var1.writeVarInt(this.id);
-        var1.writeString(this.motive);
-        var1.writeBlockPos(this.pos);
-        var1.writeByte(this.facing.getIdHorizontal());
+    public void write(PacketByteBuf packetByteBuf) throws IOException {
+        packetByteBuf.writeVarInt(this.id);
+        packetByteBuf.writeString(this.motive);
+        packetByteBuf.writeBlockPos(this.pos);
+        packetByteBuf.writeByte(this.facing.getIdHorizontal());
     }
 
-    public void handle(ClientPlayPacketHandler var1) {
-        var1.handleAddPainting(this);
+    public void handle(ClientPlayPacketHandler clientPlayPacketHandler) {
+        clientPlayPacketHandler.handleAddPainting(this);
     }
 
     @Environment(EnvType.CLIENT)

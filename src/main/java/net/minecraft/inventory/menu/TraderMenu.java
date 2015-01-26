@@ -17,22 +17,22 @@ public class TraderMenu extends InventoryMenu {
     private TraderInventory inventory;
     private final World world;
 
-    public TraderMenu(PlayerInventory var1, Trader var2, World var3) {
-        this.trader = var2;
-        this.world = var3;
-        this.inventory = new TraderInventory(var1.player, var2);
+    public TraderMenu(PlayerInventory playerInventory, Trader trader, World world) {
+        this.trader = trader;
+        this.world = world;
+        this.inventory = new TraderInventory(playerInventory.player, trader);
         this.addSlot(new InventorySlot(this.inventory, 0, 36, 53));
         this.addSlot(new InventorySlot(this.inventory, 1, 62, 53));
-        this.addSlot(new TradeResultSlot(var1.player, var2, this.inventory, 2, 120, 53));
+        this.addSlot(new TradeResultSlot(playerInventory.player, trader, this.inventory, 2, 120, 53));
 
-        for (int var4 = 0; var4 < 3; var4++) {
-            for (int var5 = 0; var5 < 9; var5++) {
-                this.addSlot(new InventorySlot(var1, var5 + var4 * 9 + 9, 8 + var5 * 18, 84 + var4 * 18));
+        for (int i = 0; i < 3; i++) {
+            for (int j = 0; j < 9; j++) {
+                this.addSlot(new InventorySlot(playerInventory, j + i * 9 + 9, 8 + j * 18, 84 + i * 18));
             }
         }
 
-        for (int var6 = 0; var6 < 9; var6++) {
-            this.addSlot(new InventorySlot(var1, var6, 8 + var6 * 18, 142));
+        for (int k = 0; k < 9; k++) {
+            this.addSlot(new InventorySlot(playerInventory, k, 8 + k * 18, 142));
         }
     }
 
@@ -41,8 +41,8 @@ public class TraderMenu extends InventoryMenu {
     }
 
     @Override
-    public void addListener(InventoryMenuListener var1) {
-        super.addListener(var1);
+    public void addListener(InventoryMenuListener inventoryMenuListener) {
+        super.addListener(inventoryMenuListener);
     }
 
     @Override
@@ -51,80 +51,80 @@ public class TraderMenu extends InventoryMenu {
     }
 
     @Override
-    public void onContentsChanged(Inventory var1) {
+    public void onContentsChanged(Inventory inventory) {
         this.inventory.updateOffer();
-        super.onContentsChanged(var1);
+        super.onContentsChanged(inventory);
     }
 
-    public void setRecipeIndex(int var1) {
-        this.inventory.setOffer(var1);
+    public void setRecipeIndex(int i) {
+        this.inventory.setOffer(i);
     }
 
     @Environment(EnvType.CLIENT)
     @Override
-    public void setData(int var1, int var2) {
+    public void setData(int i, int j) {
     }
 
     @Override
-    public boolean isValid(PlayerEntity var1) {
-        return this.trader.getCustomer() == var1;
+    public boolean isValid(PlayerEntity playerEntity) {
+        return this.trader.getCustomer() == playerEntity;
     }
 
     @Override
-    public ItemStack quickMoveItem(PlayerEntity var1, int var2) {
-        ItemStack var3 = null;
-        InventorySlot var4 = (InventorySlot)this.slots.get(var2);
-        if (var4 != null && var4.hasItem()) {
-            ItemStack var5 = var4.getItem();
-            var3 = var5.copy();
-            if (var2 == 2) {
-                if (!this.moveItem(var5, 3, 39, true)) {
+    public ItemStack quickMoveItem(PlayerEntity playerEntity, int i) {
+        ItemStack itemStack = null;
+        InventorySlot inventorySlot = this.slots.get(i);
+        if (inventorySlot != null && inventorySlot.hasItem()) {
+            ItemStack itemStack2 = inventorySlot.getItem();
+            itemStack = itemStack2.copy();
+            if (i == 2) {
+                if (!this.moveItem(itemStack2, 3, 39, true)) {
                     return null;
                 }
 
-                var4.onQuickMoved(var5, var3);
-            } else if (var2 != 0 && var2 != 1) {
-                if (var2 >= 3 && var2 < 30) {
-                    if (!this.moveItem(var5, 30, 39, false)) {
+                inventorySlot.onQuickMoved(itemStack2, itemStack);
+            } else if (i != 0 && i != 1) {
+                if (i >= 3 && i < 30) {
+                    if (!this.moveItem(itemStack2, 30, 39, false)) {
                         return null;
                     }
-                } else if (var2 >= 30 && var2 < 39 && !this.moveItem(var5, 3, 30, false)) {
+                } else if (i >= 30 && i < 39 && !this.moveItem(itemStack2, 3, 30, false)) {
                     return null;
                 }
-            } else if (!this.moveItem(var5, 3, 39, false)) {
+            } else if (!this.moveItem(itemStack2, 3, 39, false)) {
                 return null;
             }
 
-            if (var5.size == 0) {
-                var4.setItem(null);
+            if (itemStack2.size == 0) {
+                inventorySlot.setItem(null);
             } else {
-                var4.markDirty();
+                inventorySlot.markDirty();
             }
 
-            if (var5.size == var3.size) {
+            if (itemStack2.size == itemStack.size) {
                 return null;
             }
 
-            var4.onItemRemoved(var1, var5);
+            inventorySlot.onItemRemoved(playerEntity, itemStack2);
         }
 
-        return var3;
+        return itemStack;
     }
 
     @Override
-    public void close(PlayerEntity var1) {
-        super.close(var1);
+    public void close(PlayerEntity playerEntity) {
+        super.close(playerEntity);
         this.trader.setCustomer(null);
-        super.close(var1);
+        super.close(playerEntity);
         if (!this.world.isClient) {
-            ItemStack var2 = this.inventory.removeItemQuietly(0);
-            if (var2 != null) {
-                var1.dropItem(var2, false);
+            ItemStack itemStack = this.inventory.removeItemQuietly(0);
+            if (itemStack != null) {
+                playerEntity.dropItem(itemStack, false);
             }
 
-            var2 = this.inventory.removeItemQuietly(1);
-            if (var2 != null) {
-                var1.dropItem(var2, false);
+            itemStack = this.inventory.removeItemQuietly(1);
+            if (itemStack != null) {
+                playerEntity.dropItem(itemStack, false);
             }
         }
     }

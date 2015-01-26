@@ -4,7 +4,6 @@ import com.google.common.collect.Lists;
 import com.google.common.collect.Maps;
 import com.google.common.collect.Sets;
 import java.util.Collection;
-import java.util.HashSet;
 import java.util.Map;
 import java.util.Set;
 import java.util.UUID;
@@ -14,20 +13,20 @@ import net.fabricmc.api.Environment;
 public class ModifiableEntityAttributeInstance implements EntityAttributeInstance {
     private final AbstractEntityAttributeContainer container;
     private final EntityAttribute attribute;
-    private final Map modifiersByOperation = Maps.newHashMap();
-    private final Map modifiersByName = Maps.newHashMap();
-    private final Map modifiersById = Maps.newHashMap();
+    private final Map<Integer, Set<AttributeModifier>> modifiersByOperation = Maps.newHashMap();
+    private final Map<String, Set<AttributeModifier>> modifiersByName = Maps.newHashMap();
+    private final Map<UUID, AttributeModifier> modifiersById = Maps.newHashMap();
     private double base;
     private boolean dirty = true;
     private double value;
 
-    public ModifiableEntityAttributeInstance(AbstractEntityAttributeContainer var1, EntityAttribute var2) {
-        this.container = var1;
-        this.attribute = var2;
-        this.base = var2.getDefault();
+    public ModifiableEntityAttributeInstance(AbstractEntityAttributeContainer abstractEntityAttributeContainer, EntityAttribute entityAttribute) {
+        this.container = abstractEntityAttributeContainer;
+        this.attribute = entityAttribute;
+        this.base = entityAttribute.getDefault();
 
-        for (int var3 = 0; var3 < 3; var3++) {
-            this.modifiersByOperation.put(var3, Sets.newHashSet());
+        for (int i = 0; i < 3; i++) {
+            this.modifiersByOperation.put(i, Sets.newHashSet());
         }
     }
 
@@ -42,54 +41,54 @@ public class ModifiableEntityAttributeInstance implements EntityAttributeInstanc
     }
 
     @Override
-    public void setBase(double var1) {
-        if (var1 != this.getBase()) {
-            this.base = var1;
+    public void setBase(double d) {
+        if (d != this.getBase()) {
+            this.base = d;
             this.markDirty();
         }
     }
 
     @Override
-    public Collection getModifiers(int var1) {
-        return (Collection)this.modifiersByOperation.get(var1);
+    public Collection<AttributeModifier> getModifiers(int i) {
+        return this.modifiersByOperation.get(i);
     }
 
     @Override
-    public Collection getModifiers() {
-        HashSet var1 = Sets.newHashSet();
+    public Collection<AttributeModifier> getModifiers() {
+        Set<AttributeModifier> set = Sets.newHashSet();
 
-        for (int var2 = 0; var2 < 3; var2++) {
-            var1.addAll(this.getModifiers(var2));
+        for (int i = 0; i < 3; i++) {
+            set.addAll(this.getModifiers(i));
         }
 
-        return var1;
+        return set;
     }
 
     @Override
-    public AttributeModifier getModifier(UUID var1) {
-        return (AttributeModifier)this.modifiersById.get(var1);
+    public AttributeModifier getModifier(UUID uUID) {
+        return this.modifiersById.get(uUID);
     }
 
     @Override
-    public boolean hasModifier(AttributeModifier var1) {
-        return this.modifiersById.get(var1.getId()) != null;
+    public boolean hasModifier(AttributeModifier attributeModifier) {
+        return this.modifiersById.get(attributeModifier.getId()) != null;
     }
 
     @Override
-    public void addModifier(AttributeModifier var1) {
-        if (this.getModifier(var1.getId()) != null) {
+    public void addModifier(AttributeModifier attributeModifier) {
+        if (this.getModifier(attributeModifier.getId()) != null) {
             throw new IllegalArgumentException("Modifier is already applied on this attribute!");
         }
 
-        Set var2 = (Set)this.modifiersByName.get(var1.getName());
-        if (var2 == null) {
-            var2 = Sets.newHashSet();
-            this.modifiersByName.put(var1.getName(), var2);
+        Set<AttributeModifier> set = this.modifiersByName.get(attributeModifier.getName());
+        if (set == null) {
+            set = Sets.newHashSet();
+            this.modifiersByName.put(attributeModifier.getName(), set);
         }
 
-        ((Set)this.modifiersByOperation.get(var1.getOperation())).add(var1);
-        var2.add(var1);
-        this.modifiersById.put(var1.getId(), var1);
+        this.modifiersByOperation.get(attributeModifier.getOperation()).add(attributeModifier);
+        set.add(attributeModifier);
+        this.modifiersById.put(attributeModifier.getId(), attributeModifier);
         this.markDirty();
     }
 
@@ -99,31 +98,31 @@ public class ModifiableEntityAttributeInstance implements EntityAttributeInstanc
     }
 
     @Override
-    public void removeModifier(AttributeModifier var1) {
-        for (int var2 = 0; var2 < 3; var2++) {
-            Set var3 = (Set)this.modifiersByOperation.get(var2);
-            var3.remove(var1);
+    public void removeModifier(AttributeModifier attributeModifier) {
+        for (int i = 0; i < 3; i++) {
+            Set<AttributeModifier> set = this.modifiersByOperation.get(i);
+            set.remove(attributeModifier);
         }
 
-        Set var4 = (Set)this.modifiersByName.get(var1.getName());
-        if (var4 != null) {
-            var4.remove(var1);
-            if (var4.isEmpty()) {
-                this.modifiersByName.remove(var1.getName());
+        Set<AttributeModifier> set2 = this.modifiersByName.get(attributeModifier.getName());
+        if (set2 != null) {
+            set2.remove(attributeModifier);
+            if (set2.isEmpty()) {
+                this.modifiersByName.remove(attributeModifier.getName());
             }
         }
 
-        this.modifiersById.remove(var1.getId());
+        this.modifiersById.remove(attributeModifier.getId());
         this.markDirty();
     }
 
     @Environment(EnvType.CLIENT)
     @Override
     public void clearModifiers() {
-        Collection var1 = this.getModifiers();
-        if (var1 != null) {
-            for (AttributeModifier var3 : Lists.newArrayList(var1)) {
-                this.removeModifier(var3);
+        Collection<AttributeModifier> collection = this.getModifiers();
+        if (collection != null) {
+            for (AttributeModifier attributeModifier : Lists.newArrayList(collection)) {
+                this.removeModifier(attributeModifier);
             }
         }
     }
@@ -139,36 +138,36 @@ public class ModifiableEntityAttributeInstance implements EntityAttributeInstanc
     }
 
     private double computeValue() {
-        double var1 = this.getBase();
+        double d = this.getBase();
 
-        for (AttributeModifier var4 : this.getAppliedModifiers(0)) {
-            var1 += var4.get();
+        for (AttributeModifier attributeModifier : this.getAppliedModifiers(0)) {
+            d += attributeModifier.get();
         }
 
-        double var7 = var1;
+        double e = d;
 
-        for (AttributeModifier var6 : this.getAppliedModifiers(1)) {
-            var7 += var1 * var6.get();
+        for (AttributeModifier attributeModifier2 : this.getAppliedModifiers(1)) {
+            e += d * attributeModifier2.get();
         }
 
-        for (AttributeModifier var9 : this.getAppliedModifiers(2)) {
-            var7 *= 1.0 + var9.get();
+        for (AttributeModifier attributeModifier3 : this.getAppliedModifiers(2)) {
+            e *= 1.0 + attributeModifier3.get();
         }
 
-        return this.attribute.clamp(var7);
+        return this.attribute.clamp(e);
     }
 
-    private Collection getAppliedModifiers(int var1) {
-        HashSet var2 = Sets.newHashSet(this.getModifiers(var1));
+    private Collection<AttributeModifier> getAppliedModifiers(int i) {
+        Set<AttributeModifier> set = Sets.newHashSet(this.getModifiers(i));
 
-        for (EntityAttribute var3 = this.attribute.getParent(); var3 != null; var3 = var3.getParent()) {
-            EntityAttributeInstance var4 = this.container.get(var3);
-            if (var4 != null) {
-                var2.addAll(var4.getModifiers(var1));
+        for (EntityAttribute entityAttribute = this.attribute.getParent(); entityAttribute != null; entityAttribute = entityAttribute.getParent()) {
+            EntityAttributeInstance entityAttributeInstance = this.container.get(entityAttribute);
+            if (entityAttributeInstance != null) {
+                set.addAll(entityAttributeInstance.getModifiers(i));
             }
         }
 
-        return var2;
+        return set;
     }
 }
 

@@ -1,5 +1,6 @@
 package net.minecraft.network.packet.s2c.play;
 
+import java.io.IOException;
 import net.fabricmc.api.EnvType;
 import net.fabricmc.api.Environment;
 import net.minecraft.client.network.handler.ClientPlayPacketHandler;
@@ -7,7 +8,7 @@ import net.minecraft.entity.particle.ParticleType;
 import net.minecraft.network.PacketByteBuf;
 import net.minecraft.network.packet.Packet;
 
-public class ParticleS2CPacket implements Packet {
+public class ParticleS2CPacket implements Packet<ClientPlayPacketHandler> {
     private ParticleType type;
     private float x;
     private float y;
@@ -23,62 +24,60 @@ public class ParticleS2CPacket implements Packet {
     public ParticleS2CPacket() {
     }
 
-    public ParticleS2CPacket(
-        ParticleType var1, boolean var2, float var3, float var4, float var5, float var6, float var7, float var8, float var9, int var10, int... var11
-    ) {
-        this.type = var1;
-        this.ignoreDistance = var2;
-        this.x = var3;
-        this.y = var4;
-        this.z = var5;
-        this.velocityX = var6;
-        this.velocityY = var7;
-        this.velocityZ = var8;
-        this.velocityScale = var9;
-        this.count = var10;
-        this.parameters = var11;
+    public ParticleS2CPacket(ParticleType particleType, boolean bl, float f, float g, float h, float i, float j, float k, float l, int m, int... is) {
+        this.type = particleType;
+        this.ignoreDistance = bl;
+        this.x = f;
+        this.y = g;
+        this.z = h;
+        this.velocityX = i;
+        this.velocityY = j;
+        this.velocityZ = k;
+        this.velocityScale = l;
+        this.count = m;
+        this.parameters = is;
     }
 
     @Override
-    public void read(PacketByteBuf var1) {
-        this.type = ParticleType.byId(var1.readInt());
+    public void read(PacketByteBuf packetByteBuf) throws IOException {
+        this.type = ParticleType.byId(packetByteBuf.readInt());
         if (this.type == null) {
             this.type = ParticleType.BARRIER;
         }
 
-        this.ignoreDistance = var1.readBoolean();
-        this.x = var1.readFloat();
-        this.y = var1.readFloat();
-        this.z = var1.readFloat();
-        this.velocityX = var1.readFloat();
-        this.velocityY = var1.readFloat();
-        this.velocityZ = var1.readFloat();
-        this.velocityScale = var1.readFloat();
-        this.count = var1.readInt();
-        int var2 = this.type.getParameterCount();
-        this.parameters = new int[var2];
+        this.ignoreDistance = packetByteBuf.readBoolean();
+        this.x = packetByteBuf.readFloat();
+        this.y = packetByteBuf.readFloat();
+        this.z = packetByteBuf.readFloat();
+        this.velocityX = packetByteBuf.readFloat();
+        this.velocityY = packetByteBuf.readFloat();
+        this.velocityZ = packetByteBuf.readFloat();
+        this.velocityScale = packetByteBuf.readFloat();
+        this.count = packetByteBuf.readInt();
+        int i = this.type.getParameterCount();
+        this.parameters = new int[i];
 
-        for (int var3 = 0; var3 < var2; var3++) {
-            this.parameters[var3] = var1.readVarInt();
+        for (int j = 0; j < i; j++) {
+            this.parameters[j] = packetByteBuf.readVarInt();
         }
     }
 
     @Override
-    public void write(PacketByteBuf var1) {
-        var1.writeInt(this.type.getId());
-        var1.writeBoolean(this.ignoreDistance);
-        var1.writeFloat(this.x);
-        var1.writeFloat(this.y);
-        var1.writeFloat(this.z);
-        var1.writeFloat(this.velocityX);
-        var1.writeFloat(this.velocityY);
-        var1.writeFloat(this.velocityZ);
-        var1.writeFloat(this.velocityScale);
-        var1.writeInt(this.count);
-        int var2 = this.type.getParameterCount();
+    public void write(PacketByteBuf packetByteBuf) throws IOException {
+        packetByteBuf.writeInt(this.type.getId());
+        packetByteBuf.writeBoolean(this.ignoreDistance);
+        packetByteBuf.writeFloat(this.x);
+        packetByteBuf.writeFloat(this.y);
+        packetByteBuf.writeFloat(this.z);
+        packetByteBuf.writeFloat(this.velocityX);
+        packetByteBuf.writeFloat(this.velocityY);
+        packetByteBuf.writeFloat(this.velocityZ);
+        packetByteBuf.writeFloat(this.velocityScale);
+        packetByteBuf.writeInt(this.count);
+        int i = this.type.getParameterCount();
 
-        for (int var3 = 0; var3 < var2; var3++) {
-            var1.writeVarInt(this.parameters[var3]);
+        for (int j = 0; j < i; j++) {
+            packetByteBuf.writeVarInt(this.parameters[j]);
         }
     }
 
@@ -137,8 +136,8 @@ public class ParticleS2CPacket implements Packet {
         return this.parameters;
     }
 
-    public void handle(ClientPlayPacketHandler var1) {
-        var1.handleParticle(this);
+    public void handle(ClientPlayPacketHandler clientPlayPacketHandler) {
+        clientPlayPacketHandler.handleParticle(this);
     }
 }
 

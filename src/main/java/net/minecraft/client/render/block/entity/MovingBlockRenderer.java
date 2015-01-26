@@ -6,7 +6,6 @@ import net.minecraft.block.Block;
 import net.minecraft.block.Blocks;
 import net.minecraft.block.PistonBaseBlock;
 import net.minecraft.block.PistonHeadBlock;
-import net.minecraft.block.PistonHeadBlock__Type;
 import net.minecraft.block.entity.MovingBlockEntity;
 import net.minecraft.block.material.Material;
 import net.minecraft.block.state.BlockState;
@@ -22,16 +21,16 @@ import net.minecraft.util.math.BlockPos;
 import net.minecraft.world.World;
 
 @Environment(EnvType.CLIENT)
-public class MovingBlockRenderer extends BlockEntityRenderer {
+public class MovingBlockRenderer extends BlockEntityRenderer<MovingBlockEntity> {
     private final BlockRenderDispatcher blockRenderDispatcher = Minecraft.getInstance().getBlockRenderDispatcher();
 
-    public void render(MovingBlockEntity var1, double var2, double var4, double var6, float var8, int var9) {
-        BlockPos var10 = var1.getPos();
-        BlockState var11 = var1.getMovedState();
-        Block var12 = var11.getBlock();
-        if (var12.getMaterial() != Material.AIR && !(var1.getProgress(var8) >= 1.0F)) {
-            Tesselator var13 = Tesselator.getInstance();
-            BufferBuilder var14 = var13.getBuffer();
+    public void render(MovingBlockEntity movingBlockEntity, double d, double e, double f, float g, int i) {
+        BlockPos blockPos = movingBlockEntity.getPos();
+        BlockState blockState = movingBlockEntity.getMovedState();
+        Block block = blockState.getBlock();
+        if (block.getMaterial() != Material.AIR && !(movingBlockEntity.getProgress(g) >= 1.0F)) {
+            Tesselator tesselator = Tesselator.getInstance();
+            BufferBuilder bufferBuilder = tesselator.getBuffer();
             this.bindTexture(TextureAtlas.BLOCKS_LOCATION);
             Lighting.turnOff();
             GlStateManager.blendFunc(770, 771);
@@ -43,43 +42,41 @@ public class MovingBlockRenderer extends BlockEntityRenderer {
                 GlStateManager.shadeModel(7424);
             }
 
-            var14.begin();
-            var14.format(DefaultVertexFormat.BLOCK);
-            var14.offset(
-                (float)var2 - var10.getX() + var1.getRenderOffsetX(var8),
-                (float)var4 - var10.getY() + var1.getRenderOffsetY(var8),
-                (float)var6 - var10.getZ() + var1.getRenderOffsetZ(var8)
+            bufferBuilder.begin(7, DefaultVertexFormat.BLOCK);
+            bufferBuilder.offset(
+                (float)d - blockPos.getX() + movingBlockEntity.getRenderOffsetX(g),
+                (float)e - blockPos.getY() + movingBlockEntity.getRenderOffsetY(g),
+                (float)f - blockPos.getZ() + movingBlockEntity.getRenderOffsetZ(g)
             );
-            var14.color(1.0F, 1.0F, 1.0F);
-            World var15 = this.getWorld();
-            if (var12 == Blocks.PISTON_HEAD && var1.getProgress(var8) < 0.5F) {
-                var11 = var11.set(PistonHeadBlock.SHORT, true);
+            World world = this.getWorld();
+            if (block == Blocks.PISTON_HEAD && movingBlockEntity.getProgress(g) < 0.5F) {
+                blockState = blockState.set(PistonHeadBlock.SHORT, true);
                 this.blockRenderDispatcher
                     .getModelRenderer()
-                    .render(var15, this.blockRenderDispatcher.getModel(var11, var15, var10), var11, var10, var14, true);
-            } else if (var1.isSource() && !var1.isExtending()) {
-                PistonHeadBlock__Type var16 = var12 == Blocks.STICKY_PISTON ? PistonHeadBlock__Type.STICKY : PistonHeadBlock__Type.DEFAULT;
-                BlockState var17 = Blocks.PISTON_HEAD
+                    .render(world, this.blockRenderDispatcher.getModel(blockState, world, blockPos), blockState, blockPos, bufferBuilder, true);
+            } else if (movingBlockEntity.isSource() && !movingBlockEntity.isExtending()) {
+                PistonHeadBlock.Type type = block == Blocks.STICKY_PISTON ? PistonHeadBlock.Type.STICKY : PistonHeadBlock.Type.DEFAULT;
+                BlockState blockState2 = Blocks.PISTON_HEAD
                     .defaultState()
-                    .set(PistonHeadBlock.TYPE, var16)
-                    .set(PistonHeadBlock.FACING, var11.get(PistonBaseBlock.FACING));
-                var17 = var17.set(PistonHeadBlock.SHORT, var1.getProgress(var8) >= 0.5F);
+                    .set(PistonHeadBlock.TYPE, type)
+                    .set(PistonHeadBlock.FACING, blockState.get(PistonBaseBlock.FACING));
+                blockState2 = blockState2.set(PistonHeadBlock.SHORT, movingBlockEntity.getProgress(g) >= 0.5F);
                 this.blockRenderDispatcher
                     .getModelRenderer()
-                    .render(var15, this.blockRenderDispatcher.getModel(var17, var15, var10), var17, var10, var14, true);
-                var14.offset((float)var2 - var10.getX(), (float)var4 - var10.getY(), (float)var6 - var10.getZ());
-                var11.set(PistonBaseBlock.EXTENDED, true);
+                    .render(world, this.blockRenderDispatcher.getModel(blockState2, world, blockPos), blockState2, blockPos, bufferBuilder, true);
+                bufferBuilder.offset((float)d - blockPos.getX(), (float)e - blockPos.getY(), (float)f - blockPos.getZ());
+                blockState.set(PistonBaseBlock.EXTENDED, true);
                 this.blockRenderDispatcher
                     .getModelRenderer()
-                    .render(var15, this.blockRenderDispatcher.getModel(var11, var15, var10), var11, var10, var14, true);
+                    .render(world, this.blockRenderDispatcher.getModel(blockState, world, blockPos), blockState, blockPos, bufferBuilder, true);
             } else {
                 this.blockRenderDispatcher
                     .getModelRenderer()
-                    .render(var15, this.blockRenderDispatcher.getModel(var11, var15, var10), var11, var10, var14, false);
+                    .render(world, this.blockRenderDispatcher.getModel(blockState, world, blockPos), blockState, blockPos, bufferBuilder, false);
             }
 
-            var14.offset(0.0, 0.0, 0.0);
-            var13.end();
+            bufferBuilder.offset(0.0, 0.0, 0.0);
+            tesselator.end();
             Lighting.turnOn();
         }
     }

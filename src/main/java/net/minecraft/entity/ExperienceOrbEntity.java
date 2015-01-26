@@ -19,15 +19,15 @@ public class ExperienceOrbEntity extends Entity {
     private PlayerEntity igniter;
     private int lastTargetUpdateTick;
 
-    public ExperienceOrbEntity(World var1, double var2, double var4, double var6, int var8) {
-        super(var1);
+    public ExperienceOrbEntity(World world, double d, double e, double f, int i) {
+        super(world);
         this.setSize(0.5F, 0.5F);
-        this.setPosition(var2, var4, var6);
+        this.setPosition(d, e, f);
         this.yaw = (float)(Math.random() * 360.0);
         this.velocityX = (float)(Math.random() * 0.2F - 0.1F) * 2.0F;
         this.velocityY = (float)(Math.random() * 0.2) * 2.0F;
         this.velocityZ = (float)(Math.random() * 0.2F - 0.1F) * 2.0F;
-        this.xp = var8;
+        this.xp = i;
     }
 
     @Override
@@ -35,8 +35,8 @@ public class ExperienceOrbEntity extends Entity {
         return false;
     }
 
-    public ExperienceOrbEntity(World var1) {
-        super(var1);
+    public ExperienceOrbEntity(World world) {
+        super(world);
         this.setSize(0.25F, 0.25F);
     }
 
@@ -46,18 +46,18 @@ public class ExperienceOrbEntity extends Entity {
 
     @Environment(EnvType.CLIENT)
     @Override
-    public int getLightLevel(float var1) {
-        float var2 = 0.5F;
-        var2 = MathHelper.clamp(var2, 0.0F, 1.0F);
-        int var3 = super.getLightLevel(var1);
-        int var4 = var3 & 0xFF;
-        int var5 = var3 >> 16 & 0xFF;
-        var4 += (int)(var2 * 15.0F * 16.0F);
-        if (var4 > 240) {
-            var4 = 240;
+    public int getLightLevel(float f) {
+        float g = 0.5F;
+        g = MathHelper.clamp(g, 0.0F, 1.0F);
+        int i = super.getLightLevel(f);
+        int j = i & 0xFF;
+        int k = i >> 16 & 0xFF;
+        j += (int)(g * 15.0F * 16.0F);
+        if (j > 240) {
+            j = 240;
         }
 
-        return var4 | var5 << 16;
+        return j | k << 16;
     }
 
     @Override
@@ -79,10 +79,10 @@ public class ExperienceOrbEntity extends Entity {
         }
 
         this.pushAwayFrom(this.x, (this.getShape().minY + this.getShape().maxY) / 2.0, this.z);
-        double var1 = 8.0;
+        double d = 8.0;
         if (this.lastTargetUpdateTick < this.renderTicks - 20 + this.getNetworkId() % 100) {
-            if (this.igniter == null || this.igniter.squaredDistanceTo(this) > var1 * var1) {
-                this.igniter = this.world.getNearestPlayer(this, var1);
+            if (this.igniter == null || this.igniter.squaredDistanceTo(this) > d * d) {
+                this.igniter = this.world.getNearestPlayer(this, d);
             }
 
             this.lastTargetUpdateTick = this.renderTicks;
@@ -93,32 +93,32 @@ public class ExperienceOrbEntity extends Entity {
         }
 
         if (this.igniter != null) {
-            double var3 = (this.igniter.x - this.x) / var1;
-            double var5 = (this.igniter.y + this.igniter.getEyeHeight() - this.y) / var1;
-            double var7 = (this.igniter.z - this.z) / var1;
-            double var9 = Math.sqrt(var3 * var3 + var5 * var5 + var7 * var7);
-            double var11 = 1.0 - var9;
-            if (var11 > 0.0) {
-                var11 *= var11;
-                this.velocityX += var3 / var9 * var11 * 0.1;
-                this.velocityY += var5 / var9 * var11 * 0.1;
-                this.velocityZ += var7 / var9 * var11 * 0.1;
+            double e = (this.igniter.x - this.x) / d;
+            double f = (this.igniter.y + this.igniter.getEyeHeight() - this.y) / d;
+            double g = (this.igniter.z - this.z) / d;
+            double h = Math.sqrt(e * e + f * f + g * g);
+            double i = 1.0 - h;
+            if (i > 0.0) {
+                i *= i;
+                this.velocityX += e / h * i * 0.1;
+                this.velocityY += f / h * i * 0.1;
+                this.velocityZ += g / h * i * 0.1;
             }
         }
 
         this.move(this.velocityX, this.velocityY, this.velocityZ);
-        float var13 = 0.98F;
+        float j = 0.98F;
         if (this.onGround) {
-            var13 = this.world
+            j = this.world
                     .getBlockState(new BlockPos(MathHelper.floor(this.x), MathHelper.floor(this.getShape().minY) - 1, MathHelper.floor(this.z)))
                     .getBlock()
                     .slipperiness
                 * 0.98F;
         }
 
-        this.velocityX *= var13;
+        this.velocityX *= j;
         this.velocityY *= 0.98F;
-        this.velocityZ *= var13;
+        this.velocityZ *= j;
         if (this.onGround) {
             this.velocityY *= -0.9F;
         }
@@ -136,18 +136,18 @@ public class ExperienceOrbEntity extends Entity {
     }
 
     @Override
-    protected void takeFireDamage(int var1) {
-        this.takeDamage(DamageSource.FIRE, var1);
+    protected void takeFireDamage(int i) {
+        this.takeDamage(DamageSource.FIRE, i);
     }
 
     @Override
-    public boolean takeDamage(DamageSource var1, float var2) {
-        if (this.isInvulnerable(var1)) {
+    public boolean takeDamage(DamageSource damageSource, float f) {
+        if (this.isInvulnerable(damageSource)) {
             return false;
         }
 
         this.markDamaged();
-        this.health = (int)(this.health - var2);
+        this.health = (int)(this.health - f);
         if (this.health <= 0) {
             this.remove();
         }
@@ -156,27 +156,27 @@ public class ExperienceOrbEntity extends Entity {
     }
 
     @Override
-    public void writeCustomNbt(NbtCompound var1) {
-        var1.putShort("Health", (byte)this.health);
-        var1.putShort("Age", (short)this.age);
-        var1.putShort("Value", (short)this.xp);
+    public void writeCustomNbt(NbtCompound nbtCompound) {
+        nbtCompound.putShort("Health", (byte)this.health);
+        nbtCompound.putShort("Age", (short)this.age);
+        nbtCompound.putShort("Value", (short)this.xp);
     }
 
     @Override
-    public void readCustomNbt(NbtCompound var1) {
-        this.health = var1.getShort("Health") & 255;
-        this.age = var1.getShort("Age");
-        this.xp = var1.getShort("Value");
+    public void readCustomNbt(NbtCompound nbtCompound) {
+        this.health = nbtCompound.getShort("Health") & 255;
+        this.age = nbtCompound.getShort("Age");
+        this.xp = nbtCompound.getShort("Value");
     }
 
     @Override
-    public void onPlayerCollision(PlayerEntity var1) {
+    public void onPlayerCollision(PlayerEntity playerEntity) {
         if (!this.world.isClient) {
-            if (this.pickupDelay == 0 && var1.xpCooldown == 0) {
-                var1.xpCooldown = 2;
-                this.world.playSound((Entity)var1, "random.orb", 0.1F, 0.5F * ((this.random.nextFloat() - this.random.nextFloat()) * 0.7F + 1.8F));
-                var1.sendPickup(this, 1);
-                var1.increaseXp(this.xp);
+            if (this.pickupDelay == 0 && playerEntity.xpCooldown == 0) {
+                playerEntity.xpCooldown = 2;
+                this.world.playSound((Entity)playerEntity, "random.orb", 0.1F, 0.5F * ((this.random.nextFloat() - this.random.nextFloat()) * 0.7F + 1.8F));
+                playerEntity.sendPickup(this, 1);
+                playerEntity.increaseXp(this.xp);
                 this.remove();
             }
         }
@@ -211,27 +211,27 @@ public class ExperienceOrbEntity extends Entity {
         }
     }
 
-    public static int roundSize(int var0) {
-        if (var0 >= 2477) {
+    public static int roundSize(int i) {
+        if (i >= 2477) {
             return 2477;
-        } else if (var0 >= 1237) {
+        } else if (i >= 1237) {
             return 1237;
-        } else if (var0 >= 617) {
+        } else if (i >= 617) {
             return 617;
-        } else if (var0 >= 307) {
+        } else if (i >= 307) {
             return 307;
-        } else if (var0 >= 149) {
+        } else if (i >= 149) {
             return 149;
-        } else if (var0 >= 73) {
+        } else if (i >= 73) {
             return 73;
-        } else if (var0 >= 37) {
+        } else if (i >= 37) {
             return 37;
-        } else if (var0 >= 17) {
+        } else if (i >= 17) {
             return 17;
-        } else if (var0 >= 7) {
+        } else if (i >= 7) {
             return 7;
         } else {
-            return var0 >= 3 ? 3 : 1;
+            return i >= 3 ? 3 : 1;
         }
     }
 

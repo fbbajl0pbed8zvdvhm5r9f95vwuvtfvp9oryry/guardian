@@ -11,47 +11,97 @@ import net.minecraft.block.state.property.EnumProperty;
 import net.minecraft.item.CreativeModeTab;
 import net.minecraft.item.Item;
 import net.minecraft.item.ItemStack;
+import net.minecraft.util.StringSerializable;
 
 public class SandstoneBlock extends Block {
-    public static final EnumProperty TYPE = EnumProperty.of("type", SandstoneBlock__Type.class);
+    public static final EnumProperty<SandstoneBlock.Type> TYPE = EnumProperty.of("type", SandstoneBlock.Type.class);
 
     public SandstoneBlock() {
         super(Material.STONE);
-        this.setDefaultState(this.stateDefinition.any().set(TYPE, SandstoneBlock__Type.DEFAULT));
+        this.setDefaultState(this.stateDefinition.any().set(TYPE, SandstoneBlock.Type.DEFAULT));
         this.setCreativeModeTab(CreativeModeTab.BUILDING_BLOCKS);
     }
 
     @Override
-    public int getDropItemMetadata(BlockState var1) {
-        return ((SandstoneBlock__Type)var1.get(TYPE)).getId();
+    public int getDropItemMetadata(BlockState blockState) {
+        return blockState.get(TYPE).getId();
     }
 
     @Environment(EnvType.CLIENT)
     @Override
-    public void addToCreativeMenu(Item var1, CreativeModeTab var2, List var3) {
-        for (SandstoneBlock__Type var7 : SandstoneBlock__Type.values()) {
-            var3.add(new ItemStack(var1, 1, var7.getId()));
+    public void addToCreativeMenu(Item item, CreativeModeTab creativeModeTab, List<ItemStack> list) {
+        for (SandstoneBlock.Type type : SandstoneBlock.Type.values()) {
+            list.add(new ItemStack(item, 1, type.getId()));
         }
     }
 
     @Override
-    public MapColor getMapColor(BlockState var1) {
+    public MapColor getMapColor(BlockState blockState) {
         return MapColor.SAND;
     }
 
     @Override
-    public BlockState getStateFromMetadata(int var1) {
-        return this.defaultState().set(TYPE, SandstoneBlock__Type.byId(var1));
+    public BlockState getStateFromMetadata(int i) {
+        return this.defaultState().set(TYPE, SandstoneBlock.Type.byId(i));
     }
 
     @Override
-    public int getMetadataFromState(BlockState var1) {
-        return ((SandstoneBlock__Type)var1.get(TYPE)).getId();
+    public int getMetadataFromState(BlockState blockState) {
+        return blockState.get(TYPE).getId();
     }
 
     @Override
     protected StateDefinition createStateDefinition() {
         return new StateDefinition(this, TYPE);
+    }
+
+    public enum Type implements StringSerializable {
+        DEFAULT(0, "sandstone", "default"),
+        CHISELED(1, "chiseled_sandstone", "chiseled"),
+        SMOOTH(2, "smooth_sandstone", "smooth");
+
+        private static final SandstoneBlock.Type[] BY_ID = new SandstoneBlock.Type[values().length];
+        private final int id;
+        private final String key;
+        private final String name;
+
+        Type(int i, String string, String string2) {
+            this.id = i;
+            this.key = string;
+            this.name = string2;
+        }
+
+        public int getId() {
+            return this.id;
+        }
+
+        @Override
+        public String toString() {
+            return this.key;
+        }
+
+        public static SandstoneBlock.Type byId(int i) {
+            if (i < 0 || i >= BY_ID.length) {
+                i = 0;
+            }
+
+            return BY_ID[i];
+        }
+
+        @Override
+        public String serializeToString() {
+            return this.key;
+        }
+
+        public String getName() {
+            return this.name;
+        }
+
+        static {
+            for (SandstoneBlock.Type type : values()) {
+                BY_ID[type.getId()] = type;
+            }
+        }
     }
 }
 

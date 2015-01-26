@@ -1,12 +1,13 @@
 package net.minecraft.network.packet.s2c.play;
 
+import java.io.IOException;
 import net.fabricmc.api.EnvType;
 import net.fabricmc.api.Environment;
 import net.minecraft.client.network.handler.ClientPlayPacketHandler;
 import net.minecraft.network.PacketByteBuf;
 import net.minecraft.network.packet.Packet;
 
-public class InventoryMenuConfirmS2CPacket implements Packet {
+public class InventoryMenuConfirmS2CPacket implements Packet<ClientPlayPacketHandler> {
     private int menuId;
     private short interactionId;
     private boolean accepted;
@@ -14,28 +15,28 @@ public class InventoryMenuConfirmS2CPacket implements Packet {
     public InventoryMenuConfirmS2CPacket() {
     }
 
-    public InventoryMenuConfirmS2CPacket(int var1, short var2, boolean var3) {
-        this.menuId = var1;
-        this.interactionId = var2;
-        this.accepted = var3;
+    public InventoryMenuConfirmS2CPacket(int i, short s, boolean bl) {
+        this.menuId = i;
+        this.interactionId = s;
+        this.accepted = bl;
     }
 
-    public void handle(ClientPlayPacketHandler var1) {
-        var1.handleInventoryMenuConfirm(this);
-    }
-
-    @Override
-    public void read(PacketByteBuf var1) {
-        this.menuId = var1.readUnsignedByte();
-        this.interactionId = var1.readShort();
-        this.accepted = var1.readBoolean();
+    public void handle(ClientPlayPacketHandler clientPlayPacketHandler) {
+        clientPlayPacketHandler.handleInventoryMenuConfirm(this);
     }
 
     @Override
-    public void write(PacketByteBuf var1) {
-        var1.writeByte(this.menuId);
-        var1.writeShort(this.interactionId);
-        var1.writeBoolean(this.accepted);
+    public void read(PacketByteBuf packetByteBuf) throws IOException {
+        this.menuId = packetByteBuf.readUnsignedByte();
+        this.interactionId = packetByteBuf.readShort();
+        this.accepted = packetByteBuf.readBoolean();
+    }
+
+    @Override
+    public void write(PacketByteBuf packetByteBuf) throws IOException {
+        packetByteBuf.writeByte(this.menuId);
+        packetByteBuf.writeShort(this.interactionId);
+        packetByteBuf.writeBoolean(this.accepted);
     }
 
     @Environment(EnvType.CLIENT)

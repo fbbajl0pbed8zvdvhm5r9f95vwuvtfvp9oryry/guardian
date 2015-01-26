@@ -8,15 +8,17 @@ import net.minecraft.client.render.block.entity.MobSpawnerRenderer;
 import net.minecraft.entity.vehicle.SpawnerMinecartEntity;
 
 @Environment(EnvType.CLIENT)
-public class SpawnerMinecartRenderer extends MinecartRenderer {
-    public SpawnerMinecartRenderer(EntityRenderDispatcher var1) {
-        super(var1);
+public class SpawnerMinecartRenderer extends MinecartRenderer<SpawnerMinecartEntity> {
+    public SpawnerMinecartRenderer(EntityRenderDispatcher entityRenderDispatcher) {
+        super(entityRenderDispatcher);
     }
 
-    protected void renderBlockInMinecart(SpawnerMinecartEntity var1, float var2, BlockState var3) {
-        super.renderBlockInMinecart(var1, var2, var3);
-        if (var3.getBlock() == Blocks.MOB_SPAWNER) {
-            MobSpawnerRenderer.renderDisplayEntity(var1.getSpawner(), var1.x, var1.y, var1.z, var2);
+    protected void renderBlockInMinecart(SpawnerMinecartEntity spawnerMinecartEntity, float f, BlockState blockState) {
+        super.renderBlockInMinecart(spawnerMinecartEntity, f, blockState);
+        if (blockState.getBlock() == Blocks.MOB_SPAWNER) {
+            MobSpawnerRenderer.renderDisplayEntity(
+                spawnerMinecartEntity.getSpawner(), spawnerMinecartEntity.x, spawnerMinecartEntity.y, spawnerMinecartEntity.z, f
+            );
         }
     }
 }

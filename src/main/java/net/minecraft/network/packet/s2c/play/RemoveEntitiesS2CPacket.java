@@ -1,41 +1,42 @@
 package net.minecraft.network.packet.s2c.play;
 
+import java.io.IOException;
 import net.fabricmc.api.EnvType;
 import net.fabricmc.api.Environment;
 import net.minecraft.client.network.handler.ClientPlayPacketHandler;
 import net.minecraft.network.PacketByteBuf;
 import net.minecraft.network.packet.Packet;
 
-public class RemoveEntitiesS2CPacket implements Packet {
+public class RemoveEntitiesS2CPacket implements Packet<ClientPlayPacketHandler> {
     private int[] ids;
 
     public RemoveEntitiesS2CPacket() {
     }
 
-    public RemoveEntitiesS2CPacket(int... var1) {
-        this.ids = var1;
+    public RemoveEntitiesS2CPacket(int... is) {
+        this.ids = is;
     }
 
     @Override
-    public void read(PacketByteBuf var1) {
-        this.ids = new int[var1.readVarInt()];
+    public void read(PacketByteBuf packetByteBuf) throws IOException {
+        this.ids = new int[packetByteBuf.readVarInt()];
 
-        for (int var2 = 0; var2 < this.ids.length; var2++) {
-            this.ids[var2] = var1.readVarInt();
+        for (int i = 0; i < this.ids.length; i++) {
+            this.ids[i] = packetByteBuf.readVarInt();
         }
     }
 
     @Override
-    public void write(PacketByteBuf var1) {
-        var1.writeVarInt(this.ids.length);
+    public void write(PacketByteBuf packetByteBuf) throws IOException {
+        packetByteBuf.writeVarInt(this.ids.length);
 
-        for (int var2 = 0; var2 < this.ids.length; var2++) {
-            var1.writeVarInt(this.ids[var2]);
+        for (int i = 0; i < this.ids.length; i++) {
+            packetByteBuf.writeVarInt(this.ids[i]);
         }
     }
 
-    public void handle(ClientPlayPacketHandler var1) {
-        var1.handleRemoveEntities(this);
+    public void handle(ClientPlayPacketHandler clientPlayPacketHandler) {
+        clientPlayPacketHandler.handleRemoveEntities(this);
     }
 
     @Environment(EnvType.CLIENT)

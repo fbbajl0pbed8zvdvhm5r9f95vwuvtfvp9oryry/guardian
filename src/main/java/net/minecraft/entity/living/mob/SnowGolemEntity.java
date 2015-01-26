@@ -22,15 +22,15 @@ import net.minecraft.util.math.MathHelper;
 import net.minecraft.world.World;
 
 public class SnowGolemEntity extends GolemEntity implements RangedAttackMob {
-    public SnowGolemEntity(World var1) {
-        super(var1);
+    public SnowGolemEntity(World world) {
+        super(world);
         this.setSize(0.7F, 1.9F);
         ((GroundPathNavigation)this.getNavigation()).setCanSwim(true);
         this.goalSelector.addGoal(1, new ProjectileAttackGoal(this, 1.25, 20, 10.0F));
         this.goalSelector.addGoal(2, new WanderAroundGoal(this, 1.0));
         this.goalSelector.addGoal(3, new LookAtEntityGoal(this, PlayerEntity.class, 6.0F));
         this.goalSelector.addGoal(4, new LookAroundGoal(this));
-        this.targetSelector.addGoal(1, new ActiveTargetGoal(this, MobEntity.class, 10, true, false, Monster.FILTER));
+        this.targetSelector.addGoal(1, new ActiveTargetGoal<>(this, MobEntity.class, 10, true, false, Monster.FILTER));
     }
 
     @Override
@@ -44,26 +44,26 @@ public class SnowGolemEntity extends GolemEntity implements RangedAttackMob {
     public void mobTick() {
         super.mobTick();
         if (!this.world.isClient) {
-            int var1 = MathHelper.floor(this.x);
-            int var2 = MathHelper.floor(this.y);
-            int var3 = MathHelper.floor(this.z);
+            int i = MathHelper.floor(this.x);
+            int j = MathHelper.floor(this.y);
+            int k = MathHelper.floor(this.z);
             if (this.isInWaterOrRain()) {
                 this.takeDamage(DamageSource.DROWN, 1.0F);
             }
 
-            if (this.world.getBiome(new BlockPos(var1, 0, var3)).getTemperature(new BlockPos(var1, var2, var3)) > 1.0F) {
+            if (this.world.getBiome(new BlockPos(i, 0, k)).getTemperature(new BlockPos(i, j, k)) > 1.0F) {
                 this.takeDamage(DamageSource.ON_FIRE, 1.0F);
             }
 
-            for (int var4 = 0; var4 < 4; var4++) {
-                var1 = MathHelper.floor(this.x + (var4 % 2 * 2 - 1) * 0.25F);
-                var2 = MathHelper.floor(this.y);
-                var3 = MathHelper.floor(this.z + (var4 / 2 % 2 * 2 - 1) * 0.25F);
-                BlockPos var5 = new BlockPos(var1, var2, var3);
-                if (this.world.getBlockState(var5).getBlock().getMaterial() == Material.AIR
-                    && this.world.getBiome(new BlockPos(var1, 0, var3)).getTemperature(var5) < 0.8F
-                    && Blocks.SNOW_LAYER.canBePlaced(this.world, var5)) {
-                    this.world.setBlockState(var5, Blocks.SNOW_LAYER.defaultState());
+            for (int l = 0; l < 4; l++) {
+                i = MathHelper.floor(this.x + (l % 2 * 2 - 1) * 0.25F);
+                j = MathHelper.floor(this.y);
+                k = MathHelper.floor(this.z + (l / 2 % 2 * 2 - 1) * 0.25F);
+                BlockPos blockPos = new BlockPos(i, j, k);
+                if (this.world.getBlockState(blockPos).getBlock().getMaterial() == Material.AIR
+                    && this.world.getBiome(new BlockPos(i, 0, k)).getTemperature(blockPos) < 0.8F
+                    && Blocks.SNOW_LAYER.canBePlaced(this.world, blockPos)) {
+                    this.world.setBlockState(blockPos, Blocks.SNOW_LAYER.defaultState());
                 }
             }
         }
@@ -75,25 +75,25 @@ public class SnowGolemEntity extends GolemEntity implements RangedAttackMob {
     }
 
     @Override
-    protected void dropItems(boolean var1, int var2) {
-        int var3 = this.random.nextInt(16);
+    protected void dropItems(boolean bl, int i) {
+        int j = this.random.nextInt(16);
 
-        for (int var4 = 0; var4 < var3; var4++) {
+        for (int k = 0; k < j; k++) {
             this.dropItem(Items.SNOWBALL, 1);
         }
     }
 
     @Override
-    public void doRangedAttack(LivingEntity var1, float var2) {
-        SnowballEntity var3 = new SnowballEntity(this.world, this);
-        double var4 = var1.y + var1.getEyeHeight() - 1.1F;
-        double var6 = var1.x - this.x;
-        double var8 = var4 - var3.y;
-        double var10 = var1.z - this.z;
-        float var12 = MathHelper.sqrt(var6 * var6 + var10 * var10) * 0.2F;
-        var3.dispense(var6, var8 + var12, var10, 1.6F, 12.0F);
+    public void doRangedAttack(LivingEntity livingEntity, float f) {
+        SnowballEntity snowballEntity = new SnowballEntity(this.world, this);
+        double d = livingEntity.y + livingEntity.getEyeHeight() - 1.1F;
+        double e = livingEntity.x - this.x;
+        double g = d - snowballEntity.y;
+        double h = livingEntity.z - this.z;
+        float i = MathHelper.sqrt(e * e + h * h) * 0.2F;
+        snowballEntity.dispense(e, g + i, h, 1.6F, 12.0F);
         this.playSound("random.bow", 1.0F, 1.0F / (this.getRandom().nextFloat() * 0.4F + 0.8F));
-        this.world.addEntity(var3);
+        this.world.addEntity(snowballEntity);
     }
 
     @Override

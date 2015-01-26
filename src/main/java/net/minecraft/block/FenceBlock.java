@@ -24,92 +24,92 @@ public class FenceBlock extends Block {
     public static final BooleanProperty SOUTH = BooleanProperty.of("south");
     public static final BooleanProperty WEST = BooleanProperty.of("west");
 
-    public FenceBlock(Material var1) {
-        this(var1, var1.getColor());
+    public FenceBlock(Material material) {
+        this(material, material.getColor());
     }
 
-    public FenceBlock(Material var1, MapColor var2) {
-        super(var1, var2);
+    public FenceBlock(Material material, MapColor mapColor) {
+        super(material, mapColor);
         this.setDefaultState(this.stateDefinition.any().set(NORTH, false).set(EAST, false).set(SOUTH, false).set(WEST, false));
         this.setCreativeModeTab(CreativeModeTab.DECORATIONS);
     }
 
     @Override
-    public void addCollisions(World var1, BlockPos var2, BlockState var3, Box var4, List var5, Entity var6) {
-        boolean var7 = this.shouldConnectTo(var1, var2.north());
-        boolean var8 = this.shouldConnectTo(var1, var2.south());
-        boolean var9 = this.shouldConnectTo(var1, var2.west());
-        boolean var10 = this.shouldConnectTo(var1, var2.east());
-        float var11 = 0.375F;
-        float var12 = 0.625F;
-        float var13 = 0.375F;
-        float var14 = 0.625F;
-        if (var7) {
-            var13 = 0.0F;
+    public void addCollisions(World world, BlockPos blockPos, BlockState blockState, Box box, List<Box> list, Entity entity) {
+        boolean bl = this.shouldConnectTo(world, blockPos.north());
+        boolean bl2 = this.shouldConnectTo(world, blockPos.south());
+        boolean bl3 = this.shouldConnectTo(world, blockPos.west());
+        boolean bl4 = this.shouldConnectTo(world, blockPos.east());
+        float f = 0.375F;
+        float g = 0.625F;
+        float h = 0.375F;
+        float i = 0.625F;
+        if (bl) {
+            h = 0.0F;
         }
 
-        if (var8) {
-            var14 = 1.0F;
+        if (bl2) {
+            i = 1.0F;
         }
 
-        if (var7 || var8) {
-            this.setShape(var11, 0.0F, var13, var12, 1.5F, var14);
-            super.addCollisions(var1, var2, var3, var4, var5, var6);
+        if (bl || bl2) {
+            this.setShape(f, 0.0F, h, g, 1.5F, i);
+            super.addCollisions(world, blockPos, blockState, box, list, entity);
         }
 
-        var13 = 0.375F;
-        var14 = 0.625F;
-        if (var9) {
-            var11 = 0.0F;
+        h = 0.375F;
+        i = 0.625F;
+        if (bl3) {
+            f = 0.0F;
         }
 
-        if (var10) {
-            var12 = 1.0F;
+        if (bl4) {
+            g = 1.0F;
         }
 
-        if (var9 || var10 || !var7 && !var8) {
-            this.setShape(var11, 0.0F, var13, var12, 1.5F, var14);
-            super.addCollisions(var1, var2, var3, var4, var5, var6);
+        if (bl3 || bl4 || !bl && !bl2) {
+            this.setShape(f, 0.0F, h, g, 1.5F, i);
+            super.addCollisions(world, blockPos, blockState, box, list, entity);
         }
 
-        if (var7) {
-            var13 = 0.0F;
+        if (bl) {
+            h = 0.0F;
         }
 
-        if (var8) {
-            var14 = 1.0F;
+        if (bl2) {
+            i = 1.0F;
         }
 
-        this.setShape(var11, 0.0F, var13, var12, 1.0F, var14);
+        this.setShape(f, 0.0F, h, g, 1.0F, i);
     }
 
     @Override
-    public void updateShape(WorldView var1, BlockPos var2) {
-        boolean var3 = this.shouldConnectTo(var1, var2.north());
-        boolean var4 = this.shouldConnectTo(var1, var2.south());
-        boolean var5 = this.shouldConnectTo(var1, var2.west());
-        boolean var6 = this.shouldConnectTo(var1, var2.east());
-        float var7 = 0.375F;
-        float var8 = 0.625F;
-        float var9 = 0.375F;
-        float var10 = 0.625F;
-        if (var3) {
-            var9 = 0.0F;
+    public void updateShape(WorldView worldView, BlockPos blockPos) {
+        boolean bl = this.shouldConnectTo(worldView, blockPos.north());
+        boolean bl2 = this.shouldConnectTo(worldView, blockPos.south());
+        boolean bl3 = this.shouldConnectTo(worldView, blockPos.west());
+        boolean bl4 = this.shouldConnectTo(worldView, blockPos.east());
+        float f = 0.375F;
+        float g = 0.625F;
+        float h = 0.375F;
+        float i = 0.625F;
+        if (bl) {
+            h = 0.0F;
         }
 
-        if (var4) {
-            var10 = 1.0F;
+        if (bl2) {
+            i = 1.0F;
         }
 
-        if (var5) {
-            var7 = 0.0F;
+        if (bl3) {
+            f = 0.0F;
         }
 
-        if (var6) {
-            var8 = 1.0F;
+        if (bl4) {
+            g = 1.0F;
         }
 
-        this.setShape(var7, 0.0F, var9, var8, 1.0F, var10);
+        this.setShape(f, 0.0F, h, g, 1.0F, i);
     }
 
     @Override
@@ -123,16 +123,16 @@ public class FenceBlock extends Block {
     }
 
     @Override
-    public boolean canWalkThrough(WorldView var1, BlockPos var2) {
+    public boolean canWalkThrough(WorldView worldView, BlockPos blockPos) {
         return false;
     }
 
-    public boolean shouldConnectTo(WorldView var1, BlockPos var2) {
-        Block var3 = var1.getBlockState(var2).getBlock();
-        if (var3 == Blocks.BARRIER) {
+    public boolean shouldConnectTo(WorldView worldView, BlockPos blockPos) {
+        Block block = worldView.getBlockState(blockPos).getBlock();
+        if (block == Blocks.BARRIER) {
             return false;
-        } else if ((!(var3 instanceof FenceBlock) || var3.material != this.material) && !(var3 instanceof FenceGateBlock)) {
-            return var3.material.isSolidBlocking() && var3.isCube() ? var3.material != Material.PUMPKIN : false;
+        } else if ((!(block instanceof FenceBlock) || block.material != this.material) && !(block instanceof FenceGateBlock)) {
+            return block.material.isSolidBlocking() && block.isCube() ? block.material != Material.PUMPKIN : false;
         } else {
             return true;
         }
@@ -140,26 +140,26 @@ public class FenceBlock extends Block {
 
     @Environment(EnvType.CLIENT)
     @Override
-    public boolean shouldRenderFace(WorldView var1, BlockPos var2, Direction var3) {
+    public boolean shouldRenderFace(WorldView worldView, BlockPos blockPos, Direction direction) {
         return true;
     }
 
     @Override
-    public boolean use(World var1, BlockPos var2, BlockState var3, PlayerEntity var4, Direction var5, float var6, float var7, float var8) {
-        return var1.isClient ? true : LeadItem.attachLead(var4, var1, var2);
+    public boolean use(World world, BlockPos blockPos, BlockState blockState, PlayerEntity playerEntity, Direction direction, float f, float g, float h) {
+        return world.isClient ? true : LeadItem.attachLead(playerEntity, world, blockPos);
     }
 
     @Override
-    public int getMetadataFromState(BlockState var1) {
+    public int getMetadataFromState(BlockState blockState) {
         return 0;
     }
 
     @Override
-    public BlockState resolveVirtualProperties(BlockState var1, WorldView var2, BlockPos var3) {
-        return var1.set(NORTH, this.shouldConnectTo(var2, var3.north()))
-            .set(EAST, this.shouldConnectTo(var2, var3.east()))
-            .set(SOUTH, this.shouldConnectTo(var2, var3.south()))
-            .set(WEST, this.shouldConnectTo(var2, var3.west()));
+    public BlockState resolveVirtualProperties(BlockState blockState, WorldView worldView, BlockPos blockPos) {
+        return blockState.set(NORTH, this.shouldConnectTo(worldView, blockPos.north()))
+            .set(EAST, this.shouldConnectTo(worldView, blockPos.east()))
+            .set(SOUTH, this.shouldConnectTo(worldView, blockPos.south()))
+            .set(WEST, this.shouldConnectTo(worldView, blockPos.west()));
     }
 
     @Override

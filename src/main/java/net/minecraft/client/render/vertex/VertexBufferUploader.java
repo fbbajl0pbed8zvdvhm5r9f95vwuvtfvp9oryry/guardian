@@ -8,13 +8,13 @@ public class VertexBufferUploader extends BufferUploader {
     private VertexBuffer buffer = null;
 
     @Override
-    public void end(BufferBuilder var1) {
-        var1.clear();
-        this.buffer.upload(var1.getBuffer());
+    public void end(BufferBuilder bufferBuilder) {
+        bufferBuilder.clear();
+        this.buffer.upload(bufferBuilder.getBuffer());
     }
 
-    public void setBuffer(VertexBuffer var1) {
-        this.buffer = var1;
+    public void setBuffer(VertexBuffer vertexBuffer) {
+        this.buffer = vertexBuffer;
     }
 }
 

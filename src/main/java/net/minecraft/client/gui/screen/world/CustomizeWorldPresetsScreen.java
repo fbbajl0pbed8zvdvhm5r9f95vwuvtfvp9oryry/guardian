@@ -6,16 +6,21 @@ import net.fabricmc.api.EnvType;
 import net.fabricmc.api.Environment;
 import net.minecraft.client.gui.screen.Screen;
 import net.minecraft.client.gui.widget.ButtonWidget;
+import net.minecraft.client.gui.widget.ListWidget;
 import net.minecraft.client.gui.widget.TextFieldWidget;
+import net.minecraft.client.render.platform.GlStateManager;
+import net.minecraft.client.render.vertex.BufferBuilder;
+import net.minecraft.client.render.vertex.DefaultVertexFormat;
+import net.minecraft.client.render.vertex.Tesselator;
 import net.minecraft.client.resource.language.I18n;
 import net.minecraft.resource.Identifier;
-import net.minecraft.world.gen.chunk.OverworldGeneratorOptions__Builder;
+import net.minecraft.world.gen.chunk.OverworldGeneratorOptions;
 import org.lwjgl.input.Keyboard;
 
 @Environment(EnvType.CLIENT)
 public class CustomizeWorldPresetsScreen extends Screen {
-    private static final List PRESETS = Lists.newArrayList();
-    private CustomizeWorldPresetsScreen__PresetsWidget presets;
+    private static final List<CustomizeWorldPresetsScreen.CustomWorldPreset> PRESETS = Lists.newArrayList();
+    private CustomizeWorldPresetsScreen.PresetsWidget presets;
     private ButtonWidget usePresetButton;
     private TextFieldWidget presetField;
     private CustomizeWorldScreen parent;
@@ -23,8 +28,8 @@ public class CustomizeWorldPresetsScreen extends Screen {
     private String sharePresetText;
     private String presetListText;
 
-    public CustomizeWorldPresetsScreen(CustomizeWorldScreen var1) {
-        this.parent = var1;
+    public CustomizeWorldPresetsScreen(CustomizeWorldScreen customizeWorldScreen) {
+        this.parent = customizeWorldScreen;
     }
 
     @Override
@@ -35,7 +40,7 @@ public class CustomizeWorldPresetsScreen extends Screen {
         this.sharePresetText = I18n.translate("createWorld.customize.presets.share");
         this.presetListText = I18n.translate("createWorld.customize.presets.list");
         this.presetField = new TextFieldWidget(2, this.textRenderer, 50, 40, this.width - 100, 20);
-        this.presets = new CustomizeWorldPresetsScreen__PresetsWidget(this);
+        this.presets = new CustomizeWorldPresetsScreen.PresetsWidget();
         this.presetField.setMaxLength(2000);
         this.presetField.setText(this.parent.getOverworldGeneratorOptions());
         this.buttons
@@ -60,21 +65,21 @@ public class CustomizeWorldPresetsScreen extends Screen {
     }
 
     @Override
-    protected void mouseClicked(int var1, int var2, int var3) {
-        this.presetField.mouseClicked(var1, var2, var3);
-        super.mouseClicked(var1, var2, var3);
+    protected void mouseClicked(int i, int j, int k) {
+        this.presetField.mouseClicked(i, j, k);
+        super.mouseClicked(i, j, k);
     }
 
     @Override
-    protected void keyPressed(char var1, int var2) {
-        if (!this.presetField.keyPressed(var1, var2)) {
-            super.keyPressed(var1, var2);
+    protected void keyPressed(char c, int i) {
+        if (!this.presetField.keyPressed(c, i)) {
+            super.keyPressed(c, i);
         }
     }
 
     @Override
-    protected void buttonClicked(ButtonWidget var1) {
-        switch (var1.id) {
+    protected void buttonClicked(ButtonWidget buttonWidget) {
+        switch (buttonWidget.id) {
             case 0:
                 this.parent.selectOverworldGeneratorOptions(this.presetField.getText());
                 this.minecraft.openScreen(this.parent);
@@ -85,14 +90,14 @@ public class CustomizeWorldPresetsScreen extends Screen {
     }
 
     @Override
-    public void render(int var1, int var2, float var3) {
+    public void render(int i, int j, float f) {
         this.renderBackground();
-        this.presets.render(var1, var2, var3);
+        this.presets.render(i, j, f);
         this.drawCenteredString(this.textRenderer, this.title, this.width / 2, 8, 16777215);
         this.drawString(this.textRenderer, this.sharePresetText, 50, 30, 10526880);
         this.drawString(this.textRenderer, this.presetListText, 50, 70, 10526880);
         this.presetField.render();
-        super.render(var1, var2, var3);
+        super.render(i, j, f);
     }
 
     @Override
@@ -110,41 +115,120 @@ public class CustomizeWorldPresetsScreen extends Screen {
     }
 
     static {
-        OverworldGeneratorOptions__Builder var0 = OverworldGeneratorOptions__Builder.fromJson(
+        OverworldGeneratorOptions.Builder builder = OverworldGeneratorOptions.Builder.fromJson(
             "{ \"coordinateScale\":684.412, \"heightScale\":684.412, \"upperLimitScale\":512.0, \"lowerLimitScale\":512.0, \"depthNoiseScaleX\":200.0, \"depthNoiseScaleZ\":200.0, \"depthNoiseScaleExponent\":0.5, \"mainNoiseScaleX\":5000.0, \"mainNoiseScaleY\":1000.0, \"mainNoiseScaleZ\":5000.0, \"baseSize\":8.5, \"stretchY\":8.0, \"biomeDepthWeight\":2.0, \"biomeDepthOffset\":0.5, \"biomeScaleWeight\":2.0, \"biomeScaleOffset\":0.375, \"useCaves\":true, \"useDungeons\":true, \"dungeonChance\":8, \"useStrongholds\":true, \"useVillages\":true, \"useMineShafts\":true, \"useTemples\":true, \"useRavines\":true, \"useWaterLakes\":true, \"waterLakeChance\":4, \"useLavaLakes\":true, \"lavaLakeChance\":80, \"useLavaOceans\":false, \"seaLevel\":255 }"
         );
-        Identifier var1 = new Identifier("textures/gui/presets/water.png");
-        PRESETS.add(new CustomizeWorldPresetsScreen__CustomWorldPreset(I18n.translate("createWorld.customize.custom.preset.waterWorld"), var1, var0));
-        var0 = OverworldGeneratorOptions__Builder.fromJson(
+        Identifier identifier = new Identifier("textures/gui/presets/water.png");
+        PRESETS.add(new CustomizeWorldPresetsScreen.CustomWorldPreset(I18n.translate("createWorld.customize.custom.preset.waterWorld"), identifier, builder));
+        builder = OverworldGeneratorOptions.Builder.fromJson(
             "{\"coordinateScale\":3000.0, \"heightScale\":6000.0, \"upperLimitScale\":250.0, \"lowerLimitScale\":512.0, \"depthNoiseScaleX\":200.0, \"depthNoiseScaleZ\":200.0, \"depthNoiseScaleExponent\":0.5, \"mainNoiseScaleX\":80.0, \"mainNoiseScaleY\":160.0, \"mainNoiseScaleZ\":80.0, \"baseSize\":8.5, \"stretchY\":10.0, \"biomeDepthWeight\":1.0, \"biomeDepthOffset\":0.0, \"biomeScaleWeight\":1.0, \"biomeScaleOffset\":0.0, \"useCaves\":true, \"useDungeons\":true, \"dungeonChance\":8, \"useStrongholds\":true, \"useVillages\":true, \"useMineShafts\":true, \"useTemples\":true, \"useRavines\":true, \"useWaterLakes\":true, \"waterLakeChance\":4, \"useLavaLakes\":true, \"lavaLakeChance\":80, \"useLavaOceans\":false, \"seaLevel\":63 }"
         );
-        var1 = new Identifier("textures/gui/presets/isles.png");
-        PRESETS.add(new CustomizeWorldPresetsScreen__CustomWorldPreset(I18n.translate("createWorld.customize.custom.preset.isleLand"), var1, var0));
-        var0 = OverworldGeneratorOptions__Builder.fromJson(
+        identifier = new Identifier("textures/gui/presets/isles.png");
+        PRESETS.add(new CustomizeWorldPresetsScreen.CustomWorldPreset(I18n.translate("createWorld.customize.custom.preset.isleLand"), identifier, builder));
+        builder = OverworldGeneratorOptions.Builder.fromJson(
             "{\"coordinateScale\":684.412, \"heightScale\":684.412, \"upperLimitScale\":512.0, \"lowerLimitScale\":512.0, \"depthNoiseScaleX\":200.0, \"depthNoiseScaleZ\":200.0, \"depthNoiseScaleExponent\":0.5, \"mainNoiseScaleX\":5000.0, \"mainNoiseScaleY\":1000.0, \"mainNoiseScaleZ\":5000.0, \"baseSize\":8.5, \"stretchY\":5.0, \"biomeDepthWeight\":2.0, \"biomeDepthOffset\":1.0, \"biomeScaleWeight\":4.0, \"biomeScaleOffset\":1.0, \"useCaves\":true, \"useDungeons\":true, \"dungeonChance\":8, \"useStrongholds\":true, \"useVillages\":true, \"useMineShafts\":true, \"useTemples\":true, \"useRavines\":true, \"useWaterLakes\":true, \"waterLakeChance\":4, \"useLavaLakes\":true, \"lavaLakeChance\":80, \"useLavaOceans\":false, \"seaLevel\":63 }"
         );
-        var1 = new Identifier("textures/gui/presets/delight.png");
-        PRESETS.add(new CustomizeWorldPresetsScreen__CustomWorldPreset(I18n.translate("createWorld.customize.custom.preset.caveDelight"), var1, var0));
-        var0 = OverworldGeneratorOptions__Builder.fromJson(
+        identifier = new Identifier("textures/gui/presets/delight.png");
+        PRESETS.add(new CustomizeWorldPresetsScreen.CustomWorldPreset(I18n.translate("createWorld.customize.custom.preset.caveDelight"), identifier, builder));
+        builder = OverworldGeneratorOptions.Builder.fromJson(
             "{\"coordinateScale\":738.41864, \"heightScale\":157.69133, \"upperLimitScale\":801.4267, \"lowerLimitScale\":1254.1643, \"depthNoiseScaleX\":374.93652, \"depthNoiseScaleZ\":288.65228, \"depthNoiseScaleExponent\":1.2092624, \"mainNoiseScaleX\":1355.9908, \"mainNoiseScaleY\":745.5343, \"mainNoiseScaleZ\":1183.464, \"baseSize\":1.8758626, \"stretchY\":1.7137525, \"biomeDepthWeight\":1.7553768, \"biomeDepthOffset\":3.4701107, \"biomeScaleWeight\":1.0, \"biomeScaleOffset\":2.535211, \"useCaves\":true, \"useDungeons\":true, \"dungeonChance\":8, \"useStrongholds\":true, \"useVillages\":true, \"useMineShafts\":true, \"useTemples\":true, \"useRavines\":true, \"useWaterLakes\":true, \"waterLakeChance\":4, \"useLavaLakes\":true, \"lavaLakeChance\":80, \"useLavaOceans\":false, \"seaLevel\":63 }"
         );
-        var1 = new Identifier("textures/gui/presets/madness.png");
-        PRESETS.add(new CustomizeWorldPresetsScreen__CustomWorldPreset(I18n.translate("createWorld.customize.custom.preset.mountains"), var1, var0));
-        var0 = OverworldGeneratorOptions__Builder.fromJson(
+        identifier = new Identifier("textures/gui/presets/madness.png");
+        PRESETS.add(new CustomizeWorldPresetsScreen.CustomWorldPreset(I18n.translate("createWorld.customize.custom.preset.mountains"), identifier, builder));
+        builder = OverworldGeneratorOptions.Builder.fromJson(
             "{\"coordinateScale\":684.412, \"heightScale\":684.412, \"upperLimitScale\":512.0, \"lowerLimitScale\":512.0, \"depthNoiseScaleX\":200.0, \"depthNoiseScaleZ\":200.0, \"depthNoiseScaleExponent\":0.5, \"mainNoiseScaleX\":1000.0, \"mainNoiseScaleY\":3000.0, \"mainNoiseScaleZ\":1000.0, \"baseSize\":8.5, \"stretchY\":10.0, \"biomeDepthWeight\":1.0, \"biomeDepthOffset\":0.0, \"biomeScaleWeight\":1.0, \"biomeScaleOffset\":0.0, \"useCaves\":true, \"useDungeons\":true, \"dungeonChance\":8, \"useStrongholds\":true, \"useVillages\":true, \"useMineShafts\":true, \"useTemples\":true, \"useRavines\":true, \"useWaterLakes\":true, \"waterLakeChance\":4, \"useLavaLakes\":true, \"lavaLakeChance\":80, \"useLavaOceans\":false, \"seaLevel\":20 }"
         );
-        var1 = new Identifier("textures/gui/presets/drought.png");
-        PRESETS.add(new CustomizeWorldPresetsScreen__CustomWorldPreset(I18n.translate("createWorld.customize.custom.preset.drought"), var1, var0));
-        var0 = OverworldGeneratorOptions__Builder.fromJson(
+        identifier = new Identifier("textures/gui/presets/drought.png");
+        PRESETS.add(new CustomizeWorldPresetsScreen.CustomWorldPreset(I18n.translate("createWorld.customize.custom.preset.drought"), identifier, builder));
+        builder = OverworldGeneratorOptions.Builder.fromJson(
             "{\"coordinateScale\":684.412, \"heightScale\":684.412, \"upperLimitScale\":2.0, \"lowerLimitScale\":64.0, \"depthNoiseScaleX\":200.0, \"depthNoiseScaleZ\":200.0, \"depthNoiseScaleExponent\":0.5, \"mainNoiseScaleX\":80.0, \"mainNoiseScaleY\":160.0, \"mainNoiseScaleZ\":80.0, \"baseSize\":8.5, \"stretchY\":12.0, \"biomeDepthWeight\":1.0, \"biomeDepthOffset\":0.0, \"biomeScaleWeight\":1.0, \"biomeScaleOffset\":0.0, \"useCaves\":true, \"useDungeons\":true, \"dungeonChance\":8, \"useStrongholds\":true, \"useVillages\":true, \"useMineShafts\":true, \"useTemples\":true, \"useRavines\":true, \"useWaterLakes\":true, \"waterLakeChance\":4, \"useLavaLakes\":true, \"lavaLakeChance\":80, \"useLavaOceans\":false, \"seaLevel\":6 }"
         );
-        var1 = new Identifier("textures/gui/presets/chaos.png");
-        PRESETS.add(new CustomizeWorldPresetsScreen__CustomWorldPreset(I18n.translate("createWorld.customize.custom.preset.caveChaos"), var1, var0));
-        var0 = OverworldGeneratorOptions__Builder.fromJson(
+        identifier = new Identifier("textures/gui/presets/chaos.png");
+        PRESETS.add(new CustomizeWorldPresetsScreen.CustomWorldPreset(I18n.translate("createWorld.customize.custom.preset.caveChaos"), identifier, builder));
+        builder = OverworldGeneratorOptions.Builder.fromJson(
             "{\"coordinateScale\":684.412, \"heightScale\":684.412, \"upperLimitScale\":512.0, \"lowerLimitScale\":512.0, \"depthNoiseScaleX\":200.0, \"depthNoiseScaleZ\":200.0, \"depthNoiseScaleExponent\":0.5, \"mainNoiseScaleX\":80.0, \"mainNoiseScaleY\":160.0, \"mainNoiseScaleZ\":80.0, \"baseSize\":8.5, \"stretchY\":12.0, \"biomeDepthWeight\":1.0, \"biomeDepthOffset\":0.0, \"biomeScaleWeight\":1.0, \"biomeScaleOffset\":0.0, \"useCaves\":true, \"useDungeons\":true, \"dungeonChance\":8, \"useStrongholds\":true, \"useVillages\":true, \"useMineShafts\":true, \"useTemples\":true, \"useRavines\":true, \"useWaterLakes\":true, \"waterLakeChance\":4, \"useLavaLakes\":true, \"lavaLakeChance\":80, \"useLavaOceans\":true, \"seaLevel\":40 }"
         );
-        var1 = new Identifier("textures/gui/presets/luck.png");
-        PRESETS.add(new CustomizeWorldPresetsScreen__CustomWorldPreset(I18n.translate("createWorld.customize.custom.preset.goodLuck"), var1, var0));
+        identifier = new Identifier("textures/gui/presets/luck.png");
+        PRESETS.add(new CustomizeWorldPresetsScreen.CustomWorldPreset(I18n.translate("createWorld.customize.custom.preset.goodLuck"), identifier, builder));
+    }
+
+    @Environment(EnvType.CLIENT)
+    static class CustomWorldPreset {
+        public String name;
+        public Identifier iconLocation;
+        public OverworldGeneratorOptions.Builder generatorOptions;
+
+        public CustomWorldPreset(String string, Identifier identifier, OverworldGeneratorOptions.Builder builder) {
+            this.name = string;
+            this.iconLocation = identifier;
+            this.generatorOptions = builder;
+        }
+    }
+
+    @Environment(EnvType.CLIENT)
+    class PresetsWidget extends ListWidget {
+        public int selected = -1;
+
+        public PresetsWidget() {
+            super(
+                CustomizeWorldPresetsScreen.this.minecraft,
+                CustomizeWorldPresetsScreen.this.width,
+                CustomizeWorldPresetsScreen.this.height,
+                80,
+                CustomizeWorldPresetsScreen.this.height - 32,
+                38
+            );
+        }
+
+        @Override
+        protected int size() {
+            return CustomizeWorldPresetsScreen.PRESETS.size();
+        }
+
+        @Override
+        protected void entryClicked(int i, boolean bl, int j, int k) {
+            this.selected = i;
+            CustomizeWorldPresetsScreen.this.updateButtons();
+            CustomizeWorldPresetsScreen.this.presetField
+                .setText(CustomizeWorldPresetsScreen.PRESETS.get(CustomizeWorldPresetsScreen.this.presets.selected).generatorOptions.toString());
+        }
+
+        @Override
+        protected boolean isEntrySelected(int i) {
+            return i == this.selected;
+        }
+
+        @Override
+        protected void renderBackground() {
+        }
+
+        private void renderEntry(int i, int j, Identifier identifier) {
+            int k = i + 5;
+            int l = j;
+            CustomizeWorldPresetsScreen.this.drawHorizontalLine(k - 1, k + 32, l - 1, -2039584);
+            CustomizeWorldPresetsScreen.this.drawHorizontalLine(k - 1, k + 32, l + 32, -6250336);
+            CustomizeWorldPresetsScreen.this.drawVerticalLine(k - 1, l - 1, l + 32, -2039584);
+            CustomizeWorldPresetsScreen.this.drawVerticalLine(k + 32, l - 1, l + 32, -6250336);
+            GlStateManager.color4f(1.0F, 1.0F, 1.0F, 1.0F);
+            this.minecraft.getTextureManager().bind(identifier);
+            int m = 32;
+            int n = 32;
+            Tesselator tesselator = Tesselator.getInstance();
+            BufferBuilder bufferBuilder = tesselator.getBuffer();
+            bufferBuilder.begin(7, DefaultVertexFormat.POSITION_TEX);
+            bufferBuilder.vertex(k + 0, l + 32, 0.0).texture(0.0, 1.0).nextVertex();
+            bufferBuilder.vertex(k + 32, l + 32, 0.0).texture(1.0, 1.0).nextVertex();
+            bufferBuilder.vertex(k + 32, l + 0, 0.0).texture(1.0, 0.0).nextVertex();
+            bufferBuilder.vertex(k + 0, l + 0, 0.0).texture(0.0, 0.0).nextVertex();
+            tesselator.end();
+        }
+
+        @Override
+        protected void renderEntry(int i, int j, int k, int l, int m, int n) {
+            CustomizeWorldPresetsScreen.CustomWorldPreset customWorldPreset = CustomizeWorldPresetsScreen.PRESETS.get(i);
+            this.renderEntry(j, k, customWorldPreset.iconLocation);
+            CustomizeWorldPresetsScreen.this.textRenderer.draw(customWorldPreset.name, j + 32 + 10, k + 14, 16777215);
+        }
     }
 }
 

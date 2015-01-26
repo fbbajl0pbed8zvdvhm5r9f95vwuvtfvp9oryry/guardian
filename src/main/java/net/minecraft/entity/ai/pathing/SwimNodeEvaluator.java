@@ -3,15 +3,15 @@ package net.minecraft.entity.ai.pathing;
 import net.minecraft.block.Block;
 import net.minecraft.block.material.Material;
 import net.minecraft.entity.Entity;
-import net.minecraft.util.math.BlockPos__Mutable;
+import net.minecraft.util.math.BlockPos;
 import net.minecraft.util.math.Direction;
 import net.minecraft.util.math.MathHelper;
 import net.minecraft.world.WorldView;
 
 public class SwimNodeEvaluator extends NodeEvaluator {
     @Override
-    public void prepare(WorldView var1, Entity var2) {
-        super.prepare(var1, var2);
+    public void prepare(WorldView worldView, Entity entity) {
+        super.prepare(worldView, entity);
     }
 
     @Override
@@ -20,42 +20,44 @@ public class SwimNodeEvaluator extends NodeEvaluator {
     }
 
     @Override
-    public PathNode getStart(Entity var1) {
-        return this.getNode(MathHelper.floor(var1.getShape().minX), MathHelper.floor(var1.getShape().minY + 0.5), MathHelper.floor(var1.getShape().minZ));
+    public PathNode getStart(Entity entity) {
+        return this.getNode(MathHelper.floor(entity.getShape().minX), MathHelper.floor(entity.getShape().minY + 0.5), MathHelper.floor(entity.getShape().minZ));
     }
 
     @Override
-    public PathNode getTarget(Entity var1, double var2, double var4, double var6) {
-        return this.getNode(MathHelper.floor(var2 - var1.width / 2.0F), MathHelper.floor(var4 + 0.5), MathHelper.floor(var6 - var1.width / 2.0F));
+    public PathNode getTarget(Entity entity, double d, double e, double f) {
+        return this.getNode(MathHelper.floor(d - entity.width / 2.0F), MathHelper.floor(e + 0.5), MathHelper.floor(f - entity.width / 2.0F));
     }
 
     @Override
-    public int getNeighbors(PathNode[] var1, Entity var2, PathNode var3, PathNode var4, float var5) {
-        int var6 = 0;
+    public int getNeighbors(PathNode[] pathNodes, Entity entity, PathNode pathNode, PathNode pathNode2, float f) {
+        int i = 0;
 
-        for (Direction var10 : Direction.values()) {
-            PathNode var11 = this.getValidNode(var2, var3.x + var10.getOffsetX(), var3.y + var10.getOffsetY(), var3.z + var10.getOffsetZ());
-            if (var11 != null && !var11.visited && var11.distanceTo(var4) < var5) {
-                var1[var6++] = var11;
+        for (Direction direction : Direction.values()) {
+            PathNode pathNode3 = this.getValidNode(
+                entity, pathNode.x + direction.getOffsetX(), pathNode.y + direction.getOffsetY(), pathNode.z + direction.getOffsetZ()
+            );
+            if (pathNode3 != null && !pathNode3.visited && pathNode3.distanceTo(pathNode2) < f) {
+                pathNodes[i++] = pathNode3;
             }
         }
 
-        return var6;
+        return i;
     }
 
-    private PathNode getValidNode(Entity var1, int var2, int var3, int var4) {
-        int var5 = this.getBlockingType(var1, var2, var3, var4);
-        return var5 == -1 ? this.getNode(var2, var3, var4) : null;
+    private PathNode getValidNode(Entity entity, int i, int j, int k) {
+        int l = this.getBlockingType(entity, i, j, k);
+        return l == -1 ? this.getNode(i, j, k) : null;
     }
 
-    private int getBlockingType(Entity var1, int var2, int var3, int var4) {
-        BlockPos__Mutable var5 = new BlockPos__Mutable();
+    private int getBlockingType(Entity entity, int i, int j, int k) {
+        BlockPos.Mutable mutable = new BlockPos.Mutable();
 
-        for (int var6 = var2; var6 < var2 + this.entityWidth; var6++) {
-            for (int var7 = var3; var7 < var3 + this.entityHeight; var7++) {
-                for (int var8 = var4; var8 < var4 + this.entityDepth; var8++) {
-                    Block var9 = this.world.getBlockState(var5.set(var6, var7, var8)).getBlock();
-                    if (var9.getMaterial() != Material.WATER) {
+        for (int l = i; l < i + this.entityWidth; l++) {
+            for (int m = j; m < j + this.entityHeight; m++) {
+                for (int n = k; n < k + this.entityDepth; n++) {
+                    Block block = this.world.getBlockState(mutable.set(l, m, n)).getBlock();
+                    if (block.getMaterial() != Material.WATER) {
                         return 0;
                     }
                 }

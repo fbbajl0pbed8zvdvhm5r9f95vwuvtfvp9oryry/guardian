@@ -11,33 +11,33 @@ import net.minecraft.world.World;
 public class SnowShovelParticle extends Particle {
     float initialSize;
 
-    protected SnowShovelParticle(World var1, double var2, double var4, double var6, double var8, double var10, double var12) {
-        this(var1, var2, var4, var6, var8, var10, var12, 1.0F);
+    protected SnowShovelParticle(World world, double d, double e, double f, double g, double h, double i) {
+        this(world, d, e, f, g, h, i, 1.0F);
     }
 
-    protected SnowShovelParticle(World var1, double var2, double var4, double var6, double var8, double var10, double var12, float var14) {
-        super(var1, var2, var4, var6, var8, var10, var12);
+    protected SnowShovelParticle(World world, double d, double e, double f, double g, double h, double i, float j) {
+        super(world, d, e, f, g, h, i);
         this.velocityX *= 0.1F;
         this.velocityY *= 0.1F;
         this.velocityZ *= 0.1F;
-        this.velocityX += var8;
-        this.velocityY += var10;
-        this.velocityZ += var12;
+        this.velocityX += g;
+        this.velocityY += h;
+        this.velocityZ += i;
         this.red = this.green = this.blue = 1.0F - (float)(Math.random() * 0.3F);
         this.size *= 0.75F;
-        this.size *= var14;
+        this.size *= j;
         this.initialSize = this.size;
         this.lifetime = (int)(8.0 / (Math.random() * 0.8 + 0.2));
-        this.lifetime = (int)(this.lifetime * var14);
+        this.lifetime = (int)(this.lifetime * j);
         this.noClip = false;
     }
 
     @Override
-    public void render(BufferBuilder var1, Entity var2, float var3, float var4, float var5, float var6, float var7, float var8) {
-        float var9 = (this.age + var3) / this.lifetime * 32.0F;
-        var9 = MathHelper.clamp(var9, 0.0F, 1.0F);
-        this.size = this.initialSize * var9;
-        super.render(var1, var2, var3, var4, var5, var6, var7, var8);
+    public void render(BufferBuilder bufferBuilder, Entity entity, float f, float g, float h, float i, float j, float k) {
+        float l = (this.age + f) / this.lifetime * 32.0F;
+        l = MathHelper.clamp(l, 0.0F, 1.0F);
+        this.size = this.initialSize * l;
+        super.render(bufferBuilder, entity, f, g, h, i, j, k);
     }
 
     @Override
@@ -58,6 +58,14 @@ public class SnowShovelParticle extends Particle {
         if (this.onGround) {
             this.velocityX *= 0.7F;
             this.velocityZ *= 0.7F;
+        }
+    }
+
+    @Environment(EnvType.CLIENT)
+    public static class Factory implements ParticleFactory {
+        @Override
+        public Particle create(int i, World world, double d, double e, double f, double g, double h, double j, int... is) {
+            return new SnowShovelParticle(world, d, e, f, g, h, j);
         }
     }
 }

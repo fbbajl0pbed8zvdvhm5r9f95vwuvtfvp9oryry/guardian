@@ -1,10 +1,18 @@
 package net.minecraft.server.dedicated.gui;
 
+import com.mojang.util.QueueLogAppender;
 import java.awt.BorderLayout;
 import java.awt.Dimension;
 import java.awt.Font;
+import java.awt.event.ActionEvent;
+import java.awt.event.ActionListener;
+import java.awt.event.FocusAdapter;
+import java.awt.event.FocusEvent;
+import java.awt.event.WindowAdapter;
+import java.awt.event.WindowEvent;
 import javax.swing.JComponent;
 import javax.swing.JFrame;
+import javax.swing.JList;
 import javax.swing.JPanel;
 import javax.swing.JScrollBar;
 import javax.swing.JScrollPane;
@@ -18,6 +26,7 @@ import javax.swing.text.BadLocationException;
 import javax.swing.text.Document;
 import net.fabricmc.api.EnvType;
 import net.fabricmc.api.Environment;
+import net.minecraft.server.MinecraftServer;
 import net.minecraft.server.dedicated.DedicatedServer;
 import org.apache.logging.log4j.LogManager;
 import org.apache.logging.log4j.Logger;
@@ -28,85 +37,127 @@ public class DedicatedServerGui extends JComponent {
     private static final Logger LOGGER = LogManager.getLogger();
     private DedicatedServer server;
 
-    public static void create(DedicatedServer var0) {
+    public static void create(final DedicatedServer dedicatedServer) {
         try {
             UIManager.setLookAndFeel(UIManager.getSystemLookAndFeelClassName());
         } catch (Exception var3) {
         }
 
-        DedicatedServerGui var1 = new DedicatedServerGui(var0);
-        JFrame var2 = new JFrame("Minecraft server");
-        var2.add(var1);
-        var2.pack();
-        var2.setLocationRelativeTo(null);
-        var2.setVisible(true);
-        var2.addWindowListener(new DedicatedServerGui__02519014(var0));
+        DedicatedServerGui dedicatedServerGui = new DedicatedServerGui(dedicatedServer);
+        JFrame jFrame = new JFrame("Minecraft server");
+        jFrame.add(dedicatedServerGui);
+        jFrame.pack();
+        jFrame.setLocationRelativeTo(null);
+        jFrame.setVisible(true);
+        jFrame.addWindowListener(new WindowAdapter() {
+            @Override
+            public void windowClosing(WindowEvent windowEvent) {
+                dedicatedServer.stop();
+
+                while (!dedicatedServer.hasStopped()) {
+                    try {
+                        Thread.sleep(100L);
+                    } catch (InterruptedException interruptedException) {
+                        interruptedException.printStackTrace();
+                    }
+                }
+
+                System.exit(0);
+            }
+        });
     }
 
-    public DedicatedServerGui(DedicatedServer var1) {
-        this.server = var1;
+    public DedicatedServerGui(DedicatedServer dedicatedServer) {
+        this.server = dedicatedServer;
         this.setPreferredSize(new Dimension(854, 480));
         this.setLayout(new BorderLayout());
 
         try {
             this.add(this.createLogPanel(), "Center");
             this.add(this.createStatsPanel(), "West");
-        } catch (Exception var3) {
-            LOGGER.error("Couldn't build server GUI", var3);
+        } catch (Exception exception) {
+            LOGGER.error("Couldn't build server GUI", exception);
         }
     }
 
-    private JComponent createStatsPanel() {
-        JPanel var1 = new JPanel(new BorderLayout());
-        var1.add(new PlayerStatsGui(this.server), "North");
-        var1.add(this.createPlaysPanel(), "Center");
-        var1.setBorder(new TitledBorder(new EtchedBorder(), "Stats"));
-        return var1;
+    private JComponent createStatsPanel() throws Exception {
+        JPanel jPanel = new JPanel(new BorderLayout());
+        jPanel.add(new PlayerStatsGui(this.server), "North");
+        jPanel.add(this.createPlaysPanel(), "Center");
+        jPanel.setBorder(new TitledBorder(new EtchedBorder(), "Stats"));
+        return jPanel;
     }
 
-    private JComponent createPlaysPanel() {
-        PlayerListGui var1 = new PlayerListGui(this.server);
-        JScrollPane var2 = new JScrollPane(var1, 22, 30);
-        var2.setBorder(new TitledBorder(new EtchedBorder(), "Players"));
-        return var2;
+    private JComponent createPlaysPanel() throws Exception {
+        JList jList = new PlayerListGui(this.server);
+        JScrollPane jScrollPane = new JScrollPane(jList, 22, 30);
+        jScrollPane.setBorder(new TitledBorder(new EtchedBorder(), "Players"));
+        return jScrollPane;
     }
 
-    private JComponent createLogPanel() {
-        JPanel var1 = new JPanel(new BorderLayout());
-        JTextArea var2 = new JTextArea();
-        JScrollPane var3 = new JScrollPane(var2, 22, 30);
-        var2.setEditable(false);
-        var2.setFont(FONT_MONOSPACE);
-        JTextField var4 = new JTextField();
-        var4.addActionListener(new DedicatedServerGui__59009041(this, var4));
-        var2.addFocusListener(new DedicatedServerGui__78250670(this));
-        var1.add(var3, "Center");
-        var1.add(var4, "South");
-        var1.setBorder(new TitledBorder(new EtchedBorder(), "Log and chat"));
-        Thread var5 = new Thread(new DedicatedServerGui__52257322(this, var2, var3));
-        var5.setDaemon(true);
-        var5.start();
-        return var1;
+    private JComponent createLogPanel() throws Exception {
+        JPanel jPanel = new JPanel(new BorderLayout());
+        final JTextArea jTextArea = new JTextArea();
+        final JScrollPane jScrollPane = new JScrollPane(jTextArea, 22, 30);
+        jTextArea.setEditable(false);
+        jTextArea.setFont(FONT_MONOSPACE);
+        final JTextField jTextField = new JTextField();
+        jTextField.addActionListener(new ActionListener() {
+            @Override
+            public void actionPerformed(ActionEvent actionEvent) {
+                String string = jTextField.getText().trim();
+                if (string.length() > 0) {
+                    DedicatedServerGui.this.server.queueCommand(string, MinecraftServer.getInstance());
+                }
+
+                jTextField.setText("");
+            }
+        });
+        jTextArea.addFocusListener(new FocusAdapter() {
+            @Override
+            public void focusGained(FocusEvent focusEvent) {
+            }
+        });
+        jPanel.add(jScrollPane, "Center");
+        jPanel.add(jTextField, "South");
+        jPanel.setBorder(new TitledBorder(new EtchedBorder(), "Log and chat"));
+        Thread thread = new Thread(new Runnable() {
+            @Override
+            public void run() {
+                String string;
+                while ((string = QueueLogAppender.getNextLogEvent("ServerGuiConsole")) != null) {
+                    DedicatedServerGui.this.appendToConsole(jTextArea, jScrollPane, string);
+                }
+            }
+        });
+        thread.setDaemon(true);
+        thread.start();
+        return jPanel;
     }
 
-    public void appendToConsole(JTextArea var1, JScrollPane var2, String var3) {
+    public void appendToConsole(final JTextArea jTextArea, final JScrollPane jScrollPane, final String string) {
         if (!SwingUtilities.isEventDispatchThread()) {
-            SwingUtilities.invokeLater(new DedicatedServerGui__37176266(this, var1, var2, var3));
+            SwingUtilities.invokeLater(new Runnable() {
+                @Override
+                public void run() {
+                    DedicatedServerGui.this.appendToConsole(jTextArea, jScrollPane, string);
+                }
+            });
         } else {
-            Document var4 = var1.getDocument();
-            JScrollBar var5 = var2.getVerticalScrollBar();
-            boolean var6 = false;
-            if (var2.getViewport().getView() == var1) {
-                var6 = var5.getValue() + var5.getSize().getHeight() + FONT_MONOSPACE.getSize() * 4 > var5.getMaximum();
+            Document document = jTextArea.getDocument();
+            JScrollBar jScrollBar = jScrollPane.getVerticalScrollBar();
+            boolean bl = false;
+            if (jScrollPane.getViewport().getView() == jTextArea) {
+                bl = jScrollBar.getValue() + jScrollBar.getSize().getHeight() + FONT_MONOSPACE.getSize() * 4 > jScrollBar.getMaximum();
             }
 
             try {
-                var4.insertString(var4.getLength(), var3, null);
+                document.insertString(document.getLength(), string, null);
             } catch (BadLocationException var8) {
             }
 
-            if (var6) {
-                var5.setValue(Integer.MAX_VALUE);
+            if (bl) {
+                jScrollBar.setValue(Integer.MAX_VALUE);
             }
         }
     }

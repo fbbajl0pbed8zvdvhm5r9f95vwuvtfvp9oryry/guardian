@@ -8,19 +8,19 @@ import net.minecraft.entity.living.mob.monster.SpiderEntity;
 import net.minecraft.resource.Identifier;
 
 @Environment(EnvType.CLIENT)
-public class SpiderRenderer extends MobRenderer {
+public class SpiderRenderer<T extends SpiderEntity> extends MobRenderer<T> {
     private static final Identifier SPIDER_LOCATION = new Identifier("textures/entity/spider/spider.png");
 
-    public SpiderRenderer(EntityRenderDispatcher var1) {
-        super(var1, new SpiderModel(), 1.0F);
+    public SpiderRenderer(EntityRenderDispatcher entityRenderDispatcher) {
+        super(entityRenderDispatcher, new SpiderModel(), 1.0F);
         this.addLayer(new SpiderEyesLayer(this));
     }
 
-    protected float getDeathYaw(SpiderEntity var1) {
+    protected float getDeathYaw(T spiderEntity) {
         return 180.0F;
     }
 
-    protected Identifier getTextureLocation(SpiderEntity var1) {
+    protected Identifier getTextureLocation(T spiderEntity) {
         return SPIDER_LOCATION;
     }
 }

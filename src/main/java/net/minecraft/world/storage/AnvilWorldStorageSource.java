@@ -4,8 +4,8 @@ import com.google.common.collect.Lists;
 import java.io.DataInputStream;
 import java.io.DataOutputStream;
 import java.io.File;
+import java.io.FilenameFilter;
 import java.io.IOException;
-import java.util.ArrayList;
 import java.util.Collection;
 import java.util.Collections;
 import java.util.List;
@@ -19,7 +19,6 @@ import net.minecraft.world.biome.Biome;
 import net.minecraft.world.biome.source.BiomeSource;
 import net.minecraft.world.biome.source.FixedBiomeSource;
 import net.minecraft.world.chunk.storage.RegionChunkConverter;
-import net.minecraft.world.chunk.storage.RegionChunkConverter__RegionChunk;
 import net.minecraft.world.chunk.storage.RegionFile;
 import net.minecraft.world.chunk.storage.RegionIo;
 import net.minecraft.world.gen.WorldGeneratorType;
@@ -31,8 +30,8 @@ import org.apache.logging.log4j.Logger;
 public class AnvilWorldStorageSource extends AlphaWorldStorageSource {
     private static final Logger LOGGER = LogManager.getLogger();
 
-    public AnvilWorldStorageSource(File var1) {
-        super(var1);
+    public AnvilWorldStorageSource(File file) {
+        super(file);
     }
 
     @Environment(EnvType.CLIENT)
@@ -43,33 +42,40 @@ public class AnvilWorldStorageSource extends AlphaWorldStorageSource {
 
     @Environment(EnvType.CLIENT)
     @Override
-    public List getAll() {
+    public List<WorldSaveInfo> getAll() throws WorldStorageException {
         if (this.dir != null && this.dir.exists() && this.dir.isDirectory()) {
-            ArrayList var1 = Lists.newArrayList();
-            File[] var2 = this.dir.listFiles();
+            List<WorldSaveInfo> list = Lists.newArrayList();
+            File[] files = this.dir.listFiles();
 
-            for (File var6 : var2) {
-                if (var6.isDirectory()) {
-                    String var7 = var6.getName();
-                    WorldData var8 = this.getData(var7);
-                    if (var8 != null && (var8.getVersion() == 19132 || var8.getVersion() == 19133)) {
-                        boolean var9 = var8.getVersion() != this.getVersion();
-                        String var10 = var8.getName();
-                        if (StringUtils.isEmpty(var10)) {
-                            var10 = var7;
+            for (File file : files) {
+                if (file.isDirectory()) {
+                    String string = file.getName();
+                    WorldData worldData = this.getData(string);
+                    if (worldData != null && (worldData.getVersion() == 19132 || worldData.getVersion() == 19133)) {
+                        boolean bl = worldData.getVersion() != this.getVersion();
+                        String string2 = worldData.getName();
+                        if (StringUtils.isEmpty(string2)) {
+                            string2 = string;
                         }
 
-                        long var11 = 0L;
-                        var1.add(
+                        long l = 0L;
+                        list.add(
                             new WorldSaveInfo(
-                                var7, var10, var8.getLastPlayed(), var11, var8.getDefaultGamemode(), var9, var8.isHardcore(), var8.allowCommands()
+                                string,
+                                string2,
+                                worldData.getLastPlayed(),
+                                l,
+                                worldData.getDefaultGamemode(),
+                                bl,
+                                worldData.isHardcore(),
+                                worldData.allowCommands()
                             )
                         );
                     }
                 }
             }
 
-            return var1;
+            return list;
         } else {
             throw new WorldStorageException("Unable to read or access folder where game worlds are saved!");
         }
@@ -85,139 +91,144 @@ public class AnvilWorldStorageSource extends AlphaWorldStorageSource {
     }
 
     @Override
-    public WorldStorage get(String var1, boolean var2) {
-        return new AnvilWorldStorage(this.dir, var1, var2);
+    public WorldStorage get(String string, boolean bl) {
+        return new AnvilWorldStorage(this.dir, string, bl);
     }
 
     @Override
-    public boolean needsConversion(String var1) {
-        WorldData var2 = this.getData(var1);
-        return var2 != null && var2.getVersion() != this.getVersion();
+    public boolean needsConversion(String string) {
+        WorldData worldData = this.getData(string);
+        return worldData != null && worldData.getVersion() != this.getVersion();
     }
 
     @Environment(EnvType.CLIENT)
     @Override
-    public boolean isConvertible(String var1) {
-        WorldData var2 = this.getData(var1);
-        return var2 != null && var2.getVersion() == 19132;
+    public boolean isConvertible(String string) {
+        WorldData worldData = this.getData(string);
+        return worldData != null && worldData.getVersion() == 19132;
     }
 
     @Override
-    public boolean convert(String var1, ProgressListener var2) {
-        var2.progressStagePercentage(0);
-        ArrayList var3 = Lists.newArrayList();
-        ArrayList var4 = Lists.newArrayList();
-        ArrayList var5 = Lists.newArrayList();
-        File var6 = new File(this.dir, var1);
-        File var7 = new File(var6, "DIM-1");
-        File var8 = new File(var6, "DIM1");
+    public boolean convert(String string, ProgressListener progressListener) {
+        progressListener.progressStagePercentage(0);
+        List<File> list = Lists.newArrayList();
+        List<File> list2 = Lists.newArrayList();
+        List<File> list3 = Lists.newArrayList();
+        File file = new File(this.dir, string);
+        File file2 = new File(file, "DIM-1");
+        File file3 = new File(file, "DIM1");
         LOGGER.info("Scanning folders...");
-        this.collectRegionFiles(var6, var3);
-        if (var7.exists()) {
-            this.collectRegionFiles(var7, var4);
+        this.collectRegionFiles(file, list);
+        if (file2.exists()) {
+            this.collectRegionFiles(file2, list2);
         }
 
-        if (var8.exists()) {
-            this.collectRegionFiles(var8, var5);
+        if (file3.exists()) {
+            this.collectRegionFiles(file3, list3);
         }
 
-        int var9 = var3.size() + var4.size() + var5.size();
-        LOGGER.info("Total conversion count is " + var9);
-        WorldData var10 = this.getData(var1);
-        BiomeSource var11 = null;
-        if (var10.getGeneratorType() == WorldGeneratorType.FLAT) {
-            var11 = new FixedBiomeSource(Biome.PLAINS, 0.5F);
+        int i = list.size() + list2.size() + list3.size();
+        LOGGER.info("Total conversion count is " + i);
+        WorldData worldData = this.getData(string);
+        BiomeSource biomeSource = null;
+        if (worldData.getGeneratorType() == WorldGeneratorType.FLAT) {
+            biomeSource = new FixedBiomeSource(Biome.PLAINS, 0.5F);
         } else {
-            var11 = new BiomeSource(var10.getSeed(), var10.getGeneratorType(), var10.getGeneratorOptions());
+            biomeSource = new BiomeSource(worldData.getSeed(), worldData.getGeneratorType(), worldData.getGeneratorOptions());
         }
 
-        this.convertRegionsToAnvil(new File(var6, "region"), var3, var11, 0, var9, var2);
-        this.convertRegionsToAnvil(new File(var7, "region"), var4, new FixedBiomeSource(Biome.HELL, 0.0F), var3.size(), var9, var2);
-        this.convertRegionsToAnvil(new File(var8, "region"), var5, new FixedBiomeSource(Biome.THE_END, 0.0F), var3.size() + var4.size(), var9, var2);
-        var10.setVersion(19133);
-        if (var10.getGeneratorType() == WorldGeneratorType.DEFAULT_1_1) {
-            var10.setGeneratorType(WorldGeneratorType.DEFAULT);
+        this.convertRegionsToAnvil(new File(file, "region"), list, biomeSource, 0, i, progressListener);
+        this.convertRegionsToAnvil(new File(file2, "region"), list2, new FixedBiomeSource(Biome.HELL, 0.0F), list.size(), i, progressListener);
+        this.convertRegionsToAnvil(new File(file3, "region"), list3, new FixedBiomeSource(Biome.THE_END, 0.0F), list.size() + list2.size(), i, progressListener);
+        worldData.setVersion(19133);
+        if (worldData.getGeneratorType() == WorldGeneratorType.DEFAULT_1_1) {
+            worldData.setGeneratorType(WorldGeneratorType.DEFAULT);
         }
 
-        this.createRegionDataBackup(var1);
-        WorldStorage var12 = this.get(var1, false);
-        var12.saveData(var10);
+        this.createRegionDataBackup(string);
+        WorldStorage worldStorage = this.get(string, false);
+        worldStorage.saveData(worldData);
         return true;
     }
 
-    private void createRegionDataBackup(String var1) {
-        File var2 = new File(this.dir, var1);
-        if (!var2.exists()) {
+    private void createRegionDataBackup(String string) {
+        File file = new File(this.dir, string);
+        if (!file.exists()) {
             LOGGER.warn("Unable to create level.dat_mcr backup");
         } else {
-            File var3 = new File(var2, "level.dat");
-            if (!var3.exists()) {
+            File file2 = new File(file, "level.dat");
+            if (!file2.exists()) {
                 LOGGER.warn("Unable to create level.dat_mcr backup");
             } else {
-                File var4 = new File(var2, "level.dat_mcr");
-                if (!var3.renameTo(var4)) {
+                File file3 = new File(file, "level.dat_mcr");
+                if (!file2.renameTo(file3)) {
                     LOGGER.warn("Unable to create level.dat_mcr backup");
                 }
             }
         }
     }
 
-    private void convertRegionsToAnvil(File var1, Iterable var2, BiomeSource var3, int var4, int var5, ProgressListener var6) {
-        for (File var8 : var2) {
-            this.convertRegionToAnvil(var1, var8, var3, var4, var5, var6);
-            var4++;
-            int var9 = (int)Math.round(100.0 * var4 / var5);
-            var6.progressStagePercentage(var9);
+    private void convertRegionsToAnvil(File file, Iterable<File> iterable, BiomeSource biomeSource, int i, int j, ProgressListener progressListener) {
+        for (File file2 : iterable) {
+            this.convertRegionToAnvil(file, file2, biomeSource, i, j, progressListener);
+            i++;
+            int k = (int)Math.round(100.0 * i / j);
+            progressListener.progressStagePercentage(k);
         }
     }
 
-    private void convertRegionToAnvil(File var1, File var2, BiomeSource var3, int var4, int var5, ProgressListener var6) {
+    private void convertRegionToAnvil(File file, File file2, BiomeSource biomeSource, int i, int j, ProgressListener progressListener) {
         try {
-            String var7 = var2.getName();
-            RegionFile var8 = new RegionFile(var2);
-            RegionFile var9 = new RegionFile(new File(var1, var7.substring(0, var7.length() - ".mcr".length()) + ".mca"));
+            String string = file2.getName();
+            RegionFile regionFile = new RegionFile(file2);
+            RegionFile regionFile2 = new RegionFile(new File(file, string.substring(0, string.length() - ".mcr".length()) + ".mca"));
 
-            for (int var10 = 0; var10 < 32; var10++) {
-                for (int var11 = 0; var11 < 32; var11++) {
-                    if (var8.hasChunkData(var10, var11) && !var9.hasChunkData(var10, var11)) {
-                        DataInputStream var12 = var8.getChunkInputStream(var10, var11);
-                        if (var12 == null) {
+            for (int k = 0; k < 32; k++) {
+                for (int l = 0; l < 32; l++) {
+                    if (regionFile.hasChunkData(k, l) && !regionFile2.hasChunkData(k, l)) {
+                        DataInputStream dataInputStream = regionFile.getChunkInputStream(k, l);
+                        if (dataInputStream == null) {
                             LOGGER.warn("Failed to fetch input stream");
                         } else {
-                            NbtCompound var13 = NbtIo.read(var12);
-                            var12.close();
-                            NbtCompound var14 = var13.getCompound("Level");
-                            RegionChunkConverter__RegionChunk var15 = RegionChunkConverter.loadChunk(var14);
-                            NbtCompound var16 = new NbtCompound();
-                            NbtCompound var17 = new NbtCompound();
-                            var16.put("Level", var17);
-                            RegionChunkConverter.convertChunkToAnvil(var15, var17, var3);
-                            DataOutputStream var18 = var9.getChunkOutputStream(var10, var11);
-                            NbtIo.write(var16, var18);
-                            var18.close();
+                            NbtCompound nbtCompound = NbtIo.read(dataInputStream);
+                            dataInputStream.close();
+                            NbtCompound nbtCompound2 = nbtCompound.getCompound("Level");
+                            RegionChunkConverter.RegionChunk regionChunk = RegionChunkConverter.loadChunk(nbtCompound2);
+                            NbtCompound nbtCompound3 = new NbtCompound();
+                            NbtCompound nbtCompound4 = new NbtCompound();
+                            nbtCompound3.put("Level", nbtCompound4);
+                            RegionChunkConverter.convertChunkToAnvil(regionChunk, nbtCompound4, biomeSource);
+                            DataOutputStream dataOutputStream = regionFile2.getChunkOutputStream(k, l);
+                            NbtIo.write(nbtCompound3, dataOutputStream);
+                            dataOutputStream.close();
                         }
                     }
                 }
 
-                int var20 = (int)Math.round(100.0 * (var4 * 1024) / (var5 * 1024));
-                int var21 = (int)Math.round(100.0 * ((var10 + 1) * 32 + var4 * 1024) / (var5 * 1024));
-                if (var21 > var20) {
-                    var6.progressStagePercentage(var21);
+                int m = (int)Math.round(100.0 * (i * 1024) / (j * 1024));
+                int n = (int)Math.round(100.0 * ((k + 1) * 32 + i * 1024) / (j * 1024));
+                if (n > m) {
+                    progressListener.progressStagePercentage(n);
                 }
             }
 
-            var8.close();
-            var9.close();
-        } catch (IOException var19) {
-            var19.printStackTrace();
+            regionFile.close();
+            regionFile2.close();
+        } catch (IOException iOException) {
+            iOException.printStackTrace();
         }
     }
 
-    private void collectRegionFiles(File var1, Collection var2) {
-        File var3 = new File(var1, "region");
-        File[] var4 = var3.listFiles(new AnvilWorldStorageSource__47732632(this));
-        if (var4 != null) {
-            Collections.addAll(var2, var4);
+    private void collectRegionFiles(File file, Collection<File> collection) {
+        File file2 = new File(file, "region");
+        File[] files = file2.listFiles(new FilenameFilter() {
+            @Override
+            public boolean accept(File file, String string) {
+                return string.endsWith(".mcr");
+            }
+        });
+        if (files != null) {
+            Collections.addAll(collection, files);
         }
     }
 }

@@ -7,15 +7,15 @@ import net.minecraft.block.Block;
 import net.minecraft.block.Blocks;
 import net.minecraft.block.StonebrickBlock;
 import net.minecraft.item.DyeColor;
-import net.minecraft.item.FishItem__Type;
+import net.minecraft.item.FishItem;
 import net.minecraft.item.Item;
 import net.minecraft.item.ItemStack;
 import net.minecraft.item.Items;
 
 public class SmeltingManager {
     private static final SmeltingManager INSTANCE = new SmeltingManager();
-    private Map recipes = Maps.newHashMap();
-    private Map xpResults = Maps.newHashMap();
+    private Map<ItemStack, ItemStack> recipes = Maps.newHashMap();
+    private Map<ItemStack, Float> xpResults = Maps.newHashMap();
 
     public static SmeltingManager getInstance() {
         return INSTANCE;
@@ -45,9 +45,9 @@ public class SmeltingManager {
         this.register(Blocks.NETHERRACK, new ItemStack(Items.NETHERBRICK), 0.1F);
         this.register(new ItemStack(Blocks.SPONGE, 1, 1), new ItemStack(Blocks.SPONGE, 1, 0), 0.15F);
 
-        for (FishItem__Type var4 : FishItem__Type.values()) {
-            if (var4.canBeCooked()) {
-                this.register(new ItemStack(Items.FISH, 1, var4.getId()), new ItemStack(Items.COOKED_FISH, 1, var4.getId()), 0.35F);
+        for (FishItem.Type type : FishItem.Type.values()) {
+            if (type.canBeCooked()) {
+                this.register(new ItemStack(Items.FISH, 1, type.getId()), new ItemStack(Items.COOKED_FISH, 1, type.getId()), 0.35F);
             }
         }
 
@@ -57,41 +57,41 @@ public class SmeltingManager {
         this.register(Blocks.QUARTZ_ORE, new ItemStack(Items.QUARTZ), 0.2F);
     }
 
-    public void register(Block var1, ItemStack var2, float var3) {
-        this.register(Item.byBlock(var1), var2, var3);
+    public void register(Block block, ItemStack itemStack, float f) {
+        this.register(Item.byBlock(block), itemStack, f);
     }
 
-    public void register(Item var1, ItemStack var2, float var3) {
-        this.register(new ItemStack(var1, 1, 32767), var2, var3);
+    public void register(Item item, ItemStack itemStack, float f) {
+        this.register(new ItemStack(item, 1, 32767), itemStack, f);
     }
 
-    public void register(ItemStack var1, ItemStack var2, float var3) {
-        this.recipes.put(var1, var2);
-        this.xpResults.put(var2, var3);
+    public void register(ItemStack itemStack, ItemStack itemStack2, float f) {
+        this.recipes.put(itemStack, itemStack2);
+        this.xpResults.put(itemStack2, f);
     }
 
-    public ItemStack getResult(ItemStack var1) {
-        for (Entry var3 : this.recipes.entrySet()) {
-            if (this.matchesInput(var1, (ItemStack)var3.getKey())) {
-                return (ItemStack)var3.getValue();
+    public ItemStack getResult(ItemStack itemStack) {
+        for (Entry<ItemStack, ItemStack> entry : this.recipes.entrySet()) {
+            if (this.matchesInput(itemStack, entry.getKey())) {
+                return entry.getValue();
             }
         }
 
         return null;
     }
 
-    private boolean matchesInput(ItemStack var1, ItemStack var2) {
-        return var2.getItem() == var1.getItem() && (var2.getMetadata() == 32767 || var2.getMetadata() == var1.getMetadata());
+    private boolean matchesInput(ItemStack itemStack, ItemStack itemStack2) {
+        return itemStack2.getItem() == itemStack.getItem() && (itemStack2.getMetadata() == 32767 || itemStack2.getMetadata() == itemStack.getMetadata());
     }
 
-    public Map getRecipes() {
+    public Map<ItemStack, ItemStack> getRecipes() {
         return this.recipes;
     }
 
-    public float getXp(ItemStack var1) {
-        for (Entry var3 : this.xpResults.entrySet()) {
-            if (this.matchesInput(var1, (ItemStack)var3.getKey())) {
-                return (Float)var3.getValue();
+    public float getXp(ItemStack itemStack) {
+        for (Entry<ItemStack, Float> entry : this.xpResults.entrySet()) {
+            if (this.matchesInput(itemStack, entry.getKey())) {
+                return entry.getValue();
             }
         }
 

@@ -15,25 +15,24 @@ public class FrustumCuller implements Culler {
         this(Frustum.getInstance());
     }
 
-    public FrustumCuller(FrustumData var1) {
-        this.frustum = var1;
+    public FrustumCuller(FrustumData frustumData) {
+        this.frustum = frustumData;
     }
 
     @Override
-    public void prepare(double var1, double var3, double var5) {
-        this.offsetX = var1;
-        this.offsetY = var3;
-        this.offsetZ = var5;
+    public void prepare(double d, double e, double f) {
+        this.offsetX = d;
+        this.offsetY = e;
+        this.offsetZ = f;
     }
 
-    public boolean isVisible(double var1, double var3, double var5, double var7, double var9, double var11) {
-        return this.frustum
-            .contains(var1 - this.offsetX, var3 - this.offsetY, var5 - this.offsetZ, var7 - this.offsetX, var9 - this.offsetY, var11 - this.offsetZ);
+    public boolean isVisible(double d, double e, double f, double g, double h, double i) {
+        return this.frustum.contains(d - this.offsetX, e - this.offsetY, f - this.offsetZ, g - this.offsetX, h - this.offsetY, i - this.offsetZ);
     }
 
     @Override
-    public boolean isVisible(Box var1) {
-        return this.isVisible(var1.minX, var1.minY, var1.minZ, var1.maxX, var1.maxY, var1.maxZ);
+    public boolean isVisible(Box box) {
+        return this.isVisible(box.minX, box.minY, box.minZ, box.maxX, box.maxY, box.maxZ);
     }
 }
 

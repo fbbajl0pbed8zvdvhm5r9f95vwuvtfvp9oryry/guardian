@@ -3,65 +3,65 @@ package net.minecraft.block.state.property;
 import com.google.common.collect.ImmutableSet;
 import com.google.common.collect.Sets;
 import java.util.Collection;
-import java.util.HashSet;
+import java.util.Set;
 
-public class IntegerProperty extends AbstractProperty {
-    private final ImmutableSet values;
+public class IntegerProperty extends AbstractProperty<Integer> {
+    private final ImmutableSet<Integer> values;
 
-    protected IntegerProperty(String var1, int var2, int var3) {
-        super(var1, Integer.class);
-        if (var2 < 0) {
-            throw new IllegalArgumentException("Min value of " + var1 + " must be 0 or greater");
+    protected IntegerProperty(String string, int i, int j) {
+        super(string, Integer.class);
+        if (i < 0) {
+            throw new IllegalArgumentException("Min value of " + string + " must be 0 or greater");
         }
 
-        if (var3 <= var2) {
-            throw new IllegalArgumentException("Max value of " + var1 + " must be greater than min (" + var2 + ")");
+        if (j <= i) {
+            throw new IllegalArgumentException("Max value of " + string + " must be greater than min (" + i + ")");
         }
 
-        HashSet var4 = Sets.newHashSet();
+        Set<Integer> set = Sets.newHashSet();
 
-        for (int var5 = var2; var5 <= var3; var5++) {
-            var4.add(var5);
+        for (int k = i; k <= j; k++) {
+            set.add(k);
         }
 
-        this.values = ImmutableSet.copyOf(var4);
+        this.values = ImmutableSet.copyOf(set);
     }
 
     @Override
-    public Collection values() {
+    public Collection<Integer> values() {
         return this.values;
     }
 
     @Override
-    public boolean equals(Object var1) {
-        if (this == var1) {
+    public boolean equals(Object object) {
+        if (this == object) {
             return true;
         }
 
-        if (var1 == null || this.getClass() != var1.getClass()) {
+        if (object == null || this.getClass() != object.getClass()) {
             return false;
         }
 
-        if (!super.equals(var1)) {
+        if (!super.equals(object)) {
             return false;
         }
 
-        IntegerProperty var2 = (IntegerProperty)var1;
-        return this.values.equals(var2.values);
+        IntegerProperty integerProperty = (IntegerProperty)object;
+        return this.values.equals(integerProperty.values);
     }
 
     @Override
     public int hashCode() {
-        int var1 = super.hashCode();
-        return 31 * var1 + this.values.hashCode();
+        int i = super.hashCode();
+        return 31 * i + this.values.hashCode();
     }
 
-    public static IntegerProperty of(String var0, int var1, int var2) {
-        return new IntegerProperty(var0, var1, var2);
+    public static IntegerProperty of(String string, int i, int j) {
+        return new IntegerProperty(string, i, j);
     }
 
-    public String getName(Integer var1) {
-        return var1.toString();
+    public String getName(Integer integer) {
+        return integer.toString();
     }
 }
 

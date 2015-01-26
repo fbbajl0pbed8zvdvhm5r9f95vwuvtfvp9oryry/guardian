@@ -9,60 +9,60 @@ import net.minecraft.item.ItemStack;
 public class HopperMenu extends InventoryMenu {
     private final Inventory inventory;
 
-    public HopperMenu(PlayerInventory var1, Inventory var2, PlayerEntity var3) {
-        this.inventory = var2;
-        var2.onOpen(var3);
-        byte var4 = 51;
+    public HopperMenu(PlayerInventory playerInventory, Inventory inventory, PlayerEntity playerEntity) {
+        this.inventory = inventory;
+        inventory.onOpen(playerEntity);
+        int i = 51;
 
-        for (int var5 = 0; var5 < var2.getSize(); var5++) {
-            this.addSlot(new InventorySlot(var2, var5, 44 + var5 * 18, 20));
+        for (int j = 0; j < inventory.getSize(); j++) {
+            this.addSlot(new InventorySlot(inventory, j, 44 + j * 18, 20));
         }
 
-        for (int var7 = 0; var7 < 3; var7++) {
-            for (int var6 = 0; var6 < 9; var6++) {
-                this.addSlot(new InventorySlot(var1, var6 + var7 * 9 + 9, 8 + var6 * 18, var7 * 18 + var4));
+        for (int k = 0; k < 3; k++) {
+            for (int l = 0; l < 9; l++) {
+                this.addSlot(new InventorySlot(playerInventory, l + k * 9 + 9, 8 + l * 18, k * 18 + i));
             }
         }
 
-        for (int var8 = 0; var8 < 9; var8++) {
-            this.addSlot(new InventorySlot(var1, var8, 8 + var8 * 18, 58 + var4));
+        for (int m = 0; m < 9; m++) {
+            this.addSlot(new InventorySlot(playerInventory, m, 8 + m * 18, 58 + i));
         }
     }
 
     @Override
-    public boolean isValid(PlayerEntity var1) {
-        return this.inventory.isValid(var1);
+    public boolean isValid(PlayerEntity playerEntity) {
+        return this.inventory.isValid(playerEntity);
     }
 
     @Override
-    public ItemStack quickMoveItem(PlayerEntity var1, int var2) {
-        ItemStack var3 = null;
-        InventorySlot var4 = (InventorySlot)this.slots.get(var2);
-        if (var4 != null && var4.hasItem()) {
-            ItemStack var5 = var4.getItem();
-            var3 = var5.copy();
-            if (var2 < this.inventory.getSize()) {
-                if (!this.moveItem(var5, this.inventory.getSize(), this.slots.size(), true)) {
+    public ItemStack quickMoveItem(PlayerEntity playerEntity, int i) {
+        ItemStack itemStack = null;
+        InventorySlot inventorySlot = this.slots.get(i);
+        if (inventorySlot != null && inventorySlot.hasItem()) {
+            ItemStack itemStack2 = inventorySlot.getItem();
+            itemStack = itemStack2.copy();
+            if (i < this.inventory.getSize()) {
+                if (!this.moveItem(itemStack2, this.inventory.getSize(), this.slots.size(), true)) {
                     return null;
                 }
-            } else if (!this.moveItem(var5, 0, this.inventory.getSize(), false)) {
+            } else if (!this.moveItem(itemStack2, 0, this.inventory.getSize(), false)) {
                 return null;
             }
 
-            if (var5.size == 0) {
-                var4.setItem(null);
+            if (itemStack2.size == 0) {
+                inventorySlot.setItem(null);
             } else {
-                var4.markDirty();
+                inventorySlot.markDirty();
             }
         }
 
-        return var3;
+        return itemStack;
     }
 
     @Override
-    public void close(PlayerEntity var1) {
-        super.close(var1);
-        this.inventory.onClose(var1);
+    public void close(PlayerEntity playerEntity) {
+        super.close(playerEntity);
+        this.inventory.onClose(playerEntity);
     }
 }
 

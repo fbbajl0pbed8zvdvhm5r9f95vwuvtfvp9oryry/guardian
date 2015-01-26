@@ -2,6 +2,7 @@ package net.minecraft.client.render.entity;
 
 import net.fabricmc.api.EnvType;
 import net.fabricmc.api.Environment;
+import net.minecraft.client.render.model.block.ModelTransformations;
 import net.minecraft.client.render.platform.GlStateManager;
 import net.minecraft.client.render.texture.TextureAtlas;
 import net.minecraft.entity.Entity;
@@ -10,37 +11,37 @@ import net.minecraft.item.ItemStack;
 import net.minecraft.resource.Identifier;
 
 @Environment(EnvType.CLIENT)
-public class ItemSpriteRenderer extends EntityRenderer {
+public class ItemSpriteRenderer<T extends Entity> extends EntityRenderer<T> {
     protected final Item item;
     private final ItemRenderer itemRenderer;
 
-    public ItemSpriteRenderer(EntityRenderDispatcher var1, Item var2, ItemRenderer var3) {
-        super(var1);
-        this.item = var2;
-        this.itemRenderer = var3;
+    public ItemSpriteRenderer(EntityRenderDispatcher entityRenderDispatcher, Item item, ItemRenderer itemRenderer) {
+        super(entityRenderDispatcher);
+        this.item = item;
+        this.itemRenderer = itemRenderer;
     }
 
     @Override
-    public void render(Entity var1, double var2, double var4, double var6, float var8, float var9) {
+    public void render(T entity, double d, double e, double f, float g, float h) {
         GlStateManager.pushMatrix();
-        GlStateManager.translatef((float)var2, (float)var4, (float)var6);
+        GlStateManager.translatef((float)d, (float)e, (float)f);
         GlStateManager.enableRescaleNormal();
         GlStateManager.scalef(0.5F, 0.5F, 0.5F);
         GlStateManager.rotatef(-this.dispatcher.cameraYaw, 0.0F, 1.0F, 0.0F);
         GlStateManager.rotatef(this.dispatcher.cameraPitch, 1.0F, 0.0F, 0.0F);
         this.bindTexture(TextureAtlas.BLOCKS_LOCATION);
-        this.itemRenderer.renderItemInHand(this.asItem(var1));
+        this.itemRenderer.renderItemInHand(this.asItem(entity), ModelTransformations.Type.GROUND);
         GlStateManager.disableRescaleNormal();
         GlStateManager.popMatrix();
-        super.render(var1, var2, var4, var6, var8, var9);
+        super.render(entity, d, e, f, g, h);
     }
 
-    public ItemStack asItem(Entity var1) {
+    public ItemStack asItem(T entity) {
         return new ItemStack(this.item, 1, 0);
     }
 
     @Override
-    protected Identifier getTextureLocation(Entity var1) {
+    protected Identifier getTextureLocation(Entity entity) {
         return TextureAtlas.BLOCKS_LOCATION;
     }
 }

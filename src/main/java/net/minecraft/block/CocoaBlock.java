@@ -29,21 +29,21 @@ public class CocoaBlock extends HorizontalFacingBlock implements Fertilizable {
     }
 
     @Override
-    public void tick(World var1, BlockPos var2, BlockState var3, Random var4) {
-        if (!this.isSupported(var1, var2, var3)) {
-            this.breakCocao(var1, var2, var3);
-        } else if (var1.random.nextInt(5) == 0) {
-            int var5 = (Integer)var3.get(AGE);
-            if (var5 < 2) {
-                var1.setBlockState(var2, var3.set(AGE, var5 + 1), 2);
+    public void tick(World world, BlockPos blockPos, BlockState blockState, Random random) {
+        if (!this.isSupported(world, blockPos, blockState)) {
+            this.breakCocao(world, blockPos, blockState);
+        } else if (world.random.nextInt(5) == 0) {
+            int i = blockState.get(AGE);
+            if (i < 2) {
+                world.setBlockState(blockPos, blockState.set(AGE, i + 1), 2);
             }
         }
     }
 
-    public boolean isSupported(World var1, BlockPos var2, BlockState var3) {
-        var2 = var2.offset((Direction)var3.get(FACING));
-        BlockState var4 = var1.getBlockState(var2);
-        return var4.getBlock() == Blocks.LOG && var4.get(PlanksBlock.VARIANT) == PlanksBlock__Variant.JUNGLE;
+    public boolean isSupported(World world, BlockPos blockPos, BlockState blockState) {
+        blockPos = blockPos.offset(blockState.get(FACING));
+        BlockState blockState2 = world.getBlockState(blockPos);
+        return blockState2.getBlock() == Blocks.LOG && blockState2.get(PlanksBlock.VARIANT) == PlanksBlock.Variant.JUNGLE;
     }
 
     @Override
@@ -57,105 +57,105 @@ public class CocoaBlock extends HorizontalFacingBlock implements Fertilizable {
     }
 
     @Override
-    public Box getCollisionShape(World var1, BlockPos var2, BlockState var3) {
-        this.updateShape(var1, var2);
-        return super.getCollisionShape(var1, var2, var3);
+    public Box getCollisionShape(World world, BlockPos blockPos, BlockState blockState) {
+        this.updateShape(world, blockPos);
+        return super.getCollisionShape(world, blockPos, blockState);
     }
 
     @Environment(EnvType.CLIENT)
     @Override
-    public Box getOutlineShape(World var1, BlockPos var2) {
-        this.updateShape(var1, var2);
-        return super.getOutlineShape(var1, var2);
+    public Box getOutlineShape(World world, BlockPos blockPos) {
+        this.updateShape(world, blockPos);
+        return super.getOutlineShape(world, blockPos);
     }
 
     @Override
-    public void updateShape(WorldView var1, BlockPos var2) {
-        BlockState var3 = var1.getBlockState(var2);
-        Direction var4 = (Direction)var3.get(FACING);
-        int var5 = (Integer)var3.get(AGE);
-        int var6 = 4 + var5 * 2;
-        int var7 = 5 + var5 * 2;
-        float var8 = var6 / 2.0F;
-        switch (var4) {
+    public void updateShape(WorldView worldView, BlockPos blockPos) {
+        BlockState blockState = worldView.getBlockState(blockPos);
+        Direction direction = blockState.get(FACING);
+        int i = blockState.get(AGE);
+        int j = 4 + i * 2;
+        int k = 5 + i * 2;
+        float f = j / 2.0F;
+        switch (direction) {
             case SOUTH:
-                this.setShape((8.0F - var8) / 16.0F, (12.0F - var7) / 16.0F, (15.0F - var6) / 16.0F, (8.0F + var8) / 16.0F, 0.75F, 0.9375F);
+                this.setShape((8.0F - f) / 16.0F, (12.0F - k) / 16.0F, (15.0F - j) / 16.0F, (8.0F + f) / 16.0F, 0.75F, 0.9375F);
                 break;
             case NORTH:
-                this.setShape((8.0F - var8) / 16.0F, (12.0F - var7) / 16.0F, 0.0625F, (8.0F + var8) / 16.0F, 0.75F, (1.0F + var6) / 16.0F);
+                this.setShape((8.0F - f) / 16.0F, (12.0F - k) / 16.0F, 0.0625F, (8.0F + f) / 16.0F, 0.75F, (1.0F + j) / 16.0F);
                 break;
             case WEST:
-                this.setShape(0.0625F, (12.0F - var7) / 16.0F, (8.0F - var8) / 16.0F, (1.0F + var6) / 16.0F, 0.75F, (8.0F + var8) / 16.0F);
+                this.setShape(0.0625F, (12.0F - k) / 16.0F, (8.0F - f) / 16.0F, (1.0F + j) / 16.0F, 0.75F, (8.0F + f) / 16.0F);
                 break;
             case EAST:
-                this.setShape((15.0F - var6) / 16.0F, (12.0F - var7) / 16.0F, (8.0F - var8) / 16.0F, 0.9375F, 0.75F, (8.0F + var8) / 16.0F);
+                this.setShape((15.0F - j) / 16.0F, (12.0F - k) / 16.0F, (8.0F - f) / 16.0F, 0.9375F, 0.75F, (8.0F + f) / 16.0F);
         }
     }
 
     @Override
-    public void onPlaced(World var1, BlockPos var2, BlockState var3, LivingEntity var4, ItemStack var5) {
-        Direction var6 = Direction.byRotation(var4.yaw);
-        var1.setBlockState(var2, var3.set(FACING, var6), 2);
+    public void onPlaced(World world, BlockPos blockPos, BlockState blockState, LivingEntity livingEntity, ItemStack itemStack) {
+        Direction direction = Direction.byRotation(livingEntity.yaw);
+        world.setBlockState(blockPos, blockState.set(FACING, direction), 2);
     }
 
     @Override
-    public BlockState getPlacementState(World var1, BlockPos var2, Direction var3, float var4, float var5, float var6, int var7, LivingEntity var8) {
-        if (!var3.getAxis().isHorizontal()) {
-            var3 = Direction.NORTH;
+    public BlockState getPlacementState(World world, BlockPos blockPos, Direction direction, float f, float g, float h, int i, LivingEntity livingEntity) {
+        if (!direction.getAxis().isHorizontal()) {
+            direction = Direction.NORTH;
         }
 
-        return this.defaultState().set(FACING, var3.getOpposite()).set(AGE, 0);
+        return this.defaultState().set(FACING, direction.getOpposite()).set(AGE, 0);
     }
 
     @Override
-    public void neighborChanged(World var1, BlockPos var2, BlockState var3, Block var4) {
-        if (!this.isSupported(var1, var2, var3)) {
-            this.breakCocao(var1, var2, var3);
+    public void neighborChanged(World world, BlockPos blockPos, BlockState blockState, Block block) {
+        if (!this.isSupported(world, blockPos, blockState)) {
+            this.breakCocao(world, blockPos, blockState);
         }
     }
 
-    private void breakCocao(World var1, BlockPos var2, BlockState var3) {
-        var1.setBlockState(var2, Blocks.AIR.defaultState(), 3);
-        this.dropItems(var1, var2, var3, 0);
+    private void breakCocao(World world, BlockPos blockPos, BlockState blockState) {
+        world.setBlockState(blockPos, Blocks.AIR.defaultState(), 3);
+        this.dropItems(world, blockPos, blockState, 0);
     }
 
     @Override
-    public void dropItems(World var1, BlockPos var2, BlockState var3, float var4, int var5) {
-        int var6 = (Integer)var3.get(AGE);
-        byte var7 = 1;
-        if (var6 >= 2) {
-            var7 = 3;
+    public void dropItems(World world, BlockPos blockPos, BlockState blockState, float f, int i) {
+        int j = blockState.get(AGE);
+        int k = 1;
+        if (j >= 2) {
+            k = 3;
         }
 
-        for (int var8 = 0; var8 < var7; var8++) {
-            dropItem(var1, var2, new ItemStack(Items.DYE, 1, DyeColor.BROWN.getMetadata()));
+        for (int l = 0; l < k; l++) {
+            dropItem(world, blockPos, new ItemStack(Items.DYE, 1, DyeColor.BROWN.getMetadata()));
         }
     }
 
     @Environment(EnvType.CLIENT)
     @Override
-    public Item getPickItem(World var1, BlockPos var2) {
+    public Item getPickItem(World world, BlockPos blockPos) {
         return Items.DYE;
     }
 
     @Override
-    public int getPickItemMetadata(World var1, BlockPos var2) {
+    public int getPickItemMetadata(World world, BlockPos blockPos) {
         return DyeColor.BROWN.getMetadata();
     }
 
     @Override
-    public boolean canGrow(World var1, BlockPos var2, BlockState var3, boolean var4) {
-        return (Integer)var3.get(AGE) < 2;
+    public boolean canGrow(World world, BlockPos blockPos, BlockState blockState, boolean bl) {
+        return blockState.get(AGE) < 2;
     }
 
     @Override
-    public boolean canBeFertilized(World var1, Random var2, BlockPos var3, BlockState var4) {
+    public boolean canBeFertilized(World world, Random random, BlockPos blockPos, BlockState blockState) {
         return true;
     }
 
     @Override
-    public void grow(World var1, Random var2, BlockPos var3, BlockState var4) {
-        var1.setBlockState(var3, var4.set(AGE, (Integer)var4.get(AGE) + 1), 2);
+    public void grow(World world, Random random, BlockPos blockPos, BlockState blockState) {
+        world.setBlockState(blockPos, blockState.set(AGE, blockState.get(AGE) + 1), 2);
     }
 
     @Environment(EnvType.CLIENT)
@@ -165,15 +165,15 @@ public class CocoaBlock extends HorizontalFacingBlock implements Fertilizable {
     }
 
     @Override
-    public BlockState getStateFromMetadata(int var1) {
-        return this.defaultState().set(FACING, Direction.byIdHorizontal(var1)).set(AGE, (var1 & 15) >> 2);
+    public BlockState getStateFromMetadata(int i) {
+        return this.defaultState().set(FACING, Direction.byIdHorizontal(i)).set(AGE, (i & 15) >> 2);
     }
 
     @Override
-    public int getMetadataFromState(BlockState var1) {
-        int var2 = 0;
-        var2 |= ((Direction)var1.get(FACING)).getIdHorizontal();
-        return var2 | (Integer)var1.get(AGE) << 2;
+    public int getMetadataFromState(BlockState blockState) {
+        int i = 0;
+        i |= blockState.get(FACING).getIdHorizontal();
+        return i | blockState.get(AGE) << 2;
     }
 
     @Override

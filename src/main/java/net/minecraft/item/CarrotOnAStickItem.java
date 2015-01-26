@@ -27,22 +27,22 @@ public class CarrotOnAStickItem extends Item {
     }
 
     @Override
-    public ItemStack startUsing(ItemStack var1, World var2, PlayerEntity var3) {
-        if (var3.isRiding() && var3.vehicle instanceof PigEntity) {
-            PigEntity var4 = (PigEntity)var3.vehicle;
-            if (var4.getPlayerControlGoal().canStartMoving() && var1.getMaxDamage() - var1.getMetadata() >= 7) {
-                var4.getPlayerControlGoal().startMoving();
-                var1.takeDamageAndBreak(7, var3);
-                if (var1.size == 0) {
-                    ItemStack var5 = new ItemStack(Items.FISHING_ROD);
-                    var5.setNbt(var1.getNbt());
-                    return var5;
+    public ItemStack startUsing(ItemStack itemStack, World world, PlayerEntity playerEntity) {
+        if (playerEntity.isRiding() && playerEntity.vehicle instanceof PigEntity) {
+            PigEntity pigEntity = (PigEntity)playerEntity.vehicle;
+            if (pigEntity.getPlayerControlGoal().canStartMoving() && itemStack.getMaxDamage() - itemStack.getMetadata() >= 7) {
+                pigEntity.getPlayerControlGoal().startMoving();
+                itemStack.takeDamageAndBreak(7, playerEntity);
+                if (itemStack.size == 0) {
+                    ItemStack itemStack2 = new ItemStack(Items.FISHING_ROD);
+                    itemStack2.setNbt(itemStack.getNbt());
+                    return itemStack2;
                 }
             }
         }
 
-        var3.incrementStat(Stats.ITEMS_USED[Item.getId(this)]);
-        return var1;
+        playerEntity.incrementStat(Stats.ITEMS_USED[Item.getId(this)]);
+        return itemStack;
     }
 }
 

@@ -11,6 +11,7 @@ import net.minecraft.block.state.property.Property;
 import net.minecraft.entity.Entity;
 import net.minecraft.entity.living.LivingEntity;
 import net.minecraft.item.ItemStack;
+import net.minecraft.util.StringSerializable;
 import net.minecraft.util.math.BlockPos;
 import net.minecraft.util.math.Box;
 import net.minecraft.util.math.Direction;
@@ -18,10 +19,10 @@ import net.minecraft.world.World;
 import net.minecraft.world.WorldView;
 
 public abstract class SlabBlock extends Block {
-    public static final EnumProperty HALF = EnumProperty.of("half", SlabBlock__Half.class);
+    public static final EnumProperty<SlabBlock.Half> HALF = EnumProperty.of("half", SlabBlock.Half.class);
 
-    public SlabBlock(Material var1) {
-        super(var1);
+    public SlabBlock(Material material) {
+        super(material);
         if (this.isDouble()) {
             this.opaqueCube = true;
         } else {
@@ -37,13 +38,13 @@ public abstract class SlabBlock extends Block {
     }
 
     @Override
-    public void updateShape(WorldView var1, BlockPos var2) {
+    public void updateShape(WorldView worldView, BlockPos blockPos) {
         if (this.isDouble()) {
             this.setShape(0.0F, 0.0F, 0.0F, 1.0F, 1.0F, 1.0F);
         } else {
-            BlockState var3 = var1.getBlockState(var2);
-            if (var3.getBlock() == this) {
-                if (var3.get(HALF) == SlabBlock__Half.TOP) {
+            BlockState blockState = worldView.getBlockState(blockPos);
+            if (blockState.getBlock() == this) {
+                if (blockState.get(HALF) == SlabBlock.Half.TOP) {
                     this.setShape(0.0F, 0.5F, 0.0F, 1.0F, 1.0F, 1.0F);
                 } else {
                     this.setShape(0.0F, 0.0F, 0.0F, 1.0F, 0.5F, 1.0F);
@@ -62,9 +63,9 @@ public abstract class SlabBlock extends Block {
     }
 
     @Override
-    public void addCollisions(World var1, BlockPos var2, BlockState var3, Box var4, List var5, Entity var6) {
-        this.updateShape(var1, var2);
-        super.addCollisions(var1, var2, var3, var4, var5, var6);
+    public void addCollisions(World world, BlockPos blockPos, BlockState blockState, Box box, List<Box> list, Entity entity) {
+        this.updateShape(world, blockPos);
+        super.addCollisions(world, blockPos, blockState, box, list, entity);
     }
 
     @Override
@@ -73,17 +74,17 @@ public abstract class SlabBlock extends Block {
     }
 
     @Override
-    public BlockState getPlacementState(World var1, BlockPos var2, Direction var3, float var4, float var5, float var6, int var7, LivingEntity var8) {
-        BlockState var9 = super.getPlacementState(var1, var2, var3, var4, var5, var6, var7, var8).set(HALF, SlabBlock__Half.BOTTOM);
+    public BlockState getPlacementState(World world, BlockPos blockPos, Direction direction, float f, float g, float h, int i, LivingEntity livingEntity) {
+        BlockState blockState = super.getPlacementState(world, blockPos, direction, f, g, h, i, livingEntity).set(HALF, SlabBlock.Half.BOTTOM);
         if (this.isDouble()) {
-            return var9;
+            return blockState;
         } else {
-            return var3 != Direction.DOWN && (var3 == Direction.UP || !(var5 > 0.5)) ? var9 : var9.set(HALF, SlabBlock__Half.TOP);
+            return direction != Direction.DOWN && (direction == Direction.UP || !(g > 0.5)) ? blockState : blockState.set(HALF, SlabBlock.Half.TOP);
         }
     }
 
     @Override
-    public int getBaseDropCount(Random var1) {
+    public int getBaseDropCount(Random random) {
         return this.isDouble() ? 2 : 1;
     }
 
@@ -94,49 +95,70 @@ public abstract class SlabBlock extends Block {
 
     @Environment(EnvType.CLIENT)
     @Override
-    public boolean shouldRenderFace(WorldView var1, BlockPos var2, Direction var3) {
+    public boolean shouldRenderFace(WorldView worldView, BlockPos blockPos, Direction direction) {
         if (this.isDouble()) {
-            return super.shouldRenderFace(var1, var2, var3);
+            return super.shouldRenderFace(worldView, blockPos, direction);
         }
 
-        if (var3 != Direction.UP && var3 != Direction.DOWN && !super.shouldRenderFace(var1, var2, var3)) {
+        if (direction != Direction.UP && direction != Direction.DOWN && !super.shouldRenderFace(worldView, blockPos, direction)) {
             return false;
         }
 
-        BlockPos var4 = var2.offset(var3.getOpposite());
-        BlockState var5 = var1.getBlockState(var2);
-        BlockState var6 = var1.getBlockState(var4);
-        boolean var7 = isSingleSlab(var5.getBlock()) && var5.get(HALF) == SlabBlock__Half.TOP;
-        boolean var8 = isSingleSlab(var6.getBlock()) && var6.get(HALF) == SlabBlock__Half.TOP;
-        if (var8) {
-            if (var3 == Direction.DOWN) {
+        BlockPos blockPos2 = blockPos.offset(direction.getOpposite());
+        BlockState blockState = worldView.getBlockState(blockPos);
+        BlockState blockState2 = worldView.getBlockState(blockPos2);
+        boolean bl = isSingleSlab(blockState.getBlock()) && blockState.get(HALF) == SlabBlock.Half.TOP;
+        boolean bl2 = isSingleSlab(blockState2.getBlock()) && blockState2.get(HALF) == SlabBlock.Half.TOP;
+        if (bl2) {
+            if (direction == Direction.DOWN) {
                 return true;
             } else {
-                return var3 == Direction.UP && super.shouldRenderFace(var1, var2, var3) ? true : !isSingleSlab(var5.getBlock()) || !var7;
+                return direction == Direction.UP && super.shouldRenderFace(worldView, blockPos, direction) ? true : !isSingleSlab(blockState.getBlock()) || !bl;
             }
-        } else if (var3 == Direction.UP) {
+        } else if (direction == Direction.UP) {
             return true;
         } else {
-            return var3 == Direction.DOWN && super.shouldRenderFace(var1, var2, var3) ? true : !isSingleSlab(var5.getBlock()) || var7;
+            return direction == Direction.DOWN && super.shouldRenderFace(worldView, blockPos, direction) ? true : !isSingleSlab(blockState.getBlock()) || bl;
         }
     }
 
     @Environment(EnvType.CLIENT)
-    protected static boolean isSingleSlab(Block var0) {
-        return var0 == Blocks.STONE_SLAB || var0 == Blocks.WOODEN_SLAB || var0 == Blocks.RED_SANDSTONE_SLAB;
+    protected static boolean isSingleSlab(Block block) {
+        return block == Blocks.STONE_SLAB || block == Blocks.WOODEN_SLAB || block == Blocks.RED_SANDSTONE_SLAB;
     }
 
     public abstract String getName(int i);
 
     @Override
-    public int getPickItemMetadata(World var1, BlockPos var2) {
-        return super.getPickItemMetadata(var1, var2) & 7;
+    public int getPickItemMetadata(World world, BlockPos blockPos) {
+        return super.getPickItemMetadata(world, blockPos) & 7;
     }
 
     public abstract boolean isDouble();
 
-    public abstract Property getVariantProperty();
+    public abstract Property<?> getVariantProperty();
 
     public abstract Object getVariant(ItemStack itemStack);
+
+    public enum Half implements StringSerializable {
+        TOP("top"),
+        BOTTOM("bottom");
+
+        private final String key;
+
+        Half(String string) {
+            this.key = string;
+        }
+
+        @Override
+        public String toString() {
+            return this.key;
+        }
+
+        @Override
+        public String serializeToString() {
+            return this.key;
+        }
+    }
 }
 

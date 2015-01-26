@@ -10,21 +10,21 @@ public class FrustumData {
     public float[] modelMatrix = new float[16];
     public float[] clipMatrix = new float[16];
 
-    private double discriminant(float[] var1, double var2, double var4, double var6) {
-        return var1[0] * var2 + var1[1] * var4 + var1[2] * var6 + var1[3];
+    private double discriminant(float[] fs, double d, double e, double f) {
+        return fs[0] * d + fs[1] * e + fs[2] * f + fs[3];
     }
 
-    public boolean contains(double var1, double var3, double var5, double var7, double var9, double var11) {
-        for (int var13 = 0; var13 < 6; var13++) {
-            float[] var14 = this.frustum[var13];
-            if (!(this.discriminant(var14, var1, var3, var5) > 0.0)
-                && !(this.discriminant(var14, var7, var3, var5) > 0.0)
-                && !(this.discriminant(var14, var1, var9, var5) > 0.0)
-                && !(this.discriminant(var14, var7, var9, var5) > 0.0)
-                && !(this.discriminant(var14, var1, var3, var11) > 0.0)
-                && !(this.discriminant(var14, var7, var3, var11) > 0.0)
-                && !(this.discriminant(var14, var1, var9, var11) > 0.0)
-                && !(this.discriminant(var14, var7, var9, var11) > 0.0)) {
+    public boolean contains(double d, double e, double f, double g, double h, double i) {
+        for (int j = 0; j < 6; j++) {
+            float[] fs = this.frustum[j];
+            if (!(this.discriminant(fs, d, e, f) > 0.0)
+                && !(this.discriminant(fs, g, e, f) > 0.0)
+                && !(this.discriminant(fs, d, h, f) > 0.0)
+                && !(this.discriminant(fs, g, h, f) > 0.0)
+                && !(this.discriminant(fs, d, e, i) > 0.0)
+                && !(this.discriminant(fs, g, e, i) > 0.0)
+                && !(this.discriminant(fs, d, h, i) > 0.0)
+                && !(this.discriminant(fs, g, h, i) > 0.0)) {
                 return false;
             }
         }

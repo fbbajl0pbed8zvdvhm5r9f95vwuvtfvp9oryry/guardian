@@ -8,16 +8,16 @@ public class StatCounter {
         return this.value;
     }
 
-    public void setValue(int var1) {
-        this.value = var1;
+    public void setValue(int i) {
+        this.value = i;
     }
 
-    public StatProgress getProgress() {
-        return this.progress;
+    public <T extends StatProgress> T getProgress() {
+        return (T)this.progress;
     }
 
-    public void setProgress(StatProgress var1) {
-        this.progress = var1;
+    public void setProgress(StatProgress statProgress) {
+        this.progress = statProgress;
     }
 }
 

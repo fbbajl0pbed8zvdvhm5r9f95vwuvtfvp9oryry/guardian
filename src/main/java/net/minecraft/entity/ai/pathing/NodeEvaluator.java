@@ -7,31 +7,31 @@ import net.minecraft.world.WorldView;
 
 public abstract class NodeEvaluator {
     protected WorldView world;
-    protected Int2ObjectHashMap nodes = new Int2ObjectHashMap();
+    protected Int2ObjectHashMap<PathNode> nodes = new Int2ObjectHashMap<>();
     protected int entityWidth;
     protected int entityHeight;
     protected int entityDepth;
 
-    public void prepare(WorldView var1, Entity var2) {
-        this.world = var1;
+    public void prepare(WorldView worldView, Entity entity) {
+        this.world = worldView;
         this.nodes.clear();
-        this.entityWidth = MathHelper.floor(var2.width + 1.0F);
-        this.entityHeight = MathHelper.floor(var2.height + 1.0F);
-        this.entityDepth = MathHelper.floor(var2.width + 1.0F);
+        this.entityWidth = MathHelper.floor(entity.width + 1.0F);
+        this.entityHeight = MathHelper.floor(entity.height + 1.0F);
+        this.entityDepth = MathHelper.floor(entity.width + 1.0F);
     }
 
     public void done() {
     }
 
-    protected PathNode getNode(int var1, int var2, int var3) {
-        int var4 = PathNode.hash(var1, var2, var3);
-        PathNode var5 = (PathNode)this.nodes.get(var4);
-        if (var5 == null) {
-            var5 = new PathNode(var1, var2, var3);
-            this.nodes.put(var4, var5);
+    protected PathNode getNode(int i, int j, int k) {
+        int l = PathNode.hash(i, j, k);
+        PathNode pathNode = this.nodes.get(l);
+        if (pathNode == null) {
+            pathNode = new PathNode(i, j, k);
+            this.nodes.put(l, pathNode);
         }
 
-        return var5;
+        return pathNode;
     }
 
     public abstract PathNode getStart(Entity entity);

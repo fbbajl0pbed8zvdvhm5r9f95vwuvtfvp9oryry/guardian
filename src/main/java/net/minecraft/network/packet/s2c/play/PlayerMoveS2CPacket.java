@@ -1,5 +1,7 @@
 package net.minecraft.network.packet.s2c.play;
 
+import java.io.IOException;
+import java.util.EnumSet;
 import java.util.Set;
 import net.fabricmc.api.EnvType;
 import net.fabricmc.api.Environment;
@@ -7,48 +9,48 @@ import net.minecraft.client.network.handler.ClientPlayPacketHandler;
 import net.minecraft.network.PacketByteBuf;
 import net.minecraft.network.packet.Packet;
 
-public class PlayerMoveS2CPacket implements Packet {
+public class PlayerMoveS2CPacket implements Packet<ClientPlayPacketHandler> {
     private double x;
     private double y;
     private double z;
     private float yaw;
     private float pitch;
-    private Set relativeArgs;
+    private Set<PlayerMoveS2CPacket.Argument> relativeArgs;
 
     public PlayerMoveS2CPacket() {
     }
 
-    public PlayerMoveS2CPacket(double var1, double var3, double var5, float var7, float var8, Set var9) {
-        this.x = var1;
-        this.y = var3;
-        this.z = var5;
-        this.yaw = var7;
-        this.pitch = var8;
-        this.relativeArgs = var9;
+    public PlayerMoveS2CPacket(double d, double e, double f, float g, float h, Set<PlayerMoveS2CPacket.Argument> set) {
+        this.x = d;
+        this.y = e;
+        this.z = f;
+        this.yaw = g;
+        this.pitch = h;
+        this.relativeArgs = set;
     }
 
     @Override
-    public void read(PacketByteBuf var1) {
-        this.x = var1.readDouble();
-        this.y = var1.readDouble();
-        this.z = var1.readDouble();
-        this.yaw = var1.readFloat();
-        this.pitch = var1.readFloat();
-        this.relativeArgs = PlayerMoveS2CPacket__Argument.byFlags(var1.readUnsignedByte());
+    public void read(PacketByteBuf packetByteBuf) throws IOException {
+        this.x = packetByteBuf.readDouble();
+        this.y = packetByteBuf.readDouble();
+        this.z = packetByteBuf.readDouble();
+        this.yaw = packetByteBuf.readFloat();
+        this.pitch = packetByteBuf.readFloat();
+        this.relativeArgs = PlayerMoveS2CPacket.Argument.byFlags(packetByteBuf.readUnsignedByte());
     }
 
     @Override
-    public void write(PacketByteBuf var1) {
-        var1.writeDouble(this.x);
-        var1.writeDouble(this.y);
-        var1.writeDouble(this.z);
-        var1.writeFloat(this.yaw);
-        var1.writeFloat(this.pitch);
-        var1.writeByte(PlayerMoveS2CPacket__Argument.getFlags(this.relativeArgs));
+    public void write(PacketByteBuf packetByteBuf) throws IOException {
+        packetByteBuf.writeDouble(this.x);
+        packetByteBuf.writeDouble(this.y);
+        packetByteBuf.writeDouble(this.z);
+        packetByteBuf.writeFloat(this.yaw);
+        packetByteBuf.writeFloat(this.pitch);
+        packetByteBuf.writeByte(PlayerMoveS2CPacket.Argument.getFlags(this.relativeArgs));
     }
 
-    public void handle(ClientPlayPacketHandler var1) {
-        var1.handlePlayerMove(this);
+    public void handle(ClientPlayPacketHandler clientPlayPacketHandler) {
+        clientPlayPacketHandler.handlePlayerMove(this);
     }
 
     @Environment(EnvType.CLIENT)
@@ -77,8 +79,52 @@ public class PlayerMoveS2CPacket implements Packet {
     }
 
     @Environment(EnvType.CLIENT)
-    public Set getRelativeArgs() {
+    public Set<PlayerMoveS2CPacket.Argument> getRelativeArgs() {
         return this.relativeArgs;
+    }
+
+    public enum Argument {
+        X(0),
+        Y(1),
+        Z(2),
+        YAW(3),
+        PITCH(4);
+
+        private int index;
+
+        Argument(int i) {
+            this.index = i;
+        }
+
+        private int getFlag() {
+            return 1 << this.index;
+        }
+
+        private boolean isSet(int i) {
+            return (i & this.getFlag()) == this.getFlag();
+        }
+
+        public static Set<PlayerMoveS2CPacket.Argument> byFlags(int i) {
+            Set<PlayerMoveS2CPacket.Argument> set = EnumSet.noneOf(PlayerMoveS2CPacket.Argument.class);
+
+            for (PlayerMoveS2CPacket.Argument argument : values()) {
+                if (argument.isSet(i)) {
+                    set.add(argument);
+                }
+            }
+
+            return set;
+        }
+
+        public static int getFlags(Set<PlayerMoveS2CPacket.Argument> set) {
+            int i = 0;
+
+            for (PlayerMoveS2CPacket.Argument argument : set) {
+                i |= argument.getFlag();
+            }
+
+            return i;
+        }
     }
 }
 

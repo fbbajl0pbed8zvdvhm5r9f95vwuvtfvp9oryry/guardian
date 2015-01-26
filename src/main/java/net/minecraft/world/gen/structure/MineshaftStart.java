@@ -7,13 +7,13 @@ public class MineshaftStart extends StructureStart {
     public MineshaftStart() {
     }
 
-    public MineshaftStart(World var1, Random var2, int var3, int var4) {
-        super(var3, var4);
-        MineshaftPieces__Room var5 = new MineshaftPieces__Room(0, var2, (var3 << 4) + 2, (var4 << 4) + 2);
-        this.pieces.add(var5);
-        var5.addChildren(var5, this.pieces, var2);
+    public MineshaftStart(World world, Random random, int i, int j) {
+        super(i, j);
+        MineshaftPieces.Room room = new MineshaftPieces.Room(0, random, (i << 4) + 2, (j << 4) + 2);
+        this.pieces.add(room);
+        room.addChildren(room, this.pieces, random);
         this.findBounds();
-        this.moveBelowSeaLevel(var1, var2, 10);
+        this.moveBelowSeaLevel(world, random, 10);
     }
 }
 

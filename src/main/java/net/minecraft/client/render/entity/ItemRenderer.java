@@ -1,33 +1,33 @@
 package net.minecraft.client.render.entity;
 
 import java.util.List;
+import java.util.concurrent.Callable;
 import net.fabricmc.api.EnvType;
 import net.fabricmc.api.Environment;
 import net.minecraft.block.Block;
 import net.minecraft.block.Blocks;
-import net.minecraft.block.DirtBlock__Variant;
-import net.minecraft.block.DoublePlantBlock__Variant;
-import net.minecraft.block.FlowerBlock__Type;
-import net.minecraft.block.InfestedBlock__Variant;
-import net.minecraft.block.MushroomBlock__Variant;
-import net.minecraft.block.PlanksBlock__Variant;
-import net.minecraft.block.PrismarineBlock__Variant;
-import net.minecraft.block.QuartzBlock__Variant;
-import net.minecraft.block.RedSandstoneBlock__Type;
-import net.minecraft.block.RedSandstoneSlab__Variant;
-import net.minecraft.block.SandBlock__Variant;
-import net.minecraft.block.SandstoneBlock__Type;
-import net.minecraft.block.StoneBlock__Variant;
-import net.minecraft.block.StoneSlabBlock__Variant;
-import net.minecraft.block.StonebrickBlock__Variant;
-import net.minecraft.block.TallPlantBlock__Type;
-import net.minecraft.block.WallBlock__Variant;
+import net.minecraft.block.DirtBlock;
+import net.minecraft.block.DoublePlantBlock;
+import net.minecraft.block.FlowerBlock;
+import net.minecraft.block.InfestedBlock;
+import net.minecraft.block.MushroomBlock;
+import net.minecraft.block.PlanksBlock;
+import net.minecraft.block.PrismarineBlock;
+import net.minecraft.block.QuartzBlock;
+import net.minecraft.block.RedSandstoneBlock;
+import net.minecraft.block.RedSandstoneSlab;
+import net.minecraft.block.SandBlock;
+import net.minecraft.block.SandstoneBlock;
+import net.minecraft.block.StoneBlock;
+import net.minecraft.block.StoneSlabBlock;
+import net.minecraft.block.StonebrickBlock;
+import net.minecraft.block.TallPlantBlock;
+import net.minecraft.block.WallBlock;
 import net.minecraft.client.Minecraft;
 import net.minecraft.client.render.GameRenderer;
 import net.minecraft.client.render.TextRenderer;
 import net.minecraft.client.render.item.ItemModelShaper;
-import net.minecraft.client.render.model.block.ModelTransformation;
-import net.minecraft.client.render.model.block.ModelTransformations__Type;
+import net.minecraft.client.render.model.block.ModelTransformations;
 import net.minecraft.client.render.platform.GlStateManager;
 import net.minecraft.client.render.texture.TextureAtlas;
 import net.minecraft.client.render.texture.TextureManager;
@@ -40,14 +40,16 @@ import net.minecraft.client.resource.manager.ResourceManager;
 import net.minecraft.client.resource.manager.ResourceReloadListener;
 import net.minecraft.client.resource.model.BakedModel;
 import net.minecraft.client.resource.model.BakedQuad;
+import net.minecraft.client.resource.model.ItemModelProvider;
 import net.minecraft.client.resource.model.ModelManager;
 import net.minecraft.entity.living.LivingEntity;
 import net.minecraft.entity.living.player.PlayerEntity;
 import net.minecraft.item.DyeColor;
-import net.minecraft.item.FishItem__Type;
+import net.minecraft.item.FishItem;
 import net.minecraft.item.Item;
 import net.minecraft.item.ItemStack;
 import net.minecraft.item.Items;
+import net.minecraft.item.PotionItem;
 import net.minecraft.resource.Identifier;
 import net.minecraft.text.Formatting;
 import net.minecraft.util.crash.CrashException;
@@ -63,83 +65,73 @@ public class ItemRenderer implements ResourceReloadListener {
     public float zOffset;
     private final ItemModelShaper modelShaper;
     private final TextureManager textureManager;
-    public static float offsetX = 0.0F;
-    public static float offsetY = 0.0F;
-    public static float offsetZ = 0.0F;
-    public static float rotationX = 0.0F;
-    public static float rotationY = 0.0F;
-    public static float rotationZ = 0.0F;
-    public static float scaleX = 0.0F;
-    public static float scaleY = 0.0F;
-    public static float scaleZ = 0.0F;
 
-    public ItemRenderer(TextureManager var1, ModelManager var2) {
-        this.textureManager = var1;
-        this.modelShaper = new ItemModelShaper(var2);
+    public ItemRenderer(TextureManager textureManager, ModelManager modelManager) {
+        this.textureManager = textureManager;
+        this.modelShaper = new ItemModelShaper(modelManager);
         this.registerGuiModels();
     }
 
-    public void setUseCustomDisplayColor(boolean var1) {
-        this.useCustomDisplayColor = var1;
+    public void setUseCustomDisplayColor(boolean bl) {
+        this.useCustomDisplayColor = bl;
     }
 
     public ItemModelShaper getModelShaper() {
         return this.modelShaper;
     }
 
-    protected void registerModel(Item var1, int var2, String var3) {
-        this.modelShaper.register(var1, var2, new ModelIdentifier(var3, "inventory"));
+    protected void registerModel(Item item, int i, String string) {
+        this.modelShaper.register(item, i, new ModelIdentifier(string, "inventory"));
     }
 
-    protected void registerModel(Block var1, int var2, String var3) {
-        this.registerModel(Item.byBlock(var1), var2, var3);
+    protected void registerModel(Block block, int i, String string) {
+        this.registerModel(Item.byBlock(block), i, string);
     }
 
-    private void registerModel(Block var1, String var2) {
-        this.registerModel(var1, 0, var2);
+    private void registerModel(Block block, String string) {
+        this.registerModel(block, 0, string);
     }
 
-    private void registerModel(Item var1, String var2) {
-        this.registerModel(var1, 0, var2);
+    private void registerModel(Item item, String string) {
+        this.registerModel(item, 0, string);
     }
 
-    private void render(BakedModel var1, ItemStack var2) {
-        this.render(var1, -1, var2);
+    private void render(BakedModel bakedModel, ItemStack itemStack) {
+        this.render(bakedModel, -1, itemStack);
     }
 
-    private void render(BakedModel var1, int var2) {
-        this.render(var1, var2, null);
+    private void render(BakedModel bakedModel, int i) {
+        this.render(bakedModel, i, null);
     }
 
-    private void render(BakedModel var1, int var2, ItemStack var3) {
-        Tesselator var4 = Tesselator.getInstance();
-        BufferBuilder var5 = var4.getBuffer();
-        var5.begin();
-        var5.format(DefaultVertexFormat.BLOCK_NORMALS);
+    private void render(BakedModel bakedModel, int i, ItemStack itemStack) {
+        Tesselator tesselator = Tesselator.getInstance();
+        BufferBuilder bufferBuilder = tesselator.getBuffer();
+        bufferBuilder.begin(7, DefaultVertexFormat.BLOCK_NORMALS);
 
-        for (Direction var9 : Direction.values()) {
-            this.renderQuads(var5, var1.getQuads(var9), var2, var3);
+        for (Direction direction : Direction.values()) {
+            this.renderQuads(bufferBuilder, bakedModel.getQuads(direction), i, itemStack);
         }
 
-        this.renderQuads(var5, var1.getQuads(), var2, var3);
-        var4.end();
+        this.renderQuads(bufferBuilder, bakedModel.getQuads(), i, itemStack);
+        tesselator.end();
     }
 
-    public void renderItem(ItemStack var1, BakedModel var2) {
-        if (var1 != null) {
+    public void renderItem(ItemStack itemStack, BakedModel bakedModel) {
+        if (itemStack != null) {
             GlStateManager.pushMatrix();
             GlStateManager.scalef(0.5F, 0.5F, 0.5F);
-            if (var2.isCustomRenderer()) {
+            if (bakedModel.isCustomRenderer()) {
                 GlStateManager.rotatef(180.0F, 0.0F, 1.0F, 0.0F);
                 GlStateManager.translatef(-0.5F, -0.5F, -0.5F);
                 GlStateManager.color4f(1.0F, 1.0F, 1.0F, 1.0F);
                 GlStateManager.enableRescaleNormal();
-                BlockEntityItemRenderer.INSTANCE.render(var1);
+                BlockEntityItemRenderer.INSTANCE.render(itemStack);
             } else {
                 GlStateManager.translatef(-0.5F, -0.5F, -0.5F);
-                this.render(var2, var1);
-                if (var1.hasEnchantmentGlint()) {
-                    this.renderEnchantmentGlint(var2);
+                this.render(bakedModel, itemStack);
+                if (itemStack.hasEnchantmentGlint()) {
+                    this.renderEnchantmentGlint(bakedModel);
                 }
             }
 
@@ -147,7 +139,7 @@ public class ItemRenderer implements ResourceReloadListener {
         }
     }
 
-    private void renderEnchantmentGlint(BakedModel var1) {
+    private void renderEnchantmentGlint(BakedModel bakedModel) {
         GlStateManager.depthMask(false);
         GlStateManager.depthFunc(514);
         GlStateManager.disableLighting();
@@ -156,17 +148,17 @@ public class ItemRenderer implements ResourceReloadListener {
         GlStateManager.matrixMode(5890);
         GlStateManager.pushMatrix();
         GlStateManager.scalef(8.0F, 8.0F, 8.0F);
-        float var2 = (float)(Minecraft.getTime() % 3000L) / 3000.0F / 8.0F;
-        GlStateManager.translatef(var2, 0.0F, 0.0F);
+        float f = (float)(Minecraft.getTime() % 3000L) / 3000.0F / 8.0F;
+        GlStateManager.translatef(f, 0.0F, 0.0F);
         GlStateManager.rotatef(-50.0F, 0.0F, 0.0F, 1.0F);
-        this.render(var1, -8372020);
+        this.render(bakedModel, -8372020);
         GlStateManager.popMatrix();
         GlStateManager.pushMatrix();
         GlStateManager.scalef(8.0F, 8.0F, 8.0F);
-        float var3 = (float)(Minecraft.getTime() % 4873L) / 4873.0F / 8.0F;
-        GlStateManager.translatef(-var3, 0.0F, 0.0F);
+        float g = (float)(Minecraft.getTime() % 4873L) / 4873.0F / 8.0F;
+        GlStateManager.translatef(-g, 0.0F, 0.0F);
         GlStateManager.rotatef(10.0F, 0.0F, 0.0F, 1.0F);
-        this.render(var1, -8372020);
+        this.render(bakedModel, -8372020);
         GlStateManager.popMatrix();
         GlStateManager.matrixMode(5888);
         GlStateManager.blendFunc(770, 771);
@@ -176,48 +168,48 @@ public class ItemRenderer implements ResourceReloadListener {
         this.textureManager.bind(TextureAtlas.BLOCKS_LOCATION);
     }
 
-    private void applyNormal(BufferBuilder var1, BakedQuad var2) {
-        Vec3i var3 = var2.getFace().getNormal();
-        var1.postNormal(var3.getX(), var3.getY(), var3.getZ());
+    private void applyNormal(BufferBuilder bufferBuilder, BakedQuad bakedQuad) {
+        Vec3i vec3i = bakedQuad.getFace().getNormal();
+        bufferBuilder.postNormal(vec3i.getX(), vec3i.getY(), vec3i.getZ());
     }
 
-    private void renderQuad(BufferBuilder var1, BakedQuad var2, int var3) {
-        var1.vertices(var2.getVertices());
-        var1.setQuadColor(var3);
-        this.applyNormal(var1, var2);
+    private void renderQuad(BufferBuilder bufferBuilder, BakedQuad bakedQuad, int i) {
+        bufferBuilder.vertices(bakedQuad.getVertices());
+        bufferBuilder.setQuadColor(i);
+        this.applyNormal(bufferBuilder, bakedQuad);
     }
 
-    private void renderQuads(BufferBuilder var1, List var2, int var3, ItemStack var4) {
-        boolean var5 = var3 == -1 && var4 != null;
-        int var6 = 0;
+    private void renderQuads(BufferBuilder bufferBuilder, List<BakedQuad> list, int i, ItemStack itemStack) {
+        boolean bl = i == -1 && itemStack != null;
+        int j = 0;
 
-        for (int var7 = var2.size(); var6 < var7; var6++) {
-            BakedQuad var8 = (BakedQuad)var2.get(var6);
-            int var9 = var3;
-            if (var5 && var8.hasTint()) {
-                var9 = var4.getItem().getDisplayColor(var4, var8.getTintIndex());
+        for (int k = list.size(); j < k; j++) {
+            BakedQuad bakedQuad = list.get(j);
+            int l = i;
+            if (bl && bakedQuad.hasTint()) {
+                l = itemStack.getItem().getDisplayColor(itemStack, bakedQuad.getTintIndex());
                 if (GameRenderer.anaglyphEnabled) {
-                    var9 = TextureUtil.getAnaglyphColor(var9);
+                    l = TextureUtil.getAnaglyphColor(l);
                 }
 
-                var9 |= -16777216;
+                l |= -16777216;
             }
 
-            this.renderQuad(var1, var8, var9);
+            this.renderQuad(bufferBuilder, bakedQuad, l);
         }
     }
 
-    public boolean isGui3d(ItemStack var1) {
-        BakedModel var2 = this.modelShaper.getModel(var1);
-        return var2 == null ? false : var2.isGui3d();
+    public boolean isGui3d(ItemStack itemStack) {
+        BakedModel bakedModel = this.modelShaper.getModel(itemStack);
+        return bakedModel == null ? false : bakedModel.isGui3d();
     }
 
-    private void prepareInHand(ItemStack var1) {
-        BakedModel var2 = this.modelShaper.getModel(var1);
-        Item var3 = var1.getItem();
-        if (var3 != null) {
-            boolean var4 = var2.isGui3d();
-            if (!var4) {
+    private void prepareInHand(ItemStack itemStack) {
+        BakedModel bakedModel = this.modelShaper.getModel(itemStack);
+        Item item = itemStack.getItem();
+        if (item != null) {
+            boolean bl = bakedModel.isGui3d();
+            if (!bl) {
                 GlStateManager.scalef(2.0F, 2.0F, 2.0F);
             }
 
@@ -225,79 +217,53 @@ public class ItemRenderer implements ResourceReloadListener {
         }
     }
 
-    public void renderItemInHand(ItemStack var1) {
-        if (var1 != null) {
-            BakedModel var2 = this.modelShaper.getModel(var1);
-            this.renderItemInHand(var1, var2, ModelTransformations__Type.NONE);
+    public void renderItemInHand(ItemStack itemStack, ModelTransformations.Type type) {
+        if (itemStack != null) {
+            BakedModel bakedModel = this.modelShaper.getModel(itemStack);
+            this.renderItemInHand(itemStack, bakedModel, type);
         }
     }
 
-    public void renderItemInHand(ItemStack var1, LivingEntity var2, ModelTransformations__Type var3) {
-        if (var1 != null && var2 != null) {
-            BakedModel var4 = this.modelShaper.getModel(var1);
-            if (var2 instanceof PlayerEntity) {
-                PlayerEntity var5 = (PlayerEntity)var2;
-                Item var6 = var1.getItem();
-                ModelIdentifier var7 = null;
-                if (var6 == Items.FISHING_ROD && var5.fishingBobber != null) {
-                    var7 = new ModelIdentifier("fishing_rod_cast", "inventory");
-                } else if (var6 == Items.BOW && var5.getItemInUse() != null) {
-                    int var8 = var1.getUseDuration() - var5.getItemUseTimer();
-                    if (var8 >= 18) {
-                        var7 = new ModelIdentifier("bow_pulling_2", "inventory");
-                    } else if (var8 > 13) {
-                        var7 = new ModelIdentifier("bow_pulling_1", "inventory");
-                    } else if (var8 > 0) {
-                        var7 = new ModelIdentifier("bow_pulling_0", "inventory");
+    public void renderItemInHand(ItemStack itemStack, LivingEntity livingEntity, ModelTransformations.Type type) {
+        if (itemStack != null && livingEntity != null) {
+            BakedModel bakedModel = this.modelShaper.getModel(itemStack);
+            if (livingEntity instanceof PlayerEntity) {
+                PlayerEntity playerEntity = (PlayerEntity)livingEntity;
+                Item item = itemStack.getItem();
+                ModelIdentifier modelIdentifier = null;
+                if (item == Items.FISHING_ROD && playerEntity.fishingBobber != null) {
+                    modelIdentifier = new ModelIdentifier("fishing_rod_cast", "inventory");
+                } else if (item == Items.BOW && playerEntity.getItemInUse() != null) {
+                    int i = itemStack.getUseDuration() - playerEntity.getItemUseTimer();
+                    if (i >= 18) {
+                        modelIdentifier = new ModelIdentifier("bow_pulling_2", "inventory");
+                    } else if (i > 13) {
+                        modelIdentifier = new ModelIdentifier("bow_pulling_1", "inventory");
+                    } else if (i > 0) {
+                        modelIdentifier = new ModelIdentifier("bow_pulling_0", "inventory");
                     }
                 }
 
-                if (var7 != null) {
-                    var4 = this.modelShaper.getManager().getModel(var7);
+                if (modelIdentifier != null) {
+                    bakedModel = this.modelShaper.getManager().getModel(modelIdentifier);
                 }
             }
 
-            this.renderItemInHand(var1, var4, var3);
+            this.renderItemInHand(itemStack, bakedModel, type);
         }
     }
 
-    protected void applyTransformation(ModelTransformation var1) {
-        if (var1 != ModelTransformation.NONE) {
-            GlStateManager.translatef(var1.translation.x + offsetX, var1.translation.y + offsetY, var1.translation.z + offsetZ);
-            GlStateManager.rotatef(var1.rotation.y + rotationY, 0.0F, 1.0F, 0.0F);
-            GlStateManager.rotatef(var1.rotation.x + rotationX, 1.0F, 0.0F, 0.0F);
-            GlStateManager.rotatef(var1.rotation.z + rotationZ, 0.0F, 0.0F, 1.0F);
-            GlStateManager.scalef(var1.scale.x + scaleX, var1.scale.y + scaleY, var1.scale.z + scaleZ);
-        }
-    }
-
-    protected void renderItemInHand(ItemStack var1, BakedModel var2, ModelTransformations__Type var3) {
+    protected void renderItemInHand(ItemStack itemStack, BakedModel bakedModel, ModelTransformations.Type type) {
         this.textureManager.bind(TextureAtlas.BLOCKS_LOCATION);
         this.textureManager.get(TextureAtlas.BLOCKS_LOCATION).pushFilter(false, false);
-        this.prepareInHand(var1);
+        this.prepareInHand(itemStack);
         GlStateManager.enableRescaleNormal();
         GlStateManager.alphaFunc(516, 0.1F);
         GlStateManager.enableBlend();
         GlStateManager.blendFuncSeparate(770, 771, 1, 0);
         GlStateManager.pushMatrix();
-        switch (var3) {
-            case NONE:
-            default:
-                break;
-            case THIRD_PERSON:
-                this.applyTransformation(var2.getTransformations().thirdPerson);
-                break;
-            case FIRST_PERSON:
-                this.applyTransformation(var2.getTransformations().firstPerson);
-                break;
-            case HEAD:
-                this.applyTransformation(var2.getTransformations().head);
-                break;
-            case GUI:
-                this.applyTransformation(var2.getTransformations().gui);
-        }
-
-        this.renderItem(var1, var2);
+        bakedModel.getTransformations().apply(type);
+        this.renderItem(itemStack, bakedModel);
         GlStateManager.popMatrix();
         GlStateManager.disableRescaleNormal();
         GlStateManager.disableBlend();
@@ -305,8 +271,8 @@ public class ItemRenderer implements ResourceReloadListener {
         this.textureManager.get(TextureAtlas.BLOCKS_LOCATION).popFilter();
     }
 
-    public void renderGuiItemModel(ItemStack var1, int var2, int var3) {
-        BakedModel var4 = this.modelShaper.getModel(var1);
+    public void renderGuiItemModel(ItemStack itemStack, int i, int j) {
+        BakedModel bakedModel = this.modelShaper.getModel(itemStack);
         GlStateManager.pushMatrix();
         this.textureManager.bind(TextureAtlas.BLOCKS_LOCATION);
         this.textureManager.get(TextureAtlas.BLOCKS_LOCATION).pushFilter(false, false);
@@ -316,9 +282,9 @@ public class ItemRenderer implements ResourceReloadListener {
         GlStateManager.enableBlend();
         GlStateManager.blendFunc(770, 771);
         GlStateManager.color4f(1.0F, 1.0F, 1.0F, 1.0F);
-        this.prepareGuiItemRender(var2, var3, var4.isGui3d());
-        this.applyTransformation(var4.getTransformations().gui);
-        this.renderItem(var1, var4);
+        this.prepareGuiItemRender(i, j, bakedModel.isGui3d());
+        bakedModel.getTransformations().apply(ModelTransformations.Type.GUI);
+        this.renderItem(itemStack, bakedModel);
         GlStateManager.disableAlphaTest();
         GlStateManager.disableRescaleNormal();
         GlStateManager.disableLighting();
@@ -327,12 +293,12 @@ public class ItemRenderer implements ResourceReloadListener {
         this.textureManager.get(TextureAtlas.BLOCKS_LOCATION).popFilter();
     }
 
-    private void prepareGuiItemRender(int var1, int var2, boolean var3) {
-        GlStateManager.translatef(var1, var2, 100.0F + this.zOffset);
+    private void prepareGuiItemRender(int i, int j, boolean bl) {
+        GlStateManager.translatef(i, j, 100.0F + this.zOffset);
         GlStateManager.translatef(8.0F, 8.0F, 0.0F);
         GlStateManager.scalef(1.0F, 1.0F, -1.0F);
         GlStateManager.scalef(0.5F, 0.5F, 0.5F);
-        if (var3) {
+        if (bl) {
             GlStateManager.scalef(40.0F, 40.0F, 40.0F);
             GlStateManager.rotatef(210.0F, 1.0F, 0.0F, 0.0F);
             GlStateManager.rotatef(-135.0F, 0.0F, 1.0F, 0.0F);
@@ -344,61 +310,75 @@ public class ItemRenderer implements ResourceReloadListener {
         }
     }
 
-    public void renderGuiItem(ItemStack var1, int var2, int var3) {
-        if (var1 != null && var1.getItem() != null) {
+    public void renderGuiItem(final ItemStack itemStack, int i, int j) {
+        if (itemStack != null && itemStack.getItem() != null) {
             this.zOffset += 50.0F;
 
             try {
-                this.renderGuiItemModel(var1, var2, var3);
-            } catch (Throwable var7) {
-                CrashReport var5 = CrashReport.of(var7, "Rendering item");
-                CrashReportCategory var6 = var5.addCategory("Item being rendered");
-                var6.add("Item Type", new ItemRenderer__50987182(this, var1));
-                var6.add("Item Aux", new ItemRenderer__82877416(this, var1));
-                var6.add("Item NBT", new ItemRenderer__62744077(this, var1));
-                var6.add("Item Foil", new ItemRenderer__92594467(this, var1));
-                throw new CrashException(var5);
+                this.renderGuiItemModel(itemStack, i, j);
+            } catch (Throwable throwable) {
+                CrashReport crashReport = CrashReport.of(throwable, "Rendering item");
+                CrashReportCategory crashReportCategory = crashReport.addCategory("Item being rendered");
+                crashReportCategory.add("Item Type", new Callable<String>() {
+                    public String call() throws Exception {
+                        return String.valueOf(itemStack.getItem());
+                    }
+                });
+                crashReportCategory.add("Item Aux", new Callable<String>() {
+                    public String call() throws Exception {
+                        return String.valueOf(itemStack.getMetadata());
+                    }
+                });
+                crashReportCategory.add("Item NBT", new Callable<String>() {
+                    public String call() throws Exception {
+                        return String.valueOf(itemStack.getNbt());
+                    }
+                });
+                crashReportCategory.add("Item Foil", new Callable<String>() {
+                    public String call() throws Exception {
+                        return String.valueOf(itemStack.hasEnchantmentGlint());
+                    }
+                });
+                throw new CrashException(crashReport);
             }
 
             this.zOffset -= 50.0F;
         }
     }
 
-    public void renderGuiItemDecoration(TextRenderer var1, ItemStack var2, int var3, int var4) {
-        this.renderGuiItemDecorations(var1, var2, var3, var4, null);
+    public void renderGuiItemDecoration(TextRenderer textRenderer, ItemStack itemStack, int i, int j) {
+        this.renderGuiItemDecorations(textRenderer, itemStack, i, j, null);
     }
 
-    public void renderGuiItemDecorations(TextRenderer var1, ItemStack var2, int var3, int var4, String var5) {
-        if (var2 != null) {
-            if (var2.size != 1 || var5 != null) {
-                String var6 = var5 == null ? String.valueOf(var2.size) : var5;
-                if (var5 == null && var2.size < 1) {
-                    var6 = Formatting.RED + String.valueOf(var2.size);
+    public void renderGuiItemDecorations(TextRenderer textRenderer, ItemStack itemStack, int i, int j, String string) {
+        if (itemStack != null) {
+            if (itemStack.size != 1 || string != null) {
+                String string2 = string == null ? String.valueOf(itemStack.size) : string;
+                if (string == null && itemStack.size < 1) {
+                    string2 = Formatting.RED + String.valueOf(itemStack.size);
                 }
 
                 GlStateManager.disableLighting();
                 GlStateManager.disableDepthTest();
                 GlStateManager.disableBlend();
-                var1.drawWithShadow(var6, var3 + 19 - 2 - var1.getWidth(var6), var4 + 6 + 3, 16777215);
+                textRenderer.drawWithShadow(string2, i + 19 - 2 - textRenderer.getWidth(string2), j + 6 + 3, 16777215);
                 GlStateManager.enableLighting();
                 GlStateManager.enableDepthTest();
             }
 
-            if (var2.isDamaged()) {
-                int var12 = (int)Math.round(13.0 - var2.getDamage() * 13.0 / var2.getMaxDamage());
-                int var7 = (int)Math.round(255.0 - var2.getDamage() * 255.0 / var2.getMaxDamage());
+            if (itemStack.isDamaged()) {
+                int k = (int)Math.round(13.0 - itemStack.getDamage() * 13.0 / itemStack.getMaxDamage());
+                int l = (int)Math.round(255.0 - itemStack.getDamage() * 255.0 / itemStack.getMaxDamage());
                 GlStateManager.disableLighting();
                 GlStateManager.disableDepthTest();
                 GlStateManager.disableTexture();
                 GlStateManager.disableAlphaTest();
                 GlStateManager.disableBlend();
-                Tesselator var8 = Tesselator.getInstance();
-                BufferBuilder var9 = var8.getBuffer();
-                int var10 = 255 - var7 << 16 | var7 << 8;
-                int var11 = (255 - var7) / 4 << 16 | 16128;
-                this.fillRect(var9, var3 + 2, var4 + 13, 13, 2, 0);
-                this.fillRect(var9, var3 + 2, var4 + 13, 12, 1, var11);
-                this.fillRect(var9, var3 + 2, var4 + 13, var12, 1, var10);
+                Tesselator tesselator = Tesselator.getInstance();
+                BufferBuilder bufferBuilder = tesselator.getBuffer();
+                this.fill(bufferBuilder, i + 2, j + 13, 13, 2, 0, 0, 0, 255);
+                this.fill(bufferBuilder, i + 2, j + 13, 12, 1, (255 - l) / 4, 64, 0, 255);
+                this.fill(bufferBuilder, i + 2, j + 13, k, 1, 255 - l, l, 0, 255);
                 GlStateManager.enableBlend();
                 GlStateManager.enableAlphaTest();
                 GlStateManager.enableTexture();
@@ -408,13 +388,12 @@ public class ItemRenderer implements ResourceReloadListener {
         }
     }
 
-    private void fillRect(BufferBuilder var1, int var2, int var3, int var4, int var5, int var6) {
-        var1.begin();
-        var1.color(var6);
-        var1.vertex(var2 + 0, var3 + 0, 0.0);
-        var1.vertex(var2 + 0, var3 + var5, 0.0);
-        var1.vertex(var2 + var4, var3 + var5, 0.0);
-        var1.vertex(var2 + var4, var3 + 0, 0.0);
+    private void fill(BufferBuilder bufferBuilder, int i, int j, int k, int l, int m, int n, int o, int p) {
+        bufferBuilder.begin(7, DefaultVertexFormat.POSITION_COLOR);
+        bufferBuilder.vertex(i + 0, j + 0, 0.0).color(m, n, o, p).nextVertex();
+        bufferBuilder.vertex(i + 0, j + l, 0.0).color(m, n, o, p).nextVertex();
+        bufferBuilder.vertex(i + k, j + l, 0.0).color(m, n, o, p).nextVertex();
+        bufferBuilder.vertex(i + k, j + 0, 0.0).color(m, n, o, p).nextVertex();
         Tesselator.getInstance().end();
     }
 
@@ -438,70 +417,70 @@ public class ItemRenderer implements ResourceReloadListener {
         this.registerModel(Blocks.CARPET, DyeColor.SILVER.getId(), "silver_carpet");
         this.registerModel(Blocks.CARPET, DyeColor.WHITE.getId(), "white_carpet");
         this.registerModel(Blocks.CARPET, DyeColor.YELLOW.getId(), "yellow_carpet");
-        this.registerModel(Blocks.COBBLESTONE_WALL, WallBlock__Variant.MOSSY.getId(), "mossy_cobblestone_wall");
-        this.registerModel(Blocks.COBBLESTONE_WALL, WallBlock__Variant.NORMAL.getId(), "cobblestone_wall");
-        this.registerModel(Blocks.DIRT, DirtBlock__Variant.COARSE_DIRT.getId(), "coarse_dirt");
-        this.registerModel(Blocks.DIRT, DirtBlock__Variant.DIRT.getId(), "dirt");
-        this.registerModel(Blocks.DIRT, DirtBlock__Variant.PODZOL.getId(), "podzol");
-        this.registerModel(Blocks.DOUBLE_PLANT, DoublePlantBlock__Variant.FERN.getId(), "double_fern");
-        this.registerModel(Blocks.DOUBLE_PLANT, DoublePlantBlock__Variant.GRASS.getId(), "double_grass");
-        this.registerModel(Blocks.DOUBLE_PLANT, DoublePlantBlock__Variant.PAEONIA.getId(), "paeonia");
-        this.registerModel(Blocks.DOUBLE_PLANT, DoublePlantBlock__Variant.ROSE.getId(), "double_rose");
-        this.registerModel(Blocks.DOUBLE_PLANT, DoublePlantBlock__Variant.SUNFLOWER.getId(), "sunflower");
-        this.registerModel(Blocks.DOUBLE_PLANT, DoublePlantBlock__Variant.SYRINGA.getId(), "syringa");
-        this.registerModel(Blocks.LEAVES, PlanksBlock__Variant.BIRCH.getId(), "birch_leaves");
-        this.registerModel(Blocks.LEAVES, PlanksBlock__Variant.JUNGLE.getId(), "jungle_leaves");
-        this.registerModel(Blocks.LEAVES, PlanksBlock__Variant.OAK.getId(), "oak_leaves");
-        this.registerModel(Blocks.LEAVES, PlanksBlock__Variant.SPRUCE.getId(), "spruce_leaves");
-        this.registerModel(Blocks.LEAVES2, PlanksBlock__Variant.ACACIA.getId() - 4, "acacia_leaves");
-        this.registerModel(Blocks.LEAVES2, PlanksBlock__Variant.DARK_OAK.getId() - 4, "dark_oak_leaves");
-        this.registerModel(Blocks.LOG, PlanksBlock__Variant.BIRCH.getId(), "birch_log");
-        this.registerModel(Blocks.LOG, PlanksBlock__Variant.JUNGLE.getId(), "jungle_log");
-        this.registerModel(Blocks.LOG, PlanksBlock__Variant.OAK.getId(), "oak_log");
-        this.registerModel(Blocks.LOG, PlanksBlock__Variant.SPRUCE.getId(), "spruce_log");
-        this.registerModel(Blocks.LOG2, PlanksBlock__Variant.ACACIA.getId() - 4, "acacia_log");
-        this.registerModel(Blocks.LOG2, PlanksBlock__Variant.DARK_OAK.getId() - 4, "dark_oak_log");
-        this.registerModel(Blocks.MONSTER_EGG, InfestedBlock__Variant.CHISELED_STONEBRICK.getId(), "chiseled_brick_monster_egg");
-        this.registerModel(Blocks.MONSTER_EGG, InfestedBlock__Variant.COBBLESTONE.getId(), "cobblestone_monster_egg");
-        this.registerModel(Blocks.MONSTER_EGG, InfestedBlock__Variant.CRACKED_STONEBRICK.getId(), "cracked_brick_monster_egg");
-        this.registerModel(Blocks.MONSTER_EGG, InfestedBlock__Variant.MOSSY_STONEBRICK.getId(), "mossy_brick_monster_egg");
-        this.registerModel(Blocks.MONSTER_EGG, InfestedBlock__Variant.STONE.getId(), "stone_monster_egg");
-        this.registerModel(Blocks.MONSTER_EGG, InfestedBlock__Variant.STONEBRICK.getId(), "stone_brick_monster_egg");
-        this.registerModel(Blocks.PLANKS, PlanksBlock__Variant.ACACIA.getId(), "acacia_planks");
-        this.registerModel(Blocks.PLANKS, PlanksBlock__Variant.BIRCH.getId(), "birch_planks");
-        this.registerModel(Blocks.PLANKS, PlanksBlock__Variant.DARK_OAK.getId(), "dark_oak_planks");
-        this.registerModel(Blocks.PLANKS, PlanksBlock__Variant.JUNGLE.getId(), "jungle_planks");
-        this.registerModel(Blocks.PLANKS, PlanksBlock__Variant.OAK.getId(), "oak_planks");
-        this.registerModel(Blocks.PLANKS, PlanksBlock__Variant.SPRUCE.getId(), "spruce_planks");
-        this.registerModel(Blocks.PRISMARINE, PrismarineBlock__Variant.BRICKS.getId(), "prismarine_bricks");
-        this.registerModel(Blocks.PRISMARINE, PrismarineBlock__Variant.DARK.getId(), "dark_prismarine");
-        this.registerModel(Blocks.PRISMARINE, PrismarineBlock__Variant.ROUGH.getId(), "prismarine");
-        this.registerModel(Blocks.QUARTZ_BLOCK, QuartzBlock__Variant.CHISELED.getId(), "chiseled_quartz_block");
-        this.registerModel(Blocks.QUARTZ_BLOCK, QuartzBlock__Variant.DEFAULT.getId(), "quartz_block");
-        this.registerModel(Blocks.QUARTZ_BLOCK, QuartzBlock__Variant.LINES_Y.getId(), "quartz_column");
-        this.registerModel(Blocks.RED_FLOWER, FlowerBlock__Type.ALLIUM.getId(), "allium");
-        this.registerModel(Blocks.RED_FLOWER, FlowerBlock__Type.BLUE_ORCHID.getId(), "blue_orchid");
-        this.registerModel(Blocks.RED_FLOWER, FlowerBlock__Type.HOUSTONIA.getId(), "houstonia");
-        this.registerModel(Blocks.RED_FLOWER, FlowerBlock__Type.ORANGE_TULIP.getId(), "orange_tulip");
-        this.registerModel(Blocks.RED_FLOWER, FlowerBlock__Type.OXEY_DAISY.getId(), "oxeye_daisy");
-        this.registerModel(Blocks.RED_FLOWER, FlowerBlock__Type.PINK_TULIP.getId(), "pink_tulip");
-        this.registerModel(Blocks.RED_FLOWER, FlowerBlock__Type.POPPY.getId(), "poppy");
-        this.registerModel(Blocks.RED_FLOWER, FlowerBlock__Type.RED_TULIP.getId(), "red_tulip");
-        this.registerModel(Blocks.RED_FLOWER, FlowerBlock__Type.WHITE_TULIP.getId(), "white_tulip");
-        this.registerModel(Blocks.SAND, SandBlock__Variant.RED_SAND.getId(), "red_sand");
-        this.registerModel(Blocks.SAND, SandBlock__Variant.SAND.getId(), "sand");
-        this.registerModel(Blocks.SANDSTONE, SandstoneBlock__Type.CHISELED.getId(), "chiseled_sandstone");
-        this.registerModel(Blocks.SANDSTONE, SandstoneBlock__Type.DEFAULT.getId(), "sandstone");
-        this.registerModel(Blocks.SANDSTONE, SandstoneBlock__Type.SMOOTH.getId(), "smooth_sandstone");
-        this.registerModel(Blocks.RED_SANDSTONE, RedSandstoneBlock__Type.CHISELED.getId(), "chiseled_red_sandstone");
-        this.registerModel(Blocks.RED_SANDSTONE, RedSandstoneBlock__Type.DEFAULT.getId(), "red_sandstone");
-        this.registerModel(Blocks.RED_SANDSTONE, RedSandstoneBlock__Type.SMOOTH.getId(), "smooth_red_sandstone");
-        this.registerModel(Blocks.SAPLING, PlanksBlock__Variant.ACACIA.getId(), "acacia_sapling");
-        this.registerModel(Blocks.SAPLING, PlanksBlock__Variant.BIRCH.getId(), "birch_sapling");
-        this.registerModel(Blocks.SAPLING, PlanksBlock__Variant.DARK_OAK.getId(), "dark_oak_sapling");
-        this.registerModel(Blocks.SAPLING, PlanksBlock__Variant.JUNGLE.getId(), "jungle_sapling");
-        this.registerModel(Blocks.SAPLING, PlanksBlock__Variant.OAK.getId(), "oak_sapling");
-        this.registerModel(Blocks.SAPLING, PlanksBlock__Variant.SPRUCE.getId(), "spruce_sapling");
+        this.registerModel(Blocks.COBBLESTONE_WALL, WallBlock.Variant.MOSSY.getId(), "mossy_cobblestone_wall");
+        this.registerModel(Blocks.COBBLESTONE_WALL, WallBlock.Variant.NORMAL.getId(), "cobblestone_wall");
+        this.registerModel(Blocks.DIRT, DirtBlock.Variant.COARSE_DIRT.getId(), "coarse_dirt");
+        this.registerModel(Blocks.DIRT, DirtBlock.Variant.DIRT.getId(), "dirt");
+        this.registerModel(Blocks.DIRT, DirtBlock.Variant.PODZOL.getId(), "podzol");
+        this.registerModel(Blocks.DOUBLE_PLANT, DoublePlantBlock.Variant.FERN.getId(), "double_fern");
+        this.registerModel(Blocks.DOUBLE_PLANT, DoublePlantBlock.Variant.GRASS.getId(), "double_grass");
+        this.registerModel(Blocks.DOUBLE_PLANT, DoublePlantBlock.Variant.PAEONIA.getId(), "paeonia");
+        this.registerModel(Blocks.DOUBLE_PLANT, DoublePlantBlock.Variant.ROSE.getId(), "double_rose");
+        this.registerModel(Blocks.DOUBLE_PLANT, DoublePlantBlock.Variant.SUNFLOWER.getId(), "sunflower");
+        this.registerModel(Blocks.DOUBLE_PLANT, DoublePlantBlock.Variant.SYRINGA.getId(), "syringa");
+        this.registerModel(Blocks.LEAVES, PlanksBlock.Variant.BIRCH.getId(), "birch_leaves");
+        this.registerModel(Blocks.LEAVES, PlanksBlock.Variant.JUNGLE.getId(), "jungle_leaves");
+        this.registerModel(Blocks.LEAVES, PlanksBlock.Variant.OAK.getId(), "oak_leaves");
+        this.registerModel(Blocks.LEAVES, PlanksBlock.Variant.SPRUCE.getId(), "spruce_leaves");
+        this.registerModel(Blocks.LEAVES2, PlanksBlock.Variant.ACACIA.getId() - 4, "acacia_leaves");
+        this.registerModel(Blocks.LEAVES2, PlanksBlock.Variant.DARK_OAK.getId() - 4, "dark_oak_leaves");
+        this.registerModel(Blocks.LOG, PlanksBlock.Variant.BIRCH.getId(), "birch_log");
+        this.registerModel(Blocks.LOG, PlanksBlock.Variant.JUNGLE.getId(), "jungle_log");
+        this.registerModel(Blocks.LOG, PlanksBlock.Variant.OAK.getId(), "oak_log");
+        this.registerModel(Blocks.LOG, PlanksBlock.Variant.SPRUCE.getId(), "spruce_log");
+        this.registerModel(Blocks.LOG2, PlanksBlock.Variant.ACACIA.getId() - 4, "acacia_log");
+        this.registerModel(Blocks.LOG2, PlanksBlock.Variant.DARK_OAK.getId() - 4, "dark_oak_log");
+        this.registerModel(Blocks.MONSTER_EGG, InfestedBlock.Variant.CHISELED_STONEBRICK.getId(), "chiseled_brick_monster_egg");
+        this.registerModel(Blocks.MONSTER_EGG, InfestedBlock.Variant.COBBLESTONE.getId(), "cobblestone_monster_egg");
+        this.registerModel(Blocks.MONSTER_EGG, InfestedBlock.Variant.CRACKED_STONEBRICK.getId(), "cracked_brick_monster_egg");
+        this.registerModel(Blocks.MONSTER_EGG, InfestedBlock.Variant.MOSSY_STONEBRICK.getId(), "mossy_brick_monster_egg");
+        this.registerModel(Blocks.MONSTER_EGG, InfestedBlock.Variant.STONE.getId(), "stone_monster_egg");
+        this.registerModel(Blocks.MONSTER_EGG, InfestedBlock.Variant.STONEBRICK.getId(), "stone_brick_monster_egg");
+        this.registerModel(Blocks.PLANKS, PlanksBlock.Variant.ACACIA.getId(), "acacia_planks");
+        this.registerModel(Blocks.PLANKS, PlanksBlock.Variant.BIRCH.getId(), "birch_planks");
+        this.registerModel(Blocks.PLANKS, PlanksBlock.Variant.DARK_OAK.getId(), "dark_oak_planks");
+        this.registerModel(Blocks.PLANKS, PlanksBlock.Variant.JUNGLE.getId(), "jungle_planks");
+        this.registerModel(Blocks.PLANKS, PlanksBlock.Variant.OAK.getId(), "oak_planks");
+        this.registerModel(Blocks.PLANKS, PlanksBlock.Variant.SPRUCE.getId(), "spruce_planks");
+        this.registerModel(Blocks.PRISMARINE, PrismarineBlock.Variant.BRICKS.getId(), "prismarine_bricks");
+        this.registerModel(Blocks.PRISMARINE, PrismarineBlock.Variant.DARK.getId(), "dark_prismarine");
+        this.registerModel(Blocks.PRISMARINE, PrismarineBlock.Variant.ROUGH.getId(), "prismarine");
+        this.registerModel(Blocks.QUARTZ_BLOCK, QuartzBlock.Variant.CHISELED.getId(), "chiseled_quartz_block");
+        this.registerModel(Blocks.QUARTZ_BLOCK, QuartzBlock.Variant.DEFAULT.getId(), "quartz_block");
+        this.registerModel(Blocks.QUARTZ_BLOCK, QuartzBlock.Variant.LINES_Y.getId(), "quartz_column");
+        this.registerModel(Blocks.RED_FLOWER, FlowerBlock.Type.ALLIUM.getId(), "allium");
+        this.registerModel(Blocks.RED_FLOWER, FlowerBlock.Type.BLUE_ORCHID.getId(), "blue_orchid");
+        this.registerModel(Blocks.RED_FLOWER, FlowerBlock.Type.HOUSTONIA.getId(), "houstonia");
+        this.registerModel(Blocks.RED_FLOWER, FlowerBlock.Type.ORANGE_TULIP.getId(), "orange_tulip");
+        this.registerModel(Blocks.RED_FLOWER, FlowerBlock.Type.OXEY_DAISY.getId(), "oxeye_daisy");
+        this.registerModel(Blocks.RED_FLOWER, FlowerBlock.Type.PINK_TULIP.getId(), "pink_tulip");
+        this.registerModel(Blocks.RED_FLOWER, FlowerBlock.Type.POPPY.getId(), "poppy");
+        this.registerModel(Blocks.RED_FLOWER, FlowerBlock.Type.RED_TULIP.getId(), "red_tulip");
+        this.registerModel(Blocks.RED_FLOWER, FlowerBlock.Type.WHITE_TULIP.getId(), "white_tulip");
+        this.registerModel(Blocks.SAND, SandBlock.Variant.RED_SAND.getId(), "red_sand");
+        this.registerModel(Blocks.SAND, SandBlock.Variant.SAND.getId(), "sand");
+        this.registerModel(Blocks.SANDSTONE, SandstoneBlock.Type.CHISELED.getId(), "chiseled_sandstone");
+        this.registerModel(Blocks.SANDSTONE, SandstoneBlock.Type.DEFAULT.getId(), "sandstone");
+        this.registerModel(Blocks.SANDSTONE, SandstoneBlock.Type.SMOOTH.getId(), "smooth_sandstone");
+        this.registerModel(Blocks.RED_SANDSTONE, RedSandstoneBlock.Type.CHISELED.getId(), "chiseled_red_sandstone");
+        this.registerModel(Blocks.RED_SANDSTONE, RedSandstoneBlock.Type.DEFAULT.getId(), "red_sandstone");
+        this.registerModel(Blocks.RED_SANDSTONE, RedSandstoneBlock.Type.SMOOTH.getId(), "smooth_red_sandstone");
+        this.registerModel(Blocks.SAPLING, PlanksBlock.Variant.ACACIA.getId(), "acacia_sapling");
+        this.registerModel(Blocks.SAPLING, PlanksBlock.Variant.BIRCH.getId(), "birch_sapling");
+        this.registerModel(Blocks.SAPLING, PlanksBlock.Variant.DARK_OAK.getId(), "dark_oak_sapling");
+        this.registerModel(Blocks.SAPLING, PlanksBlock.Variant.JUNGLE.getId(), "jungle_sapling");
+        this.registerModel(Blocks.SAPLING, PlanksBlock.Variant.OAK.getId(), "oak_sapling");
+        this.registerModel(Blocks.SAPLING, PlanksBlock.Variant.SPRUCE.getId(), "spruce_sapling");
         this.registerModel(Blocks.SPONGE, 0, "sponge");
         this.registerModel(Blocks.SPONGE, 1, "sponge_wet");
         this.registerModel(Blocks.STAINED_GLASS, DyeColor.BLACK.getId(), "black_stained_glass");
@@ -552,35 +531,35 @@ public class ItemRenderer implements ResourceReloadListener {
         this.registerModel(Blocks.STAINED_HARDENED_CLAY, DyeColor.SILVER.getId(), "silver_stained_hardened_clay");
         this.registerModel(Blocks.STAINED_HARDENED_CLAY, DyeColor.WHITE.getId(), "white_stained_hardened_clay");
         this.registerModel(Blocks.STAINED_HARDENED_CLAY, DyeColor.YELLOW.getId(), "yellow_stained_hardened_clay");
-        this.registerModel(Blocks.STONE, StoneBlock__Variant.ANDESITE.getId(), "andesite");
-        this.registerModel(Blocks.STONE, StoneBlock__Variant.ANDESITE_SMOOTH.getId(), "andesite_smooth");
-        this.registerModel(Blocks.STONE, StoneBlock__Variant.DIORITE.getId(), "diorite");
-        this.registerModel(Blocks.STONE, StoneBlock__Variant.DIORITE_SMOOTH.getId(), "diorite_smooth");
-        this.registerModel(Blocks.STONE, StoneBlock__Variant.GRANITE.getId(), "granite");
-        this.registerModel(Blocks.STONE, StoneBlock__Variant.GRANITE_SMOOTH.getId(), "granite_smooth");
-        this.registerModel(Blocks.STONE, StoneBlock__Variant.STONE.getId(), "stone");
-        this.registerModel(Blocks.STONE_BRICKS, StonebrickBlock__Variant.CRACKED.getId(), "cracked_stonebrick");
-        this.registerModel(Blocks.STONE_BRICKS, StonebrickBlock__Variant.DEFAULT.getId(), "stonebrick");
-        this.registerModel(Blocks.STONE_BRICKS, StonebrickBlock__Variant.CHISELED.getId(), "chiseled_stonebrick");
-        this.registerModel(Blocks.STONE_BRICKS, StonebrickBlock__Variant.MOSSY.getId(), "mossy_stonebrick");
-        this.registerModel(Blocks.STONE_SLAB, StoneSlabBlock__Variant.BRICK.getId(), "brick_slab");
-        this.registerModel(Blocks.STONE_SLAB, StoneSlabBlock__Variant.COBBLESTONE.getId(), "cobblestone_slab");
-        this.registerModel(Blocks.STONE_SLAB, StoneSlabBlock__Variant.WOOD.getId(), "old_wood_slab");
-        this.registerModel(Blocks.STONE_SLAB, StoneSlabBlock__Variant.NETHERBRICK.getId(), "nether_brick_slab");
-        this.registerModel(Blocks.STONE_SLAB, StoneSlabBlock__Variant.QUARTZ.getId(), "quartz_slab");
-        this.registerModel(Blocks.STONE_SLAB, StoneSlabBlock__Variant.SAND.getId(), "sandstone_slab");
-        this.registerModel(Blocks.STONE_SLAB, StoneSlabBlock__Variant.SMOOTHBRICK.getId(), "stone_brick_slab");
-        this.registerModel(Blocks.STONE_SLAB, StoneSlabBlock__Variant.STONE.getId(), "stone_slab");
-        this.registerModel(Blocks.RED_SANDSTONE_SLAB, RedSandstoneSlab__Variant.RED_SANDSTONE.getId(), "red_sandstone_slab");
-        this.registerModel(Blocks.TALLGRASS, TallPlantBlock__Type.DEAD_BUSH.getId(), "dead_bush");
-        this.registerModel(Blocks.TALLGRASS, TallPlantBlock__Type.FERN.getId(), "fern");
-        this.registerModel(Blocks.TALLGRASS, TallPlantBlock__Type.GRASS.getId(), "tall_grass");
-        this.registerModel(Blocks.WOODEN_SLAB, PlanksBlock__Variant.ACACIA.getId(), "acacia_slab");
-        this.registerModel(Blocks.WOODEN_SLAB, PlanksBlock__Variant.BIRCH.getId(), "birch_slab");
-        this.registerModel(Blocks.WOODEN_SLAB, PlanksBlock__Variant.DARK_OAK.getId(), "dark_oak_slab");
-        this.registerModel(Blocks.WOODEN_SLAB, PlanksBlock__Variant.JUNGLE.getId(), "jungle_slab");
-        this.registerModel(Blocks.WOODEN_SLAB, PlanksBlock__Variant.OAK.getId(), "oak_slab");
-        this.registerModel(Blocks.WOODEN_SLAB, PlanksBlock__Variant.SPRUCE.getId(), "spruce_slab");
+        this.registerModel(Blocks.STONE, StoneBlock.Variant.ANDESITE.getId(), "andesite");
+        this.registerModel(Blocks.STONE, StoneBlock.Variant.ANDESITE_SMOOTH.getId(), "andesite_smooth");
+        this.registerModel(Blocks.STONE, StoneBlock.Variant.DIORITE.getId(), "diorite");
+        this.registerModel(Blocks.STONE, StoneBlock.Variant.DIORITE_SMOOTH.getId(), "diorite_smooth");
+        this.registerModel(Blocks.STONE, StoneBlock.Variant.GRANITE.getId(), "granite");
+        this.registerModel(Blocks.STONE, StoneBlock.Variant.GRANITE_SMOOTH.getId(), "granite_smooth");
+        this.registerModel(Blocks.STONE, StoneBlock.Variant.STONE.getId(), "stone");
+        this.registerModel(Blocks.STONE_BRICKS, StonebrickBlock.Variant.CRACKED.getId(), "cracked_stonebrick");
+        this.registerModel(Blocks.STONE_BRICKS, StonebrickBlock.Variant.DEFAULT.getId(), "stonebrick");
+        this.registerModel(Blocks.STONE_BRICKS, StonebrickBlock.Variant.CHISELED.getId(), "chiseled_stonebrick");
+        this.registerModel(Blocks.STONE_BRICKS, StonebrickBlock.Variant.MOSSY.getId(), "mossy_stonebrick");
+        this.registerModel(Blocks.STONE_SLAB, StoneSlabBlock.Variant.BRICK.getId(), "brick_slab");
+        this.registerModel(Blocks.STONE_SLAB, StoneSlabBlock.Variant.COBBLESTONE.getId(), "cobblestone_slab");
+        this.registerModel(Blocks.STONE_SLAB, StoneSlabBlock.Variant.WOOD.getId(), "old_wood_slab");
+        this.registerModel(Blocks.STONE_SLAB, StoneSlabBlock.Variant.NETHERBRICK.getId(), "nether_brick_slab");
+        this.registerModel(Blocks.STONE_SLAB, StoneSlabBlock.Variant.QUARTZ.getId(), "quartz_slab");
+        this.registerModel(Blocks.STONE_SLAB, StoneSlabBlock.Variant.SAND.getId(), "sandstone_slab");
+        this.registerModel(Blocks.STONE_SLAB, StoneSlabBlock.Variant.SMOOTHBRICK.getId(), "stone_brick_slab");
+        this.registerModel(Blocks.STONE_SLAB, StoneSlabBlock.Variant.STONE.getId(), "stone_slab");
+        this.registerModel(Blocks.RED_SANDSTONE_SLAB, RedSandstoneSlab.Variant.RED_SANDSTONE.getId(), "red_sandstone_slab");
+        this.registerModel(Blocks.TALLGRASS, TallPlantBlock.Type.DEAD_BUSH.getId(), "dead_bush");
+        this.registerModel(Blocks.TALLGRASS, TallPlantBlock.Type.FERN.getId(), "fern");
+        this.registerModel(Blocks.TALLGRASS, TallPlantBlock.Type.GRASS.getId(), "tall_grass");
+        this.registerModel(Blocks.WOODEN_SLAB, PlanksBlock.Variant.ACACIA.getId(), "acacia_slab");
+        this.registerModel(Blocks.WOODEN_SLAB, PlanksBlock.Variant.BIRCH.getId(), "birch_slab");
+        this.registerModel(Blocks.WOODEN_SLAB, PlanksBlock.Variant.DARK_OAK.getId(), "dark_oak_slab");
+        this.registerModel(Blocks.WOODEN_SLAB, PlanksBlock.Variant.JUNGLE.getId(), "jungle_slab");
+        this.registerModel(Blocks.WOODEN_SLAB, PlanksBlock.Variant.OAK.getId(), "oak_slab");
+        this.registerModel(Blocks.WOODEN_SLAB, PlanksBlock.Variant.SPRUCE.getId(), "spruce_slab");
         this.registerModel(Blocks.WOOL, DyeColor.BLACK.getId(), "black_wool");
         this.registerModel(Blocks.WOOL, DyeColor.BLUE.getId(), "blue_wool");
         this.registerModel(Blocks.WOOL, DyeColor.BROWN.getId(), "brown_wool");
@@ -707,7 +686,7 @@ public class ItemRenderer implements ResourceReloadListener {
         this.registerModel(Blocks.WEB, "web");
         this.registerModel(Blocks.WOODEN_BUTTON, "wooden_button");
         this.registerModel(Blocks.WOODEN_PRESSURE_PLATE, "wooden_pressure_plate");
-        this.registerModel(Blocks.YELLOW_FLOWER, FlowerBlock__Type.DANDELION.getId(), "dandelion");
+        this.registerModel(Blocks.YELLOW_FLOWER, FlowerBlock.Type.DANDELION.getId(), "dandelion");
         this.registerModel(Blocks.CHEST, "chest");
         this.registerModel(Blocks.TRAPPED_CHEST, "trapped_chest");
         this.registerModel(Blocks.ENDER_CHEST, "ender_chest");
@@ -815,12 +794,12 @@ public class ItemRenderer implements ResourceReloadListener {
         this.registerModel(Items.FISHING_ROD, 1, "fishing_rod_cast");
         this.registerModel(Items.CLOCK, "clock");
         this.registerModel(Items.GLOWSTONE_DUST, "glowstone_dust");
-        this.registerModel(Items.FISH, FishItem__Type.COD.getId(), "cod");
-        this.registerModel(Items.FISH, FishItem__Type.SALMON.getId(), "salmon");
-        this.registerModel(Items.FISH, FishItem__Type.CLOWNFISH.getId(), "clownfish");
-        this.registerModel(Items.FISH, FishItem__Type.PUFFERFISH.getId(), "pufferfish");
-        this.registerModel(Items.COOKED_FISH, FishItem__Type.COD.getId(), "cooked_cod");
-        this.registerModel(Items.COOKED_FISH, FishItem__Type.SALMON.getId(), "cooked_salmon");
+        this.registerModel(Items.FISH, FishItem.Type.COD.getId(), "cod");
+        this.registerModel(Items.FISH, FishItem.Type.SALMON.getId(), "salmon");
+        this.registerModel(Items.FISH, FishItem.Type.CLOWNFISH.getId(), "clownfish");
+        this.registerModel(Items.FISH, FishItem.Type.PUFFERFISH.getId(), "pufferfish");
+        this.registerModel(Items.COOKED_FISH, FishItem.Type.COD.getId(), "cooked_cod");
+        this.registerModel(Items.COOKED_FISH, FishItem.Type.SALMON.getId(), "cooked_salmon");
         this.registerModel(Items.DYE, DyeColor.BLACK.getMetadata(), "dye_black");
         this.registerModel(Items.DYE, DyeColor.RED.getMetadata(), "dye_red");
         this.registerModel(Items.DYE, DyeColor.GREEN.getMetadata(), "dye_green");
@@ -864,7 +843,18 @@ public class ItemRenderer implements ResourceReloadListener {
         this.registerModel(Items.GHAST_TEAR, "ghast_tear");
         this.registerModel(Items.GOLD_NUGGET, "gold_nugget");
         this.registerModel(Items.NETHER_WART, "nether_wart");
-        this.modelShaper.register(Items.POTION, new ItemRenderer__89602189(this));
+        this.modelShaper
+            .register(
+                Items.POTION,
+                new ItemModelProvider() {
+                    @Override
+                    public ModelIdentifier provide(ItemStack itemStack) {
+                        return PotionItem.isSplashPotion(itemStack.getMetadata())
+                            ? new ModelIdentifier("bottle_splash", "inventory")
+                            : new ModelIdentifier("bottle_drinkable", "inventory");
+                    }
+                }
+            );
         this.registerModel(Items.GLASS_BOTTLE, "glass_bottle");
         this.registerModel(Items.SPIDER_EYE, "spider_eye");
         this.registerModel(Items.FERMENTED_SPIDER_EYE, "fermented_spider_eye");
@@ -874,7 +864,12 @@ public class ItemRenderer implements ResourceReloadListener {
         this.registerModel(Items.CAULDRON, "cauldron");
         this.registerModel(Items.ENDER_EYE, "ender_eye");
         this.registerModel(Items.SPECKLED_MELON, "speckled_melon");
-        this.modelShaper.register(Items.SPAWN_EGG, new ItemRenderer__96831729(this));
+        this.modelShaper.register(Items.SPAWN_EGG, new ItemModelProvider() {
+            @Override
+            public ModelIdentifier provide(ItemStack itemStack) {
+                return new ModelIdentifier("spawn_egg", "inventory");
+            }
+        });
         this.registerModel(Items.EXPERIENCE_BOTTLE, "experience_bottle");
         this.registerModel(Items.FIRE_CHARGE, "fire_charge");
         this.registerModel(Items.WRITABLE_BOOK, "writable_book");
@@ -907,7 +902,12 @@ public class ItemRenderer implements ResourceReloadListener {
         this.registerModel(Items.DIAMOND_HORSE_ARMOR, "diamond_horse_armor");
         this.registerModel(Items.LEAD, "lead");
         this.registerModel(Items.NAME_TAG, "name_tag");
-        this.modelShaper.register(Items.BANNER, new ItemRenderer__80098677(this));
+        this.modelShaper.register(Items.BANNER, new ItemModelProvider() {
+            @Override
+            public ModelIdentifier provide(ItemStack itemStack) {
+                return new ModelIdentifier("banner", "inventory");
+            }
+        });
         this.registerModel(Items.RECORD_13, "record_13");
         this.registerModel(Items.RECORD_CAT, "record_cat");
         this.registerModel(Items.RECORD_BLOCKS, "record_blocks");
@@ -922,21 +922,31 @@ public class ItemRenderer implements ResourceReloadListener {
         this.registerModel(Items.RECORD_WAIT, "record_wait");
         this.registerModel(Items.PRISMARINE_SHARD, "prismarine_shard");
         this.registerModel(Items.PRISMARINE_CRYSTALS, "prismarine_crystals");
-        this.modelShaper.register(Items.ENCHANTED_BOOK, new ItemRenderer__70318280(this));
-        this.modelShaper.register(Items.FILLED_MAP, new ItemRenderer__16684939(this));
+        this.modelShaper.register(Items.ENCHANTED_BOOK, new ItemModelProvider() {
+            @Override
+            public ModelIdentifier provide(ItemStack itemStack) {
+                return new ModelIdentifier("enchanted_book", "inventory");
+            }
+        });
+        this.modelShaper.register(Items.FILLED_MAP, new ItemModelProvider() {
+            @Override
+            public ModelIdentifier provide(ItemStack itemStack) {
+                return new ModelIdentifier("filled_map", "inventory");
+            }
+        });
         this.registerModel(Blocks.COMMAND_BLOCK, "command_block");
         this.registerModel(Items.FIREWORKS, "fireworks");
         this.registerModel(Items.COMMAND_BLOCK_MINECART, "command_block_minecart");
         this.registerModel(Blocks.BARRIER, "barrier");
         this.registerModel(Blocks.MOB_SPAWNER, "mob_spawner");
         this.registerModel(Items.WRITTEN_BOOK, "written_book");
-        this.registerModel(Blocks.BROWN_MUSHROOM_BLOCK, MushroomBlock__Variant.ALL_INSIDE.getId(), "brown_mushroom_block");
-        this.registerModel(Blocks.RED_MUSHROOM_BLOCK, MushroomBlock__Variant.ALL_INSIDE.getId(), "red_mushroom_block");
+        this.registerModel(Blocks.BROWN_MUSHROOM_BLOCK, MushroomBlock.Variant.ALL_INSIDE.getId(), "brown_mushroom_block");
+        this.registerModel(Blocks.RED_MUSHROOM_BLOCK, MushroomBlock.Variant.ALL_INSIDE.getId(), "red_mushroom_block");
         this.registerModel(Blocks.DRAGON_EGG, "dragon_egg");
     }
 
     @Override
-    public void reload(ResourceManager var1) {
+    public void reload(ResourceManager resourceManager) {
         this.modelShaper.rebuildCache();
     }
 }

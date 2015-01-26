@@ -14,13 +14,13 @@ public class ArmorRecipes {
         {Items.LEATHER_BOOTS, Items.IRON_BOOTS, Items.DIAMOND_BOOTS, Items.GOLDEN_BOOTS}
     };
 
-    public void register(CraftingManager var1) {
-        for (int var2 = 0; var2 < this.recipes[0].length; var2++) {
-            Item var3 = this.recipes[0][var2];
+    public void register(CraftingManager craftingManager) {
+        for (int i = 0; i < this.recipes[0].length; i++) {
+            Item item = this.recipes[0][i];
 
-            for (int var4 = 0; var4 < this.recipes.length - 1; var4++) {
-                Item var5 = this.recipes[var4 + 1][var2];
-                var1.registerShaped(new ItemStack(var5), this.patterns[var4], 'X', var3);
+            for (int j = 0; j < this.recipes.length - 1; j++) {
+                Item item2 = this.recipes[j + 1][i];
+                craftingManager.registerShaped(new ItemStack(item2), this.patterns[j], 'X', item);
             }
         }
     }

@@ -14,10 +14,10 @@ public class BlockPointer {
     private BlockEntity blockEntity;
     private boolean hasBlockEntity;
 
-    public BlockPointer(World var1, BlockPos var2, boolean var3) {
-        this.world = var1;
-        this.pos = var2;
-        this.loadChunks = var3;
+    public BlockPointer(World world, BlockPos blockPos, boolean bl) {
+        this.world = world;
+        this.pos = blockPos;
+        this.loadChunks = bl;
     }
 
     public BlockState getState() {
@@ -41,8 +41,12 @@ public class BlockPointer {
         return this.pos;
     }
 
-    public static Predicate hasState(Predicate var0) {
-        return new BlockPointer__57933502(var0);
+    public static Predicate<BlockPointer> hasState(final Predicate<BlockState> predicate) {
+        return new Predicate<BlockPointer>() {
+            public boolean apply(BlockPointer blockPointer) {
+                return blockPointer != null && predicate.apply(blockPointer.getState());
+            }
+        };
     }
 }
 

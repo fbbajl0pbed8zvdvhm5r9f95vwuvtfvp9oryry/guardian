@@ -14,50 +14,50 @@ public class WeightedPressurePlateBlock extends AbstractPressurePlateBlock {
     public static final IntegerProperty POWER = IntegerProperty.of("power", 0, 15);
     private final int weight;
 
-    protected WeightedPressurePlateBlock(Material var1, int var2) {
-        this(var1, var2, var1.getColor());
+    protected WeightedPressurePlateBlock(Material material, int i) {
+        this(material, i, material.getColor());
     }
 
-    protected WeightedPressurePlateBlock(Material var1, int var2, MapColor var3) {
-        super(var1, var3);
+    protected WeightedPressurePlateBlock(Material material, int i, MapColor mapColor) {
+        super(material, mapColor);
         this.setDefaultState(this.stateDefinition.any().set(POWER, 0));
-        this.weight = var2;
+        this.weight = i;
     }
 
     @Override
-    protected int calculateOutputSignal(World var1, BlockPos var2) {
-        int var3 = Math.min(var1.getEntitiesOfType(Entity.class, this.getActivationBounds(var2)).size(), this.weight);
-        if (var3 > 0) {
-            float var4 = (float)Math.min(this.weight, var3) / this.weight;
-            return MathHelper.ceil(var4 * 15.0F);
+    protected int calculateOutputSignal(World world, BlockPos blockPos) {
+        int i = Math.min(world.getEntitiesOfType(Entity.class, this.getActivationBounds(blockPos)).size(), this.weight);
+        if (i > 0) {
+            float f = (float)Math.min(this.weight, i) / this.weight;
+            return MathHelper.ceil(f * 15.0F);
         } else {
             return 0;
         }
     }
 
     @Override
-    protected int getOutputSignal(BlockState var1) {
-        return (Integer)var1.get(POWER);
+    protected int getOutputSignal(BlockState blockState) {
+        return blockState.get(POWER);
     }
 
     @Override
-    protected BlockState setOutputSignal(BlockState var1, int var2) {
-        return var1.set(POWER, var2);
+    protected BlockState setOutputSignal(BlockState blockState, int i) {
+        return blockState.set(POWER, i);
     }
 
     @Override
-    public int getTickRate(World var1) {
+    public int getTickRate(World world) {
         return 10;
     }
 
     @Override
-    public BlockState getStateFromMetadata(int var1) {
-        return this.defaultState().set(POWER, var1);
+    public BlockState getStateFromMetadata(int i) {
+        return this.defaultState().set(POWER, i);
     }
 
     @Override
-    public int getMetadataFromState(BlockState var1) {
-        return (Integer)var1.get(POWER);
+    public int getMetadataFromState(BlockState blockState) {
+        return blockState.get(POWER);
     }
 
     @Override

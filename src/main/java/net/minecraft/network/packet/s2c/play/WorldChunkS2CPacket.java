@@ -1,7 +1,8 @@
 package net.minecraft.network.packet.s2c.play;
 
 import com.google.common.collect.Lists;
-import java.util.ArrayList;
+import java.io.IOException;
+import java.util.List;
 import net.fabricmc.api.EnvType;
 import net.fabricmc.api.Environment;
 import net.minecraft.client.network.handler.ClientPlayPacketHandler;
@@ -10,43 +11,43 @@ import net.minecraft.network.packet.Packet;
 import net.minecraft.world.chunk.WorldChunk;
 import net.minecraft.world.chunk.WorldChunkSection;
 
-public class WorldChunkS2CPacket implements Packet {
+public class WorldChunkS2CPacket implements Packet<ClientPlayPacketHandler> {
     private int chunkX;
     private int chunkZ;
-    private WorldChunkS2CPacket__ChunkData data;
+    private WorldChunkS2CPacket.ChunkData data;
     private boolean full;
 
     public WorldChunkS2CPacket() {
     }
 
-    public WorldChunkS2CPacket(WorldChunk var1, boolean var2, int var3) {
-        this.chunkX = var1.chunkX;
-        this.chunkZ = var1.chunkZ;
-        this.full = var2;
-        this.data = writeChunkData(var1, var2, !var1.getWorld().dimension.hasNoSky(), var3);
+    public WorldChunkS2CPacket(WorldChunk worldChunk, boolean bl, int i) {
+        this.chunkX = worldChunk.chunkX;
+        this.chunkZ = worldChunk.chunkZ;
+        this.full = bl;
+        this.data = writeChunkData(worldChunk, bl, !worldChunk.getWorld().dimension.hasNoSky(), i);
     }
 
     @Override
-    public void read(PacketByteBuf var1) {
-        this.chunkX = var1.readInt();
-        this.chunkZ = var1.readInt();
-        this.full = var1.readBoolean();
-        this.data = new WorldChunkS2CPacket__ChunkData();
-        this.data.sections = var1.readShort();
-        this.data.bytes = var1.readByteArray();
+    public void read(PacketByteBuf packetByteBuf) throws IOException {
+        this.chunkX = packetByteBuf.readInt();
+        this.chunkZ = packetByteBuf.readInt();
+        this.full = packetByteBuf.readBoolean();
+        this.data = new WorldChunkS2CPacket.ChunkData();
+        this.data.sections = packetByteBuf.readShort();
+        this.data.bytes = packetByteBuf.readByteArray();
     }
 
     @Override
-    public void write(PacketByteBuf var1) {
-        var1.writeInt(this.chunkX);
-        var1.writeInt(this.chunkZ);
-        var1.writeBoolean(this.full);
-        var1.writeShort((short)(this.data.sections & 65535));
-        var1.writeByteArray(this.data.bytes);
+    public void write(PacketByteBuf packetByteBuf) throws IOException {
+        packetByteBuf.writeInt(this.chunkX);
+        packetByteBuf.writeInt(this.chunkZ);
+        packetByteBuf.writeBoolean(this.full);
+        packetByteBuf.writeShort((short)(this.data.sections & 65535));
+        packetByteBuf.writeByteArray(this.data.bytes);
     }
 
-    public void handle(ClientPlayPacketHandler var1) {
-        var1.handleWorldChunk(this);
+    public void handle(ClientPlayPacketHandler clientPlayPacketHandler) {
+        clientPlayPacketHandler.handleWorldChunk(this);
     }
 
     @Environment(EnvType.CLIENT)
@@ -54,59 +55,59 @@ public class WorldChunkS2CPacket implements Packet {
         return this.data.bytes;
     }
 
-    protected static int findBufferSize(int var0, boolean var1, boolean var2) {
-        int var3 = var0 * 2 * 16 * 16 * 16;
-        int var4 = var0 * 16 * 16 * 16 / 2;
-        int var5 = var1 ? var0 * 16 * 16 * 16 / 2 : 0;
-        int var6 = var2 ? 256 : 0;
-        return var3 + var4 + var5 + var6;
+    protected static int findBufferSize(int i, boolean bl, boolean bl2) {
+        int j = i * 2 * 16 * 16 * 16;
+        int k = i * 16 * 16 * 16 / 2;
+        int l = bl ? i * 16 * 16 * 16 / 2 : 0;
+        int m = bl2 ? 256 : 0;
+        return j + k + l + m;
     }
 
-    public static WorldChunkS2CPacket__ChunkData writeChunkData(WorldChunk var0, boolean var1, boolean var2, int var3) {
-        WorldChunkSection[] var4 = var0.getSections();
-        WorldChunkS2CPacket__ChunkData var5 = new WorldChunkS2CPacket__ChunkData();
-        ArrayList var6 = Lists.newArrayList();
+    public static WorldChunkS2CPacket.ChunkData writeChunkData(WorldChunk worldChunk, boolean bl, boolean bl2, int i) {
+        WorldChunkSection[] worldChunkSections = worldChunk.getSections();
+        WorldChunkS2CPacket.ChunkData chunkData = new WorldChunkS2CPacket.ChunkData();
+        List<WorldChunkSection> list = Lists.newArrayList();
 
-        for (int var7 = 0; var7 < var4.length; var7++) {
-            WorldChunkSection var8 = var4[var7];
-            if (var8 != null && (!var1 || !var8.isEmpty()) && (var3 & 1 << var7) != 0) {
-                var5.sections |= 1 << var7;
-                var6.add(var8);
+        for (int j = 0; j < worldChunkSections.length; j++) {
+            WorldChunkSection worldChunkSection = worldChunkSections[j];
+            if (worldChunkSection != null && (!bl || !worldChunkSection.isEmpty()) && (i & 1 << j) != 0) {
+                chunkData.sections |= 1 << j;
+                list.add(worldChunkSection);
             }
         }
 
-        var5.bytes = new byte[findBufferSize(Integer.bitCount(var5.sections), var2, var1)];
-        int var15 = 0;
+        chunkData.bytes = new byte[findBufferSize(Integer.bitCount(chunkData.sections), bl2, bl)];
+        int k = 0;
 
-        for (WorldChunkSection var9 : var6) {
-            char[] var10 = var9.getBlockStates();
+        for (WorldChunkSection worldChunkSection2 : list) {
+            char[] cs = worldChunkSection2.getBlockStates();
 
-            for (char var14 : var10) {
-                var5.bytes[var15++] = (byte)(var14 & 0xFF);
-                var5.bytes[var15++] = (byte)(var14 >> '\b' & 0xFF);
+            for (char c : cs) {
+                chunkData.bytes[k++] = (byte)(c & 0xFF);
+                chunkData.bytes[k++] = (byte)(c >> '\b' & 0xFF);
             }
         }
 
-        for (WorldChunkSection var20 : var6) {
-            var15 = arrayCopy(var20.getBlockLightStorage().getData(), var5.bytes, var15);
+        for (WorldChunkSection worldChunkSection3 : list) {
+            k = arrayCopy(worldChunkSection3.getBlockLightStorage().getData(), chunkData.bytes, k);
         }
 
-        if (var2) {
-            for (WorldChunkSection var21 : var6) {
-                var15 = arrayCopy(var21.getSkyLightStorage().getData(), var5.bytes, var15);
+        if (bl2) {
+            for (WorldChunkSection worldChunkSection4 : list) {
+                k = arrayCopy(worldChunkSection4.getSkyLightStorage().getData(), chunkData.bytes, k);
             }
         }
 
-        if (var1) {
-            arrayCopy(var0.getBiomes(), var5.bytes, var15);
+        if (bl) {
+            arrayCopy(worldChunk.getBiomes(), chunkData.bytes, k);
         }
 
-        return var5;
+        return chunkData;
     }
 
-    private static int arrayCopy(byte[] var0, byte[] var1, int var2) {
-        System.arraycopy(var0, 0, var1, var2, var0.length);
-        return var2 + var0.length;
+    private static int arrayCopy(byte[] bs, byte[] cs, int i) {
+        System.arraycopy(bs, 0, cs, i, bs.length);
+        return i + bs.length;
     }
 
     @Environment(EnvType.CLIENT)
@@ -127,6 +128,11 @@ public class WorldChunkS2CPacket implements Packet {
     @Environment(EnvType.CLIENT)
     public boolean isFull() {
         return this.full;
+    }
+
+    public static class ChunkData {
+        public byte[] bytes;
+        public int sections;
     }
 }
 

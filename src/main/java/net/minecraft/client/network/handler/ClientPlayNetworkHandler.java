@@ -1,6 +1,7 @@
 package net.minecraft.client.network.handler;
 
 import com.google.common.collect.Maps;
+import com.google.common.util.concurrent.FutureCallback;
 import com.google.common.util.concurrent.Futures;
 import com.mojang.authlib.GameProfile;
 import io.netty.buffer.Unpooled;
@@ -30,6 +31,8 @@ import net.minecraft.client.entity.living.player.LocalClientPlayerEntity;
 import net.minecraft.client.entity.living.player.RemoteClientPlayerEntity;
 import net.minecraft.client.entity.particle.EntityPickupParticle;
 import net.minecraft.client.gui.screen.ChatScreen;
+import net.minecraft.client.gui.screen.ConfirmScreen;
+import net.minecraft.client.gui.screen.ConfirmationListener;
 import net.minecraft.client.gui.screen.CreditsScreen;
 import net.minecraft.client.gui.screen.DemoScreen;
 import net.minecraft.client.gui.screen.DisconnectedScreen;
@@ -43,7 +46,8 @@ import net.minecraft.client.gui.screen.menu.StatsListener;
 import net.minecraft.client.gui.screen.multiplayer.MultiplayerScreen;
 import net.minecraft.client.network.PlayerInfo;
 import net.minecraft.client.options.GameOptions;
-import net.minecraft.client.options.ServerListEntry__ResourcePackStatus;
+import net.minecraft.client.options.ServerList;
+import net.minecraft.client.options.ServerListEntry;
 import net.minecraft.client.resource.language.I18n;
 import net.minecraft.client.sound.instance.GuardianAttackSoundInstance;
 import net.minecraft.client.twitch.AchievementMetadata;
@@ -61,6 +65,7 @@ import net.minecraft.entity.FireworksEntity;
 import net.minecraft.entity.FishingBobberEntity;
 import net.minecraft.entity.ItemEntity;
 import net.minecraft.entity.PrimedTntEntity;
+import net.minecraft.entity.data.SyncedData;
 import net.minecraft.entity.decoration.ItemFrameEntity;
 import net.minecraft.entity.decoration.LeadKnotEntity;
 import net.minecraft.entity.decoration.PaintingEntity;
@@ -89,7 +94,6 @@ import net.minecraft.entity.projectile.SnowballEntity;
 import net.minecraft.entity.projectile.WitherSkullEntity;
 import net.minecraft.entity.vehicle.BoatEntity;
 import net.minecraft.entity.vehicle.MinecartEntity;
-import net.minecraft.entity.vehicle.MinecartEntity__Type;
 import net.minecraft.inventory.AnimalInventory;
 import net.minecraft.inventory.MenuInventory;
 import net.minecraft.inventory.SimpleInventory;
@@ -107,9 +111,8 @@ import net.minecraft.network.packet.Packet;
 import net.minecraft.network.packet.c2s.play.CustomPayloadC2SPacket;
 import net.minecraft.network.packet.c2s.play.InventoryMenuConfirmC2SPacket;
 import net.minecraft.network.packet.c2s.play.KeepAliveC2SPacket;
-import net.minecraft.network.packet.c2s.play.PlayerMoveC2SPacket__PositionAndAngles;
+import net.minecraft.network.packet.c2s.play.PlayerMoveC2SPacket;
 import net.minecraft.network.packet.c2s.play.ResourcePackC2SPacket;
-import net.minecraft.network.packet.c2s.play.ResourcePackC2SPacket__Response;
 import net.minecraft.network.packet.s2c.play.AddEntityS2CPacket;
 import net.minecraft.network.packet.s2c.play.AddExperienceOrbS2CPacket;
 import net.minecraft.network.packet.s2c.play.AddGlobalEntityS2CPacket;
@@ -122,7 +125,6 @@ import net.minecraft.network.packet.s2c.play.BlockEventS2CPacket;
 import net.minecraft.network.packet.s2c.play.BlockMiningProgressS2CPacket;
 import net.minecraft.network.packet.s2c.play.BlockUpdateS2CPacket;
 import net.minecraft.network.packet.s2c.play.BlocksUpdateS2CPacket;
-import net.minecraft.network.packet.s2c.play.BlocksUpdateS2CPacket__BlockUpdate;
 import net.minecraft.network.packet.s2c.play.CameraS2CPacket;
 import net.minecraft.network.packet.s2c.play.ChatMessageS2CPacket;
 import net.minecraft.network.packet.s2c.play.CloseInventoryMenuS2CPacket;
@@ -133,7 +135,6 @@ import net.minecraft.network.packet.s2c.play.DifficultyS2CPacket;
 import net.minecraft.network.packet.s2c.play.DisconnectS2CPacket;
 import net.minecraft.network.packet.s2c.play.EntityAnimationS2CPacket;
 import net.minecraft.network.packet.s2c.play.EntityAttributesS2CPacket;
-import net.minecraft.network.packet.s2c.play.EntityAttributesS2CPacket__Entry;
 import net.minecraft.network.packet.s2c.play.EntityDataS2CPacket;
 import net.minecraft.network.packet.s2c.play.EntityEquipmentS2CPacket;
 import net.minecraft.network.packet.s2c.play.EntityEventS2CPacket;
@@ -159,13 +160,9 @@ import net.minecraft.network.packet.s2c.play.OpenSignEditorS2CPacket;
 import net.minecraft.network.packet.s2c.play.ParticleS2CPacket;
 import net.minecraft.network.packet.s2c.play.PlayerAbilitiesS2CPacket;
 import net.minecraft.network.packet.s2c.play.PlayerCombatS2CPacket;
-import net.minecraft.network.packet.s2c.play.PlayerCombatS2CPacket__Event;
 import net.minecraft.network.packet.s2c.play.PlayerHealthS2CPacket;
 import net.minecraft.network.packet.s2c.play.PlayerInfoS2CPacket;
-import net.minecraft.network.packet.s2c.play.PlayerInfoS2CPacket__Action;
-import net.minecraft.network.packet.s2c.play.PlayerInfoS2CPacket__Entry;
 import net.minecraft.network.packet.s2c.play.PlayerMoveS2CPacket;
-import net.minecraft.network.packet.s2c.play.PlayerMoveS2CPacket__Argument;
 import net.minecraft.network.packet.s2c.play.PlayerRespawnS2CPacket;
 import net.minecraft.network.packet.s2c.play.PlayerSleepS2CPacket;
 import net.minecraft.network.packet.s2c.play.PlayerXpS2CPacket;
@@ -174,7 +171,6 @@ import net.minecraft.network.packet.s2c.play.ResourcePackS2CPacket;
 import net.minecraft.network.packet.s2c.play.ScoreboardDisplayS2CPacket;
 import net.minecraft.network.packet.s2c.play.ScoreboardObjectiveS2CPacket;
 import net.minecraft.network.packet.s2c.play.ScoreboardScoreS2CPacket;
-import net.minecraft.network.packet.s2c.play.ScoreboardScoreS2CPacket__UpdateMode;
 import net.minecraft.network.packet.s2c.play.SelectSlotS2CPacket;
 import net.minecraft.network.packet.s2c.play.SignUpdateS2CPacket;
 import net.minecraft.network.packet.s2c.play.SoundEventS2CPacket;
@@ -183,7 +179,6 @@ import net.minecraft.network.packet.s2c.play.StatsS2CPacket;
 import net.minecraft.network.packet.s2c.play.TabListS2CPacket;
 import net.minecraft.network.packet.s2c.play.TeamS2CPacket;
 import net.minecraft.network.packet.s2c.play.TitlesS2CPacket;
-import net.minecraft.network.packet.s2c.play.TitlesS2CPacket__Type;
 import net.minecraft.network.packet.s2c.play.WorldBorderS2CPacket;
 import net.minecraft.network.packet.s2c.play.WorldChunkS2CPacket;
 import net.minecraft.network.packet.s2c.play.WorldChunksS2CPacket;
@@ -195,7 +190,7 @@ import net.minecraft.scoreboard.Scoreboard;
 import net.minecraft.scoreboard.ScoreboardObjective;
 import net.minecraft.scoreboard.ScoreboardScore;
 import net.minecraft.scoreboard.criterion.ScoreboardCriterion;
-import net.minecraft.scoreboard.team.AbstractTeam__Visibility;
+import net.minecraft.scoreboard.team.AbstractTeam;
 import net.minecraft.scoreboard.team.Team;
 import net.minecraft.stat.Stat;
 import net.minecraft.stat.achievement.AchievementStat;
@@ -209,7 +204,6 @@ import net.minecraft.util.math.BlockPos;
 import net.minecraft.util.math.Direction;
 import net.minecraft.util.math.MathHelper;
 import net.minecraft.world.WorldSettings;
-import net.minecraft.world.WorldSettings__GameMode;
 import net.minecraft.world.chunk.WorldChunk;
 import net.minecraft.world.dimension.OverworldDimension;
 import net.minecraft.world.explosion.Explosion;
@@ -228,16 +222,16 @@ public class ClientPlayNetworkHandler implements ClientPlayPacketHandler {
     private Minecraft minecraft;
     private ClientWorld world;
     private boolean started;
-    private final Map onlinePlayers = Maps.newHashMap();
+    private final Map<UUID, PlayerInfo> onlinePlayers = Maps.newHashMap();
     public int maxPlayerCount = 20;
     private boolean hasAchievements = false;
     private final Random random = new Random();
 
-    public ClientPlayNetworkHandler(Minecraft var1, Screen var2, Connection var3, GameProfile var4) {
-        this.minecraft = var1;
-        this.callbackScreen = var2;
-        this.connection = var3;
-        this.profile = var4;
+    public ClientPlayNetworkHandler(Minecraft minecraft, Screen screen, Connection connection, GameProfile gameProfile) {
+        this.minecraft = minecraft;
+        this.callbackScreen = screen;
+        this.connection = connection;
+        this.profile = gameProfile;
     }
 
     public void closeWorld() {
@@ -245,318 +239,361 @@ public class ClientPlayNetworkHandler implements ClientPlayPacketHandler {
     }
 
     @Override
-    public void handleLogin(LoginS2CPacket var1) {
-        PacketUtils.ensureOnSameThread(var1, this, this.minecraft);
+    public void handleLogin(LoginS2CPacket loginS2CPacket) {
+        PacketUtils.ensureOnSameThread(loginS2CPacket, this, this.minecraft);
         this.minecraft.interactionManager = new ClientPlayerInteractionManager(this.minecraft, this);
         this.world = new ClientWorld(
             this,
-            new WorldSettings(0L, var1.getGameMode(), false, var1.getHardcore(), var1.getGeneratorType()),
-            var1.getDimension(),
-            var1.getDifficulty(),
+            new WorldSettings(0L, loginS2CPacket.getGameMode(), false, loginS2CPacket.getHardcore(), loginS2CPacket.getGeneratorType()),
+            loginS2CPacket.getDimension(),
+            loginS2CPacket.getDifficulty(),
             this.minecraft.profiler
         );
-        this.minecraft.options.difficulty = var1.getDifficulty();
+        this.minecraft.options.difficulty = loginS2CPacket.getDifficulty();
         this.minecraft.setWorld(this.world);
-        this.minecraft.player.dimension = var1.getDimension();
+        this.minecraft.player.dimension = loginS2CPacket.getDimension();
         this.minecraft.openScreen(new DownloadingTerrainScreen(this));
-        this.minecraft.player.setNetworkId(var1.getEntityId());
-        this.maxPlayerCount = var1.getMaxPlayerCount();
-        this.minecraft.player.setReducedDebugInfo(var1.getReducedDebugInfo());
-        this.minecraft.interactionManager.setGameMode(var1.getGameMode());
+        this.minecraft.player.setNetworkId(loginS2CPacket.getEntityId());
+        this.maxPlayerCount = loginS2CPacket.getMaxPlayerCount();
+        this.minecraft.player.setReducedDebugInfo(loginS2CPacket.getReducedDebugInfo());
+        this.minecraft.interactionManager.setGameMode(loginS2CPacket.getGameMode());
         this.minecraft.options.syncClientSettings();
         this.connection.send(new CustomPayloadC2SPacket("MC|Brand", new PacketByteBuf(Unpooled.buffer()).writeString(ClientBrandRetriever.getClientModName())));
     }
 
     @Override
-    public void handleAddEntity(AddEntityS2CPacket var1) {
-        PacketUtils.ensureOnSameThread(var1, this, this.minecraft);
-        double var2 = var1.getX() / 32.0;
-        double var4 = var1.getY() / 32.0;
-        double var6 = var1.getZ() / 32.0;
-        Entity var8 = null;
-        if (var1.getType() == 10) {
-            var8 = MinecartEntity.create(this.world, var2, var4, var6, MinecartEntity__Type.byIndex(var1.getData()));
-        } else if (var1.getType() == 90) {
-            Entity var9 = this.world.getEntity(var1.getData());
-            if (var9 instanceof PlayerEntity) {
-                var8 = new FishingBobberEntity(this.world, var2, var4, var6, (PlayerEntity)var9);
+    public void handleAddEntity(AddEntityS2CPacket addEntityS2CPacket) {
+        PacketUtils.ensureOnSameThread(addEntityS2CPacket, this, this.minecraft);
+        double d = addEntityS2CPacket.getX() / 32.0;
+        double e = addEntityS2CPacket.getY() / 32.0;
+        double f = addEntityS2CPacket.getZ() / 32.0;
+        Entity entity = null;
+        if (addEntityS2CPacket.getType() == 10) {
+            entity = MinecartEntity.create(this.world, d, e, f, MinecartEntity.Type.byIndex(addEntityS2CPacket.getData()));
+        } else if (addEntityS2CPacket.getType() == 90) {
+            Entity entity2 = this.world.getEntity(addEntityS2CPacket.getData());
+            if (entity2 instanceof PlayerEntity) {
+                entity = new FishingBobberEntity(this.world, d, e, f, (PlayerEntity)entity2);
             }
 
-            var1.setData(0);
-        } else if (var1.getType() == 60) {
-            var8 = new ArrowEntity(this.world, var2, var4, var6);
-        } else if (var1.getType() == 61) {
-            var8 = new SnowballEntity(this.world, var2, var4, var6);
-        } else if (var1.getType() == 71) {
-            var8 = new ItemFrameEntity(
-                this.world, new BlockPos(MathHelper.floor(var2), MathHelper.floor(var4), MathHelper.floor(var6)), Direction.byIdHorizontal(var1.getData())
+            addEntityS2CPacket.setData(0);
+        } else if (addEntityS2CPacket.getType() == 60) {
+            entity = new ArrowEntity(this.world, d, e, f);
+        } else if (addEntityS2CPacket.getType() == 61) {
+            entity = new SnowballEntity(this.world, d, e, f);
+        } else if (addEntityS2CPacket.getType() == 71) {
+            entity = new ItemFrameEntity(
+                this.world, new BlockPos(MathHelper.floor(d), MathHelper.floor(e), MathHelper.floor(f)), Direction.byIdHorizontal(addEntityS2CPacket.getData())
             );
-            var1.setData(0);
-        } else if (var1.getType() == 77) {
-            var8 = new LeadKnotEntity(this.world, new BlockPos(MathHelper.floor(var2), MathHelper.floor(var4), MathHelper.floor(var6)));
-            var1.setData(0);
-        } else if (var1.getType() == 65) {
-            var8 = new EnderPearlEntity(this.world, var2, var4, var6);
-        } else if (var1.getType() == 72) {
-            var8 = new EnderEyeEntity(this.world, var2, var4, var6);
-        } else if (var1.getType() == 76) {
-            var8 = new FireworksEntity(this.world, var2, var4, var6, null);
-        } else if (var1.getType() == 63) {
-            var8 = new FireballEntity(this.world, var2, var4, var6, var1.getVelocityX() / 8000.0, var1.getVelocityY() / 8000.0, var1.getVelocityZ() / 8000.0);
-            var1.setData(0);
-        } else if (var1.getType() == 64) {
-            var8 = new SmallFireballEntity(
-                this.world, var2, var4, var6, var1.getVelocityX() / 8000.0, var1.getVelocityY() / 8000.0, var1.getVelocityZ() / 8000.0
+            addEntityS2CPacket.setData(0);
+        } else if (addEntityS2CPacket.getType() == 77) {
+            entity = new LeadKnotEntity(this.world, new BlockPos(MathHelper.floor(d), MathHelper.floor(e), MathHelper.floor(f)));
+            addEntityS2CPacket.setData(0);
+        } else if (addEntityS2CPacket.getType() == 65) {
+            entity = new EnderPearlEntity(this.world, d, e, f);
+        } else if (addEntityS2CPacket.getType() == 72) {
+            entity = new EnderEyeEntity(this.world, d, e, f);
+        } else if (addEntityS2CPacket.getType() == 76) {
+            entity = new FireworksEntity(this.world, d, e, f, null);
+        } else if (addEntityS2CPacket.getType() == 63) {
+            entity = new FireballEntity(
+                this.world,
+                d,
+                e,
+                f,
+                addEntityS2CPacket.getVelocityX() / 8000.0,
+                addEntityS2CPacket.getVelocityY() / 8000.0,
+                addEntityS2CPacket.getVelocityZ() / 8000.0
             );
-            var1.setData(0);
-        } else if (var1.getType() == 66) {
-            var8 = new WitherSkullEntity(this.world, var2, var4, var6, var1.getVelocityX() / 8000.0, var1.getVelocityY() / 8000.0, var1.getVelocityZ() / 8000.0);
-            var1.setData(0);
-        } else if (var1.getType() == 62) {
-            var8 = new EggEntity(this.world, var2, var4, var6);
-        } else if (var1.getType() == 73) {
-            var8 = new PotionEntity(this.world, var2, var4, var6, var1.getData());
-            var1.setData(0);
-        } else if (var1.getType() == 75) {
-            var8 = new ExperienceBottleEntity(this.world, var2, var4, var6);
-            var1.setData(0);
-        } else if (var1.getType() == 1) {
-            var8 = new BoatEntity(this.world, var2, var4, var6);
-        } else if (var1.getType() == 50) {
-            var8 = new PrimedTntEntity(this.world, var2, var4, var6, null);
-        } else if (var1.getType() == 78) {
-            var8 = new ArmorStandEntity(this.world, var2, var4, var6);
-        } else if (var1.getType() == 51) {
-            var8 = new EnderCrystalEntity(this.world, var2, var4, var6);
-        } else if (var1.getType() == 2) {
-            var8 = new ItemEntity(this.world, var2, var4, var6);
-        } else if (var1.getType() == 70) {
-            var8 = new FallingBlockEntity(this.world, var2, var4, var6, Block.deserialize(var1.getData() & 65535));
-            var1.setData(0);
+            addEntityS2CPacket.setData(0);
+        } else if (addEntityS2CPacket.getType() == 64) {
+            entity = new SmallFireballEntity(
+                this.world,
+                d,
+                e,
+                f,
+                addEntityS2CPacket.getVelocityX() / 8000.0,
+                addEntityS2CPacket.getVelocityY() / 8000.0,
+                addEntityS2CPacket.getVelocityZ() / 8000.0
+            );
+            addEntityS2CPacket.setData(0);
+        } else if (addEntityS2CPacket.getType() == 66) {
+            entity = new WitherSkullEntity(
+                this.world,
+                d,
+                e,
+                f,
+                addEntityS2CPacket.getVelocityX() / 8000.0,
+                addEntityS2CPacket.getVelocityY() / 8000.0,
+                addEntityS2CPacket.getVelocityZ() / 8000.0
+            );
+            addEntityS2CPacket.setData(0);
+        } else if (addEntityS2CPacket.getType() == 62) {
+            entity = new EggEntity(this.world, d, e, f);
+        } else if (addEntityS2CPacket.getType() == 73) {
+            entity = new PotionEntity(this.world, d, e, f, addEntityS2CPacket.getData());
+            addEntityS2CPacket.setData(0);
+        } else if (addEntityS2CPacket.getType() == 75) {
+            entity = new ExperienceBottleEntity(this.world, d, e, f);
+            addEntityS2CPacket.setData(0);
+        } else if (addEntityS2CPacket.getType() == 1) {
+            entity = new BoatEntity(this.world, d, e, f);
+        } else if (addEntityS2CPacket.getType() == 50) {
+            entity = new PrimedTntEntity(this.world, d, e, f, null);
+        } else if (addEntityS2CPacket.getType() == 78) {
+            entity = new ArmorStandEntity(this.world, d, e, f);
+        } else if (addEntityS2CPacket.getType() == 51) {
+            entity = new EnderCrystalEntity(this.world, d, e, f);
+        } else if (addEntityS2CPacket.getType() == 2) {
+            entity = new ItemEntity(this.world, d, e, f);
+        } else if (addEntityS2CPacket.getType() == 70) {
+            entity = new FallingBlockEntity(this.world, d, e, f, Block.deserialize(addEntityS2CPacket.getData() & 65535));
+            addEntityS2CPacket.setData(0);
         }
 
-        if (var8 != null) {
-            var8.lastKnownX = var1.getX();
-            var8.lastKnownY = var1.getY();
-            var8.lastKnownZ = var1.getZ();
-            var8.pitch = var1.getPitch() * 360 / 256.0F;
-            var8.yaw = var1.getYaw() * 360 / 256.0F;
-            Entity[] var12 = var8.getParts();
-            if (var12 != null) {
-                int var10 = var1.getId() - var8.getNetworkId();
+        if (entity != null) {
+            entity.lastKnownX = addEntityS2CPacket.getX();
+            entity.lastKnownY = addEntityS2CPacket.getY();
+            entity.lastKnownZ = addEntityS2CPacket.getZ();
+            entity.pitch = addEntityS2CPacket.getPitch() * 360 / 256.0F;
+            entity.yaw = addEntityS2CPacket.getYaw() * 360 / 256.0F;
+            Entity[] entitys = entity.getParts();
+            if (entitys != null) {
+                int i = addEntityS2CPacket.getId() - entity.getNetworkId();
 
-                for (int var11 = 0; var11 < var12.length; var11++) {
-                    var12[var11].setNetworkId(var12[var11].getNetworkId() + var10);
+                for (int j = 0; j < entitys.length; j++) {
+                    entitys[j].setNetworkId(entitys[j].getNetworkId() + i);
                 }
             }
 
-            var8.setNetworkId(var1.getId());
-            this.world.forceEntity(var1.getId(), var8);
-            if (var1.getData() > 0) {
-                if (var1.getType() == 60) {
-                    Entity var13 = this.world.getEntity(var1.getData());
-                    if (var13 instanceof LivingEntity && var8 instanceof ArrowEntity) {
-                        ((ArrowEntity)var8).shooter = var13;
+            entity.setNetworkId(addEntityS2CPacket.getId());
+            this.world.forceEntity(addEntityS2CPacket.getId(), entity);
+            if (addEntityS2CPacket.getData() > 0) {
+                if (addEntityS2CPacket.getType() == 60) {
+                    Entity entity3 = this.world.getEntity(addEntityS2CPacket.getData());
+                    if (entity3 instanceof LivingEntity && entity instanceof ArrowEntity) {
+                        ((ArrowEntity)entity).shooter = entity3;
                     }
                 }
 
-                var8.lerpVelocity(var1.getVelocityX() / 8000.0, var1.getVelocityY() / 8000.0, var1.getVelocityZ() / 8000.0);
+                entity.lerpVelocity(
+                    addEntityS2CPacket.getVelocityX() / 8000.0, addEntityS2CPacket.getVelocityY() / 8000.0, addEntityS2CPacket.getVelocityZ() / 8000.0
+                );
             }
         }
     }
 
     @Override
-    public void handleAddExperienceOrb(AddExperienceOrbS2CPacket var1) {
-        PacketUtils.ensureOnSameThread(var1, this, this.minecraft);
-        ExperienceOrbEntity var2 = new ExperienceOrbEntity(this.world, var1.getX() / 32.0, var1.getY() / 32.0, var1.getZ() / 32.0, var1.getXp());
-        var2.lastKnownX = var1.getX();
-        var2.lastKnownY = var1.getY();
-        var2.lastKnownZ = var1.getZ();
-        var2.yaw = 0.0F;
-        var2.pitch = 0.0F;
-        var2.setNetworkId(var1.getId());
-        this.world.forceEntity(var1.getId(), var2);
+    public void handleAddExperienceOrb(AddExperienceOrbS2CPacket addExperienceOrbS2CPacket) {
+        PacketUtils.ensureOnSameThread(addExperienceOrbS2CPacket, this, this.minecraft);
+        Entity entity = new ExperienceOrbEntity(
+            this.world,
+            addExperienceOrbS2CPacket.getX() / 32.0,
+            addExperienceOrbS2CPacket.getY() / 32.0,
+            addExperienceOrbS2CPacket.getZ() / 32.0,
+            addExperienceOrbS2CPacket.getXp()
+        );
+        entity.lastKnownX = addExperienceOrbS2CPacket.getX();
+        entity.lastKnownY = addExperienceOrbS2CPacket.getY();
+        entity.lastKnownZ = addExperienceOrbS2CPacket.getZ();
+        entity.yaw = 0.0F;
+        entity.pitch = 0.0F;
+        entity.setNetworkId(addExperienceOrbS2CPacket.getId());
+        this.world.forceEntity(addExperienceOrbS2CPacket.getId(), entity);
     }
 
     @Override
-    public void handleAddGlobalEntity(AddGlobalEntityS2CPacket var1) {
-        PacketUtils.ensureOnSameThread(var1, this, this.minecraft);
-        double var2 = var1.getX() / 32.0;
-        double var4 = var1.getY() / 32.0;
-        double var6 = var1.getZ() / 32.0;
-        LightningBoltEntity var8 = null;
-        if (var1.getType() == 1) {
-            var8 = new LightningBoltEntity(this.world, var2, var4, var6);
+    public void handleAddGlobalEntity(AddGlobalEntityS2CPacket addGlobalEntityS2CPacket) {
+        PacketUtils.ensureOnSameThread(addGlobalEntityS2CPacket, this, this.minecraft);
+        double d = addGlobalEntityS2CPacket.getX() / 32.0;
+        double e = addGlobalEntityS2CPacket.getY() / 32.0;
+        double f = addGlobalEntityS2CPacket.getZ() / 32.0;
+        Entity entity = null;
+        if (addGlobalEntityS2CPacket.getType() == 1) {
+            entity = new LightningBoltEntity(this.world, d, e, f);
         }
 
-        if (var8 != null) {
-            var8.lastKnownX = var1.getX();
-            var8.lastKnownY = var1.getY();
-            var8.lastKnownZ = var1.getZ();
-            var8.yaw = 0.0F;
-            var8.pitch = 0.0F;
-            var8.setNetworkId(var1.getId());
-            this.world.addGlobalEntity(var8);
-        }
-    }
-
-    @Override
-    public void handleAddPainting(AddPaintingS2CPacket var1) {
-        PacketUtils.ensureOnSameThread(var1, this, this.minecraft);
-        PaintingEntity var2 = new PaintingEntity(this.world, var1.getPos(), var1.getFacing(), var1.getMotive());
-        this.world.forceEntity(var1.getId(), var2);
-    }
-
-    @Override
-    public void handleEntityVelocity(EntityVelocityS2CPacket var1) {
-        PacketUtils.ensureOnSameThread(var1, this, this.minecraft);
-        Entity var2 = this.world.getEntity(var1.getId());
-        if (var2 != null) {
-            var2.lerpVelocity(var1.getVelocityX() / 8000.0, var1.getVelocityY() / 8000.0, var1.getVelocityZ() / 8000.0);
+        if (entity != null) {
+            entity.lastKnownX = addGlobalEntityS2CPacket.getX();
+            entity.lastKnownY = addGlobalEntityS2CPacket.getY();
+            entity.lastKnownZ = addGlobalEntityS2CPacket.getZ();
+            entity.yaw = 0.0F;
+            entity.pitch = 0.0F;
+            entity.setNetworkId(addGlobalEntityS2CPacket.getId());
+            this.world.addGlobalEntity(entity);
         }
     }
 
     @Override
-    public void handleEntityData(EntityDataS2CPacket var1) {
-        PacketUtils.ensureOnSameThread(var1, this, this.minecraft);
-        Entity var2 = this.world.getEntity(var1.getId());
-        if (var2 != null && var1.getDataEntries() != null) {
-            var2.getSyncedData().update(var1.getDataEntries());
+    public void handleAddPainting(AddPaintingS2CPacket addPaintingS2CPacket) {
+        PacketUtils.ensureOnSameThread(addPaintingS2CPacket, this, this.minecraft);
+        PaintingEntity paintingEntity = new PaintingEntity(
+            this.world, addPaintingS2CPacket.getPos(), addPaintingS2CPacket.getFacing(), addPaintingS2CPacket.getMotive()
+        );
+        this.world.forceEntity(addPaintingS2CPacket.getId(), paintingEntity);
+    }
+
+    @Override
+    public void handleEntityVelocity(EntityVelocityS2CPacket entityVelocityS2CPacket) {
+        PacketUtils.ensureOnSameThread(entityVelocityS2CPacket, this, this.minecraft);
+        Entity entity = this.world.getEntity(entityVelocityS2CPacket.getId());
+        if (entity != null) {
+            entity.lerpVelocity(
+                entityVelocityS2CPacket.getVelocityX() / 8000.0,
+                entityVelocityS2CPacket.getVelocityY() / 8000.0,
+                entityVelocityS2CPacket.getVelocityZ() / 8000.0
+            );
         }
     }
 
     @Override
-    public void handleAddPlayer(AddPlayerS2CPacket var1) {
-        PacketUtils.ensureOnSameThread(var1, this, this.minecraft);
-        double var2 = var1.getX() / 32.0;
-        double var4 = var1.getY() / 32.0;
-        double var6 = var1.getZ() / 32.0;
-        float var8 = var1.getYaw() * 360 / 256.0F;
-        float var9 = var1.getPitch() * 360 / 256.0F;
-        RemoteClientPlayerEntity var10 = new RemoteClientPlayerEntity(this.minecraft.world, this.getOnlinePlayer(var1.getUuid()).getProfile());
-        var10.lastX = var10.prevX = var10.lastKnownX = var1.getX();
-        var10.lastY = var10.prevY = var10.lastKnownY = var1.getY();
-        var10.lastZ = var10.prevZ = var10.lastKnownZ = var1.getZ();
-        int var11 = var1.getMainHandItem();
-        if (var11 == 0) {
-            var10.inventory.items[var10.inventory.selectedSlot] = null;
+    public void handleEntityData(EntityDataS2CPacket entityDataS2CPacket) {
+        PacketUtils.ensureOnSameThread(entityDataS2CPacket, this, this.minecraft);
+        Entity entity = this.world.getEntity(entityDataS2CPacket.getId());
+        if (entity != null && entityDataS2CPacket.getDataEntries() != null) {
+            entity.getSyncedData().update(entityDataS2CPacket.getDataEntries());
+        }
+    }
+
+    @Override
+    public void handleAddPlayer(AddPlayerS2CPacket addPlayerS2CPacket) {
+        PacketUtils.ensureOnSameThread(addPlayerS2CPacket, this, this.minecraft);
+        double d = addPlayerS2CPacket.getX() / 32.0;
+        double e = addPlayerS2CPacket.getY() / 32.0;
+        double f = addPlayerS2CPacket.getZ() / 32.0;
+        float g = addPlayerS2CPacket.getYaw() * 360 / 256.0F;
+        float h = addPlayerS2CPacket.getPitch() * 360 / 256.0F;
+        RemoteClientPlayerEntity remoteClientPlayerEntity = new RemoteClientPlayerEntity(
+            this.minecraft.world, this.getOnlinePlayer(addPlayerS2CPacket.getUuid()).getProfile()
+        );
+        remoteClientPlayerEntity.lastX = remoteClientPlayerEntity.prevX = remoteClientPlayerEntity.lastKnownX = addPlayerS2CPacket.getX();
+        remoteClientPlayerEntity.lastY = remoteClientPlayerEntity.prevY = remoteClientPlayerEntity.lastKnownY = addPlayerS2CPacket.getY();
+        remoteClientPlayerEntity.lastZ = remoteClientPlayerEntity.prevZ = remoteClientPlayerEntity.lastKnownZ = addPlayerS2CPacket.getZ();
+        int i = addPlayerS2CPacket.getMainHandItem();
+        if (i == 0) {
+            remoteClientPlayerEntity.inventory.items[remoteClientPlayerEntity.inventory.selectedSlot] = null;
         } else {
-            var10.inventory.items[var10.inventory.selectedSlot] = new ItemStack(Item.byId(var11), 1, 0);
+            remoteClientPlayerEntity.inventory.items[remoteClientPlayerEntity.inventory.selectedSlot] = new ItemStack(Item.byId(i), 1, 0);
         }
 
-        var10.updatePositionAndAngles(var2, var4, var6, var8, var9);
-        this.world.forceEntity(var1.getId(), var10);
-        List var12 = var1.getDataEntries();
-        if (var12 != null) {
-            var10.getSyncedData().update(var12);
+        remoteClientPlayerEntity.updatePositionAndAngles(d, e, f, g, h);
+        this.world.forceEntity(addPlayerS2CPacket.getId(), remoteClientPlayerEntity);
+        List<SyncedData.Entry> list = addPlayerS2CPacket.getDataEntries();
+        if (list != null) {
+            remoteClientPlayerEntity.getSyncedData().update(list);
         }
     }
 
     @Override
-    public void handleEntityTeleport(EntityTeleportS2CPacket var1) {
-        PacketUtils.ensureOnSameThread(var1, this, this.minecraft);
-        Entity var2 = this.world.getEntity(var1.getId());
-        if (var2 != null) {
-            var2.lastKnownX = var1.getX();
-            var2.lastKnownY = var1.getY();
-            var2.lastKnownZ = var1.getZ();
-            double var3 = var2.lastKnownX / 32.0;
-            double var5 = var2.lastKnownY / 32.0;
-            double var7 = var2.lastKnownZ / 32.0;
-            float var9 = var1.getYaw() * 360 / 256.0F;
-            float var10 = var1.getPitch() * 360 / 256.0F;
-            if (!(Math.abs(var2.x - var3) >= 0.03125) && !(Math.abs(var2.y - var5) >= 0.015625) && !(Math.abs(var2.z - var7) >= 0.03125)) {
-                var2.lerpPositionAndAngles(var2.x, var2.y, var2.z, var9, var10, 3, true);
+    public void handleEntityTeleport(EntityTeleportS2CPacket entityTeleportS2CPacket) {
+        PacketUtils.ensureOnSameThread(entityTeleportS2CPacket, this, this.minecraft);
+        Entity entity = this.world.getEntity(entityTeleportS2CPacket.getId());
+        if (entity != null) {
+            entity.lastKnownX = entityTeleportS2CPacket.getX();
+            entity.lastKnownY = entityTeleportS2CPacket.getY();
+            entity.lastKnownZ = entityTeleportS2CPacket.getZ();
+            double d = entity.lastKnownX / 32.0;
+            double e = entity.lastKnownY / 32.0;
+            double f = entity.lastKnownZ / 32.0;
+            float g = entityTeleportS2CPacket.getYaw() * 360 / 256.0F;
+            float h = entityTeleportS2CPacket.getPitch() * 360 / 256.0F;
+            if (!(Math.abs(entity.x - d) >= 0.03125) && !(Math.abs(entity.y - e) >= 0.015625) && !(Math.abs(entity.z - f) >= 0.03125)) {
+                entity.lerpPositionAndAngles(entity.x, entity.y, entity.z, g, h, 3, true);
             } else {
-                var2.lerpPositionAndAngles(var3, var5, var7, var9, var10, 3, true);
+                entity.lerpPositionAndAngles(d, e, f, g, h, 3, true);
             }
 
-            var2.onGround = var1.getOnGround();
+            entity.onGround = entityTeleportS2CPacket.getOnGround();
         }
     }
 
     @Override
-    public void handleSelectSlot(SelectSlotS2CPacket var1) {
-        PacketUtils.ensureOnSameThread(var1, this, this.minecraft);
-        if (var1.getSlot() >= 0 && var1.getSlot() < PlayerInventory.getHotbarSize()) {
-            this.minecraft.player.inventory.selectedSlot = var1.getSlot();
+    public void handleSelectSlot(SelectSlotS2CPacket selectSlotS2CPacket) {
+        PacketUtils.ensureOnSameThread(selectSlotS2CPacket, this, this.minecraft);
+        if (selectSlotS2CPacket.getSlot() >= 0 && selectSlotS2CPacket.getSlot() < PlayerInventory.getHotbarSize()) {
+            this.minecraft.player.inventory.selectedSlot = selectSlotS2CPacket.getSlot();
         }
     }
 
     @Override
-    public void handleEntityMove(EntityMoveS2CPacket var1) {
-        PacketUtils.ensureOnSameThread(var1, this, this.minecraft);
-        Entity var2 = var1.getEntity(this.world);
-        if (var2 != null) {
-            var2.lastKnownX = var2.lastKnownX + var1.getDx();
-            var2.lastKnownY = var2.lastKnownY + var1.getDy();
-            var2.lastKnownZ = var2.lastKnownZ + var1.getDz();
-            double var3 = var2.lastKnownX / 32.0;
-            double var5 = var2.lastKnownY / 32.0;
-            double var7 = var2.lastKnownZ / 32.0;
-            float var9 = var1.hasAngles() ? var1.getYaw() * 360 / 256.0F : var2.yaw;
-            float var10 = var1.hasAngles() ? var1.getPitch() * 360 / 256.0F : var2.pitch;
-            var2.lerpPositionAndAngles(var3, var5, var7, var9, var10, 3, false);
-            var2.onGround = var1.getOnGround();
+    public void handleEntityMove(EntityMoveS2CPacket entityMoveS2CPacket) {
+        PacketUtils.ensureOnSameThread(entityMoveS2CPacket, this, this.minecraft);
+        Entity entity = entityMoveS2CPacket.getEntity(this.world);
+        if (entity != null) {
+            entity.lastKnownX = entity.lastKnownX + entityMoveS2CPacket.getDx();
+            entity.lastKnownY = entity.lastKnownY + entityMoveS2CPacket.getDy();
+            entity.lastKnownZ = entity.lastKnownZ + entityMoveS2CPacket.getDz();
+            double d = entity.lastKnownX / 32.0;
+            double e = entity.lastKnownY / 32.0;
+            double f = entity.lastKnownZ / 32.0;
+            float g = entityMoveS2CPacket.hasAngles() ? entityMoveS2CPacket.getYaw() * 360 / 256.0F : entity.yaw;
+            float h = entityMoveS2CPacket.hasAngles() ? entityMoveS2CPacket.getPitch() * 360 / 256.0F : entity.pitch;
+            entity.lerpPositionAndAngles(d, e, f, g, h, 3, false);
+            entity.onGround = entityMoveS2CPacket.getOnGround();
         }
     }
 
     @Override
-    public void handleEntityHeadAngles(EntityHeadAnglesS2CPacket var1) {
-        PacketUtils.ensureOnSameThread(var1, this, this.minecraft);
-        Entity var2 = var1.getEntity(this.world);
-        if (var2 != null) {
-            float var3 = var1.getHeadYaw() * 360 / 256.0F;
-            var2.setHeadYaw(var3);
+    public void handleEntityHeadAngles(EntityHeadAnglesS2CPacket entityHeadAnglesS2CPacket) {
+        PacketUtils.ensureOnSameThread(entityHeadAnglesS2CPacket, this, this.minecraft);
+        Entity entity = entityHeadAnglesS2CPacket.getEntity(this.world);
+        if (entity != null) {
+            float f = entityHeadAnglesS2CPacket.getHeadYaw() * 360 / 256.0F;
+            entity.setHeadYaw(f);
         }
     }
 
     @Override
-    public void handleRemoveEntities(RemoveEntitiesS2CPacket var1) {
-        PacketUtils.ensureOnSameThread(var1, this, this.minecraft);
+    public void handleRemoveEntities(RemoveEntitiesS2CPacket removeEntitiesS2CPacket) {
+        PacketUtils.ensureOnSameThread(removeEntitiesS2CPacket, this, this.minecraft);
 
-        for (int var2 = 0; var2 < var1.getIds().length; var2++) {
-            this.world.removeEntity(var1.getIds()[var2]);
+        for (int i = 0; i < removeEntitiesS2CPacket.getIds().length; i++) {
+            this.world.removeEntity(removeEntitiesS2CPacket.getIds()[i]);
         }
     }
 
     @Override
-    public void handlePlayerMove(PlayerMoveS2CPacket var1) {
-        PacketUtils.ensureOnSameThread(var1, this, this.minecraft);
-        LocalClientPlayerEntity var2 = this.minecraft.player;
-        double var3 = var1.getX();
-        double var5 = var1.getY();
-        double var7 = var1.getZ();
-        float var9 = var1.getYaw();
-        float var10 = var1.getPitch();
-        if (var1.getRelativeArgs().contains(PlayerMoveS2CPacket__Argument.X)) {
-            var3 += var2.x;
+    public void handlePlayerMove(PlayerMoveS2CPacket playerMoveS2CPacket) {
+        PacketUtils.ensureOnSameThread(playerMoveS2CPacket, this, this.minecraft);
+        PlayerEntity playerEntity = this.minecraft.player;
+        double d = playerMoveS2CPacket.getX();
+        double e = playerMoveS2CPacket.getY();
+        double f = playerMoveS2CPacket.getZ();
+        float g = playerMoveS2CPacket.getYaw();
+        float h = playerMoveS2CPacket.getPitch();
+        if (playerMoveS2CPacket.getRelativeArgs().contains(PlayerMoveS2CPacket.Argument.X)) {
+            d += playerEntity.x;
         } else {
-            var2.velocityX = 0.0;
+            playerEntity.velocityX = 0.0;
         }
 
-        if (var1.getRelativeArgs().contains(PlayerMoveS2CPacket__Argument.Y)) {
-            var5 += var2.y;
+        if (playerMoveS2CPacket.getRelativeArgs().contains(PlayerMoveS2CPacket.Argument.Y)) {
+            e += playerEntity.y;
         } else {
-            var2.velocityY = 0.0;
+            playerEntity.velocityY = 0.0;
         }
 
-        if (var1.getRelativeArgs().contains(PlayerMoveS2CPacket__Argument.Z)) {
-            var7 += var2.z;
+        if (playerMoveS2CPacket.getRelativeArgs().contains(PlayerMoveS2CPacket.Argument.Z)) {
+            f += playerEntity.z;
         } else {
-            var2.velocityZ = 0.0;
+            playerEntity.velocityZ = 0.0;
         }
 
-        if (var1.getRelativeArgs().contains(PlayerMoveS2CPacket__Argument.PITCH)) {
-            var10 += var2.pitch;
+        if (playerMoveS2CPacket.getRelativeArgs().contains(PlayerMoveS2CPacket.Argument.PITCH)) {
+            h += playerEntity.pitch;
         }
 
-        if (var1.getRelativeArgs().contains(PlayerMoveS2CPacket__Argument.YAW)) {
-            var9 += var2.yaw;
+        if (playerMoveS2CPacket.getRelativeArgs().contains(PlayerMoveS2CPacket.Argument.YAW)) {
+            g += playerEntity.yaw;
         }
 
-        var2.updatePositionAndAngles(var3, var5, var7, var9, var10);
-        this.connection.send(new PlayerMoveC2SPacket__PositionAndAngles(var2.x, var2.getShape().minY, var2.z, var2.yaw, var2.pitch, false));
+        playerEntity.updatePositionAndAngles(d, e, f, g, h);
+        this.connection
+            .send(
+                new PlayerMoveC2SPacket.PositionAndAngles(
+                    playerEntity.x, playerEntity.getShape().minY, playerEntity.z, playerEntity.yaw, playerEntity.pitch, false
+                )
+            );
         if (!this.started) {
             this.minecraft.player.lastX = this.minecraft.player.x;
             this.minecraft.player.lastY = this.minecraft.player.y;
@@ -567,553 +604,605 @@ public class ClientPlayNetworkHandler implements ClientPlayPacketHandler {
     }
 
     @Override
-    public void handleBlocksUpdate(BlocksUpdateS2CPacket var1) {
-        PacketUtils.ensureOnSameThread(var1, this, this.minecraft);
+    public void handleBlocksUpdate(BlocksUpdateS2CPacket blocksUpdateS2CPacket) {
+        PacketUtils.ensureOnSameThread(blocksUpdateS2CPacket, this, this.minecraft);
 
-        for (BlocksUpdateS2CPacket__BlockUpdate var5 : var1.getUpdates()) {
-            this.world.setBlockStateFromPacket(var5.getBlockPos(), var5.getBlockState());
+        for (BlocksUpdateS2CPacket.BlockUpdate blockUpdate : blocksUpdateS2CPacket.getUpdates()) {
+            this.world.setBlockStateFromPacket(blockUpdate.getBlockPos(), blockUpdate.getBlockState());
         }
     }
 
     @Override
-    public void handleWorldChunk(WorldChunkS2CPacket var1) {
-        PacketUtils.ensureOnSameThread(var1, this, this.minecraft);
-        if (var1.isFull()) {
-            if (var1.getSections() == 0) {
-                this.world.updateChunk(var1.getChunkX(), var1.getChunkZ(), false);
+    public void handleWorldChunk(WorldChunkS2CPacket worldChunkS2CPacket) {
+        PacketUtils.ensureOnSameThread(worldChunkS2CPacket, this, this.minecraft);
+        if (worldChunkS2CPacket.isFull()) {
+            if (worldChunkS2CPacket.getSections() == 0) {
+                this.world.updateChunk(worldChunkS2CPacket.getChunkX(), worldChunkS2CPacket.getChunkZ(), false);
                 return;
             }
 
-            this.world.updateChunk(var1.getChunkX(), var1.getChunkZ(), true);
+            this.world.updateChunk(worldChunkS2CPacket.getChunkX(), worldChunkS2CPacket.getChunkZ(), true);
         }
 
-        this.world.clearBlockResets(var1.getChunkX() << 4, 0, var1.getChunkZ() << 4, (var1.getChunkX() << 4) + 15, 256, (var1.getChunkZ() << 4) + 15);
-        WorldChunk var2 = this.world.getChunkAt(var1.getChunkX(), var1.getChunkZ());
-        var2.update(var1.getChunkData(), var1.getSections(), var1.isFull());
-        this.world.notifyRegionChanged(var1.getChunkX() << 4, 0, var1.getChunkZ() << 4, (var1.getChunkX() << 4) + 15, 256, (var1.getChunkZ() << 4) + 15);
-        if (!var1.isFull() || !(this.world.dimension instanceof OverworldDimension)) {
-            var2.resetBorderLightChecks();
+        this.world
+            .clearBlockResets(
+                worldChunkS2CPacket.getChunkX() << 4,
+                0,
+                worldChunkS2CPacket.getChunkZ() << 4,
+                (worldChunkS2CPacket.getChunkX() << 4) + 15,
+                256,
+                (worldChunkS2CPacket.getChunkZ() << 4) + 15
+            );
+        WorldChunk worldChunk = this.world.getChunkAt(worldChunkS2CPacket.getChunkX(), worldChunkS2CPacket.getChunkZ());
+        worldChunk.update(worldChunkS2CPacket.getChunkData(), worldChunkS2CPacket.getSections(), worldChunkS2CPacket.isFull());
+        this.world
+            .notifyRegionChanged(
+                worldChunkS2CPacket.getChunkX() << 4,
+                0,
+                worldChunkS2CPacket.getChunkZ() << 4,
+                (worldChunkS2CPacket.getChunkX() << 4) + 15,
+                256,
+                (worldChunkS2CPacket.getChunkZ() << 4) + 15
+            );
+        if (!worldChunkS2CPacket.isFull() || !(this.world.dimension instanceof OverworldDimension)) {
+            worldChunk.resetBorderLightChecks();
         }
     }
 
     @Override
-    public void handleBlockUpdate(BlockUpdateS2CPacket var1) {
-        PacketUtils.ensureOnSameThread(var1, this, this.minecraft);
-        this.world.setBlockStateFromPacket(var1.getPos(), var1.getBlockState());
+    public void handleBlockUpdate(BlockUpdateS2CPacket blockUpdateS2CPacket) {
+        PacketUtils.ensureOnSameThread(blockUpdateS2CPacket, this, this.minecraft);
+        this.world.setBlockStateFromPacket(blockUpdateS2CPacket.getPos(), blockUpdateS2CPacket.getBlockState());
     }
 
     @Override
-    public void handleDisconnect(DisconnectS2CPacket var1) {
-        this.connection.disconnect(var1.getReason());
+    public void handleDisconnect(DisconnectS2CPacket disconnectS2CPacket) {
+        this.connection.disconnect(disconnectS2CPacket.getReason());
     }
 
     @Override
-    public void onDisconnect(Text var1) {
+    public void onDisconnect(Text text) {
         this.minecraft.setWorld(null);
         if (this.callbackScreen != null) {
             if (this.callbackScreen instanceof RealmsScreenProxy) {
                 this.minecraft
-                    .openScreen(new DisconnectedRealmsScreen(((RealmsScreenProxy)this.callbackScreen).getDelegate(), "disconnect.lost", var1).getWrapped());
+                    .openScreen(new DisconnectedRealmsScreen(((RealmsScreenProxy)this.callbackScreen).getDelegate(), "disconnect.lost", text).getWrapped());
             } else {
-                this.minecraft.openScreen(new DisconnectedScreen(this.callbackScreen, "disconnect.lost", var1));
+                this.minecraft.openScreen(new DisconnectedScreen(this.callbackScreen, "disconnect.lost", text));
             }
         } else {
-            this.minecraft.openScreen(new DisconnectedScreen(new MultiplayerScreen(new TitleScreen()), "disconnect.lost", var1));
+            this.minecraft.openScreen(new DisconnectedScreen(new MultiplayerScreen(new TitleScreen()), "disconnect.lost", text));
         }
     }
 
-    public void sendPacket(Packet var1) {
-        this.connection.send(var1);
+    public void sendPacket(Packet packet) {
+        this.connection.send(packet);
     }
 
     @Override
-    public void handleEntityPickup(EntityPickupS2CPacket var1) {
-        PacketUtils.ensureOnSameThread(var1, this, this.minecraft);
-        Entity var2 = this.world.getEntity(var1.getId());
-        LivingEntity var3 = (LivingEntity)this.world.getEntity(var1.getCollectorId());
-        if (var3 == null) {
-            var3 = this.minecraft.player;
+    public void handleEntityPickup(EntityPickupS2CPacket entityPickupS2CPacket) {
+        PacketUtils.ensureOnSameThread(entityPickupS2CPacket, this, this.minecraft);
+        Entity entity = this.world.getEntity(entityPickupS2CPacket.getId());
+        LivingEntity livingEntity = (LivingEntity)this.world.getEntity(entityPickupS2CPacket.getCollectorId());
+        if (livingEntity == null) {
+            livingEntity = this.minecraft.player;
         }
 
-        if (var2 != null) {
-            if (var2 instanceof ExperienceOrbEntity) {
-                this.world.playSound((Entity)var2, "random.orb", 0.2F, ((this.random.nextFloat() - this.random.nextFloat()) * 0.7F + 1.0F) * 2.0F);
+        if (entity != null) {
+            if (entity instanceof ExperienceOrbEntity) {
+                this.world.playSound((Entity)entity, "random.orb", 0.2F, ((this.random.nextFloat() - this.random.nextFloat()) * 0.7F + 1.0F) * 2.0F);
             } else {
-                this.world.playSound((Entity)var2, "random.pop", 0.2F, ((this.random.nextFloat() - this.random.nextFloat()) * 0.7F + 1.0F) * 2.0F);
+                this.world.playSound((Entity)entity, "random.pop", 0.2F, ((this.random.nextFloat() - this.random.nextFloat()) * 0.7F + 1.0F) * 2.0F);
             }
 
-            this.minecraft.particleManager.add(new EntityPickupParticle(this.world, var2, var3, 0.5F));
-            this.world.removeEntity(var1.getId());
+            this.minecraft.particleManager.add(new EntityPickupParticle(this.world, entity, livingEntity, 0.5F));
+            this.world.removeEntity(entityPickupS2CPacket.getId());
         }
     }
 
     @Override
-    public void handleChatMessage(ChatMessageS2CPacket var1) {
-        PacketUtils.ensureOnSameThread(var1, this, this.minecraft);
-        if (var1.getType() == 2) {
-            this.minecraft.gui.setOverlayMessage(var1.getMessage(), false);
+    public void handleChatMessage(ChatMessageS2CPacket chatMessageS2CPacket) {
+        PacketUtils.ensureOnSameThread(chatMessageS2CPacket, this, this.minecraft);
+        if (chatMessageS2CPacket.getType() == 2) {
+            this.minecraft.gui.setOverlayMessage(chatMessageS2CPacket.getMessage(), false);
         } else {
-            this.minecraft.gui.getChat().addMessage(var1.getMessage());
+            this.minecraft.gui.getChat().addMessage(chatMessageS2CPacket.getMessage());
         }
     }
 
     @Override
-    public void handleEntityAnimation(EntityAnimationS2CPacket var1) {
-        PacketUtils.ensureOnSameThread(var1, this, this.minecraft);
-        Entity var2 = this.world.getEntity(var1.getId());
-        if (var2 != null) {
-            if (var1.getAction() == 0) {
-                LivingEntity var3 = (LivingEntity)var2;
-                var3.swingArm();
-            } else if (var1.getAction() == 1) {
-                var2.animateDamage();
-            } else if (var1.getAction() == 2) {
-                PlayerEntity var4 = (PlayerEntity)var2;
-                var4.wakeUp(false, false, false);
-            } else if (var1.getAction() == 4) {
-                this.minecraft.particleManager.addEmitter(var2, ParticleType.CRIT);
-            } else if (var1.getAction() == 5) {
-                this.minecraft.particleManager.addEmitter(var2, ParticleType.CRIT_MAGIC);
+    public void handleEntityAnimation(EntityAnimationS2CPacket entityAnimationS2CPacket) {
+        PacketUtils.ensureOnSameThread(entityAnimationS2CPacket, this, this.minecraft);
+        Entity entity = this.world.getEntity(entityAnimationS2CPacket.getId());
+        if (entity != null) {
+            if (entityAnimationS2CPacket.getAction() == 0) {
+                LivingEntity livingEntity = (LivingEntity)entity;
+                livingEntity.swingArm();
+            } else if (entityAnimationS2CPacket.getAction() == 1) {
+                entity.animateDamage();
+            } else if (entityAnimationS2CPacket.getAction() == 2) {
+                PlayerEntity playerEntity = (PlayerEntity)entity;
+                playerEntity.wakeUp(false, false, false);
+            } else if (entityAnimationS2CPacket.getAction() == 4) {
+                this.minecraft.particleManager.addEmitter(entity, ParticleType.CRIT);
+            } else if (entityAnimationS2CPacket.getAction() == 5) {
+                this.minecraft.particleManager.addEmitter(entity, ParticleType.CRIT_MAGIC);
             }
         }
     }
 
     @Override
-    public void handlePlayerSleep(PlayerSleepS2CPacket var1) {
-        PacketUtils.ensureOnSameThread(var1, this, this.minecraft);
-        var1.getPlayer(this.world).trySleep(var1.getPos());
+    public void handlePlayerSleep(PlayerSleepS2CPacket playerSleepS2CPacket) {
+        PacketUtils.ensureOnSameThread(playerSleepS2CPacket, this, this.minecraft);
+        playerSleepS2CPacket.getPlayer(this.world).trySleep(playerSleepS2CPacket.getPos());
     }
 
     @Override
-    public void handleAddMob(AddMobS2CPacket var1) {
-        PacketUtils.ensureOnSameThread(var1, this, this.minecraft);
-        double var2 = var1.getX() / 32.0;
-        double var4 = var1.getY() / 32.0;
-        double var6 = var1.getZ() / 32.0;
-        float var8 = var1.getYaw() * 360 / 256.0F;
-        float var9 = var1.getPitch() * 360 / 256.0F;
-        LivingEntity var10 = (LivingEntity)Entities.create(var1.getType(), this.minecraft.world);
-        var10.lastKnownX = var1.getX();
-        var10.lastKnownY = var1.getY();
-        var10.lastKnownZ = var1.getZ();
-        var10.bodyYaw = var10.headYaw = var1.getHeadYaw() * 360 / 256.0F;
-        Entity[] var11 = var10.getParts();
-        if (var11 != null) {
-            int var12 = var1.getId() - var10.getNetworkId();
+    public void handleAddMob(AddMobS2CPacket addMobS2CPacket) {
+        PacketUtils.ensureOnSameThread(addMobS2CPacket, this, this.minecraft);
+        double d = addMobS2CPacket.getX() / 32.0;
+        double e = addMobS2CPacket.getY() / 32.0;
+        double f = addMobS2CPacket.getZ() / 32.0;
+        float g = addMobS2CPacket.getYaw() * 360 / 256.0F;
+        float h = addMobS2CPacket.getPitch() * 360 / 256.0F;
+        LivingEntity livingEntity = (LivingEntity)Entities.create(addMobS2CPacket.getType(), this.minecraft.world);
+        livingEntity.lastKnownX = addMobS2CPacket.getX();
+        livingEntity.lastKnownY = addMobS2CPacket.getY();
+        livingEntity.lastKnownZ = addMobS2CPacket.getZ();
+        livingEntity.bodyYaw = livingEntity.headYaw = addMobS2CPacket.getHeadYaw() * 360 / 256.0F;
+        Entity[] entitys = livingEntity.getParts();
+        if (entitys != null) {
+            int i = addMobS2CPacket.getId() - livingEntity.getNetworkId();
 
-            for (int var13 = 0; var13 < var11.length; var13++) {
-                var11[var13].setNetworkId(var11[var13].getNetworkId() + var12);
+            for (int j = 0; j < entitys.length; j++) {
+                entitys[j].setNetworkId(entitys[j].getNetworkId() + i);
             }
         }
 
-        var10.setNetworkId(var1.getId());
-        var10.updatePositionAndAngles(var2, var4, var6, var8, var9);
-        var10.velocityX = var1.getVelocityX() / 8000.0F;
-        var10.velocityY = var1.getVelocityY() / 8000.0F;
-        var10.velocityZ = var1.getVelocityZ() / 8000.0F;
-        this.world.forceEntity(var1.getId(), var10);
-        List var14 = var1.getDataEntries();
-        if (var14 != null) {
-            var10.getSyncedData().update(var14);
+        livingEntity.setNetworkId(addMobS2CPacket.getId());
+        livingEntity.updatePositionAndAngles(d, e, f, g, h);
+        livingEntity.velocityX = addMobS2CPacket.getVelocityX() / 8000.0F;
+        livingEntity.velocityY = addMobS2CPacket.getVelocityY() / 8000.0F;
+        livingEntity.velocityZ = addMobS2CPacket.getVelocityZ() / 8000.0F;
+        this.world.forceEntity(addMobS2CPacket.getId(), livingEntity);
+        List<SyncedData.Entry> list = addMobS2CPacket.getDataEntries();
+        if (list != null) {
+            livingEntity.getSyncedData().update(list);
         }
     }
 
     @Override
-    public void handleWorldTime(WorldTimeS2CPacket var1) {
-        PacketUtils.ensureOnSameThread(var1, this, this.minecraft);
-        this.minecraft.world.setTime(var1.getTime());
-        this.minecraft.world.setTimeOfDay(var1.getTimeOfDay());
+    public void handleWorldTime(WorldTimeS2CPacket worldTimeS2CPacket) {
+        PacketUtils.ensureOnSameThread(worldTimeS2CPacket, this, this.minecraft);
+        this.minecraft.world.setTime(worldTimeS2CPacket.getTime());
+        this.minecraft.world.setTimeOfDay(worldTimeS2CPacket.getTimeOfDay());
     }
 
     @Override
-    public void handleSpawnPoint(SpawnPointS2CPacket var1) {
-        PacketUtils.ensureOnSameThread(var1, this, this.minecraft);
-        this.minecraft.player.setSpawnPoint(var1.getPos(), true);
-        this.minecraft.world.getData().setSpawnPoint(var1.getPos());
+    public void handleSpawnPoint(SpawnPointS2CPacket spawnPointS2CPacket) {
+        PacketUtils.ensureOnSameThread(spawnPointS2CPacket, this, this.minecraft);
+        this.minecraft.player.setSpawnPoint(spawnPointS2CPacket.getPos(), true);
+        this.minecraft.world.getData().setSpawnPoint(spawnPointS2CPacket.getPos());
     }
 
     @Override
-    public void handleAttachEntity(AttachEntityS2CPacket var1) {
-        PacketUtils.ensureOnSameThread(var1, this, this.minecraft);
-        Entity var2 = this.world.getEntity(var1.getId());
-        Entity var3 = this.world.getEntity(var1.getAttachedId());
-        if (var1.getType() == 0) {
-            boolean var4 = false;
-            if (var1.getId() == this.minecraft.player.getNetworkId()) {
-                var2 = this.minecraft.player;
-                if (var3 instanceof BoatEntity) {
-                    ((BoatEntity)var3).setEmpty(false);
+    public void handleAttachEntity(AttachEntityS2CPacket attachEntityS2CPacket) {
+        PacketUtils.ensureOnSameThread(attachEntityS2CPacket, this, this.minecraft);
+        Entity entity = this.world.getEntity(attachEntityS2CPacket.getId());
+        Entity entity2 = this.world.getEntity(attachEntityS2CPacket.getAttachedId());
+        if (attachEntityS2CPacket.getType() == 0) {
+            boolean bl = false;
+            if (attachEntityS2CPacket.getId() == this.minecraft.player.getNetworkId()) {
+                entity = this.minecraft.player;
+                if (entity2 instanceof BoatEntity) {
+                    ((BoatEntity)entity2).setEmpty(false);
                 }
 
-                var4 = var2.vehicle == null && var3 != null;
-            } else if (var3 instanceof BoatEntity) {
-                ((BoatEntity)var3).setEmpty(true);
+                bl = entity.vehicle == null && entity2 != null;
+            } else if (entity2 instanceof BoatEntity) {
+                ((BoatEntity)entity2).setEmpty(true);
             }
 
-            if (var2 == null) {
+            if (entity == null) {
                 return;
             }
 
-            var2.startRiding(var3);
-            if (var4) {
-                GameOptions var5 = this.minecraft.options;
-                this.minecraft.gui.setOverlayMessage(I18n.translate("mount.onboard", GameOptions.getKeyName(var5.sneakKey.getKeyCode())), false);
+            entity.startRiding(entity2);
+            if (bl) {
+                GameOptions gameOptions = this.minecraft.options;
+                this.minecraft.gui.setOverlayMessage(I18n.translate("mount.onboard", GameOptions.getKeyName(gameOptions.sneakKey.getKeyCode())), false);
             }
-        } else if (var1.getType() == 1 && var2 instanceof MobEntity) {
-            if (var3 != null) {
-                ((MobEntity)var2).attachLeash(var3, false);
+        } else if (attachEntityS2CPacket.getType() == 1 && entity instanceof MobEntity) {
+            if (entity2 != null) {
+                ((MobEntity)entity).attachLeash(entity2, false);
             } else {
-                ((MobEntity)var2).detachLeash(false, false);
+                ((MobEntity)entity).detachLeash(false, false);
             }
         }
     }
 
     @Override
-    public void handleEntityEvent(EntityEventS2CPacket var1) {
-        PacketUtils.ensureOnSameThread(var1, this, this.minecraft);
-        Entity var2 = var1.getEntity(this.world);
-        if (var2 != null) {
-            if (var1.getEvent() == 21) {
-                this.minecraft.getSoundManager().play(new GuardianAttackSoundInstance((GuardianEntity)var2));
+    public void handleEntityEvent(EntityEventS2CPacket entityEventS2CPacket) {
+        PacketUtils.ensureOnSameThread(entityEventS2CPacket, this, this.minecraft);
+        Entity entity = entityEventS2CPacket.getEntity(this.world);
+        if (entity != null) {
+            if (entityEventS2CPacket.getEvent() == 21) {
+                this.minecraft.getSoundManager().play(new GuardianAttackSoundInstance((GuardianEntity)entity));
             } else {
-                var2.doEvent(var1.getEvent());
+                entity.doEvent(entityEventS2CPacket.getEvent());
             }
         }
     }
 
     @Override
-    public void handlePlayerHealth(PlayerHealthS2CPacket var1) {
-        PacketUtils.ensureOnSameThread(var1, this, this.minecraft);
-        this.minecraft.player.damageTo(var1.getHealth());
-        this.minecraft.player.getHungerManager().setFoodLevel(var1.getHunger());
-        this.minecraft.player.getHungerManager().setSaturationLevel(var1.getSaturation());
+    public void handlePlayerHealth(PlayerHealthS2CPacket playerHealthS2CPacket) {
+        PacketUtils.ensureOnSameThread(playerHealthS2CPacket, this, this.minecraft);
+        this.minecraft.player.damageTo(playerHealthS2CPacket.getHealth());
+        this.minecraft.player.getHungerManager().setFoodLevel(playerHealthS2CPacket.getHunger());
+        this.minecraft.player.getHungerManager().setSaturationLevel(playerHealthS2CPacket.getSaturation());
     }
 
     @Override
-    public void handlePlayerXp(PlayerXpS2CPacket var1) {
-        PacketUtils.ensureOnSameThread(var1, this, this.minecraft);
-        this.minecraft.player.setXp(var1.getLevelProgress(), var1.getXp(), var1.getLevel());
+    public void handlePlayerXp(PlayerXpS2CPacket playerXpS2CPacket) {
+        PacketUtils.ensureOnSameThread(playerXpS2CPacket, this, this.minecraft);
+        this.minecraft.player.setXp(playerXpS2CPacket.getLevelProgress(), playerXpS2CPacket.getXp(), playerXpS2CPacket.getLevel());
     }
 
     @Override
-    public void handlePlayerRespawn(PlayerRespawnS2CPacket var1) {
-        PacketUtils.ensureOnSameThread(var1, this, this.minecraft);
-        if (var1.getDimension() != this.minecraft.player.dimension) {
+    public void handlePlayerRespawn(PlayerRespawnS2CPacket playerRespawnS2CPacket) {
+        PacketUtils.ensureOnSameThread(playerRespawnS2CPacket, this, this.minecraft);
+        if (playerRespawnS2CPacket.getDimension() != this.minecraft.player.dimension) {
             this.started = false;
-            Scoreboard var2 = this.world.getScoreboard();
+            Scoreboard scoreboard = this.world.getScoreboard();
             this.world = new ClientWorld(
                 this,
-                new WorldSettings(0L, var1.getGameMode(), false, this.minecraft.world.getData().isHardcore(), var1.getGeneratorType()),
-                var1.getDimension(),
-                var1.getDifficulty(),
+                new WorldSettings(
+                    0L, playerRespawnS2CPacket.getGameMode(), false, this.minecraft.world.getData().isHardcore(), playerRespawnS2CPacket.getGeneratorType()
+                ),
+                playerRespawnS2CPacket.getDimension(),
+                playerRespawnS2CPacket.getDifficulty(),
                 this.minecraft.profiler
             );
-            this.world.setScoreboard(var2);
+            this.world.setScoreboard(scoreboard);
             this.minecraft.setWorld(this.world);
-            this.minecraft.player.dimension = var1.getDimension();
+            this.minecraft.player.dimension = playerRespawnS2CPacket.getDimension();
             this.minecraft.openScreen(new DownloadingTerrainScreen(this));
         }
 
-        this.minecraft.respawnPlayer(var1.getDimension());
-        this.minecraft.interactionManager.setGameMode(var1.getGameMode());
+        this.minecraft.respawnPlayer(playerRespawnS2CPacket.getDimension());
+        this.minecraft.interactionManager.setGameMode(playerRespawnS2CPacket.getGameMode());
     }
 
     @Override
-    public void handleExplosion(ExplosionS2CPacket var1) {
-        PacketUtils.ensureOnSameThread(var1, this, this.minecraft);
-        Explosion var2 = new Explosion(this.minecraft.world, null, var1.getX(), var1.getY(), var1.getZ(), var1.getPower(), var1.getDamagedBlocks());
-        var2.damageBlocks(true);
-        this.minecraft.player.velocityX = this.minecraft.player.velocityX + var1.getPlayerVelocityX();
-        this.minecraft.player.velocityY = this.minecraft.player.velocityY + var1.getPlayerVelocityY();
-        this.minecraft.player.velocityZ = this.minecraft.player.velocityZ + var1.getPlayerVelocityZ();
+    public void handleExplosion(ExplosionS2CPacket explosionS2CPacket) {
+        PacketUtils.ensureOnSameThread(explosionS2CPacket, this, this.minecraft);
+        Explosion explosion = new Explosion(
+            this.minecraft.world,
+            null,
+            explosionS2CPacket.getX(),
+            explosionS2CPacket.getY(),
+            explosionS2CPacket.getZ(),
+            explosionS2CPacket.getPower(),
+            explosionS2CPacket.getDamagedBlocks()
+        );
+        explosion.damageBlocks(true);
+        this.minecraft.player.velocityX = this.minecraft.player.velocityX + explosionS2CPacket.getPlayerVelocityX();
+        this.minecraft.player.velocityY = this.minecraft.player.velocityY + explosionS2CPacket.getPlayerVelocityY();
+        this.minecraft.player.velocityZ = this.minecraft.player.velocityZ + explosionS2CPacket.getPlayerVelocityZ();
     }
 
     @Override
-    public void handleOpenInventoryMenu(OpenInventoryMenuS2CPacket var1) {
-        PacketUtils.ensureOnSameThread(var1, this, this.minecraft);
-        LocalClientPlayerEntity var2 = this.minecraft.player;
-        if ("minecraft:container".equals(var1.getMenuType())) {
-            var2.openChestMenu(new SimpleInventory(var1.getDisplayName(), var1.getSize()));
-            var2.menu.networkId = var1.getMenuId();
-        } else if ("minecraft:villager".equals(var1.getMenuType())) {
-            var2.openTraderMenu(new ClientTrader(var2, var1.getDisplayName()));
-            var2.menu.networkId = var1.getMenuId();
-        } else if ("EntityHorse".equals(var1.getMenuType())) {
-            Entity var3 = this.world.getEntity(var1.getOwnerId());
-            if (var3 instanceof HorseBaseEntity) {
-                var2.openHorseMenu((HorseBaseEntity)var3, new AnimalInventory(var1.getDisplayName(), var1.getSize()));
-                var2.menu.networkId = var1.getMenuId();
+    public void handleOpenInventoryMenu(OpenInventoryMenuS2CPacket openInventoryMenuS2CPacket) {
+        PacketUtils.ensureOnSameThread(openInventoryMenuS2CPacket, this, this.minecraft);
+        LocalClientPlayerEntity localClientPlayerEntity = this.minecraft.player;
+        if ("minecraft:container".equals(openInventoryMenuS2CPacket.getMenuType())) {
+            localClientPlayerEntity.openChestMenu(new SimpleInventory(openInventoryMenuS2CPacket.getDisplayName(), openInventoryMenuS2CPacket.getSize()));
+            localClientPlayerEntity.menu.networkId = openInventoryMenuS2CPacket.getMenuId();
+        } else if ("minecraft:villager".equals(openInventoryMenuS2CPacket.getMenuType())) {
+            localClientPlayerEntity.openTraderMenu(new ClientTrader(localClientPlayerEntity, openInventoryMenuS2CPacket.getDisplayName()));
+            localClientPlayerEntity.menu.networkId = openInventoryMenuS2CPacket.getMenuId();
+        } else if ("EntityHorse".equals(openInventoryMenuS2CPacket.getMenuType())) {
+            Entity entity = this.world.getEntity(openInventoryMenuS2CPacket.getOwnerId());
+            if (entity instanceof HorseBaseEntity) {
+                localClientPlayerEntity.openHorseMenu(
+                    (HorseBaseEntity)entity, new AnimalInventory(openInventoryMenuS2CPacket.getDisplayName(), openInventoryMenuS2CPacket.getSize())
+                );
+                localClientPlayerEntity.menu.networkId = openInventoryMenuS2CPacket.getMenuId();
             }
-        } else if (!var1.hasSize()) {
-            var2.openMenu(new EmptyMenuProvider(var1.getMenuType(), var1.getDisplayName()));
-            var2.menu.networkId = var1.getMenuId();
+        } else if (!openInventoryMenuS2CPacket.hasSize()) {
+            localClientPlayerEntity.openMenu(new EmptyMenuProvider(openInventoryMenuS2CPacket.getMenuType(), openInventoryMenuS2CPacket.getDisplayName()));
+            localClientPlayerEntity.menu.networkId = openInventoryMenuS2CPacket.getMenuId();
         } else {
-            MenuInventory var4 = new MenuInventory(var1.getMenuType(), var1.getDisplayName(), var1.getSize());
-            var2.openChestMenu(var4);
-            var2.menu.networkId = var1.getMenuId();
+            MenuInventory menuInventory = new MenuInventory(
+                openInventoryMenuS2CPacket.getMenuType(), openInventoryMenuS2CPacket.getDisplayName(), openInventoryMenuS2CPacket.getSize()
+            );
+            localClientPlayerEntity.openChestMenu(menuInventory);
+            localClientPlayerEntity.menu.networkId = openInventoryMenuS2CPacket.getMenuId();
         }
     }
 
     @Override
-    public void handleInventoryMenuSlotContent(InventoryMenuSlotContentS2CPacket var1) {
-        PacketUtils.ensureOnSameThread(var1, this, this.minecraft);
-        LocalClientPlayerEntity var2 = this.minecraft.player;
-        if (var1.getMenuId() == -1) {
-            var2.inventory.setCursorItem(var1.getItem());
+    public void handleInventoryMenuSlotContent(InventoryMenuSlotContentS2CPacket inventoryMenuSlotContentS2CPacket) {
+        PacketUtils.ensureOnSameThread(inventoryMenuSlotContentS2CPacket, this, this.minecraft);
+        PlayerEntity playerEntity = this.minecraft.player;
+        if (inventoryMenuSlotContentS2CPacket.getMenuId() == -1) {
+            playerEntity.inventory.setCursorItem(inventoryMenuSlotContentS2CPacket.getItem());
         } else {
-            boolean var3 = false;
+            boolean bl = false;
             if (this.minecraft.screen instanceof CreativeInventoryScreen) {
-                CreativeInventoryScreen var4 = (CreativeInventoryScreen)this.minecraft.screen;
-                var3 = var4.getSelectedTab() != CreativeModeTab.INVENTORY.getId();
+                CreativeInventoryScreen creativeInventoryScreen = (CreativeInventoryScreen)this.minecraft.screen;
+                bl = creativeInventoryScreen.getSelectedTab() != CreativeModeTab.INVENTORY.getId();
             }
 
-            if (var1.getMenuId() == 0 && var1.getSlotId() >= 36 && var1.getSlotId() < 45) {
-                ItemStack var5 = var2.playerMenu.getSlot(var1.getSlotId()).getItem();
-                if (var1.getItem() != null && (var5 == null || var5.size < var1.getItem().size)) {
-                    var1.getItem().popAnimationTime = 5;
+            if (inventoryMenuSlotContentS2CPacket.getMenuId() == 0
+                && inventoryMenuSlotContentS2CPacket.getSlotId() >= 36
+                && inventoryMenuSlotContentS2CPacket.getSlotId() < 45) {
+                ItemStack itemStack = playerEntity.playerMenu.getSlot(inventoryMenuSlotContentS2CPacket.getSlotId()).getItem();
+                if (inventoryMenuSlotContentS2CPacket.getItem() != null
+                    && (itemStack == null || itemStack.size < inventoryMenuSlotContentS2CPacket.getItem().size)) {
+                    inventoryMenuSlotContentS2CPacket.getItem().popAnimationTime = 5;
                 }
 
-                var2.playerMenu.setItem(var1.getSlotId(), var1.getItem());
-            } else if (var1.getMenuId() == var2.menu.networkId && (var1.getMenuId() != 0 || !var3)) {
-                var2.menu.setItem(var1.getSlotId(), var1.getItem());
+                playerEntity.playerMenu.setItem(inventoryMenuSlotContentS2CPacket.getSlotId(), inventoryMenuSlotContentS2CPacket.getItem());
+            } else if (inventoryMenuSlotContentS2CPacket.getMenuId() == playerEntity.menu.networkId
+                && (inventoryMenuSlotContentS2CPacket.getMenuId() != 0 || !bl)) {
+                playerEntity.menu.setItem(inventoryMenuSlotContentS2CPacket.getSlotId(), inventoryMenuSlotContentS2CPacket.getItem());
             }
         }
     }
 
     @Override
-    public void handleInventoryMenuConfirm(InventoryMenuConfirmS2CPacket var1) {
-        PacketUtils.ensureOnSameThread(var1, this, this.minecraft);
-        InventoryMenu var2 = null;
-        LocalClientPlayerEntity var3 = this.minecraft.player;
-        if (var1.getMenuId() == 0) {
-            var2 = var3.playerMenu;
-        } else if (var1.getMenuId() == var3.menu.networkId) {
-            var2 = var3.menu;
+    public void handleInventoryMenuConfirm(InventoryMenuConfirmS2CPacket inventoryMenuConfirmS2CPacket) {
+        PacketUtils.ensureOnSameThread(inventoryMenuConfirmS2CPacket, this, this.minecraft);
+        InventoryMenu inventoryMenu = null;
+        PlayerEntity playerEntity = this.minecraft.player;
+        if (inventoryMenuConfirmS2CPacket.getMenuId() == 0) {
+            inventoryMenu = playerEntity.playerMenu;
+        } else if (inventoryMenuConfirmS2CPacket.getMenuId() == playerEntity.menu.networkId) {
+            inventoryMenu = playerEntity.menu;
         }
 
-        if (var2 != null && !var1.getAccepted()) {
-            this.sendPacket(new InventoryMenuConfirmC2SPacket(var1.getMenuId(), var1.getActionId(), true));
-        }
-    }
-
-    @Override
-    public void handleInventoryMenuContent(InventoryMenuContentS2CPacket var1) {
-        PacketUtils.ensureOnSameThread(var1, this, this.minecraft);
-        LocalClientPlayerEntity var2 = this.minecraft.player;
-        if (var1.getMenuId() == 0) {
-            var2.playerMenu.setItems(var1.getItems());
-        } else if (var1.getMenuId() == var2.menu.networkId) {
-            var2.menu.setItems(var1.getItems());
+        if (inventoryMenu != null && !inventoryMenuConfirmS2CPacket.getAccepted()) {
+            this.sendPacket(new InventoryMenuConfirmC2SPacket(inventoryMenuConfirmS2CPacket.getMenuId(), inventoryMenuConfirmS2CPacket.getActionId(), true));
         }
     }
 
     @Override
-    public void handleOpenSignEditor(OpenSignEditorS2CPacket var1) {
-        PacketUtils.ensureOnSameThread(var1, this, this.minecraft);
-        BlockEntity var2 = this.world.getBlockEntity(var1.getPos());
-        if (!(var2 instanceof SignBlockEntity)) {
-            var2 = new SignBlockEntity();
-            var2.setWorld(this.world);
-            var2.setPos(var1.getPos());
+    public void handleInventoryMenuContent(InventoryMenuContentS2CPacket inventoryMenuContentS2CPacket) {
+        PacketUtils.ensureOnSameThread(inventoryMenuContentS2CPacket, this, this.minecraft);
+        PlayerEntity playerEntity = this.minecraft.player;
+        if (inventoryMenuContentS2CPacket.getMenuId() == 0) {
+            playerEntity.playerMenu.setItems(inventoryMenuContentS2CPacket.getItems());
+        } else if (inventoryMenuContentS2CPacket.getMenuId() == playerEntity.menu.networkId) {
+            playerEntity.menu.setItems(inventoryMenuContentS2CPacket.getItems());
         }
-
-        this.minecraft.player.openSignEditor((SignBlockEntity)var2);
     }
 
     @Override
-    public void handleSignBlockEntityUpdate(SignUpdateS2CPacket var1) {
-        PacketUtils.ensureOnSameThread(var1, this, this.minecraft);
-        boolean var2 = false;
-        if (this.minecraft.world.isChunkLoaded(var1.getPos())) {
-            BlockEntity var3 = this.minecraft.world.getBlockEntity(var1.getPos());
-            if (var3 instanceof SignBlockEntity) {
-                SignBlockEntity var4 = (SignBlockEntity)var3;
-                if (var4.isEditable()) {
-                    System.arraycopy(var1.getLines(), 0, var4.lines, 0, 4);
-                    var4.markDirty();
+    public void handleOpenSignEditor(OpenSignEditorS2CPacket openSignEditorS2CPacket) {
+        PacketUtils.ensureOnSameThread(openSignEditorS2CPacket, this, this.minecraft);
+        BlockEntity blockEntity = this.world.getBlockEntity(openSignEditorS2CPacket.getPos());
+        if (!(blockEntity instanceof SignBlockEntity)) {
+            blockEntity = new SignBlockEntity();
+            blockEntity.setWorld(this.world);
+            blockEntity.setPos(openSignEditorS2CPacket.getPos());
+        }
+
+        this.minecraft.player.openSignEditor((SignBlockEntity)blockEntity);
+    }
+
+    @Override
+    public void handleSignBlockEntityUpdate(SignUpdateS2CPacket signUpdateS2CPacket) {
+        PacketUtils.ensureOnSameThread(signUpdateS2CPacket, this, this.minecraft);
+        boolean bl = false;
+        if (this.minecraft.world.isChunkLoaded(signUpdateS2CPacket.getPos())) {
+            BlockEntity blockEntity = this.minecraft.world.getBlockEntity(signUpdateS2CPacket.getPos());
+            if (blockEntity instanceof SignBlockEntity) {
+                SignBlockEntity signBlockEntity = (SignBlockEntity)blockEntity;
+                if (signBlockEntity.isEditable()) {
+                    System.arraycopy(signUpdateS2CPacket.getLines(), 0, signBlockEntity.lines, 0, 4);
+                    signBlockEntity.markDirty();
                 }
 
-                var2 = true;
+                bl = true;
             }
         }
 
-        if (!var2 && this.minecraft.player != null) {
+        if (!bl && this.minecraft.player != null) {
             this.minecraft
                 .player
-                .sendMessage(new LiteralText("Unable to locate sign at " + var1.getPos().getX() + ", " + var1.getPos().getY() + ", " + var1.getPos().getZ()));
+                .sendMessage(
+                    new LiteralText(
+                        "Unable to locate sign at "
+                            + signUpdateS2CPacket.getPos().getX()
+                            + ", "
+                            + signUpdateS2CPacket.getPos().getY()
+                            + ", "
+                            + signUpdateS2CPacket.getPos().getZ()
+                    )
+                );
         }
     }
 
     @Override
-    public void handleBlockEntityUpdate(BlockEntityUpdateS2CPacket var1) {
-        PacketUtils.ensureOnSameThread(var1, this, this.minecraft);
-        if (this.minecraft.world.isChunkLoaded(var1.getPos())) {
-            BlockEntity var2 = this.minecraft.world.getBlockEntity(var1.getPos());
-            int var3 = var1.getType();
-            if (var3 == 1 && var2 instanceof MobSpawnerBlockEntity
-                || var3 == 2 && var2 instanceof CommandBlockBlockEntity
-                || var3 == 3 && var2 instanceof BeaconBlockEntity
-                || var3 == 4 && var2 instanceof SkullBlockEntity
-                || var3 == 5 && var2 instanceof FlowerPotBlockEntity
-                || var3 == 6 && var2 instanceof BannerBlockEntity) {
-                var2.readNbt(var1.getNbt());
+    public void handleBlockEntityUpdate(BlockEntityUpdateS2CPacket blockEntityUpdateS2CPacket) {
+        PacketUtils.ensureOnSameThread(blockEntityUpdateS2CPacket, this, this.minecraft);
+        if (this.minecraft.world.isChunkLoaded(blockEntityUpdateS2CPacket.getPos())) {
+            BlockEntity blockEntity = this.minecraft.world.getBlockEntity(blockEntityUpdateS2CPacket.getPos());
+            int i = blockEntityUpdateS2CPacket.getType();
+            if (i == 1 && blockEntity instanceof MobSpawnerBlockEntity
+                || i == 2 && blockEntity instanceof CommandBlockBlockEntity
+                || i == 3 && blockEntity instanceof BeaconBlockEntity
+                || i == 4 && blockEntity instanceof SkullBlockEntity
+                || i == 5 && blockEntity instanceof FlowerPotBlockEntity
+                || i == 6 && blockEntity instanceof BannerBlockEntity) {
+                blockEntity.readNbt(blockEntityUpdateS2CPacket.getNbt());
             }
         }
     }
 
     @Override
-    public void handleInventoryMenuData(InventoryMenuDataS2CPacket var1) {
-        PacketUtils.ensureOnSameThread(var1, this, this.minecraft);
-        LocalClientPlayerEntity var2 = this.minecraft.player;
-        if (var2.menu != null && var2.menu.networkId == var1.getMenuId()) {
-            var2.menu.setData(var1.getDataId(), var1.getValue());
+    public void handleInventoryMenuData(InventoryMenuDataS2CPacket inventoryMenuDataS2CPacket) {
+        PacketUtils.ensureOnSameThread(inventoryMenuDataS2CPacket, this, this.minecraft);
+        PlayerEntity playerEntity = this.minecraft.player;
+        if (playerEntity.menu != null && playerEntity.menu.networkId == inventoryMenuDataS2CPacket.getMenuId()) {
+            playerEntity.menu.setData(inventoryMenuDataS2CPacket.getDataId(), inventoryMenuDataS2CPacket.getValue());
         }
     }
 
     @Override
-    public void handleEntityEquipment(EntityEquipmentS2CPacket var1) {
-        PacketUtils.ensureOnSameThread(var1, this, this.minecraft);
-        Entity var2 = this.world.getEntity(var1.getId());
-        if (var2 != null) {
-            var2.setEquipment(var1.getEquipmentSlot(), var1.getItem());
+    public void handleEntityEquipment(EntityEquipmentS2CPacket entityEquipmentS2CPacket) {
+        PacketUtils.ensureOnSameThread(entityEquipmentS2CPacket, this, this.minecraft);
+        Entity entity = this.world.getEntity(entityEquipmentS2CPacket.getId());
+        if (entity != null) {
+            entity.setEquipment(entityEquipmentS2CPacket.getEquipmentSlot(), entityEquipmentS2CPacket.getItem());
         }
     }
 
     @Override
-    public void handleCloseInventoryMenu(CloseInventoryMenuS2CPacket var1) {
-        PacketUtils.ensureOnSameThread(var1, this, this.minecraft);
+    public void handleCloseInventoryMenu(CloseInventoryMenuS2CPacket closeInventoryMenuS2CPacket) {
+        PacketUtils.ensureOnSameThread(closeInventoryMenuS2CPacket, this, this.minecraft);
         this.minecraft.player.doCloseMenu();
     }
 
     @Override
-    public void handleBlockEvent(BlockEventS2CPacket var1) {
-        PacketUtils.ensureOnSameThread(var1, this, this.minecraft);
-        this.minecraft.world.addBlockEvent(var1.getPos(), var1.getBlock(), var1.getType(), var1.getData());
+    public void handleBlockEvent(BlockEventS2CPacket blockEventS2CPacket) {
+        PacketUtils.ensureOnSameThread(blockEventS2CPacket, this, this.minecraft);
+        this.minecraft
+            .world
+            .addBlockEvent(blockEventS2CPacket.getPos(), blockEventS2CPacket.getBlock(), blockEventS2CPacket.getType(), blockEventS2CPacket.getData());
     }
 
     @Override
-    public void handleBlockMiningProgress(BlockMiningProgressS2CPacket var1) {
-        PacketUtils.ensureOnSameThread(var1, this, this.minecraft);
-        this.minecraft.world.updateBlockMiningProgress(var1.getPlayerId(), var1.getPos(), var1.getProgress());
+    public void handleBlockMiningProgress(BlockMiningProgressS2CPacket blockMiningProgressS2CPacket) {
+        PacketUtils.ensureOnSameThread(blockMiningProgressS2CPacket, this, this.minecraft);
+        this.minecraft
+            .world
+            .updateBlockMiningProgress(
+                blockMiningProgressS2CPacket.getPlayerId(), blockMiningProgressS2CPacket.getPos(), blockMiningProgressS2CPacket.getProgress()
+            );
     }
 
     @Override
-    public void handleWorldChunks(WorldChunksS2CPacket var1) {
-        PacketUtils.ensureOnSameThread(var1, this, this.minecraft);
+    public void handleWorldChunks(WorldChunksS2CPacket worldChunksS2CPacket) {
+        PacketUtils.ensureOnSameThread(worldChunksS2CPacket, this, this.minecraft);
 
-        for (int var2 = 0; var2 < var1.getChunkCount(); var2++) {
-            int var3 = var1.getChunkX(var2);
-            int var4 = var1.getChunkZ(var2);
-            this.world.updateChunk(var3, var4, true);
-            this.world.clearBlockResets(var3 << 4, 0, var4 << 4, (var3 << 4) + 15, 256, (var4 << 4) + 15);
-            WorldChunk var5 = this.world.getChunkAt(var3, var4);
-            var5.update(var1.getData(var2), var1.getSections(var2), true);
-            this.world.notifyRegionChanged(var3 << 4, 0, var4 << 4, (var3 << 4) + 15, 256, (var4 << 4) + 15);
+        for (int i = 0; i < worldChunksS2CPacket.getChunkCount(); i++) {
+            int j = worldChunksS2CPacket.getChunkX(i);
+            int k = worldChunksS2CPacket.getChunkZ(i);
+            this.world.updateChunk(j, k, true);
+            this.world.clearBlockResets(j << 4, 0, k << 4, (j << 4) + 15, 256, (k << 4) + 15);
+            WorldChunk worldChunk = this.world.getChunkAt(j, k);
+            worldChunk.update(worldChunksS2CPacket.getData(i), worldChunksS2CPacket.getSections(i), true);
+            this.world.notifyRegionChanged(j << 4, 0, k << 4, (j << 4) + 15, 256, (k << 4) + 15);
             if (!(this.world.dimension instanceof OverworldDimension)) {
-                var5.resetBorderLightChecks();
+                worldChunk.resetBorderLightChecks();
             }
         }
     }
 
     @Override
-    public void handleGameEvent(GameEventS2CPacket var1) {
-        PacketUtils.ensureOnSameThread(var1, this, this.minecraft);
-        LocalClientPlayerEntity var2 = this.minecraft.player;
-        int var3 = var1.getEvent();
-        float var4 = var1.getData();
-        int var5 = MathHelper.floor(var4 + 0.5F);
-        if (var3 >= 0 && var3 < GameEventS2CPacket.EVENT_MESSAGES.length && GameEventS2CPacket.EVENT_MESSAGES[var3] != null) {
-            var2.addMessage(new TranslatableText(GameEventS2CPacket.EVENT_MESSAGES[var3]));
+    public void handleGameEvent(GameEventS2CPacket gameEventS2CPacket) {
+        PacketUtils.ensureOnSameThread(gameEventS2CPacket, this, this.minecraft);
+        PlayerEntity playerEntity = this.minecraft.player;
+        int i = gameEventS2CPacket.getEvent();
+        float f = gameEventS2CPacket.getData();
+        int j = MathHelper.floor(f + 0.5F);
+        if (i >= 0 && i < GameEventS2CPacket.EVENT_MESSAGES.length && GameEventS2CPacket.EVENT_MESSAGES[i] != null) {
+            playerEntity.addMessage(new TranslatableText(GameEventS2CPacket.EVENT_MESSAGES[i]));
         }
 
-        if (var3 == 1) {
+        if (i == 1) {
             this.world.getData().setRaining(true);
             this.world.setRain(0.0F);
-        } else if (var3 == 2) {
+        } else if (i == 2) {
             this.world.getData().setRaining(false);
             this.world.setRain(1.0F);
-        } else if (var3 == 3) {
-            this.minecraft.interactionManager.setGameMode(WorldSettings__GameMode.byId(var5));
-        } else if (var3 == 4) {
+        } else if (i == 3) {
+            this.minecraft.interactionManager.setGameMode(WorldSettings.GameMode.byId(j));
+        } else if (i == 4) {
             this.minecraft.openScreen(new CreditsScreen());
-        } else if (var3 == 5) {
-            GameOptions var6 = this.minecraft.options;
-            if (var4 == 0.0F) {
+        } else if (i == 5) {
+            GameOptions gameOptions = this.minecraft.options;
+            if (f == 0.0F) {
                 this.minecraft.openScreen(new DemoScreen());
-            } else if (var4 == 101.0F) {
+            } else if (f == 101.0F) {
                 this.minecraft
                     .gui
                     .getChat()
                     .addMessage(
                         new TranslatableText(
                             "demo.help.movement",
-                            GameOptions.getKeyName(var6.forwardKey.getKeyCode()),
-                            GameOptions.getKeyName(var6.leftKey.getKeyCode()),
-                            GameOptions.getKeyName(var6.backKey.getKeyCode()),
-                            GameOptions.getKeyName(var6.rightKey.getKeyCode())
+                            GameOptions.getKeyName(gameOptions.forwardKey.getKeyCode()),
+                            GameOptions.getKeyName(gameOptions.leftKey.getKeyCode()),
+                            GameOptions.getKeyName(gameOptions.backKey.getKeyCode()),
+                            GameOptions.getKeyName(gameOptions.rightKey.getKeyCode())
                         )
                     );
-            } else if (var4 == 102.0F) {
-                this.minecraft.gui.getChat().addMessage(new TranslatableText("demo.help.jump", GameOptions.getKeyName(var6.jumpKey.getKeyCode())));
-            } else if (var4 == 103.0F) {
-                this.minecraft.gui.getChat().addMessage(new TranslatableText("demo.help.inventory", GameOptions.getKeyName(var6.inventoryKey.getKeyCode())));
+            } else if (f == 102.0F) {
+                this.minecraft.gui.getChat().addMessage(new TranslatableText("demo.help.jump", GameOptions.getKeyName(gameOptions.jumpKey.getKeyCode())));
+            } else if (f == 103.0F) {
+                this.minecraft
+                    .gui
+                    .getChat()
+                    .addMessage(new TranslatableText("demo.help.inventory", GameOptions.getKeyName(gameOptions.inventoryKey.getKeyCode())));
             }
-        } else if (var3 == 6) {
-            this.world.playSound(var2.x, var2.y + var2.getEyeHeight(), var2.z, "random.successful_hit", 0.18F, 0.45F, false);
-        } else if (var3 == 7) {
-            this.world.setRain(var4);
-        } else if (var3 == 8) {
-            this.world.setThunder(var4);
-        } else if (var3 == 10) {
-            this.world.addParticle(ParticleType.MOB_APPEARANCE, var2.x, var2.y, var2.z, 0.0, 0.0, 0.0);
-            this.world.playSound(var2.x, var2.y, var2.z, "mob.guardian.curse", 1.0F, 1.0F, false);
+        } else if (i == 6) {
+            this.world.playSound(playerEntity.x, playerEntity.y + playerEntity.getEyeHeight(), playerEntity.z, "random.successful_hit", 0.18F, 0.45F, false);
+        } else if (i == 7) {
+            this.world.setRain(f);
+        } else if (i == 8) {
+            this.world.setThunder(f);
+        } else if (i == 10) {
+            this.world.addParticle(ParticleType.MOB_APPEARANCE, playerEntity.x, playerEntity.y, playerEntity.z, 0.0, 0.0, 0.0);
+            this.world.playSound(playerEntity.x, playerEntity.y, playerEntity.z, "mob.guardian.curse", 1.0F, 1.0F, false);
         }
     }
 
     @Override
-    public void handleMapData(MapDataS2CPacket var1) {
-        PacketUtils.ensureOnSameThread(var1, this, this.minecraft);
-        SavedMapData var2 = FilledMapItem.getMapData(var1.getId(), this.minecraft.world);
-        var1.apply(var2);
-        this.minecraft.gameRenderer.getMapRenderer().updateTexture(var2);
+    public void handleMapData(MapDataS2CPacket mapDataS2CPacket) {
+        PacketUtils.ensureOnSameThread(mapDataS2CPacket, this, this.minecraft);
+        SavedMapData savedMapData = FilledMapItem.getMapData(mapDataS2CPacket.getId(), this.minecraft.world);
+        mapDataS2CPacket.apply(savedMapData);
+        this.minecraft.gameRenderer.getMapRenderer().updateTexture(savedMapData);
     }
 
     @Override
-    public void handleWorldEvent(WorldEventS2CPacket var1) {
-        PacketUtils.ensureOnSameThread(var1, this, this.minecraft);
-        if (var1.isGlobal()) {
-            this.minecraft.world.doGlobalEvent(var1.getEvent(), var1.getPos(), var1.getData());
+    public void handleWorldEvent(WorldEventS2CPacket worldEventS2CPacket) {
+        PacketUtils.ensureOnSameThread(worldEventS2CPacket, this, this.minecraft);
+        if (worldEventS2CPacket.isGlobal()) {
+            this.minecraft.world.doGlobalEvent(worldEventS2CPacket.getEvent(), worldEventS2CPacket.getPos(), worldEventS2CPacket.getData());
         } else {
-            this.minecraft.world.doEvent(var1.getEvent(), var1.getPos(), var1.getData());
+            this.minecraft.world.doEvent(worldEventS2CPacket.getEvent(), worldEventS2CPacket.getPos(), worldEventS2CPacket.getData());
         }
     }
 
     @Override
-    public void handleStats(StatsS2CPacket var1) {
-        PacketUtils.ensureOnSameThread(var1, this, this.minecraft);
-        boolean var2 = false;
+    public void handleStats(StatsS2CPacket statsS2CPacket) {
+        PacketUtils.ensureOnSameThread(statsS2CPacket, this, this.minecraft);
+        boolean bl = false;
 
-        for (Entry var4 : var1.getStats().entrySet()) {
-            Stat var5 = (Stat)var4.getKey();
-            int var6 = (Integer)var4.getValue();
-            if (var5.isAchievement() && var6 > 0) {
-                if (this.hasAchievements && this.minecraft.player.getStats().get(var5) == 0) {
-                    AchievementStat var7 = (AchievementStat)var5;
-                    this.minecraft.toast.set(var7);
-                    this.minecraft.getTwitchStream().sendActionMetadata(new AchievementMetadata(var7), 0L);
-                    if (var5 == Achievements.OPEN_INVENTORY) {
+        for (Entry<Stat, Integer> entry : statsS2CPacket.getStats().entrySet()) {
+            Stat stat = entry.getKey();
+            int i = entry.getValue();
+            if (stat.isAchievement() && i > 0) {
+                if (this.hasAchievements && this.minecraft.player.getStats().get(stat) == 0) {
+                    AchievementStat achievementStat = (AchievementStat)stat;
+                    this.minecraft.toast.set(achievementStat);
+                    this.minecraft.getTwitchStream().sendActionMetadata(new AchievementMetadata(achievementStat), 0L);
+                    if (stat == Achievements.OPEN_INVENTORY) {
                         this.minecraft.options.showInventoryAchievementHint = false;
                         this.minecraft.options.save();
                     }
                 }
 
-                var2 = true;
+                bl = true;
             }
 
-            this.minecraft.player.getStats().set(this.minecraft.player, var5, var6);
+            this.minecraft.player.getStats().set(this.minecraft.player, stat, i);
         }
 
-        if (!this.hasAchievements && !var2 && this.minecraft.options.showInventoryAchievementHint) {
+        if (!this.hasAchievements && !bl && this.minecraft.options.showInventoryAchievementHint) {
             this.minecraft.toast.setTutorial(Achievements.OPEN_INVENTORY);
         }
 
@@ -1124,70 +1213,76 @@ public class ClientPlayNetworkHandler implements ClientPlayPacketHandler {
     }
 
     @Override
-    public void handleEntityStatusEffect(EntityStatusEffectS2CPacket var1) {
-        PacketUtils.ensureOnSameThread(var1, this, this.minecraft);
-        Entity var2 = this.world.getEntity(var1.getId());
-        if (var2 instanceof LivingEntity) {
-            StatusEffectInstance var3 = new StatusEffectInstance(var1.getEffect(), var1.getDuration(), var1.getAmplifier(), false, var1.getParticles());
-            var3.setPermanent(var1.isPermanent());
-            ((LivingEntity)var2).addStatusEffect(var3);
+    public void handleEntityStatusEffect(EntityStatusEffectS2CPacket entityStatusEffectS2CPacket) {
+        PacketUtils.ensureOnSameThread(entityStatusEffectS2CPacket, this, this.minecraft);
+        Entity entity = this.world.getEntity(entityStatusEffectS2CPacket.getId());
+        if (entity instanceof LivingEntity) {
+            StatusEffectInstance statusEffectInstance = new StatusEffectInstance(
+                entityStatusEffectS2CPacket.getEffect(),
+                entityStatusEffectS2CPacket.getDuration(),
+                entityStatusEffectS2CPacket.getAmplifier(),
+                false,
+                entityStatusEffectS2CPacket.getParticles()
+            );
+            statusEffectInstance.setPermanent(entityStatusEffectS2CPacket.isPermanent());
+            ((LivingEntity)entity).addStatusEffect(statusEffectInstance);
         }
     }
 
     @Override
-    public void handlePlayerCombat(PlayerCombatS2CPacket var1) {
-        PacketUtils.ensureOnSameThread(var1, this, this.minecraft);
-        Entity var2 = this.world.getEntity(var1.killerId);
-        LivingEntity var3 = var2 instanceof LivingEntity ? (LivingEntity)var2 : null;
-        if (var1.event == PlayerCombatS2CPacket__Event.END_COMBAT) {
-            long var4 = 1000 * var1.duration / 20;
-            PlayerCombatMetadata var6 = new PlayerCombatMetadata(this.minecraft.player, var3);
-            this.minecraft.getTwitchStream().sendSpanMetadata(var6, 0L - var4, 0L);
-        } else if (var1.event == PlayerCombatS2CPacket__Event.ENTITY_DIED) {
-            Entity var7 = this.world.getEntity(var1.playerId);
-            if (var7 instanceof PlayerEntity) {
-                PlayerDeathMetadata var5 = new PlayerDeathMetadata((PlayerEntity)var7, var3);
-                var5.setDescription(var1.message);
-                this.minecraft.getTwitchStream().sendActionMetadata(var5, 0L);
+    public void handlePlayerCombat(PlayerCombatS2CPacket playerCombatS2CPacket) {
+        PacketUtils.ensureOnSameThread(playerCombatS2CPacket, this, this.minecraft);
+        Entity entity = this.world.getEntity(playerCombatS2CPacket.killerId);
+        LivingEntity livingEntity = entity instanceof LivingEntity ? (LivingEntity)entity : null;
+        if (playerCombatS2CPacket.event == PlayerCombatS2CPacket.Event.END_COMBAT) {
+            long l = 1000 * playerCombatS2CPacket.duration / 20;
+            PlayerCombatMetadata playerCombatMetadata = new PlayerCombatMetadata(this.minecraft.player, livingEntity);
+            this.minecraft.getTwitchStream().sendSpanMetadata(playerCombatMetadata, 0L - l, 0L);
+        } else if (playerCombatS2CPacket.event == PlayerCombatS2CPacket.Event.ENTITY_DIED) {
+            Entity entity2 = this.world.getEntity(playerCombatS2CPacket.playerId);
+            if (entity2 instanceof PlayerEntity) {
+                PlayerDeathMetadata playerDeathMetadata = new PlayerDeathMetadata((PlayerEntity)entity2, livingEntity);
+                playerDeathMetadata.setDescription(playerCombatS2CPacket.message);
+                this.minecraft.getTwitchStream().sendActionMetadata(playerDeathMetadata, 0L);
             }
         }
     }
 
     @Override
-    public void handleDifficulty(DifficultyS2CPacket var1) {
-        PacketUtils.ensureOnSameThread(var1, this, this.minecraft);
-        this.minecraft.world.getData().setDifficulty(var1.getDifficulty());
-        this.minecraft.world.getData().setDifficultyLocked(var1.getLocked());
+    public void handleDifficulty(DifficultyS2CPacket difficultyS2CPacket) {
+        PacketUtils.ensureOnSameThread(difficultyS2CPacket, this, this.minecraft);
+        this.minecraft.world.getData().setDifficulty(difficultyS2CPacket.getDifficulty());
+        this.minecraft.world.getData().setDifficultyLocked(difficultyS2CPacket.getLocked());
     }
 
     @Override
-    public void handleCamera(CameraS2CPacket var1) {
-        PacketUtils.ensureOnSameThread(var1, this, this.minecraft);
-        Entity var2 = var1.getCamera(this.world);
-        if (var2 != null) {
-            this.minecraft.setCamera(var2);
+    public void handleCamera(CameraS2CPacket cameraS2CPacket) {
+        PacketUtils.ensureOnSameThread(cameraS2CPacket, this, this.minecraft);
+        Entity entity = cameraS2CPacket.getCamera(this.world);
+        if (entity != null) {
+            this.minecraft.setCamera(entity);
         }
     }
 
     @Override
-    public void handleWorldBorder(WorldBorderS2CPacket var1) {
-        PacketUtils.ensureOnSameThread(var1, this, this.minecraft);
-        var1.apply(this.world.getWorldBorder());
+    public void handleWorldBorder(WorldBorderS2CPacket worldBorderS2CPacket) {
+        PacketUtils.ensureOnSameThread(worldBorderS2CPacket, this, this.minecraft);
+        worldBorderS2CPacket.apply(this.world.getWorldBorder());
     }
 
     @Override
-    public void handleTitles(TitlesS2CPacket var1) {
-        PacketUtils.ensureOnSameThread(var1, this, this.minecraft);
-        TitlesS2CPacket__Type var2 = var1.getType();
-        String var3 = null;
-        String var4 = null;
-        String var5 = var1.getText() != null ? var1.getText().getFormattedString() : "";
-        switch (var2) {
+    public void handleTitles(TitlesS2CPacket titlesS2CPacket) {
+        PacketUtils.ensureOnSameThread(titlesS2CPacket, this, this.minecraft);
+        TitlesS2CPacket.Type type = titlesS2CPacket.getType();
+        String string = null;
+        String string2 = null;
+        String string3 = titlesS2CPacket.getText() != null ? titlesS2CPacket.getText().getFormattedString() : "";
+        switch (type) {
             case TITLE:
-                var3 = var5;
+                string = string3;
                 break;
             case SUBTITLE:
-                var4 = var5;
+                string2 = string3;
                 break;
             case RESET:
                 this.minecraft.gui.setTitles("", "", -1, -1, -1);
@@ -1195,59 +1290,65 @@ public class ClientPlayNetworkHandler implements ClientPlayPacketHandler {
                 return;
         }
 
-        this.minecraft.gui.setTitles(var3, var4, var1.getFadeIn(), var1.getDuration(), var1.getFadeOut());
+        this.minecraft.gui.setTitles(string, string2, titlesS2CPacket.getFadeIn(), titlesS2CPacket.getDuration(), titlesS2CPacket.getFadeOut());
     }
 
     @Override
-    public void handleCompressionThreshold(CompressionThresholdS2CPacket var1) {
+    public void handleCompressionThreshold(CompressionThresholdS2CPacket compressionThresholdS2CPacket) {
         if (!this.connection.isLocal()) {
-            this.connection.setCompressionThreshold(var1.getCompressionThreshold());
+            this.connection.setCompressionThreshold(compressionThresholdS2CPacket.getCompressionThreshold());
         }
     }
 
     @Override
-    public void handleTabList(TabListS2CPacket var1) {
-        this.minecraft.gui.getPlayerTabOverlay().setHeader(var1.getHeader().getFormattedString().length() == 0 ? null : var1.getHeader());
-        this.minecraft.gui.getPlayerTabOverlay().setFooter(var1.getFooter().getFormattedString().length() == 0 ? null : var1.getFooter());
+    public void handleTabList(TabListS2CPacket tabListS2CPacket) {
+        this.minecraft
+            .gui
+            .getPlayerTabOverlay()
+            .setHeader(tabListS2CPacket.getHeader().getFormattedString().length() == 0 ? null : tabListS2CPacket.getHeader());
+        this.minecraft
+            .gui
+            .getPlayerTabOverlay()
+            .setFooter(tabListS2CPacket.getFooter().getFormattedString().length() == 0 ? null : tabListS2CPacket.getFooter());
     }
 
     @Override
-    public void handleEntityRemoveStatusEffect(EntityRemoveStatusEffectS2CPacket var1) {
-        PacketUtils.ensureOnSameThread(var1, this, this.minecraft);
-        Entity var2 = this.world.getEntity(var1.getId());
-        if (var2 instanceof LivingEntity) {
-            ((LivingEntity)var2).removeEffect(var1.getEffect());
+    public void handleEntityRemoveStatusEffect(EntityRemoveStatusEffectS2CPacket entityRemoveStatusEffectS2CPacket) {
+        PacketUtils.ensureOnSameThread(entityRemoveStatusEffectS2CPacket, this, this.minecraft);
+        Entity entity = this.world.getEntity(entityRemoveStatusEffectS2CPacket.getId());
+        if (entity instanceof LivingEntity) {
+            ((LivingEntity)entity).removeEffect(entityRemoveStatusEffectS2CPacket.getEffect());
         }
     }
 
     @Override
-    public void handlePlayerInfo(PlayerInfoS2CPacket var1) {
-        PacketUtils.ensureOnSameThread(var1, this, this.minecraft);
+    public void handlePlayerInfo(PlayerInfoS2CPacket playerInfoS2CPacket) {
+        PacketUtils.ensureOnSameThread(playerInfoS2CPacket, this, this.minecraft);
 
-        for (PlayerInfoS2CPacket__Entry var3 : var1.getEntries()) {
-            if (var1.getAction() == PlayerInfoS2CPacket__Action.REMOVE_PLAYER) {
-                this.onlinePlayers.remove(var3.getProfile().getId());
+        for (PlayerInfoS2CPacket.Entry entry : playerInfoS2CPacket.getEntries()) {
+            if (playerInfoS2CPacket.getAction() == PlayerInfoS2CPacket.Action.REMOVE_PLAYER) {
+                this.onlinePlayers.remove(entry.getProfile().getId());
             } else {
-                PlayerInfo var4 = (PlayerInfo)this.onlinePlayers.get(var3.getProfile().getId());
-                if (var1.getAction() == PlayerInfoS2CPacket__Action.ADD_PLAYER) {
-                    var4 = new PlayerInfo(var3);
-                    this.onlinePlayers.put(var4.getProfile().getId(), var4);
+                PlayerInfo playerInfo = this.onlinePlayers.get(entry.getProfile().getId());
+                if (playerInfoS2CPacket.getAction() == PlayerInfoS2CPacket.Action.ADD_PLAYER) {
+                    playerInfo = new PlayerInfo(entry);
+                    this.onlinePlayers.put(playerInfo.getProfile().getId(), playerInfo);
                 }
 
-                if (var4 != null) {
-                    switch (var1.getAction()) {
+                if (playerInfo != null) {
+                    switch (playerInfoS2CPacket.getAction()) {
                         case ADD_PLAYER:
-                            var4.setGameMode(var3.getGameMode());
-                            var4.setPing(var3.getPing());
+                            playerInfo.setGameMode(entry.getGameMode());
+                            playerInfo.setPing(entry.getPing());
                             break;
                         case UPDATE_GAME_MODE:
-                            var4.setGameMode(var3.getGameMode());
+                            playerInfo.setGameMode(entry.getGameMode());
                             break;
                         case UPDATE_PING:
-                            var4.setPing(var3.getPing());
+                            playerInfo.setPing(entry.getPing());
                             break;
                         case UPDATE_DISPLAY_NAME:
-                            var4.setDisplayName(var3.getDisplayName());
+                            playerInfo.setDisplayName(entry.getDisplayName());
                     }
                 }
             }
@@ -1255,229 +1356,335 @@ public class ClientPlayNetworkHandler implements ClientPlayPacketHandler {
     }
 
     @Override
-    public void handleKeepAlive(KeepAliveS2CPacket var1) {
-        this.sendPacket(new KeepAliveC2SPacket(var1.getTimeMillis()));
+    public void handleKeepAlive(KeepAliveS2CPacket keepAliveS2CPacket) {
+        this.sendPacket(new KeepAliveC2SPacket(keepAliveS2CPacket.getTimeMillis()));
     }
 
     @Override
-    public void handlePlayerAbilities(PlayerAbilitiesS2CPacket var1) {
-        PacketUtils.ensureOnSameThread(var1, this, this.minecraft);
-        LocalClientPlayerEntity var2 = this.minecraft.player;
-        var2.abilities.flying = var1.isFlying();
-        var2.abilities.creativeMode = var1.isCreativeMode();
-        var2.abilities.invulnerable = var1.isInvulnerable();
-        var2.abilities.canFly = var1.allowsFlying();
-        var2.abilities.setFlySpeed(var1.getFlySpeed());
-        var2.abilities.setWalkSpeed(var1.getWalkSpeed());
+    public void handlePlayerAbilities(PlayerAbilitiesS2CPacket playerAbilitiesS2CPacket) {
+        PacketUtils.ensureOnSameThread(playerAbilitiesS2CPacket, this, this.minecraft);
+        PlayerEntity playerEntity = this.minecraft.player;
+        playerEntity.abilities.flying = playerAbilitiesS2CPacket.isFlying();
+        playerEntity.abilities.creativeMode = playerAbilitiesS2CPacket.isCreativeMode();
+        playerEntity.abilities.invulnerable = playerAbilitiesS2CPacket.isInvulnerable();
+        playerEntity.abilities.canFly = playerAbilitiesS2CPacket.allowsFlying();
+        playerEntity.abilities.setFlySpeed(playerAbilitiesS2CPacket.getFlySpeed());
+        playerEntity.abilities.setWalkSpeed(playerAbilitiesS2CPacket.getWalkSpeed());
     }
 
     @Override
-    public void handleCommandSuggestions(CommandSuggestionsS2CPacket var1) {
-        PacketUtils.ensureOnSameThread(var1, this, this.minecraft);
-        String[] var2 = var1.getSuggestions();
+    public void handleCommandSuggestions(CommandSuggestionsS2CPacket commandSuggestionsS2CPacket) {
+        PacketUtils.ensureOnSameThread(commandSuggestionsS2CPacket, this, this.minecraft);
+        String[] strings = commandSuggestionsS2CPacket.getSuggestions();
         if (this.minecraft.screen instanceof ChatScreen) {
-            ChatScreen var3 = (ChatScreen)this.minecraft.screen;
-            var3.setMessageHistory(var2);
+            ChatScreen chatScreen = (ChatScreen)this.minecraft.screen;
+            chatScreen.setMessageHistory(strings);
         }
     }
 
     @Override
-    public void handleSoundEvent(SoundEventS2CPacket var1) {
-        PacketUtils.ensureOnSameThread(var1, this, this.minecraft);
-        this.minecraft.world.playSound(var1.getX(), var1.getY(), var1.getZ(), var1.getSound(), var1.getVolume(), var1.getPitch(), false);
+    public void handleSoundEvent(SoundEventS2CPacket soundEventS2CPacket) {
+        PacketUtils.ensureOnSameThread(soundEventS2CPacket, this, this.minecraft);
+        this.minecraft
+            .world
+            .playSound(
+                soundEventS2CPacket.getX(),
+                soundEventS2CPacket.getY(),
+                soundEventS2CPacket.getZ(),
+                soundEventS2CPacket.getSound(),
+                soundEventS2CPacket.getVolume(),
+                soundEventS2CPacket.getPitch(),
+                false
+            );
     }
 
     @Override
-    public void handleResourcePack(ResourcePackS2CPacket var1) {
-        String var2 = var1.getUrl();
-        String var3 = var1.getHash();
-        if (var2.startsWith("level://")) {
-            String var4 = var2.substring("level://".length());
-            File var5 = new File(this.minecraft.gameDir, "saves");
-            File var6 = new File(var5, var4);
-            if (var6.isFile()) {
-                this.connection.send(new ResourcePackC2SPacket(var3, ResourcePackC2SPacket__Response.ACCEPTED));
-                Futures.addCallback(this.minecraft.getResourcePacks().applyServerPack(var6), new ClientPlayNetworkHandler__69828781(this, var3));
+    public void handleResourcePack(ResourcePackS2CPacket resourcePackS2CPacket) {
+        final String string = resourcePackS2CPacket.getUrl();
+        final String string2 = resourcePackS2CPacket.getHash();
+        if (string.startsWith("level://")) {
+            String string3 = string.substring("level://".length());
+            File file = new File(this.minecraft.gameDir, "saves");
+            File file2 = new File(file, string3);
+            if (file2.isFile()) {
+                this.connection.send(new ResourcePackC2SPacket(string2, ResourcePackC2SPacket.Response.ACCEPTED));
+                Futures.addCallback(this.minecraft.getResourcePacks().applyServerPack(file2), new FutureCallback<Object>() {
+                    @Override
+                    public void onSuccess(Object object) {
+                        ClientPlayNetworkHandler.this.connection.send(new ResourcePackC2SPacket(string2, ResourcePackC2SPacket.Response.SUCCESSFULLY_LOADED));
+                    }
+
+                    @Override
+                    public void onFailure(Throwable throwable) {
+                        ClientPlayNetworkHandler.this.connection.send(new ResourcePackC2SPacket(string2, ResourcePackC2SPacket.Response.FAILED_DOWNLOAD));
+                    }
+                });
             } else {
-                this.connection.send(new ResourcePackC2SPacket(var3, ResourcePackC2SPacket__Response.FAILED_DOWNLOAD));
+                this.connection.send(new ResourcePackC2SPacket(string2, ResourcePackC2SPacket.Response.FAILED_DOWNLOAD));
             }
         } else {
             if (this.minecraft.getCurrentServerEntry() != null
-                && this.minecraft.getCurrentServerEntry().getResourcePackStatus() == ServerListEntry__ResourcePackStatus.ENABLED) {
-                this.connection.send(new ResourcePackC2SPacket(var3, ResourcePackC2SPacket__Response.ACCEPTED));
-                Futures.addCallback(this.minecraft.getResourcePacks().downloadServerPack(var2, var3), new ClientPlayNetworkHandler__77147747(this, var3));
+                && this.minecraft.getCurrentServerEntry().getResourcePackStatus() == ServerListEntry.ResourcePackStatus.ENABLED) {
+                this.connection.send(new ResourcePackC2SPacket(string2, ResourcePackC2SPacket.Response.ACCEPTED));
+                Futures.addCallback(this.minecraft.getResourcePacks().downloadServerPack(string, string2), new FutureCallback<Object>() {
+                    @Override
+                    public void onSuccess(Object object) {
+                        ClientPlayNetworkHandler.this.connection.send(new ResourcePackC2SPacket(string2, ResourcePackC2SPacket.Response.SUCCESSFULLY_LOADED));
+                    }
+
+                    @Override
+                    public void onFailure(Throwable throwable) {
+                        ClientPlayNetworkHandler.this.connection.send(new ResourcePackC2SPacket(string2, ResourcePackC2SPacket.Response.FAILED_DOWNLOAD));
+                    }
+                });
             } else if (this.minecraft.getCurrentServerEntry() != null
-                && this.minecraft.getCurrentServerEntry().getResourcePackStatus() != ServerListEntry__ResourcePackStatus.PROMPT) {
-                this.connection.send(new ResourcePackC2SPacket(var3, ResourcePackC2SPacket__Response.DECLINED));
+                && this.minecraft.getCurrentServerEntry().getResourcePackStatus() != ServerListEntry.ResourcePackStatus.PROMPT) {
+                this.connection.send(new ResourcePackC2SPacket(string2, ResourcePackC2SPacket.Response.DECLINED));
             } else {
-                this.minecraft.executeTask(new ClientPlayNetworkHandler__10912577(this, var3, var2));
+                this.minecraft
+                    .executeTask(
+                        new Runnable() {
+                            @Override
+                            public void run() {
+                                ClientPlayNetworkHandler.this.minecraft
+                                    .openScreen(
+                                        new ConfirmScreen(
+                                            new ConfirmationListener() {
+                                                @Override
+                                                public void confirmResult(boolean bl, int i) {
+                                                    ClientPlayNetworkHandler.this.minecraft = Minecraft.getInstance();
+                                                    if (bl) {
+                                                        if (ClientPlayNetworkHandler.this.minecraft.getCurrentServerEntry() != null) {
+                                                            ClientPlayNetworkHandler.this.minecraft
+                                                                .getCurrentServerEntry()
+                                                                .setResourcePackStatus(ServerListEntry.ResourcePackStatus.ENABLED);
+                                                        }
+
+                                                        ClientPlayNetworkHandler.this.connection
+                                                            .send(new ResourcePackC2SPacket(string2, ResourcePackC2SPacket.Response.ACCEPTED));
+                                                        Futures.addCallback(
+                                                            ClientPlayNetworkHandler.this.minecraft.getResourcePacks().downloadServerPack(string, string2),
+                                                            new FutureCallback<Object>() {
+                                                                @Override
+                                                                public void onSuccess(Object object) {
+                                                                    ClientPlayNetworkHandler.this.connection
+                                                                        .send(
+                                                                            new ResourcePackC2SPacket(
+                                                                                string2, ResourcePackC2SPacket.Response.SUCCESSFULLY_LOADED
+                                                                            )
+                                                                        );
+                                                                }
+
+                                                                @Override
+                                                                public void onFailure(Throwable throwable) {
+                                                                    ClientPlayNetworkHandler.this.connection
+                                                                        .send(
+                                                                            new ResourcePackC2SPacket(string2, ResourcePackC2SPacket.Response.FAILED_DOWNLOAD)
+                                                                        );
+                                                                }
+                                                            }
+                                                        );
+                                                    } else {
+                                                        if (ClientPlayNetworkHandler.this.minecraft.getCurrentServerEntry() != null) {
+                                                            ClientPlayNetworkHandler.this.minecraft
+                                                                .getCurrentServerEntry()
+                                                                .setResourcePackStatus(ServerListEntry.ResourcePackStatus.DISABLED);
+                                                        }
+
+                                                        ClientPlayNetworkHandler.this.connection
+                                                            .send(new ResourcePackC2SPacket(string2, ResourcePackC2SPacket.Response.DECLINED));
+                                                    }
+
+                                                    ServerList.update(ClientPlayNetworkHandler.this.minecraft.getCurrentServerEntry());
+                                                    ClientPlayNetworkHandler.this.minecraft.openScreen(null);
+                                                }
+                                            },
+                                            I18n.translate("multiplayer.texturePrompt.line1"),
+                                            I18n.translate("multiplayer.texturePrompt.line2"),
+                                            0
+                                        )
+                                    );
+                            }
+                        }
+                    );
             }
         }
     }
 
     @Override
-    public void handleEntitySync(EntitySyncS2CPacket var1) {
-        PacketUtils.ensureOnSameThread(var1, this, this.minecraft);
-        Entity var2 = var1.getEntity(this.world);
-        if (var2 != null) {
-            var2.syncNbt(var1.getNbt());
+    public void handleEntitySync(EntitySyncS2CPacket entitySyncS2CPacket) {
+        PacketUtils.ensureOnSameThread(entitySyncS2CPacket, this, this.minecraft);
+        Entity entity = entitySyncS2CPacket.getEntity(this.world);
+        if (entity != null) {
+            entity.syncNbt(entitySyncS2CPacket.getNbt());
         }
     }
 
     @Override
-    public void handleCustomPayload(CustomPayloadS2CPacket var1) {
-        PacketUtils.ensureOnSameThread(var1, this, this.minecraft);
-        if ("MC|TrList".equals(var1.getChannel())) {
-            PacketByteBuf var2 = var1.getData();
+    public void handleCustomPayload(CustomPayloadS2CPacket customPayloadS2CPacket) {
+        PacketUtils.ensureOnSameThread(customPayloadS2CPacket, this, this.minecraft);
+        if ("MC|TrList".equals(customPayloadS2CPacket.getChannel())) {
+            PacketByteBuf packetByteBuf = customPayloadS2CPacket.getData();
 
             try {
-                int var3 = var2.readInt();
-                Screen var4 = this.minecraft.screen;
-                if (var4 != null && var4 instanceof VillagerScreen && var3 == this.minecraft.player.menu.networkId) {
-                    Trader var5 = ((VillagerScreen)var4).getTrader();
-                    TradeOffers var6 = TradeOffers.deserialize(var2);
-                    var5.setOffers(var6);
+                int i = packetByteBuf.readInt();
+                Screen screen = this.minecraft.screen;
+                if (screen != null && screen instanceof VillagerScreen && i == this.minecraft.player.menu.networkId) {
+                    Trader trader = ((VillagerScreen)screen).getTrader();
+                    TradeOffers tradeOffers = TradeOffers.deserialize(packetByteBuf);
+                    trader.setOffers(tradeOffers);
                 }
-            } catch (IOException var10) {
-                LOGGER.error("Couldn't load trade info", var10);
+            } catch (IOException iOException) {
+                LOGGER.error("Couldn't load trade info", iOException);
             } finally {
-                var2.release();
+                packetByteBuf.release();
             }
-        } else if ("MC|Brand".equals(var1.getChannel())) {
-            this.minecraft.player.setServerBrand(var1.getData().readString(32767));
-        } else if ("MC|BOpen".equals(var1.getChannel())) {
-            ItemStack var12 = this.minecraft.player.getItemInHand();
-            if (var12 != null && var12.getItem() == Items.WRITTEN_BOOK) {
-                this.minecraft.openScreen(new BookEditScreen(this.minecraft.player, var12, false));
+        } else if ("MC|Brand".equals(customPayloadS2CPacket.getChannel())) {
+            this.minecraft.player.setServerBrand(customPayloadS2CPacket.getData().readString(32767));
+        } else if ("MC|BOpen".equals(customPayloadS2CPacket.getChannel())) {
+            ItemStack itemStack = this.minecraft.player.getItemInHand();
+            if (itemStack != null && itemStack.getItem() == Items.WRITTEN_BOOK) {
+                this.minecraft.openScreen(new BookEditScreen(this.minecraft.player, itemStack, false));
             }
         }
     }
 
     @Override
-    public void handleScoreboardObjective(ScoreboardObjectiveS2CPacket var1) {
-        PacketUtils.ensureOnSameThread(var1, this, this.minecraft);
-        Scoreboard var2 = this.world.getScoreboard();
-        if (var1.getAction() == 0) {
-            ScoreboardObjective var3 = var2.createObjective(var1.getName(), ScoreboardCriterion.DUMMY);
-            var3.setDisplayName(var1.getDisplayName());
-            var3.setRenderType(var1.getRenderType());
+    public void handleScoreboardObjective(ScoreboardObjectiveS2CPacket scoreboardObjectiveS2CPacket) {
+        PacketUtils.ensureOnSameThread(scoreboardObjectiveS2CPacket, this, this.minecraft);
+        Scoreboard scoreboard = this.world.getScoreboard();
+        if (scoreboardObjectiveS2CPacket.getAction() == 0) {
+            ScoreboardObjective scoreboardObjective = scoreboard.createObjective(scoreboardObjectiveS2CPacket.getName(), ScoreboardCriterion.DUMMY);
+            scoreboardObjective.setDisplayName(scoreboardObjectiveS2CPacket.getDisplayName());
+            scoreboardObjective.setRenderType(scoreboardObjectiveS2CPacket.getRenderType());
         } else {
-            ScoreboardObjective var4 = var2.getObjective(var1.getName());
-            if (var1.getAction() == 1) {
-                var2.removeObjective(var4);
-            } else if (var1.getAction() == 2) {
-                var4.setDisplayName(var1.getDisplayName());
-                var4.setRenderType(var1.getRenderType());
+            ScoreboardObjective scoreboardObjective2 = scoreboard.getObjective(scoreboardObjectiveS2CPacket.getName());
+            if (scoreboardObjectiveS2CPacket.getAction() == 1) {
+                scoreboard.removeObjective(scoreboardObjective2);
+            } else if (scoreboardObjectiveS2CPacket.getAction() == 2) {
+                scoreboardObjective2.setDisplayName(scoreboardObjectiveS2CPacket.getDisplayName());
+                scoreboardObjective2.setRenderType(scoreboardObjectiveS2CPacket.getRenderType());
             }
         }
     }
 
     @Override
-    public void handleScoreboardScore(ScoreboardScoreS2CPacket var1) {
-        PacketUtils.ensureOnSameThread(var1, this, this.minecraft);
-        Scoreboard var2 = this.world.getScoreboard();
-        ScoreboardObjective var3 = var2.getObjective(var1.getObjective());
-        if (var1.getUpdateMode() == ScoreboardScoreS2CPacket__UpdateMode.CHANGE) {
-            ScoreboardScore var4 = var2.getScore(var1.getOwner(), var3);
-            var4.set(var1.getScore());
-        } else if (var1.getUpdateMode() == ScoreboardScoreS2CPacket__UpdateMode.REMOVE) {
-            if (StringUtils.isStringEmpty(var1.getObjective())) {
-                var2.removeScore(var1.getOwner(), null);
-            } else if (var3 != null) {
-                var2.removeScore(var1.getOwner(), var3);
+    public void handleScoreboardScore(ScoreboardScoreS2CPacket scoreboardScoreS2CPacket) {
+        PacketUtils.ensureOnSameThread(scoreboardScoreS2CPacket, this, this.minecraft);
+        Scoreboard scoreboard = this.world.getScoreboard();
+        ScoreboardObjective scoreboardObjective = scoreboard.getObjective(scoreboardScoreS2CPacket.getObjective());
+        if (scoreboardScoreS2CPacket.getUpdateMode() == ScoreboardScoreS2CPacket.UpdateMode.CHANGE) {
+            ScoreboardScore scoreboardScore = scoreboard.getScore(scoreboardScoreS2CPacket.getOwner(), scoreboardObjective);
+            scoreboardScore.set(scoreboardScoreS2CPacket.getScore());
+        } else if (scoreboardScoreS2CPacket.getUpdateMode() == ScoreboardScoreS2CPacket.UpdateMode.REMOVE) {
+            if (StringUtils.isStringEmpty(scoreboardScoreS2CPacket.getObjective())) {
+                scoreboard.removeScore(scoreboardScoreS2CPacket.getOwner(), null);
+            } else if (scoreboardObjective != null) {
+                scoreboard.removeScore(scoreboardScoreS2CPacket.getOwner(), scoreboardObjective);
             }
         }
     }
 
     @Override
-    public void handleScoreboardDisplay(ScoreboardDisplayS2CPacket var1) {
-        PacketUtils.ensureOnSameThread(var1, this, this.minecraft);
-        Scoreboard var2 = this.world.getScoreboard();
-        if (var1.getObjective().length() == 0) {
-            var2.setDisplayObjective(var1.getSlot(), null);
+    public void handleScoreboardDisplay(ScoreboardDisplayS2CPacket scoreboardDisplayS2CPacket) {
+        PacketUtils.ensureOnSameThread(scoreboardDisplayS2CPacket, this, this.minecraft);
+        Scoreboard scoreboard = this.world.getScoreboard();
+        if (scoreboardDisplayS2CPacket.getObjective().length() == 0) {
+            scoreboard.setDisplayObjective(scoreboardDisplayS2CPacket.getSlot(), null);
         } else {
-            ScoreboardObjective var3 = var2.getObjective(var1.getObjective());
-            var2.setDisplayObjective(var1.getSlot(), var3);
+            ScoreboardObjective scoreboardObjective = scoreboard.getObjective(scoreboardDisplayS2CPacket.getObjective());
+            scoreboard.setDisplayObjective(scoreboardDisplayS2CPacket.getSlot(), scoreboardObjective);
         }
     }
 
     @Override
-    public void handleTeam(TeamS2CPacket var1) {
-        PacketUtils.ensureOnSameThread(var1, this, this.minecraft);
-        Scoreboard var2 = this.world.getScoreboard();
-        Team var3;
-        if (var1.getAction() == 0) {
-            var3 = var2.addTeam(var1.getName());
+    public void handleTeam(TeamS2CPacket teamS2CPacket) {
+        PacketUtils.ensureOnSameThread(teamS2CPacket, this, this.minecraft);
+        Scoreboard scoreboard = this.world.getScoreboard();
+        Team team;
+        if (teamS2CPacket.getAction() == 0) {
+            team = scoreboard.addTeam(teamS2CPacket.getName());
         } else {
-            var3 = var2.getTeam(var1.getName());
+            team = scoreboard.getTeam(teamS2CPacket.getName());
         }
 
-        if (var1.getAction() == 0 || var1.getAction() == 2) {
-            var3.setDisplayName(var1.getDisplayName());
-            var3.setPrefix(var1.getPrefix());
-            var3.setSuffix(var1.getSuffix());
-            var3.setColor(Formatting.byId(var1.getColor()));
-            var3.unpackFriendlyFlags(var1.getFlags());
-            AbstractTeam__Visibility var4 = AbstractTeam__Visibility.byKey(var1.getNameTagVisibility());
-            if (var4 != null) {
-                var3.setNameTagVisibility(var4);
+        if (teamS2CPacket.getAction() == 0 || teamS2CPacket.getAction() == 2) {
+            team.setDisplayName(teamS2CPacket.getDisplayName());
+            team.setPrefix(teamS2CPacket.getPrefix());
+            team.setSuffix(teamS2CPacket.getSuffix());
+            team.setColor(Formatting.byId(teamS2CPacket.getColor()));
+            team.unpackFriendlyFlags(teamS2CPacket.getFlags());
+            AbstractTeam.Visibility visibility = AbstractTeam.Visibility.byKey(teamS2CPacket.getNameTagVisibility());
+            if (visibility != null) {
+                team.setNameTagVisibility(visibility);
             }
         }
 
-        if (var1.getAction() == 0 || var1.getAction() == 3) {
-            for (String var5 : var1.getMembers()) {
-                var2.addMemberToTeam(var5, var1.getName());
+        if (teamS2CPacket.getAction() == 0 || teamS2CPacket.getAction() == 3) {
+            for (String string : teamS2CPacket.getMembers()) {
+                scoreboard.addMemberToTeam(string, teamS2CPacket.getName());
             }
         }
 
-        if (var1.getAction() == 4) {
-            for (String var8 : var1.getMembers()) {
-                var2.removeMemberFromTeam(var8, var3);
+        if (teamS2CPacket.getAction() == 4) {
+            for (String string2 : teamS2CPacket.getMembers()) {
+                scoreboard.removeMemberFromTeam(string2, team);
             }
         }
 
-        if (var1.getAction() == 1) {
-            var2.removeTeam(var3);
+        if (teamS2CPacket.getAction() == 1) {
+            scoreboard.removeTeam(team);
         }
     }
 
     @Override
-    public void handleParticle(ParticleS2CPacket var1) {
-        PacketUtils.ensureOnSameThread(var1, this, this.minecraft);
-        if (var1.getCount() == 0) {
-            double var2 = var1.getVelocityScale() * var1.getVelocityX();
-            double var4 = var1.getVelocityScale() * var1.getVelocityY();
-            double var6 = var1.getVelocityScale() * var1.getVelocityZ();
+    public void handleParticle(ParticleS2CPacket particleS2CPacket) {
+        PacketUtils.ensureOnSameThread(particleS2CPacket, this, this.minecraft);
+        if (particleS2CPacket.getCount() == 0) {
+            double d = particleS2CPacket.getVelocityScale() * particleS2CPacket.getVelocityX();
+            double e = particleS2CPacket.getVelocityScale() * particleS2CPacket.getVelocityY();
+            double f = particleS2CPacket.getVelocityScale() * particleS2CPacket.getVelocityZ();
 
             try {
-                this.world.addParticle(var1.getType(), var1.getIgnoreDistance(), var1.getX(), var1.getY(), var1.getZ(), var2, var4, var6, var1.getParameters());
-            } catch (Throwable var17) {
-                LOGGER.warn("Could not spawn particle effect " + var1.getType());
+                this.world
+                    .addParticle(
+                        particleS2CPacket.getType(),
+                        particleS2CPacket.getIgnoreDistance(),
+                        particleS2CPacket.getX(),
+                        particleS2CPacket.getY(),
+                        particleS2CPacket.getZ(),
+                        d,
+                        e,
+                        f,
+                        particleS2CPacket.getParameters()
+                    );
+            } catch (Throwable throwable) {
+                LOGGER.warn("Could not spawn particle effect " + particleS2CPacket.getType());
             }
         } else {
-            for (int var18 = 0; var18 < var1.getCount(); var18++) {
-                double var3 = this.random.nextGaussian() * var1.getVelocityX();
-                double var5 = this.random.nextGaussian() * var1.getVelocityY();
-                double var7 = this.random.nextGaussian() * var1.getVelocityZ();
-                double var9 = this.random.nextGaussian() * var1.getVelocityScale();
-                double var11 = this.random.nextGaussian() * var1.getVelocityScale();
-                double var13 = this.random.nextGaussian() * var1.getVelocityScale();
+            for (int i = 0; i < particleS2CPacket.getCount(); i++) {
+                double g = this.random.nextGaussian() * particleS2CPacket.getVelocityX();
+                double h = this.random.nextGaussian() * particleS2CPacket.getVelocityY();
+                double j = this.random.nextGaussian() * particleS2CPacket.getVelocityZ();
+                double k = this.random.nextGaussian() * particleS2CPacket.getVelocityScale();
+                double l = this.random.nextGaussian() * particleS2CPacket.getVelocityScale();
+                double m = this.random.nextGaussian() * particleS2CPacket.getVelocityScale();
 
                 try {
                     this.world
                         .addParticle(
-                            var1.getType(),
-                            var1.getIgnoreDistance(),
-                            var1.getX() + var3,
-                            var1.getY() + var5,
-                            var1.getZ() + var7,
-                            var9,
-                            var11,
-                            var13,
-                            var1.getParameters()
+                            particleS2CPacket.getType(),
+                            particleS2CPacket.getIgnoreDistance(),
+                            particleS2CPacket.getX() + g,
+                            particleS2CPacket.getY() + h,
+                            particleS2CPacket.getZ() + j,
+                            k,
+                            l,
+                            m,
+                            particleS2CPacket.getParameters()
                         );
-                } catch (Throwable var16) {
-                    LOGGER.warn("Could not spawn particle effect " + var1.getType());
+                } catch (Throwable throwable2) {
+                    LOGGER.warn("Could not spawn particle effect " + particleS2CPacket.getType());
                     return;
                 }
             }
@@ -1485,27 +1692,29 @@ public class ClientPlayNetworkHandler implements ClientPlayPacketHandler {
     }
 
     @Override
-    public void handleEntityAttributes(EntityAttributesS2CPacket var1) {
-        PacketUtils.ensureOnSameThread(var1, this, this.minecraft);
-        Entity var2 = this.world.getEntity(var1.getEntityId());
-        if (var2 != null) {
-            if (!(var2 instanceof LivingEntity)) {
-                throw new IllegalStateException("Server tried to update attributes of a non-living entity (actually: " + var2 + ")");
+    public void handleEntityAttributes(EntityAttributesS2CPacket entityAttributesS2CPacket) {
+        PacketUtils.ensureOnSameThread(entityAttributesS2CPacket, this, this.minecraft);
+        Entity entity = this.world.getEntity(entityAttributesS2CPacket.getEntityId());
+        if (entity != null) {
+            if (!(entity instanceof LivingEntity)) {
+                throw new IllegalStateException("Server tried to update attributes of a non-living entity (actually: " + entity + ")");
             }
 
-            AbstractEntityAttributeContainer var3 = ((LivingEntity)var2).getAttributes();
+            AbstractEntityAttributeContainer abstractEntityAttributeContainer = ((LivingEntity)entity).getAttributes();
 
-            for (EntityAttributesS2CPacket__Entry var5 : var1.getEntries()) {
-                EntityAttributeInstance var6 = var3.get(var5.getId());
-                if (var6 == null) {
-                    var6 = var3.register(new RangedEntityAttribute(null, var5.getId(), 0.0, Double.MIN_NORMAL, Double.MAX_VALUE));
+            for (EntityAttributesS2CPacket.Entry entry : entityAttributesS2CPacket.getEntries()) {
+                EntityAttributeInstance entityAttributeInstance = abstractEntityAttributeContainer.get(entry.getId());
+                if (entityAttributeInstance == null) {
+                    entityAttributeInstance = abstractEntityAttributeContainer.register(
+                        new RangedEntityAttribute(null, entry.getId(), 0.0, Double.MIN_NORMAL, Double.MAX_VALUE)
+                    );
                 }
 
-                var6.setBase(var5.getBaseValue());
-                var6.clearModifiers();
+                entityAttributeInstance.setBase(entry.getBaseValue());
+                entityAttributeInstance.clearModifiers();
 
-                for (AttributeModifier var8 : var5.getModifiers()) {
-                    var6.addModifier(var8);
+                for (AttributeModifier attributeModifier : entry.getModifiers()) {
+                    entityAttributeInstance.addModifier(attributeModifier);
                 }
             }
         }
@@ -1515,18 +1724,18 @@ public class ClientPlayNetworkHandler implements ClientPlayPacketHandler {
         return this.connection;
     }
 
-    public Collection getOnlinePlayers() {
+    public Collection<PlayerInfo> getOnlinePlayers() {
         return this.onlinePlayers.values();
     }
 
-    public PlayerInfo getOnlinePlayer(UUID var1) {
-        return (PlayerInfo)this.onlinePlayers.get(var1);
+    public PlayerInfo getOnlinePlayer(UUID uUID) {
+        return this.onlinePlayers.get(uUID);
     }
 
-    public PlayerInfo getOnlinePlayer(String var1) {
-        for (PlayerInfo var3 : this.onlinePlayers.values()) {
-            if (var3.getProfile().getName().equals(var1)) {
-                return var3;
+    public PlayerInfo getOnlinePlayer(String string) {
+        for (PlayerInfo playerInfo : this.onlinePlayers.values()) {
+            if (playerInfo.getProfile().getName().equals(string)) {
+                return playerInfo;
             }
         }
 

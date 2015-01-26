@@ -7,42 +7,42 @@ public class OceanRiverMixerLayer extends Layer {
     private Layer biomeLayer;
     private Layer riverLayer;
 
-    public OceanRiverMixerLayer(long var1, Layer var3, Layer var4) {
-        super(var1);
-        this.biomeLayer = var3;
-        this.riverLayer = var4;
+    public OceanRiverMixerLayer(long l, Layer layer, Layer layer2) {
+        super(l);
+        this.biomeLayer = layer;
+        this.riverLayer = layer2;
     }
 
     @Override
-    public void setLocalWorldSeed(long var1) {
-        this.biomeLayer.setLocalWorldSeed(var1);
-        this.riverLayer.setLocalWorldSeed(var1);
-        super.setLocalWorldSeed(var1);
+    public void setLocalWorldSeed(long l) {
+        this.biomeLayer.setLocalWorldSeed(l);
+        this.riverLayer.setLocalWorldSeed(l);
+        super.setLocalWorldSeed(l);
     }
 
     @Override
-    public int[] getArea(int var1, int var2, int var3, int var4) {
-        int[] var5 = this.biomeLayer.getArea(var1, var2, var3, var4);
-        int[] var6 = this.riverLayer.getArea(var1, var2, var3, var4);
-        int[] var7 = IntCache.push(var3 * var4);
+    public int[] getArea(int i, int j, int k, int l) {
+        int[] is = this.biomeLayer.getArea(i, j, k, l);
+        int[] js = this.riverLayer.getArea(i, j, k, l);
+        int[] ks = IntCache.push(k * l);
 
-        for (int var8 = 0; var8 < var3 * var4; var8++) {
-            if (var5[var8] == Biome.OCEAN.id || var5[var8] == Biome.DEEP_OCEAN.id) {
-                var7[var8] = var5[var8];
-            } else if (var6[var8] == Biome.RIVER.id) {
-                if (var5[var8] == Biome.ICE_PLAINS.id) {
-                    var7[var8] = Biome.FROZEN_RIVER.id;
-                } else if (var5[var8] != Biome.MUSHROOM_ISLAND.id && var5[var8] != Biome.MUSHROOM_ISLAND_SHORE.id) {
-                    var7[var8] = var6[var8] & 0xFF;
+        for (int m = 0; m < k * l; m++) {
+            if (is[m] == Biome.OCEAN.id || is[m] == Biome.DEEP_OCEAN.id) {
+                ks[m] = is[m];
+            } else if (js[m] == Biome.RIVER.id) {
+                if (is[m] == Biome.ICE_PLAINS.id) {
+                    ks[m] = Biome.FROZEN_RIVER.id;
+                } else if (is[m] != Biome.MUSHROOM_ISLAND.id && is[m] != Biome.MUSHROOM_ISLAND_SHORE.id) {
+                    ks[m] = js[m] & 0xFF;
                 } else {
-                    var7[var8] = Biome.MUSHROOM_ISLAND_SHORE.id;
+                    ks[m] = Biome.MUSHROOM_ISLAND_SHORE.id;
                 }
             } else {
-                var7[var8] = var5[var8];
+                ks[m] = is[m];
             }
         }
 
-        return var7;
+        return ks;
     }
 }
 

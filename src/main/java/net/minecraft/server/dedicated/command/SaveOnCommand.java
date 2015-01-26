@@ -13,27 +13,27 @@ public class SaveOnCommand extends AbstractCommand {
     }
 
     @Override
-    public String getUsage(CommandSource var1) {
+    public String getUsage(CommandSource commandSource) {
         return "commands.save-on.usage";
     }
 
     @Override
-    public void run(CommandSource var1, String[] var2) {
-        MinecraftServer var3 = MinecraftServer.getInstance();
-        boolean var4 = false;
+    public void run(CommandSource commandSource, String[] strings) throws CommandException {
+        MinecraftServer minecraftServer = MinecraftServer.getInstance();
+        boolean bl = false;
 
-        for (int var5 = 0; var5 < var3.worlds.length; var5++) {
-            if (var3.worlds[var5] != null) {
-                ServerWorld var6 = var3.worlds[var5];
-                if (var6.savingDisabled) {
-                    var6.savingDisabled = false;
-                    var4 = true;
+        for (int i = 0; i < minecraftServer.worlds.length; i++) {
+            if (minecraftServer.worlds[i] != null) {
+                ServerWorld serverWorld = minecraftServer.worlds[i];
+                if (serverWorld.savingDisabled) {
+                    serverWorld.savingDisabled = false;
+                    bl = true;
                 }
             }
         }
 
-        if (var4) {
-            sendSuccess(var1, this, "commands.save.enabled");
+        if (bl) {
+            sendSuccess(commandSource, this, "commands.save.enabled");
         } else {
             throw new CommandException("commands.save-on.alreadyOn");
         }

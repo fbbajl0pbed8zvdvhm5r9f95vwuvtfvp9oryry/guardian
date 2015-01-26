@@ -1,5 +1,6 @@
 package net.minecraft.network.packet.s2c.play;
 
+import java.io.IOException;
 import net.fabricmc.api.EnvType;
 import net.fabricmc.api.Environment;
 import net.minecraft.client.network.handler.ClientPlayPacketHandler;
@@ -7,8 +8,8 @@ import net.minecraft.network.PacketByteBuf;
 import net.minecraft.network.packet.Packet;
 import net.minecraft.world.border.WorldBorder;
 
-public class WorldBorderS2CPacket implements Packet {
-    private WorldBorderS2CPacket__Type type;
+public class WorldBorderS2CPacket implements Packet<ClientPlayPacketHandler> {
+    private WorldBorderS2CPacket.Type type;
     private int maxSize;
     private double centerX;
     private double centerZ;
@@ -21,120 +22,129 @@ public class WorldBorderS2CPacket implements Packet {
     public WorldBorderS2CPacket() {
     }
 
-    public WorldBorderS2CPacket(WorldBorder var1, WorldBorderS2CPacket__Type var2) {
-        this.type = var2;
-        this.centerX = var1.getCenterX();
-        this.centerZ = var1.getCenterZ();
-        this.lerpSize = var1.getLerpSize();
-        this.sizeLerpTarget = var1.getSizeLerpTarget();
-        this.lerpTime = var1.getLerpTime();
-        this.maxSize = var1.getMaxSize();
-        this.warningBlocks = var1.getWarningDistance();
-        this.warningTime = var1.getWarningTime();
+    public WorldBorderS2CPacket(WorldBorder worldBorder, WorldBorderS2CPacket.Type type) {
+        this.type = type;
+        this.centerX = worldBorder.getCenterX();
+        this.centerZ = worldBorder.getCenterZ();
+        this.lerpSize = worldBorder.getLerpSize();
+        this.sizeLerpTarget = worldBorder.getSizeLerpTarget();
+        this.lerpTime = worldBorder.getLerpTime();
+        this.maxSize = worldBorder.getMaxSize();
+        this.warningBlocks = worldBorder.getWarningDistance();
+        this.warningTime = worldBorder.getWarningTime();
     }
 
     @Override
-    public void read(PacketByteBuf var1) {
-        this.type = (WorldBorderS2CPacket__Type)var1.readEnum(WorldBorderS2CPacket__Type.class);
+    public void read(PacketByteBuf packetByteBuf) throws IOException {
+        this.type = packetByteBuf.readEnum(WorldBorderS2CPacket.Type.class);
         switch (this.type) {
             case SET_SIZE:
-                this.sizeLerpTarget = var1.readDouble();
+                this.sizeLerpTarget = packetByteBuf.readDouble();
                 break;
             case LERP_SIZE:
-                this.lerpSize = var1.readDouble();
-                this.sizeLerpTarget = var1.readDouble();
-                this.lerpTime = var1.readVarLong();
+                this.lerpSize = packetByteBuf.readDouble();
+                this.sizeLerpTarget = packetByteBuf.readDouble();
+                this.lerpTime = packetByteBuf.readVarLong();
                 break;
             case SET_CENTER:
-                this.centerX = var1.readDouble();
-                this.centerZ = var1.readDouble();
+                this.centerX = packetByteBuf.readDouble();
+                this.centerZ = packetByteBuf.readDouble();
                 break;
             case SET_WARNING_BLOCKS:
-                this.warningBlocks = var1.readVarInt();
+                this.warningBlocks = packetByteBuf.readVarInt();
                 break;
             case SET_WARNING_TIME:
-                this.warningTime = var1.readVarInt();
+                this.warningTime = packetByteBuf.readVarInt();
                 break;
             case INITIALIZE:
-                this.centerX = var1.readDouble();
-                this.centerZ = var1.readDouble();
-                this.lerpSize = var1.readDouble();
-                this.sizeLerpTarget = var1.readDouble();
-                this.lerpTime = var1.readVarLong();
-                this.maxSize = var1.readVarInt();
-                this.warningBlocks = var1.readVarInt();
-                this.warningTime = var1.readVarInt();
+                this.centerX = packetByteBuf.readDouble();
+                this.centerZ = packetByteBuf.readDouble();
+                this.lerpSize = packetByteBuf.readDouble();
+                this.sizeLerpTarget = packetByteBuf.readDouble();
+                this.lerpTime = packetByteBuf.readVarLong();
+                this.maxSize = packetByteBuf.readVarInt();
+                this.warningBlocks = packetByteBuf.readVarInt();
+                this.warningTime = packetByteBuf.readVarInt();
         }
     }
 
     @Override
-    public void write(PacketByteBuf var1) {
-        var1.writeEnum(this.type);
+    public void write(PacketByteBuf packetByteBuf) throws IOException {
+        packetByteBuf.writeEnum(this.type);
         switch (this.type) {
             case SET_SIZE:
-                var1.writeDouble(this.sizeLerpTarget);
+                packetByteBuf.writeDouble(this.sizeLerpTarget);
                 break;
             case LERP_SIZE:
-                var1.writeDouble(this.lerpSize);
-                var1.writeDouble(this.sizeLerpTarget);
-                var1.writeVarLong(this.lerpTime);
+                packetByteBuf.writeDouble(this.lerpSize);
+                packetByteBuf.writeDouble(this.sizeLerpTarget);
+                packetByteBuf.writeVarLong(this.lerpTime);
                 break;
             case SET_CENTER:
-                var1.writeDouble(this.centerX);
-                var1.writeDouble(this.centerZ);
+                packetByteBuf.writeDouble(this.centerX);
+                packetByteBuf.writeDouble(this.centerZ);
                 break;
             case SET_WARNING_BLOCKS:
-                var1.writeVarInt(this.warningBlocks);
+                packetByteBuf.writeVarInt(this.warningBlocks);
                 break;
             case SET_WARNING_TIME:
-                var1.writeVarInt(this.warningTime);
+                packetByteBuf.writeVarInt(this.warningTime);
                 break;
             case INITIALIZE:
-                var1.writeDouble(this.centerX);
-                var1.writeDouble(this.centerZ);
-                var1.writeDouble(this.lerpSize);
-                var1.writeDouble(this.sizeLerpTarget);
-                var1.writeVarLong(this.lerpTime);
-                var1.writeVarInt(this.maxSize);
-                var1.writeVarInt(this.warningBlocks);
-                var1.writeVarInt(this.warningTime);
+                packetByteBuf.writeDouble(this.centerX);
+                packetByteBuf.writeDouble(this.centerZ);
+                packetByteBuf.writeDouble(this.lerpSize);
+                packetByteBuf.writeDouble(this.sizeLerpTarget);
+                packetByteBuf.writeVarLong(this.lerpTime);
+                packetByteBuf.writeVarInt(this.maxSize);
+                packetByteBuf.writeVarInt(this.warningBlocks);
+                packetByteBuf.writeVarInt(this.warningTime);
         }
     }
 
-    public void handle(ClientPlayPacketHandler var1) {
-        var1.handleWorldBorder(this);
+    public void handle(ClientPlayPacketHandler clientPlayPacketHandler) {
+        clientPlayPacketHandler.handleWorldBorder(this);
     }
 
     @Environment(EnvType.CLIENT)
-    public void apply(WorldBorder var1) {
+    public void apply(WorldBorder worldBorder) {
         switch (this.type) {
             case SET_SIZE:
-                var1.setSize(this.sizeLerpTarget);
+                worldBorder.setSize(this.sizeLerpTarget);
                 break;
             case LERP_SIZE:
-                var1.setSize(this.lerpSize, this.sizeLerpTarget, this.lerpTime);
+                worldBorder.setSize(this.lerpSize, this.sizeLerpTarget, this.lerpTime);
                 break;
             case SET_CENTER:
-                var1.setCenter(this.centerX, this.centerZ);
+                worldBorder.setCenter(this.centerX, this.centerZ);
                 break;
             case SET_WARNING_BLOCKS:
-                var1.setWarningDistance(this.warningBlocks);
+                worldBorder.setWarningDistance(this.warningBlocks);
                 break;
             case SET_WARNING_TIME:
-                var1.setWarningTime(this.warningTime);
+                worldBorder.setWarningTime(this.warningTime);
                 break;
             case INITIALIZE:
-                var1.setCenter(this.centerX, this.centerZ);
+                worldBorder.setCenter(this.centerX, this.centerZ);
                 if (this.lerpTime > 0L) {
-                    var1.setSize(this.lerpSize, this.sizeLerpTarget, this.lerpTime);
+                    worldBorder.setSize(this.lerpSize, this.sizeLerpTarget, this.lerpTime);
                 } else {
-                    var1.setSize(this.sizeLerpTarget);
+                    worldBorder.setSize(this.sizeLerpTarget);
                 }
 
-                var1.setMaxSize(this.maxSize);
-                var1.setWarningDistance(this.warningBlocks);
-                var1.setWarningTime(this.warningTime);
+                worldBorder.setMaxSize(this.maxSize);
+                worldBorder.setWarningDistance(this.warningBlocks);
+                worldBorder.setWarningTime(this.warningTime);
         }
+    }
+
+    public enum Type {
+        SET_SIZE,
+        LERP_SIZE,
+        SET_CENTER,
+        INITIALIZE,
+        SET_WARNING_TIME,
+        SET_WARNING_BLOCKS;
     }
 }
 

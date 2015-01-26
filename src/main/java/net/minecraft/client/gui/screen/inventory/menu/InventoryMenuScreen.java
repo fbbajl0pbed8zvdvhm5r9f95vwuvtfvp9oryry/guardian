@@ -39,7 +39,7 @@ public abstract class InventoryMenuScreen extends Screen {
     private ItemStack touchDropReturningItem;
     private InventorySlot draggedInvSlot;
     private long touchDropTimer;
-    protected final Set draggedInvSlots = Sets.newHashSet();
+    protected final Set<InventorySlot> draggedInvSlots = Sets.newHashSet();
     protected boolean isDraggingItem;
     private int clickDragMode;
     private int clickDragButton;
@@ -51,8 +51,8 @@ public abstract class InventoryMenuScreen extends Screen {
     private boolean isDoubleClicking;
     private ItemStack shiftClickedItem;
 
-    public InventoryMenuScreen(InventoryMenu var1) {
-        this.menu = var1;
+    public InventoryMenuScreen(InventoryMenu inventoryMenu) {
+        this.menu = inventoryMenu;
         this.cancelNextMouseRelease = true;
     }
 
@@ -65,38 +65,38 @@ public abstract class InventoryMenuScreen extends Screen {
     }
 
     @Override
-    public void render(int var1, int var2, float var3) {
+    public void render(int i, int j, float f) {
         this.renderBackground();
-        int var4 = this.x;
-        int var5 = this.y;
-        this.renderMenuBackground(var3, var1, var2);
+        int k = this.x;
+        int l = this.y;
+        this.renderMenuBackground(f, i, j);
         GlStateManager.disableRescaleNormal();
         Lighting.turnOff();
         GlStateManager.disableLighting();
         GlStateManager.disableDepthTest();
-        super.render(var1, var2, var3);
+        super.render(i, j, f);
         Lighting.turnOnGui();
         GlStateManager.pushMatrix();
-        GlStateManager.translatef(var4, var5, 0.0F);
+        GlStateManager.translatef(k, l, 0.0F);
         GlStateManager.color4f(1.0F, 1.0F, 1.0F, 1.0F);
         GlStateManager.enableRescaleNormal();
         this.hoveredSlot = null;
-        short var6 = 240;
-        short var7 = 240;
-        GLX.multiTexCoord2f(GLX.GL_TEXTURE1, var6 / 1.0F, var7 / 1.0F);
+        int m = 240;
+        int n = 240;
+        GLX.multiTexCoord2f(GLX.GL_TEXTURE1, m / 1.0F, n / 1.0F);
         GlStateManager.color4f(1.0F, 1.0F, 1.0F, 1.0F);
 
-        for (int var8 = 0; var8 < this.menu.slots.size(); var8++) {
-            InventorySlot var9 = (InventorySlot)this.menu.slots.get(var8);
-            this.renderSlot(var9);
-            if (this.isMouseOverSlot(var9, var1, var2) && var9.isActive()) {
-                this.hoveredSlot = var9;
+        for (int o = 0; o < this.menu.slots.size(); o++) {
+            InventorySlot inventorySlot = this.menu.slots.get(o);
+            this.renderSlot(inventorySlot);
+            if (this.isMouseOverSlot(inventorySlot, i, j) && inventorySlot.isActive()) {
+                this.hoveredSlot = inventorySlot;
                 GlStateManager.disableLighting();
                 GlStateManager.disableDepthTest();
-                int var10 = var9.x;
-                int var11 = var9.y;
+                int p = inventorySlot.x;
+                int q = inventorySlot.y;
                 GlStateManager.colorMask(true, true, true, false);
-                this.fillGradient(var10, var11, var10 + 16, var11 + 16, -2130706433, -2130706433);
+                this.fillGradient(p, q, p + 16, q + 16, -2130706433, -2130706433);
                 GlStateManager.colorMask(true, true, true, true);
                 GlStateManager.enableLighting();
                 GlStateManager.enableDepthTest();
@@ -104,46 +104,46 @@ public abstract class InventoryMenuScreen extends Screen {
         }
 
         Lighting.turnOff();
-        this.renderLabels(var1, var2);
+        this.renderLabels(i, j);
         Lighting.turnOnGui();
-        PlayerInventory var15 = this.minecraft.player.inventory;
-        ItemStack var16 = this.touchDraggedItem == null ? var15.getCursorItem() : this.touchDraggedItem;
-        if (var16 != null) {
-            byte var17 = 8;
-            int var20 = this.touchDraggedItem == null ? 8 : 16;
-            String var12 = null;
+        PlayerInventory playerInventory = this.minecraft.player.inventory;
+        ItemStack itemStack = this.touchDraggedItem == null ? playerInventory.getCursorItem() : this.touchDraggedItem;
+        if (itemStack != null) {
+            int r = 8;
+            int s = this.touchDraggedItem == null ? 8 : 16;
+            String string = null;
             if (this.touchDraggedItem != null && this.touchIsRightClickDrag) {
-                var16 = var16.copy();
-                var16.size = MathHelper.ceil(var16.size / 2.0F);
+                itemStack = itemStack.copy();
+                itemStack.size = MathHelper.ceil(itemStack.size / 2.0F);
             } else if (this.isDraggingItem && this.draggedInvSlots.size() > 1) {
-                var16 = var16.copy();
-                var16.size = this.draggedItemRemainder;
-                if (var16.size == 0) {
-                    var12 = "" + Formatting.YELLOW + "0";
+                itemStack = itemStack.copy();
+                itemStack.size = this.draggedItemRemainder;
+                if (itemStack.size == 0) {
+                    string = "" + Formatting.YELLOW + "0";
                 }
             }
 
-            this.drawItem(var16, var1 - var4 - var17, var2 - var5 - var20, var12);
+            this.drawItem(itemStack, i - k - r, j - l - s, string);
         }
 
         if (this.touchDropReturningItem != null) {
-            float var18 = (float)(Minecraft.getTime() - this.touchDropTime) / 100.0F;
-            if (var18 >= 1.0F) {
-                var18 = 1.0F;
+            float g = (float)(Minecraft.getTime() - this.touchDropTime) / 100.0F;
+            if (g >= 1.0F) {
+                g = 1.0F;
                 this.touchDropReturningItem = null;
             }
 
-            int var21 = this.touchDropOriginSlot.x - this.touchDropX;
-            int var22 = this.touchDropOriginSlot.y - this.touchDropY;
-            int var13 = this.touchDropX + (int)(var21 * var18);
-            int var14 = this.touchDropY + (int)(var22 * var18);
-            this.drawItem(this.touchDropReturningItem, var13, var14, null);
+            int t = this.touchDropOriginSlot.x - this.touchDropX;
+            int u = this.touchDropOriginSlot.y - this.touchDropY;
+            int v = this.touchDropX + (int)(t * g);
+            int w = this.touchDropY + (int)(u * g);
+            this.drawItem(this.touchDropReturningItem, v, w, null);
         }
 
         GlStateManager.popMatrix();
-        if (var15.getCursorItem() == null && this.hoveredSlot != null && this.hoveredSlot.hasItem()) {
-            ItemStack var19 = this.hoveredSlot.getItem();
-            this.renderTooltip(var19, var1, var2);
+        if (playerInventory.getCursorItem() == null && this.hoveredSlot != null && this.hoveredSlot.hasItem()) {
+            ItemStack itemStack2 = this.hoveredSlot.getItem();
+            this.renderTooltip(itemStack2, i, j);
         }
 
         GlStateManager.enableLighting();
@@ -151,78 +151,80 @@ public abstract class InventoryMenuScreen extends Screen {
         Lighting.turnOn();
     }
 
-    private void drawItem(ItemStack var1, int var2, int var3, String var4) {
+    private void drawItem(ItemStack itemStack, int i, int j, String string) {
         GlStateManager.translatef(0.0F, 0.0F, 32.0F);
         this.drawOffset = 200.0F;
         this.itemRenderer.zOffset = 200.0F;
-        this.itemRenderer.renderGuiItem(var1, var2, var3);
-        this.itemRenderer.renderGuiItemDecorations(this.textRenderer, var1, var2, var3 - (this.touchDraggedItem == null ? 0 : 8), var4);
+        this.itemRenderer.renderGuiItem(itemStack, i, j);
+        this.itemRenderer.renderGuiItemDecorations(this.textRenderer, itemStack, i, j - (this.touchDraggedItem == null ? 0 : 8), string);
         this.drawOffset = 0.0F;
         this.itemRenderer.zOffset = 0.0F;
     }
 
-    protected void renderLabels(int var1, int var2) {
+    protected void renderLabels(int i, int j) {
     }
 
     protected abstract void renderMenuBackground(float f, int i, int j);
 
-    private void renderSlot(InventorySlot var1) {
-        int var2 = var1.x;
-        int var3 = var1.y;
-        ItemStack var4 = var1.getItem();
-        boolean var5 = false;
-        boolean var6 = var1 == this.touchDragSlotStart && this.touchDraggedItem != null && !this.touchIsRightClickDrag;
-        ItemStack var7 = this.minecraft.player.inventory.getCursorItem();
-        String var8 = null;
-        if (var1 == this.touchDragSlotStart && this.touchDraggedItem != null && this.touchIsRightClickDrag && var4 != null) {
-            var4 = var4.copy();
-            var4.size /= 2;
-        } else if (this.isDraggingItem && this.draggedInvSlots.contains(var1) && var7 != null) {
+    private void renderSlot(InventorySlot inventorySlot) {
+        int i = inventorySlot.x;
+        int j = inventorySlot.y;
+        ItemStack itemStack = inventorySlot.getItem();
+        boolean bl = false;
+        boolean bl2 = inventorySlot == this.touchDragSlotStart && this.touchDraggedItem != null && !this.touchIsRightClickDrag;
+        ItemStack itemStack2 = this.minecraft.player.inventory.getCursorItem();
+        String string = null;
+        if (inventorySlot == this.touchDragSlotStart && this.touchDraggedItem != null && this.touchIsRightClickDrag && itemStack != null) {
+            itemStack = itemStack.copy();
+            itemStack.size /= 2;
+        } else if (this.isDraggingItem && this.draggedInvSlots.contains(inventorySlot) && itemStack2 != null) {
             if (this.draggedInvSlots.size() == 1) {
                 return;
             }
 
-            if (InventoryMenu.canClickDragInto(var1, var7, true) && this.menu.canClickDragInto(var1)) {
-                var4 = var7.copy();
-                var5 = true;
-                InventoryMenu.updateClickDragStackSize(this.draggedInvSlots, this.clickDragMode, var4, var1.getItem() == null ? 0 : var1.getItem().size);
-                if (var4.size > var4.getMaxSize()) {
-                    var8 = Formatting.YELLOW + "" + var4.getMaxSize();
-                    var4.size = var4.getMaxSize();
+            if (InventoryMenu.canClickDragInto(inventorySlot, itemStack2, true) && this.menu.canClickDragInto(inventorySlot)) {
+                itemStack = itemStack2.copy();
+                bl = true;
+                InventoryMenu.updateClickDragStackSize(
+                    this.draggedInvSlots, this.clickDragMode, itemStack, inventorySlot.getItem() == null ? 0 : inventorySlot.getItem().size
+                );
+                if (itemStack.size > itemStack.getMaxSize()) {
+                    string = Formatting.YELLOW + "" + itemStack.getMaxSize();
+                    itemStack.size = itemStack.getMaxSize();
                 }
 
-                if (var4.size > var1.getMaxStackSize(var4)) {
-                    var8 = Formatting.YELLOW + "" + var1.getMaxStackSize(var4);
-                    var4.size = var1.getMaxStackSize(var4);
+                if (itemStack.size > inventorySlot.getMaxStackSize(itemStack)) {
+                    string = Formatting.YELLOW + "" + inventorySlot.getMaxStackSize(itemStack);
+                    itemStack.size = inventorySlot.getMaxStackSize(itemStack);
                 }
             } else {
-                this.draggedInvSlots.remove(var1);
+                this.draggedInvSlots.remove(inventorySlot);
                 this.updateDraggedStackRemainder();
             }
         }
 
         this.drawOffset = 100.0F;
         this.itemRenderer.zOffset = 100.0F;
-        if (var4 == null) {
-            String var9 = var1.getTexture();
-            if (var9 != null) {
-                TextureAtlasSprite var10 = this.minecraft.getBlocksAtlas().getSprite(var9);
+        if (itemStack == null) {
+            String string2 = inventorySlot.getTexture();
+            if (string2 != null) {
+                TextureAtlasSprite textureAtlasSprite = this.minecraft.getBlocksAtlas().getSprite(string2);
                 GlStateManager.disableLighting();
                 this.minecraft.getTextureManager().bind(TextureAtlas.BLOCKS_LOCATION);
-                this.drawSprite(var2, var3, var10, 16, 16);
+                this.drawSprite(i, j, textureAtlasSprite, 16, 16);
                 GlStateManager.enableLighting();
-                var6 = true;
+                bl2 = true;
             }
         }
 
-        if (!var6) {
-            if (var5) {
-                fill(var2, var3, var2 + 16, var3 + 16, -2130706433);
+        if (!bl2) {
+            if (bl) {
+                fill(i, j, i + 16, j + 16, -2130706433);
             }
 
             GlStateManager.enableDepthTest();
-            this.itemRenderer.renderGuiItem(var4, var2, var3);
-            this.itemRenderer.renderGuiItemDecorations(this.textRenderer, var4, var2, var3, var8);
+            this.itemRenderer.renderGuiItem(itemStack, i, j);
+            this.itemRenderer.renderGuiItemDecorations(this.textRenderer, itemStack, i, j, string);
         }
 
         this.itemRenderer.zOffset = 0.0F;
@@ -230,32 +232,32 @@ public abstract class InventoryMenuScreen extends Screen {
     }
 
     private void updateDraggedStackRemainder() {
-        ItemStack var1 = this.minecraft.player.inventory.getCursorItem();
-        if (var1 != null && this.isDraggingItem) {
-            this.draggedItemRemainder = var1.size;
+        ItemStack itemStack = this.minecraft.player.inventory.getCursorItem();
+        if (itemStack != null && this.isDraggingItem) {
+            this.draggedItemRemainder = itemStack.size;
 
-            for (InventorySlot var3 : this.draggedInvSlots) {
-                ItemStack var4 = var1.copy();
-                int var5 = var3.getItem() == null ? 0 : var3.getItem().size;
-                InventoryMenu.updateClickDragStackSize(this.draggedInvSlots, this.clickDragMode, var4, var5);
-                if (var4.size > var4.getMaxSize()) {
-                    var4.size = var4.getMaxSize();
+            for (InventorySlot inventorySlot : this.draggedInvSlots) {
+                ItemStack itemStack2 = itemStack.copy();
+                int i = inventorySlot.getItem() == null ? 0 : inventorySlot.getItem().size;
+                InventoryMenu.updateClickDragStackSize(this.draggedInvSlots, this.clickDragMode, itemStack2, i);
+                if (itemStack2.size > itemStack2.getMaxSize()) {
+                    itemStack2.size = itemStack2.getMaxSize();
                 }
 
-                if (var4.size > var3.getMaxStackSize(var4)) {
-                    var4.size = var3.getMaxStackSize(var4);
+                if (itemStack2.size > inventorySlot.getMaxStackSize(itemStack2)) {
+                    itemStack2.size = inventorySlot.getMaxStackSize(itemStack2);
                 }
 
-                this.draggedItemRemainder = this.draggedItemRemainder - (var4.size - var5);
+                this.draggedItemRemainder = this.draggedItemRemainder - (itemStack2.size - i);
             }
         }
     }
 
-    private InventorySlot getSlot(int var1, int var2) {
-        for (int var3 = 0; var3 < this.menu.slots.size(); var3++) {
-            InventorySlot var4 = (InventorySlot)this.menu.slots.get(var3);
-            if (this.isMouseOverSlot(var4, var1, var2)) {
-                return var4;
+    private InventorySlot getSlot(int i, int j) {
+        for (int k = 0; k < this.menu.slots.size(); k++) {
+            InventorySlot inventorySlot = this.menu.slots.get(k);
+            if (this.isMouseOverSlot(inventorySlot, i, j)) {
+                return inventorySlot;
             }
         }
 
@@ -263,67 +265,67 @@ public abstract class InventoryMenuScreen extends Screen {
     }
 
     @Override
-    protected void mouseClicked(int var1, int var2, int var3) {
-        super.mouseClicked(var1, var2, var3);
-        boolean var4 = var3 == this.minecraft.options.pickItemKey.getKeyCode() + 100;
-        InventorySlot var5 = this.getSlot(var1, var2);
-        long var6 = Minecraft.getTime();
-        this.isDoubleClicking = this.clickedInvSlot == var5 && var6 - this.lastButtonClickTime < 250L && this.lastClickedButton == var3;
+    protected void mouseClicked(int i, int j, int k) {
+        super.mouseClicked(i, j, k);
+        boolean bl = k == this.minecraft.options.pickItemKey.getKeyCode() + 100;
+        InventorySlot inventorySlot = this.getSlot(i, j);
+        long l = Minecraft.getTime();
+        this.isDoubleClicking = this.clickedInvSlot == inventorySlot && l - this.lastButtonClickTime < 250L && this.lastClickedButton == k;
         this.cancelNextMouseRelease = false;
-        if (var3 == 0 || var3 == 1 || var4) {
-            int var8 = this.x;
-            int var9 = this.y;
-            boolean var10 = var1 < var8 || var2 < var9 || var1 >= var8 + this.backgroundWidth || var2 >= var9 + this.backgroundHeight;
-            int var11 = -1;
-            if (var5 != null) {
-                var11 = var5.index;
+        if (k == 0 || k == 1 || bl) {
+            int m = this.x;
+            int n = this.y;
+            boolean bl2 = i < m || j < n || i >= m + this.backgroundWidth || j >= n + this.backgroundHeight;
+            int o = -1;
+            if (inventorySlot != null) {
+                o = inventorySlot.index;
             }
 
-            if (var10) {
-                var11 = -999;
+            if (bl2) {
+                o = -999;
             }
 
-            if (this.minecraft.options.touchscreen && var10 && this.minecraft.player.inventory.getCursorItem() == null) {
+            if (this.minecraft.options.touchscreen && bl2 && this.minecraft.player.inventory.getCursorItem() == null) {
                 this.minecraft.openScreen(null);
                 return;
             }
 
-            if (var11 != -1) {
+            if (o != -1) {
                 if (this.minecraft.options.touchscreen) {
-                    if (var5 != null && var5.hasItem()) {
-                        this.touchDragSlotStart = var5;
+                    if (inventorySlot != null && inventorySlot.hasItem()) {
+                        this.touchDragSlotStart = inventorySlot;
                         this.touchDraggedItem = null;
-                        this.touchIsRightClickDrag = var3 == 1;
+                        this.touchIsRightClickDrag = k == 1;
                     } else {
                         this.touchDragSlotStart = null;
                     }
                 } else if (!this.isDraggingItem) {
                     if (this.minecraft.player.inventory.getCursorItem() == null) {
-                        if (var3 == this.minecraft.options.pickItemKey.getKeyCode() + 100) {
-                            this.clickSlot(var5, var11, var3, 3);
+                        if (k == this.minecraft.options.pickItemKey.getKeyCode() + 100) {
+                            this.clickSlot(inventorySlot, o, k, 3);
                         } else {
-                            boolean var12 = var11 != -999 && (Keyboard.isKeyDown(42) || Keyboard.isKeyDown(54));
-                            byte var13 = 0;
-                            if (var12) {
-                                this.shiftClickedItem = var5 != null && var5.hasItem() ? var5.getItem() : null;
-                                var13 = 1;
-                            } else if (var11 == -999) {
-                                var13 = 4;
+                            boolean bl3 = o != -999 && (Keyboard.isKeyDown(42) || Keyboard.isKeyDown(54));
+                            int p = 0;
+                            if (bl3) {
+                                this.shiftClickedItem = inventorySlot != null && inventorySlot.hasItem() ? inventorySlot.getItem() : null;
+                                p = 1;
+                            } else if (o == -999) {
+                                p = 4;
                             }
 
-                            this.clickSlot(var5, var11, var3, var13);
+                            this.clickSlot(inventorySlot, o, k, p);
                         }
 
                         this.cancelNextMouseRelease = true;
                     } else {
                         this.isDraggingItem = true;
-                        this.clickDragButton = var3;
+                        this.clickDragButton = k;
                         this.draggedInvSlots.clear();
-                        if (var3 == 0) {
+                        if (k == 0) {
                             this.clickDragMode = 0;
-                        } else if (var3 == 1) {
+                        } else if (k == 1) {
                             this.clickDragMode = 1;
-                        } else if (var3 == this.minecraft.options.pickItemKey.getKeyCode() + 100) {
+                        } else if (k == this.minecraft.options.pickItemKey.getKeyCode() + 100) {
                             this.clickDragMode = 2;
                         }
                     }
@@ -331,85 +333,87 @@ public abstract class InventoryMenuScreen extends Screen {
             }
         }
 
-        this.clickedInvSlot = var5;
-        this.lastButtonClickTime = var6;
-        this.lastClickedButton = var3;
+        this.clickedInvSlot = inventorySlot;
+        this.lastButtonClickTime = l;
+        this.lastClickedButton = k;
     }
 
     @Override
-    protected void mouseDragged(int var1, int var2, int var3, long var4) {
-        InventorySlot var6 = this.getSlot(var1, var2);
-        ItemStack var7 = this.minecraft.player.inventory.getCursorItem();
+    protected void mouseDragged(int i, int j, int k, long l) {
+        InventorySlot inventorySlot = this.getSlot(i, j);
+        ItemStack itemStack = this.minecraft.player.inventory.getCursorItem();
         if (this.touchDragSlotStart != null && this.minecraft.options.touchscreen) {
-            if (var3 == 0 || var3 == 1) {
+            if (k == 0 || k == 1) {
                 if (this.touchDraggedItem == null) {
-                    if (var6 != this.touchDragSlotStart) {
+                    if (inventorySlot != this.touchDragSlotStart && this.touchDragSlotStart.getItem() != null) {
                         this.touchDraggedItem = this.touchDragSlotStart.getItem().copy();
                     }
-                } else if (this.touchDraggedItem.size > 1 && var6 != null && InventoryMenu.canClickDragInto(var6, this.touchDraggedItem, false)) {
-                    long var8 = Minecraft.getTime();
-                    if (this.draggedInvSlot == var6) {
-                        if (var8 - this.touchDropTimer > 500L) {
+                } else if (this.touchDraggedItem.size > 1
+                    && inventorySlot != null
+                    && InventoryMenu.canClickDragInto(inventorySlot, this.touchDraggedItem, false)) {
+                    long m = Minecraft.getTime();
+                    if (this.draggedInvSlot == inventorySlot) {
+                        if (m - this.touchDropTimer > 500L) {
                             this.clickSlot(this.touchDragSlotStart, this.touchDragSlotStart.index, 0, 0);
-                            this.clickSlot(var6, var6.index, 1, 0);
+                            this.clickSlot(inventorySlot, inventorySlot.index, 1, 0);
                             this.clickSlot(this.touchDragSlotStart, this.touchDragSlotStart.index, 0, 0);
-                            this.touchDropTimer = var8 + 750L;
+                            this.touchDropTimer = m + 750L;
                             this.touchDraggedItem.size--;
                         }
                     } else {
-                        this.draggedInvSlot = var6;
-                        this.touchDropTimer = var8;
+                        this.draggedInvSlot = inventorySlot;
+                        this.touchDropTimer = m;
                     }
                 }
             }
         } else if (this.isDraggingItem
-            && var6 != null
-            && var7 != null
-            && var7.size > this.draggedInvSlots.size()
-            && InventoryMenu.canClickDragInto(var6, var7, true)
-            && var6.isItemAllowed(var7)
-            && this.menu.canClickDragInto(var6)) {
-            this.draggedInvSlots.add(var6);
+            && inventorySlot != null
+            && itemStack != null
+            && itemStack.size > this.draggedInvSlots.size()
+            && InventoryMenu.canClickDragInto(inventorySlot, itemStack, true)
+            && inventorySlot.isItemAllowed(itemStack)
+            && this.menu.canClickDragInto(inventorySlot)) {
+            this.draggedInvSlots.add(inventorySlot);
             this.updateDraggedStackRemainder();
         }
     }
 
     @Override
-    protected void mouseReleased(int var1, int var2, int var3) {
-        InventorySlot var4 = this.getSlot(var1, var2);
-        int var5 = this.x;
-        int var6 = this.y;
-        boolean var7 = var1 < var5 || var2 < var6 || var1 >= var5 + this.backgroundWidth || var2 >= var6 + this.backgroundHeight;
-        int var8 = -1;
-        if (var4 != null) {
-            var8 = var4.index;
+    protected void mouseReleased(int i, int j, int k) {
+        InventorySlot inventorySlot = this.getSlot(i, j);
+        int l = this.x;
+        int m = this.y;
+        boolean bl = i < l || j < m || i >= l + this.backgroundWidth || j >= m + this.backgroundHeight;
+        int n = -1;
+        if (inventorySlot != null) {
+            n = inventorySlot.index;
         }
 
-        if (var7) {
-            var8 = -999;
+        if (bl) {
+            n = -999;
         }
 
-        if (this.isDoubleClicking && var4 != null && var3 == 0 && this.menu.canRemoveForPickupAll(null, var4)) {
+        if (this.isDoubleClicking && inventorySlot != null && k == 0 && this.menu.canRemoveForPickupAll(null, inventorySlot)) {
             if (isShiftDown()) {
-                if (var4 != null && var4.inventory != null && this.shiftClickedItem != null) {
-                    for (InventorySlot var14 : this.menu.slots) {
-                        if (var14 != null
-                            && var14.canPickUp(this.minecraft.player)
-                            && var14.hasItem()
-                            && var14.inventory == var4.inventory
-                            && InventoryMenu.canClickDragInto(var14, this.shiftClickedItem, true)) {
-                            this.clickSlot(var14, var14.index, var3, 1);
+                if (inventorySlot != null && inventorySlot.inventory != null && this.shiftClickedItem != null) {
+                    for (InventorySlot inventorySlot2 : this.menu.slots) {
+                        if (inventorySlot2 != null
+                            && inventorySlot2.canPickUp(this.minecraft.player)
+                            && inventorySlot2.hasItem()
+                            && inventorySlot2.inventory == inventorySlot.inventory
+                            && InventoryMenu.canClickDragInto(inventorySlot2, this.shiftClickedItem, true)) {
+                            this.clickSlot(inventorySlot2, inventorySlot2.index, k, 1);
                         }
                     }
                 }
             } else {
-                this.clickSlot(var4, var8, var3, 6);
+                this.clickSlot(inventorySlot, n, k, 6);
             }
 
             this.isDoubleClicking = false;
             this.lastButtonClickTime = 0L;
         } else {
-            if (this.isDraggingItem && this.clickDragButton != var3) {
+            if (this.isDraggingItem && this.clickDragButton != k) {
                 this.isDraggingItem = false;
                 this.draggedInvSlots.clear();
                 this.cancelNextMouseRelease = true;
@@ -422,19 +426,19 @@ public abstract class InventoryMenuScreen extends Screen {
             }
 
             if (this.touchDragSlotStart != null && this.minecraft.options.touchscreen) {
-                if (var3 == 0 || var3 == 1) {
-                    if (this.touchDraggedItem == null && var4 != this.touchDragSlotStart) {
+                if (k == 0 || k == 1) {
+                    if (this.touchDraggedItem == null && inventorySlot != this.touchDragSlotStart) {
                         this.touchDraggedItem = this.touchDragSlotStart.getItem();
                     }
 
-                    boolean var12 = InventoryMenu.canClickDragInto(var4, this.touchDraggedItem, false);
-                    if (var8 != -1 && this.touchDraggedItem != null && var12) {
-                        this.clickSlot(this.touchDragSlotStart, this.touchDragSlotStart.index, var3, 0);
-                        this.clickSlot(var4, var8, 0, 0);
+                    boolean bl2 = InventoryMenu.canClickDragInto(inventorySlot, this.touchDraggedItem, false);
+                    if (n != -1 && this.touchDraggedItem != null && bl2) {
+                        this.clickSlot(this.touchDragSlotStart, this.touchDragSlotStart.index, k, 0);
+                        this.clickSlot(inventorySlot, n, 0, 0);
                         if (this.minecraft.player.inventory.getCursorItem() != null) {
-                            this.clickSlot(this.touchDragSlotStart, this.touchDragSlotStart.index, var3, 0);
-                            this.touchDropX = var1 - var5;
-                            this.touchDropY = var2 - var6;
+                            this.clickSlot(this.touchDragSlotStart, this.touchDragSlotStart.index, k, 0);
+                            this.touchDropX = i - l;
+                            this.touchDropY = j - m;
                             this.touchDropOriginSlot = this.touchDragSlotStart;
                             this.touchDropReturningItem = this.touchDraggedItem;
                             this.touchDropTime = Minecraft.getTime();
@@ -442,8 +446,8 @@ public abstract class InventoryMenuScreen extends Screen {
                             this.touchDropReturningItem = null;
                         }
                     } else if (this.touchDraggedItem != null) {
-                        this.touchDropX = var1 - var5;
-                        this.touchDropY = var2 - var6;
+                        this.touchDropX = i - l;
+                        this.touchDropY = j - m;
                         this.touchDropOriginSlot = this.touchDragSlotStart;
                         this.touchDropReturningItem = this.touchDraggedItem;
                         this.touchDropTime = Minecraft.getTime();
@@ -455,21 +459,21 @@ public abstract class InventoryMenuScreen extends Screen {
             } else if (this.isDraggingItem && !this.draggedInvSlots.isEmpty()) {
                 this.clickSlot(null, -999, InventoryMenu.packClickData(0, this.clickDragMode), 5);
 
-                for (InventorySlot var10 : this.draggedInvSlots) {
-                    this.clickSlot(var10, var10.index, InventoryMenu.packClickData(1, this.clickDragMode), 5);
+                for (InventorySlot inventorySlot3 : this.draggedInvSlots) {
+                    this.clickSlot(inventorySlot3, inventorySlot3.index, InventoryMenu.packClickData(1, this.clickDragMode), 5);
                 }
 
                 this.clickSlot(null, -999, InventoryMenu.packClickData(2, this.clickDragMode), 5);
             } else if (this.minecraft.player.inventory.getCursorItem() != null) {
-                if (var3 == this.minecraft.options.pickItemKey.getKeyCode() + 100) {
-                    this.clickSlot(var4, var8, var3, 3);
+                if (k == this.minecraft.options.pickItemKey.getKeyCode() + 100) {
+                    this.clickSlot(inventorySlot, n, k, 3);
                 } else {
-                    boolean var9 = var8 != -999 && (Keyboard.isKeyDown(42) || Keyboard.isKeyDown(54));
-                    if (var9) {
-                        this.shiftClickedItem = var4 != null && var4.hasItem() ? var4.getItem() : null;
+                    boolean bl3 = n != -999 && (Keyboard.isKeyDown(42) || Keyboard.isKeyDown(54));
+                    if (bl3) {
+                        this.shiftClickedItem = inventorySlot != null && inventorySlot.hasItem() ? inventorySlot.getItem() : null;
                     }
 
-                    this.clickSlot(var4, var8, var3, var9 ? 1 : 0);
+                    this.clickSlot(inventorySlot, n, k, bl3 ? 1 : 0);
                 }
             }
         }
@@ -481,47 +485,47 @@ public abstract class InventoryMenuScreen extends Screen {
         this.isDraggingItem = false;
     }
 
-    private boolean isMouseOverSlot(InventorySlot var1, int var2, int var3) {
-        return this.isMouseInRegion(var1.x, var1.y, 16, 16, var2, var3);
+    private boolean isMouseOverSlot(InventorySlot inventorySlot, int i, int j) {
+        return this.isMouseInRegion(inventorySlot.x, inventorySlot.y, 16, 16, i, j);
     }
 
-    protected boolean isMouseInRegion(int var1, int var2, int var3, int var4, int var5, int var6) {
-        int var7 = this.x;
-        int var8 = this.y;
-        var5 -= var7;
-        var6 -= var8;
-        return var5 >= var1 - 1 && var5 < var1 + var3 + 1 && var6 >= var2 - 1 && var6 < var2 + var4 + 1;
+    protected boolean isMouseInRegion(int i, int j, int k, int l, int m, int n) {
+        int o = this.x;
+        int p = this.y;
+        m -= o;
+        n -= p;
+        return m >= i - 1 && m < i + k + 1 && n >= j - 1 && n < j + l + 1;
     }
 
-    protected void clickSlot(InventorySlot var1, int var2, int var3, int var4) {
-        if (var1 != null) {
-            var2 = var1.index;
+    protected void clickSlot(InventorySlot inventorySlot, int i, int j, int k) {
+        if (inventorySlot != null) {
+            i = inventorySlot.index;
         }
 
-        this.minecraft.interactionManager.clickSlot(this.menu.networkId, var2, var3, var4, this.minecraft.player);
+        this.minecraft.interactionManager.clickSlot(this.menu.networkId, i, j, k, this.minecraft.player);
     }
 
     @Override
-    protected void keyPressed(char var1, int var2) {
-        if (var2 == 1 || var2 == this.minecraft.options.inventoryKey.getKeyCode()) {
+    protected void keyPressed(char c, int i) {
+        if (i == 1 || i == this.minecraft.options.inventoryKey.getKeyCode()) {
             this.minecraft.player.closeMenu();
         }
 
-        this.moveHoveredSlotToHotbar(var2);
+        this.moveHoveredSlotToHotbar(i);
         if (this.hoveredSlot != null && this.hoveredSlot.hasItem()) {
-            if (var2 == this.minecraft.options.pickItemKey.getKeyCode()) {
+            if (i == this.minecraft.options.pickItemKey.getKeyCode()) {
                 this.clickSlot(this.hoveredSlot, this.hoveredSlot.index, 0, 3);
-            } else if (var2 == this.minecraft.options.dropKey.getKeyCode()) {
+            } else if (i == this.minecraft.options.dropKey.getKeyCode()) {
                 this.clickSlot(this.hoveredSlot, this.hoveredSlot.index, isControlDown() ? 1 : 0, 4);
             }
         }
     }
 
-    protected boolean moveHoveredSlotToHotbar(int var1) {
+    protected boolean moveHoveredSlotToHotbar(int i) {
         if (this.minecraft.player.inventory.getCursorItem() == null && this.hoveredSlot != null) {
-            for (int var2 = 0; var2 < 9; var2++) {
-                if (var1 == this.minecraft.options.hotbarKeyBindings[var2].getKeyCode()) {
-                    this.clickSlot(this.hoveredSlot, this.hoveredSlot.index, var2, 2);
+            for (int j = 0; j < 9; j++) {
+                if (i == this.minecraft.options.hotbarKeyBindings[j].getKeyCode()) {
+                    this.clickSlot(this.hoveredSlot, this.hoveredSlot.index, j, 2);
                     return true;
                 }
             }

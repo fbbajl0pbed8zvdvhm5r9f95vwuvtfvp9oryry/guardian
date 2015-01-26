@@ -3,11 +3,13 @@ package net.minecraft.entity.living.mob.monster;
 import java.util.UUID;
 import net.minecraft.entity.Entity;
 import net.minecraft.entity.EntityData;
+import net.minecraft.entity.ai.goal.ActiveTargetGoal;
 import net.minecraft.entity.damage.DamageSource;
 import net.minecraft.entity.living.LivingEntity;
 import net.minecraft.entity.living.attribute.AttributeModifier;
 import net.minecraft.entity.living.attribute.EntityAttributeInstance;
 import net.minecraft.entity.living.attribute.EntityAttributes;
+import net.minecraft.entity.living.mob.PathFinderMobEntity;
 import net.minecraft.entity.living.player.PlayerEntity;
 import net.minecraft.item.ItemStack;
 import net.minecraft.item.Items;
@@ -24,23 +26,23 @@ public class ZombiePigmanEntity extends ZombieEntity {
     private int angerSoundDelay;
     private UUID attackerUuid;
 
-    public ZombiePigmanEntity(World var1) {
-        super(var1);
+    public ZombiePigmanEntity(World world) {
+        super(world);
         this.immuneToFire = true;
     }
 
     @Override
-    public void setAttacker(LivingEntity var1) {
-        super.setAttacker(var1);
-        if (var1 != null) {
-            this.attackerUuid = var1.getUuid();
+    public void setAttacker(LivingEntity livingEntity) {
+        super.setAttacker(livingEntity);
+        if (livingEntity != null) {
+            this.attackerUuid = livingEntity.getUuid();
         }
     }
 
     @Override
     protected void initMoveGoals() {
-        this.targetSelector.addGoal(1, new ZombiePigmanEntity__RevengeGoal(this));
-        this.targetSelector.addGoal(2, new ZombiePigmanEntity__TargetPlayerGoal(this));
+        this.targetSelector.addGoal(1, new ZombiePigmanEntity.RevengeGoal(this));
+        this.targetSelector.addGoal(2, new ZombiePigmanEntity.TargetPlayerGoal(this));
     }
 
     @Override
@@ -58,15 +60,15 @@ public class ZombiePigmanEntity extends ZombieEntity {
 
     @Override
     protected void mobAiTick() {
-        EntityAttributeInstance var1 = this.getAttribute(EntityAttributes.MOVEMENT_SPEED);
+        EntityAttributeInstance entityAttributeInstance = this.getAttribute(EntityAttributes.MOVEMENT_SPEED);
         if (this.isAngry()) {
-            if (!this.isBaby() && !var1.hasModifier(ATTACKING_SPEED_BOOST)) {
-                var1.addModifier(ATTACKING_SPEED_BOOST);
+            if (!this.isBaby() && !entityAttributeInstance.hasModifier(ATTACKING_SPEED_BOOST)) {
+                entityAttributeInstance.addModifier(ATTACKING_SPEED_BOOST);
             }
 
             this.angerValue--;
-        } else if (var1.hasModifier(ATTACKING_SPEED_BOOST)) {
-            var1.removeModifier(ATTACKING_SPEED_BOOST);
+        } else if (entityAttributeInstance.hasModifier(ATTACKING_SPEED_BOOST)) {
+            entityAttributeInstance.removeModifier(ATTACKING_SPEED_BOOST);
         }
 
         if (this.angerSoundDelay > 0 && --this.angerSoundDelay == 0) {
@@ -74,9 +76,9 @@ public class ZombiePigmanEntity extends ZombieEntity {
         }
 
         if (this.angerValue > 0 && this.attackerUuid != null && this.getAttacker() == null) {
-            PlayerEntity var2 = this.world.getPlayer(this.attackerUuid);
-            this.setAttacker(var2);
-            this.attackingPlayer = var2;
+            PlayerEntity playerEntity = this.world.getPlayer(this.attackerUuid);
+            this.setAttacker(playerEntity);
+            this.attackingPlayer = playerEntity;
             this.playerHitTimer = this.getLastAttackedTime();
         }
 
@@ -96,51 +98,51 @@ public class ZombiePigmanEntity extends ZombieEntity {
     }
 
     @Override
-    public void writeCustomNbt(NbtCompound var1) {
-        super.writeCustomNbt(var1);
-        var1.putShort("Anger", (short)this.angerValue);
+    public void writeCustomNbt(NbtCompound nbtCompound) {
+        super.writeCustomNbt(nbtCompound);
+        nbtCompound.putShort("Anger", (short)this.angerValue);
         if (this.attackerUuid != null) {
-            var1.putString("HurtBy", this.attackerUuid.toString());
+            nbtCompound.putString("HurtBy", this.attackerUuid.toString());
         } else {
-            var1.putString("HurtBy", "");
+            nbtCompound.putString("HurtBy", "");
         }
     }
 
     @Override
-    public void readCustomNbt(NbtCompound var1) {
-        super.readCustomNbt(var1);
-        this.angerValue = var1.getShort("Anger");
-        String var2 = var1.getString("HurtBy");
-        if (var2.length() > 0) {
-            this.attackerUuid = UUID.fromString(var2);
-            PlayerEntity var3 = this.world.getPlayer(this.attackerUuid);
-            this.setAttacker(var3);
-            if (var3 != null) {
-                this.attackingPlayer = var3;
+    public void readCustomNbt(NbtCompound nbtCompound) {
+        super.readCustomNbt(nbtCompound);
+        this.angerValue = nbtCompound.getShort("Anger");
+        String string = nbtCompound.getString("HurtBy");
+        if (string.length() > 0) {
+            this.attackerUuid = UUID.fromString(string);
+            PlayerEntity playerEntity = this.world.getPlayer(this.attackerUuid);
+            this.setAttacker(playerEntity);
+            if (playerEntity != null) {
+                this.attackingPlayer = playerEntity;
                 this.playerHitTimer = this.getLastAttackedTime();
             }
         }
     }
 
     @Override
-    public boolean takeDamage(DamageSource var1, float var2) {
-        if (this.isInvulnerable(var1)) {
+    public boolean takeDamage(DamageSource damageSource, float f) {
+        if (this.isInvulnerable(damageSource)) {
             return false;
         }
 
-        Entity var3 = var1.getAttacker();
-        if (var3 instanceof PlayerEntity) {
-            this.getAngryTo(var3);
+        Entity entity = damageSource.getAttacker();
+        if (entity instanceof PlayerEntity) {
+            this.getAngryTo(entity);
         }
 
-        return super.takeDamage(var1, var2);
+        return super.takeDamage(damageSource, f);
     }
 
-    private void getAngryTo(Entity var1) {
+    private void getAngryTo(Entity entity) {
         this.angerValue = 400 + this.random.nextInt(400);
         this.angerSoundDelay = this.random.nextInt(40);
-        if (var1 instanceof LivingEntity) {
-            this.setAttacker((LivingEntity)var1);
+        if (entity instanceof LivingEntity) {
+            this.setAttacker((LivingEntity)entity);
         }
     }
 
@@ -164,22 +166,22 @@ public class ZombiePigmanEntity extends ZombieEntity {
     }
 
     @Override
-    protected void dropItems(boolean var1, int var2) {
-        int var3 = this.random.nextInt(2 + var2);
+    protected void dropItems(boolean bl, int i) {
+        int j = this.random.nextInt(2 + i);
 
-        for (int var4 = 0; var4 < var3; var4++) {
+        for (int k = 0; k < j; k++) {
             this.dropItem(Items.ROTTEN_FLESH, 1);
         }
 
-        var3 = this.random.nextInt(2 + var2);
+        j = this.random.nextInt(2 + i);
 
-        for (int var6 = 0; var6 < var3; var6++) {
+        for (int l = 0; l < j; l++) {
             this.dropItem(Items.GOLD_NUGGET, 1);
         }
     }
 
     @Override
-    public boolean interactMob(PlayerEntity var1) {
+    public boolean interactMob(PlayerEntity playerEntity) {
         return false;
     }
 
@@ -189,15 +191,40 @@ public class ZombiePigmanEntity extends ZombieEntity {
     }
 
     @Override
-    protected void addRandomEquipment(LocalDifficulty var1) {
+    protected void addRandomEquipment(LocalDifficulty localDifficulty) {
         this.setEquipment(0, new ItemStack(Items.GOLDEN_SWORD));
     }
 
     @Override
-    public EntityData initialize(LocalDifficulty var1, EntityData var2) {
-        super.initialize(var1, var2);
+    public EntityData initialize(LocalDifficulty localDifficulty, EntityData entityData) {
+        super.initialize(localDifficulty, entityData);
         this.setType(false);
-        return var2;
+        return entityData;
+    }
+
+    static class RevengeGoal extends net.minecraft.entity.ai.goal.RevengeGoal {
+        public RevengeGoal(ZombiePigmanEntity zombiePigmanEntity) {
+            super(zombiePigmanEntity, true);
+        }
+
+        @Override
+        protected void setMobEntityTarget(PathFinderMobEntity pathFinderMobEntity, LivingEntity livingEntity) {
+            super.setMobEntityTarget(pathFinderMobEntity, livingEntity);
+            if (pathFinderMobEntity instanceof ZombiePigmanEntity) {
+                ((ZombiePigmanEntity)pathFinderMobEntity).getAngryTo(livingEntity);
+            }
+        }
+    }
+
+    static class TargetPlayerGoal extends ActiveTargetGoal<PlayerEntity> {
+        public TargetPlayerGoal(ZombiePigmanEntity zombiePigmanEntity) {
+            super(zombiePigmanEntity, PlayerEntity.class, true);
+        }
+
+        @Override
+        public boolean canStart() {
+            return ((ZombiePigmanEntity)this.mob).isAngry() && super.canStart();
+        }
     }
 }
 

@@ -16,95 +16,89 @@ public class Box {
     public final float maxZ;
     public String id;
 
-    public Box(ModelPart var1, int var2, int var3, float var4, float var5, float var6, int var7, int var8, int var9, float var10) {
-        this(var1, var2, var3, var4, var5, var6, var7, var8, var9, var10, var1.flipped);
+    public Box(ModelPart modelPart, int i, int j, float f, float g, float h, int k, int l, int m, float n) {
+        this(modelPart, i, j, f, g, h, k, l, m, n, modelPart.flipped);
     }
 
-    public Box(ModelPart var1, int var2, int var3, float var4, float var5, float var6, int var7, int var8, int var9, float var10, boolean var11) {
-        this.minX = var4;
-        this.minY = var5;
-        this.minZ = var6;
-        this.maxX = var4 + var7;
-        this.maxY = var5 + var8;
-        this.maxZ = var6 + var9;
+    public Box(ModelPart modelPart, int i, int j, float f, float g, float h, int k, int l, int m, float n, boolean bl) {
+        this.minX = f;
+        this.minY = g;
+        this.minZ = h;
+        this.maxX = f + k;
+        this.maxY = g + l;
+        this.maxZ = h + m;
         this.vertices = new Vertex[8];
         this.faces = new Polygon[6];
-        float var12 = var4 + var7;
-        float var13 = var5 + var8;
-        float var14 = var6 + var9;
-        var4 -= var10;
-        var5 -= var10;
-        var6 -= var10;
-        var12 += var10;
-        var13 += var10;
-        var14 += var10;
-        if (var11) {
-            float var15 = var12;
-            var12 = var4;
-            var4 = var15;
+        float o = f + k;
+        float p = g + l;
+        float q = h + m;
+        f -= n;
+        g -= n;
+        h -= n;
+        o += n;
+        p += n;
+        q += n;
+        if (bl) {
+            float r = o;
+            o = f;
+            f = r;
         }
 
-        Vertex var30 = new Vertex(var4, var5, var6, 0.0F, 0.0F);
-        Vertex var16 = new Vertex(var12, var5, var6, 0.0F, 8.0F);
-        Vertex var17 = new Vertex(var12, var13, var6, 8.0F, 8.0F);
-        Vertex var18 = new Vertex(var4, var13, var6, 8.0F, 0.0F);
-        Vertex var19 = new Vertex(var4, var5, var14, 0.0F, 0.0F);
-        Vertex var20 = new Vertex(var12, var5, var14, 0.0F, 8.0F);
-        Vertex var21 = new Vertex(var12, var13, var14, 8.0F, 8.0F);
-        Vertex var22 = new Vertex(var4, var13, var14, 8.0F, 0.0F);
-        this.vertices[0] = var30;
-        this.vertices[1] = var16;
-        this.vertices[2] = var17;
-        this.vertices[3] = var18;
-        this.vertices[4] = var19;
-        this.vertices[5] = var20;
-        this.vertices[6] = var21;
-        this.vertices[7] = var22;
+        Vertex vertex = new Vertex(f, g, h, 0.0F, 0.0F);
+        Vertex vertex2 = new Vertex(o, g, h, 0.0F, 8.0F);
+        Vertex vertex3 = new Vertex(o, p, h, 8.0F, 8.0F);
+        Vertex vertex4 = new Vertex(f, p, h, 8.0F, 0.0F);
+        Vertex vertex5 = new Vertex(f, g, q, 0.0F, 0.0F);
+        Vertex vertex6 = new Vertex(o, g, q, 0.0F, 8.0F);
+        Vertex vertex7 = new Vertex(o, p, q, 8.0F, 8.0F);
+        Vertex vertex8 = new Vertex(f, p, q, 8.0F, 0.0F);
+        this.vertices[0] = vertex;
+        this.vertices[1] = vertex2;
+        this.vertices[2] = vertex3;
+        this.vertices[3] = vertex4;
+        this.vertices[4] = vertex5;
+        this.vertices[5] = vertex6;
+        this.vertices[6] = vertex7;
+        this.vertices[7] = vertex8;
         this.faces[0] = new Polygon(
-            new Vertex[]{var20, var16, var17, var21},
-            var2 + var9 + var7,
-            var3 + var9,
-            var2 + var9 + var7 + var9,
-            var3 + var9 + var8,
-            var1.textureWidth,
-            var1.textureHeight
+            new Vertex[]{vertex6, vertex2, vertex3, vertex7}, i + m + k, j + m, i + m + k + m, j + m + l, modelPart.textureWidth, modelPart.textureHeight
         );
         this.faces[1] = new Polygon(
-            new Vertex[]{var30, var19, var22, var18}, var2, var3 + var9, var2 + var9, var3 + var9 + var8, var1.textureWidth, var1.textureHeight
+            new Vertex[]{vertex, vertex5, vertex8, vertex4}, i, j + m, i + m, j + m + l, modelPart.textureWidth, modelPart.textureHeight
         );
         this.faces[2] = new Polygon(
-            new Vertex[]{var20, var19, var30, var16}, var2 + var9, var3, var2 + var9 + var7, var3 + var9, var1.textureWidth, var1.textureHeight
+            new Vertex[]{vertex6, vertex5, vertex, vertex2}, i + m, j, i + m + k, j + m, modelPart.textureWidth, modelPart.textureHeight
         );
         this.faces[3] = new Polygon(
-            new Vertex[]{var17, var18, var22, var21}, var2 + var9 + var7, var3 + var9, var2 + var9 + var7 + var7, var3, var1.textureWidth, var1.textureHeight
+            new Vertex[]{vertex3, vertex4, vertex8, vertex7}, i + m + k, j + m, i + m + k + k, j, modelPart.textureWidth, modelPart.textureHeight
         );
         this.faces[4] = new Polygon(
-            new Vertex[]{var16, var30, var18, var17}, var2 + var9, var3 + var9, var2 + var9 + var7, var3 + var9 + var8, var1.textureWidth, var1.textureHeight
+            new Vertex[]{vertex2, vertex, vertex4, vertex3}, i + m, j + m, i + m + k, j + m + l, modelPart.textureWidth, modelPart.textureHeight
         );
         this.faces[5] = new Polygon(
-            new Vertex[]{var19, var20, var21, var22},
-            var2 + var9 + var7 + var9,
-            var3 + var9,
-            var2 + var9 + var7 + var9 + var7,
-            var3 + var9 + var8,
-            var1.textureWidth,
-            var1.textureHeight
+            new Vertex[]{vertex5, vertex6, vertex7, vertex8},
+            i + m + k + m,
+            j + m,
+            i + m + k + m + k,
+            j + m + l,
+            modelPart.textureWidth,
+            modelPart.textureHeight
         );
-        if (var11) {
-            for (int var23 = 0; var23 < this.faces.length; var23++) {
-                this.faces[var23].flip();
+        if (bl) {
+            for (int s = 0; s < this.faces.length; s++) {
+                this.faces[s].flip();
             }
         }
     }
 
-    public void compile(BufferBuilder var1, float var2) {
-        for (int var3 = 0; var3 < this.faces.length; var3++) {
-            this.faces[var3].compile(var1, var2);
+    public void compile(BufferBuilder bufferBuilder, float f) {
+        for (int i = 0; i < this.faces.length; i++) {
+            this.faces[i].compile(bufferBuilder, f);
         }
     }
 
-    public Box setId(String var1) {
-        this.id = var1;
+    public Box setId(String string) {
+        this.id = string;
         return this;
     }
 }

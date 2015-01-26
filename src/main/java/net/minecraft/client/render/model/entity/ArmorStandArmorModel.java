@@ -11,38 +11,38 @@ public class ArmorStandArmorModel extends HumanoidModel {
         this(0.0F);
     }
 
-    public ArmorStandArmorModel(float var1) {
-        this(var1, 64, 32);
+    public ArmorStandArmorModel(float f) {
+        this(f, 64, 32);
     }
 
-    protected ArmorStandArmorModel(float var1, int var2, int var3) {
-        super(var1, 0.0F, var2, var3);
+    protected ArmorStandArmorModel(float f, int i, int j) {
+        super(f, 0.0F, i, j);
     }
 
     @Override
-    public void setupAnimation(float var1, float var2, float var3, float var4, float var5, float var6, Entity var7) {
-        if (var7 instanceof ArmorStandEntity) {
-            ArmorStandEntity var8 = (ArmorStandEntity)var7;
-            this.head.rotationX = (float) (Math.PI / 180.0) * var8.getHeadRotation().getPitch();
-            this.head.rotationY = (float) (Math.PI / 180.0) * var8.getHeadRotation().getYaw();
-            this.head.rotationZ = (float) (Math.PI / 180.0) * var8.getHeadRotation().getRoll();
+    public void setupAnimation(float f, float g, float h, float i, float j, float k, Entity entity) {
+        if (entity instanceof ArmorStandEntity) {
+            ArmorStandEntity armorStandEntity = (ArmorStandEntity)entity;
+            this.head.rotationX = (float) (Math.PI / 180.0) * armorStandEntity.getHeadRotation().getPitch();
+            this.head.rotationY = (float) (Math.PI / 180.0) * armorStandEntity.getHeadRotation().getYaw();
+            this.head.rotationZ = (float) (Math.PI / 180.0) * armorStandEntity.getHeadRotation().getRoll();
             this.head.setPos(0.0F, 1.0F, 0.0F);
-            this.body.rotationX = (float) (Math.PI / 180.0) * var8.getBodyRotation().getPitch();
-            this.body.rotationY = (float) (Math.PI / 180.0) * var8.getBodyRotation().getYaw();
-            this.body.rotationZ = (float) (Math.PI / 180.0) * var8.getBodyRotation().getRoll();
-            this.leftArm.rotationX = (float) (Math.PI / 180.0) * var8.getLeftArmRotation().getPitch();
-            this.leftArm.rotationY = (float) (Math.PI / 180.0) * var8.getLeftArmRotation().getYaw();
-            this.leftArm.rotationZ = (float) (Math.PI / 180.0) * var8.getLeftArmRotation().getRoll();
-            this.rightArm.rotationX = (float) (Math.PI / 180.0) * var8.getRightArmRotation().getPitch();
-            this.rightArm.rotationY = (float) (Math.PI / 180.0) * var8.getRightArmRotation().getYaw();
-            this.rightArm.rotationZ = (float) (Math.PI / 180.0) * var8.getRightArmRotation().getRoll();
-            this.leftLeg.rotationX = (float) (Math.PI / 180.0) * var8.getLeftLegRotation().getPitch();
-            this.leftLeg.rotationY = (float) (Math.PI / 180.0) * var8.getLeftLegRotation().getYaw();
-            this.leftLeg.rotationZ = (float) (Math.PI / 180.0) * var8.getLeftLegRotation().getRoll();
+            this.body.rotationX = (float) (Math.PI / 180.0) * armorStandEntity.getBodyRotation().getPitch();
+            this.body.rotationY = (float) (Math.PI / 180.0) * armorStandEntity.getBodyRotation().getYaw();
+            this.body.rotationZ = (float) (Math.PI / 180.0) * armorStandEntity.getBodyRotation().getRoll();
+            this.leftArm.rotationX = (float) (Math.PI / 180.0) * armorStandEntity.getLeftArmRotation().getPitch();
+            this.leftArm.rotationY = (float) (Math.PI / 180.0) * armorStandEntity.getLeftArmRotation().getYaw();
+            this.leftArm.rotationZ = (float) (Math.PI / 180.0) * armorStandEntity.getLeftArmRotation().getRoll();
+            this.rightArm.rotationX = (float) (Math.PI / 180.0) * armorStandEntity.getRightArmRotation().getPitch();
+            this.rightArm.rotationY = (float) (Math.PI / 180.0) * armorStandEntity.getRightArmRotation().getYaw();
+            this.rightArm.rotationZ = (float) (Math.PI / 180.0) * armorStandEntity.getRightArmRotation().getRoll();
+            this.leftLeg.rotationX = (float) (Math.PI / 180.0) * armorStandEntity.getLeftLegRotation().getPitch();
+            this.leftLeg.rotationY = (float) (Math.PI / 180.0) * armorStandEntity.getLeftLegRotation().getYaw();
+            this.leftLeg.rotationZ = (float) (Math.PI / 180.0) * armorStandEntity.getLeftLegRotation().getRoll();
             this.leftLeg.setPos(1.9F, 11.0F, 0.0F);
-            this.rightLeg.rotationX = (float) (Math.PI / 180.0) * var8.getRightLegRotation().getPitch();
-            this.rightLeg.rotationY = (float) (Math.PI / 180.0) * var8.getRightLegRotation().getYaw();
-            this.rightLeg.rotationZ = (float) (Math.PI / 180.0) * var8.getRightLegRotation().getRoll();
+            this.rightLeg.rotationX = (float) (Math.PI / 180.0) * armorStandEntity.getRightLegRotation().getPitch();
+            this.rightLeg.rotationY = (float) (Math.PI / 180.0) * armorStandEntity.getRightLegRotation().getYaw();
+            this.rightLeg.rotationZ = (float) (Math.PI / 180.0) * armorStandEntity.getRightLegRotation().getRoll();
             this.rightLeg.setPos(-1.9F, 11.0F, 0.0F);
             copyRotation(this.head, this.hat);
         }

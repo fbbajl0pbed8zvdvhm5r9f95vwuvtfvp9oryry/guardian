@@ -22,15 +22,15 @@ public class SheepModel extends QuadrupedModel {
     }
 
     @Override
-    public void prepare(LivingEntity var1, float var2, float var3, float var4) {
-        super.prepare(var1, var2, var3, var4);
-        this.head.y = 6.0F + ((SheepEntity)var1).getNeckAngle(var4) * 9.0F;
-        this.headAngle = ((SheepEntity)var1).getHeadAngle(var4);
+    public void prepare(LivingEntity livingEntity, float f, float g, float h) {
+        super.prepare(livingEntity, f, g, h);
+        this.head.y = 6.0F + ((SheepEntity)livingEntity).getNeckAngle(h) * 9.0F;
+        this.headAngle = ((SheepEntity)livingEntity).getHeadAngle(h);
     }
 
     @Override
-    public void setupAnimation(float var1, float var2, float var3, float var4, float var5, float var6, Entity var7) {
-        super.setupAnimation(var1, var2, var3, var4, var5, var6, var7);
+    public void setupAnimation(float f, float g, float h, float i, float j, float k, Entity entity) {
+        super.setupAnimation(f, g, h, i, j, k, entity);
         this.head.rotationX = this.headAngle;
     }
 }

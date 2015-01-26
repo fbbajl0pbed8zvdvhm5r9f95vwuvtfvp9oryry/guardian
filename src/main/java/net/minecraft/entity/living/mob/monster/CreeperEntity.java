@@ -30,16 +30,16 @@ public class CreeperEntity extends MonsterEntity {
     private int explosionRadius = 3;
     private int mobHeadDropCount = 0;
 
-    public CreeperEntity(World var1) {
-        super(var1);
+    public CreeperEntity(World world) {
+        super(world);
         this.goalSelector.addGoal(1, new SwimGoal(this));
         this.goalSelector.addGoal(2, new CreeperIgniteGoal(this));
-        this.goalSelector.addGoal(3, new FleeEntityGoal(this, OcelotEntity.class, 6.0F, 1.0, 1.2));
+        this.goalSelector.addGoal(3, new FleeEntityGoal<>(this, OcelotEntity.class, 6.0F, 1.0, 1.2));
         this.goalSelector.addGoal(4, new MeleeAttackGoal(this, 1.0, false));
         this.goalSelector.addGoal(5, new WanderAroundGoal(this, 0.8));
         this.goalSelector.addGoal(6, new LookAtEntityGoal(this, PlayerEntity.class, 8.0F));
         this.goalSelector.addGoal(6, new LookAroundGoal(this));
-        this.targetSelector.addGoal(1, new ActiveTargetGoal(this, PlayerEntity.class, true));
+        this.targetSelector.addGoal(1, new ActiveTargetGoal<>(this, PlayerEntity.class, true));
         this.targetSelector.addGoal(2, new RevengeGoal(this, false));
     }
 
@@ -55,9 +55,9 @@ public class CreeperEntity extends MonsterEntity {
     }
 
     @Override
-    public void takeFallDamage(float var1, float var2) {
-        super.takeFallDamage(var1, var2);
-        this.fuse = (int)(this.fuse + var1 * 1.5F);
+    public void takeFallDamage(float f, float g) {
+        super.takeFallDamage(f, g);
+        this.fuse = (int)(this.fuse + f * 1.5F);
         if (this.fuse > this.fuseTime - 5) {
             this.fuse = this.fuseTime - 5;
         }
@@ -72,30 +72,30 @@ public class CreeperEntity extends MonsterEntity {
     }
 
     @Override
-    public void writeCustomNbt(NbtCompound var1) {
-        super.writeCustomNbt(var1);
+    public void writeCustomNbt(NbtCompound nbtCompound) {
+        super.writeCustomNbt(nbtCompound);
         if (this.syncedData.getByte(17) == 1) {
-            var1.putBoolean("powered", true);
+            nbtCompound.putBoolean("powered", true);
         }
 
-        var1.putShort("Fuse", (short)this.fuseTime);
-        var1.putByte("ExplosionRadius", (byte)this.explosionRadius);
-        var1.putBoolean("ignited", this.getIgnited());
+        nbtCompound.putShort("Fuse", (short)this.fuseTime);
+        nbtCompound.putByte("ExplosionRadius", (byte)this.explosionRadius);
+        nbtCompound.putBoolean("ignited", this.getIgnited());
     }
 
     @Override
-    public void readCustomNbt(NbtCompound var1) {
-        super.readCustomNbt(var1);
-        this.syncedData.update(17, (byte)(var1.getBoolean("powered") ? 1 : 0));
-        if (var1.contains("Fuse", 99)) {
-            this.fuseTime = var1.getShort("Fuse");
+    public void readCustomNbt(NbtCompound nbtCompound) {
+        super.readCustomNbt(nbtCompound);
+        this.syncedData.update(17, (byte)(nbtCompound.getBoolean("powered") ? 1 : 0));
+        if (nbtCompound.contains("Fuse", 99)) {
+            this.fuseTime = nbtCompound.getShort("Fuse");
         }
 
-        if (var1.contains("ExplosionRadius", 99)) {
-            this.explosionRadius = var1.getByte("ExplosionRadius");
+        if (nbtCompound.contains("ExplosionRadius", 99)) {
+            this.explosionRadius = nbtCompound.getByte("ExplosionRadius");
         }
 
-        if (var1.getBoolean("ignited")) {
+        if (nbtCompound.getBoolean("ignited")) {
             this.setIgnited();
         }
     }
@@ -108,12 +108,12 @@ public class CreeperEntity extends MonsterEntity {
                 this.setFuseDirection(1);
             }
 
-            int var1 = this.getFuseDirection();
-            if (var1 > 0 && this.fuse == 0) {
+            int i = this.getFuseDirection();
+            if (i > 0 && this.fuse == 0) {
                 this.playSound("creeper.primed", 1.0F, 0.5F);
             }
 
-            this.fuse += var1;
+            this.fuse += i;
             if (this.fuse < 0) {
                 this.fuse = 0;
             }
@@ -138,24 +138,24 @@ public class CreeperEntity extends MonsterEntity {
     }
 
     @Override
-    public void die(DamageSource var1) {
-        super.die(var1);
-        if (var1.getAttacker() instanceof SkeletonEntity) {
-            int var2 = Item.getId(Items.RECORD_13);
-            int var3 = Item.getId(Items.RECORD_WAIT);
-            int var4 = var2 + this.random.nextInt(var3 - var2 + 1);
-            this.dropItem(Item.byId(var4), 1);
-        } else if (var1.getAttacker() instanceof CreeperEntity
-            && var1.getAttacker() != this
-            && ((CreeperEntity)var1.getAttacker()).isCharged()
-            && ((CreeperEntity)var1.getAttacker()).shouldDropMobHead()) {
-            ((CreeperEntity)var1.getAttacker()).addMobHeadDrop();
+    public void die(DamageSource damageSource) {
+        super.die(damageSource);
+        if (damageSource.getAttacker() instanceof SkeletonEntity) {
+            int i = Item.getId(Items.RECORD_13);
+            int j = Item.getId(Items.RECORD_WAIT);
+            int k = i + this.random.nextInt(j - i + 1);
+            this.dropItem(Item.byId(k), 1);
+        } else if (damageSource.getAttacker() instanceof CreeperEntity
+            && damageSource.getAttacker() != this
+            && ((CreeperEntity)damageSource.getAttacker()).isCharged()
+            && ((CreeperEntity)damageSource.getAttacker()).shouldDropMobHead()) {
+            ((CreeperEntity)damageSource.getAttacker()).addMobHeadDrop();
             this.dropItem(new ItemStack(Items.SKULL, 1, 4), 0.0F);
         }
     }
 
     @Override
-    public boolean tryDamage(Entity var1) {
+    public boolean tryDamage(Entity entity) {
         return true;
     }
 
@@ -164,8 +164,8 @@ public class CreeperEntity extends MonsterEntity {
     }
 
     @Environment(EnvType.CLIENT)
-    public float getFuse(float var1) {
-        return (this.lastFuse + (this.fuse - this.lastFuse) * var1) / (this.fuseTime - 2);
+    public float getFuse(float f) {
+        return (this.lastFuse + (this.fuse - this.lastFuse) * f) / (this.fuseTime - 2);
     }
 
     @Override
@@ -177,37 +177,37 @@ public class CreeperEntity extends MonsterEntity {
         return this.syncedData.getByte(16);
     }
 
-    public void setFuseDirection(int var1) {
-        this.syncedData.update(16, (byte)var1);
+    public void setFuseDirection(int i) {
+        this.syncedData.update(16, (byte)i);
     }
 
     @Override
-    public void struckByLightning(LightningBoltEntity var1) {
-        super.struckByLightning(var1);
+    public void struckByLightning(LightningBoltEntity lightningBoltEntity) {
+        super.struckByLightning(lightningBoltEntity);
         this.syncedData.update(17, (byte)1);
     }
 
     @Override
-    protected boolean interactMob(PlayerEntity var1) {
-        ItemStack var2 = var1.inventory.getSelectedItem();
-        if (var2 != null && var2.getItem() == Items.FLINT_AND_STEEL) {
+    protected boolean interactMob(PlayerEntity playerEntity) {
+        ItemStack itemStack = playerEntity.inventory.getSelectedItem();
+        if (itemStack != null && itemStack.getItem() == Items.FLINT_AND_STEEL) {
             this.world.playSound(this.x + 0.5, this.y + 0.5, this.z + 0.5, "fire.ignite", 1.0F, this.random.nextFloat() * 0.4F + 0.8F);
-            var1.swingArm();
+            playerEntity.swingArm();
             if (!this.world.isClient) {
                 this.setIgnited();
-                var2.takeDamageAndBreak(1, var1);
+                itemStack.takeDamageAndBreak(1, playerEntity);
                 return true;
             }
         }
 
-        return super.interactMob(var1);
+        return super.interactMob(playerEntity);
     }
 
     private void explode() {
         if (!this.world.isClient) {
-            boolean var1 = this.world.getGameRules().getBoolean("mobGriefing");
-            float var2 = this.isCharged() ? 2.0F : 1.0F;
-            this.world.explode(this, this.x, this.y, this.z, this.explosionRadius * var2, var1);
+            boolean bl = this.world.getGameRules().getBoolean("mobGriefing");
+            float f = this.isCharged() ? 2.0F : 1.0F;
+            this.world.explode(this, this.x, this.y, this.z, this.explosionRadius * f, bl);
             this.remove();
         }
     }

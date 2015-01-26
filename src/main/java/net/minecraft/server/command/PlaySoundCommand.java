@@ -22,86 +22,86 @@ public class PlaySoundCommand extends AbstractCommand {
     }
 
     @Override
-    public String getUsage(CommandSource var1) {
+    public String getUsage(CommandSource commandSource) {
         return "commands.playsound.usage";
     }
 
     @Override
-    public void run(CommandSource var1, String[] var2) {
-        if (var2.length < 2) {
-            throw new IncorrectUsageException(this.getUsage(var1));
+    public void run(CommandSource commandSource, String[] strings) throws CommandException {
+        if (strings.length < 2) {
+            throw new IncorrectUsageException(this.getUsage(commandSource));
         }
 
-        int var3 = 0;
-        String var4 = var2[var3++];
-        ServerPlayerEntity var5 = parsePlayer(var1, var2[var3++]);
-        Vec3d var6 = var1.getCommandSourcePos();
-        double var7 = var6.x;
-        if (var2.length > var3) {
-            var7 = parseCoordinate(var7, var2[var3++], true);
+        int i = 0;
+        String string = strings[i++];
+        ServerPlayerEntity serverPlayerEntity = parsePlayer(commandSource, strings[i++]);
+        Vec3d vec3d = commandSource.getCommandSourcePos();
+        double d = vec3d.x;
+        if (strings.length > i) {
+            d = parseCoordinate(d, strings[i++], true);
         }
 
-        double var9 = var6.y;
-        if (var2.length > var3) {
-            var9 = parseCoordinate(var9, var2[var3++], 0, 0, false);
+        double e = vec3d.y;
+        if (strings.length > i) {
+            e = parseCoordinate(e, strings[i++], 0, 0, false);
         }
 
-        double var11 = var6.z;
-        if (var2.length > var3) {
-            var11 = parseCoordinate(var11, var2[var3++], true);
+        double f = vec3d.z;
+        if (strings.length > i) {
+            f = parseCoordinate(f, strings[i++], true);
         }
 
-        double var13 = 1.0;
-        if (var2.length > var3) {
-            var13 = parseDouble(var2[var3++], 0.0, Float.MAX_VALUE);
+        double g = 1.0;
+        if (strings.length > i) {
+            g = parseDouble(strings[i++], 0.0, Float.MAX_VALUE);
         }
 
-        double var15 = 1.0;
-        if (var2.length > var3) {
-            var15 = parseDouble(var2[var3++], 0.0, 2.0);
+        double h = 1.0;
+        if (strings.length > i) {
+            h = parseDouble(strings[i++], 0.0, 2.0);
         }
 
-        double var17 = 0.0;
-        if (var2.length > var3) {
-            var17 = parseDouble(var2[var3], 0.0, 1.0);
+        double j = 0.0;
+        if (strings.length > i) {
+            j = parseDouble(strings[i], 0.0, 1.0);
         }
 
-        double var19 = var13 > 1.0 ? var13 * 16.0 : 16.0;
-        double var21 = var5.distanceTo(var7, var9, var11);
-        if (var21 > var19) {
-            if (var17 <= 0.0) {
-                throw new CommandException("commands.playsound.playerTooFar", var5.getName());
+        double k = g > 1.0 ? g * 16.0 : 16.0;
+        double l = serverPlayerEntity.distanceTo(d, e, f);
+        if (l > k) {
+            if (j <= 0.0) {
+                throw new CommandException("commands.playsound.playerTooFar", serverPlayerEntity.getName());
             }
 
-            double var23 = var7 - var5.x;
-            double var25 = var9 - var5.y;
-            double var27 = var11 - var5.z;
-            double var29 = Math.sqrt(var23 * var23 + var25 * var25 + var27 * var27);
-            if (var29 > 0.0) {
-                var7 = var5.x + var23 / var29 * 2.0;
-                var9 = var5.y + var25 / var29 * 2.0;
-                var11 = var5.z + var27 / var29 * 2.0;
+            double m = d - serverPlayerEntity.x;
+            double n = e - serverPlayerEntity.y;
+            double o = f - serverPlayerEntity.z;
+            double p = Math.sqrt(m * m + n * n + o * o);
+            if (p > 0.0) {
+                d = serverPlayerEntity.x + m / p * 2.0;
+                e = serverPlayerEntity.y + n / p * 2.0;
+                f = serverPlayerEntity.z + o / p * 2.0;
             }
 
-            var13 = var17;
+            g = j;
         }
 
-        var5.networkHandler.sendPacket(new SoundEventS2CPacket(var4, var7, var9, var11, (float)var13, (float)var15));
-        sendSuccess(var1, this, "commands.playsound.success", var4, var5.getName());
+        serverPlayerEntity.networkHandler.sendPacket(new SoundEventS2CPacket(string, d, e, f, (float)g, (float)h));
+        sendSuccess(commandSource, this, "commands.playsound.success", string, serverPlayerEntity.getName());
     }
 
     @Override
-    public List getSuggestions(CommandSource var1, String[] var2, BlockPos var3) {
-        if (var2.length == 2) {
-            return suggestMatching(var2, MinecraftServer.getInstance().getPlayerNames());
+    public List<String> getSuggestions(CommandSource commandSource, String[] strings, BlockPos blockPos) {
+        if (strings.length == 2) {
+            return suggestMatching(strings, MinecraftServer.getInstance().getPlayerNames());
         } else {
-            return var2.length > 2 && var2.length <= 5 ? suggestCoordinate(var2, 2, var3) : null;
+            return strings.length > 2 && strings.length <= 5 ? suggestCoordinate(strings, 2, blockPos) : null;
         }
     }
 
     @Override
-    public boolean hasTargetSelectorAt(String[] var1, int var2) {
-        return var2 == 1;
+    public boolean hasTargetSelectorAt(String[] strings, int i) {
+        return i == 1;
     }
 }
 

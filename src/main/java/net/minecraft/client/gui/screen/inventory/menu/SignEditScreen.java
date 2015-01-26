@@ -23,8 +23,8 @@ public class SignEditScreen extends Screen {
     private int row;
     private ButtonWidget doneButton;
 
-    public SignEditScreen(SignBlockEntity var1) {
-        this.sign = var1;
+    public SignEditScreen(SignBlockEntity signBlockEntity) {
+        this.sign = signBlockEntity;
     }
 
     @Override
@@ -38,9 +38,9 @@ public class SignEditScreen extends Screen {
     @Override
     public void removed() {
         Keyboard.enableRepeatEvents(false);
-        ClientPlayNetworkHandler var1 = this.minecraft.getNetworkHandler();
-        if (var1 != null) {
-            var1.sendPacket(new SignUpdateC2SPacket(this.sign.getPos(), this.sign.lines));
+        ClientPlayNetworkHandler clientPlayNetworkHandler = this.minecraft.getNetworkHandler();
+        if (clientPlayNetworkHandler != null) {
+            clientPlayNetworkHandler.sendPacket(new SignUpdateC2SPacket(this.sign.getPos(), this.sign.lines));
         }
 
         this.sign.setEditable(true);
@@ -52,9 +52,9 @@ public class SignEditScreen extends Screen {
     }
 
     @Override
-    protected void buttonClicked(ButtonWidget var1) {
-        if (var1.active) {
-            if (var1.id == 0) {
+    protected void buttonClicked(ButtonWidget buttonWidget) {
+        if (buttonWidget.active) {
+            if (buttonWidget.id == 0) {
                 this.sign.markDirty();
                 this.minecraft.openScreen(null);
             }
@@ -62,61 +62,61 @@ public class SignEditScreen extends Screen {
     }
 
     @Override
-    protected void keyPressed(char var1, int var2) {
-        if (var2 == 200) {
+    protected void keyPressed(char c, int i) {
+        if (i == 200) {
             this.row = this.row - 1 & 3;
         }
 
-        if (var2 == 208 || var2 == 28 || var2 == 156) {
+        if (i == 208 || i == 28 || i == 156) {
             this.row = this.row + 1 & 3;
         }
 
-        String var3 = this.sign.lines[this.row].getString();
-        if (var2 == 14 && var3.length() > 0) {
-            var3 = var3.substring(0, var3.length() - 1);
+        String string = this.sign.lines[this.row].getString();
+        if (i == 14 && string.length() > 0) {
+            string = string.substring(0, string.length() - 1);
         }
 
-        if (SharedConstants.isValidChatChar(var1) && this.textRenderer.getWidth(var3 + var1) <= 90) {
-            var3 = var3 + var1;
+        if (SharedConstants.isValidChatChar(c) && this.textRenderer.getWidth(string + c) <= 90) {
+            string = string + c;
         }
 
-        this.sign.lines[this.row] = new LiteralText(var3);
-        if (var2 == 1) {
+        this.sign.lines[this.row] = new LiteralText(string);
+        if (i == 1) {
             this.buttonClicked(this.doneButton);
         }
     }
 
     @Override
-    public void render(int var1, int var2, float var3) {
+    public void render(int i, int j, float f) {
         this.renderBackground();
         this.drawCenteredString(this.textRenderer, I18n.translate("sign.edit"), this.width / 2, 40, 16777215);
         GlStateManager.color4f(1.0F, 1.0F, 1.0F, 1.0F);
         GlStateManager.pushMatrix();
         GlStateManager.translatef(this.width / 2, 0.0F, 50.0F);
-        float var4 = 93.75F;
-        GlStateManager.scalef(-var4, -var4, -var4);
+        float g = 93.75F;
+        GlStateManager.scalef(-g, -g, -g);
         GlStateManager.rotatef(180.0F, 0.0F, 1.0F, 0.0F);
-        Block var5 = this.sign.getBlock();
-        if (var5 == Blocks.STANDING_SIGN) {
-            float var6 = this.sign.getBlockMetadata() * 360 / 16.0F;
-            GlStateManager.rotatef(var6, 0.0F, 1.0F, 0.0F);
+        Block block = this.sign.getBlock();
+        if (block == Blocks.STANDING_SIGN) {
+            float h = this.sign.getBlockMetadata() * 360 / 16.0F;
+            GlStateManager.rotatef(h, 0.0F, 1.0F, 0.0F);
             GlStateManager.translatef(0.0F, -1.0625F, 0.0F);
         } else {
-            int var8 = this.sign.getBlockMetadata();
-            float var7 = 0.0F;
-            if (var8 == 2) {
-                var7 = 180.0F;
+            int k = this.sign.getBlockMetadata();
+            float l = 0.0F;
+            if (k == 2) {
+                l = 180.0F;
             }
 
-            if (var8 == 4) {
-                var7 = 90.0F;
+            if (k == 4) {
+                l = 90.0F;
             }
 
-            if (var8 == 5) {
-                var7 = -90.0F;
+            if (k == 5) {
+                l = -90.0F;
             }
 
-            GlStateManager.rotatef(var7, 0.0F, 1.0F, 0.0F);
+            GlStateManager.rotatef(l, 0.0F, 1.0F, 0.0F);
             GlStateManager.translatef(0.0F, -1.0625F, 0.0F);
         }
 
@@ -127,7 +127,7 @@ public class SignEditScreen extends Screen {
         BlockEntityRenderDispatcher.INSTANCE.render(this.sign, -0.5, -0.75, -0.5, 0.0F);
         this.sign.currentRow = -1;
         GlStateManager.popMatrix();
-        super.render(var1, var2, var3);
+        super.render(i, j, f);
     }
 }
 

@@ -12,6 +12,7 @@ import net.minecraft.item.CreativeModeTab;
 import net.minecraft.item.Item;
 import net.minecraft.item.ItemStack;
 import net.minecraft.locale.I18n;
+import net.minecraft.util.StringSerializable;
 import net.minecraft.util.math.BlockPos;
 import net.minecraft.util.math.Box;
 import net.minecraft.util.math.Direction;
@@ -24,10 +25,10 @@ public class WallBlock extends Block {
     public static final BooleanProperty EAST = BooleanProperty.of("east");
     public static final BooleanProperty SOUTH = BooleanProperty.of("south");
     public static final BooleanProperty WEST = BooleanProperty.of("west");
-    public static final EnumProperty VARIANT = EnumProperty.of("variant", WallBlock__Variant.class);
+    public static final EnumProperty<WallBlock.Variant> VARIANT = EnumProperty.of("variant", WallBlock.Variant.class);
 
-    public WallBlock(Block var1) {
-        super(var1.material);
+    public WallBlock(Block block) {
+        super(block.material);
         this.setDefaultState(
             this.stateDefinition
                 .any()
@@ -36,17 +37,17 @@ public class WallBlock extends Block {
                 .set(EAST, false)
                 .set(SOUTH, false)
                 .set(WEST, false)
-                .set(VARIANT, WallBlock__Variant.NORMAL)
+                .set(VARIANT, WallBlock.Variant.NORMAL)
         );
-        this.setStrength(var1.miningTime);
-        this.setBlastResistance(var1.blastResistance / 3.0F);
-        this.setSounds(var1.sounds);
+        this.setStrength(block.miningTime);
+        this.setBlastResistance(block.blastResistance / 3.0F);
+        this.setSounds(block.sounds);
         this.setCreativeModeTab(CreativeModeTab.BUILDING_BLOCKS);
     }
 
     @Override
     public String getName() {
-        return I18n.translate(this.getTranslationKey() + "." + WallBlock__Variant.NORMAL.getName() + ".name");
+        return I18n.translate(this.getTranslationKey() + "." + WallBlock.Variant.NORMAL.getName() + ".name");
     }
 
     @Override
@@ -55,7 +56,7 @@ public class WallBlock extends Block {
     }
 
     @Override
-    public boolean canWalkThrough(WorldView var1, BlockPos var2) {
+    public boolean canWalkThrough(WorldView worldView, BlockPos blockPos) {
         return false;
     }
 
@@ -65,104 +66,152 @@ public class WallBlock extends Block {
     }
 
     @Override
-    public void updateShape(WorldView var1, BlockPos var2) {
-        boolean var3 = this.shouldConnectTo(var1, var2.north());
-        boolean var4 = this.shouldConnectTo(var1, var2.south());
-        boolean var5 = this.shouldConnectTo(var1, var2.west());
-        boolean var6 = this.shouldConnectTo(var1, var2.east());
-        float var7 = 0.25F;
-        float var8 = 0.75F;
-        float var9 = 0.25F;
-        float var10 = 0.75F;
-        float var11 = 1.0F;
-        if (var3) {
-            var9 = 0.0F;
+    public void updateShape(WorldView worldView, BlockPos blockPos) {
+        boolean bl = this.shouldConnectTo(worldView, blockPos.north());
+        boolean bl2 = this.shouldConnectTo(worldView, blockPos.south());
+        boolean bl3 = this.shouldConnectTo(worldView, blockPos.west());
+        boolean bl4 = this.shouldConnectTo(worldView, blockPos.east());
+        float f = 0.25F;
+        float g = 0.75F;
+        float h = 0.25F;
+        float i = 0.75F;
+        float j = 1.0F;
+        if (bl) {
+            h = 0.0F;
         }
 
-        if (var4) {
-            var10 = 1.0F;
+        if (bl2) {
+            i = 1.0F;
         }
 
-        if (var5) {
-            var7 = 0.0F;
+        if (bl3) {
+            f = 0.0F;
         }
 
-        if (var6) {
-            var8 = 1.0F;
+        if (bl4) {
+            g = 1.0F;
         }
 
-        if (var3 && var4 && !var5 && !var6) {
-            var11 = 0.8125F;
-            var7 = 0.3125F;
-            var8 = 0.6875F;
-        } else if (!var3 && !var4 && var5 && var6) {
-            var11 = 0.8125F;
-            var9 = 0.3125F;
-            var10 = 0.6875F;
+        if (bl && bl2 && !bl3 && !bl4) {
+            j = 0.8125F;
+            f = 0.3125F;
+            g = 0.6875F;
+        } else if (!bl && !bl2 && bl3 && bl4) {
+            j = 0.8125F;
+            h = 0.3125F;
+            i = 0.6875F;
         }
 
-        this.setShape(var7, 0.0F, var9, var8, var11, var10);
+        this.setShape(f, 0.0F, h, g, j, i);
     }
 
     @Override
-    public Box getCollisionShape(World var1, BlockPos var2, BlockState var3) {
-        this.updateShape(var1, var2);
+    public Box getCollisionShape(World world, BlockPos blockPos, BlockState blockState) {
+        this.updateShape(world, blockPos);
         this.maxY = 1.5;
-        return super.getCollisionShape(var1, var2, var3);
+        return super.getCollisionShape(world, blockPos, blockState);
     }
 
-    public boolean shouldConnectTo(WorldView var1, BlockPos var2) {
-        Block var3 = var1.getBlockState(var2).getBlock();
-        if (var3 == Blocks.BARRIER) {
+    public boolean shouldConnectTo(WorldView worldView, BlockPos blockPos) {
+        Block block = worldView.getBlockState(blockPos).getBlock();
+        if (block == Blocks.BARRIER) {
             return false;
-        } else if (var3 == this || var3 instanceof FenceGateBlock) {
+        } else if (block == this || block instanceof FenceGateBlock) {
             return true;
         } else {
-            return var3.material.isSolidBlocking() && var3.isCube() ? var3.material != Material.PUMPKIN : false;
+            return block.material.isSolidBlocking() && block.isCube() ? block.material != Material.PUMPKIN : false;
         }
     }
 
     @Environment(EnvType.CLIENT)
     @Override
-    public void addToCreativeMenu(Item var1, CreativeModeTab var2, List var3) {
-        for (WallBlock__Variant var7 : WallBlock__Variant.values()) {
-            var3.add(new ItemStack(var1, 1, var7.getId()));
+    public void addToCreativeMenu(Item item, CreativeModeTab creativeModeTab, List<ItemStack> list) {
+        for (WallBlock.Variant variant : WallBlock.Variant.values()) {
+            list.add(new ItemStack(item, 1, variant.getId()));
         }
     }
 
     @Override
-    public int getDropItemMetadata(BlockState var1) {
-        return ((WallBlock__Variant)var1.get(VARIANT)).getId();
+    public int getDropItemMetadata(BlockState blockState) {
+        return blockState.get(VARIANT).getId();
     }
 
     @Override
-    public BlockState getStateFromMetadata(int var1) {
-        return this.defaultState().set(VARIANT, WallBlock__Variant.byId(var1));
+    public BlockState getStateFromMetadata(int i) {
+        return this.defaultState().set(VARIANT, WallBlock.Variant.byId(i));
     }
 
     @Environment(EnvType.CLIENT)
     @Override
-    public boolean shouldRenderFace(WorldView var1, BlockPos var2, Direction var3) {
-        return var3 == Direction.DOWN ? super.shouldRenderFace(var1, var2, var3) : true;
+    public boolean shouldRenderFace(WorldView worldView, BlockPos blockPos, Direction direction) {
+        return direction == Direction.DOWN ? super.shouldRenderFace(worldView, blockPos, direction) : true;
     }
 
     @Override
-    public int getMetadataFromState(BlockState var1) {
-        return ((WallBlock__Variant)var1.get(VARIANT)).getId();
+    public int getMetadataFromState(BlockState blockState) {
+        return blockState.get(VARIANT).getId();
     }
 
     @Override
-    public BlockState resolveVirtualProperties(BlockState var1, WorldView var2, BlockPos var3) {
-        return var1.set(UP, !var2.isAir(var3.up()))
-            .set(NORTH, this.shouldConnectTo(var2, var3.north()))
-            .set(EAST, this.shouldConnectTo(var2, var3.east()))
-            .set(SOUTH, this.shouldConnectTo(var2, var3.south()))
-            .set(WEST, this.shouldConnectTo(var2, var3.west()));
+    public BlockState resolveVirtualProperties(BlockState blockState, WorldView worldView, BlockPos blockPos) {
+        return blockState.set(UP, !worldView.isAir(blockPos.up()))
+            .set(NORTH, this.shouldConnectTo(worldView, blockPos.north()))
+            .set(EAST, this.shouldConnectTo(worldView, blockPos.east()))
+            .set(SOUTH, this.shouldConnectTo(worldView, blockPos.south()))
+            .set(WEST, this.shouldConnectTo(worldView, blockPos.west()));
     }
 
     @Override
     protected StateDefinition createStateDefinition() {
         return new StateDefinition(this, UP, NORTH, EAST, WEST, SOUTH, VARIANT);
+    }
+
+    public enum Variant implements StringSerializable {
+        NORMAL(0, "cobblestone", "normal"),
+        MOSSY(1, "mossy_cobblestone", "mossy");
+
+        private static final WallBlock.Variant[] BY_ID = new WallBlock.Variant[values().length];
+        private final int id;
+        private final String key;
+        private String name;
+
+        Variant(int i, String string, String string2) {
+            this.id = i;
+            this.key = string;
+            this.name = string2;
+        }
+
+        public int getId() {
+            return this.id;
+        }
+
+        @Override
+        public String toString() {
+            return this.key;
+        }
+
+        public static WallBlock.Variant byId(int i) {
+            if (i < 0 || i >= BY_ID.length) {
+                i = 0;
+            }
+
+            return BY_ID[i];
+        }
+
+        @Override
+        public String serializeToString() {
+            return this.key;
+        }
+
+        public String getName() {
+            return this.name;
+        }
+
+        static {
+            for (WallBlock.Variant variant : values()) {
+                BY_ID[variant.getId()] = variant;
+            }
+        }
     }
 }
 

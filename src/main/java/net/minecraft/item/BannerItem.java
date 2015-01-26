@@ -7,7 +7,6 @@ import net.minecraft.block.Blocks;
 import net.minecraft.block.StandingSignBlock;
 import net.minecraft.block.WallSignBlock;
 import net.minecraft.block.entity.BannerBlockEntity;
-import net.minecraft.block.entity.BannerBlockEntity__Pattern;
 import net.minecraft.block.entity.BlockEntity;
 import net.minecraft.entity.living.player.PlayerEntity;
 import net.minecraft.locale.I18n;
@@ -28,65 +27,65 @@ public class BannerItem extends BlockItem {
     }
 
     @Override
-    public boolean useOn(ItemStack var1, PlayerEntity var2, World var3, BlockPos var4, Direction var5, float var6, float var7, float var8) {
-        if (var5 == Direction.DOWN) {
+    public boolean useOn(ItemStack itemStack, PlayerEntity playerEntity, World world, BlockPos blockPos, Direction direction, float f, float g, float h) {
+        if (direction == Direction.DOWN) {
             return false;
         }
 
-        if (!var3.getBlockState(var4).getBlock().getMaterial().isSolid()) {
+        if (!world.getBlockState(blockPos).getBlock().getMaterial().isSolid()) {
             return false;
         }
 
-        var4 = var4.offset(var5);
-        if (!var2.canUseItemOn(var4, var5, var1)) {
+        blockPos = blockPos.offset(direction);
+        if (!playerEntity.canUseItemOn(blockPos, direction, itemStack)) {
             return false;
         }
 
-        if (!Blocks.STANDING_BANNER.canBePlaced(var3, var4)) {
+        if (!Blocks.STANDING_BANNER.canBePlaced(world, blockPos)) {
             return false;
         }
 
-        if (var3.isClient) {
+        if (world.isClient) {
             return true;
         }
 
-        if (var5 == Direction.UP) {
-            int var9 = MathHelper.floor((var2.yaw + 180.0F) * 16.0F / 360.0F + 0.5) & 15;
-            var3.setBlockState(var4, Blocks.STANDING_BANNER.defaultState().set(StandingSignBlock.ROTATION, var9), 3);
+        if (direction == Direction.UP) {
+            int i = MathHelper.floor((playerEntity.yaw + 180.0F) * 16.0F / 360.0F + 0.5) & 15;
+            world.setBlockState(blockPos, Blocks.STANDING_BANNER.defaultState().set(StandingSignBlock.ROTATION, i), 3);
         } else {
-            var3.setBlockState(var4, Blocks.WALL_BANNER.defaultState().set(WallSignBlock.FACING, var5), 3);
+            world.setBlockState(blockPos, Blocks.WALL_BANNER.defaultState().set(WallSignBlock.FACING, direction), 3);
         }
 
-        var1.size--;
-        BlockEntity var11 = var3.getBlockEntity(var4);
-        if (var11 instanceof BannerBlockEntity) {
-            ((BannerBlockEntity)var11).set(var1);
+        itemStack.size--;
+        BlockEntity blockEntity = world.getBlockEntity(blockPos);
+        if (blockEntity instanceof BannerBlockEntity) {
+            ((BannerBlockEntity)blockEntity).set(itemStack);
         }
 
         return true;
     }
 
     @Override
-    public String getName(ItemStack var1) {
-        String var2 = "item.banner.";
-        DyeColor var3 = this.getBaseColor(var1);
-        var2 = var2 + var3.getName() + ".name";
-        return I18n.translate(var2);
+    public String getName(ItemStack itemStack) {
+        String string = "item.banner.";
+        DyeColor dyeColor = this.getBaseColor(itemStack);
+        string = string + dyeColor.getName() + ".name";
+        return I18n.translate(string);
     }
 
     @Environment(EnvType.CLIENT)
     @Override
-    public void addHoverText(ItemStack var1, PlayerEntity var2, List var3, boolean var4) {
-        NbtCompound var5 = var1.getNbt("BlockEntityTag", false);
-        if (var5 != null && var5.contains("Patterns")) {
-            NbtList var6 = var5.getList("Patterns", 10);
+    public void addHoverText(ItemStack itemStack, PlayerEntity playerEntity, List<String> list, boolean bl) {
+        NbtCompound nbtCompound = itemStack.getNbt("BlockEntityTag", false);
+        if (nbtCompound != null && nbtCompound.contains("Patterns")) {
+            NbtList nbtList = nbtCompound.getList("Patterns", 10);
 
-            for (int var7 = 0; var7 < var6.size() && var7 < 6; var7++) {
-                NbtCompound var8 = var6.getCompound(var7);
-                DyeColor var9 = DyeColor.byMetadata(var8.getInt("Color"));
-                BannerBlockEntity__Pattern var10 = BannerBlockEntity__Pattern.byHash(var8.getString("Pattern"));
-                if (var10 != null) {
-                    var3.add(I18n.translate("item.banner." + var10.getKey() + "." + var9.getName()));
+            for (int i = 0; i < nbtList.size() && i < 6; i++) {
+                NbtCompound nbtCompound2 = nbtList.getCompound(i);
+                DyeColor dyeColor = DyeColor.byMetadata(nbtCompound2.getInt("Color"));
+                BannerBlockEntity.Pattern pattern = BannerBlockEntity.Pattern.byHash(nbtCompound2.getString("Pattern"));
+                if (pattern != null) {
+                    list.add(I18n.translate("item.banner." + pattern.getKey() + "." + dyeColor.getName()));
                 }
             }
         }
@@ -94,26 +93,26 @@ public class BannerItem extends BlockItem {
 
     @Environment(EnvType.CLIENT)
     @Override
-    public int getDisplayColor(ItemStack var1, int var2) {
-        if (var2 == 0) {
+    public int getDisplayColor(ItemStack itemStack, int i) {
+        if (i == 0) {
             return 16777215;
         }
 
-        DyeColor var3 = this.getBaseColor(var1);
-        return var3.getMapColor().color;
+        DyeColor dyeColor = this.getBaseColor(itemStack);
+        return dyeColor.getMapColor().color;
     }
 
     @Environment(EnvType.CLIENT)
     @Override
-    public void addToCreativeMenu(Item var1, CreativeModeTab var2, List var3) {
-        for (DyeColor var7 : DyeColor.values()) {
-            NbtCompound var8 = new NbtCompound();
-            BannerBlockEntity.writeNbt(var8, var7.getMetadata(), null);
-            NbtCompound var9 = new NbtCompound();
-            var9.put("BlockEntityTag", var8);
-            ItemStack var10 = new ItemStack(var1, 1, var7.getMetadata());
-            var10.setNbt(var9);
-            var3.add(var10);
+    public void addToCreativeMenu(Item item, CreativeModeTab creativeModeTab, List<ItemStack> list) {
+        for (DyeColor dyeColor : DyeColor.values()) {
+            NbtCompound nbtCompound = new NbtCompound();
+            BannerBlockEntity.writeNbt(nbtCompound, dyeColor.getMetadata(), null);
+            NbtCompound nbtCompound2 = new NbtCompound();
+            nbtCompound2.put("BlockEntityTag", nbtCompound);
+            ItemStack itemStack = new ItemStack(item, 1, dyeColor.getMetadata());
+            itemStack.setNbt(nbtCompound2);
+            list.add(itemStack);
         }
     }
 
@@ -123,16 +122,16 @@ public class BannerItem extends BlockItem {
         return CreativeModeTab.DECORATIONS;
     }
 
-    private DyeColor getBaseColor(ItemStack var1) {
-        NbtCompound var2 = var1.getNbt("BlockEntityTag", false);
-        DyeColor var3 = null;
-        if (var2 != null && var2.contains("Base")) {
-            var3 = DyeColor.byMetadata(var2.getInt("Base"));
+    private DyeColor getBaseColor(ItemStack itemStack) {
+        NbtCompound nbtCompound = itemStack.getNbt("BlockEntityTag", false);
+        DyeColor dyeColor = null;
+        if (nbtCompound != null && nbtCompound.contains("Base")) {
+            dyeColor = DyeColor.byMetadata(nbtCompound.getInt("Base"));
         } else {
-            var3 = DyeColor.byMetadata(var1.getMetadata());
+            dyeColor = DyeColor.byMetadata(itemStack.getMetadata());
         }
 
-        return var3;
+        return dyeColor;
     }
 }
 

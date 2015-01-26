@@ -24,79 +24,79 @@ public abstract class PathNavigation {
     private float offset = 1.0F;
     private final PathFinder pathFinder;
 
-    public PathNavigation(MobEntity var1, World var2) {
-        this.mob = var1;
-        this.world = var2;
-        this.followRange = var1.getAttribute(EntityAttributes.FOLLOW_RANGE);
+    public PathNavigation(MobEntity mobEntity, World world) {
+        this.mob = mobEntity;
+        this.world = world;
+        this.followRange = mobEntity.getAttribute(EntityAttributes.FOLLOW_RANGE);
         this.pathFinder = this.createPathFinder();
     }
 
     protected abstract PathFinder createPathFinder();
 
-    public void setSpeed(double var1) {
-        this.speed = var1;
+    public void setSpeed(double d) {
+        this.speed = d;
     }
 
     public float getFollowRange() {
         return (float)this.followRange.get();
     }
 
-    public final Path findPath(double var1, double var3, double var5) {
-        return this.findPath(new BlockPos(MathHelper.floor(var1), (int)var3, MathHelper.floor(var5)));
+    public final Path findPath(double d, double e, double f) {
+        return this.findPath(new BlockPos(MathHelper.floor(d), (int)e, MathHelper.floor(f)));
     }
 
-    public Path findPath(BlockPos var1) {
+    public Path findPath(BlockPos blockPos) {
         if (!this.canUpdatePath()) {
             return null;
         }
 
-        float var2 = this.getFollowRange();
+        float f = this.getFollowRange();
         this.world.profiler.push("pathfind");
-        BlockPos var3 = new BlockPos(this.mob);
-        int var4 = (int)(var2 + 8.0F);
-        WorldRegion var5 = new WorldRegion(this.world, var3.add(-var4, -var4, -var4), var3.add(var4, var4, var4), 0);
-        Path var6 = this.pathFinder.findPath(var5, this.mob, var1, var2);
+        BlockPos blockPos2 = new BlockPos(this.mob);
+        int i = (int)(f + 8.0F);
+        WorldRegion worldRegion = new WorldRegion(this.world, blockPos2.add(-i, -i, -i), blockPos2.add(i, i, i), 0);
+        Path path = this.pathFinder.findPath(worldRegion, this.mob, blockPos, f);
         this.world.profiler.pop();
-        return var6;
+        return path;
     }
 
-    public boolean moveTo(double var1, double var3, double var5, double var7) {
-        Path var9 = this.findPath(MathHelper.floor(var1), (int)var3, MathHelper.floor(var5));
-        return this.moveAlong(var9, var7);
+    public boolean moveTo(double d, double e, double f, double g) {
+        Path path = this.findPath(MathHelper.floor(d), (int)e, MathHelper.floor(f));
+        return this.moveAlong(path, g);
     }
 
-    public void setOffset(float var1) {
-        this.offset = var1;
+    public void setOffset(float f) {
+        this.offset = f;
     }
 
-    public Path findPath(Entity var1) {
+    public Path findPath(Entity entity) {
         if (!this.canUpdatePath()) {
             return null;
         }
 
-        float var2 = this.getFollowRange();
+        float f = this.getFollowRange();
         this.world.profiler.push("pathfind");
-        BlockPos var3 = new BlockPos(this.mob).up();
-        int var4 = (int)(var2 + 16.0F);
-        WorldRegion var5 = new WorldRegion(this.world, var3.add(-var4, -var4, -var4), var3.add(var4, var4, var4), 0);
-        Path var6 = this.pathFinder.findPath(var5, this.mob, var1, var2);
+        BlockPos blockPos = new BlockPos(this.mob).up();
+        int i = (int)(f + 16.0F);
+        WorldRegion worldRegion = new WorldRegion(this.world, blockPos.add(-i, -i, -i), blockPos.add(i, i, i), 0);
+        Path path = this.pathFinder.findPath(worldRegion, this.mob, entity, f);
         this.world.profiler.pop();
-        return var6;
+        return path;
     }
 
-    public boolean moveTo(Entity var1, double var2) {
-        Path var4 = this.findPath(var1);
-        return var4 != null ? this.moveAlong(var4, var2) : false;
+    public boolean moveTo(Entity entity, double d) {
+        Path path = this.findPath(entity);
+        return path != null ? this.moveAlong(path, d) : false;
     }
 
-    public boolean moveAlong(Path var1, double var2) {
-        if (var1 == null) {
+    public boolean moveAlong(Path path, double d) {
+        if (path == null) {
             this.path = null;
             return false;
         }
 
-        if (!var1.equals(this.path)) {
-            this.path = var1;
+        if (!path.equals(this.path)) {
+            this.path = path;
         }
 
         this.trimPath();
@@ -104,10 +104,10 @@ public abstract class PathNavigation {
             return false;
         }
 
-        this.speed = var2;
-        Vec3d var4 = this.getTempPos();
+        this.speed = d;
+        Vec3d vec3d = this.getTempPos();
         this.lastStuckCheckTime = this.ticks;
-        this.lastStuckCheckPos = var4;
+        this.lastStuckCheckPos = vec3d;
         return true;
     }
 
@@ -121,76 +121,76 @@ public abstract class PathNavigation {
             if (this.canUpdatePath()) {
                 this.updatePath();
             } else if (this.path != null && this.path.getCurrentIndex() < this.path.length()) {
-                Vec3d var1 = this.getTempPos();
-                Vec3d var2 = this.path.getPos(this.mob, this.path.getCurrentIndex());
-                if (var1.y > var2.y
+                Vec3d vec3d = this.getTempPos();
+                Vec3d vec3d2 = this.path.getPos(this.mob, this.path.getCurrentIndex());
+                if (vec3d.y > vec3d2.y
                     && !this.mob.onGround
-                    && MathHelper.floor(var1.x) == MathHelper.floor(var2.x)
-                    && MathHelper.floor(var1.z) == MathHelper.floor(var2.z)) {
+                    && MathHelper.floor(vec3d.x) == MathHelper.floor(vec3d2.x)
+                    && MathHelper.floor(vec3d.z) == MathHelper.floor(vec3d2.z)) {
                     this.path.setCurrentIndex(this.path.getCurrentIndex() + 1);
                 }
             }
 
             if (!this.isDone()) {
-                Vec3d var8 = this.path.getCurrentPos(this.mob);
-                if (var8 != null) {
-                    Box var9 = new Box(var8.x, var8.y, var8.z, var8.x, var8.y, var8.z).grown(0.5, 0.5, 0.5);
-                    List var3 = this.world.getCollisions(this.mob, var9.expanded(0.0, -1.0, 0.0));
-                    double var4 = -1.0;
-                    var9 = var9.moved(0.0, 1.0, 0.0);
+                Vec3d vec3d3 = this.path.getCurrentPos(this.mob);
+                if (vec3d3 != null) {
+                    Box box = new Box(vec3d3.x, vec3d3.y, vec3d3.z, vec3d3.x, vec3d3.y, vec3d3.z).grown(0.5, 0.5, 0.5);
+                    List<Box> list = this.world.getCollisions(this.mob, box.expanded(0.0, -1.0, 0.0));
+                    double d = -1.0;
+                    box = box.moved(0.0, 1.0, 0.0);
 
-                    for (Box var7 : var3) {
-                        var4 = var7.intersectY(var9, var4);
+                    for (Box box2 : list) {
+                        d = box2.intersectY(box, d);
                     }
 
-                    this.mob.getMovementControl().update(var8.x, var8.y + var4, var8.z, this.speed);
+                    this.mob.getMovementControl().update(vec3d3.x, vec3d3.y + d, vec3d3.z, this.speed);
                 }
             }
         }
     }
 
     protected void updatePath() {
-        Vec3d var1 = this.getTempPos();
-        int var2 = this.path.length();
+        Vec3d vec3d = this.getTempPos();
+        int i = this.path.length();
 
-        for (int var3 = this.path.getCurrentIndex(); var3 < this.path.length(); var3++) {
-            if (this.path.getNode(var3).y != (int)var1.y) {
-                var2 = var3;
+        for (int j = this.path.getCurrentIndex(); j < this.path.length(); j++) {
+            if (this.path.getNode(j).y != (int)vec3d.y) {
+                i = j;
                 break;
             }
         }
 
-        float var8 = this.mob.width * this.mob.width * this.offset;
+        float f = this.mob.width * this.mob.width * this.offset;
 
-        for (int var4 = this.path.getCurrentIndex(); var4 < var2; var4++) {
-            Vec3d var5 = this.path.getPos(this.mob, var4);
-            if (var1.squaredDistanceTo(var5) < var8) {
-                this.path.setCurrentIndex(var4 + 1);
+        for (int k = this.path.getCurrentIndex(); k < i; k++) {
+            Vec3d vec3d2 = this.path.getPos(this.mob, k);
+            if (vec3d.squaredDistanceTo(vec3d2) < f) {
+                this.path.setCurrentIndex(k + 1);
             }
         }
 
-        int var9 = MathHelper.ceil(this.mob.width);
-        int var10 = (int)this.mob.height + 1;
-        int var6 = var9;
+        int l = MathHelper.ceil(this.mob.width);
+        int m = (int)this.mob.height + 1;
+        int n = l;
 
-        for (int var7 = var2 - 1; var7 >= this.path.getCurrentIndex(); var7--) {
-            if (this.canMoveDirectly(var1, this.path.getPos(this.mob, var7), var9, var10, var6)) {
-                this.path.setCurrentIndex(var7);
+        for (int o = i - 1; o >= this.path.getCurrentIndex(); o--) {
+            if (this.canMoveDirectly(vec3d, this.path.getPos(this.mob, o), l, m, n)) {
+                this.path.setCurrentIndex(o);
                 break;
             }
         }
 
-        this.doStuckCheck(var1);
+        this.doStuckCheck(vec3d);
     }
 
-    protected void doStuckCheck(Vec3d var1) {
+    protected void doStuckCheck(Vec3d vec3d) {
         if (this.ticks - this.lastStuckCheckTime > 100) {
-            if (var1.squaredDistanceTo(this.lastStuckCheckPos) < 2.25) {
+            if (vec3d.squaredDistanceTo(this.lastStuckCheckPos) < 2.25) {
                 this.stop();
             }
 
             this.lastStuckCheckTime = this.ticks;
-            this.lastStuckCheckPos = var1;
+            this.lastStuckCheckPos = vec3d;
         }
     }
 

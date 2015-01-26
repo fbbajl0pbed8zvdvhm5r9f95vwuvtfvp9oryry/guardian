@@ -7,6 +7,7 @@ import net.minecraft.nbt.NbtCompound;
 import net.minecraft.world.WorldData;
 import net.minecraft.world.chunk.storage.ChunkStorage;
 import net.minecraft.world.dimension.Dimension;
+import net.minecraft.world.storage.exception.SessionLockException;
 
 @Environment(EnvType.CLIENT)
 public class EmptyWorldStorage implements WorldStorage {
@@ -16,20 +17,20 @@ public class EmptyWorldStorage implements WorldStorage {
     }
 
     @Override
-    public void checkSessionLock() {
+    public void checkSessionLock() throws SessionLockException {
     }
 
     @Override
-    public ChunkStorage getChunkStorage(Dimension var1) {
+    public ChunkStorage getChunkStorage(Dimension dimension) {
         return null;
     }
 
     @Override
-    public void saveData(WorldData var1, NbtCompound var2) {
+    public void saveData(WorldData worldData, NbtCompound nbtCompound) {
     }
 
     @Override
-    public void saveData(WorldData var1) {
+    public void saveData(WorldData worldData) {
     }
 
     @Override
@@ -42,7 +43,7 @@ public class EmptyWorldStorage implements WorldStorage {
     }
 
     @Override
-    public File getDataFile(String var1) {
+    public File getDataFile(String string) {
         return null;
     }
 

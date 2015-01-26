@@ -13,17 +13,17 @@ import net.minecraft.util.math.Direction;
 import net.minecraft.world.World;
 
 public class ChestMinecartEntity extends InventoryMinecartEntity {
-    public ChestMinecartEntity(World var1) {
-        super(var1);
+    public ChestMinecartEntity(World world) {
+        super(world);
     }
 
-    public ChestMinecartEntity(World var1, double var2, double var4, double var6) {
-        super(var1, var2, var4, var6);
+    public ChestMinecartEntity(World world, double d, double e, double f) {
+        super(world, d, e, f);
     }
 
     @Override
-    public void dropItems(DamageSource var1) {
-        super.dropItems(var1);
+    public void dropItems(DamageSource damageSource) {
+        super.dropItems(damageSource);
         if (this.world.getGameRules().getBoolean("doEntityDrops")) {
             this.dropItem(Item.byBlock(Blocks.CHEST), 1, 0.0F);
         }
@@ -35,8 +35,8 @@ public class ChestMinecartEntity extends InventoryMinecartEntity {
     }
 
     @Override
-    public MinecartEntity__Type getMinecartType() {
-        return MinecartEntity__Type.CHEST;
+    public MinecartEntity.Type getMinecartType() {
+        return MinecartEntity.Type.CHEST;
     }
 
     @Override
@@ -55,8 +55,8 @@ public class ChestMinecartEntity extends InventoryMinecartEntity {
     }
 
     @Override
-    public InventoryMenu createMenu(PlayerInventory var1, PlayerEntity var2) {
-        return new ChestMenu(var1, this, var2);
+    public InventoryMenu createMenu(PlayerInventory playerInventory, PlayerEntity playerEntity) {
+        return new ChestMenu(playerInventory, this, playerEntity);
     }
 }
 

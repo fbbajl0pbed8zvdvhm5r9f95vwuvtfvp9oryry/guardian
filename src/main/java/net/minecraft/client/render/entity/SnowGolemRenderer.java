@@ -8,15 +8,15 @@ import net.minecraft.entity.living.mob.SnowGolemEntity;
 import net.minecraft.resource.Identifier;
 
 @Environment(EnvType.CLIENT)
-public class SnowGolemRenderer extends MobRenderer {
+public class SnowGolemRenderer extends MobRenderer<SnowGolemEntity> {
     private static final Identifier SNOW_GOLEM_LOCATION = new Identifier("textures/entity/snowman.png");
 
-    public SnowGolemRenderer(EntityRenderDispatcher var1) {
-        super(var1, new SnowGolemModel(), 0.5F);
+    public SnowGolemRenderer(EntityRenderDispatcher entityRenderDispatcher) {
+        super(entityRenderDispatcher, new SnowGolemModel(), 0.5F);
         this.addLayer(new SnowGolemHeadLayer(this));
     }
 
-    protected Identifier getTextureLocation(SnowGolemEntity var1) {
+    protected Identifier getTextureLocation(SnowGolemEntity snowGolemEntity) {
         return SNOW_GOLEM_LOCATION;
     }
 

@@ -3,11 +3,11 @@ package net.minecraft.enchantment;
 import net.minecraft.resource.Identifier;
 
 public class BetterLootEnchantment extends Enchantment {
-    protected BetterLootEnchantment(int var1, Identifier var2, int var3, EnchantmentCategory var4) {
-        super(var1, var2, var3, var4);
-        if (var4 == EnchantmentCategory.DIGGER) {
+    protected BetterLootEnchantment(int i, Identifier identifier, int j, EnchantmentCategory enchantmentCategory) {
+        super(i, identifier, j, enchantmentCategory);
+        if (enchantmentCategory == EnchantmentCategory.DIGGER) {
             this.setKey("lootBonusDigger");
-        } else if (var4 == EnchantmentCategory.FISHING_ROD) {
+        } else if (enchantmentCategory == EnchantmentCategory.FISHING_ROD) {
             this.setKey("lootBonusFishing");
         } else {
             this.setKey("lootBonus");
@@ -15,13 +15,13 @@ public class BetterLootEnchantment extends Enchantment {
     }
 
     @Override
-    public int getMinXpRequirement(int var1) {
-        return 15 + (var1 - 1) * 9;
+    public int getMinXpRequirement(int i) {
+        return 15 + (i - 1) * 9;
     }
 
     @Override
-    public int getMaxXpRequirement(int var1) {
-        return super.getMinXpRequirement(var1) + 50;
+    public int getMaxXpRequirement(int i) {
+        return super.getMinXpRequirement(i) + 50;
     }
 
     @Override
@@ -30,8 +30,8 @@ public class BetterLootEnchantment extends Enchantment {
     }
 
     @Override
-    public boolean isCompatible(Enchantment var1) {
-        return super.isCompatible(var1) && var1.id != SILK_TOUCH.id;
+    public boolean isCompatible(Enchantment enchantment) {
+        return super.isCompatible(enchantment) && enchantment.id != SILK_TOUCH.id;
     }
 }
 

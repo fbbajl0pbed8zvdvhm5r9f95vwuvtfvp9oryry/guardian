@@ -9,11 +9,11 @@ public class BlockEvent {
     private int type;
     private int data;
 
-    public BlockEvent(BlockPos var1, Block var2, int var3, int var4) {
-        this.pos = var1;
-        this.type = var3;
-        this.data = var4;
-        this.block = var2;
+    public BlockEvent(BlockPos blockPos, Block block, int i, int j) {
+        this.pos = blockPos;
+        this.type = i;
+        this.data = j;
+        this.block = block;
     }
 
     public BlockPos getPos() {
@@ -33,13 +33,13 @@ public class BlockEvent {
     }
 
     @Override
-    public boolean equals(Object var1) {
-        if (!(var1 instanceof BlockEvent)) {
+    public boolean equals(Object object) {
+        if (!(object instanceof BlockEvent)) {
             return false;
         }
 
-        BlockEvent var2 = (BlockEvent)var1;
-        return this.pos.equals(var2.pos) && this.type == var2.type && this.data == var2.data && this.block == var2.block;
+        BlockEvent blockEvent = (BlockEvent)object;
+        return this.pos.equals(blockEvent.pos) && this.type == blockEvent.type && this.data == blockEvent.data && this.block == blockEvent.block;
     }
 
     @Override

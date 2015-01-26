@@ -10,21 +10,21 @@ import net.minecraft.item.DyeColor;
 import net.minecraft.resource.Identifier;
 
 @Environment(EnvType.CLIENT)
-public class WolfCollarLayer implements EntityRenderLayer {
+public class WolfCollarLayer implements EntityRenderLayer<WolfEntity> {
     private static final Identifier WOLF_COLLAR_LOCATION = new Identifier("textures/entity/wolf/wolf_collar.png");
     private final WolfRenderer parent;
 
-    public WolfCollarLayer(WolfRenderer var1) {
-        this.parent = var1;
+    public WolfCollarLayer(WolfRenderer wolfRenderer) {
+        this.parent = wolfRenderer;
     }
 
-    public void render(WolfEntity var1, float var2, float var3, float var4, float var5, float var6, float var7, float var8) {
-        if (var1.isTamed() && !var1.isInvisible()) {
+    public void render(WolfEntity wolfEntity, float f, float g, float h, float i, float j, float k, float l) {
+        if (wolfEntity.isTamed() && !wolfEntity.isInvisible()) {
             this.parent.bindTexture(WOLF_COLLAR_LOCATION);
-            DyeColor var9 = DyeColor.byId(var1.getCollarColor().getId());
-            float[] var10 = SheepEntity.getColorRgb(var9);
-            GlStateManager.color3f(var10[0], var10[1], var10[2]);
-            this.parent.getModel().render(var1, var2, var3, var5, var6, var7, var8);
+            DyeColor dyeColor = DyeColor.byId(wolfEntity.getCollarColor().getId());
+            float[] fs = SheepEntity.getColorRgb(dyeColor);
+            GlStateManager.color3f(fs[0], fs[1], fs[2]);
+            this.parent.getModel().render(wolfEntity, f, g, i, j, k, l);
         }
     }
 

@@ -14,40 +14,40 @@ import net.minecraft.item.Item;
 import net.minecraft.item.ItemStack;
 
 public class ColoredBlock extends Block {
-    public static final EnumProperty COLOR = EnumProperty.of("color", DyeColor.class);
+    public static final EnumProperty<DyeColor> COLOR = EnumProperty.of("color", DyeColor.class);
 
-    public ColoredBlock(Material var1) {
-        super(var1);
+    public ColoredBlock(Material material) {
+        super(material);
         this.setDefaultState(this.stateDefinition.any().set(COLOR, DyeColor.WHITE));
         this.setCreativeModeTab(CreativeModeTab.BUILDING_BLOCKS);
     }
 
     @Override
-    public int getDropItemMetadata(BlockState var1) {
-        return ((DyeColor)var1.get(COLOR)).getId();
+    public int getDropItemMetadata(BlockState blockState) {
+        return blockState.get(COLOR).getId();
     }
 
     @Environment(EnvType.CLIENT)
     @Override
-    public void addToCreativeMenu(Item var1, CreativeModeTab var2, List var3) {
-        for (DyeColor var7 : DyeColor.values()) {
-            var3.add(new ItemStack(var1, 1, var7.getId()));
+    public void addToCreativeMenu(Item item, CreativeModeTab creativeModeTab, List<ItemStack> list) {
+        for (DyeColor dyeColor : DyeColor.values()) {
+            list.add(new ItemStack(item, 1, dyeColor.getId()));
         }
     }
 
     @Override
-    public MapColor getMapColor(BlockState var1) {
-        return ((DyeColor)var1.get(COLOR)).getMapColor();
+    public MapColor getMapColor(BlockState blockState) {
+        return blockState.get(COLOR).getMapColor();
     }
 
     @Override
-    public BlockState getStateFromMetadata(int var1) {
-        return this.defaultState().set(COLOR, DyeColor.byId(var1));
+    public BlockState getStateFromMetadata(int i) {
+        return this.defaultState().set(COLOR, DyeColor.byId(i));
     }
 
     @Override
-    public int getMetadataFromState(BlockState var1) {
-        return ((DyeColor)var1.get(COLOR)).getId();
+    public int getMetadataFromState(BlockState blockState) {
+        return blockState.get(COLOR).getId();
     }
 
     @Override

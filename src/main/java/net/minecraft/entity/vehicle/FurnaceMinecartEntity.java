@@ -19,17 +19,17 @@ public class FurnaceMinecartEntity extends MinecartEntity {
     public double pushX;
     public double pushZ;
 
-    public FurnaceMinecartEntity(World var1) {
-        super(var1);
+    public FurnaceMinecartEntity(World world) {
+        super(world);
     }
 
-    public FurnaceMinecartEntity(World var1, double var2, double var4, double var6) {
-        super(var1, var2, var4, var6);
+    public FurnaceMinecartEntity(World world, double d, double e, double f) {
+        super(world, d, e, f);
     }
 
     @Override
-    public MinecartEntity__Type getMinecartType() {
-        return MinecartEntity__Type.FURNACE;
+    public MinecartEntity.Type getMinecartType() {
+        return MinecartEntity.Type.FURNACE;
     }
 
     @Override
@@ -61,45 +61,45 @@ public class FurnaceMinecartEntity extends MinecartEntity {
     }
 
     @Override
-    public void dropItems(DamageSource var1) {
-        super.dropItems(var1);
-        if (!var1.isExplosive() && this.world.getGameRules().getBoolean("doEntityDrops")) {
+    public void dropItems(DamageSource damageSource) {
+        super.dropItems(damageSource);
+        if (!damageSource.isExplosive() && this.world.getGameRules().getBoolean("doEntityDrops")) {
             this.dropItem(new ItemStack(Blocks.FURNACE, 1), 0.0F);
         }
     }
 
     @Override
-    protected void moveOnRail(BlockPos var1, BlockState var2) {
-        super.moveOnRail(var1, var2);
-        double var3 = this.pushX * this.pushX + this.pushZ * this.pushZ;
-        if (var3 > 1.0E-4 && this.velocityX * this.velocityX + this.velocityZ * this.velocityZ > 0.001) {
-            var3 = MathHelper.sqrt(var3);
-            this.pushX /= var3;
-            this.pushZ /= var3;
+    protected void moveOnRail(BlockPos blockPos, BlockState blockState) {
+        super.moveOnRail(blockPos, blockState);
+        double d = this.pushX * this.pushX + this.pushZ * this.pushZ;
+        if (d > 1.0E-4 && this.velocityX * this.velocityX + this.velocityZ * this.velocityZ > 0.001) {
+            d = MathHelper.sqrt(d);
+            this.pushX /= d;
+            this.pushZ /= d;
             if (this.pushX * this.velocityX + this.pushZ * this.velocityZ < 0.0) {
                 this.pushX = 0.0;
                 this.pushZ = 0.0;
             } else {
-                double var5 = var3 / this.getMaxSpeed();
-                this.pushX *= var5;
-                this.pushZ *= var5;
+                double e = d / this.getMaxSpeed();
+                this.pushX *= e;
+                this.pushZ *= e;
             }
         }
     }
 
     @Override
     protected void applySlowdown() {
-        double var1 = this.pushX * this.pushX + this.pushZ * this.pushZ;
-        if (var1 > 1.0E-4) {
-            var1 = MathHelper.sqrt(var1);
-            this.pushX /= var1;
-            this.pushZ /= var1;
-            double var3 = 1.0;
+        double d = this.pushX * this.pushX + this.pushZ * this.pushZ;
+        if (d > 1.0E-4) {
+            d = MathHelper.sqrt(d);
+            this.pushX /= d;
+            this.pushZ /= d;
+            double e = 1.0;
             this.velocityX *= 0.8F;
             this.velocityY *= 0.0;
             this.velocityZ *= 0.8F;
-            this.velocityX = this.velocityX + this.pushX * var3;
-            this.velocityZ = this.velocityZ + this.pushZ * var3;
+            this.velocityX = this.velocityX + this.pushX * e;
+            this.velocityZ = this.velocityZ + this.pushZ * e;
         } else {
             this.velocityX *= 0.98F;
             this.velocityY *= 0.0;
@@ -110,43 +110,43 @@ public class FurnaceMinecartEntity extends MinecartEntity {
     }
 
     @Override
-    public boolean interact(PlayerEntity var1) {
-        ItemStack var2 = var1.inventory.getSelectedItem();
-        if (var2 != null && var2.getItem() == Items.COAL) {
-            if (!var1.abilities.creativeMode && --var2.size == 0) {
-                var1.inventory.setItem(var1.inventory.selectedSlot, null);
+    public boolean interact(PlayerEntity playerEntity) {
+        ItemStack itemStack = playerEntity.inventory.getSelectedItem();
+        if (itemStack != null && itemStack.getItem() == Items.COAL) {
+            if (!playerEntity.abilities.creativeMode && --itemStack.size == 0) {
+                playerEntity.inventory.setItem(playerEntity.inventory.selectedSlot, null);
             }
 
             this.fuel += 3600;
         }
 
-        this.pushX = this.x - var1.x;
-        this.pushZ = this.z - var1.z;
+        this.pushX = this.x - playerEntity.x;
+        this.pushZ = this.z - playerEntity.z;
         return true;
     }
 
     @Override
-    protected void writeCustomNbt(NbtCompound var1) {
-        super.writeCustomNbt(var1);
-        var1.putDouble("PushX", this.pushX);
-        var1.putDouble("PushZ", this.pushZ);
-        var1.putShort("Fuel", (short)this.fuel);
+    protected void writeCustomNbt(NbtCompound nbtCompound) {
+        super.writeCustomNbt(nbtCompound);
+        nbtCompound.putDouble("PushX", this.pushX);
+        nbtCompound.putDouble("PushZ", this.pushZ);
+        nbtCompound.putShort("Fuel", (short)this.fuel);
     }
 
     @Override
-    protected void readCustomNbt(NbtCompound var1) {
-        super.readCustomNbt(var1);
-        this.pushX = var1.getDouble("PushX");
-        this.pushZ = var1.getDouble("PushZ");
-        this.fuel = var1.getShort("Fuel");
+    protected void readCustomNbt(NbtCompound nbtCompound) {
+        super.readCustomNbt(nbtCompound);
+        this.pushX = nbtCompound.getDouble("PushX");
+        this.pushZ = nbtCompound.getDouble("PushZ");
+        this.fuel = nbtCompound.getShort("Fuel");
     }
 
     protected boolean isLit() {
         return (this.syncedData.getByte(16) & 1) != 0;
     }
 
-    protected void setLit(boolean var1) {
-        if (var1) {
+    protected void setLit(boolean bl) {
+        if (bl) {
             this.syncedData.update(16, (byte)(this.syncedData.getByte(16) | 1));
         } else {
             this.syncedData.update(16, (byte)(this.syncedData.getByte(16) & -2));

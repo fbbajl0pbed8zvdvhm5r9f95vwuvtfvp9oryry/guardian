@@ -14,39 +14,39 @@ public class PathNode {
     PathNode prev;
     public boolean visited;
 
-    public PathNode(int var1, int var2, int var3) {
-        this.x = var1;
-        this.y = var2;
-        this.z = var3;
-        this.hash = hash(var1, var2, var3);
+    public PathNode(int i, int j, int k) {
+        this.x = i;
+        this.y = j;
+        this.z = k;
+        this.hash = hash(i, j, k);
     }
 
-    public static int hash(int var0, int var1, int var2) {
-        return var1 & 0xFF | (var0 & 32767) << 8 | (var2 & 32767) << 24 | (var0 < 0 ? Integer.MIN_VALUE : 0) | (var2 < 0 ? 32768 : 0);
+    public static int hash(int i, int j, int k) {
+        return j & 0xFF | (i & 32767) << 8 | (k & 32767) << 24 | (i < 0 ? Integer.MIN_VALUE : 0) | (k < 0 ? 32768 : 0);
     }
 
-    public float distanceTo(PathNode var1) {
-        float var2 = var1.x - this.x;
-        float var3 = var1.y - this.y;
-        float var4 = var1.z - this.z;
-        return MathHelper.sqrt(var2 * var2 + var3 * var3 + var4 * var4);
+    public float distanceTo(PathNode pathNode) {
+        float f = pathNode.x - this.x;
+        float g = pathNode.y - this.y;
+        float h = pathNode.z - this.z;
+        return MathHelper.sqrt(f * f + g * g + h * h);
     }
 
-    public float squaredDistanceTo(PathNode var1) {
-        float var2 = var1.x - this.x;
-        float var3 = var1.y - this.y;
-        float var4 = var1.z - this.z;
-        return var2 * var2 + var3 * var3 + var4 * var4;
+    public float squaredDistanceTo(PathNode pathNode) {
+        float f = pathNode.x - this.x;
+        float g = pathNode.y - this.y;
+        float h = pathNode.z - this.z;
+        return f * f + g * g + h * h;
     }
 
     @Override
-    public boolean equals(Object var1) {
-        if (!(var1 instanceof PathNode)) {
+    public boolean equals(Object object) {
+        if (!(object instanceof PathNode)) {
             return false;
         }
 
-        PathNode var2 = (PathNode)var1;
-        return this.hash == var2.hash && this.x == var2.x && this.y == var2.y && this.z == var2.z;
+        PathNode pathNode = (PathNode)object;
+        return this.hash == pathNode.hash && this.x == pathNode.x && this.y == pathNode.y && this.z == pathNode.z;
     }
 
     @Override

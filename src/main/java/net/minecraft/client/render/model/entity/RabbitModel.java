@@ -94,68 +94,68 @@ public class RabbitModel extends Model {
         this.setRotation(this.nose, 0.0F, 0.0F, 0.0F);
     }
 
-    private void setRotation(ModelPart var1, float var2, float var3, float var4) {
-        var1.rotationX = var2;
-        var1.rotationY = var3;
-        var1.rotationZ = var4;
+    private void setRotation(ModelPart modelPart, float f, float g, float h) {
+        modelPart.rotationX = f;
+        modelPart.rotationY = g;
+        modelPart.rotationZ = h;
     }
 
     @Override
-    public void render(Entity var1, float var2, float var3, float var4, float var5, float var6, float var7) {
-        this.setupAnimation(var2, var3, var4, var5, var6, var7, var1);
+    public void render(Entity entity, float f, float g, float h, float i, float j, float k) {
+        this.setupAnimation(f, g, h, i, j, k, entity);
         if (this.isBaby) {
-            float var8 = 2.0F;
+            float l = 2.0F;
             GlStateManager.pushMatrix();
-            GlStateManager.translatef(0.0F, 5.0F * var7, 2.0F * var7);
-            this.head.render(var7);
-            this.leftEar.render(var7);
-            this.rightEar.render(var7);
-            this.nose.render(var7);
+            GlStateManager.translatef(0.0F, 5.0F * k, 2.0F * k);
+            this.head.render(k);
+            this.leftEar.render(k);
+            this.rightEar.render(k);
+            this.nose.render(k);
             GlStateManager.popMatrix();
             GlStateManager.pushMatrix();
-            GlStateManager.scalef(1.0F / var8, 1.0F / var8, 1.0F / var8);
-            GlStateManager.translatef(0.0F, 24.0F * var7, 0.0F);
-            this.backLeftLeg.render(var7);
-            this.backRightLeg.render(var7);
-            this.leftHaunch.render(var7);
-            this.rightHaunch.render(var7);
-            this.body.render(var7);
-            this.frontLeftLeg.render(var7);
-            this.frontRightLeg.render(var7);
-            this.tail.render(var7);
+            GlStateManager.scalef(1.0F / l, 1.0F / l, 1.0F / l);
+            GlStateManager.translatef(0.0F, 24.0F * k, 0.0F);
+            this.backLeftLeg.render(k);
+            this.backRightLeg.render(k);
+            this.leftHaunch.render(k);
+            this.rightHaunch.render(k);
+            this.body.render(k);
+            this.frontLeftLeg.render(k);
+            this.frontRightLeg.render(k);
+            this.tail.render(k);
             GlStateManager.popMatrix();
         } else {
-            this.backLeftLeg.render(var7);
-            this.backRightLeg.render(var7);
-            this.leftHaunch.render(var7);
-            this.rightHaunch.render(var7);
-            this.body.render(var7);
-            this.frontLeftLeg.render(var7);
-            this.frontRightLeg.render(var7);
-            this.head.render(var7);
-            this.rightEar.render(var7);
-            this.leftEar.render(var7);
-            this.tail.render(var7);
-            this.nose.render(var7);
+            this.backLeftLeg.render(k);
+            this.backRightLeg.render(k);
+            this.leftHaunch.render(k);
+            this.rightHaunch.render(k);
+            this.body.render(k);
+            this.frontLeftLeg.render(k);
+            this.frontRightLeg.render(k);
+            this.head.render(k);
+            this.rightEar.render(k);
+            this.leftEar.render(k);
+            this.tail.render(k);
+            this.nose.render(k);
         }
     }
 
     @Override
-    public void setupAnimation(float var1, float var2, float var3, float var4, float var5, float var6, Entity var7) {
-        float var8 = var3 - var7.ticks;
-        RabbitEntity var9 = (RabbitEntity)var7;
-        this.nose.rotationX = this.head.rotationX = this.rightEar.rotationX = this.leftEar.rotationX = var5 * (float) (Math.PI / 180.0);
-        this.nose.rotationY = this.head.rotationY = var4 * (float) (Math.PI / 180.0);
+    public void setupAnimation(float f, float g, float h, float i, float j, float k, Entity entity) {
+        float l = h - entity.ticks;
+        RabbitEntity rabbitEntity = (RabbitEntity)entity;
+        this.nose.rotationX = this.head.rotationX = this.rightEar.rotationX = this.leftEar.rotationX = j * (float) (Math.PI / 180.0);
+        this.nose.rotationY = this.head.rotationY = i * (float) (Math.PI / 180.0);
         this.rightEar.rotationY = this.nose.rotationY - (float) (Math.PI / 12);
         this.leftEar.rotationY = this.nose.rotationY + (float) (Math.PI / 12);
-        this.jumpRotation = MathHelper.sin(var9.getJumpCompletion(var8) * (float) Math.PI);
+        this.jumpRotation = MathHelper.sin(rabbitEntity.getJumpCompletion(l) * (float) Math.PI);
         this.leftHaunch.rotationX = this.rightHaunch.rotationX = (this.jumpRotation * 50.0F - 21.0F) * (float) (Math.PI / 180.0);
         this.backLeftLeg.rotationX = this.backRightLeg.rotationX = this.jumpRotation * 50.0F * (float) (Math.PI / 180.0);
         this.frontLeftLeg.rotationX = this.frontRightLeg.rotationX = (this.jumpRotation * -40.0F - 11.0F) * (float) (Math.PI / 180.0);
     }
 
     @Override
-    public void prepare(LivingEntity var1, float var2, float var3, float var4) {
+    public void prepare(LivingEntity livingEntity, float f, float g, float h) {
     }
 }
 

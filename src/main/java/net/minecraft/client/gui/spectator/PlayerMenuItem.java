@@ -17,14 +17,14 @@ public class PlayerMenuItem implements SpectatorMenuItem {
     private final GameProfile profile;
     private final Identifier texture;
 
-    public PlayerMenuItem(GameProfile var1) {
-        this.profile = var1;
-        this.texture = ClientPlayerEntity.getSkinTextureLocation(var1.getName());
-        ClientPlayerEntity.loadSkinTexture(this.texture, var1.getName());
+    public PlayerMenuItem(GameProfile gameProfile) {
+        this.profile = gameProfile;
+        this.texture = ClientPlayerEntity.getSkinTextureLocation(gameProfile.getName());
+        ClientPlayerEntity.loadSkinTexture(this.texture, gameProfile.getName());
     }
 
     @Override
-    public void select(SpectatorMenu var1) {
+    public void select(SpectatorMenu spectatorMenu) {
         Minecraft.getInstance().getNetworkHandler().sendPacket(new PlayerSpectateC2SPacket(this.profile.getId()));
     }
 
@@ -34,9 +34,9 @@ public class PlayerMenuItem implements SpectatorMenuItem {
     }
 
     @Override
-    public void render(float var1, int var2) {
+    public void render(float f, int i) {
         Minecraft.getInstance().getTextureManager().bind(this.texture);
-        GlStateManager.color4f(1.0F, 1.0F, 1.0F, var2 / 255.0F);
+        GlStateManager.color4f(1.0F, 1.0F, 1.0F, i / 255.0F);
         GuiElement.drawTexture(2, 2, 8.0F, 8.0F, 8, 8, 12, 12, 64.0F, 64.0F);
         GuiElement.drawTexture(2, 2, 40.0F, 8.0F, 8, 8, 12, 12, 64.0F, 64.0F);
     }

@@ -1,5 +1,6 @@
 package net.minecraft.block;
 
+import com.google.common.base.Predicate;
 import java.util.List;
 import net.fabricmc.api.EnvType;
 import net.fabricmc.api.Environment;
@@ -19,94 +20,100 @@ import net.minecraft.world.World;
 import net.minecraft.world.WorldView;
 
 public class LeavesBlock extends AbstractLeavesBlock {
-    public static final EnumProperty VARIANT = EnumProperty.of("variant", PlanksBlock__Variant.class, new LeavesBlock__02202833());
+    public static final EnumProperty<PlanksBlock.Variant> VARIANT = EnumProperty.of(
+        "variant", PlanksBlock.Variant.class, new Predicate<PlanksBlock.Variant>() {
+            public boolean apply(PlanksBlock.Variant variant) {
+                return variant.getId() < 4;
+            }
+        }
+    );
 
     public LeavesBlock() {
-        this.setDefaultState(this.stateDefinition.any().set(VARIANT, PlanksBlock__Variant.OAK).set(CHECK_DECAY, true).set(DECAYABLE, true));
+        this.setDefaultState(this.stateDefinition.any().set(VARIANT, PlanksBlock.Variant.OAK).set(CHECK_DECAY, true).set(DECAYABLE, true));
     }
 
     @Environment(EnvType.CLIENT)
     @Override
-    public int getColor(BlockState var1) {
-        if (var1.getBlock() != this) {
-            return super.getColor(var1);
+    public int getColor(BlockState blockState) {
+        if (blockState.getBlock() != this) {
+            return super.getColor(blockState);
         } else {
-            PlanksBlock__Variant var2 = (PlanksBlock__Variant)var1.get(VARIANT);
-            if (var2 == PlanksBlock__Variant.SPRUCE) {
+            PlanksBlock.Variant variant = blockState.get(VARIANT);
+            if (variant == PlanksBlock.Variant.SPRUCE) {
                 return FoliageColors.getSpruceColor();
             } else {
-                return var2 == PlanksBlock__Variant.BIRCH ? FoliageColors.getBirchColor() : super.getColor(var1);
+                return variant == PlanksBlock.Variant.BIRCH ? FoliageColors.getBirchColor() : super.getColor(blockState);
             }
         }
     }
 
     @Environment(EnvType.CLIENT)
     @Override
-    public int getColor(WorldView var1, BlockPos var2, int var3) {
-        BlockState var4 = var1.getBlockState(var2);
-        if (var4.getBlock() == this) {
-            PlanksBlock__Variant var5 = (PlanksBlock__Variant)var4.get(VARIANT);
-            if (var5 == PlanksBlock__Variant.SPRUCE) {
+    public int getColor(WorldView worldView, BlockPos blockPos, int i) {
+        BlockState blockState = worldView.getBlockState(blockPos);
+        if (blockState.getBlock() == this) {
+            PlanksBlock.Variant variant = blockState.get(VARIANT);
+            if (variant == PlanksBlock.Variant.SPRUCE) {
                 return FoliageColors.getSpruceColor();
             }
 
-            if (var5 == PlanksBlock__Variant.BIRCH) {
+            if (variant == PlanksBlock.Variant.BIRCH) {
                 return FoliageColors.getBirchColor();
             }
         }
 
-        return super.getColor(var1, var2, var3);
+        return super.getColor(worldView, blockPos, i);
     }
 
     @Override
-    protected void dropAppleWithChance(World var1, BlockPos var2, BlockState var3, int var4) {
-        if (var3.get(VARIANT) == PlanksBlock__Variant.OAK && var1.random.nextInt(var4) == 0) {
-            dropItem(var1, var2, new ItemStack(Items.APPLE, 1, 0));
+    protected void dropAppleWithChance(World world, BlockPos blockPos, BlockState blockState, int i) {
+        if (blockState.get(VARIANT) == PlanksBlock.Variant.OAK && world.random.nextInt(i) == 0) {
+            dropItem(world, blockPos, new ItemStack(Items.APPLE, 1, 0));
         }
     }
 
     @Override
-    protected int getSaplingDropChance(BlockState var1) {
-        return var1.get(VARIANT) == PlanksBlock__Variant.JUNGLE ? 40 : super.getSaplingDropChance(var1);
+    protected int getSaplingDropChance(BlockState blockState) {
+        return blockState.get(VARIANT) == PlanksBlock.Variant.JUNGLE ? 40 : super.getSaplingDropChance(blockState);
     }
 
     @Environment(EnvType.CLIENT)
     @Override
-    public void addToCreativeMenu(Item var1, CreativeModeTab var2, List var3) {
-        var3.add(new ItemStack(var1, 1, PlanksBlock__Variant.OAK.getId()));
-        var3.add(new ItemStack(var1, 1, PlanksBlock__Variant.SPRUCE.getId()));
-        var3.add(new ItemStack(var1, 1, PlanksBlock__Variant.BIRCH.getId()));
-        var3.add(new ItemStack(var1, 1, PlanksBlock__Variant.JUNGLE.getId()));
+    public void addToCreativeMenu(Item item, CreativeModeTab creativeModeTab, List<ItemStack> list) {
+        list.add(new ItemStack(item, 1, PlanksBlock.Variant.OAK.getId()));
+        list.add(new ItemStack(item, 1, PlanksBlock.Variant.SPRUCE.getId()));
+        list.add(new ItemStack(item, 1, PlanksBlock.Variant.BIRCH.getId()));
+        list.add(new ItemStack(item, 1, PlanksBlock.Variant.JUNGLE.getId()));
     }
 
     @Override
-    protected ItemStack getSilkTouchDrop(BlockState var1) {
-        return new ItemStack(Item.byBlock(this), 1, ((PlanksBlock__Variant)var1.get(VARIANT)).getId());
+    protected ItemStack getSilkTouchDrop(BlockState blockState) {
+        return new ItemStack(Item.byBlock(this), 1, blockState.get(VARIANT).getId());
     }
 
     @Override
-    public BlockState getStateFromMetadata(int var1) {
-        return this.defaultState().set(VARIANT, this.getVariant(var1)).set(DECAYABLE, (var1 & 4) == 0).set(CHECK_DECAY, (var1 & 8) > 0);
+    public BlockState getStateFromMetadata(int i) {
+        return this.defaultState().set(VARIANT, this.getVariant(i)).set(DECAYABLE, (i & 4) == 0).set(CHECK_DECAY, (i & 8) > 0);
     }
 
     @Override
-    public int getMetadataFromState(BlockState var1) {
-        int var2 = 0;
-        var2 |= ((PlanksBlock__Variant)var1.get(VARIANT)).getId();
-        if (!(Boolean)var1.get(DECAYABLE)) {
-            var2 |= 4;
+    public int getMetadataFromState(BlockState blockState) {
+        int i = 0;
+        i |= blockState.get(VARIANT).getId();
+        if (!blockState.get(DECAYABLE)) {
+            i |= 4;
         }
 
-        if ((Boolean)var1.get(CHECK_DECAY)) {
-            var2 |= 8;
+        if (blockState.get(CHECK_DECAY)) {
+            i |= 8;
         }
 
-        return var2;
+        return i;
     }
 
     @Override
-    public PlanksBlock__Variant getVariant(int var1) {
-        return PlanksBlock__Variant.byId((var1 & 3) % 4);
+    public PlanksBlock.Variant getVariant(int i) {
+        return PlanksBlock.Variant.byId((i & 3) % 4);
     }
 
     @Override
@@ -115,17 +122,17 @@ public class LeavesBlock extends AbstractLeavesBlock {
     }
 
     @Override
-    public int getDropItemMetadata(BlockState var1) {
-        return ((PlanksBlock__Variant)var1.get(VARIANT)).getId();
+    public int getDropItemMetadata(BlockState blockState) {
+        return blockState.get(VARIANT).getId();
     }
 
     @Override
-    public void afterMinedByPlayer(World var1, PlayerEntity var2, BlockPos var3, BlockState var4, BlockEntity var5) {
-        if (!var1.isClient && var2.getItemInHand() != null && var2.getItemInHand().getItem() == Items.SHEARS) {
-            var2.incrementStat(Stats.BLOCKS_MINED[Block.getId(this)]);
-            dropItem(var1, var3, new ItemStack(Item.byBlock(this), 1, ((PlanksBlock__Variant)var4.get(VARIANT)).getId()));
+    public void afterMinedByPlayer(World world, PlayerEntity playerEntity, BlockPos blockPos, BlockState blockState, BlockEntity blockEntity) {
+        if (!world.isClient && playerEntity.getItemInHand() != null && playerEntity.getItemInHand().getItem() == Items.SHEARS) {
+            playerEntity.incrementStat(Stats.BLOCKS_MINED[Block.getId(this)]);
+            dropItem(world, blockPos, new ItemStack(Item.byBlock(this), 1, blockState.get(VARIANT).getId()));
         } else {
-            super.afterMinedByPlayer(var1, var2, var3, var4, var5);
+            super.afterMinedByPlayer(world, playerEntity, blockPos, blockState, blockEntity);
         }
     }
 }

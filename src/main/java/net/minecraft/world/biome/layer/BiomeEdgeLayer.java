@@ -1,120 +1,118 @@
 package net.minecraft.world.biome.layer;
 
 import net.minecraft.world.biome.Biome;
-import net.minecraft.world.biome.Biome__TemperatureCategory;
 import net.minecraft.world.biome.IntCache;
 
 public class BiomeEdgeLayer extends Layer {
-    public BiomeEdgeLayer(long var1, Layer var3) {
-        super(var1);
-        this.parent = var3;
+    public BiomeEdgeLayer(long l, Layer layer) {
+        super(l);
+        this.parent = layer;
     }
 
     @Override
-    public int[] getArea(int var1, int var2, int var3, int var4) {
-        int[] var5 = this.parent.getArea(var1 - 1, var2 - 1, var3 + 2, var4 + 2);
-        int[] var6 = IntCache.push(var3 * var4);
+    public int[] getArea(int i, int j, int k, int l) {
+        int[] is = this.parent.getArea(i - 1, j - 1, k + 2, l + 2);
+        int[] js = IntCache.push(k * l);
 
-        for (int var7 = 0; var7 < var4; var7++) {
-            for (int var8 = 0; var8 < var3; var8++) {
-                this.setChunkSeed(var8 + var1, var7 + var2);
-                int var9 = var5[var8 + 1 + (var7 + 1) * (var3 + 2)];
-                if (!this.checkEdge(var5, var6, var8, var7, var3, var9, Biome.EXTREME_HILLS.id, Biome.EXTREME_HILLS_EDGE.id)
-                    && !this.checkEdgeStrict(var5, var6, var8, var7, var3, var9, Biome.MESA_PLATEAU_F.id, Biome.MESA.id)
-                    && !this.checkEdgeStrict(var5, var6, var8, var7, var3, var9, Biome.MESA_PLATEAU.id, Biome.MESA.id)
-                    && !this.checkEdgeStrict(var5, var6, var8, var7, var3, var9, Biome.MEGA_TAIGA.id, Biome.TAIGA.id)) {
-                    if (var9 == Biome.DESERT.id) {
-                        int var10 = var5[var8 + 1 + (var7 + 1 - 1) * (var3 + 2)];
-                        int var11 = var5[var8 + 1 + 1 + (var7 + 1) * (var3 + 2)];
-                        int var12 = var5[var8 + 1 - 1 + (var7 + 1) * (var3 + 2)];
-                        int var13 = var5[var8 + 1 + (var7 + 1 + 1) * (var3 + 2)];
-                        if (var10 != Biome.ICE_PLAINS.id && var11 != Biome.ICE_PLAINS.id && var12 != Biome.ICE_PLAINS.id && var13 != Biome.ICE_PLAINS.id) {
-                            var6[var8 + var7 * var3] = var9;
+        for (int m = 0; m < l; m++) {
+            for (int n = 0; n < k; n++) {
+                this.setChunkSeed(n + i, m + j);
+                int o = is[n + 1 + (m + 1) * (k + 2)];
+                if (!this.checkEdge(is, js, n, m, k, o, Biome.EXTREME_HILLS.id, Biome.EXTREME_HILLS_EDGE.id)
+                    && !this.checkEdgeStrict(is, js, n, m, k, o, Biome.MESA_PLATEAU_F.id, Biome.MESA.id)
+                    && !this.checkEdgeStrict(is, js, n, m, k, o, Biome.MESA_PLATEAU.id, Biome.MESA.id)
+                    && !this.checkEdgeStrict(is, js, n, m, k, o, Biome.MEGA_TAIGA.id, Biome.TAIGA.id)) {
+                    if (o == Biome.DESERT.id) {
+                        int p = is[n + 1 + (m + 1 - 1) * (k + 2)];
+                        int q = is[n + 1 + 1 + (m + 1) * (k + 2)];
+                        int r = is[n + 1 - 1 + (m + 1) * (k + 2)];
+                        int s = is[n + 1 + (m + 1 + 1) * (k + 2)];
+                        if (p != Biome.ICE_PLAINS.id && q != Biome.ICE_PLAINS.id && r != Biome.ICE_PLAINS.id && s != Biome.ICE_PLAINS.id) {
+                            js[n + m * k] = o;
                         } else {
-                            var6[var8 + var7 * var3] = Biome.EXTREME_HILLS_PLUS.id;
+                            js[n + m * k] = Biome.EXTREME_HILLS_PLUS.id;
                         }
-                    } else if (var9 == Biome.SWAMPLAND.id) {
-                        int var14 = var5[var8 + 1 + (var7 + 1 - 1) * (var3 + 2)];
-                        int var15 = var5[var8 + 1 + 1 + (var7 + 1) * (var3 + 2)];
-                        int var16 = var5[var8 + 1 - 1 + (var7 + 1) * (var3 + 2)];
-                        int var17 = var5[var8 + 1 + (var7 + 1 + 1) * (var3 + 2)];
-                        if (var14 == Biome.DESERT.id
-                            || var15 == Biome.DESERT.id
-                            || var16 == Biome.DESERT.id
-                            || var17 == Biome.DESERT.id
-                            || var14 == Biome.COLD_TAIGA.id
-                            || var15 == Biome.COLD_TAIGA.id
-                            || var16 == Biome.COLD_TAIGA.id
-                            || var17 == Biome.COLD_TAIGA.id
-                            || var14 == Biome.ICE_PLAINS.id
-                            || var15 == Biome.ICE_PLAINS.id
-                            || var16 == Biome.ICE_PLAINS.id
-                            || var17 == Biome.ICE_PLAINS.id) {
-                            var6[var8 + var7 * var3] = Biome.PLAINS.id;
-                        } else if (var14 != Biome.JUNGLE.id && var17 != Biome.JUNGLE.id && var15 != Biome.JUNGLE.id && var16 != Biome.JUNGLE.id) {
-                            var6[var8 + var7 * var3] = var9;
+                    } else if (o == Biome.SWAMPLAND.id) {
+                        int t = is[n + 1 + (m + 1 - 1) * (k + 2)];
+                        int u = is[n + 1 + 1 + (m + 1) * (k + 2)];
+                        int v = is[n + 1 - 1 + (m + 1) * (k + 2)];
+                        int w = is[n + 1 + (m + 1 + 1) * (k + 2)];
+                        if (t == Biome.DESERT.id
+                            || u == Biome.DESERT.id
+                            || v == Biome.DESERT.id
+                            || w == Biome.DESERT.id
+                            || t == Biome.COLD_TAIGA.id
+                            || u == Biome.COLD_TAIGA.id
+                            || v == Biome.COLD_TAIGA.id
+                            || w == Biome.COLD_TAIGA.id
+                            || t == Biome.ICE_PLAINS.id
+                            || u == Biome.ICE_PLAINS.id
+                            || v == Biome.ICE_PLAINS.id
+                            || w == Biome.ICE_PLAINS.id) {
+                            js[n + m * k] = Biome.PLAINS.id;
+                        } else if (t != Biome.JUNGLE.id && w != Biome.JUNGLE.id && u != Biome.JUNGLE.id && v != Biome.JUNGLE.id) {
+                            js[n + m * k] = o;
                         } else {
-                            var6[var8 + var7 * var3] = Biome.JUNGLE_EDGE.id;
+                            js[n + m * k] = Biome.JUNGLE_EDGE.id;
                         }
                     } else {
-                        var6[var8 + var7 * var3] = var9;
+                        js[n + m * k] = o;
                     }
                 }
             }
         }
 
-        return var6;
+        return js;
     }
 
-    private boolean checkEdge(int[] var1, int[] var2, int var3, int var4, int var5, int var6, int var7, int var8) {
-        if (!isSame(var6, var7)) {
+    private boolean checkEdge(int[] is, int[] js, int i, int j, int k, int l, int m, int n) {
+        if (!isSame(l, m)) {
             return false;
         }
 
-        int var9 = var1[var3 + 1 + (var4 + 1 - 1) * (var5 + 2)];
-        int var10 = var1[var3 + 1 + 1 + (var4 + 1) * (var5 + 2)];
-        int var11 = var1[var3 + 1 - 1 + (var4 + 1) * (var5 + 2)];
-        int var12 = var1[var3 + 1 + (var4 + 1 + 1) * (var5 + 2)];
-        if (this.isValidTemperatureEdge(var9, var7)
-            && this.isValidTemperatureEdge(var10, var7)
-            && this.isValidTemperatureEdge(var11, var7)
-            && this.isValidTemperatureEdge(var12, var7)) {
-            var2[var3 + var4 * var5] = var6;
+        int o = is[i + 1 + (j + 1 - 1) * (k + 2)];
+        int p = is[i + 1 + 1 + (j + 1) * (k + 2)];
+        int q = is[i + 1 - 1 + (j + 1) * (k + 2)];
+        int r = is[i + 1 + (j + 1 + 1) * (k + 2)];
+        if (this.isValidTemperatureEdge(o, m) && this.isValidTemperatureEdge(p, m) && this.isValidTemperatureEdge(q, m) && this.isValidTemperatureEdge(r, m)) {
+            js[i + j * k] = l;
         } else {
-            var2[var3 + var4 * var5] = var8;
+            js[i + j * k] = n;
         }
 
         return true;
     }
 
-    private boolean checkEdgeStrict(int[] var1, int[] var2, int var3, int var4, int var5, int var6, int var7, int var8) {
-        if (var6 != var7) {
+    private boolean checkEdgeStrict(int[] is, int[] js, int i, int j, int k, int l, int m, int n) {
+        if (l != m) {
             return false;
         }
 
-        int var9 = var1[var3 + 1 + (var4 + 1 - 1) * (var5 + 2)];
-        int var10 = var1[var3 + 1 + 1 + (var4 + 1) * (var5 + 2)];
-        int var11 = var1[var3 + 1 - 1 + (var4 + 1) * (var5 + 2)];
-        int var12 = var1[var3 + 1 + (var4 + 1 + 1) * (var5 + 2)];
-        if (isSame(var9, var7) && isSame(var10, var7) && isSame(var11, var7) && isSame(var12, var7)) {
-            var2[var3 + var4 * var5] = var6;
+        int o = is[i + 1 + (j + 1 - 1) * (k + 2)];
+        int p = is[i + 1 + 1 + (j + 1) * (k + 2)];
+        int q = is[i + 1 - 1 + (j + 1) * (k + 2)];
+        int r = is[i + 1 + (j + 1 + 1) * (k + 2)];
+        if (isSame(o, m) && isSame(p, m) && isSame(q, m) && isSame(r, m)) {
+            js[i + j * k] = l;
         } else {
-            var2[var3 + var4 * var5] = var8;
+            js[i + j * k] = n;
         }
 
         return true;
     }
 
-    private boolean isValidTemperatureEdge(int var1, int var2) {
-        if (isSame(var1, var2)) {
+    private boolean isValidTemperatureEdge(int i, int j) {
+        if (isSame(i, j)) {
             return true;
         } else {
-            Biome var3 = Biome.byId(var1);
-            Biome var4 = Biome.byId(var2);
-            if (var3 != null && var4 != null) {
-                Biome__TemperatureCategory var5 = var3.getTemperatureCategory();
-                Biome__TemperatureCategory var6 = var4.getTemperatureCategory();
-                return var5 == var6 || var5 == Biome__TemperatureCategory.MEDIUM || var6 == Biome__TemperatureCategory.MEDIUM;
+            Biome biome = Biome.byId(i);
+            Biome biome2 = Biome.byId(j);
+            if (biome != null && biome2 != null) {
+                Biome.TemperatureCategory temperatureCategory = biome.getTemperatureCategory();
+                Biome.TemperatureCategory temperatureCategory2 = biome2.getTemperatureCategory();
+                return temperatureCategory == temperatureCategory2
+                    || temperatureCategory == Biome.TemperatureCategory.MEDIUM
+                    || temperatureCategory2 == Biome.TemperatureCategory.MEDIUM;
             } else {
                 return false;
             }

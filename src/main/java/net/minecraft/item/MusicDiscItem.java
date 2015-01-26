@@ -16,38 +16,38 @@ import net.minecraft.util.math.Direction;
 import net.minecraft.world.World;
 
 public class MusicDiscItem extends Item {
-    private static final Map RECORD_TYPES = Maps.newHashMap();
+    private static final Map<String, MusicDiscItem> RECORD_TYPES = Maps.newHashMap();
     public final String record;
 
-    protected MusicDiscItem(String var1) {
-        this.record = var1;
+    protected MusicDiscItem(String string) {
+        this.record = string;
         this.maxStackSize = 1;
         this.setCreativeModeTab(CreativeModeTab.MISC);
-        RECORD_TYPES.put("records." + var1, this);
+        RECORD_TYPES.put("records." + string, this);
     }
 
     @Override
-    public boolean useOn(ItemStack var1, PlayerEntity var2, World var3, BlockPos var4, Direction var5, float var6, float var7, float var8) {
-        BlockState var9 = var3.getBlockState(var4);
-        if (var9.getBlock() != Blocks.JUKEBOX || (Boolean)var9.get(JukeboxBlock.HAS_RECORD)) {
+    public boolean useOn(ItemStack itemStack, PlayerEntity playerEntity, World world, BlockPos blockPos, Direction direction, float f, float g, float h) {
+        BlockState blockState = world.getBlockState(blockPos);
+        if (blockState.getBlock() != Blocks.JUKEBOX || blockState.get(JukeboxBlock.HAS_RECORD)) {
             return false;
         }
 
-        if (var3.isClient) {
+        if (world.isClient) {
             return true;
         }
 
-        ((JukeboxBlock)Blocks.JUKEBOX).setRecord(var3, var4, var9, var1);
-        var3.doEvent(null, 1005, var4, Item.getId(this));
-        var1.size--;
-        var2.incrementStat(Stats.RECORDS_PLAYED);
+        ((JukeboxBlock)Blocks.JUKEBOX).setRecord(world, blockPos, blockState, itemStack);
+        world.doEvent(null, 1005, blockPos, Item.getId(this));
+        itemStack.size--;
+        playerEntity.incrementStat(Stats.RECORDS_PLAYED);
         return true;
     }
 
     @Environment(EnvType.CLIENT)
     @Override
-    public void addHoverText(ItemStack var1, PlayerEntity var2, List var3, boolean var4) {
-        var3.add(this.getDescription());
+    public void addHoverText(ItemStack itemStack, PlayerEntity playerEntity, List<String> list, boolean bl) {
+        list.add(this.getDescription());
     }
 
     @Environment(EnvType.CLIENT)
@@ -56,13 +56,13 @@ public class MusicDiscItem extends Item {
     }
 
     @Override
-    public Rarity getRarity(ItemStack var1) {
+    public Rarity getRarity(ItemStack itemStack) {
         return Rarity.RARE;
     }
 
     @Environment(EnvType.CLIENT)
-    public static MusicDiscItem getByName(String var0) {
-        return (MusicDiscItem)RECORD_TYPES.get(var0);
+    public static MusicDiscItem getByName(String string) {
+        return RECORD_TYPES.get(string);
     }
 }
 

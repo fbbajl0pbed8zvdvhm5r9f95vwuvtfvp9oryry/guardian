@@ -17,48 +17,48 @@ public class DropperBlock extends DispenserBlock {
     private final DispenseBehavior dispenseBehavior = new DispenseItemBehavior();
 
     @Override
-    protected DispenseBehavior getDispenseBehavior(ItemStack var1) {
+    protected DispenseBehavior getDispenseBehavior(ItemStack itemStack) {
         return this.dispenseBehavior;
     }
 
     @Override
-    public BlockEntity createBlockEntity(World var1, int var2) {
+    public BlockEntity createBlockEntity(World world, int i) {
         return new DropperBlockEntity();
     }
 
     @Override
-    protected void dispense(World var1, BlockPos var2) {
-        BlockSource var3 = new BlockSource(var1, var2);
-        DispenserBlockEntity var4 = (DispenserBlockEntity)var3.getBlockEntity();
-        if (var4 != null) {
-            int var5 = var4.pickNonEmptySlot();
-            if (var5 < 0) {
-                var1.doEvent(1001, var2, 0);
+    protected void dispense(World world, BlockPos blockPos) {
+        BlockSource blockSource = new BlockSource(world, blockPos);
+        DispenserBlockEntity dispenserBlockEntity = blockSource.getBlockEntity();
+        if (dispenserBlockEntity != null) {
+            int i = dispenserBlockEntity.pickNonEmptySlot();
+            if (i < 0) {
+                world.doEvent(1001, blockPos, 0);
             } else {
-                ItemStack var6 = var4.getItem(var5);
-                if (var6 != null) {
-                    Direction var7 = (Direction)var1.getBlockState(var2).get(FACING);
-                    BlockPos var8 = var2.offset(var7);
-                    Inventory var9 = HopperBlockEntity.getInventoryAt(var1, var8.getX(), var8.getY(), var8.getZ());
-                    ItemStack var10;
-                    if (var9 == null) {
-                        var10 = this.dispenseBehavior.dispense(var3, var6);
-                        if (var10 != null && var10.size == 0) {
-                            var10 = null;
+                ItemStack itemStack = dispenserBlockEntity.getItem(i);
+                if (itemStack != null) {
+                    Direction direction = world.getBlockState(blockPos).get(FACING);
+                    BlockPos blockPos2 = blockPos.offset(direction);
+                    Inventory inventory = HopperBlockEntity.getInventoryAt(world, blockPos2.getX(), blockPos2.getY(), blockPos2.getZ());
+                    ItemStack itemStack2;
+                    if (inventory == null) {
+                        itemStack2 = this.dispenseBehavior.dispense(blockSource, itemStack);
+                        if (itemStack2 != null && itemStack2.size == 0) {
+                            itemStack2 = null;
                         }
                     } else {
-                        var10 = HopperBlockEntity.pushItem(var9, var6.copy().split(1), var7.getOpposite());
-                        if (var10 == null) {
-                            var10 = var6.copy();
-                            if (--var10.size == 0) {
-                                var10 = null;
+                        itemStack2 = HopperBlockEntity.pushItem(inventory, itemStack.copy().split(1), direction.getOpposite());
+                        if (itemStack2 == null) {
+                            itemStack2 = itemStack.copy();
+                            if (--itemStack2.size == 0) {
+                                itemStack2 = null;
                             }
                         } else {
-                            var10 = var6.copy();
+                            itemStack2 = itemStack.copy();
                         }
                     }
 
-                    var4.setItem(var5, var10);
+                    dispenserBlockEntity.setItem(i, itemStack2);
                 }
             }
         }

@@ -5,18 +5,19 @@ import java.lang.management.ManagementFactory;
 import java.lang.management.RuntimeMXBean;
 import java.net.MalformedURLException;
 import java.net.URL;
-import java.util.LinkedHashMap;
 import java.util.List;
 import java.util.Map;
 import java.util.Timer;
+import java.util.TimerTask;
 import java.util.UUID;
 import java.util.Map.Entry;
 import net.fabricmc.api.EnvType;
 import net.fabricmc.api.Environment;
+import net.minecraft.util.HttpUtil;
 
 public class Snooper {
-    private final Map fixedData = Maps.newHashMap();
-    private final Map dynamicData = Maps.newHashMap();
+    private final Map<String, Object> fixedData = Maps.newHashMap();
+    private final Map<String, Object> dynamicData = Maps.newHashMap();
     private final String token = UUID.randomUUID().toString();
     private final URL url;
     private final SnooperPopulator populator;
@@ -26,22 +27,40 @@ public class Snooper {
     private boolean initialized;
     private int count;
 
-    public Snooper(String var1, SnooperPopulator var2, long var3) {
+    public Snooper(String string, SnooperPopulator snooperPopulator, long l) {
         try {
-            this.url = new URL("http://snoop.minecraft.net/" + var1 + "?version=" + 2);
-        } catch (MalformedURLException var6) {
+            this.url = new URL("http://snoop.minecraft.net/" + string + "?version=" + 2);
+        } catch (MalformedURLException malformedURLException) {
             throw new IllegalArgumentException();
         }
 
-        this.populator = var2;
-        this.initTime = var3;
+        this.populator = snooperPopulator;
+        this.initTime = l;
     }
 
     public void init() {
         if (!this.initialized) {
             this.initialized = true;
             this.doInit();
-            this.timer.schedule(new Snooper__47666066(this), 0L, 900000L);
+            this.timer.schedule(new TimerTask() {
+                @Override
+                public void run() {
+                    if (Snooper.this.populator.isSnooperEnabled()) {
+                        Map<String, Object> map;
+                        synchronized (Snooper.this.lock) {
+                            map = Maps.newHashMap(Snooper.this.dynamicData);
+                            if (Snooper.this.count == 0) {
+                                map.putAll(Snooper.this.fixedData);
+                            }
+
+                            map.put("snooper_count", Snooper.this.count++);
+                            map.put("snooper_token", Snooper.this.token);
+                        }
+
+                        HttpUtil.post(Snooper.this.url, map, true);
+                    }
+                }
+            }, 0L, 900000L);
         }
     }
 
@@ -53,22 +72,22 @@ public class Snooper {
         this.putFixed("os_version", System.getProperty("os.version"));
         this.putFixed("os_architecture", System.getProperty("os.arch"));
         this.putFixed("java_version", System.getProperty("java.version"));
-        this.putDynamic("version", "1.8.2-pre4");
+        this.putDynamic("version", "1.8.2-pre5");
         this.populator.initSnooper(this);
     }
 
     private void putJvmArgs() {
-        RuntimeMXBean var1 = ManagementFactory.getRuntimeMXBean();
-        List var2 = var1.getInputArguments();
-        int var3 = 0;
+        RuntimeMXBean runtimeMXBean = ManagementFactory.getRuntimeMXBean();
+        List<String> list = runtimeMXBean.getInputArguments();
+        int i = 0;
 
-        for (String var5 : var2) {
-            if (var5.startsWith("-X")) {
-                this.putDynamic("jvm_arg[" + var3++ + "]", var5);
+        for (String string : list) {
+            if (string.startsWith("-X")) {
+                this.putDynamic("jvm_arg[" + i++ + "]", string);
             }
         }
 
-        this.putDynamic("jvm_args", var3);
+        this.putDynamic("jvm_args", i);
     }
 
     public void populate() {
@@ -79,33 +98,33 @@ public class Snooper {
         this.populator.populateSnooper(this);
     }
 
-    public void putDynamic(String var1, Object var2) {
+    public void putDynamic(String string, Object object) {
         synchronized (this.lock) {
-            this.dynamicData.put(var1, var2);
+            this.dynamicData.put(string, object);
         }
     }
 
-    public void putFixed(String var1, Object var2) {
+    public void putFixed(String string, Object object) {
         synchronized (this.lock) {
-            this.fixedData.put(var1, var2);
+            this.fixedData.put(string, object);
         }
     }
 
     @Environment(EnvType.CLIENT)
-    public Map getAll() {
-        LinkedHashMap var1 = Maps.newLinkedHashMap();
+    public Map<String, String> getAll() {
+        Map<String, String> map = Maps.newLinkedHashMap();
         synchronized (this.lock) {
             this.populate();
 
-            for (Entry var4 : this.fixedData.entrySet()) {
-                var1.put(var4.getKey(), var4.getValue().toString());
+            for (Entry<String, Object> entry : this.fixedData.entrySet()) {
+                map.put(entry.getKey(), entry.getValue().toString());
             }
 
-            for (Entry var8 : this.dynamicData.entrySet()) {
-                var1.put(var8.getKey(), var8.getValue().toString());
+            for (Entry<String, Object> entry2 : this.dynamicData.entrySet()) {
+                map.put(entry2.getKey(), entry2.getValue().toString());
             }
 
-            return var1;
+            return map;
         }
     }
 

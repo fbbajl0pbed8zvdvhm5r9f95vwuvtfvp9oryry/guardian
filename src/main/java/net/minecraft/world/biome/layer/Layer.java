@@ -1,12 +1,12 @@
 package net.minecraft.world.biome.layer;
 
+import java.util.concurrent.Callable;
 import net.minecraft.util.crash.CrashException;
 import net.minecraft.util.crash.CrashReport;
 import net.minecraft.util.crash.CrashReportCategory;
 import net.minecraft.world.biome.Biome;
 import net.minecraft.world.gen.WorldGeneratorType;
 import net.minecraft.world.gen.chunk.OverworldGeneratorOptions;
-import net.minecraft.world.gen.chunk.OverworldGeneratorOptions__Builder;
 
 public abstract class Layer {
     private long localWorldSeed;
@@ -14,89 +14,89 @@ public abstract class Layer {
     private long chunkSeed;
     protected long seed;
 
-    public static Layer[] init(long var0, WorldGeneratorType var2, String var3) {
-        Layer var4 = new IslandLayer(1L);
-        var4 = new FuzzyZoomLayer(2000L, var4);
-        var4 = new AddIslandLayer(1L, var4);
-        var4 = new NormalZoomLayer(2001L, var4);
-        var4 = new AddIslandLayer(2L, var4);
-        var4 = new AddIslandLayer(50L, var4);
-        var4 = new AddIslandLayer(70L, var4);
-        var4 = new RemoveTooMuchOceanLayer(2L, var4);
-        var4 = new AddSnowLayer(2L, var4);
-        var4 = new AddIslandLayer(3L, var4);
-        var4 = new AddEdgeLayer(2L, var4, AddEdgeLayer__Mode.COOL_WARM);
-        var4 = new AddEdgeLayer(2L, var4, AddEdgeLayer__Mode.HEAT_ICE);
-        var4 = new AddEdgeLayer(3L, var4, AddEdgeLayer__Mode.SPECIAL);
-        var4 = new NormalZoomLayer(2002L, var4);
-        var4 = new NormalZoomLayer(2003L, var4);
-        var4 = new AddIslandLayer(4L, var4);
-        var4 = new AddMushroomIslandLayer(5L, var4);
-        var4 = new AddDeepOceanLayer(4L, var4);
-        var4 = NormalZoomLayer.zoom(1000L, var4, 0);
-        OverworldGeneratorOptions var5 = null;
-        int var6 = 4;
-        int var7 = var6;
-        if (var2 == WorldGeneratorType.CUSTOMIZED && var3.length() > 0) {
-            var5 = OverworldGeneratorOptions__Builder.fromJson(var3).build();
-            var6 = var5.biomeSize;
-            var7 = var5.riverSize;
+    public static Layer[] init(long l, WorldGeneratorType worldGeneratorType, String string) {
+        Layer layer = new IslandLayer(1L);
+        layer = new FuzzyZoomLayer(2000L, layer);
+        layer = new AddIslandLayer(1L, layer);
+        layer = new NormalZoomLayer(2001L, layer);
+        layer = new AddIslandLayer(2L, layer);
+        layer = new AddIslandLayer(50L, layer);
+        layer = new AddIslandLayer(70L, layer);
+        layer = new RemoveTooMuchOceanLayer(2L, layer);
+        layer = new AddSnowLayer(2L, layer);
+        layer = new AddIslandLayer(3L, layer);
+        layer = new AddEdgeLayer(2L, layer, AddEdgeLayer.Mode.COOL_WARM);
+        layer = new AddEdgeLayer(2L, layer, AddEdgeLayer.Mode.HEAT_ICE);
+        layer = new AddEdgeLayer(3L, layer, AddEdgeLayer.Mode.SPECIAL);
+        layer = new NormalZoomLayer(2002L, layer);
+        layer = new NormalZoomLayer(2003L, layer);
+        layer = new AddIslandLayer(4L, layer);
+        layer = new AddMushroomIslandLayer(5L, layer);
+        layer = new AddDeepOceanLayer(4L, layer);
+        layer = NormalZoomLayer.zoom(1000L, layer, 0);
+        OverworldGeneratorOptions overworldGeneratorOptions = null;
+        int i = 4;
+        int j = i;
+        if (worldGeneratorType == WorldGeneratorType.CUSTOMIZED && string.length() > 0) {
+            overworldGeneratorOptions = OverworldGeneratorOptions.Builder.fromJson(string).build();
+            i = overworldGeneratorOptions.biomeSize;
+            j = overworldGeneratorOptions.riverSize;
         }
 
-        if (var2 == WorldGeneratorType.LARGE_BIOMES) {
-            var6 = 6;
+        if (worldGeneratorType == WorldGeneratorType.LARGE_BIOMES) {
+            i = 6;
         }
 
-        Layer var8 = var4;
-        var8 = NormalZoomLayer.zoom(1000L, var8, 0);
-        var8 = new RiverInitLayer(100L, var8);
-        OceanRiverMixerLayer var9 = var4;
-        var9 = new BiomeInitLayer(200L, var9, var2, var3);
-        var9 = NormalZoomLayer.zoom(1000L, var9, 2);
-        var9 = new BiomeEdgeLayer(1000L, var9);
-        Layer var10 = var8;
-        var10 = NormalZoomLayer.zoom(1000L, var10, 2);
-        var9 = new RegionHillsLayer(1000L, var9, var10);
-        var8 = NormalZoomLayer.zoom(1000L, var8, 2);
-        var8 = NormalZoomLayer.zoom(1000L, var8, var7);
-        var8 = new RiverLayer(1L, var8);
-        var8 = new SmoothLayer(1000L, var8);
-        var9 = new AddSunflowerPlainsLayer(1001L, var9);
+        Layer layer2 = layer;
+        layer2 = NormalZoomLayer.zoom(1000L, layer2, 0);
+        layer2 = new RiverInitLayer(100L, layer2);
+        Layer layer3 = layer;
+        layer3 = new BiomeInitLayer(200L, layer3, worldGeneratorType, string);
+        layer3 = NormalZoomLayer.zoom(1000L, layer3, 2);
+        layer3 = new BiomeEdgeLayer(1000L, layer3);
+        Layer layer4 = layer2;
+        layer4 = NormalZoomLayer.zoom(1000L, layer4, 2);
+        layer3 = new RegionHillsLayer(1000L, layer3, layer4);
+        layer2 = NormalZoomLayer.zoom(1000L, layer2, 2);
+        layer2 = NormalZoomLayer.zoom(1000L, layer2, j);
+        layer2 = new RiverLayer(1L, layer2);
+        layer2 = new SmoothLayer(1000L, layer2);
+        layer3 = new AddSunflowerPlainsLayer(1001L, layer3);
 
-        for (int var11 = 0; var11 < var6; var11++) {
-            var9 = new NormalZoomLayer(1000 + var11, var9);
-            if (var11 == 0) {
-                var9 = new AddIslandLayer(3L, var9);
+        for (int k = 0; k < i; k++) {
+            layer3 = new NormalZoomLayer(1000 + k, layer3);
+            if (k == 0) {
+                layer3 = new AddIslandLayer(3L, layer3);
             }
 
-            if (var11 == 1 || var6 == 1) {
-                var9 = new ShoreLayer(1000L, var9);
+            if (k == 1 || i == 1) {
+                layer3 = new ShoreLayer(1000L, layer3);
             }
         }
 
-        var9 = new SmoothLayer(1000L, var9);
-        var9 = new OceanRiverMixerLayer(100L, var9, var8);
-        OceanRiverMixerLayer var46 = var9;
-        VoronoiZoomLayer var12 = new VoronoiZoomLayer(10L, var9);
-        var9.setLocalWorldSeed(var0);
-        var12.setLocalWorldSeed(var0);
-        return new Layer[]{var9, var12, var46};
+        layer3 = new SmoothLayer(1000L, layer3);
+        layer3 = new OceanRiverMixerLayer(100L, layer3, layer2);
+        Layer layer5 = layer3;
+        Layer layer6 = new VoronoiZoomLayer(10L, layer3);
+        layer3.setLocalWorldSeed(l);
+        layer6.setLocalWorldSeed(l);
+        return new Layer[]{layer3, layer6, layer5};
     }
 
-    public Layer(long var1) {
-        this.seed = var1;
+    public Layer(long l) {
+        this.seed = l;
         this.seed = this.seed * (this.seed * 6364136223846793005L + 1442695040888963407L);
-        this.seed += var1;
+        this.seed += l;
         this.seed = this.seed * (this.seed * 6364136223846793005L + 1442695040888963407L);
-        this.seed += var1;
+        this.seed += l;
         this.seed = this.seed * (this.seed * 6364136223846793005L + 1442695040888963407L);
-        this.seed += var1;
+        this.seed += l;
     }
 
-    public void setLocalWorldSeed(long var1) {
-        this.localWorldSeed = var1;
+    public void setLocalWorldSeed(long l) {
+        this.localWorldSeed = l;
         if (this.parent != null) {
-            this.parent.setLocalWorldSeed(var1);
+            this.parent.setLocalWorldSeed(l);
         }
 
         this.localWorldSeed = this.localWorldSeed * (this.localWorldSeed * 6364136223846793005L + 1442695040888963407L);
@@ -107,85 +107,93 @@ public abstract class Layer {
         this.localWorldSeed = this.localWorldSeed + this.seed;
     }
 
-    public void setChunkSeed(long var1, long var3) {
+    public void setChunkSeed(long l, long m) {
         this.chunkSeed = this.localWorldSeed;
         this.chunkSeed = this.chunkSeed * (this.chunkSeed * 6364136223846793005L + 1442695040888963407L);
-        this.chunkSeed += var1;
+        this.chunkSeed += l;
         this.chunkSeed = this.chunkSeed * (this.chunkSeed * 6364136223846793005L + 1442695040888963407L);
-        this.chunkSeed += var3;
+        this.chunkSeed += m;
         this.chunkSeed = this.chunkSeed * (this.chunkSeed * 6364136223846793005L + 1442695040888963407L);
-        this.chunkSeed += var1;
+        this.chunkSeed += l;
         this.chunkSeed = this.chunkSeed * (this.chunkSeed * 6364136223846793005L + 1442695040888963407L);
-        this.chunkSeed += var3;
+        this.chunkSeed += m;
     }
 
-    protected int nextInt(int var1) {
-        int var2 = (int)((this.chunkSeed >> 24) % var1);
-        if (var2 < 0) {
-            var2 += var1;
+    protected int nextInt(int i) {
+        int j = (int)((this.chunkSeed >> 24) % i);
+        if (j < 0) {
+            j += i;
         }
 
         this.chunkSeed = this.chunkSeed * (this.chunkSeed * 6364136223846793005L + 1442695040888963407L);
         this.chunkSeed = this.chunkSeed + this.localWorldSeed;
-        return var2;
+        return j;
     }
 
     public abstract int[] getArea(int i, int j, int k, int l);
 
-    protected static boolean isSame(int var0, int var1) {
-        if (var0 == var1) {
+    protected static boolean isSame(int i, int j) {
+        if (i == j) {
             return true;
         }
 
-        if (var0 != Biome.MESA_PLATEAU_F.id && var0 != Biome.MESA_PLATEAU.id) {
-            Biome var2 = Biome.byId(var0);
-            Biome var3 = Biome.byId(var1);
+        if (i != Biome.MESA_PLATEAU_F.id && i != Biome.MESA_PLATEAU.id) {
+            final Biome biome = Biome.byId(i);
+            final Biome biome2 = Biome.byId(j);
 
             try {
-                return var2 != null && var3 != null ? var2.is(var3) : false;
-            } catch (Throwable var7) {
-                CrashReport var5 = CrashReport.of(var7, "Comparing biomes");
-                CrashReportCategory var6 = var5.addCategory("Biomes being compared");
-                var6.add("Biome A ID", var0);
-                var6.add("Biome B ID", var1);
-                var6.add("Biome A", new Layer__26875692(var2));
-                var6.add("Biome B", new Layer__52146586(var3));
-                throw new CrashException(var5);
+                return biome != null && biome2 != null ? biome.is(biome2) : false;
+            } catch (Throwable throwable) {
+                CrashReport crashReport = CrashReport.of(throwable, "Comparing biomes");
+                CrashReportCategory crashReportCategory = crashReport.addCategory("Biomes being compared");
+                crashReportCategory.add("Biome A ID", i);
+                crashReportCategory.add("Biome B ID", j);
+                crashReportCategory.add("Biome A", new Callable<String>() {
+                    public String call() throws Exception {
+                        return String.valueOf(biome);
+                    }
+                });
+                crashReportCategory.add("Biome B", new Callable<String>() {
+                    public String call() throws Exception {
+                        return String.valueOf(biome2);
+                    }
+                });
+                throw new CrashException(crashReport);
             }
         } else {
-            return var1 == Biome.MESA_PLATEAU_F.id || var1 == Biome.MESA_PLATEAU.id;
+            return j == Biome.MESA_PLATEAU_F.id || j == Biome.MESA_PLATEAU.id;
         }
     }
 
-    protected static boolean isOcean(int var0) {
-        return var0 == Biome.OCEAN.id || var0 == Biome.DEEP_OCEAN.id || var0 == Biome.FROZEN_OCEAN.id;
+    protected static boolean isOcean(int i) {
+        return i == Biome.OCEAN.id || i == Biome.DEEP_OCEAN.id || i == Biome.FROZEN_OCEAN.id;
     }
 
-    protected int pickInt(int... var1) {
-        return var1[this.nextInt(var1.length)];
+    protected int pickInt(int... is) {
+        return is[this.nextInt(is.length)];
     }
 
-    protected int getModeOrRandom(int var1, int var2, int var3, int var4) {
-        if (var2 == var3 && var3 == var4) {
-            return var2;
-        } else if (var1 == var2 && var1 == var3) {
-            return var1;
-        } else if (var1 == var2 && var1 == var4) {
-            return var1;
-        } else if (var1 == var3 && var1 == var4) {
-            return var1;
-        } else if (var1 == var2 && var3 != var4) {
-            return var1;
-        } else if (var1 == var3 && var2 != var4) {
-            return var1;
-        } else if (var1 == var4 && var2 != var3) {
-            return var1;
-        } else if (var2 == var3 && var1 != var4) {
-            return var2;
-        } else if (var2 == var4 && var1 != var3) {
-            return var2;
+    protected int getModeOrRandom(int i, int j, int k, int l) {
+        if (j == k && k == l) {
+            return j;
+        } else if (i == j && i == k) {
+            return i;
+        } else if (i == j && i == l) {
+            return i;
+        } else if (i == k && i == l) {
+            return i;
+        } else if (i == j && k != l) {
+            return i;
+        } else if (i == k && j != l) {
+            return i;
+        } else if (i == l && j != k) {
+            return i;
+        } else if (j == k && i != l) {
+            return j;
+        } else if (j == l && i != k) {
+            return j;
         } else {
-            return var3 == var4 && var1 != var2 ? var3 : this.pickInt(var1, var2, var3, var4);
+            return k == l && i != j ? k : this.pickInt(i, j, k, l);
         }
     }
 }

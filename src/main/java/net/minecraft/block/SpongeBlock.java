@@ -2,8 +2,8 @@ package net.minecraft.block;
 
 import com.google.common.collect.Lists;
 import java.util.ArrayList;
-import java.util.LinkedList;
 import java.util.List;
+import java.util.Queue;
 import java.util.Random;
 import net.fabricmc.api.EnvType;
 import net.fabricmc.api.Environment;
@@ -19,7 +19,6 @@ import net.minecraft.locale.I18n;
 import net.minecraft.util.Pair;
 import net.minecraft.util.math.BlockPos;
 import net.minecraft.util.math.Direction;
-import net.minecraft.util.math.Direction__Axis;
 import net.minecraft.world.World;
 
 public class SpongeBlock extends Block {
@@ -37,78 +36,78 @@ public class SpongeBlock extends Block {
     }
 
     @Override
-    public int getDropItemMetadata(BlockState var1) {
-        return var1.get(WET) ? 1 : 0;
+    public int getDropItemMetadata(BlockState blockState) {
+        return blockState.get(WET) ? 1 : 0;
     }
 
     @Override
-    public void onAdded(World var1, BlockPos var2, BlockState var3) {
-        this.getWet(var1, var2, var3);
+    public void onAdded(World world, BlockPos blockPos, BlockState blockState) {
+        this.getWet(world, blockPos, blockState);
     }
 
     @Override
-    public void neighborChanged(World var1, BlockPos var2, BlockState var3, Block var4) {
-        this.getWet(var1, var2, var3);
-        super.neighborChanged(var1, var2, var3, var4);
+    public void neighborChanged(World world, BlockPos blockPos, BlockState blockState, Block block) {
+        this.getWet(world, blockPos, blockState);
+        super.neighborChanged(world, blockPos, blockState, block);
     }
 
-    protected void getWet(World var1, BlockPos var2, BlockState var3) {
-        if (!(Boolean)var3.get(WET) && this.removeWater(var1, var2)) {
-            var1.setBlockState(var2, var3.set(WET, true), 2);
-            var1.doEvent(2001, var2, Block.getId(Blocks.WATER));
+    protected void getWet(World world, BlockPos blockPos, BlockState blockState) {
+        if (!blockState.get(WET) && this.removeWater(world, blockPos)) {
+            world.setBlockState(blockPos, blockState.set(WET, true), 2);
+            world.doEvent(2001, blockPos, Block.getId(Blocks.WATER));
         }
     }
 
-    private boolean removeWater(World var1, BlockPos var2) {
-        LinkedList var3 = Lists.newLinkedList();
-        ArrayList var4 = Lists.newArrayList();
-        var3.add(new Pair(var2, 0));
-        int var5 = 0;
+    private boolean removeWater(World world, BlockPos blockPos) {
+        Queue<Pair<BlockPos, Integer>> queue = Lists.newLinkedList();
+        ArrayList<BlockPos> arrayList = Lists.newArrayList();
+        queue.add(new Pair<>(blockPos, 0));
+        int i = 0;
 
-        while (!var3.isEmpty()) {
-            Pair var6 = (Pair)var3.poll();
-            BlockPos var7 = (BlockPos)var6.getLeft();
-            int var8 = (Integer)var6.getRight();
+        while (!queue.isEmpty()) {
+            Pair<BlockPos, Integer> pair = queue.poll();
+            BlockPos blockPos2 = pair.getLeft();
+            int j = pair.getRight();
 
-            for (Direction var12 : Direction.values()) {
-                BlockPos var13 = var7.offset(var12);
-                if (var1.getBlockState(var13).getBlock().getMaterial() == Material.WATER) {
-                    var1.setBlockState(var13, Blocks.AIR.defaultState(), 2);
-                    var4.add(var13);
-                    var5++;
-                    if (var8 < 6) {
-                        var3.add(new Pair(var13, var8 + 1));
+            for (Direction direction : Direction.values()) {
+                BlockPos blockPos3 = blockPos2.offset(direction);
+                if (world.getBlockState(blockPos3).getBlock().getMaterial() == Material.WATER) {
+                    world.setBlockState(blockPos3, Blocks.AIR.defaultState(), 2);
+                    arrayList.add(blockPos3);
+                    i++;
+                    if (j < 6) {
+                        queue.add(new Pair<>(blockPos3, j + 1));
                     }
                 }
             }
 
-            if (var5 > 64) {
+            if (i > 64) {
                 break;
             }
         }
 
-        for (BlockPos var15 : var4) {
-            var1.updateNeighbors(var15, Blocks.AIR);
+        for (BlockPos blockPos4 : arrayList) {
+            world.updateNeighbors(blockPos4, Blocks.AIR);
         }
 
-        return var5 > 0;
+        return i > 0;
     }
 
     @Environment(EnvType.CLIENT)
     @Override
-    public void addToCreativeMenu(Item var1, CreativeModeTab var2, List var3) {
-        var3.add(new ItemStack(var1, 1, 0));
-        var3.add(new ItemStack(var1, 1, 1));
+    public void addToCreativeMenu(Item item, CreativeModeTab creativeModeTab, List<ItemStack> list) {
+        list.add(new ItemStack(item, 1, 0));
+        list.add(new ItemStack(item, 1, 1));
     }
 
     @Override
-    public BlockState getStateFromMetadata(int var1) {
-        return this.defaultState().set(WET, (var1 & 1) == 1);
+    public BlockState getStateFromMetadata(int i) {
+        return this.defaultState().set(WET, (i & 1) == 1);
     }
 
     @Override
-    public int getMetadataFromState(BlockState var1) {
-        return var1.get(WET) ? 1 : 0;
+    public int getMetadataFromState(BlockState blockState) {
+        return blockState.get(WET) ? 1 : 0;
     }
 
     @Override
@@ -118,37 +117,37 @@ public class SpongeBlock extends Block {
 
     @Environment(EnvType.CLIENT)
     @Override
-    public void randomDisplayTick(World var1, BlockPos var2, BlockState var3, Random var4) {
-        if ((Boolean)var3.get(WET)) {
-            Direction var5 = Direction.pick(var4);
-            if (var5 != Direction.UP && !World.hasSolidTop(var1, var2.offset(var5))) {
-                double var6 = var2.getX();
-                double var8 = var2.getY();
-                double var10 = var2.getZ();
-                if (var5 == Direction.DOWN) {
-                    var8 -= 0.05;
-                    var6 += var4.nextDouble();
-                    var10 += var4.nextDouble();
+    public void randomDisplayTick(World world, BlockPos blockPos, BlockState blockState, Random random) {
+        if (blockState.get(WET)) {
+            Direction direction = Direction.pick(random);
+            if (direction != Direction.UP && !World.hasSolidTop(world, blockPos.offset(direction))) {
+                double d = blockPos.getX();
+                double e = blockPos.getY();
+                double f = blockPos.getZ();
+                if (direction == Direction.DOWN) {
+                    e -= 0.05;
+                    d += random.nextDouble();
+                    f += random.nextDouble();
                 } else {
-                    var8 += var4.nextDouble() * 0.8;
-                    if (var5.getAxis() == Direction__Axis.X) {
-                        var10 += var4.nextDouble();
-                        if (var5 == Direction.EAST) {
-                            var6 += 1.1;
+                    e += random.nextDouble() * 0.8;
+                    if (direction.getAxis() == Direction.Axis.X) {
+                        f += random.nextDouble();
+                        if (direction == Direction.EAST) {
+                            d += 1.1;
                         } else {
-                            var6 += 0.05;
+                            d += 0.05;
                         }
                     } else {
-                        var6 += var4.nextDouble();
-                        if (var5 == Direction.SOUTH) {
-                            var10 += 1.1;
+                        d += random.nextDouble();
+                        if (direction == Direction.SOUTH) {
+                            f += 1.1;
                         } else {
-                            var10 += 0.05;
+                            f += 0.05;
                         }
                     }
                 }
 
-                var1.addParticle(ParticleType.DRIP_WATER, var6, var8, var10, 0.0, 0.0, 0.0);
+                world.addParticle(ParticleType.DRIP_WATER, d, e, f, 0.0, 0.0, 0.0);
             }
         }
     }

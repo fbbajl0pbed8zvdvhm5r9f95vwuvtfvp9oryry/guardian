@@ -9,27 +9,27 @@ public class TrackIronGolemTargetGoal extends TrackTargetGoal {
     IronGolemEntity golem;
     LivingEntity target;
 
-    public TrackIronGolemTargetGoal(IronGolemEntity var1) {
-        super(var1, false, true);
-        this.golem = var1;
+    public TrackIronGolemTargetGoal(IronGolemEntity ironGolemEntity) {
+        super(ironGolemEntity, false, true);
+        this.golem = ironGolemEntity;
         this.setControls(1);
     }
 
     @Override
     public boolean canStart() {
-        Village var1 = this.golem.getVillage();
-        if (var1 == null) {
+        Village village = this.golem.getVillage();
+        if (village == null) {
             return false;
         }
 
-        this.target = var1.getNearestAttacker(this.golem);
+        this.target = village.getNearestAttacker(this.golem);
         if (this.target instanceof CreeperEntity) {
             return false;
         }
 
         if (!this.canTarget(this.target, false)) {
             if (this.mob.getRandom().nextInt(20) == 0) {
-                this.target = var1.getNearestPlayer(this.golem);
+                this.target = village.getNearestPlayer(this.golem);
                 return this.canTarget(this.target, false);
             } else {
                 return false;

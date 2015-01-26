@@ -3,12 +3,11 @@ package net.minecraft.entity.ai.pathing;
 import net.minecraft.entity.living.mob.MobEntity;
 import net.minecraft.util.math.Vec3d;
 import net.minecraft.world.HitResult;
-import net.minecraft.world.HitResult__Type;
 import net.minecraft.world.World;
 
 public class WaterPathNavigation extends PathNavigation {
-    public WaterPathNavigation(MobEntity var1, World var2) {
-        super(var1, var2);
+    public WaterPathNavigation(MobEntity mobEntity, World world) {
+        super(mobEntity, world);
     }
 
     @Override
@@ -28,22 +27,22 @@ public class WaterPathNavigation extends PathNavigation {
 
     @Override
     protected void updatePath() {
-        Vec3d var1 = this.getTempPos();
-        float var2 = this.mob.width * this.mob.width;
-        byte var3 = 6;
-        if (var1.squaredDistanceTo(this.path.getPos(this.mob, this.path.getCurrentIndex())) < var2) {
+        Vec3d vec3d = this.getTempPos();
+        float f = this.mob.width * this.mob.width;
+        int i = 6;
+        if (vec3d.squaredDistanceTo(this.path.getPos(this.mob, this.path.getCurrentIndex())) < f) {
             this.path.advance();
         }
 
-        for (int var4 = Math.min(this.path.getCurrentIndex() + var3, this.path.length() - 1); var4 > this.path.getCurrentIndex(); var4--) {
-            Vec3d var5 = this.path.getPos(this.mob, var4);
-            if (!(var5.squaredDistanceTo(var1) > 36.0) && this.canMoveDirectly(var1, var5, 0, 0, 0)) {
-                this.path.setCurrentIndex(var4);
+        for (int j = Math.min(this.path.getCurrentIndex() + i, this.path.length() - 1); j > this.path.getCurrentIndex(); j--) {
+            Vec3d vec3d2 = this.path.getPos(this.mob, j);
+            if (!(vec3d2.squaredDistanceTo(vec3d) > 36.0) && this.canMoveDirectly(vec3d, vec3d2, 0, 0, 0)) {
+                this.path.setCurrentIndex(j);
                 break;
             }
         }
 
-        this.doStuckCheck(var1);
+        this.doStuckCheck(vec3d);
     }
 
     @Override
@@ -52,9 +51,9 @@ public class WaterPathNavigation extends PathNavigation {
     }
 
     @Override
-    protected boolean canMoveDirectly(Vec3d var1, Vec3d var2, int var3, int var4, int var5) {
-        HitResult var6 = this.world.rayTrace(var1, new Vec3d(var2.x, var2.y + this.mob.height * 0.5, var2.z), false, true, false);
-        return var6 == null || var6.type == HitResult__Type.MISS;
+    protected boolean canMoveDirectly(Vec3d vec3d, Vec3d vec3d2, int i, int j, int k) {
+        HitResult hitResult = this.world.rayTrace(vec3d, new Vec3d(vec3d2.x, vec3d2.y + this.mob.height * 0.5, vec3d2.z), false, true, false);
+        return hitResult == null || hitResult.type == HitResult.Type.MISS;
     }
 }
 

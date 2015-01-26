@@ -17,51 +17,51 @@ public class PlantBlock extends Block {
         this(Material.PLANT);
     }
 
-    protected PlantBlock(Material var1) {
-        this(var1, var1.getColor());
+    protected PlantBlock(Material material) {
+        this(material, material.getColor());
     }
 
-    protected PlantBlock(Material var1, MapColor var2) {
-        super(var1, var2);
+    protected PlantBlock(Material material, MapColor mapColor) {
+        super(material, mapColor);
         this.setTicksRandomly(true);
-        float var3 = 0.2F;
-        this.setShape(0.5F - var3, 0.0F, 0.5F - var3, 0.5F + var3, var3 * 3.0F, 0.5F + var3);
+        float f = 0.2F;
+        this.setShape(0.5F - f, 0.0F, 0.5F - f, 0.5F + f, f * 3.0F, 0.5F + f);
         this.setCreativeModeTab(CreativeModeTab.DECORATIONS);
     }
 
     @Override
-    public boolean canBePlaced(World var1, BlockPos var2) {
-        return super.canBePlaced(var1, var2) && this.canBePlacedOn(var1.getBlockState(var2.down()).getBlock());
+    public boolean canBePlaced(World world, BlockPos blockPos) {
+        return super.canBePlaced(world, blockPos) && this.canBePlacedOn(world.getBlockState(blockPos.down()).getBlock());
     }
 
-    protected boolean canBePlacedOn(Block var1) {
-        return var1 == Blocks.GRASS || var1 == Blocks.DIRT || var1 == Blocks.FARMLAND;
-    }
-
-    @Override
-    public void neighborChanged(World var1, BlockPos var2, BlockState var3, Block var4) {
-        super.neighborChanged(var1, var2, var3, var4);
-        this.canSurviveOrBreak(var1, var2, var3);
+    protected boolean canBePlacedOn(Block block) {
+        return block == Blocks.GRASS || block == Blocks.DIRT || block == Blocks.FARMLAND;
     }
 
     @Override
-    public void tick(World var1, BlockPos var2, BlockState var3, Random var4) {
-        this.canSurviveOrBreak(var1, var2, var3);
+    public void neighborChanged(World world, BlockPos blockPos, BlockState blockState, Block block) {
+        super.neighborChanged(world, blockPos, blockState, block);
+        this.canSurviveOrBreak(world, blockPos, blockState);
     }
 
-    protected void canSurviveOrBreak(World var1, BlockPos var2, BlockState var3) {
-        if (!this.canSurvive(var1, var2, var3)) {
-            this.dropItems(var1, var2, var3, 0);
-            var1.setBlockState(var2, Blocks.AIR.defaultState(), 3);
+    @Override
+    public void tick(World world, BlockPos blockPos, BlockState blockState, Random random) {
+        this.canSurviveOrBreak(world, blockPos, blockState);
+    }
+
+    protected void canSurviveOrBreak(World world, BlockPos blockPos, BlockState blockState) {
+        if (!this.canSurvive(world, blockPos, blockState)) {
+            this.dropItems(world, blockPos, blockState, 0);
+            world.setBlockState(blockPos, Blocks.AIR.defaultState(), 3);
         }
     }
 
-    public boolean canSurvive(World var1, BlockPos var2, BlockState var3) {
-        return this.canBePlacedOn(var1.getBlockState(var2.down()).getBlock());
+    public boolean canSurvive(World world, BlockPos blockPos, BlockState blockState) {
+        return this.canBePlacedOn(world.getBlockState(blockPos.down()).getBlock());
     }
 
     @Override
-    public Box getCollisionShape(World var1, BlockPos var2, BlockState var3) {
+    public Box getCollisionShape(World world, BlockPos blockPos, BlockState blockState) {
         return null;
     }
 

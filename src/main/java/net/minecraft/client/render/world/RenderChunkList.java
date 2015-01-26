@@ -13,24 +13,24 @@ public abstract class RenderChunkList {
     private double x;
     private double y;
     private double z;
-    protected List chunks = Lists.newArrayListWithCapacity(17424);
+    protected List<RenderChunk> chunks = Lists.newArrayListWithCapacity(17424);
     protected boolean ready;
 
-    public void setCameraPos(double var1, double var3, double var5) {
+    public void setCameraPos(double d, double e, double f) {
         this.ready = true;
         this.chunks.clear();
-        this.x = var1;
-        this.y = var3;
-        this.z = var5;
+        this.x = d;
+        this.y = e;
+        this.z = f;
     }
 
-    public void glTranslatefOrigin(RenderChunk var1) {
-        BlockPos var2 = var1.getOrigin();
-        GlStateManager.translatef((float)(var2.getX() - this.x), (float)(var2.getY() - this.y), (float)(var2.getZ() - this.z));
+    public void glTranslatefOrigin(RenderChunk renderChunk) {
+        BlockPos blockPos = renderChunk.getOrigin();
+        GlStateManager.translatef((float)(blockPos.getX() - this.x), (float)(blockPos.getY() - this.y), (float)(blockPos.getZ() - this.z));
     }
 
-    public void add(RenderChunk var1, BlockLayer var2) {
-        this.chunks.add(var1);
+    public void add(RenderChunk renderChunk, BlockLayer blockLayer) {
+        this.chunks.add(renderChunk);
     }
 
     public abstract void render(BlockLayer blockLayer);

@@ -15,7 +15,6 @@ import net.minecraft.client.render.platform.GLX;
 import net.minecraft.client.render.platform.GlStateManager;
 import net.minecraft.client.render.texture.TextureUtil;
 import net.minecraft.text.ClickEvent;
-import net.minecraft.text.ClickEvent__Action;
 import net.minecraft.text.LiteralText;
 import net.minecraft.text.Text;
 import net.minecraft.text.TranslatableText;
@@ -31,81 +30,81 @@ public class Screenshot {
     private static IntBuffer pixels;
     private static int[] pixelBuffer;
 
-    public static Text take(File var0, int var1, int var2, RenderTarget var3) {
-        return take(var0, null, var1, var2, var3);
+    public static Text take(File file, int i, int j, RenderTarget renderTarget) {
+        return take(file, null, i, j, renderTarget);
     }
 
-    public static Text take(File var0, String var1, int var2, int var3, RenderTarget var4) {
+    public static Text take(File file, String string, int i, int j, RenderTarget renderTarget) {
         try {
-            File var5 = new File(var0, "screenshots");
-            var5.mkdir();
+            File file2 = new File(file, "screenshots");
+            file2.mkdir();
             if (GLX.useFbo()) {
-                var2 = var4.width;
-                var3 = var4.height;
+                i = renderTarget.width;
+                j = renderTarget.height;
             }
 
-            int var6 = var2 * var3;
-            if (pixels == null || pixels.capacity() < var6) {
-                pixels = BufferUtils.createIntBuffer(var6);
-                pixelBuffer = new int[var6];
+            int k = i * j;
+            if (pixels == null || pixels.capacity() < k) {
+                pixels = BufferUtils.createIntBuffer(k);
+                pixelBuffer = new int[k];
             }
 
             GL11.glPixelStorei(3333, 1);
             GL11.glPixelStorei(3317, 1);
             ((Buffer)pixels).clear();
             if (GLX.useFbo()) {
-                GlStateManager.bindTexture(var4.colorTextureId);
+                GlStateManager.bindTexture(renderTarget.colorTextureId);
                 GL11.glGetTexImage(3553, 0, 32993, 33639, pixels);
             } else {
-                GL11.glReadPixels(0, 0, var2, var3, 32993, 33639, pixels);
+                GL11.glReadPixels(0, 0, i, j, 32993, 33639, pixels);
             }
 
             pixels.get(pixelBuffer);
-            TextureUtil.copyTextureValues(pixelBuffer, var2, var3);
-            BufferedImage var7 = null;
+            TextureUtil.copyTextureValues(pixelBuffer, i, j);
+            BufferedImage bufferedImage = null;
             if (GLX.useFbo()) {
-                var7 = new BufferedImage(var4.viewWidth, var4.viewHeight, 1);
-                int var8 = var4.height - var4.viewHeight;
+                bufferedImage = new BufferedImage(renderTarget.viewWidth, renderTarget.viewHeight, 1);
+                int l = renderTarget.height - renderTarget.viewHeight;
 
-                for (int var9 = var8; var9 < var4.height; var9++) {
-                    for (int var10 = 0; var10 < var4.viewWidth; var10++) {
-                        var7.setRGB(var10, var9 - var8, pixelBuffer[var9 * var4.width + var10]);
+                for (int m = l; m < renderTarget.height; m++) {
+                    for (int n = 0; n < renderTarget.viewWidth; n++) {
+                        bufferedImage.setRGB(n, m - l, pixelBuffer[m * renderTarget.width + n]);
                     }
                 }
             } else {
-                var7 = new BufferedImage(var2, var3, 1);
-                var7.setRGB(0, 0, var2, var3, pixelBuffer, 0, var2);
+                bufferedImage = new BufferedImage(i, j, 1);
+                bufferedImage.setRGB(0, 0, i, j, pixelBuffer, 0, i);
             }
 
-            File var13;
-            if (var1 == null) {
-                var13 = nextScreenshotFile(var5);
+            File file3;
+            if (string == null) {
+                file3 = nextScreenshotFile(file2);
             } else {
-                var13 = new File(var5, var1);
+                file3 = new File(file2, string);
             }
 
-            ImageIO.write(var7, "png", var13);
-            LiteralText var14 = new LiteralText(var13.getName());
-            var14.getStyle().setClickEvent(new ClickEvent(ClickEvent__Action.OPEN_FILE, var13.getAbsolutePath()));
-            var14.getStyle().setUnderlined(true);
-            return new TranslatableText("screenshot.success", var14);
-        } catch (Exception var11) {
-            LOGGER.warn("Couldn't save screenshot", var11);
-            return new TranslatableText("screenshot.failure", var11.getMessage());
+            ImageIO.write(bufferedImage, "png", file3);
+            Text text = new LiteralText(file3.getName());
+            text.getStyle().setClickEvent(new ClickEvent(ClickEvent.Action.OPEN_FILE, file3.getAbsolutePath()));
+            text.getStyle().setUnderlined(true);
+            return new TranslatableText("screenshot.success", text);
+        } catch (Exception exception) {
+            LOGGER.warn("Couldn't save screenshot", exception);
+            return new TranslatableText("screenshot.failure", exception.getMessage());
         }
     }
 
-    private static File nextScreenshotFile(File var0) {
-        String var2 = DATE_FORMAT.format(new Date()).toString();
-        int var3 = 1;
+    private static File nextScreenshotFile(File file) {
+        String string = DATE_FORMAT.format(new Date()).toString();
+        int i = 1;
 
         while (true) {
-            File var1 = new File(var0, var2 + (var3 == 1 ? "" : "_" + var3) + ".png");
-            if (!var1.exists()) {
-                return var1;
+            File file2 = new File(file, string + (i == 1 ? "" : "_" + i) + ".png");
+            if (!file2.exists()) {
+                return file2;
             }
 
-            var3++;
+            i++;
         }
     }
 }

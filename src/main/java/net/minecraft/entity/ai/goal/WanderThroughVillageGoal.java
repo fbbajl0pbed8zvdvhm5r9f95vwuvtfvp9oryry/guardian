@@ -12,9 +12,9 @@ public class WanderThroughVillageGoal extends Goal {
     private double targetZ;
     private double speed;
 
-    public WanderThroughVillageGoal(PathFinderMobEntity var1, double var2) {
-        this.entity = var1;
-        this.speed = var2;
+    public WanderThroughVillageGoal(PathFinderMobEntity pathFinderMobEntity, double d) {
+        this.entity = pathFinderMobEntity;
+        this.speed = d;
         this.setControls(1);
     }
 
@@ -24,15 +24,15 @@ public class WanderThroughVillageGoal extends Goal {
             return false;
         }
 
-        BlockPos var1 = this.entity.getPos();
-        Vec3d var2 = TargetFinder.getTargetAwayFromPosition(this.entity, 16, 7, new Vec3d(var1.getX(), var1.getY(), var1.getZ()));
-        if (var2 == null) {
+        BlockPos blockPos = this.entity.getPos();
+        Vec3d vec3d = TargetFinder.getTargetAwayFromPosition(this.entity, 16, 7, new Vec3d(blockPos.getX(), blockPos.getY(), blockPos.getZ()));
+        if (vec3d == null) {
             return false;
         }
 
-        this.targetX = var2.x;
-        this.targetY = var2.y;
-        this.targetZ = var2.z;
+        this.targetX = vec3d.x;
+        this.targetY = vec3d.y;
+        this.targetZ = vec3d.z;
         return true;
     }
 

@@ -18,20 +18,20 @@ public class SnowBlock extends Block {
     }
 
     @Override
-    public Item getDropItem(BlockState var1, Random var2, int var3) {
+    public Item getDropItem(BlockState blockState, Random random, int i) {
         return Items.SNOWBALL;
     }
 
     @Override
-    public int getBaseDropCount(Random var1) {
+    public int getBaseDropCount(Random random) {
         return 4;
     }
 
     @Override
-    public void tick(World var1, BlockPos var2, BlockState var3, Random var4) {
-        if (var1.getLight(LightType.BLOCK, var2) > 11) {
-            this.dropItems(var1, var2, var1.getBlockState(var2), 0);
-            var1.removeBlock(var2);
+    public void tick(World world, BlockPos blockPos, BlockState blockState, Random random) {
+        if (world.getLight(LightType.BLOCK, blockPos) > 11) {
+            this.dropItems(world, blockPos, world.getBlockState(blockPos), 0);
+            world.removeBlock(blockPos);
         }
     }
 }

@@ -20,16 +20,16 @@ public class MovingBlockEntity extends BlockEntity implements Tickable {
     private boolean source;
     private float progress;
     private float lastProgress;
-    private List movedEntities = Lists.newArrayList();
+    private List<Entity> movedEntities = Lists.newArrayList();
 
     public MovingBlockEntity() {
     }
 
-    public MovingBlockEntity(BlockState var1, Direction var2, boolean var3, boolean var4) {
-        this.movedState = var1;
-        this.facing = var2;
-        this.extending = var3;
-        this.source = var4;
+    public MovingBlockEntity(BlockState blockState, Direction direction, boolean bl, boolean bl2) {
+        this.movedState = blockState;
+        this.facing = direction;
+        this.extending = bl;
+        this.source = bl2;
     }
 
     public BlockState getMovedState() {
@@ -54,41 +54,41 @@ public class MovingBlockEntity extends BlockEntity implements Tickable {
         return this.source;
     }
 
-    public float getProgress(float var1) {
-        if (var1 > 1.0F) {
-            var1 = 1.0F;
+    public float getProgress(float f) {
+        if (f > 1.0F) {
+            f = 1.0F;
         }
 
-        return this.lastProgress + (this.progress - this.lastProgress) * var1;
+        return this.lastProgress + (this.progress - this.lastProgress) * f;
     }
 
-    private void moveEntities(float var1, float var2) {
+    private void moveEntities(float f, float g) {
         if (this.extending) {
-            var1 = 1.0F - var1;
+            f = 1.0F - f;
         } else {
-            var1--;
+            f--;
         }
 
-        Box var3 = Blocks.MOVING_BLOCK.getCollisionShape(this.world, this.pos, this.movedState, var1, this.facing);
-        if (var3 != null) {
-            List var4 = this.world.getEntities(null, var3);
-            if (!var4.isEmpty()) {
-                this.movedEntities.addAll(var4);
+        Box box = Blocks.MOVING_BLOCK.getCollisionShape(this.world, this.pos, this.movedState, f, this.facing);
+        if (box != null) {
+            List<Entity> list = this.world.getEntities(null, box);
+            if (!list.isEmpty()) {
+                this.movedEntities.addAll(list);
 
-                for (Entity var6 : this.movedEntities) {
+                for (Entity entity : this.movedEntities) {
                     if (this.movedState.getBlock() == Blocks.SLIME && this.extending) {
                         switch (this.facing.getAxis()) {
                             case X:
-                                var6.velocityX = this.facing.getOffsetX();
+                                entity.velocityX = this.facing.getOffsetX();
                                 break;
                             case Y:
-                                var6.velocityY = this.facing.getOffsetY();
+                                entity.velocityY = this.facing.getOffsetY();
                                 break;
                             case Z:
-                                var6.velocityZ = this.facing.getOffsetZ();
+                                entity.velocityZ = this.facing.getOffsetZ();
                         }
                     } else {
-                        var6.move(var2 * this.facing.getOffsetX(), var2 * this.facing.getOffsetY(), var2 * this.facing.getOffsetZ());
+                        entity.move(g * this.facing.getOffsetX(), g * this.facing.getOffsetY(), g * this.facing.getOffsetZ());
                     }
                 }
 
@@ -98,18 +98,18 @@ public class MovingBlockEntity extends BlockEntity implements Tickable {
     }
 
     @Environment(EnvType.CLIENT)
-    public float getRenderOffsetX(float var1) {
-        return this.extending ? (this.getProgress(var1) - 1.0F) * this.facing.getOffsetX() : (1.0F - this.getProgress(var1)) * this.facing.getOffsetX();
+    public float getRenderOffsetX(float f) {
+        return this.extending ? (this.getProgress(f) - 1.0F) * this.facing.getOffsetX() : (1.0F - this.getProgress(f)) * this.facing.getOffsetX();
     }
 
     @Environment(EnvType.CLIENT)
-    public float getRenderOffsetY(float var1) {
-        return this.extending ? (this.getProgress(var1) - 1.0F) * this.facing.getOffsetY() : (1.0F - this.getProgress(var1)) * this.facing.getOffsetY();
+    public float getRenderOffsetY(float f) {
+        return this.extending ? (this.getProgress(f) - 1.0F) * this.facing.getOffsetY() : (1.0F - this.getProgress(f)) * this.facing.getOffsetY();
     }
 
     @Environment(EnvType.CLIENT)
-    public float getRenderOffsetZ(float var1) {
-        return this.extending ? (this.getProgress(var1) - 1.0F) * this.facing.getOffsetZ() : (1.0F - this.getProgress(var1)) * this.facing.getOffsetZ();
+    public float getRenderOffsetZ(float f) {
+        return this.extending ? (this.getProgress(f) - 1.0F) * this.facing.getOffsetZ() : (1.0F - this.getProgress(f)) * this.facing.getOffsetZ();
     }
 
     public void finish() {
@@ -148,22 +148,22 @@ public class MovingBlockEntity extends BlockEntity implements Tickable {
     }
 
     @Override
-    public void readNbt(NbtCompound var1) {
-        super.readNbt(var1);
-        this.movedState = Block.byId(var1.getInt("blockId")).getStateFromMetadata(var1.getInt("blockData"));
-        this.facing = Direction.byId(var1.getInt("facing"));
-        this.lastProgress = this.progress = var1.getFloat("progress");
-        this.extending = var1.getBoolean("extending");
+    public void readNbt(NbtCompound nbtCompound) {
+        super.readNbt(nbtCompound);
+        this.movedState = Block.byId(nbtCompound.getInt("blockId")).getStateFromMetadata(nbtCompound.getInt("blockData"));
+        this.facing = Direction.byId(nbtCompound.getInt("facing"));
+        this.lastProgress = this.progress = nbtCompound.getFloat("progress");
+        this.extending = nbtCompound.getBoolean("extending");
     }
 
     @Override
-    public void writeNbt(NbtCompound var1) {
-        super.writeNbt(var1);
-        var1.putInt("blockId", Block.getId(this.movedState.getBlock()));
-        var1.putInt("blockData", this.movedState.getBlock().getMetadataFromState(this.movedState));
-        var1.putInt("facing", this.facing.getId());
-        var1.putFloat("progress", this.lastProgress);
-        var1.putBoolean("extending", this.extending);
+    public void writeNbt(NbtCompound nbtCompound) {
+        super.writeNbt(nbtCompound);
+        nbtCompound.putInt("blockId", Block.getId(this.movedState.getBlock()));
+        nbtCompound.putInt("blockData", this.movedState.getBlock().getMetadataFromState(this.movedState));
+        nbtCompound.putInt("facing", this.facing.getId());
+        nbtCompound.putFloat("progress", this.lastProgress);
+        nbtCompound.putBoolean("extending", this.extending);
     }
 }
 

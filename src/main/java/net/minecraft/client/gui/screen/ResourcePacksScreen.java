@@ -4,7 +4,6 @@ import com.google.common.collect.Lists;
 import java.io.File;
 import java.io.IOException;
 import java.net.URI;
-import java.util.ArrayList;
 import java.util.Collections;
 import java.util.List;
 import net.fabricmc.api.EnvType;
@@ -18,9 +17,7 @@ import net.minecraft.client.gui.widget.ButtonWidget;
 import net.minecraft.client.gui.widget.OptionButtonWidget;
 import net.minecraft.client.resource.language.I18n;
 import net.minecraft.client.resource.pack.ResourcePacks;
-import net.minecraft.client.resource.pack.ResourcePacks__Entry;
 import net.minecraft.util.Utils;
-import net.minecraft.util.Utils__OS;
 import org.apache.logging.log4j.LogManager;
 import org.apache.logging.log4j.Logger;
 import org.lwjgl.Sys;
@@ -29,14 +26,14 @@ import org.lwjgl.Sys;
 public class ResourcePacksScreen extends Screen {
     private static final Logger LOGGER = LogManager.getLogger();
     private Screen parent;
-    private List availablePacks;
-    private List appliedPacks;
+    private List<ResourcePackEntry> availablePacks;
+    private List<ResourcePackEntry> appliedPacks;
     private AvailableResourcePackListWidget availablePacksWidget;
     private AppliedResourcePackListWidget appliedPacksWidget;
     private boolean changed = false;
 
-    public ResourcePacksScreen(Screen var1) {
-        this.parent = var1;
+    public ResourcePacksScreen(Screen screen) {
+        this.parent = screen;
     }
 
     @Override
@@ -45,17 +42,17 @@ public class ResourcePacksScreen extends Screen {
         this.buttons.add(new OptionButtonWidget(1, this.width / 2 + 4, this.height - 48, I18n.translate("gui.done")));
         this.availablePacks = Lists.newArrayList();
         this.appliedPacks = Lists.newArrayList();
-        ResourcePacks var1 = this.minecraft.getResourcePacks();
-        var1.load();
-        ArrayList var2 = Lists.newArrayList(var1.getAvailable());
-        var2.removeAll(var1.getApplied());
+        ResourcePacks resourcePacks = this.minecraft.getResourcePacks();
+        resourcePacks.load();
+        List<ResourcePacks.Entry> list = Lists.newArrayList(resourcePacks.getAvailable());
+        list.removeAll(resourcePacks.getApplied());
 
-        for (ResourcePacks__Entry var4 : var2) {
-            this.availablePacks.add(new CustomResourcePackEntry(this, var4));
+        for (ResourcePacks.Entry entry : list) {
+            this.availablePacks.add(new CustomResourcePackEntry(this, entry));
         }
 
-        for (ResourcePacks__Entry var6 : Lists.reverse(var1.getApplied())) {
-            this.appliedPacks.add(new CustomResourcePackEntry(this, var6));
+        for (ResourcePacks.Entry entry2 : Lists.reverse(resourcePacks.getApplied())) {
+            this.appliedPacks.add(new CustomResourcePackEntry(this, entry2));
         }
 
         this.appliedPacks.add(new DefaultResourcePackEntry(this));
@@ -74,78 +71,78 @@ public class ResourcePacksScreen extends Screen {
         this.availablePacksWidget.handleMouse();
     }
 
-    public boolean isApplied(ResourcePackEntry var1) {
-        return this.appliedPacks.contains(var1);
+    public boolean isApplied(ResourcePackEntry resourcePackEntry) {
+        return this.appliedPacks.contains(resourcePackEntry);
     }
 
-    public List getSiblingPacks(ResourcePackEntry var1) {
-        return this.isApplied(var1) ? this.appliedPacks : this.availablePacks;
+    public List<ResourcePackEntry> getSiblingPacks(ResourcePackEntry resourcePackEntry) {
+        return this.isApplied(resourcePackEntry) ? this.appliedPacks : this.availablePacks;
     }
 
-    public List getAvailablePacks() {
+    public List<ResourcePackEntry> getAvailablePacks() {
         return this.availablePacks;
     }
 
-    public List getAppliedPacks() {
+    public List<ResourcePackEntry> getAppliedPacks() {
         return this.appliedPacks;
     }
 
     @Override
-    protected void buttonClicked(ButtonWidget var1) {
-        if (var1.active) {
-            if (var1.id == 2) {
-                File var2 = this.minecraft.getResourcePacks().getDirectory();
-                String var3 = var2.getAbsolutePath();
-                if (Utils.getOS() == Utils__OS.MACOS) {
+    protected void buttonClicked(ButtonWidget buttonWidget) {
+        if (buttonWidget.active) {
+            if (buttonWidget.id == 2) {
+                File file = this.minecraft.getResourcePacks().getDirectory();
+                String string = file.getAbsolutePath();
+                if (Utils.getOS() == Utils.OS.MACOS) {
                     try {
-                        LOGGER.info(var3);
-                        Runtime.getRuntime().exec(new String[]{"/usr/bin/open", var3});
+                        LOGGER.info(string);
+                        Runtime.getRuntime().exec(new String[]{"/usr/bin/open", string});
                         return;
-                    } catch (IOException var9) {
-                        LOGGER.error("Couldn't open file", var9);
+                    } catch (IOException iOException) {
+                        LOGGER.error("Couldn't open file", iOException);
                     }
-                } else if (Utils.getOS() == Utils__OS.WINDOWS) {
-                    String var4 = String.format("cmd.exe /C start \"Open file\" \"%s\"", var3);
+                } else if (Utils.getOS() == Utils.OS.WINDOWS) {
+                    String string2 = String.format("cmd.exe /C start \"Open file\" \"%s\"", string);
 
                     try {
-                        Runtime.getRuntime().exec(var4);
+                        Runtime.getRuntime().exec(string2);
                         return;
-                    } catch (IOException var8) {
-                        LOGGER.error("Couldn't open file", var8);
+                    } catch (IOException iOException2) {
+                        LOGGER.error("Couldn't open file", iOException2);
                     }
                 }
 
-                boolean var13 = false;
+                boolean bl = false;
 
                 try {
-                    Class var5 = Class.forName("java.awt.Desktop");
-                    Object var6 = var5.getMethod("getDesktop").invoke(null);
-                    var5.getMethod("browse", URI.class).invoke(var6, var2.toURI());
-                } catch (Throwable var7) {
-                    LOGGER.error("Couldn't open link", var7);
-                    var13 = true;
+                    Class<?> class_ = Class.forName("java.awt.Desktop");
+                    Object object = class_.getMethod("getDesktop").invoke(null);
+                    class_.getMethod("browse", URI.class).invoke(object, file.toURI());
+                } catch (Throwable throwable) {
+                    LOGGER.error("Couldn't open link", throwable);
+                    bl = true;
                 }
 
-                if (var13) {
+                if (bl) {
                     LOGGER.info("Opening via system class!");
-                    Sys.openURL("file://" + var3);
+                    Sys.openURL("file://" + string);
                 }
-            } else if (var1.id == 1) {
+            } else if (buttonWidget.id == 1) {
                 if (this.changed) {
-                    ArrayList var10 = Lists.newArrayList();
+                    List<ResourcePacks.Entry> list = Lists.newArrayList();
 
-                    for (ResourcePackEntry var14 : this.appliedPacks) {
-                        if (var14 instanceof CustomResourcePackEntry) {
-                            var10.add(((CustomResourcePackEntry)var14).getPack());
+                    for (ResourcePackEntry resourcePackEntry : this.appliedPacks) {
+                        if (resourcePackEntry instanceof CustomResourcePackEntry) {
+                            list.add(((CustomResourcePackEntry)resourcePackEntry).getPack());
                         }
                     }
 
-                    Collections.reverse(var10);
-                    this.minecraft.getResourcePacks().apply(var10);
+                    Collections.reverse(list);
+                    this.minecraft.getResourcePacks().apply(list);
                     this.minecraft.options.resourcePacks.clear();
 
-                    for (ResourcePacks__Entry var15 : var10) {
-                        this.minecraft.options.resourcePacks.add(var15.getName());
+                    for (ResourcePacks.Entry entry : list) {
+                        this.minecraft.options.resourcePacks.add(entry.getName());
                     }
 
                     this.minecraft.options.save();
@@ -158,25 +155,25 @@ public class ResourcePacksScreen extends Screen {
     }
 
     @Override
-    protected void mouseClicked(int var1, int var2, int var3) {
-        super.mouseClicked(var1, var2, var3);
-        this.availablePacksWidget.mouseClicked(var1, var2, var3);
-        this.appliedPacksWidget.mouseClicked(var1, var2, var3);
+    protected void mouseClicked(int i, int j, int k) {
+        super.mouseClicked(i, j, k);
+        this.availablePacksWidget.mouseClicked(i, j, k);
+        this.appliedPacksWidget.mouseClicked(i, j, k);
     }
 
     @Override
-    protected void mouseReleased(int var1, int var2, int var3) {
-        super.mouseReleased(var1, var2, var3);
+    protected void mouseReleased(int i, int j, int k) {
+        super.mouseReleased(i, j, k);
     }
 
     @Override
-    public void render(int var1, int var2, float var3) {
+    public void render(int i, int j, float f) {
         this.drawBackgroundTexture(0);
-        this.availablePacksWidget.render(var1, var2, var3);
-        this.appliedPacksWidget.render(var1, var2, var3);
+        this.availablePacksWidget.render(i, j, f);
+        this.appliedPacksWidget.render(i, j, f);
         this.drawCenteredString(this.textRenderer, I18n.translate("resourcePack.title"), this.width / 2, 16, 16777215);
         this.drawCenteredString(this.textRenderer, I18n.translate("resourcePack.folderInfo"), this.width / 2 - 77, this.height - 26, 8421504);
-        super.render(var1, var2, var3);
+        super.render(i, j, f);
     }
 
     public void setChanged() {

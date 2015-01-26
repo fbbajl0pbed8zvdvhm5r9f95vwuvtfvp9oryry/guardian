@@ -34,45 +34,45 @@ import net.minecraft.entity.living.mob.passive.animal.tameable.WolfEntity;
 import net.minecraft.entity.living.mob.water.SquidEntity;
 
 public class SpawnPlacement {
-    private static final HashMap ENVIRONMENTS = Maps.newHashMap();
+    private static final HashMap<Class, MobEntity.SpawnEnvironment> ENVIRONMENTS = Maps.newHashMap();
 
-    public static MobEntity__SpawnEnvironment getEnvironment(Class var0) {
-        return (MobEntity__SpawnEnvironment)ENVIRONMENTS.get(var0);
+    public static MobEntity.SpawnEnvironment getEnvironment(Class class_) {
+        return ENVIRONMENTS.get(class_);
     }
 
     static {
-        ENVIRONMENTS.put(BatEntity.class, MobEntity__SpawnEnvironment.ON_GROUND);
-        ENVIRONMENTS.put(ChickenEntity.class, MobEntity__SpawnEnvironment.ON_GROUND);
-        ENVIRONMENTS.put(CowEntity.class, MobEntity__SpawnEnvironment.ON_GROUND);
-        ENVIRONMENTS.put(HorseBaseEntity.class, MobEntity__SpawnEnvironment.ON_GROUND);
-        ENVIRONMENTS.put(MooshroomEntity.class, MobEntity__SpawnEnvironment.ON_GROUND);
-        ENVIRONMENTS.put(OcelotEntity.class, MobEntity__SpawnEnvironment.ON_GROUND);
-        ENVIRONMENTS.put(PigEntity.class, MobEntity__SpawnEnvironment.ON_GROUND);
-        ENVIRONMENTS.put(RabbitEntity.class, MobEntity__SpawnEnvironment.ON_GROUND);
-        ENVIRONMENTS.put(SheepEntity.class, MobEntity__SpawnEnvironment.ON_GROUND);
-        ENVIRONMENTS.put(SnowGolemEntity.class, MobEntity__SpawnEnvironment.ON_GROUND);
-        ENVIRONMENTS.put(SquidEntity.class, MobEntity__SpawnEnvironment.IN_WATER);
-        ENVIRONMENTS.put(IronGolemEntity.class, MobEntity__SpawnEnvironment.ON_GROUND);
-        ENVIRONMENTS.put(WolfEntity.class, MobEntity__SpawnEnvironment.ON_GROUND);
-        ENVIRONMENTS.put(VillagerEntity.class, MobEntity__SpawnEnvironment.ON_GROUND);
-        ENVIRONMENTS.put(EnderDragonEntity.class, MobEntity__SpawnEnvironment.ON_GROUND);
-        ENVIRONMENTS.put(WitherEntity.class, MobEntity__SpawnEnvironment.ON_GROUND);
-        ENVIRONMENTS.put(BlazeEntity.class, MobEntity__SpawnEnvironment.ON_GROUND);
-        ENVIRONMENTS.put(CaveSpiderEntity.class, MobEntity__SpawnEnvironment.ON_GROUND);
-        ENVIRONMENTS.put(CreeperEntity.class, MobEntity__SpawnEnvironment.ON_GROUND);
-        ENVIRONMENTS.put(EndermanEntity.class, MobEntity__SpawnEnvironment.ON_GROUND);
-        ENVIRONMENTS.put(EndermiteEntity.class, MobEntity__SpawnEnvironment.ON_GROUND);
-        ENVIRONMENTS.put(GhastEntity.class, MobEntity__SpawnEnvironment.ON_GROUND);
-        ENVIRONMENTS.put(GiantEntity.class, MobEntity__SpawnEnvironment.ON_GROUND);
-        ENVIRONMENTS.put(GuardianEntity.class, MobEntity__SpawnEnvironment.IN_WATER);
-        ENVIRONMENTS.put(MagmaCubeEntity.class, MobEntity__SpawnEnvironment.ON_GROUND);
-        ENVIRONMENTS.put(ZombiePigmanEntity.class, MobEntity__SpawnEnvironment.ON_GROUND);
-        ENVIRONMENTS.put(SilverfishEntity.class, MobEntity__SpawnEnvironment.ON_GROUND);
-        ENVIRONMENTS.put(SkeletonEntity.class, MobEntity__SpawnEnvironment.ON_GROUND);
-        ENVIRONMENTS.put(SlimeEntity.class, MobEntity__SpawnEnvironment.ON_GROUND);
-        ENVIRONMENTS.put(SpiderEntity.class, MobEntity__SpawnEnvironment.ON_GROUND);
-        ENVIRONMENTS.put(WitchEntity.class, MobEntity__SpawnEnvironment.ON_GROUND);
-        ENVIRONMENTS.put(ZombieEntity.class, MobEntity__SpawnEnvironment.ON_GROUND);
+        ENVIRONMENTS.put(BatEntity.class, MobEntity.SpawnEnvironment.ON_GROUND);
+        ENVIRONMENTS.put(ChickenEntity.class, MobEntity.SpawnEnvironment.ON_GROUND);
+        ENVIRONMENTS.put(CowEntity.class, MobEntity.SpawnEnvironment.ON_GROUND);
+        ENVIRONMENTS.put(HorseBaseEntity.class, MobEntity.SpawnEnvironment.ON_GROUND);
+        ENVIRONMENTS.put(MooshroomEntity.class, MobEntity.SpawnEnvironment.ON_GROUND);
+        ENVIRONMENTS.put(OcelotEntity.class, MobEntity.SpawnEnvironment.ON_GROUND);
+        ENVIRONMENTS.put(PigEntity.class, MobEntity.SpawnEnvironment.ON_GROUND);
+        ENVIRONMENTS.put(RabbitEntity.class, MobEntity.SpawnEnvironment.ON_GROUND);
+        ENVIRONMENTS.put(SheepEntity.class, MobEntity.SpawnEnvironment.ON_GROUND);
+        ENVIRONMENTS.put(SnowGolemEntity.class, MobEntity.SpawnEnvironment.ON_GROUND);
+        ENVIRONMENTS.put(SquidEntity.class, MobEntity.SpawnEnvironment.IN_WATER);
+        ENVIRONMENTS.put(IronGolemEntity.class, MobEntity.SpawnEnvironment.ON_GROUND);
+        ENVIRONMENTS.put(WolfEntity.class, MobEntity.SpawnEnvironment.ON_GROUND);
+        ENVIRONMENTS.put(VillagerEntity.class, MobEntity.SpawnEnvironment.ON_GROUND);
+        ENVIRONMENTS.put(EnderDragonEntity.class, MobEntity.SpawnEnvironment.ON_GROUND);
+        ENVIRONMENTS.put(WitherEntity.class, MobEntity.SpawnEnvironment.ON_GROUND);
+        ENVIRONMENTS.put(BlazeEntity.class, MobEntity.SpawnEnvironment.ON_GROUND);
+        ENVIRONMENTS.put(CaveSpiderEntity.class, MobEntity.SpawnEnvironment.ON_GROUND);
+        ENVIRONMENTS.put(CreeperEntity.class, MobEntity.SpawnEnvironment.ON_GROUND);
+        ENVIRONMENTS.put(EndermanEntity.class, MobEntity.SpawnEnvironment.ON_GROUND);
+        ENVIRONMENTS.put(EndermiteEntity.class, MobEntity.SpawnEnvironment.ON_GROUND);
+        ENVIRONMENTS.put(GhastEntity.class, MobEntity.SpawnEnvironment.ON_GROUND);
+        ENVIRONMENTS.put(GiantEntity.class, MobEntity.SpawnEnvironment.ON_GROUND);
+        ENVIRONMENTS.put(GuardianEntity.class, MobEntity.SpawnEnvironment.IN_WATER);
+        ENVIRONMENTS.put(MagmaCubeEntity.class, MobEntity.SpawnEnvironment.ON_GROUND);
+        ENVIRONMENTS.put(ZombiePigmanEntity.class, MobEntity.SpawnEnvironment.ON_GROUND);
+        ENVIRONMENTS.put(SilverfishEntity.class, MobEntity.SpawnEnvironment.ON_GROUND);
+        ENVIRONMENTS.put(SkeletonEntity.class, MobEntity.SpawnEnvironment.ON_GROUND);
+        ENVIRONMENTS.put(SlimeEntity.class, MobEntity.SpawnEnvironment.ON_GROUND);
+        ENVIRONMENTS.put(SpiderEntity.class, MobEntity.SpawnEnvironment.ON_GROUND);
+        ENVIRONMENTS.put(WitchEntity.class, MobEntity.SpawnEnvironment.ON_GROUND);
+        ENVIRONMENTS.put(ZombieEntity.class, MobEntity.SpawnEnvironment.ON_GROUND);
     }
 }
 

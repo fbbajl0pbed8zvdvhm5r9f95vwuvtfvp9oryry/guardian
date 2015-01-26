@@ -7,127 +7,131 @@ import net.minecraft.client.render.model.Model;
 import net.minecraft.client.render.platform.GLX;
 import net.minecraft.client.render.platform.GlStateManager;
 import net.minecraft.client.render.vertex.BufferBuilder;
+import net.minecraft.client.render.vertex.DefaultVertexFormat;
 import net.minecraft.client.render.vertex.Tesselator;
 import net.minecraft.entity.Entity;
 import net.minecraft.entity.decoration.DecorationEntity;
 import net.minecraft.entity.living.mob.MobEntity;
 
 @Environment(EnvType.CLIENT)
-public abstract class MobRenderer extends LivingEntityRenderer {
-    public MobRenderer(EntityRenderDispatcher var1, Model var2, float var3) {
-        super(var1, var2, var3);
+public abstract class MobRenderer<T extends MobEntity> extends LivingEntityRenderer<T> {
+    public MobRenderer(EntityRenderDispatcher entityRenderDispatcher, Model model, float f) {
+        super(entityRenderDispatcher, model, f);
     }
 
-    protected boolean shouldRenderNameTag(MobEntity var1) {
-        return super.shouldRenderNameTag(var1) && (var1.shouldShowNameTag() || var1.hasCustomName() && var1 == this.dispatcher.targetEntity);
+    protected boolean shouldRenderNameTag(T mobEntity) {
+        return super.shouldRenderNameTag(mobEntity)
+            && (mobEntity.shouldShowNameTag() || mobEntity.hasCustomName() && mobEntity == this.dispatcher.targetEntity);
     }
 
-    public boolean shouldRender(MobEntity var1, Culler var2, double var3, double var5, double var7) {
-        if (super.shouldRender(var1, var2, var3, var5, var7)) {
+    public boolean shouldRender(T mobEntity, Culler culler, double d, double e, double f) {
+        if (super.shouldRender(mobEntity, culler, d, e, f)) {
             return true;
-        } else if (var1.isLeashed() && var1.getLeashHolder() != null) {
-            Entity var9 = var1.getLeashHolder();
-            return var2.isVisible(var9.getShape());
+        } else if (mobEntity.isLeashed() && mobEntity.getLeashHolder() != null) {
+            Entity entity = mobEntity.getLeashHolder();
+            return culler.isVisible(entity.getShape());
         } else {
             return false;
         }
     }
 
-    public void render(MobEntity var1, double var2, double var4, double var6, float var8, float var9) {
-        super.render(var1, var2, var4, var6, var8, var9);
-        this.renderRiders(var1, var2, var4, var6, var8, var9);
+    public void render(T mobEntity, double d, double e, double f, float g, float h) {
+        super.render(mobEntity, d, e, f, g, h);
+        this.renderRiders(mobEntity, d, e, f, g, h);
     }
 
-    public void setLightColor(MobEntity var1, float var2) {
-        int var3 = var1.getLightLevel(var2);
-        int var4 = var3 % 65536;
-        int var5 = var3 / 65536;
-        GLX.multiTexCoord2f(GLX.GL_TEXTURE1, var4 / 1.0F, var5 / 1.0F);
+    public void setLightColor(T mobEntity, float f) {
+        int i = mobEntity.getLightLevel(f);
+        int j = i % 65536;
+        int k = i / 65536;
+        GLX.multiTexCoord2f(GLX.GL_TEXTURE1, j / 1.0F, k / 1.0F);
     }
 
-    private double lerp(double var1, double var3, double var5) {
-        return var1 + (var3 - var1) * var5;
+    private double lerp(double d, double e, double f) {
+        return d + (e - d) * f;
     }
 
-    protected void renderRiders(MobEntity var1, double var2, double var4, double var6, float var8, float var9) {
-        Entity var10 = var1.getLeashHolder();
-        if (var10 != null) {
-            var4 -= (1.6 - var1.height) * 0.5;
-            Tesselator var11 = Tesselator.getInstance();
-            BufferBuilder var12 = var11.getBuffer();
-            double var13 = this.lerp(var10.lastYaw, var10.yaw, var9 * 0.5F) * (float) (Math.PI / 180.0);
-            double var15 = this.lerp(var10.lastPitch, var10.pitch, var9 * 0.5F) * (float) (Math.PI / 180.0);
-            double var17 = Math.cos(var13);
-            double var19 = Math.sin(var13);
-            double var21 = Math.sin(var15);
-            if (var10 instanceof DecorationEntity) {
-                var17 = 0.0;
-                var19 = 0.0;
-                var21 = -1.0;
+    protected void renderRiders(T mobEntity, double d, double e, double f, float g, float h) {
+        Entity entity = mobEntity.getLeashHolder();
+        if (entity != null) {
+            e -= (1.6 - mobEntity.height) * 0.5;
+            Tesselator tesselator = Tesselator.getInstance();
+            BufferBuilder bufferBuilder = tesselator.getBuffer();
+            double i = this.lerp(entity.lastYaw, entity.yaw, h * 0.5F) * (float) (Math.PI / 180.0);
+            double j = this.lerp(entity.lastPitch, entity.pitch, h * 0.5F) * (float) (Math.PI / 180.0);
+            double k = Math.cos(i);
+            double l = Math.sin(i);
+            double m = Math.sin(j);
+            if (entity instanceof DecorationEntity) {
+                k = 0.0;
+                l = 0.0;
+                m = -1.0;
             }
 
-            double var23 = Math.cos(var15);
-            double var25 = this.lerp(var10.lastX, var10.x, var9) - var17 * 0.7 - var19 * 0.5 * var23;
-            double var27 = this.lerp(var10.lastY + var10.getEyeHeight() * 0.7, var10.y + var10.getEyeHeight() * 0.7, var9) - var21 * 0.5 - 0.25;
-            double var29 = this.lerp(var10.lastZ, var10.z, var9) - var19 * 0.7 + var17 * 0.5 * var23;
-            double var31 = this.lerp(var1.lastBodyYaw, var1.bodyYaw, var9) * (float) (Math.PI / 180.0) + (Math.PI / 2);
-            var17 = Math.cos(var31) * var1.width * 0.4;
-            var19 = Math.sin(var31) * var1.width * 0.4;
-            double var33 = this.lerp(var1.lastX, var1.x, var9) + var17;
-            double var35 = this.lerp(var1.lastY, var1.y, var9);
-            double var37 = this.lerp(var1.lastZ, var1.z, var9) + var19;
-            var2 += var17;
-            var6 += var19;
-            double var39 = (float)(var25 - var33);
-            double var41 = (float)(var27 - var35);
-            double var43 = (float)(var29 - var37);
+            double n = Math.cos(j);
+            double o = this.lerp(entity.lastX, entity.x, h) - k * 0.7 - l * 0.5 * n;
+            double p = this.lerp(entity.lastY + entity.getEyeHeight() * 0.7, entity.y + entity.getEyeHeight() * 0.7, h) - m * 0.5 - 0.25;
+            double q = this.lerp(entity.lastZ, entity.z, h) - l * 0.7 + k * 0.5 * n;
+            double r = this.lerp(mobEntity.lastBodyYaw, mobEntity.bodyYaw, h) * (float) (Math.PI / 180.0) + (Math.PI / 2);
+            k = Math.cos(r) * mobEntity.width * 0.4;
+            l = Math.sin(r) * mobEntity.width * 0.4;
+            double s = this.lerp(mobEntity.lastX, mobEntity.x, h) + k;
+            double t = this.lerp(mobEntity.lastY, mobEntity.y, h);
+            double u = this.lerp(mobEntity.lastZ, mobEntity.z, h) + l;
+            d += k;
+            f += l;
+            double v = (float)(o - s);
+            double w = (float)(p - t);
+            double x = (float)(q - u);
             GlStateManager.disableTexture();
             GlStateManager.disableLighting();
             GlStateManager.disableCull();
-            byte var45 = 24;
-            double var46 = 0.025;
-            var12.begin(5);
+            int y = 24;
+            double z = 0.025;
+            bufferBuilder.begin(5, DefaultVertexFormat.POSITION_COLOR);
 
-            for (int var48 = 0; var48 <= 24; var48++) {
-                if (var48 % 2 == 0) {
-                    var12.color(0.5F, 0.4F, 0.3F, 1.0F);
-                } else {
-                    var12.color(0.35F, 0.28F, 0.21000001F, 1.0F);
+            for (int ab = 0; ab <= 24; ab++) {
+                float bb = 0.5F;
+                float cb = 0.4F;
+                float db = 0.3F;
+                if (ab % 2 == 0) {
+                    bb *= 0.7F;
+                    cb *= 0.7F;
+                    db *= 0.7F;
                 }
 
-                float var49 = var48 / 24.0F;
-                var12.vertex(
-                    var2 + var39 * var49 + 0.0, var4 + var41 * (var49 * var49 + var49) * 0.5 + ((24.0F - var48) / 18.0F + 0.125F), var6 + var43 * var49
-                );
-                var12.vertex(
-                    var2 + var39 * var49 + 0.025,
-                    var4 + var41 * (var49 * var49 + var49) * 0.5 + ((24.0F - var48) / 18.0F + 0.125F) + 0.025,
-                    var6 + var43 * var49
-                );
+                float eb = ab / 24.0F;
+                bufferBuilder.vertex(d + v * eb + 0.0, e + w * (eb * eb + eb) * 0.5 + ((24.0F - ab) / 18.0F + 0.125F), f + x * eb)
+                    .color(bb, cb, db, 1.0F)
+                    .nextVertex();
+                bufferBuilder.vertex(d + v * eb + 0.025, e + w * (eb * eb + eb) * 0.5 + ((24.0F - ab) / 18.0F + 0.125F) + 0.025, f + x * eb)
+                    .color(bb, cb, db, 1.0F)
+                    .nextVertex();
             }
 
-            var11.end();
-            var12.begin(5);
+            tesselator.end();
+            bufferBuilder.begin(5, DefaultVertexFormat.POSITION_COLOR);
 
-            for (int var55 = 0; var55 <= 24; var55++) {
-                if (var55 % 2 == 0) {
-                    var12.color(0.5F, 0.4F, 0.3F, 1.0F);
-                } else {
-                    var12.color(0.35F, 0.28F, 0.21000001F, 1.0F);
+            for (int fb = 0; fb <= 24; fb++) {
+                float gb = 0.5F;
+                float hb = 0.4F;
+                float ib = 0.3F;
+                if (fb % 2 == 0) {
+                    gb *= 0.7F;
+                    hb *= 0.7F;
+                    ib *= 0.7F;
                 }
 
-                float var56 = var55 / 24.0F;
-                var12.vertex(
-                    var2 + var39 * var56 + 0.0, var4 + var41 * (var56 * var56 + var56) * 0.5 + ((24.0F - var55) / 18.0F + 0.125F) + 0.025, var6 + var43 * var56
-                );
-                var12.vertex(
-                    var2 + var39 * var56 + 0.025,
-                    var4 + var41 * (var56 * var56 + var56) * 0.5 + ((24.0F - var55) / 18.0F + 0.125F),
-                    var6 + var43 * var56 + 0.025
-                );
+                float jb = fb / 24.0F;
+                bufferBuilder.vertex(d + v * jb + 0.0, e + w * (jb * jb + jb) * 0.5 + ((24.0F - fb) / 18.0F + 0.125F) + 0.025, f + x * jb)
+                    .color(gb, hb, ib, 1.0F)
+                    .nextVertex();
+                bufferBuilder.vertex(d + v * jb + 0.025, e + w * (jb * jb + jb) * 0.5 + ((24.0F - fb) / 18.0F + 0.125F), f + x * jb + 0.025)
+                    .color(gb, hb, ib, 1.0F)
+                    .nextVertex();
             }
 
-            var11.end();
+            tesselator.end();
             GlStateManager.enableLighting();
             GlStateManager.enableTexture();
             GlStateManager.enableCull();

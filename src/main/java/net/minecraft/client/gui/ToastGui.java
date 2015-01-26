@@ -24,24 +24,24 @@ public class ToastGui extends GuiElement {
     private ItemRenderer itemRenderer;
     private boolean tutorial;
 
-    public ToastGui(Minecraft var1) {
-        this.minecraft = var1;
-        this.itemRenderer = var1.getItemRenderer();
+    public ToastGui(Minecraft minecraft) {
+        this.minecraft = minecraft;
+        this.itemRenderer = minecraft.getItemRenderer();
     }
 
-    public void set(AchievementStat var1) {
+    public void set(AchievementStat achievementStat) {
         this.title = I18n.translate("achievement.get");
-        this.description = var1.getDecoratedName().getString();
+        this.description = achievementStat.getDecoratedName().getString();
         this.startTime = Minecraft.getTime();
-        this.achievement = var1;
+        this.achievement = achievementStat;
         this.tutorial = false;
     }
 
-    public void setTutorial(AchievementStat var1) {
-        this.title = var1.getDecoratedName().getString();
-        this.description = var1.getDescription();
+    public void setTutorial(AchievementStat achievementStat) {
+        this.title = achievementStat.getDecoratedName().getString();
+        this.description = achievementStat.getDescription();
         this.startTime = Minecraft.getTime() + 2500L;
-        this.achievement = var1;
+        this.achievement = achievementStat;
         this.tutorial = true;
     }
 
@@ -53,9 +53,9 @@ public class ToastGui extends GuiElement {
         GlStateManager.loadIdentity();
         this.width = this.minecraft.width;
         this.height = this.minecraft.height;
-        Window var1 = new Window(this.minecraft);
-        this.width = var1.getWidth();
-        this.height = var1.getHeight();
+        Window window = new Window(this.minecraft);
+        this.width = window.getWidth();
+        this.height = window.getHeight();
         GlStateManager.clear(256);
         GlStateManager.matrixMode(5889);
         GlStateManager.loadIdentity();
@@ -67,44 +67,44 @@ public class ToastGui extends GuiElement {
 
     public void render() {
         if (this.achievement != null && this.startTime != 0L && Minecraft.getInstance().player != null) {
-            double var1 = (Minecraft.getTime() - this.startTime) / 3000.0;
+            double d = (Minecraft.getTime() - this.startTime) / 3000.0;
             if (!this.tutorial) {
-                if (var1 < 0.0 || var1 > 1.0) {
+                if (d < 0.0 || d > 1.0) {
                     this.startTime = 0L;
                     return;
                 }
-            } else if (var1 > 0.5) {
-                var1 = 0.5;
+            } else if (d > 0.5) {
+                d = 0.5;
             }
 
             this.setupToastsState();
             GlStateManager.disableDepthTest();
             GlStateManager.depthMask(false);
-            double var3 = var1 * 2.0;
-            if (var3 > 1.0) {
-                var3 = 2.0 - var3;
+            double e = d * 2.0;
+            if (e > 1.0) {
+                e = 2.0 - e;
             }
 
-            var3 *= 4.0;
-            var3 = 1.0 - var3;
-            if (var3 < 0.0) {
-                var3 = 0.0;
+            e *= 4.0;
+            e = 1.0 - e;
+            if (e < 0.0) {
+                e = 0.0;
             }
 
-            var3 *= var3;
-            var3 *= var3;
-            int var5 = this.width - 160;
-            int var6 = 0 - (int)(var3 * 36.0);
+            e *= e;
+            e *= e;
+            int i = this.width - 160;
+            int j = 0 - (int)(e * 36.0);
             GlStateManager.color4f(1.0F, 1.0F, 1.0F, 1.0F);
             GlStateManager.enableTexture();
             this.minecraft.getTextureManager().bind(BACKGROUND_LOCATION);
             GlStateManager.disableLighting();
-            this.drawTexture(var5, var6, 96, 202, 160, 32);
+            this.drawTexture(i, j, 96, 202, 160, 32);
             if (this.tutorial) {
-                this.minecraft.textRenderer.splitAndDraw(this.description, var5 + 30, var6 + 7, 120, -1);
+                this.minecraft.textRenderer.splitAndDraw(this.description, i + 30, j + 7, 120, -1);
             } else {
-                this.minecraft.textRenderer.draw(this.title, var5 + 30, var6 + 7, -256);
-                this.minecraft.textRenderer.draw(this.description, var5 + 30, var6 + 18, -1);
+                this.minecraft.textRenderer.draw(this.title, i + 30, j + 7, -256);
+                this.minecraft.textRenderer.draw(this.description, i + 30, j + 18, -1);
             }
 
             Lighting.turnOnGui();
@@ -112,7 +112,7 @@ public class ToastGui extends GuiElement {
             GlStateManager.enableRescaleNormal();
             GlStateManager.enableColorMaterial();
             GlStateManager.enableLighting();
-            this.itemRenderer.renderGuiItem(this.achievement.icon, var5 + 8, var6 + 8);
+            this.itemRenderer.renderGuiItem(this.achievement.icon, i + 8, j + 8);
             GlStateManager.disableLighting();
             GlStateManager.depthMask(true);
             GlStateManager.enableDepthTest();

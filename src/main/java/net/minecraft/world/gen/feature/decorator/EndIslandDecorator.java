@@ -10,18 +10,18 @@ public class EndIslandDecorator extends FeatureDecorator {
     protected Feature pillar = new EndPillarFeature(Blocks.END_STONE);
 
     @Override
-    protected void decorate(Biome var1) {
+    protected void decorate(Biome biome) {
         this.placeVeins();
         if (this.random.nextInt(5) == 0) {
-            int var2 = this.random.nextInt(16) + 8;
-            int var3 = this.random.nextInt(16) + 8;
-            this.pillar.place(this.world, this.random, this.world.getSurfaceHeight(this.pos.add(var2, 0, var3)));
+            int i = this.random.nextInt(16) + 8;
+            int j = this.random.nextInt(16) + 8;
+            this.pillar.place(this.world, this.random, this.world.getSurfaceHeight(this.pos.add(i, 0, j)));
         }
 
         if (this.pos.getX() == 0 && this.pos.getZ() == 0) {
-            EnderDragonEntity var4 = new EnderDragonEntity(this.world);
-            var4.setPositionAndAngles(0.0, 128.0, 0.0, this.random.nextFloat() * 360.0F, 0.0F);
-            this.world.addEntity(var4);
+            EnderDragonEntity enderDragonEntity = new EnderDragonEntity(this.world);
+            enderDragonEntity.setPositionAndAngles(0.0, 128.0, 0.0, this.random.nextFloat() * 360.0F, 0.0F);
+            this.world.addEntity(enderDragonEntity);
         }
     }
 }

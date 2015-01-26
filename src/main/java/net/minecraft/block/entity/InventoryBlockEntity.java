@@ -12,16 +12,16 @@ public abstract class InventoryBlockEntity extends BlockEntity implements MenuPr
     private InventoryLock lock = InventoryLock.NONE;
 
     @Override
-    public void readNbt(NbtCompound var1) {
-        super.readNbt(var1);
-        this.lock = InventoryLock.fromNbt(var1);
+    public void readNbt(NbtCompound nbtCompound) {
+        super.readNbt(nbtCompound);
+        this.lock = InventoryLock.fromNbt(nbtCompound);
     }
 
     @Override
-    public void writeNbt(NbtCompound var1) {
-        super.writeNbt(var1);
+    public void writeNbt(NbtCompound nbtCompound) {
+        super.writeNbt(nbtCompound);
         if (this.lock != null) {
-            this.lock.writeNbt(var1);
+            this.lock.writeNbt(nbtCompound);
         }
     }
 
@@ -36,8 +36,8 @@ public abstract class InventoryBlockEntity extends BlockEntity implements MenuPr
     }
 
     @Override
-    public void setLock(InventoryLock var1) {
-        this.lock = var1;
+    public void setLock(InventoryLock inventoryLock) {
+        this.lock = inventoryLock;
     }
 
     @Override

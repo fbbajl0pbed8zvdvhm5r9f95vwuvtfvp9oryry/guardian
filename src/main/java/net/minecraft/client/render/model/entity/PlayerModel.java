@@ -17,101 +17,101 @@ public class PlayerModel extends HumanoidModel {
     private ModelPart ears;
     private boolean thinArms;
 
-    public PlayerModel(float var1, boolean var2) {
-        super(var1, 0.0F, 64, 64);
-        this.thinArms = var2;
+    public PlayerModel(float f, boolean bl) {
+        super(f, 0.0F, 64, 64);
+        this.thinArms = bl;
         this.ears = new ModelPart(this, 24, 0);
-        this.ears.addBox(-3.0F, -6.0F, -1.0F, 6, 6, 1, var1);
+        this.ears.addBox(-3.0F, -6.0F, -1.0F, 6, 6, 1, f);
         this.cape = new ModelPart(this, 0, 0);
         this.cape.setTextureSize(64, 32);
-        this.cape.addBox(-5.0F, 0.0F, -1.0F, 10, 16, 1, var1);
-        if (var2) {
+        this.cape.addBox(-5.0F, 0.0F, -1.0F, 10, 16, 1, f);
+        if (bl) {
             this.leftArm = new ModelPart(this, 32, 48);
-            this.leftArm.addBox(-1.0F, -2.0F, -2.0F, 3, 12, 4, var1);
+            this.leftArm.addBox(-1.0F, -2.0F, -2.0F, 3, 12, 4, f);
             this.leftArm.setPos(5.0F, 2.5F, 0.0F);
             this.rightArm = new ModelPart(this, 40, 16);
-            this.rightArm.addBox(-2.0F, -2.0F, -2.0F, 3, 12, 4, var1);
+            this.rightArm.addBox(-2.0F, -2.0F, -2.0F, 3, 12, 4, f);
             this.rightArm.setPos(-5.0F, 2.5F, 0.0F);
             this.leftSleeve = new ModelPart(this, 48, 48);
-            this.leftSleeve.addBox(-1.0F, -2.0F, -2.0F, 3, 12, 4, var1 + 0.25F);
+            this.leftSleeve.addBox(-1.0F, -2.0F, -2.0F, 3, 12, 4, f + 0.25F);
             this.leftSleeve.setPos(5.0F, 2.5F, 0.0F);
             this.rightSleeve = new ModelPart(this, 40, 32);
-            this.rightSleeve.addBox(-2.0F, -2.0F, -2.0F, 3, 12, 4, var1 + 0.25F);
+            this.rightSleeve.addBox(-2.0F, -2.0F, -2.0F, 3, 12, 4, f + 0.25F);
             this.rightSleeve.setPos(-5.0F, 2.5F, 10.0F);
         } else {
             this.leftArm = new ModelPart(this, 32, 48);
-            this.leftArm.addBox(-1.0F, -2.0F, -2.0F, 4, 12, 4, var1);
+            this.leftArm.addBox(-1.0F, -2.0F, -2.0F, 4, 12, 4, f);
             this.leftArm.setPos(5.0F, 2.0F, 0.0F);
             this.leftSleeve = new ModelPart(this, 48, 48);
-            this.leftSleeve.addBox(-1.0F, -2.0F, -2.0F, 4, 12, 4, var1 + 0.25F);
+            this.leftSleeve.addBox(-1.0F, -2.0F, -2.0F, 4, 12, 4, f + 0.25F);
             this.leftSleeve.setPos(5.0F, 2.0F, 0.0F);
             this.rightSleeve = new ModelPart(this, 40, 32);
-            this.rightSleeve.addBox(-3.0F, -2.0F, -2.0F, 4, 12, 4, var1 + 0.25F);
+            this.rightSleeve.addBox(-3.0F, -2.0F, -2.0F, 4, 12, 4, f + 0.25F);
             this.rightSleeve.setPos(-5.0F, 2.0F, 10.0F);
         }
 
         this.leftLeg = new ModelPart(this, 16, 48);
-        this.leftLeg.addBox(-2.0F, 0.0F, -2.0F, 4, 12, 4, var1);
+        this.leftLeg.addBox(-2.0F, 0.0F, -2.0F, 4, 12, 4, f);
         this.leftLeg.setPos(1.9F, 12.0F, 0.0F);
         this.leftPants = new ModelPart(this, 0, 48);
-        this.leftPants.addBox(-2.0F, 0.0F, -2.0F, 4, 12, 4, var1 + 0.25F);
+        this.leftPants.addBox(-2.0F, 0.0F, -2.0F, 4, 12, 4, f + 0.25F);
         this.leftPants.setPos(1.9F, 12.0F, 0.0F);
         this.rightPants = new ModelPart(this, 0, 32);
-        this.rightPants.addBox(-2.0F, 0.0F, -2.0F, 4, 12, 4, var1 + 0.25F);
+        this.rightPants.addBox(-2.0F, 0.0F, -2.0F, 4, 12, 4, f + 0.25F);
         this.rightPants.setPos(-1.9F, 12.0F, 0.0F);
         this.jacket = new ModelPart(this, 16, 32);
-        this.jacket.addBox(-4.0F, 0.0F, -2.0F, 8, 12, 4, var1 + 0.25F);
+        this.jacket.addBox(-4.0F, 0.0F, -2.0F, 8, 12, 4, f + 0.25F);
         this.jacket.setPos(0.0F, 0.0F, 0.0F);
     }
 
     @Override
-    public void render(Entity var1, float var2, float var3, float var4, float var5, float var6, float var7) {
-        super.render(var1, var2, var3, var4, var5, var6, var7);
+    public void render(Entity entity, float f, float g, float h, float i, float j, float k) {
+        super.render(entity, f, g, h, i, j, k);
         GlStateManager.pushMatrix();
         if (this.isBaby) {
-            float var8 = 2.0F;
-            GlStateManager.scalef(1.0F / var8, 1.0F / var8, 1.0F / var8);
-            GlStateManager.translatef(0.0F, 24.0F * var7, 0.0F);
-            this.leftPants.render(var7);
-            this.rightPants.render(var7);
-            this.leftSleeve.render(var7);
-            this.rightSleeve.render(var7);
-            this.jacket.render(var7);
+            float l = 2.0F;
+            GlStateManager.scalef(1.0F / l, 1.0F / l, 1.0F / l);
+            GlStateManager.translatef(0.0F, 24.0F * k, 0.0F);
+            this.leftPants.render(k);
+            this.rightPants.render(k);
+            this.leftSleeve.render(k);
+            this.rightSleeve.render(k);
+            this.jacket.render(k);
         } else {
-            if (var1.isSneaking()) {
+            if (entity.isSneaking()) {
                 GlStateManager.translatef(0.0F, 0.2F, 0.0F);
             }
 
-            this.leftPants.render(var7);
-            this.rightPants.render(var7);
-            this.leftSleeve.render(var7);
-            this.rightSleeve.render(var7);
-            this.jacket.render(var7);
+            this.leftPants.render(k);
+            this.rightPants.render(k);
+            this.leftSleeve.render(k);
+            this.rightSleeve.render(k);
+            this.jacket.render(k);
         }
 
         GlStateManager.popMatrix();
     }
 
-    public void renderEars(float var1) {
+    public void renderEars(float f) {
         copyRotation(this.head, this.ears);
         this.ears.x = 0.0F;
         this.ears.y = 0.0F;
-        this.ears.render(var1);
+        this.ears.render(f);
     }
 
-    public void renderCape(float var1) {
-        this.cape.render(var1);
+    public void renderCape(float f) {
+        this.cape.render(f);
     }
 
     @Override
-    public void setupAnimation(float var1, float var2, float var3, float var4, float var5, float var6, Entity var7) {
-        super.setupAnimation(var1, var2, var3, var4, var5, var6, var7);
+    public void setupAnimation(float f, float g, float h, float i, float j, float k, Entity entity) {
+        super.setupAnimation(f, g, h, i, j, k, entity);
         copyRotation(this.leftLeg, this.leftPants);
         copyRotation(this.rightLeg, this.rightPants);
         copyRotation(this.leftArm, this.leftSleeve);
         copyRotation(this.rightArm, this.rightSleeve);
         copyRotation(this.body, this.jacket);
-        if (var7.isSneaking()) {
+        if (entity.isSneaking()) {
             this.cape.y = 2.0F;
         } else {
             this.cape.y = 0.0F;
@@ -129,25 +129,25 @@ public class PlayerModel extends HumanoidModel {
     }
 
     @Override
-    public void setVisible(boolean var1) {
-        super.setVisible(var1);
-        this.leftSleeve.visible = var1;
-        this.rightSleeve.visible = var1;
-        this.leftPants.visible = var1;
-        this.rightPants.visible = var1;
-        this.jacket.visible = var1;
-        this.cape.visible = var1;
-        this.ears.visible = var1;
+    public void setVisible(boolean bl) {
+        super.setVisible(bl);
+        this.leftSleeve.visible = bl;
+        this.rightSleeve.visible = bl;
+        this.leftPants.visible = bl;
+        this.rightPants.visible = bl;
+        this.jacket.visible = bl;
+        this.cape.visible = bl;
+        this.ears.visible = bl;
     }
 
     @Override
-    public void translateRightArm(float var1) {
+    public void translateRightArm(float f) {
         if (this.thinArms) {
             this.rightArm.x++;
-            this.rightArm.transform(var1);
+            this.rightArm.transform(f);
             this.rightArm.x--;
         } else {
-            this.rightArm.transform(var1);
+            this.rightArm.transform(f);
         }
     }
 }

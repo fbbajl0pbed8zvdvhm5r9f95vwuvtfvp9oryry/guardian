@@ -2,34 +2,34 @@ package net.minecraft.util.math;
 
 import com.google.common.base.Objects;
 
-public class Vec3i implements Comparable {
+public class Vec3i implements Comparable<Vec3i> {
     public static final Vec3i ZERO = new Vec3i(0, 0, 0);
     private final int x;
     private final int y;
     private final int z;
 
-    public Vec3i(int var1, int var2, int var3) {
-        this.x = var1;
-        this.y = var2;
-        this.z = var3;
+    public Vec3i(int i, int j, int k) {
+        this.x = i;
+        this.y = j;
+        this.z = k;
     }
 
-    public Vec3i(double var1, double var3, double var5) {
-        this(MathHelper.floor(var1), MathHelper.floor(var3), MathHelper.floor(var5));
+    public Vec3i(double d, double e, double f) {
+        this(MathHelper.floor(d), MathHelper.floor(e), MathHelper.floor(f));
     }
 
     @Override
-    public boolean equals(Object var1) {
-        if (this == var1) {
+    public boolean equals(Object object) {
+        if (this == object) {
             return true;
-        } else if (!(var1 instanceof Vec3i)) {
+        } else if (!(object instanceof Vec3i)) {
             return false;
         } else {
-            Vec3i var2 = (Vec3i)var1;
-            if (this.getX() != var2.getX()) {
+            Vec3i vec3i = (Vec3i)object;
+            if (this.getX() != vec3i.getX()) {
                 return false;
             } else {
-                return this.getY() != var2.getY() ? false : this.getZ() == var2.getZ();
+                return this.getY() != vec3i.getY() ? false : this.getZ() == vec3i.getZ();
             }
         }
     }
@@ -39,11 +39,11 @@ public class Vec3i implements Comparable {
         return (this.getY() + this.getZ() * 31) * 31 + this.getX();
     }
 
-    public int compareTo(Vec3i var1) {
-        if (this.getY() == var1.getY()) {
-            return this.getZ() == var1.getZ() ? this.getX() - var1.getX() : this.getZ() - var1.getZ();
+    public int compareTo(Vec3i vec3i) {
+        if (this.getY() == vec3i.getY()) {
+            return this.getZ() == vec3i.getZ() ? this.getX() - vec3i.getX() : this.getZ() - vec3i.getZ();
         } else {
-            return this.getY() - var1.getY();
+            return this.getY() - vec3i.getY();
         }
     }
 
@@ -59,30 +59,30 @@ public class Vec3i implements Comparable {
         return this.z;
     }
 
-    public Vec3i cross(Vec3i var1) {
+    public Vec3i cross(Vec3i vec3i) {
         return new Vec3i(
-            this.getY() * var1.getZ() - this.getZ() * var1.getY(),
-            this.getZ() * var1.getX() - this.getX() * var1.getZ(),
-            this.getX() * var1.getY() - this.getY() * var1.getX()
+            this.getY() * vec3i.getZ() - this.getZ() * vec3i.getY(),
+            this.getZ() * vec3i.getX() - this.getX() * vec3i.getZ(),
+            this.getX() * vec3i.getY() - this.getY() * vec3i.getX()
         );
     }
 
-    public double squaredDistanceTo(double var1, double var3, double var5) {
-        double var7 = this.getX() - var1;
-        double var9 = this.getY() - var3;
-        double var11 = this.getZ() - var5;
-        return var7 * var7 + var9 * var9 + var11 * var11;
+    public double squaredDistanceTo(double d, double e, double f) {
+        double g = this.getX() - d;
+        double h = this.getY() - e;
+        double i = this.getZ() - f;
+        return g * g + h * h + i * i;
     }
 
-    public double squaredDistanceToCenter(double var1, double var3, double var5) {
-        double var7 = this.getX() + 0.5 - var1;
-        double var9 = this.getY() + 0.5 - var3;
-        double var11 = this.getZ() + 0.5 - var5;
-        return var7 * var7 + var9 * var9 + var11 * var11;
+    public double squaredDistanceToCenter(double d, double e, double f) {
+        double g = this.getX() + 0.5 - d;
+        double h = this.getY() + 0.5 - e;
+        double i = this.getZ() + 0.5 - f;
+        return g * g + h * h + i * i;
     }
 
-    public double squaredDistanceTo(Vec3i var1) {
-        return this.squaredDistanceTo(var1.getX(), var1.getY(), var1.getZ());
+    public double squaredDistanceTo(Vec3i vec3i) {
+        return this.squaredDistanceTo(vec3i.getX(), vec3i.getY(), vec3i.getZ());
     }
 
     @Override

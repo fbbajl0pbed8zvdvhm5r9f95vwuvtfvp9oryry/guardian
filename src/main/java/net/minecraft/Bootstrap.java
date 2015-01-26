@@ -1,16 +1,58 @@
 package net.minecraft;
 
+import com.mojang.authlib.GameProfile;
 import java.io.PrintStream;
+import java.util.Random;
 import net.fabricmc.api.EnvType;
 import net.fabricmc.api.Environment;
 import net.minecraft.block.Block;
 import net.minecraft.block.Blocks;
+import net.minecraft.block.CommandBlock;
 import net.minecraft.block.DispenserBlock;
 import net.minecraft.block.FireBlock;
+import net.minecraft.block.LiquidBlock;
+import net.minecraft.block.PumpkinBlock;
+import net.minecraft.block.SkullBlock;
+import net.minecraft.block.TntBlock;
+import net.minecraft.block.dispenser.DispenseBehavior;
+import net.minecraft.block.dispenser.DispenseItemBehavior;
+import net.minecraft.block.dispenser.DispenseProjectileBehavior;
+import net.minecraft.block.entity.BlockEntity;
+import net.minecraft.block.entity.DispenserBlockEntity;
+import net.minecraft.block.entity.SkullBlockEntity;
+import net.minecraft.block.material.Material;
+import net.minecraft.block.state.BlockState;
+import net.minecraft.entity.Dispensable;
+import net.minecraft.entity.Entity;
+import net.minecraft.entity.FireworksEntity;
+import net.minecraft.entity.PrimedTntEntity;
+import net.minecraft.entity.living.LivingEntity;
+import net.minecraft.entity.living.mob.MobEntity;
+import net.minecraft.entity.projectile.ArrowEntity;
+import net.minecraft.entity.projectile.EggEntity;
+import net.minecraft.entity.projectile.ExperienceBottleEntity;
+import net.minecraft.entity.projectile.PotionEntity;
+import net.minecraft.entity.projectile.SmallFireballEntity;
+import net.minecraft.entity.projectile.SnowballEntity;
+import net.minecraft.entity.vehicle.BoatEntity;
+import net.minecraft.item.BlockItem;
+import net.minecraft.item.BucketItem;
+import net.minecraft.item.DyeColor;
+import net.minecraft.item.DyeItem;
 import net.minecraft.item.Item;
+import net.minecraft.item.ItemStack;
 import net.minecraft.item.Items;
+import net.minecraft.item.PotionItem;
+import net.minecraft.item.SpawnEggItem;
+import net.minecraft.nbt.NbtCompound;
+import net.minecraft.nbt.NbtUtils;
 import net.minecraft.stat.Stats;
 import net.minecraft.util.PrintStreamLogger;
+import net.minecraft.util.math.BlockPos;
+import net.minecraft.util.math.Direction;
+import net.minecraft.util.math.IPosition;
+import net.minecraft.world.IBlockSource;
+import net.minecraft.world.World;
 import org.apache.logging.log4j.LogManager;
 import org.apache.logging.log4j.Logger;
 
@@ -24,25 +66,387 @@ public class Bootstrap {
     }
 
     static void registerDispenseBehaviors() {
-        DispenserBlock.BEHAVIORS.put(Items.ARROW, new Bootstrap__10164769());
-        DispenserBlock.BEHAVIORS.put(Items.EGG, new Bootstrap__14030265());
-        DispenserBlock.BEHAVIORS.put(Items.SNOWBALL, new Bootstrap__91057592());
-        DispenserBlock.BEHAVIORS.put(Items.EXPERIENCE_BOTTLE, new Bootstrap__29490797());
-        DispenserBlock.BEHAVIORS.put(Items.POTION, new Bootstrap__45686073());
-        DispenserBlock.BEHAVIORS.put(Items.SPAWN_EGG, new Bootstrap__61132505());
-        DispenserBlock.BEHAVIORS.put(Items.FIREWORKS, new Bootstrap__26924956());
-        DispenserBlock.BEHAVIORS.put(Items.FIRE_CHARGE, new Bootstrap__45763565());
-        DispenserBlock.BEHAVIORS.put(Items.BOAT, new Bootstrap__44668523());
-        Bootstrap__49887269 var0 = new Bootstrap__49887269();
-        DispenserBlock.BEHAVIORS.put(Items.LAVA_BUCKET, var0);
-        DispenserBlock.BEHAVIORS.put(Items.WATER_BUCKET, var0);
-        DispenserBlock.BEHAVIORS.put(Items.BUCKET, new Bootstrap__73665004());
-        DispenserBlock.BEHAVIORS.put(Items.FLINT_AND_STEEL, new Bootstrap__46052348());
-        DispenserBlock.BEHAVIORS.put(Items.DYE, new Bootstrap__28306133());
-        DispenserBlock.BEHAVIORS.put(Item.byBlock(Blocks.TNT), new Bootstrap__83464807());
-        DispenserBlock.BEHAVIORS.put(Items.SKULL, new Bootstrap__76645586());
-        DispenserBlock.BEHAVIORS.put(Item.byBlock(Blocks.PUMPKIN), new Bootstrap__21536869());
-        DispenserBlock.BEHAVIORS.put(Item.byBlock(Blocks.COMMAND_BLOCK), new Bootstrap__64848471());
+        DispenserBlock.BEHAVIORS.put(Items.ARROW, new DispenseProjectileBehavior() {
+            @Override
+            protected Dispensable createProjectile(World world, IPosition iPosition) {
+                ArrowEntity arrowEntity = new ArrowEntity(world, iPosition.getX(), iPosition.getY(), iPosition.getZ());
+                arrowEntity.pickup = 1;
+                return arrowEntity;
+            }
+        });
+        DispenserBlock.BEHAVIORS.put(Items.EGG, new DispenseProjectileBehavior() {
+            @Override
+            protected Dispensable createProjectile(World world, IPosition iPosition) {
+                return new EggEntity(world, iPosition.getX(), iPosition.getY(), iPosition.getZ());
+            }
+        });
+        DispenserBlock.BEHAVIORS.put(Items.SNOWBALL, new DispenseProjectileBehavior() {
+            @Override
+            protected Dispensable createProjectile(World world, IPosition iPosition) {
+                return new SnowballEntity(world, iPosition.getX(), iPosition.getY(), iPosition.getZ());
+            }
+        });
+        DispenserBlock.BEHAVIORS.put(Items.EXPERIENCE_BOTTLE, new DispenseProjectileBehavior() {
+            @Override
+            protected Dispensable createProjectile(World world, IPosition iPosition) {
+                return new ExperienceBottleEntity(world, iPosition.getX(), iPosition.getY(), iPosition.getZ());
+            }
+
+            @Override
+            protected float getVariation() {
+                return super.getVariation() * 0.5F;
+            }
+
+            @Override
+            protected float getForce() {
+                return super.getForce() * 1.25F;
+            }
+        });
+        DispenserBlock.BEHAVIORS.put(Items.POTION, new DispenseBehavior() {
+            private final DispenseItemBehavior fallback = new DispenseItemBehavior();
+
+            @Override
+            public ItemStack dispense(IBlockSource iBlockSource, final ItemStack itemStack) {
+                return PotionItem.isSplashPotion(itemStack.getMetadata()) ? (new DispenseProjectileBehavior() {
+                    @Override
+                    protected Dispensable createProjectile(World world, IPosition iPosition) {
+                        return new PotionEntity(world, iPosition.getX(), iPosition.getY(), iPosition.getZ(), itemStack.copy());
+                    }
+
+                    @Override
+                    protected float getVariation() {
+                        return super.getVariation() * 0.5F;
+                    }
+
+                    @Override
+                    protected float getForce() {
+                        return super.getForce() * 1.25F;
+                    }
+                }).dispense(iBlockSource, itemStack) : this.fallback.dispense(iBlockSource, itemStack);
+            }
+        });
+        DispenserBlock.BEHAVIORS.put(Items.SPAWN_EGG, new DispenseItemBehavior() {
+            @Override
+            public ItemStack dispenseItem(IBlockSource iBlockSource, ItemStack itemStack) {
+                Direction direction = DispenserBlock.getDirection(iBlockSource.getBlockMetadata());
+                double d = iBlockSource.getX() + direction.getOffsetX();
+                double e = iBlockSource.getPos().getY() + 0.2F;
+                double f = iBlockSource.getZ() + direction.getOffsetZ();
+                Entity entity = SpawnEggItem.spawnEntity(iBlockSource.getWorld(), itemStack.getMetadata(), d, e, f);
+                if (entity instanceof LivingEntity && itemStack.hasCustomHoverName()) {
+                    ((MobEntity)entity).setCustomName(itemStack.getHoverName());
+                }
+
+                itemStack.split(1);
+                return itemStack;
+            }
+        });
+        DispenserBlock.BEHAVIORS.put(Items.FIREWORKS, new DispenseItemBehavior() {
+            @Override
+            public ItemStack dispenseItem(IBlockSource iBlockSource, ItemStack itemStack) {
+                Direction direction = DispenserBlock.getDirection(iBlockSource.getBlockMetadata());
+                double d = iBlockSource.getX() + direction.getOffsetX();
+                double e = iBlockSource.getPos().getY() + 0.2F;
+                double f = iBlockSource.getZ() + direction.getOffsetZ();
+                FireworksEntity fireworksEntity = new FireworksEntity(iBlockSource.getWorld(), d, e, f, itemStack);
+                iBlockSource.getWorld().addEntity(fireworksEntity);
+                itemStack.split(1);
+                return itemStack;
+            }
+
+            @Override
+            protected void playSound(IBlockSource iBlockSource) {
+                iBlockSource.getWorld().doEvent(1002, iBlockSource.getPos(), 0);
+            }
+        });
+        DispenserBlock.BEHAVIORS.put(Items.FIRE_CHARGE, new DispenseItemBehavior() {
+            @Override
+            public ItemStack dispenseItem(IBlockSource iBlockSource, ItemStack itemStack) {
+                Direction direction = DispenserBlock.getDirection(iBlockSource.getBlockMetadata());
+                IPosition iPosition = DispenserBlock.getDispensePos(iBlockSource);
+                double d = iPosition.getX() + direction.getOffsetX() * 0.3F;
+                double e = iPosition.getY() + direction.getOffsetY() * 0.3F;
+                double f = iPosition.getZ() + direction.getOffsetZ() * 0.3F;
+                World world = iBlockSource.getWorld();
+                Random random = world.random;
+                double g = random.nextGaussian() * 0.05 + direction.getOffsetX();
+                double h = random.nextGaussian() * 0.05 + direction.getOffsetY();
+                double i = random.nextGaussian() * 0.05 + direction.getOffsetZ();
+                world.addEntity(new SmallFireballEntity(world, d, e, f, g, h, i));
+                itemStack.split(1);
+                return itemStack;
+            }
+
+            @Override
+            protected void playSound(IBlockSource iBlockSource) {
+                iBlockSource.getWorld().doEvent(1009, iBlockSource.getPos(), 0);
+            }
+        });
+        DispenserBlock.BEHAVIORS.put(Items.BOAT, new DispenseItemBehavior() {
+            private final DispenseItemBehavior fallback = new DispenseItemBehavior();
+
+            @Override
+            public ItemStack dispenseItem(IBlockSource iBlockSource, ItemStack itemStack) {
+                Direction direction = DispenserBlock.getDirection(iBlockSource.getBlockMetadata());
+                World world = iBlockSource.getWorld();
+                double d = iBlockSource.getX() + direction.getOffsetX() * 1.125F;
+                double e = iBlockSource.getY() + direction.getOffsetY() * 1.125F;
+                double f = iBlockSource.getZ() + direction.getOffsetZ() * 1.125F;
+                BlockPos blockPos = iBlockSource.getPos().offset(direction);
+                Material material = world.getBlockState(blockPos).getBlock().getMaterial();
+                double g;
+                if (Material.WATER.equals(material)) {
+                    g = 1.0;
+                } else {
+                    if (!Material.AIR.equals(material) || !Material.WATER.equals(world.getBlockState(blockPos.down()).getBlock().getMaterial())) {
+                        return this.fallback.dispense(iBlockSource, itemStack);
+                    }
+
+                    g = 0.0;
+                }
+
+                BoatEntity boatEntity = new BoatEntity(world, d, e + g, f);
+                world.addEntity(boatEntity);
+                itemStack.split(1);
+                return itemStack;
+            }
+
+            @Override
+            protected void playSound(IBlockSource iBlockSource) {
+                iBlockSource.getWorld().doEvent(1000, iBlockSource.getPos(), 0);
+            }
+        });
+        DispenseBehavior dispenseBehavior = new DispenseItemBehavior() {
+            private final DispenseItemBehavior fallback = new DispenseItemBehavior();
+
+            @Override
+            public ItemStack dispenseItem(IBlockSource iBlockSource, ItemStack itemStack) {
+                BucketItem bucketItem = (BucketItem)itemStack.getItem();
+                BlockPos blockPos = iBlockSource.getPos().offset(DispenserBlock.getDirection(iBlockSource.getBlockMetadata()));
+                if (bucketItem.place(iBlockSource.getWorld(), blockPos)) {
+                    itemStack.setItem(Items.BUCKET);
+                    itemStack.size = 1;
+                    return itemStack;
+                } else {
+                    return this.fallback.dispense(iBlockSource, itemStack);
+                }
+            }
+        };
+        DispenserBlock.BEHAVIORS.put(Items.LAVA_BUCKET, dispenseBehavior);
+        DispenserBlock.BEHAVIORS.put(Items.WATER_BUCKET, dispenseBehavior);
+        DispenserBlock.BEHAVIORS.put(Items.BUCKET, new DispenseItemBehavior() {
+            private final DispenseItemBehavior fallback = new DispenseItemBehavior();
+
+            @Override
+            public ItemStack dispenseItem(IBlockSource iBlockSource, ItemStack itemStack) {
+                World world = iBlockSource.getWorld();
+                BlockPos blockPos = iBlockSource.getPos().offset(DispenserBlock.getDirection(iBlockSource.getBlockMetadata()));
+                BlockState blockState = world.getBlockState(blockPos);
+                Block block = blockState.getBlock();
+                Material material = block.getMaterial();
+                Item item;
+                if (Material.WATER.equals(material) && block instanceof LiquidBlock && blockState.get(LiquidBlock.LEVEL) == 0) {
+                    item = Items.WATER_BUCKET;
+                } else {
+                    if (!Material.LAVA.equals(material) || !(block instanceof LiquidBlock) || blockState.get(LiquidBlock.LEVEL) != 0) {
+                        return super.dispenseItem(iBlockSource, itemStack);
+                    }
+
+                    item = Items.LAVA_BUCKET;
+                }
+
+                world.removeBlock(blockPos);
+                if (--itemStack.size == 0) {
+                    itemStack.setItem(item);
+                    itemStack.size = 1;
+                } else if (iBlockSource.<DispenserBlockEntity>getBlockEntity().insertItem(new ItemStack(item)) < 0) {
+                    this.fallback.dispense(iBlockSource, new ItemStack(item));
+                }
+
+                return itemStack;
+            }
+        });
+        DispenserBlock.BEHAVIORS.put(Items.FLINT_AND_STEEL, new DispenseItemBehavior() {
+            private boolean ignited = true;
+
+            @Override
+            protected ItemStack dispenseItem(IBlockSource iBlockSource, ItemStack itemStack) {
+                World world = iBlockSource.getWorld();
+                BlockPos blockPos = iBlockSource.getPos().offset(DispenserBlock.getDirection(iBlockSource.getBlockMetadata()));
+                if (world.isAir(blockPos)) {
+                    world.setBlockState(blockPos, Blocks.FIRE.defaultState());
+                    if (itemStack.takeDamage(1, world.random)) {
+                        itemStack.size = 0;
+                    }
+                } else if (world.getBlockState(blockPos).getBlock() == Blocks.TNT) {
+                    Blocks.TNT.onBroken(world, blockPos, Blocks.TNT.defaultState().set(TntBlock.EXPLODE, true));
+                    world.removeBlock(blockPos);
+                } else {
+                    this.ignited = false;
+                }
+
+                return itemStack;
+            }
+
+            @Override
+            protected void playSound(IBlockSource iBlockSource) {
+                if (this.ignited) {
+                    iBlockSource.getWorld().doEvent(1000, iBlockSource.getPos(), 0);
+                } else {
+                    iBlockSource.getWorld().doEvent(1001, iBlockSource.getPos(), 0);
+                }
+            }
+        });
+        DispenserBlock.BEHAVIORS.put(Items.DYE, new DispenseItemBehavior() {
+            private boolean dyed = true;
+
+            @Override
+            protected ItemStack dispenseItem(IBlockSource iBlockSource, ItemStack itemStack) {
+                if (DyeColor.WHITE == DyeColor.byMetadata(itemStack.getMetadata())) {
+                    World world = iBlockSource.getWorld();
+                    BlockPos blockPos = iBlockSource.getPos().offset(DispenserBlock.getDirection(iBlockSource.getBlockMetadata()));
+                    if (DyeItem.fertilize(itemStack, world, blockPos)) {
+                        if (!world.isClient) {
+                            world.doEvent(2005, blockPos, 0);
+                        }
+                    } else {
+                        this.dyed = false;
+                    }
+
+                    return itemStack;
+                } else {
+                    return super.dispenseItem(iBlockSource, itemStack);
+                }
+            }
+
+            @Override
+            protected void playSound(IBlockSource iBlockSource) {
+                if (this.dyed) {
+                    iBlockSource.getWorld().doEvent(1000, iBlockSource.getPos(), 0);
+                } else {
+                    iBlockSource.getWorld().doEvent(1001, iBlockSource.getPos(), 0);
+                }
+            }
+        });
+        DispenserBlock.BEHAVIORS.put(Item.byBlock(Blocks.TNT), new DispenseItemBehavior() {
+            @Override
+            protected ItemStack dispenseItem(IBlockSource iBlockSource, ItemStack itemStack) {
+                World world = iBlockSource.getWorld();
+                BlockPos blockPos = iBlockSource.getPos().offset(DispenserBlock.getDirection(iBlockSource.getBlockMetadata()));
+                PrimedTntEntity primedTntEntity = new PrimedTntEntity(world, blockPos.getX() + 0.5, blockPos.getY(), blockPos.getZ() + 0.5, null);
+                world.addEntity(primedTntEntity);
+                world.playSound(primedTntEntity, "game.tnt.primed", 1.0F, 1.0F);
+                itemStack.size--;
+                return itemStack;
+            }
+        });
+        DispenserBlock.BEHAVIORS.put(Items.SKULL, new DispenseItemBehavior() {
+            private boolean spawnedWither = true;
+
+            @Override
+            protected ItemStack dispenseItem(IBlockSource iBlockSource, ItemStack itemStack) {
+                World world = iBlockSource.getWorld();
+                Direction direction = DispenserBlock.getDirection(iBlockSource.getBlockMetadata());
+                BlockPos blockPos = iBlockSource.getPos().offset(direction);
+                SkullBlock skullBlock = Blocks.SKULL;
+                if (!world.isAir(blockPos) || !skullBlock.canSpawn(world, blockPos, itemStack)) {
+                    this.spawnedWither = false;
+                } else if (!world.isClient) {
+                    world.setBlockState(blockPos, skullBlock.defaultState().set(SkullBlock.FACING, Direction.UP), 3);
+                    BlockEntity blockEntity = world.getBlockEntity(blockPos);
+                    if (blockEntity instanceof SkullBlockEntity) {
+                        if (itemStack.getMetadata() == 3) {
+                            GameProfile gameProfile = null;
+                            if (itemStack.hasNbt()) {
+                                NbtCompound nbtCompound = itemStack.getNbt();
+                                if (nbtCompound.contains("SkullOwner", 10)) {
+                                    gameProfile = NbtUtils.readProfile(nbtCompound.getCompound("SkullOwner"));
+                                } else if (nbtCompound.contains("SkullOwner", 8)) {
+                                    gameProfile = new GameProfile(null, nbtCompound.getString("SkullOwner"));
+                                }
+                            }
+
+                            ((SkullBlockEntity)blockEntity).setProfile(gameProfile);
+                        } else {
+                            ((SkullBlockEntity)blockEntity).setSkullType(itemStack.getMetadata());
+                        }
+
+                        ((SkullBlockEntity)blockEntity).setRotation(direction.getOpposite().getIdHorizontal() * 4);
+                        Blocks.SKULL.trySpawn(world, blockPos, (SkullBlockEntity)blockEntity);
+                    }
+
+                    itemStack.size--;
+                }
+
+                return itemStack;
+            }
+
+            @Override
+            protected void playSound(IBlockSource iBlockSource) {
+                if (this.spawnedWither) {
+                    iBlockSource.getWorld().doEvent(1000, iBlockSource.getPos(), 0);
+                } else {
+                    iBlockSource.getWorld().doEvent(1001, iBlockSource.getPos(), 0);
+                }
+            }
+        });
+        DispenserBlock.BEHAVIORS.put(Item.byBlock(Blocks.PUMPKIN), new DispenseItemBehavior() {
+            private boolean spawnedGolem = true;
+
+            @Override
+            protected ItemStack dispenseItem(IBlockSource iBlockSource, ItemStack itemStack) {
+                World world = iBlockSource.getWorld();
+                BlockPos blockPos = iBlockSource.getPos().offset(DispenserBlock.getDirection(iBlockSource.getBlockMetadata()));
+                PumpkinBlock pumpkinBlock = (PumpkinBlock)Blocks.PUMPKIN;
+                if (world.isAir(blockPos) && pumpkinBlock.canSpawnGolem(world, blockPos)) {
+                    if (!world.isClient) {
+                        world.setBlockState(blockPos, pumpkinBlock.defaultState(), 3);
+                    }
+
+                    itemStack.size--;
+                } else {
+                    this.spawnedGolem = false;
+                }
+
+                return itemStack;
+            }
+
+            @Override
+            protected void playSound(IBlockSource iBlockSource) {
+                if (this.spawnedGolem) {
+                    iBlockSource.getWorld().doEvent(1000, iBlockSource.getPos(), 0);
+                } else {
+                    iBlockSource.getWorld().doEvent(1001, iBlockSource.getPos(), 0);
+                }
+            }
+        });
+        DispenserBlock.BEHAVIORS.put(Item.byBlock(Blocks.COMMAND_BLOCK), new DispenseItemBehavior() {
+            @Override
+            protected ItemStack dispenseItem(IBlockSource iBlockSource, ItemStack itemStack) {
+                World world = iBlockSource.getWorld();
+                BlockPos blockPos = iBlockSource.getPos().offset(DispenserBlock.getDirection(iBlockSource.getBlockMetadata()));
+                if (world.isAir(blockPos)) {
+                    if (!world.isClient) {
+                        BlockState blockState = Blocks.COMMAND_BLOCK.defaultState().set(CommandBlock.TRIGGERED, false);
+                        world.setBlockState(blockPos, blockState, 3);
+                        BlockItem.setBlockNbt(world, blockPos, itemStack);
+                        world.updateNeighbors(iBlockSource.getPos(), iBlockSource.getBlock());
+                    }
+
+                    itemStack.size--;
+                }
+
+                return itemStack;
+            }
+
+            @Override
+            protected void playSound(IBlockSource iBlockSource) {
+            }
+
+            @Override
+            protected void doWorldEvent(IBlockSource iBlockSource, Direction direction) {
+            }
+        });
     }
 
     public static void init() {
@@ -66,8 +470,8 @@ public class Bootstrap {
     }
 
     @Environment(EnvType.CLIENT)
-    public static void sysout(String var0) {
-        SYSOUT.println(var0);
+    public static void sysout(String string) {
+        SYSOUT.println(string);
     }
 }
 

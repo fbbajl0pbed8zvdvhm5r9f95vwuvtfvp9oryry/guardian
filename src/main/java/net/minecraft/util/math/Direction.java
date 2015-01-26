@@ -1,6 +1,9 @@
 package net.minecraft.util.math;
 
+import com.google.common.base.Predicate;
+import com.google.common.collect.Iterators;
 import com.google.common.collect.Maps;
+import java.util.Iterator;
 import java.util.Map;
 import java.util.Random;
 import net.fabricmc.api.EnvType;
@@ -8,32 +11,32 @@ import net.fabricmc.api.Environment;
 import net.minecraft.util.StringSerializable;
 
 public enum Direction implements StringSerializable {
-    DOWN(0, 1, -1, "down", Direction__AxisDirection.NEGATIVE, Direction__Axis.Y, new Vec3i(0, -1, 0)),
-    UP(1, 0, -1, "up", Direction__AxisDirection.POSITIVE, Direction__Axis.Y, new Vec3i(0, 1, 0)),
-    NORTH(2, 3, 2, "north", Direction__AxisDirection.NEGATIVE, Direction__Axis.Z, new Vec3i(0, 0, -1)),
-    SOUTH(3, 2, 0, "south", Direction__AxisDirection.POSITIVE, Direction__Axis.Z, new Vec3i(0, 0, 1)),
-    WEST(4, 5, 1, "west", Direction__AxisDirection.NEGATIVE, Direction__Axis.X, new Vec3i(-1, 0, 0)),
-    EAST(5, 4, 3, "east", Direction__AxisDirection.POSITIVE, Direction__Axis.X, new Vec3i(1, 0, 0));
+    DOWN(0, 1, -1, "down", Direction.AxisDirection.NEGATIVE, Direction.Axis.Y, new Vec3i(0, -1, 0)),
+    UP(1, 0, -1, "up", Direction.AxisDirection.POSITIVE, Direction.Axis.Y, new Vec3i(0, 1, 0)),
+    NORTH(2, 3, 2, "north", Direction.AxisDirection.NEGATIVE, Direction.Axis.Z, new Vec3i(0, 0, -1)),
+    SOUTH(3, 2, 0, "south", Direction.AxisDirection.POSITIVE, Direction.Axis.Z, new Vec3i(0, 0, 1)),
+    WEST(4, 5, 1, "west", Direction.AxisDirection.NEGATIVE, Direction.Axis.X, new Vec3i(-1, 0, 0)),
+    EAST(5, 4, 3, "east", Direction.AxisDirection.POSITIVE, Direction.Axis.X, new Vec3i(1, 0, 0));
 
     private final int id;
     private final int opposite;
     private final int idHorizontal;
     private final String key;
-    private final Direction__Axis axis;
-    private final Direction__AxisDirection axisDir;
+    private final Direction.Axis axis;
+    private final Direction.AxisDirection axisDir;
     private final Vec3i normal;
     private static final Direction[] ALL = new Direction[6];
     private static final Direction[] BY_ID_HORIZONTAL = new Direction[4];
-    private static final Map BY_KEY = Maps.newHashMap();
+    private static final Map<String, Direction> BY_KEY = Maps.newHashMap();
 
-    Direction(int var3, int var4, int var5, String var6, Direction__AxisDirection var7, Direction__Axis var8, Vec3i var9) {
-        this.id = var3;
-        this.idHorizontal = var5;
-        this.opposite = var4;
-        this.key = var6;
-        this.axis = var8;
-        this.axisDir = var7;
-        this.normal = var9;
+    Direction(int i, int j, int k, String string, Direction.AxisDirection axisDirection, Direction.Axis axis, Vec3i vec3i) {
+        this.id = i;
+        this.idHorizontal = k;
+        this.opposite = j;
+        this.key = string;
+        this.axis = axis;
+        this.axisDir = axisDirection;
+        this.normal = vec3i;
     }
 
     public int getId() {
@@ -44,7 +47,7 @@ public enum Direction implements StringSerializable {
         return this.idHorizontal;
     }
 
-    public Direction__AxisDirection getAxisDirection() {
+    public Direction.AxisDirection getAxisDirection() {
         return this.axisDir;
     }
 
@@ -53,8 +56,8 @@ public enum Direction implements StringSerializable {
     }
 
     @Environment(EnvType.CLIENT)
-    public Direction clockwise(Direction__Axis var1) {
-        switch (var1) {
+    public Direction clockwise(Direction.Axis axis) {
+        switch (axis) {
             case X:
                 if (this != WEST && this != EAST) {
                     return this.clockwiseX();
@@ -74,7 +77,7 @@ public enum Direction implements StringSerializable {
 
                 return this;
             default:
-                throw new IllegalStateException("Unable to get CW facing for axis " + var1);
+                throw new IllegalStateException("Unable to get CW facing for axis " + axis);
         }
     }
 
@@ -144,44 +147,44 @@ public enum Direction implements StringSerializable {
     }
 
     public int getOffsetX() {
-        return this.axis == Direction__Axis.X ? this.axisDir.getOffset() : 0;
+        return this.axis == Direction.Axis.X ? this.axisDir.getOffset() : 0;
     }
 
     public int getOffsetY() {
-        return this.axis == Direction__Axis.Y ? this.axisDir.getOffset() : 0;
+        return this.axis == Direction.Axis.Y ? this.axisDir.getOffset() : 0;
     }
 
     public int getOffsetZ() {
-        return this.axis == Direction__Axis.Z ? this.axisDir.getOffset() : 0;
+        return this.axis == Direction.Axis.Z ? this.axisDir.getOffset() : 0;
     }
 
     public String getKey() {
         return this.key;
     }
 
-    public Direction__Axis getAxis() {
+    public Direction.Axis getAxis() {
         return this.axis;
     }
 
-    public static Direction byId(int var0) {
-        return ALL[MathHelper.abs(var0 % ALL.length)];
+    public static Direction byId(int i) {
+        return ALL[MathHelper.abs(i % ALL.length)];
     }
 
     @Environment(EnvType.CLIENT)
-    public static Direction byKey(String var0) {
-        return var0 == null ? null : (Direction)BY_KEY.get(var0.toLowerCase());
+    public static Direction byKey(String string) {
+        return string == null ? null : BY_KEY.get(string.toLowerCase());
     }
 
-    public static Direction byIdHorizontal(int var0) {
-        return BY_ID_HORIZONTAL[MathHelper.abs(var0 % BY_ID_HORIZONTAL.length)];
+    public static Direction byIdHorizontal(int i) {
+        return BY_ID_HORIZONTAL[MathHelper.abs(i % BY_ID_HORIZONTAL.length)];
     }
 
-    public static Direction byRotation(double var0) {
-        return byIdHorizontal(MathHelper.floor(var0 / 90.0 + 0.5) & 3);
+    public static Direction byRotation(double d) {
+        return byIdHorizontal(MathHelper.floor(d / 90.0 + 0.5) & 3);
     }
 
-    public static Direction pick(Random var0) {
-        return values()[var0.nextInt(values().length)];
+    public static Direction pick(Random random) {
+        return values()[random.nextInt(values().length)];
     }
 
     @Override
@@ -190,19 +193,19 @@ public enum Direction implements StringSerializable {
     }
 
     @Environment(EnvType.CLIENT)
-    public static Direction getNearest(float var0, float var1, float var2) {
-        Direction var3 = NORTH;
-        float var4 = Float.MIN_VALUE;
+    public static Direction getNearest(float f, float g, float h) {
+        Direction direction = NORTH;
+        float i = Float.MIN_VALUE;
 
-        for (Direction var8 : values()) {
-            float var9 = var0 * var8.normal.getX() + var1 * var8.normal.getY() + var2 * var8.normal.getZ();
-            if (var9 > var4) {
-                var4 = var9;
-                var3 = var8;
+        for (Direction direction2 : values()) {
+            float l = f * direction2.normal.getX() + g * direction2.normal.getY() + h * direction2.normal.getZ();
+            if (l > i) {
+                i = l;
+                direction = direction2;
             }
         }
 
-        return var3;
+        return direction;
     }
 
     @Override
@@ -210,14 +213,14 @@ public enum Direction implements StringSerializable {
         return this.key;
     }
 
-    public static Direction of(Direction__AxisDirection var0, Direction__Axis var1) {
-        for (Direction var5 : values()) {
-            if (var5.getAxisDirection() == var0 && var5.getAxis() == var1) {
-                return var5;
+    public static Direction of(Direction.AxisDirection axisDirection, Direction.Axis axis) {
+        for (Direction direction : values()) {
+            if (direction.getAxisDirection() == axisDirection && direction.getAxis() == axis) {
+                return direction;
             }
         }
 
-        throw new IllegalArgumentException("No such direction: " + var0 + " " + var1);
+        throw new IllegalArgumentException("No such direction: " + axisDirection + " " + axis);
     }
 
     @Environment(EnvType.CLIENT)
@@ -226,13 +229,121 @@ public enum Direction implements StringSerializable {
     }
 
     static {
-        for (Direction var3 : values()) {
-            ALL[var3.id] = var3;
-            if (var3.getAxis().isHorizontal()) {
-                BY_ID_HORIZONTAL[var3.idHorizontal] = var3;
+        for (Direction direction : values()) {
+            ALL[direction.id] = direction;
+            if (direction.getAxis().isHorizontal()) {
+                BY_ID_HORIZONTAL[direction.idHorizontal] = direction;
             }
 
-            BY_KEY.put(var3.getKey().toLowerCase(), var3);
+            BY_KEY.put(direction.getKey().toLowerCase(), direction);
+        }
+    }
+
+    public enum Axis implements Predicate<Direction>, StringSerializable {
+        X("x", Direction.Plane.HORIZONTAL),
+        Y("y", Direction.Plane.VERTICAL),
+        Z("z", Direction.Plane.HORIZONTAL);
+
+        private static final Map<String, Direction.Axis> BY_NAME = Maps.newHashMap();
+        private final String name;
+        private final Direction.Plane plane;
+
+        Axis(String string, Direction.Plane plane) {
+            this.name = string;
+            this.plane = plane;
+        }
+
+        @Environment(EnvType.CLIENT)
+        public static Direction.Axis byName(String string) {
+            return string == null ? null : BY_NAME.get(string.toLowerCase());
+        }
+
+        public String getName() {
+            return this.name;
+        }
+
+        public boolean isVertical() {
+            return this.plane == Direction.Plane.VERTICAL;
+        }
+
+        public boolean isHorizontal() {
+            return this.plane == Direction.Plane.HORIZONTAL;
+        }
+
+        @Override
+        public String toString() {
+            return this.name;
+        }
+
+        public boolean apply(Direction direction) {
+            return direction != null && direction.getAxis() == this;
+        }
+
+        public Direction.Plane getPlane() {
+            return this.plane;
+        }
+
+        @Override
+        public String serializeToString() {
+            return this.name;
+        }
+
+        static {
+            for (Direction.Axis axis : values()) {
+                BY_NAME.put(axis.getName().toLowerCase(), axis);
+            }
+        }
+    }
+
+    public enum AxisDirection {
+        POSITIVE(1, "Towards positive"),
+        NEGATIVE(-1, "Towards negative");
+
+        private final int offset;
+        private final String description;
+
+        AxisDirection(int i, String string) {
+            this.offset = i;
+            this.description = string;
+        }
+
+        public int getOffset() {
+            return this.offset;
+        }
+
+        @Override
+        public String toString() {
+            return this.description;
+        }
+    }
+
+    public enum Plane implements Predicate<Direction>, Iterable<Direction> {
+        HORIZONTAL,
+        VERTICAL;
+
+        public Direction[] get() {
+            switch (this) {
+                case HORIZONTAL:
+                    return new Direction[]{Direction.NORTH, Direction.EAST, Direction.SOUTH, Direction.WEST};
+                case VERTICAL:
+                    return new Direction[]{Direction.UP, Direction.DOWN};
+                default:
+                    throw new Error("Someone's been tampering with the universe!");
+            }
+        }
+
+        public Direction pick(Random random) {
+            Direction[] directions = this.get();
+            return directions[random.nextInt(directions.length)];
+        }
+
+        public boolean apply(Direction direction) {
+            return direction != null && direction.getAxis().getPlane() == this;
+        }
+
+        @Override
+        public Iterator<Direction> iterator() {
+            return Iterators.forArray(this.get());
         }
     }
 }

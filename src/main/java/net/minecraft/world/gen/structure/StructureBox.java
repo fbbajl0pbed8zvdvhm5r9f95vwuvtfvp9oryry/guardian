@@ -17,14 +17,14 @@ public class StructureBox {
     public StructureBox() {
     }
 
-    public StructureBox(int[] var1) {
-        if (var1.length == 6) {
-            this.minX = var1[0];
-            this.minY = var1[1];
-            this.minZ = var1[2];
-            this.maxX = var1[3];
-            this.maxY = var1[4];
-            this.maxZ = var1[5];
+    public StructureBox(int[] is) {
+        if (is.length == 6) {
+            this.minX = is[0];
+            this.minY = is[1];
+            this.minZ = is[2];
+            this.maxX = is[3];
+            this.maxY = is[4];
+            this.maxZ = is[5];
         }
     }
 
@@ -32,101 +32,99 @@ public class StructureBox {
         return new StructureBox(Integer.MAX_VALUE, Integer.MAX_VALUE, Integer.MAX_VALUE, Integer.MIN_VALUE, Integer.MIN_VALUE, Integer.MIN_VALUE);
     }
 
-    public static StructureBox orient(int var0, int var1, int var2, int var3, int var4, int var5, int var6, int var7, int var8, Direction var9) {
-        switch (var9) {
+    public static StructureBox orient(int i, int j, int k, int l, int m, int n, int o, int p, int q, Direction direction) {
+        switch (direction) {
             case NORTH:
-                return new StructureBox(var0 + var3, var1 + var4, var2 - var8 + 1 + var5, var0 + var6 - 1 + var3, var1 + var7 - 1 + var4, var2 + var5);
+                return new StructureBox(i + l, j + m, k - q + 1 + n, i + o - 1 + l, j + p - 1 + m, k + n);
             case SOUTH:
-                return new StructureBox(var0 + var3, var1 + var4, var2 + var5, var0 + var6 - 1 + var3, var1 + var7 - 1 + var4, var2 + var8 - 1 + var5);
+                return new StructureBox(i + l, j + m, k + n, i + o - 1 + l, j + p - 1 + m, k + q - 1 + n);
             case WEST:
-                return new StructureBox(var0 - var8 + 1 + var5, var1 + var4, var2 + var3, var0 + var5, var1 + var7 - 1 + var4, var2 + var6 - 1 + var3);
+                return new StructureBox(i - q + 1 + n, j + m, k + l, i + n, j + p - 1 + m, k + o - 1 + l);
             case EAST:
-                return new StructureBox(var0 + var5, var1 + var4, var2 + var3, var0 + var8 - 1 + var5, var1 + var7 - 1 + var4, var2 + var6 - 1 + var3);
+                return new StructureBox(i + n, j + m, k + l, i + q - 1 + n, j + p - 1 + m, k + o - 1 + l);
             default:
-                return new StructureBox(var0 + var3, var1 + var4, var2 + var5, var0 + var6 - 1 + var3, var1 + var7 - 1 + var4, var2 + var8 - 1 + var5);
+                return new StructureBox(i + l, j + m, k + n, i + o - 1 + l, j + p - 1 + m, k + q - 1 + n);
         }
     }
 
-    public static StructureBox of(int var0, int var1, int var2, int var3, int var4, int var5) {
-        return new StructureBox(
-            Math.min(var0, var3), Math.min(var1, var4), Math.min(var2, var5), Math.max(var0, var3), Math.max(var1, var4), Math.max(var2, var5)
-        );
+    public static StructureBox of(int i, int j, int k, int l, int m, int n) {
+        return new StructureBox(Math.min(i, l), Math.min(j, m), Math.min(k, n), Math.max(i, l), Math.max(j, m), Math.max(k, n));
     }
 
-    public StructureBox(StructureBox var1) {
-        this.minX = var1.minX;
-        this.minY = var1.minY;
-        this.minZ = var1.minZ;
-        this.maxX = var1.maxX;
-        this.maxY = var1.maxY;
-        this.maxZ = var1.maxZ;
+    public StructureBox(StructureBox structureBox) {
+        this.minX = structureBox.minX;
+        this.minY = structureBox.minY;
+        this.minZ = structureBox.minZ;
+        this.maxX = structureBox.maxX;
+        this.maxY = structureBox.maxY;
+        this.maxZ = structureBox.maxZ;
     }
 
-    public StructureBox(int var1, int var2, int var3, int var4, int var5, int var6) {
-        this.minX = var1;
-        this.minY = var2;
-        this.minZ = var3;
-        this.maxX = var4;
-        this.maxY = var5;
-        this.maxZ = var6;
+    public StructureBox(int i, int j, int k, int l, int m, int n) {
+        this.minX = i;
+        this.minY = j;
+        this.minZ = k;
+        this.maxX = l;
+        this.maxY = m;
+        this.maxZ = n;
     }
 
-    public StructureBox(Vec3i var1, Vec3i var2) {
-        this.minX = Math.min(var1.getX(), var2.getX());
-        this.minY = Math.min(var1.getY(), var2.getY());
-        this.minZ = Math.min(var1.getZ(), var2.getZ());
-        this.maxX = Math.max(var1.getX(), var2.getX());
-        this.maxY = Math.max(var1.getY(), var2.getY());
-        this.maxZ = Math.max(var1.getZ(), var2.getZ());
+    public StructureBox(Vec3i vec3i, Vec3i vec3i2) {
+        this.minX = Math.min(vec3i.getX(), vec3i2.getX());
+        this.minY = Math.min(vec3i.getY(), vec3i2.getY());
+        this.minZ = Math.min(vec3i.getZ(), vec3i2.getZ());
+        this.maxX = Math.max(vec3i.getX(), vec3i2.getX());
+        this.maxY = Math.max(vec3i.getY(), vec3i2.getY());
+        this.maxZ = Math.max(vec3i.getZ(), vec3i2.getZ());
     }
 
-    public StructureBox(int var1, int var2, int var3, int var4) {
-        this.minX = var1;
-        this.minZ = var2;
-        this.maxX = var3;
-        this.maxZ = var4;
+    public StructureBox(int i, int j, int k, int l) {
+        this.minX = i;
+        this.minZ = j;
+        this.maxX = k;
+        this.maxZ = l;
         this.minY = 1;
         this.maxY = 512;
     }
 
-    public boolean intersects(StructureBox var1) {
-        return this.maxX >= var1.minX
-            && this.minX <= var1.maxX
-            && this.maxZ >= var1.minZ
-            && this.minZ <= var1.maxZ
-            && this.maxY >= var1.minY
-            && this.minY <= var1.maxY;
+    public boolean intersects(StructureBox structureBox) {
+        return this.maxX >= structureBox.minX
+            && this.minX <= structureBox.maxX
+            && this.maxZ >= structureBox.minZ
+            && this.minZ <= structureBox.maxZ
+            && this.maxY >= structureBox.minY
+            && this.minY <= structureBox.maxY;
     }
 
-    public boolean intersects(int var1, int var2, int var3, int var4) {
-        return this.maxX >= var1 && this.minX <= var3 && this.maxZ >= var2 && this.minZ <= var4;
+    public boolean intersects(int i, int j, int k, int l) {
+        return this.maxX >= i && this.minX <= k && this.maxZ >= j && this.minZ <= l;
     }
 
-    public void union(StructureBox var1) {
-        this.minX = Math.min(this.minX, var1.minX);
-        this.minY = Math.min(this.minY, var1.minY);
-        this.minZ = Math.min(this.minZ, var1.minZ);
-        this.maxX = Math.max(this.maxX, var1.maxX);
-        this.maxY = Math.max(this.maxY, var1.maxY);
-        this.maxZ = Math.max(this.maxZ, var1.maxZ);
+    public void union(StructureBox structureBox) {
+        this.minX = Math.min(this.minX, structureBox.minX);
+        this.minY = Math.min(this.minY, structureBox.minY);
+        this.minZ = Math.min(this.minZ, structureBox.minZ);
+        this.maxX = Math.max(this.maxX, structureBox.maxX);
+        this.maxY = Math.max(this.maxY, structureBox.maxY);
+        this.maxZ = Math.max(this.maxZ, structureBox.maxZ);
     }
 
-    public void move(int var1, int var2, int var3) {
-        this.minX += var1;
-        this.minY += var2;
-        this.minZ += var3;
-        this.maxX += var1;
-        this.maxY += var2;
-        this.maxZ += var3;
+    public void move(int i, int j, int k) {
+        this.minX += i;
+        this.minY += j;
+        this.minZ += k;
+        this.maxX += i;
+        this.maxY += j;
+        this.maxZ += k;
     }
 
-    public boolean contains(Vec3i var1) {
-        return var1.getX() >= this.minX
-            && var1.getX() <= this.maxX
-            && var1.getZ() >= this.minZ
-            && var1.getZ() <= this.maxZ
-            && var1.getY() >= this.minY
-            && var1.getY() <= this.maxY;
+    public boolean contains(Vec3i vec3i) {
+        return vec3i.getX() >= this.minX
+            && vec3i.getX() <= this.maxX
+            && vec3i.getZ() >= this.minZ
+            && vec3i.getZ() <= this.maxZ
+            && vec3i.getY() >= this.minY
+            && vec3i.getY() <= this.maxY;
     }
 
     public Vec3i getDiagonal() {

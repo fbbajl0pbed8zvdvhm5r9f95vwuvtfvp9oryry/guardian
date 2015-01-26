@@ -1,16 +1,16 @@
 package net.minecraft.text;
 
 public class TranslationException extends IllegalArgumentException {
-    public TranslationException(TranslatableText var1, String var2) {
-        super(String.format("Error parsing: %s: %s", var1, var2));
+    public TranslationException(TranslatableText translatableText, String string) {
+        super(String.format("Error parsing: %s: %s", translatableText, string));
     }
 
-    public TranslationException(TranslatableText var1, int var2) {
-        super(String.format("Invalid index %d requested for %s", var2, var1));
+    public TranslationException(TranslatableText translatableText, int i) {
+        super(String.format("Invalid index %d requested for %s", i, translatableText));
     }
 
-    public TranslationException(TranslatableText var1, Throwable var2) {
-        super(String.format("Error while parsing: %s", var1), var2);
+    public TranslationException(TranslatableText translatableText, Throwable throwable) {
+        super(String.format("Error while parsing: %s", translatableText), throwable);
     }
 }
 

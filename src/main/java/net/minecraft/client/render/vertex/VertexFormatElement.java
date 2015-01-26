@@ -8,33 +8,33 @@ import org.apache.logging.log4j.Logger;
 @Environment(EnvType.CLIENT)
 public class VertexFormatElement {
     private static final Logger LOGGER = LogManager.getLogger();
-    private final VertexFormatElement__Type type;
-    private final VertexFormatElement__Usage usage;
+    private final VertexFormatElement.Type type;
+    private final VertexFormatElement.Usage usage;
     private int index;
     private int count;
 
-    public VertexFormatElement(int var1, VertexFormatElement__Type var2, VertexFormatElement__Usage var3, int var4) {
-        if (!this.supportsUsage(var1, var3)) {
+    public VertexFormatElement(int i, VertexFormatElement.Type type, VertexFormatElement.Usage usage, int j) {
+        if (!this.supportsUsage(i, usage)) {
             LOGGER.warn("Multiple vertex elements of the same type other than UVs are not supported. Forcing type to UV.");
-            this.usage = VertexFormatElement__Usage.UV;
+            this.usage = VertexFormatElement.Usage.UV;
         } else {
-            this.usage = var3;
+            this.usage = usage;
         }
 
-        this.type = var2;
-        this.index = var1;
-        this.count = var4;
+        this.type = type;
+        this.index = i;
+        this.count = j;
     }
 
-    private final boolean supportsUsage(int var1, VertexFormatElement__Usage var2) {
-        return var1 == 0 || var2 == VertexFormatElement__Usage.UV;
+    private final boolean supportsUsage(int i, VertexFormatElement.Usage usage) {
+        return i == 0 || usage == VertexFormatElement.Usage.UV;
     }
 
-    public final VertexFormatElement__Type getType() {
+    public final VertexFormatElement.Type getType() {
         return this.type;
     }
 
-    public final VertexFormatElement__Usage getUsage() {
+    public final VertexFormatElement.Usage getUsage() {
         return this.usage;
     }
 
@@ -56,23 +56,23 @@ public class VertexFormatElement {
     }
 
     public final boolean isPosition() {
-        return this.usage == VertexFormatElement__Usage.POSITION;
+        return this.usage == VertexFormatElement.Usage.POSITION;
     }
 
     @Override
-    public boolean equals(Object var1) {
-        if (this == var1) {
+    public boolean equals(Object object) {
+        if (this == object) {
             return true;
         }
 
-        if (var1 != null && this.getClass() == var1.getClass()) {
-            VertexFormatElement var2 = (VertexFormatElement)var1;
-            if (this.count != var2.count) {
+        if (object != null && this.getClass() == object.getClass()) {
+            VertexFormatElement vertexFormatElement = (VertexFormatElement)object;
+            if (this.count != vertexFormatElement.count) {
                 return false;
-            } else if (this.index != var2.index) {
+            } else if (this.index != vertexFormatElement.index) {
                 return false;
             } else {
-                return this.type != var2.type ? false : this.usage == var2.usage;
+                return this.type != vertexFormatElement.type ? false : this.usage == vertexFormatElement.usage;
             }
         } else {
             return false;
@@ -81,10 +81,64 @@ public class VertexFormatElement {
 
     @Override
     public int hashCode() {
-        int var1 = this.type.hashCode();
-        var1 = 31 * var1 + this.usage.hashCode();
-        var1 = 31 * var1 + this.index;
-        return 31 * var1 + this.count;
+        int i = this.type.hashCode();
+        i = 31 * i + this.usage.hashCode();
+        i = 31 * i + this.index;
+        return 31 * i + this.count;
+    }
+
+    @Environment(EnvType.CLIENT)
+    public enum Type {
+        FLOAT(4, "Float", 5126),
+        UBYTE(1, "Unsigned Byte", 5121),
+        BYTE(1, "Byte", 5120),
+        USHORT(2, "Unsigned Short", 5123),
+        SHORT(2, "Short", 5122),
+        UINT(4, "Unsigned Int", 5125),
+        INT(4, "Int", 5124);
+
+        private final int size;
+        private final String name;
+        private final int glCode;
+
+        Type(int i, String string, int j) {
+            this.size = i;
+            this.name = string;
+            this.glCode = j;
+        }
+
+        public int getSize() {
+            return this.size;
+        }
+
+        public String getName() {
+            return this.name;
+        }
+
+        public int getGlCode() {
+            return this.glCode;
+        }
+    }
+
+    @Environment(EnvType.CLIENT)
+    public enum Usage {
+        POSITION("Position"),
+        NORMAL("Normal"),
+        COLOR("Vertex Color"),
+        UV("UV"),
+        MATRIX("Bone Matrix"),
+        BLEND_WEIGHT("Blend Weight"),
+        PADDING("Padding");
+
+        private final String name;
+
+        Usage(String string) {
+            this.name = string;
+        }
+
+        public String getName() {
+            return this.name;
+        }
     }
 }
 

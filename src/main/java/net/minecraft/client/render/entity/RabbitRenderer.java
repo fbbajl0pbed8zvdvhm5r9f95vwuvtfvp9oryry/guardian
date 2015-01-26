@@ -8,7 +8,7 @@ import net.minecraft.resource.Identifier;
 import net.minecraft.text.Formatting;
 
 @Environment(EnvType.CLIENT)
-public class RabbitRenderer extends MobRenderer {
+public class RabbitRenderer extends MobRenderer<RabbitEntity> {
     private static final Identifier BROWN_LOCATION = new Identifier("textures/entity/rabbit/brown.png");
     private static final Identifier WHITE_LOCATION = new Identifier("textures/entity/rabbit/white.png");
     private static final Identifier BLACK_LOCATION = new Identifier("textures/entity/rabbit/black.png");
@@ -18,17 +18,17 @@ public class RabbitRenderer extends MobRenderer {
     private static final Identifier TOAST_LOCATION = new Identifier("textures/entity/rabbit/toast.png");
     private static final Identifier CAERBANNOG_LOCATION = new Identifier("textures/entity/rabbit/caerbannog.png");
 
-    public RabbitRenderer(EntityRenderDispatcher var1, Model var2, float var3) {
-        super(var1, var2, var3);
+    public RabbitRenderer(EntityRenderDispatcher entityRenderDispatcher, Model model, float f) {
+        super(entityRenderDispatcher, model, f);
     }
 
-    protected Identifier getTextureLocation(RabbitEntity var1) {
-        String var2 = Formatting.strip(var1.getName());
-        if (var2 != null && var2.equals("Toast")) {
+    protected Identifier getTextureLocation(RabbitEntity rabbitEntity) {
+        String string = Formatting.strip(rabbitEntity.getName());
+        if (string != null && string.equals("Toast")) {
             return TOAST_LOCATION;
         }
 
-        switch (var1.getSkin()) {
+        switch (rabbitEntity.getSkin()) {
             case 0:
             default:
                 return BROWN_LOCATION;

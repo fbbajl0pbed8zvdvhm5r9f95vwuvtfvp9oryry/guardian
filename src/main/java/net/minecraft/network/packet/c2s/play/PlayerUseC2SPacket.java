@@ -1,12 +1,13 @@
 package net.minecraft.network.packet.c2s.play;
 
+import java.io.IOException;
 import net.minecraft.item.ItemStack;
 import net.minecraft.network.PacketByteBuf;
 import net.minecraft.network.packet.Packet;
 import net.minecraft.server.network.handler.ServerPlayPacketHandler;
 import net.minecraft.util.math.BlockPos;
 
-public class PlayerUseC2SPacket implements Packet {
+public class PlayerUseC2SPacket implements Packet<ServerPlayPacketHandler> {
     private static final BlockPos INVALID_POS = new BlockPos(-1, -1, -1);
     private BlockPos pos;
     private int face;
@@ -18,41 +19,41 @@ public class PlayerUseC2SPacket implements Packet {
     public PlayerUseC2SPacket() {
     }
 
-    public PlayerUseC2SPacket(ItemStack var1) {
-        this(INVALID_POS, 255, var1, 0.0F, 0.0F, 0.0F);
+    public PlayerUseC2SPacket(ItemStack itemStack) {
+        this(INVALID_POS, 255, itemStack, 0.0F, 0.0F, 0.0F);
     }
 
-    public PlayerUseC2SPacket(BlockPos var1, int var2, ItemStack var3, float var4, float var5, float var6) {
-        this.pos = var1;
-        this.face = var2;
-        this.itemInHand = var3 != null ? var3.copy() : null;
-        this.faceX = var4;
-        this.faceY = var5;
-        this.faceZ = var6;
-    }
-
-    @Override
-    public void read(PacketByteBuf var1) {
-        this.pos = var1.readBlockPos();
-        this.face = var1.readUnsignedByte();
-        this.itemInHand = var1.readItem();
-        this.faceX = var1.readUnsignedByte() / 16.0F;
-        this.faceY = var1.readUnsignedByte() / 16.0F;
-        this.faceZ = var1.readUnsignedByte() / 16.0F;
+    public PlayerUseC2SPacket(BlockPos blockPos, int i, ItemStack itemStack, float f, float g, float h) {
+        this.pos = blockPos;
+        this.face = i;
+        this.itemInHand = itemStack != null ? itemStack.copy() : null;
+        this.faceX = f;
+        this.faceY = g;
+        this.faceZ = h;
     }
 
     @Override
-    public void write(PacketByteBuf var1) {
-        var1.writeBlockPos(this.pos);
-        var1.writeByte(this.face);
-        var1.writeItem(this.itemInHand);
-        var1.writeByte((int)(this.faceX * 16.0F));
-        var1.writeByte((int)(this.faceY * 16.0F));
-        var1.writeByte((int)(this.faceZ * 16.0F));
+    public void read(PacketByteBuf packetByteBuf) throws IOException {
+        this.pos = packetByteBuf.readBlockPos();
+        this.face = packetByteBuf.readUnsignedByte();
+        this.itemInHand = packetByteBuf.readItem();
+        this.faceX = packetByteBuf.readUnsignedByte() / 16.0F;
+        this.faceY = packetByteBuf.readUnsignedByte() / 16.0F;
+        this.faceZ = packetByteBuf.readUnsignedByte() / 16.0F;
     }
 
-    public void handle(ServerPlayPacketHandler var1) {
-        var1.handlePlayerUse(this);
+    @Override
+    public void write(PacketByteBuf packetByteBuf) throws IOException {
+        packetByteBuf.writeBlockPos(this.pos);
+        packetByteBuf.writeByte(this.face);
+        packetByteBuf.writeItem(this.itemInHand);
+        packetByteBuf.writeByte((int)(this.faceX * 16.0F));
+        packetByteBuf.writeByte((int)(this.faceY * 16.0F));
+        packetByteBuf.writeByte((int)(this.faceZ * 16.0F));
+    }
+
+    public void handle(ServerPlayPacketHandler serverPlayPacketHandler) {
+        serverPlayPacketHandler.handlePlayerUse(this);
     }
 
     public BlockPos getPos() {

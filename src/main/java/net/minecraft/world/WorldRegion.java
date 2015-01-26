@@ -10,7 +10,6 @@ import net.minecraft.util.math.BlockPos;
 import net.minecraft.util.math.Direction;
 import net.minecraft.world.biome.Biome;
 import net.minecraft.world.chunk.WorldChunk;
-import net.minecraft.world.chunk.WorldChunk__BlockEntityCreationType;
 import net.minecraft.world.gen.WorldGeneratorType;
 
 public class WorldRegion implements WorldView {
@@ -20,25 +19,25 @@ public class WorldRegion implements WorldView {
     protected boolean empty;
     protected World world;
 
-    public WorldRegion(World var1, BlockPos var2, BlockPos var3, int var4) {
-        this.world = var1;
-        this.chunkX = var2.getX() - var4 >> 4;
-        this.chunkZ = var2.getZ() - var4 >> 4;
-        int var5 = var3.getX() + var4 >> 4;
-        int var6 = var3.getZ() + var4 >> 4;
-        this.chunks = new WorldChunk[var5 - this.chunkX + 1][var6 - this.chunkZ + 1];
+    public WorldRegion(World world, BlockPos blockPos, BlockPos blockPos2, int i) {
+        this.world = world;
+        this.chunkX = blockPos.getX() - i >> 4;
+        this.chunkZ = blockPos.getZ() - i >> 4;
+        int j = blockPos2.getX() + i >> 4;
+        int k = blockPos2.getZ() + i >> 4;
+        this.chunks = new WorldChunk[j - this.chunkX + 1][k - this.chunkZ + 1];
         this.empty = true;
 
-        for (int var7 = this.chunkX; var7 <= var5; var7++) {
-            for (int var8 = this.chunkZ; var8 <= var6; var8++) {
-                this.chunks[var7 - this.chunkX][var8 - this.chunkZ] = var1.getChunkAt(var7, var8);
+        for (int l = this.chunkX; l <= j; l++) {
+            for (int m = this.chunkZ; m <= k; m++) {
+                this.chunks[l - this.chunkX][m - this.chunkZ] = world.getChunkAt(l, m);
             }
         }
 
-        for (int var10 = var2.getX() >> 4; var10 <= var3.getX() >> 4; var10++) {
-            for (int var11 = var2.getZ() >> 4; var11 <= var3.getZ() >> 4; var11++) {
-                WorldChunk var9 = this.chunks[var10 - this.chunkX][var11 - this.chunkZ];
-                if (var9 != null && !var9.isEmpty(var2.getY(), var3.getY())) {
+        for (int n = blockPos.getX() >> 4; n <= blockPos2.getX() >> 4; n++) {
+            for (int o = blockPos.getZ() >> 4; o <= blockPos2.getZ() >> 4; o++) {
+                WorldChunk worldChunk = this.chunks[n - this.chunkX][o - this.chunkZ];
+                if (worldChunk != null && !worldChunk.isEmpty(blockPos.getY(), blockPos2.getY())) {
                     this.empty = false;
                 }
             }
@@ -52,21 +51,21 @@ public class WorldRegion implements WorldView {
     }
 
     @Override
-    public BlockEntity getBlockEntity(BlockPos var1) {
-        int var2 = (var1.getX() >> 4) - this.chunkX;
-        int var3 = (var1.getZ() >> 4) - this.chunkZ;
-        return this.chunks[var2][var3].getBlockEntity(var1, WorldChunk__BlockEntityCreationType.IMMEDIATE);
+    public BlockEntity getBlockEntity(BlockPos blockPos) {
+        int i = (blockPos.getX() >> 4) - this.chunkX;
+        int j = (blockPos.getZ() >> 4) - this.chunkZ;
+        return this.chunks[i][j].getBlockEntity(blockPos, WorldChunk.BlockEntityCreationType.IMMEDIATE);
     }
 
     @Override
-    public BlockState getBlockState(BlockPos var1) {
-        if (var1.getY() >= 0 && var1.getY() < 256) {
-            int var2 = (var1.getX() >> 4) - this.chunkX;
-            int var3 = (var1.getZ() >> 4) - this.chunkZ;
-            if (var2 >= 0 && var2 < this.chunks.length && var3 >= 0 && var3 < this.chunks[var2].length) {
-                WorldChunk var4 = this.chunks[var2][var3];
-                if (var4 != null) {
-                    return var4.getBlockState(var1);
+    public BlockState getBlockState(BlockPos blockPos) {
+        if (blockPos.getY() >= 0 && blockPos.getY() < 256) {
+            int i = (blockPos.getX() >> 4) - this.chunkX;
+            int j = (blockPos.getZ() >> 4) - this.chunkZ;
+            if (i >= 0 && i < this.chunks.length && j >= 0 && j < this.chunks[i].length) {
+                WorldChunk worldChunk = this.chunks[i][j];
+                if (worldChunk != null) {
+                    return worldChunk.getBlockState(blockPos);
                 }
             }
         }
@@ -76,73 +75,73 @@ public class WorldRegion implements WorldView {
 
     @Environment(EnvType.CLIENT)
     @Override
-    public int getLightColor(BlockPos var1, int var2) {
-        int var3 = this.getBrightness(LightType.SKY, var1);
-        int var4 = this.getBrightness(LightType.BLOCK, var1);
-        if (var4 < var2) {
-            var4 = var2;
+    public int getLightColor(BlockPos blockPos, int i) {
+        int j = this.getBrightness(LightType.SKY, blockPos);
+        int k = this.getBrightness(LightType.BLOCK, blockPos);
+        if (k < i) {
+            k = i;
         }
 
-        return var3 << 20 | var4 << 4;
+        return j << 20 | k << 4;
     }
 
     @Environment(EnvType.CLIENT)
     @Override
-    public Biome getBiome(BlockPos var1) {
-        return this.world.getBiome(var1);
+    public Biome getBiome(BlockPos blockPos) {
+        return this.world.getBiome(blockPos);
     }
 
     @Environment(EnvType.CLIENT)
-    private int getBrightness(LightType var1, BlockPos var2) {
-        if (var1 == LightType.SKY && this.world.dimension.hasNoSky()) {
+    private int getBrightness(LightType lightType, BlockPos blockPos) {
+        if (lightType == LightType.SKY && this.world.dimension.hasNoSky()) {
             return 0;
         }
 
-        if (var2.getY() >= 0 && var2.getY() < 256) {
-            if (this.getBlockState(var2).getBlock().usesNeighborLight()) {
-                int var9 = 0;
+        if (blockPos.getY() >= 0 && blockPos.getY() < 256) {
+            if (this.getBlockState(blockPos).getBlock().usesNeighborLight()) {
+                int i = 0;
 
-                for (Direction var7 : Direction.values()) {
-                    int var8 = this.getLight(var1, var2.offset(var7));
-                    if (var8 > var9) {
-                        var9 = var8;
+                for (Direction direction : Direction.values()) {
+                    int l = this.getLight(lightType, blockPos.offset(direction));
+                    if (l > i) {
+                        i = l;
                     }
 
-                    if (var9 >= 15) {
-                        return var9;
+                    if (i >= 15) {
+                        return i;
                     }
                 }
 
-                return var9;
+                return i;
             } else {
-                int var3 = (var2.getX() >> 4) - this.chunkX;
-                int var4 = (var2.getZ() >> 4) - this.chunkZ;
-                return this.chunks[var3][var4].getLight(var1, var2);
+                int m = (blockPos.getX() >> 4) - this.chunkX;
+                int n = (blockPos.getZ() >> 4) - this.chunkZ;
+                return this.chunks[m][n].getLight(lightType, blockPos);
             }
         } else {
-            return var1.defaultValue;
+            return lightType.defaultValue;
         }
     }
 
     @Override
-    public boolean isAir(BlockPos var1) {
-        return this.getBlockState(var1).getBlock().getMaterial() == Material.AIR;
+    public boolean isAir(BlockPos blockPos) {
+        return this.getBlockState(blockPos).getBlock().getMaterial() == Material.AIR;
     }
 
     @Override
-    public int getDirectSignal(BlockPos var1, Direction var2) {
-        BlockState var3 = this.getBlockState(var1);
-        return var3.getBlock().getDirectSignal(this, var1, var3, var2);
+    public int getDirectSignal(BlockPos blockPos, Direction direction) {
+        BlockState blockState = this.getBlockState(blockPos);
+        return blockState.getBlock().getDirectSignal(this, blockPos, blockState, direction);
     }
 
     @Environment(EnvType.CLIENT)
-    public int getLight(LightType var1, BlockPos var2) {
-        if (var2.getY() >= 0 && var2.getY() < 256) {
-            int var3 = (var2.getX() >> 4) - this.chunkX;
-            int var4 = (var2.getZ() >> 4) - this.chunkZ;
-            return this.chunks[var3][var4].getLight(var1, var2);
+    public int getLight(LightType lightType, BlockPos blockPos) {
+        if (blockPos.getY() >= 0 && blockPos.getY() < 256) {
+            int i = (blockPos.getX() >> 4) - this.chunkX;
+            int j = (blockPos.getZ() >> 4) - this.chunkZ;
+            return this.chunks[i][j].getLight(lightType, blockPos);
         } else {
-            return var1.defaultValue;
+            return lightType.defaultValue;
         }
     }
 

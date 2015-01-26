@@ -17,23 +17,23 @@ public class SilverfishModel extends Model {
 
     public SilverfishModel() {
         this.body = new ModelPart[7];
-        float var1 = -3.5F;
+        float f = -3.5F;
 
-        for (int var2 = 0; var2 < this.body.length; var2++) {
-            this.body[var2] = new ModelPart(this, SEGMENT_SIZES[var2][0], SEGMENT_SIZES[var2][1]);
-            this.body[var2]
+        for (int i = 0; i < this.body.length; i++) {
+            this.body[i] = new ModelPart(this, SEGMENT_SIZES[i][0], SEGMENT_SIZES[i][1]);
+            this.body[i]
                 .addBox(
-                    SEGMENT_LOCATIONS[var2][0] * -0.5F,
+                    SEGMENT_LOCATIONS[i][0] * -0.5F,
                     0.0F,
-                    SEGMENT_LOCATIONS[var2][2] * -0.5F,
-                    SEGMENT_LOCATIONS[var2][0],
-                    SEGMENT_LOCATIONS[var2][1],
-                    SEGMENT_LOCATIONS[var2][2]
+                    SEGMENT_LOCATIONS[i][2] * -0.5F,
+                    SEGMENT_LOCATIONS[i][0],
+                    SEGMENT_LOCATIONS[i][1],
+                    SEGMENT_LOCATIONS[i][2]
                 );
-            this.body[var2].setPos(0.0F, 24 - SEGMENT_LOCATIONS[var2][1], var1);
-            this.radii[var2] = var1;
-            if (var2 < this.body.length - 1) {
-                var1 += (SEGMENT_LOCATIONS[var2][2] + SEGMENT_LOCATIONS[var2 + 1][2]) * 0.5F;
+            this.body[i].setPos(0.0F, 24 - SEGMENT_LOCATIONS[i][1], f);
+            this.radii[i] = f;
+            if (i < this.body.length - 1) {
+                f += (SEGMENT_LOCATIONS[i][2] + SEGMENT_LOCATIONS[i + 1][2]) * 0.5F;
             }
         }
 
@@ -50,23 +50,23 @@ public class SilverfishModel extends Model {
     }
 
     @Override
-    public void render(Entity var1, float var2, float var3, float var4, float var5, float var6, float var7) {
-        this.setupAnimation(var2, var3, var4, var5, var6, var7, var1);
+    public void render(Entity entity, float f, float g, float h, float i, float j, float k) {
+        this.setupAnimation(f, g, h, i, j, k, entity);
 
-        for (int var8 = 0; var8 < this.body.length; var8++) {
-            this.body[var8].render(var7);
+        for (int l = 0; l < this.body.length; l++) {
+            this.body[l].render(k);
         }
 
-        for (int var9 = 0; var9 < this.scales.length; var9++) {
-            this.scales[var9].render(var7);
+        for (int m = 0; m < this.scales.length; m++) {
+            this.scales[m].render(k);
         }
     }
 
     @Override
-    public void setupAnimation(float var1, float var2, float var3, float var4, float var5, float var6, Entity var7) {
-        for (int var8 = 0; var8 < this.body.length; var8++) {
-            this.body[var8].rotationY = MathHelper.cos(var3 * 0.9F + var8 * 0.15F * (float) Math.PI) * (float) Math.PI * 0.05F * (1 + Math.abs(var8 - 2));
-            this.body[var8].x = MathHelper.sin(var3 * 0.9F + var8 * 0.15F * (float) Math.PI) * (float) Math.PI * 0.2F * Math.abs(var8 - 2);
+    public void setupAnimation(float f, float g, float h, float i, float j, float k, Entity entity) {
+        for (int l = 0; l < this.body.length; l++) {
+            this.body[l].rotationY = MathHelper.cos(h * 0.9F + l * 0.15F * (float) Math.PI) * (float) Math.PI * 0.05F * (1 + Math.abs(l - 2));
+            this.body[l].x = MathHelper.sin(h * 0.9F + l * 0.15F * (float) Math.PI) * (float) Math.PI * 0.2F * Math.abs(l - 2);
         }
 
         this.scales[0].rotationY = this.body[2].rotationY;

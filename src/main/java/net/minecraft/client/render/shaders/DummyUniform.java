@@ -11,56 +11,41 @@ public class DummyUniform extends Uniform {
     }
 
     @Override
-    public void set(float var1) {
+    public void set(float f) {
     }
 
     @Override
-    public void set(float var1, float var2) {
+    public void set(float f, float g) {
     }
 
     @Override
-    public void set(float var1, float var2, float var3) {
+    public void set(float f, float g, float h) {
     }
 
     @Override
-    public void set(float var1, float var2, float var3, float var4) {
+    public void set(float f, float g, float h, float i) {
     }
 
     @Override
-    public void setSafe(float var1, float var2, float var3, float var4) {
+    public void setSafe(float f, float g, float h, float i) {
     }
 
     @Override
-    public void setSafe(int var1, int var2, int var3, int var4) {
+    public void setSafe(int i, int j, int k, int l) {
     }
 
     @Override
-    public void set(float[] var1) {
+    public void set(float[] fs) {
     }
 
     @Override
     public void set(
-        float var1,
-        float var2,
-        float var3,
-        float var4,
-        float var5,
-        float var6,
-        float var7,
-        float var8,
-        float var9,
-        float var10,
-        float var11,
-        float var12,
-        float var13,
-        float var14,
-        float var15,
-        float var16
+        float f, float g, float h, float i, float j, float k, float l, float m, float n, float o, float p, float q, float r, float s, float t, float u
     ) {
     }
 
     @Override
-    public void set(Matrix4f var1) {
+    public void set(Matrix4f matrix4f) {
     }
 }
 

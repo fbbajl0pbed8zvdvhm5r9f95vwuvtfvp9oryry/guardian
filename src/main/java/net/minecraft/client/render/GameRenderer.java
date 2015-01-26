@@ -1,5 +1,6 @@
 package net.minecraft.client.render;
 
+import com.google.common.base.Predicate;
 import com.google.common.base.Predicates;
 import com.google.gson.JsonSyntaxException;
 import java.io.IOException;
@@ -7,6 +8,7 @@ import java.nio.Buffer;
 import java.nio.FloatBuffer;
 import java.util.List;
 import java.util.Random;
+import java.util.concurrent.Callable;
 import net.fabricmc.api.EnvType;
 import net.fabricmc.api.Environment;
 import net.minecraft.block.BedBlock;
@@ -27,12 +29,12 @@ import net.minecraft.client.render.shaders.ProgramManager;
 import net.minecraft.client.render.texture.DynamicTexture;
 import net.minecraft.client.render.texture.TextureAtlas;
 import net.minecraft.client.render.vertex.BufferBuilder;
+import net.minecraft.client.render.vertex.DefaultVertexFormat;
 import net.minecraft.client.render.vertex.Tesselator;
 import net.minecraft.client.render.world.WorldRenderer;
 import net.minecraft.client.resource.manager.ResourceManager;
 import net.minecraft.client.resource.manager.ResourceReloadListener;
 import net.minecraft.client.util.SmoothUtil;
-import net.minecraft.client.world.ClientWorld;
 import net.minecraft.enchantment.EnchantmentHelper;
 import net.minecraft.entity.Entity;
 import net.minecraft.entity.EntityFilter;
@@ -52,14 +54,12 @@ import net.minecraft.util.crash.CrashException;
 import net.minecraft.util.crash.CrashReport;
 import net.minecraft.util.crash.CrashReportCategory;
 import net.minecraft.util.math.BlockPos;
-import net.minecraft.util.math.BlockPos__Mutable;
 import net.minecraft.util.math.Box;
-import net.minecraft.util.math.Direction;
 import net.minecraft.util.math.MathHelper;
 import net.minecraft.util.math.Vec3d;
 import net.minecraft.world.HitResult;
-import net.minecraft.world.HitResult__Type;
-import net.minecraft.world.WorldSettings__GameMode;
+import net.minecraft.world.World;
+import net.minecraft.world.WorldSettings;
 import net.minecraft.world.biome.Biome;
 import org.apache.logging.log4j.LogManager;
 import org.apache.logging.log4j.Logger;
@@ -154,23 +154,23 @@ public class GameRenderer implements ResourceReloadListener {
     private boolean shadersEnabled = false;
     private int frameId = 0;
 
-    public GameRenderer(Minecraft var1, ResourceManager var2) {
-        this.minecraft = var1;
-        this.resourceManager = var2;
-        this.itemInHandRenderer = var1.getItemInHandRenderer();
-        this.mapRenderer = new MapRenderer(var1.getTextureManager());
+    public GameRenderer(Minecraft minecraft, ResourceManager resourceManager) {
+        this.minecraft = minecraft;
+        this.resourceManager = resourceManager;
+        this.itemInHandRenderer = minecraft.getItemInHandRenderer();
+        this.mapRenderer = new MapRenderer(minecraft.getTextureManager());
         this.lightmapTexture = new DynamicTexture(16, 16);
-        this.lightMapTextureLocation = var1.getTextureManager().register("lightMap", this.lightmapTexture);
+        this.lightMapTextureLocation = minecraft.getTextureManager().register("lightMap", this.lightmapTexture);
         this.lightMapPixels = this.lightmapTexture.getPixels();
         this.shaderEffect = null;
 
-        for (int var3 = 0; var3 < 32; var3++) {
-            for (int var4 = 0; var4 < 32; var4++) {
-                float var5 = var4 - 16;
-                float var6 = var3 - 16;
-                float var7 = MathHelper.sqrt(var5 * var5 + var6 * var6);
-                this.rainSizeX[var3 << 5 | var4] = -var6 / var7;
-                this.rainSizeZ[var3 << 5 | var4] = var5 / var7;
+        for (int i = 0; i < 32; i++) {
+            for (int j = 0; j < 32; j++) {
+                float f = j - 16;
+                float g = i - 16;
+                float h = MathHelper.sqrt(f * f + g * g);
+                this.rainSizeX[i << 5 | j] = -g / h;
+                this.rainSizeZ[i << 5 | j] = f / h;
             }
         }
     }
@@ -192,18 +192,18 @@ public class GameRenderer implements ResourceReloadListener {
         this.shadersEnabled = !this.shadersEnabled;
     }
 
-    public void updateShader(Entity var1) {
+    public void updateShader(Entity entity) {
         if (GLX.usePostProcess) {
             if (this.shaderEffect != null) {
                 this.shaderEffect.close();
             }
 
             this.shaderEffect = null;
-            if (var1 instanceof CreeperEntity) {
+            if (entity instanceof CreeperEntity) {
                 this.loadShader(new Identifier("shaders/post/creeper.json"));
-            } else if (var1 instanceof SpiderEntity) {
+            } else if (entity instanceof SpiderEntity) {
                 this.loadShader(new Identifier("shaders/post/spider.json"));
-            } else if (var1 instanceof EndermanEntity) {
+            } else if (entity instanceof EndermanEntity) {
                 this.loadShader(new Identifier("shaders/post/invert.json"));
             }
         }
@@ -226,24 +226,24 @@ public class GameRenderer implements ResourceReloadListener {
         }
     }
 
-    private void loadShader(Identifier var1) {
+    private void loadShader(Identifier identifier) {
         try {
-            this.shaderEffect = new PostChain(this.minecraft.getTextureManager(), this.resourceManager, this.minecraft.getRenderTarget(), var1);
+            this.shaderEffect = new PostChain(this.minecraft.getTextureManager(), this.resourceManager, this.minecraft.getRenderTarget(), identifier);
             this.shaderEffect.resize(this.minecraft.width, this.minecraft.height);
             this.shadersEnabled = true;
-        } catch (IOException var3) {
-            LOGGER.warn("Failed to load shader: " + var1, var3);
+        } catch (IOException iOException) {
+            LOGGER.warn("Failed to load shader: " + identifier, iOException);
             this.shaderIndex = SHADER_NONE;
             this.shadersEnabled = false;
-        } catch (JsonSyntaxException var4) {
-            LOGGER.warn("Failed to load shader: " + var1, var4);
+        } catch (JsonSyntaxException jsonSyntaxException) {
+            LOGGER.warn("Failed to load shader: " + identifier, jsonSyntaxException);
             this.shaderIndex = SHADER_NONE;
             this.shadersEnabled = false;
         }
     }
 
     @Override
-    public void reload(ResourceManager var1) {
+    public void reload(ResourceManager resourceManager) {
         if (this.shaderEffect != null) {
             this.shaderEffect.close();
         }
@@ -266,10 +266,10 @@ public class GameRenderer implements ResourceReloadListener {
         this.lastFogBrightness = this.fogBrightness;
         this.newCamPos = this.oldCamPos;
         if (this.minecraft.options.smoothCamera) {
-            float var1 = this.minecraft.options.mouseSensitivity * 0.6F + 0.2F;
-            float var2 = var1 * var1 * var1 * 8.0F;
-            this.smoothMouseDX = this.smoothUtilMouseX.smooth(this.totalMouseDX, 0.05F * var2);
-            this.smoothMouseDY = this.smoothUtilMouseY.smooth(this.totalMouseDY, 0.05F * var2);
+            float f = this.minecraft.options.mouseSensitivity * 0.6F + 0.2F;
+            float g = f * f * f * 8.0F;
+            this.smoothMouseDX = this.smoothUtilMouseX.smooth(this.totalMouseDX, 0.05F * g);
+            this.smoothMouseDY = this.smoothUtilMouseY.smooth(this.totalMouseDY, 0.05F * g);
             this.lastTickDelta = 0.0F;
             this.totalMouseDX = 0.0F;
             this.totalMouseDY = 0.0F;
@@ -284,10 +284,10 @@ public class GameRenderer implements ResourceReloadListener {
             this.minecraft.setCamera(this.minecraft.player);
         }
 
-        float var4 = this.minecraft.world.getBrightness(new BlockPos(this.minecraft.getCamera()));
-        float var5 = this.minecraft.options.viewDistance / 32.0F;
-        float var3 = var4 * (1.0F - var5) + var5;
-        this.fogBrightness = this.fogBrightness + (var3 - this.fogBrightness) * 0.1F;
+        float h = this.minecraft.world.getBrightness(new BlockPos(this.minecraft.getCamera()));
+        float i = this.minecraft.options.viewDistance / 32.0F;
+        float j = h * (1.0F - i) + i;
+        this.fogBrightness = this.fogBrightness + (j - this.fogBrightness) * 0.1F;
         this.ticks++;
         this.itemInHandRenderer.tick();
         this.tickRain();
@@ -308,85 +308,96 @@ public class GameRenderer implements ResourceReloadListener {
         return this.shaderEffect;
     }
 
-    public void onResolutionChanged(int var1, int var2) {
+    public void onResolutionChanged(int i, int j) {
         if (GLX.usePostProcess) {
             if (this.shaderEffect != null) {
-                this.shaderEffect.resize(var1, var2);
+                this.shaderEffect.resize(i, j);
             }
 
-            this.minecraft.worldRenderer.onResolutionChanged(var1, var2);
+            this.minecraft.worldRenderer.onResolutionChanged(i, j);
         }
     }
 
-    public void pick(float var1) {
-        Entity var2 = this.minecraft.getCamera();
-        if (var2 != null) {
+    public void pick(float f) {
+        Entity entity = this.minecraft.getCamera();
+        if (entity != null) {
             if (this.minecraft.world != null) {
                 this.minecraft.profiler.push("pick");
                 this.minecraft.targetEntity = null;
-                double var3 = this.minecraft.interactionManager.getReach();
-                this.minecraft.crosshairTarget = var2.rayTrace(var3, var1);
-                double var5 = var3;
-                Vec3d var7 = var2.getEyePosition(var1);
+                double d = this.minecraft.interactionManager.getReach();
+                this.minecraft.crosshairTarget = entity.rayTrace(d, f);
+                double e = d;
+                Vec3d vec3d = entity.getEyePosition(f);
+                boolean bl = false;
+                int i = 3;
                 if (this.minecraft.interactionManager.hasExtendedReach()) {
-                    var3 = 6.0;
-                    var5 = 6.0;
+                    d = 6.0;
+                    e = 6.0;
                 } else {
-                    if (var5 > 3.0) {
-                        var5 = 3.0;
+                    if (e > 3.0) {
+                        bl = true;
                     }
 
-                    var3 = var5;
+                    d = e;
                 }
 
                 if (this.minecraft.crosshairTarget != null) {
-                    var5 = this.minecraft.crosshairTarget.facePos.distanceTo(var7);
+                    e = this.minecraft.crosshairTarget.facePos.distanceTo(vec3d);
                 }
 
-                Vec3d var8 = var2.getRotationVec(var1);
-                Vec3d var9 = var7.add(var8.x * var3, var8.y * var3, var8.z * var3);
+                Vec3d vec3d2 = entity.getRotationVec(f);
+                Vec3d vec3d3 = vec3d.add(vec3d2.x * d, vec3d2.y * d, vec3d2.z * d);
                 this.targetEntity = null;
-                Vec3d var10 = null;
-                float var11 = 1.0F;
-                List var12 = this.minecraft
+                Vec3d vec3d4 = null;
+                float g = 1.0F;
+                List<Entity> list = this.minecraft
                     .world
                     .getEntities(
-                        var2,
-                        var2.getShape().expanded(var8.x * var3, var8.y * var3, var8.z * var3).grown(var11, var11, var11),
-                        Predicates.and(EntityFilter.NOT_SPECTATOR, new GameRenderer__99874091(this))
+                        entity,
+                        entity.getShape().expanded(vec3d2.x * d, vec3d2.y * d, vec3d2.z * d).grown(g, g, g),
+                        Predicates.and(EntityFilter.NOT_SPECTATOR, new Predicate<Entity>() {
+                            public boolean apply(Entity entity) {
+                                return entity.hasCollision();
+                            }
+                        })
                     );
-                double var13 = var5;
+                double h = e;
 
-                for (int var15 = 0; var15 < var12.size(); var15++) {
-                    Entity var16 = (Entity)var12.get(var15);
-                    float var17 = var16.getPickRadius();
-                    Box var18 = var16.getShape().grown(var17, var17, var17);
-                    HitResult var19 = var18.clip(var7, var9);
-                    if (var18.contains(var7)) {
-                        if (0.0 < var13 || var13 == 0.0) {
-                            this.targetEntity = var16;
-                            var10 = var19 == null ? var7 : var19.facePos;
-                            var13 = 0.0;
+                for (int j = 0; j < list.size(); j++) {
+                    Entity entity2 = list.get(j);
+                    float k = entity2.getPickRadius();
+                    Box box = entity2.getShape().grown(k, k, k);
+                    HitResult hitResult = box.clip(vec3d, vec3d3);
+                    if (box.contains(vec3d)) {
+                        if (h >= 0.0) {
+                            this.targetEntity = entity2;
+                            vec3d4 = hitResult == null ? vec3d : hitResult.facePos;
+                            h = 0.0;
                         }
-                    } else if (var19 != null) {
-                        double var20 = var7.distanceTo(var19.facePos);
-                        if (var20 < var13 || var13 == 0.0) {
-                            if (var16 == var2.vehicle) {
-                                if (var13 == 0.0) {
-                                    this.targetEntity = var16;
-                                    var10 = var19.facePos;
+                    } else if (hitResult != null) {
+                        double l = vec3d.distanceTo(hitResult.facePos);
+                        if (l < h || h == 0.0) {
+                            if (entity2 == entity.vehicle) {
+                                if (h == 0.0) {
+                                    this.targetEntity = entity2;
+                                    vec3d4 = hitResult.facePos;
                                 }
                             } else {
-                                this.targetEntity = var16;
-                                var10 = var19.facePos;
-                                var13 = var20;
+                                this.targetEntity = entity2;
+                                vec3d4 = hitResult.facePos;
+                                h = l;
                             }
                         }
                     }
                 }
 
-                if (this.targetEntity != null && (var13 < var5 || this.minecraft.crosshairTarget == null)) {
-                    this.minecraft.crosshairTarget = new HitResult(this.targetEntity, var10);
+                if (this.targetEntity != null && bl && vec3d.distanceTo(vec3d4) > 3.0) {
+                    this.targetEntity = null;
+                    this.minecraft.crosshairTarget = new HitResult(HitResult.Type.MISS, vec3d4, null, new BlockPos(vec3d4));
+                }
+
+                if (this.targetEntity != null && (h < e || this.minecraft.crosshairTarget == null)) {
+                    this.minecraft.crosshairTarget = new HitResult(this.targetEntity, vec3d4);
                     if (this.targetEntity instanceof LivingEntity || this.targetEntity instanceof ItemFrameEntity) {
                         this.minecraft.targetEntity = this.targetEntity;
                     }
@@ -398,14 +409,14 @@ public class GameRenderer implements ResourceReloadListener {
     }
 
     private void tickFov() {
-        float var1 = 1.0F;
+        float f = 1.0F;
         if (this.minecraft.getCamera() instanceof ClientPlayerEntity) {
-            ClientPlayerEntity var2 = (ClientPlayerEntity)this.minecraft.getCamera();
-            var1 = var2.getFovModifier();
+            ClientPlayerEntity clientPlayerEntity = (ClientPlayerEntity)this.minecraft.getCamera();
+            f = clientPlayerEntity.getFovModifier();
         }
 
         this.lastFov = this.fov;
-        this.fov = this.fov + (var1 - this.fov) * 0.5F;
+        this.fov = this.fov + (f - this.fov) * 0.5F;
         if (this.fov > 1.5F) {
             this.fov = 1.5F;
         }
@@ -415,120 +426,115 @@ public class GameRenderer implements ResourceReloadListener {
         }
     }
 
-    private float getFov(float var1, boolean var2) {
+    private float getFov(float f, boolean bl) {
         if (this.debugCamera) {
             return 90.0F;
         }
 
-        Entity var3 = this.minecraft.getCamera();
-        float var4 = 70.0F;
-        if (var2) {
-            var4 = this.minecraft.options.fov;
-            var4 *= this.lastFov + (this.fov - this.lastFov) * var1;
+        Entity entity = this.minecraft.getCamera();
+        float g = 70.0F;
+        if (bl) {
+            g = this.minecraft.options.fov;
+            g *= this.lastFov + (this.fov - this.lastFov) * f;
         }
 
-        if (var3 instanceof LivingEntity && ((LivingEntity)var3).getHealth() <= 0.0F) {
-            float var5 = ((LivingEntity)var3).deathTicks + var1;
-            var4 /= (1.0F - 500.0F / (var5 + 500.0F)) * 2.0F + 1.0F;
+        if (entity instanceof LivingEntity && ((LivingEntity)entity).getHealth() <= 0.0F) {
+            float h = ((LivingEntity)entity).deathTicks + f;
+            g /= (1.0F - 500.0F / (h + 500.0F)) * 2.0F + 1.0F;
         }
 
-        Block var7 = Camera.getBlockInside(this.minecraft.world, var3, var1);
-        if (var7.getMaterial() == Material.WATER) {
-            var4 = var4 * 60.0F / 70.0F;
+        Block block = Camera.getBlockInside(this.minecraft.world, entity, f);
+        if (block.getMaterial() == Material.WATER) {
+            g = g * 60.0F / 70.0F;
         }
 
-        return var4;
+        return g;
     }
 
-    private void applyHurtCam(float var1) {
+    private void applyHurtCam(float f) {
         if (this.minecraft.getCamera() instanceof LivingEntity) {
-            LivingEntity var2 = (LivingEntity)this.minecraft.getCamera();
-            float var3 = var2.damagedTimer - var1;
-            if (var2.getHealth() <= 0.0F) {
-                float var4 = var2.deathTicks + var1;
-                GlStateManager.rotatef(40.0F - 8000.0F / (var4 + 200.0F), 0.0F, 0.0F, 1.0F);
+            LivingEntity livingEntity = (LivingEntity)this.minecraft.getCamera();
+            float g = livingEntity.damagedTimer - f;
+            if (livingEntity.getHealth() <= 0.0F) {
+                float h = livingEntity.deathTicks + f;
+                GlStateManager.rotatef(40.0F - 8000.0F / (h + 200.0F), 0.0F, 0.0F, 1.0F);
             }
 
-            if (var3 < 0.0F) {
+            if (g < 0.0F) {
                 return;
             }
 
-            var3 /= var2.damagedTime;
-            var3 = MathHelper.sin(var3 * var3 * var3 * var3 * (float) Math.PI);
-            float var7 = var2.damagedSwingDir;
-            GlStateManager.rotatef(-var7, 0.0F, 1.0F, 0.0F);
-            GlStateManager.rotatef(-var3 * 14.0F, 0.0F, 0.0F, 1.0F);
-            GlStateManager.rotatef(var7, 0.0F, 1.0F, 0.0F);
+            g /= livingEntity.damagedTime;
+            g = MathHelper.sin(g * g * g * g * (float) Math.PI);
+            float i = livingEntity.damagedSwingDir;
+            GlStateManager.rotatef(-i, 0.0F, 1.0F, 0.0F);
+            GlStateManager.rotatef(-g * 14.0F, 0.0F, 0.0F, 1.0F);
+            GlStateManager.rotatef(i, 0.0F, 1.0F, 0.0F);
         }
     }
 
-    private void applyViewBobbing(float var1) {
+    private void applyViewBobbing(float f) {
         if (this.minecraft.getCamera() instanceof PlayerEntity) {
-            PlayerEntity var2 = (PlayerEntity)this.minecraft.getCamera();
-            float var3 = var2.walkDistance - var2.lastWalkDistance;
-            float var4 = -(var2.walkDistance + var3 * var1);
-            float var5 = var2.lastBob + (var2.bob - var2.lastBob) * var1;
-            float var6 = var2.lastTilt + (var2.tilt - var2.lastTilt) * var1;
-            GlStateManager.translatef(MathHelper.sin(var4 * (float) Math.PI) * var5 * 0.5F, -Math.abs(MathHelper.cos(var4 * (float) Math.PI) * var5), 0.0F);
-            GlStateManager.rotatef(MathHelper.sin(var4 * (float) Math.PI) * var5 * 3.0F, 0.0F, 0.0F, 1.0F);
-            GlStateManager.rotatef(Math.abs(MathHelper.cos(var4 * (float) Math.PI - 0.2F) * var5) * 5.0F, 1.0F, 0.0F, 0.0F);
-            GlStateManager.rotatef(var6, 1.0F, 0.0F, 0.0F);
+            PlayerEntity playerEntity = (PlayerEntity)this.minecraft.getCamera();
+            float g = playerEntity.walkDistance - playerEntity.lastWalkDistance;
+            float h = -(playerEntity.walkDistance + g * f);
+            float i = playerEntity.lastBob + (playerEntity.bob - playerEntity.lastBob) * f;
+            float j = playerEntity.lastTilt + (playerEntity.tilt - playerEntity.lastTilt) * f;
+            GlStateManager.translatef(MathHelper.sin(h * (float) Math.PI) * i * 0.5F, -Math.abs(MathHelper.cos(h * (float) Math.PI) * i), 0.0F);
+            GlStateManager.rotatef(MathHelper.sin(h * (float) Math.PI) * i * 3.0F, 0.0F, 0.0F, 1.0F);
+            GlStateManager.rotatef(Math.abs(MathHelper.cos(h * (float) Math.PI - 0.2F) * i) * 5.0F, 1.0F, 0.0F, 0.0F);
+            GlStateManager.rotatef(j, 1.0F, 0.0F, 0.0F);
         }
     }
 
-    private void transformCamera(float var1) {
-        Entity var2 = this.minecraft.getCamera();
-        float var3 = var2.getEyeHeight();
-        double var4 = var2.lastX + (var2.x - var2.lastX) * var1;
-        double var6 = var2.lastY + (var2.y - var2.lastY) * var1 + var3;
-        double var8 = var2.lastZ + (var2.z - var2.lastZ) * var1;
-        if (var2 instanceof LivingEntity && ((LivingEntity)var2).isSleeping()) {
-            var3 = (float)(var3 + 1.0);
+    private void transformCamera(float f) {
+        Entity entity = this.minecraft.getCamera();
+        float g = entity.getEyeHeight();
+        double d = entity.lastX + (entity.x - entity.lastX) * f;
+        double e = entity.lastY + (entity.y - entity.lastY) * f + g;
+        double h = entity.lastZ + (entity.z - entity.lastZ) * f;
+        if (entity instanceof LivingEntity && ((LivingEntity)entity).isSleeping()) {
+            g = (float)(g + 1.0);
             GlStateManager.translatef(0.0F, 0.3F, 0.0F);
             if (!this.minecraft.options.debugCamera) {
-                BlockPos var30 = new BlockPos(var2);
-                BlockState var11 = this.minecraft.world.getBlockState(var30);
-                Block var32 = var11.getBlock();
-                if (var32 == Blocks.BED) {
-                    int var33 = ((Direction)var11.get(BedBlock.FACING)).getIdHorizontal();
-                    GlStateManager.rotatef(var33 * 90, 0.0F, 1.0F, 0.0F);
+                BlockPos blockPos = new BlockPos(entity);
+                BlockState blockState = this.minecraft.world.getBlockState(blockPos);
+                Block block = blockState.getBlock();
+                if (block == Blocks.BED) {
+                    int i = blockState.get(BedBlock.FACING).getIdHorizontal();
+                    GlStateManager.rotatef(i * 90, 0.0F, 1.0F, 0.0F);
                 }
 
-                GlStateManager.rotatef(var2.lastYaw + (var2.yaw - var2.lastYaw) * var1 + 180.0F, 0.0F, -1.0F, 0.0F);
-                GlStateManager.rotatef(var2.lastPitch + (var2.pitch - var2.lastPitch) * var1, -1.0F, 0.0F, 0.0F);
+                GlStateManager.rotatef(entity.lastYaw + (entity.yaw - entity.lastYaw) * f + 180.0F, 0.0F, -1.0F, 0.0F);
+                GlStateManager.rotatef(entity.lastPitch + (entity.pitch - entity.lastPitch) * f, -1.0F, 0.0F, 0.0F);
             }
         } else if (this.minecraft.options.perspective > 0) {
-            double var10 = this.newCamPos + (this.oldCamPos - this.newCamPos) * var1;
+            double j = this.newCamPos + (this.oldCamPos - this.newCamPos) * f;
             if (this.minecraft.options.debugCamera) {
-                GlStateManager.translatef(0.0F, 0.0F, (float)(-var10));
+                GlStateManager.translatef(0.0F, 0.0F, (float)(-j));
             } else {
-                float var12 = var2.yaw;
-                float var13 = var2.pitch;
+                float k = entity.yaw;
+                float l = entity.pitch;
                 if (this.minecraft.options.perspective == 2) {
-                    var13 += 180.0F;
+                    l += 180.0F;
                 }
 
-                double var14 = -MathHelper.sin(var12 / 180.0F * (float) Math.PI) * MathHelper.cos(var13 / 180.0F * (float) Math.PI) * var10;
-                double var16 = MathHelper.cos(var12 / 180.0F * (float) Math.PI) * MathHelper.cos(var13 / 180.0F * (float) Math.PI) * var10;
-                double var18 = -MathHelper.sin(var13 / 180.0F * (float) Math.PI) * var10;
+                double m = -MathHelper.sin(k / 180.0F * (float) Math.PI) * MathHelper.cos(l / 180.0F * (float) Math.PI) * j;
+                double n = MathHelper.cos(k / 180.0F * (float) Math.PI) * MathHelper.cos(l / 180.0F * (float) Math.PI) * j;
+                double o = -MathHelper.sin(l / 180.0F * (float) Math.PI) * j;
 
-                for (int var20 = 0; var20 < 8; var20++) {
-                    float var21 = (var20 & 1) * 2 - 1;
-                    float var22 = (var20 >> 1 & 1) * 2 - 1;
-                    float var23 = (var20 >> 2 & 1) * 2 - 1;
-                    var21 *= 0.1F;
-                    var22 *= 0.1F;
-                    var23 *= 0.1F;
-                    HitResult var24 = this.minecraft
-                        .world
-                        .rayTrace(
-                            new Vec3d(var4 + var21, var6 + var22, var8 + var23),
-                            new Vec3d(var4 - var14 + var21 + var23, var6 - var18 + var22, var8 - var16 + var23)
-                        );
-                    if (var24 != null) {
-                        double var25 = var24.facePos.distanceTo(new Vec3d(var4, var6, var8));
-                        if (var25 < var10) {
-                            var10 = var25;
+                for (int p = 0; p < 8; p++) {
+                    float q = (p & 1) * 2 - 1;
+                    float r = (p >> 1 & 1) * 2 - 1;
+                    float s = (p >> 2 & 1) * 2 - 1;
+                    q *= 0.1F;
+                    r *= 0.1F;
+                    s *= 0.1F;
+                    HitResult hitResult = this.minecraft.world.rayTrace(new Vec3d(d + q, e + r, h + s), new Vec3d(d - m + q + s, e - o + r, h - n + s));
+                    if (hitResult != null) {
+                        double t = hitResult.facePos.distanceTo(new Vec3d(d, e, h));
+                        if (t < j) {
+                            j = t;
                         }
                     }
                 }
@@ -537,40 +543,40 @@ public class GameRenderer implements ResourceReloadListener {
                     GlStateManager.rotatef(180.0F, 0.0F, 1.0F, 0.0F);
                 }
 
-                GlStateManager.rotatef(var2.pitch - var13, 1.0F, 0.0F, 0.0F);
-                GlStateManager.rotatef(var2.yaw - var12, 0.0F, 1.0F, 0.0F);
-                GlStateManager.translatef(0.0F, 0.0F, (float)(-var10));
-                GlStateManager.rotatef(var12 - var2.yaw, 0.0F, 1.0F, 0.0F);
-                GlStateManager.rotatef(var13 - var2.pitch, 1.0F, 0.0F, 0.0F);
+                GlStateManager.rotatef(entity.pitch - l, 1.0F, 0.0F, 0.0F);
+                GlStateManager.rotatef(entity.yaw - k, 0.0F, 1.0F, 0.0F);
+                GlStateManager.translatef(0.0F, 0.0F, (float)(-j));
+                GlStateManager.rotatef(k - entity.yaw, 0.0F, 1.0F, 0.0F);
+                GlStateManager.rotatef(l - entity.pitch, 1.0F, 0.0F, 0.0F);
             }
         } else {
             GlStateManager.translatef(0.0F, 0.0F, -0.1F);
         }
 
         if (!this.minecraft.options.debugCamera) {
-            GlStateManager.rotatef(var2.lastPitch + (var2.pitch - var2.lastPitch) * var1, 1.0F, 0.0F, 0.0F);
-            if (var2 instanceof AnimalEntity) {
-                AnimalEntity var31 = (AnimalEntity)var2;
-                GlStateManager.rotatef(var31.lastHeadYaw + (var31.headYaw - var31.lastHeadYaw) * var1 + 180.0F, 0.0F, 1.0F, 0.0F);
+            GlStateManager.rotatef(entity.lastPitch + (entity.pitch - entity.lastPitch) * f, 1.0F, 0.0F, 0.0F);
+            if (entity instanceof AnimalEntity) {
+                AnimalEntity animalEntity = (AnimalEntity)entity;
+                GlStateManager.rotatef(animalEntity.lastHeadYaw + (animalEntity.headYaw - animalEntity.lastHeadYaw) * f + 180.0F, 0.0F, 1.0F, 0.0F);
             } else {
-                GlStateManager.rotatef(var2.lastYaw + (var2.yaw - var2.lastYaw) * var1 + 180.0F, 0.0F, 1.0F, 0.0F);
+                GlStateManager.rotatef(entity.lastYaw + (entity.yaw - entity.lastYaw) * f + 180.0F, 0.0F, 1.0F, 0.0F);
             }
         }
 
-        GlStateManager.translatef(0.0F, -var3, 0.0F);
-        var4 = var2.lastX + (var2.x - var2.lastX) * var1;
-        var6 = var2.lastY + (var2.y - var2.lastY) * var1 + var3;
-        var8 = var2.lastZ + (var2.z - var2.lastZ) * var1;
-        this.thiccFog = this.minecraft.worldRenderer.hasThiccFog(var4, var6, var8, var1);
+        GlStateManager.translatef(0.0F, -g, 0.0F);
+        d = entity.lastX + (entity.x - entity.lastX) * f;
+        e = entity.lastY + (entity.y - entity.lastY) * f + g;
+        h = entity.lastZ + (entity.z - entity.lastZ) * f;
+        this.thiccFog = this.minecraft.worldRenderer.hasThiccFog(d, e, h, f);
     }
 
-    private void setupCamera(float var1, int var2) {
+    private void setupCamera(float f, int i) {
         this.renderDistance = this.minecraft.options.viewDistance * 16;
         GlStateManager.matrixMode(5889);
         GlStateManager.loadIdentity();
-        float var3 = 0.07F;
+        float g = 0.07F;
         if (this.minecraft.options.anaglyph) {
-            GlStateManager.translatef(-(var2 * 2 - 1) * var3, 0.0F, 0.0F);
+            GlStateManager.translatef(-(i * 2 - 1) * g, 0.0F, 0.0F);
         }
 
         if (this.zoom != 1.0) {
@@ -578,33 +584,33 @@ public class GameRenderer implements ResourceReloadListener {
             GlStateManager.scaled(this.zoom, this.zoom, 1.0);
         }
 
-        Project.gluPerspective(this.getFov(var1, true), (float)this.minecraft.width / this.minecraft.height, 0.05F, this.renderDistance * MathHelper.SQRT_TWO);
+        Project.gluPerspective(this.getFov(f, true), (float)this.minecraft.width / this.minecraft.height, 0.05F, this.renderDistance * MathHelper.SQRT_TWO);
         GlStateManager.matrixMode(5888);
         GlStateManager.loadIdentity();
         if (this.minecraft.options.anaglyph) {
-            GlStateManager.translatef((var2 * 2 - 1) * 0.1F, 0.0F, 0.0F);
+            GlStateManager.translatef((i * 2 - 1) * 0.1F, 0.0F, 0.0F);
         }
 
-        this.applyHurtCam(var1);
+        this.applyHurtCam(f);
         if (this.minecraft.options.viewBobbing) {
-            this.applyViewBobbing(var1);
+            this.applyViewBobbing(f);
         }
 
-        float var4 = this.minecraft.player.lastPortalTime + (this.minecraft.player.portalTime - this.minecraft.player.lastPortalTime) * var1;
-        if (var4 > 0.0F) {
-            byte var5 = 20;
+        float h = this.minecraft.player.lastPortalTime + (this.minecraft.player.portalTime - this.minecraft.player.lastPortalTime) * f;
+        if (h > 0.0F) {
+            int j = 20;
             if (this.minecraft.player.hasStatusEffect(StatusEffect.NAUSEA)) {
-                var5 = 7;
+                j = 7;
             }
 
-            float var6 = 5.0F / (var4 * var4 + 5.0F) - var4 * 0.04F;
-            var6 *= var6;
-            GlStateManager.rotatef((this.ticks + var1) * var5, 0.0F, 1.0F, 1.0F);
-            GlStateManager.scalef(1.0F / var6, 1.0F, 1.0F);
-            GlStateManager.rotatef(-(this.ticks + var1) * var5, 0.0F, 1.0F, 1.0F);
+            float k = 5.0F / (h * h + 5.0F) - h * 0.04F;
+            k *= k;
+            GlStateManager.rotatef((this.ticks + f) * j, 0.0F, 1.0F, 1.0F);
+            GlStateManager.scalef(1.0F / k, 1.0F, 1.0F);
+            GlStateManager.rotatef(-(this.ticks + f) * j, 0.0F, 1.0F, 1.0F);
         }
 
-        this.transformCamera(var1);
+        this.transformCamera(f);
         if (this.debugCamera) {
             switch (this.hasNausea) {
                 case 0:
@@ -625,43 +631,43 @@ public class GameRenderer implements ResourceReloadListener {
         }
     }
 
-    private void renderItemInHand(float var1, int var2) {
+    private void renderItemInHand(float f, int i) {
         if (!this.debugCamera) {
             GlStateManager.matrixMode(5889);
             GlStateManager.loadIdentity();
-            float var3 = 0.07F;
+            float g = 0.07F;
             if (this.minecraft.options.anaglyph) {
-                GlStateManager.translatef(-(var2 * 2 - 1) * var3, 0.0F, 0.0F);
+                GlStateManager.translatef(-(i * 2 - 1) * g, 0.0F, 0.0F);
             }
 
-            Project.gluPerspective(this.getFov(var1, false), (float)this.minecraft.width / this.minecraft.height, 0.05F, this.renderDistance * 2.0F);
+            Project.gluPerspective(this.getFov(f, false), (float)this.minecraft.width / this.minecraft.height, 0.05F, this.renderDistance * 2.0F);
             GlStateManager.matrixMode(5888);
             GlStateManager.loadIdentity();
             if (this.minecraft.options.anaglyph) {
-                GlStateManager.translatef((var2 * 2 - 1) * 0.1F, 0.0F, 0.0F);
+                GlStateManager.translatef((i * 2 - 1) * 0.1F, 0.0F, 0.0F);
             }
 
             GlStateManager.pushMatrix();
-            this.applyHurtCam(var1);
+            this.applyHurtCam(f);
             if (this.minecraft.options.viewBobbing) {
-                this.applyViewBobbing(var1);
+                this.applyViewBobbing(f);
             }
 
-            boolean var4 = this.minecraft.getCamera() instanceof LivingEntity && ((LivingEntity)this.minecraft.getCamera()).isSleeping();
-            if (this.minecraft.options.perspective == 0 && !var4 && !this.minecraft.options.hideGui && !this.minecraft.interactionManager.hidesGui()) {
+            boolean bl = this.minecraft.getCamera() instanceof LivingEntity && ((LivingEntity)this.minecraft.getCamera()).isSleeping();
+            if (this.minecraft.options.perspective == 0 && !bl && !this.minecraft.options.hideGui && !this.minecraft.interactionManager.hidesGui()) {
                 this.enableLightMap();
-                this.itemInHandRenderer.renderInFirstPerson(var1);
+                this.itemInHandRenderer.renderInFirstPerson(f);
                 this.disableLightMap();
             }
 
             GlStateManager.popMatrix();
-            if (this.minecraft.options.perspective == 0 && !var4) {
-                this.itemInHandRenderer.renderScreenEffects(var1);
-                this.applyHurtCam(var1);
+            if (this.minecraft.options.perspective == 0 && !bl) {
+                this.itemInHandRenderer.renderScreenEffects(f);
+                this.applyHurtCam(f);
             }
 
             if (this.minecraft.options.viewBobbing) {
-                this.applyViewBobbing(var1);
+                this.applyViewBobbing(f);
             }
         }
     }
@@ -676,8 +682,8 @@ public class GameRenderer implements ResourceReloadListener {
         GlStateManager.activeTexture(GLX.GL_TEXTURE1);
         GlStateManager.matrixMode(5890);
         GlStateManager.loadIdentity();
-        float var1 = 0.00390625F;
-        GlStateManager.scalef(var1, var1, var1);
+        float f = 0.00390625F;
+        GlStateManager.scalef(f, f, f);
         GlStateManager.translatef(8.0F, 8.0F, 8.0F);
         GlStateManager.matrixMode(5888);
         this.minecraft.getTextureManager().bind(this.lightMapTextureLocation);
@@ -697,116 +703,116 @@ public class GameRenderer implements ResourceReloadListener {
         this.lightMapDirty = true;
     }
 
-    private void updateLightMap(float var1) {
+    private void updateLightMap(float f) {
         if (this.lightMapDirty) {
             this.minecraft.profiler.push("lightTex");
-            ClientWorld var2 = this.minecraft.world;
-            if (var2 != null) {
-                float var3 = var2.calculateAmbientLight(1.0F);
-                float var4 = var3 * 0.95F + 0.05F;
+            World world = this.minecraft.world;
+            if (world != null) {
+                float g = world.calculateAmbientLight(1.0F);
+                float h = g * 0.95F + 0.05F;
 
-                for (int var5 = 0; var5 < 256; var5++) {
-                    float var6 = var2.dimension.getBrightnessTable()[var5 / 16] * var4;
-                    float var7 = var2.dimension.getBrightnessTable()[var5 % 16] * (this.lightMapFlicker * 0.1F + 1.5F);
-                    if (var2.getLightningCooldown() > 0) {
-                        var6 = var2.dimension.getBrightnessTable()[var5 / 16];
+                for (int i = 0; i < 256; i++) {
+                    float j = world.dimension.getBrightnessTable()[i / 16] * h;
+                    float k = world.dimension.getBrightnessTable()[i % 16] * (this.lightMapFlicker * 0.1F + 1.5F);
+                    if (world.getLightningCooldown() > 0) {
+                        j = world.dimension.getBrightnessTable()[i / 16];
                     }
 
-                    float var8 = var6 * (var3 * 0.65F + 0.35F);
-                    float var9 = var6 * (var3 * 0.65F + 0.35F);
-                    float var10 = var6;
-                    float var11 = var7;
-                    float var12 = var7 * ((var7 * 0.6F + 0.4F) * 0.6F + 0.4F);
-                    float var13 = var7 * (var7 * var7 * 0.6F + 0.4F);
-                    float var14 = var8 + var11;
-                    float var15 = var9 + var12;
-                    float var16 = var10 + var13;
-                    var14 = var14 * 0.96F + 0.03F;
-                    var15 = var15 * 0.96F + 0.03F;
-                    var16 = var16 * 0.96F + 0.03F;
+                    float l = j * (g * 0.65F + 0.35F);
+                    float m = j * (g * 0.65F + 0.35F);
+                    float n = j;
+                    float o = k;
+                    float p = k * ((k * 0.6F + 0.4F) * 0.6F + 0.4F);
+                    float q = k * (k * k * 0.6F + 0.4F);
+                    float r = l + o;
+                    float s = m + p;
+                    float t = n + q;
+                    r = r * 0.96F + 0.03F;
+                    s = s * 0.96F + 0.03F;
+                    t = t * 0.96F + 0.03F;
                     if (this.skyDarkness > 0.0F) {
-                        float var17 = this.lastSkyDarkness + (this.skyDarkness - this.lastSkyDarkness) * var1;
-                        var14 = var14 * (1.0F - var17) + var14 * 0.7F * var17;
-                        var15 = var15 * (1.0F - var17) + var15 * 0.6F * var17;
-                        var16 = var16 * (1.0F - var17) + var16 * 0.6F * var17;
+                        float u = this.lastSkyDarkness + (this.skyDarkness - this.lastSkyDarkness) * f;
+                        r = r * (1.0F - u) + r * 0.7F * u;
+                        s = s * (1.0F - u) + s * 0.6F * u;
+                        t = t * (1.0F - u) + t * 0.6F * u;
                     }
 
-                    if (var2.dimension.getId() == 1) {
-                        var14 = 0.22F + var11 * 0.75F;
-                        var15 = 0.28F + var12 * 0.75F;
-                        var16 = 0.25F + var13 * 0.75F;
+                    if (world.dimension.getId() == 1) {
+                        r = 0.22F + o * 0.75F;
+                        s = 0.28F + p * 0.75F;
+                        t = 0.25F + q * 0.75F;
                     }
 
                     if (this.minecraft.player.hasStatusEffect(StatusEffect.NIGHTVISION)) {
-                        float var34 = this.getNightVisionScale(this.minecraft.player, var1);
-                        float var18 = 1.0F / var14;
-                        if (var18 > 1.0F / var15) {
-                            var18 = 1.0F / var15;
+                        float v = this.getNightVisionScale(this.minecraft.player, f);
+                        float w = 1.0F / r;
+                        if (w > 1.0F / s) {
+                            w = 1.0F / s;
                         }
 
-                        if (var18 > 1.0F / var16) {
-                            var18 = 1.0F / var16;
+                        if (w > 1.0F / t) {
+                            w = 1.0F / t;
                         }
 
-                        var14 = var14 * (1.0F - var34) + var14 * var18 * var34;
-                        var15 = var15 * (1.0F - var34) + var15 * var18 * var34;
-                        var16 = var16 * (1.0F - var34) + var16 * var18 * var34;
+                        r = r * (1.0F - v) + r * w * v;
+                        s = s * (1.0F - v) + s * w * v;
+                        t = t * (1.0F - v) + t * w * v;
                     }
 
-                    if (var14 > 1.0F) {
-                        var14 = 1.0F;
+                    if (r > 1.0F) {
+                        r = 1.0F;
                     }
 
-                    if (var15 > 1.0F) {
-                        var15 = 1.0F;
+                    if (s > 1.0F) {
+                        s = 1.0F;
                     }
 
-                    if (var16 > 1.0F) {
-                        var16 = 1.0F;
+                    if (t > 1.0F) {
+                        t = 1.0F;
                     }
 
-                    float var35 = this.minecraft.options.gamma;
-                    float var36 = 1.0F - var14;
-                    float var19 = 1.0F - var15;
-                    float var20 = 1.0F - var16;
-                    var36 = 1.0F - var36 * var36 * var36 * var36;
-                    var19 = 1.0F - var19 * var19 * var19 * var19;
-                    var20 = 1.0F - var20 * var20 * var20 * var20;
-                    var14 = var14 * (1.0F - var35) + var36 * var35;
-                    var15 = var15 * (1.0F - var35) + var19 * var35;
-                    var16 = var16 * (1.0F - var35) + var20 * var35;
-                    var14 = var14 * 0.96F + 0.03F;
-                    var15 = var15 * 0.96F + 0.03F;
-                    var16 = var16 * 0.96F + 0.03F;
-                    if (var14 > 1.0F) {
-                        var14 = 1.0F;
+                    float x = this.minecraft.options.gamma;
+                    float y = 1.0F - r;
+                    float z = 1.0F - s;
+                    float ab = 1.0F - t;
+                    y = 1.0F - y * y * y * y;
+                    z = 1.0F - z * z * z * z;
+                    ab = 1.0F - ab * ab * ab * ab;
+                    r = r * (1.0F - x) + y * x;
+                    s = s * (1.0F - x) + z * x;
+                    t = t * (1.0F - x) + ab * x;
+                    r = r * 0.96F + 0.03F;
+                    s = s * 0.96F + 0.03F;
+                    t = t * 0.96F + 0.03F;
+                    if (r > 1.0F) {
+                        r = 1.0F;
                     }
 
-                    if (var15 > 1.0F) {
-                        var15 = 1.0F;
+                    if (s > 1.0F) {
+                        s = 1.0F;
                     }
 
-                    if (var16 > 1.0F) {
-                        var16 = 1.0F;
+                    if (t > 1.0F) {
+                        t = 1.0F;
                     }
 
-                    if (var14 < 0.0F) {
-                        var14 = 0.0F;
+                    if (r < 0.0F) {
+                        r = 0.0F;
                     }
 
-                    if (var15 < 0.0F) {
-                        var15 = 0.0F;
+                    if (s < 0.0F) {
+                        s = 0.0F;
                     }
 
-                    if (var16 < 0.0F) {
-                        var16 = 0.0F;
+                    if (t < 0.0F) {
+                        t = 0.0F;
                     }
 
-                    short var21 = 255;
-                    int var22 = (int)(var14 * 255.0F);
-                    int var23 = (int)(var15 * 255.0F);
-                    int var24 = (int)(var16 * 255.0F);
-                    this.lightMapPixels[var5] = var21 << 24 | var22 << 16 | var23 << 8 | var24;
+                    int bb = 255;
+                    int cb = (int)(r * 255.0F);
+                    int db = (int)(s * 255.0F);
+                    int eb = (int)(t * 255.0F);
+                    this.lightMapPixels[i] = bb << 24 | cb << 16 | db << 8 | eb;
                 }
 
                 this.lightmapTexture.upload();
@@ -816,14 +822,14 @@ public class GameRenderer implements ResourceReloadListener {
         }
     }
 
-    private float getNightVisionScale(LivingEntity var1, float var2) {
-        int var3 = var1.getEffectInstance(StatusEffect.NIGHTVISION).getDuration();
-        return var3 > 200 ? 1.0F : 0.7F + MathHelper.sin((var3 - var2) * (float) Math.PI * 0.2F) * 0.3F;
+    private float getNightVisionScale(LivingEntity livingEntity, float f) {
+        int i = livingEntity.getEffectInstance(StatusEffect.NIGHTVISION).getDuration();
+        return i > 200 ? 1.0F : 0.7F + MathHelper.sin((i - f) * (float) Math.PI * 0.2F) * 0.3F;
     }
 
-    public void render(float var1, long var2) {
-        boolean var4 = Display.isActive();
-        if (!var4 && this.minecraft.options.pauseOnUnfocus && (!this.minecraft.options.touchscreen || !Mouse.isButtonDown(1))) {
+    public void render(float f, long l) {
+        boolean bl = Display.isActive();
+        if (!bl && this.minecraft.options.pauseOnUnfocus && (!this.minecraft.options.touchscreen || !Mouse.isButtonDown(1))) {
             if (Minecraft.getTime() - this.lastActiveTime > 500L) {
                 this.minecraft.pauseGame();
             }
@@ -832,61 +838,61 @@ public class GameRenderer implements ResourceReloadListener {
         }
 
         this.minecraft.profiler.push("mouse");
-        if (var4 && Minecraft.IS_MAC && this.minecraft.focused && !Mouse.isInsideWindow()) {
+        if (bl && Minecraft.IS_MAC && this.minecraft.focused && !Mouse.isInsideWindow()) {
             Mouse.setGrabbed(false);
             Mouse.setCursorPosition(Display.getWidth() / 2, Display.getHeight() / 2);
             Mouse.setGrabbed(true);
         }
 
-        if (this.minecraft.focused && var4) {
+        if (this.minecraft.focused && bl) {
             this.minecraft.mouse.tick();
-            float var5 = this.minecraft.options.mouseSensitivity * 0.6F + 0.2F;
-            float var6 = var5 * var5 * var5 * 8.0F;
-            float var7 = this.minecraft.mouse.x * var6;
-            float var8 = this.minecraft.mouse.y * var6;
-            byte var9 = 1;
+            float g = this.minecraft.options.mouseSensitivity * 0.6F + 0.2F;
+            float h = g * g * g * 8.0F;
+            float i = this.minecraft.mouse.x * h;
+            float j = this.minecraft.mouse.y * h;
+            int k = 1;
             if (this.minecraft.options.invertMouseY) {
-                var9 = -1;
+                k = -1;
             }
 
             if (this.minecraft.options.smoothCamera) {
-                this.totalMouseDX += var7;
-                this.totalMouseDY += var8;
-                float var10 = var1 - this.lastTickDelta;
-                this.lastTickDelta = var1;
-                var7 = this.smoothMouseDX * var10;
-                var8 = this.smoothMouseDY * var10;
-                this.minecraft.player.updateLocalPlayerCamera(var7, var8 * var9);
+                this.totalMouseDX += i;
+                this.totalMouseDY += j;
+                float m = f - this.lastTickDelta;
+                this.lastTickDelta = f;
+                i = this.smoothMouseDX * m;
+                j = this.smoothMouseDY * m;
+                this.minecraft.player.updateLocalPlayerCamera(i, j * k);
             } else {
                 this.totalMouseDX = 0.0F;
                 this.totalMouseDY = 0.0F;
-                this.minecraft.player.updateLocalPlayerCamera(var7, var8 * var9);
+                this.minecraft.player.updateLocalPlayerCamera(i, j * k);
             }
         }
 
         this.minecraft.profiler.pop();
         if (!this.minecraft.skipGameRender) {
             anaglyphEnabled = this.minecraft.options.anaglyph;
-            Window var17 = new Window(this.minecraft);
-            int var18 = var17.getWidth();
-            int var20 = var17.getHeight();
-            int var22 = Mouse.getX() * var18 / this.minecraft.width;
-            int var23 = var20 - Mouse.getY() * var20 / this.minecraft.height - 1;
-            int var24 = this.minecraft.options.fpsLimit;
+            final Window window = new Window(this.minecraft);
+            int n = window.getWidth();
+            int o = window.getHeight();
+            final int p = Mouse.getX() * n / this.minecraft.width;
+            final int q = o - Mouse.getY() * o / this.minecraft.height - 1;
+            int r = this.minecraft.options.fpsLimit;
             if (this.minecraft.world != null) {
                 this.minecraft.profiler.push("level");
-                int var11 = Math.min(Minecraft.getCurrentFps(), var24);
-                var11 = Math.max(var11, 60);
-                long var12 = System.nanoTime() - var2;
-                long var14 = Math.max(1000000000 / var11 / 4 - var12, 0L);
-                this.renderWorld(var1, System.nanoTime() + var14);
+                int s = Math.min(Minecraft.getCurrentFps(), r);
+                s = Math.max(s, 60);
+                long t = System.nanoTime() - l;
+                long u = Math.max(1000000000 / s / 4 - t, 0L);
+                this.renderWorld(f, System.nanoTime() + u);
                 if (GLX.usePostProcess) {
                     this.minecraft.worldRenderer.renderEntityOutlines();
                     if (this.shaderEffect != null && this.shadersEnabled) {
                         GlStateManager.matrixMode(5890);
                         GlStateManager.pushMatrix();
                         GlStateManager.loadIdentity();
-                        this.shaderEffect.process(var1);
+                        this.shaderEffect.process(f);
                         GlStateManager.popMatrix();
                     }
 
@@ -897,7 +903,7 @@ public class GameRenderer implements ResourceReloadListener {
                 this.minecraft.profiler.swap("gui");
                 if (!this.minecraft.options.hideGui || this.minecraft.screen != null) {
                     GlStateManager.alphaFunc(516, 0.1F);
-                    this.minecraft.gui.render(var1);
+                    this.minecraft.gui.render(f);
                 }
 
                 this.minecraft.profiler.pop();
@@ -915,20 +921,42 @@ public class GameRenderer implements ResourceReloadListener {
                 GlStateManager.clear(256);
 
                 try {
-                    this.minecraft.screen.render(var22, var23, var1);
-                } catch (Throwable var16) {
-                    CrashReport var26 = CrashReport.of(var16, "Rendering screen");
-                    CrashReportCategory var13 = var26.addCategory("Screen render details");
-                    var13.add("Screen name", new GameRenderer__41283809(this));
-                    var13.add("Mouse location", new GameRenderer__01297707(this, var22, var23));
-                    var13.add("Screen size", new GameRenderer__04606502(this, var17));
-                    throw new CrashException(var26);
+                    this.minecraft.screen.render(p, q, f);
+                } catch (Throwable throwable) {
+                    CrashReport crashReport = CrashReport.of(throwable, "Rendering screen");
+                    CrashReportCategory crashReportCategory = crashReport.addCategory("Screen render details");
+                    crashReportCategory.add("Screen name", new Callable<String>() {
+                        public String call() throws Exception {
+                            return GameRenderer.this.minecraft.screen.getClass().getCanonicalName();
+                        }
+                    });
+                    crashReportCategory.add("Mouse location", new Callable<String>() {
+                        public String call() throws Exception {
+                            return String.format("Scaled: (%d, %d). Absolute: (%d, %d)", p, q, Mouse.getX(), Mouse.getY());
+                        }
+                    });
+                    crashReportCategory.add(
+                        "Screen size",
+                        new Callable<String>() {
+                            public String call() throws Exception {
+                                return String.format(
+                                    "Scaled: (%d, %d). Absolute: (%d, %d). Scale factor of %d",
+                                    window.getWidth(),
+                                    window.getHeight(),
+                                    GameRenderer.this.minecraft.width,
+                                    GameRenderer.this.minecraft.height,
+                                    window.getScale()
+                                );
+                            }
+                        }
+                    );
+                    throw new CrashException(crashReport);
                 }
             }
         }
     }
 
-    public void renderStreamOverlay(float var1) {
+    public void renderStreamOverlay(float f) {
         this.setupGuiState();
         this.minecraft.gui.renderStreamOverlay(new Window(this.minecraft));
     }
@@ -938,30 +966,30 @@ public class GameRenderer implements ResourceReloadListener {
             return false;
         }
 
-        Entity var1 = this.minecraft.getCamera();
-        boolean var2 = var1 instanceof PlayerEntity && !this.minecraft.options.hideGui;
-        if (var2 && !((PlayerEntity)var1).abilities.canModifyWorld) {
-            ItemStack var3 = ((PlayerEntity)var1).getItemInHand();
-            if (this.minecraft.crosshairTarget != null && this.minecraft.crosshairTarget.type == HitResult__Type.BLOCK) {
-                BlockPos var4 = this.minecraft.crosshairTarget.getPos();
-                Block var5 = this.minecraft.world.getBlockState(var4).getBlock();
-                if (this.minecraft.interactionManager.getGameMode() == WorldSettings__GameMode.SPECTATOR) {
-                    var2 = var5.hasBlockEntity() && this.minecraft.world.getBlockEntity(var4) instanceof Inventory;
+        Entity entity = this.minecraft.getCamera();
+        boolean bl = entity instanceof PlayerEntity && !this.minecraft.options.hideGui;
+        if (bl && !((PlayerEntity)entity).abilities.canModifyWorld) {
+            ItemStack itemStack = ((PlayerEntity)entity).getItemInHand();
+            if (this.minecraft.crosshairTarget != null && this.minecraft.crosshairTarget.type == HitResult.Type.BLOCK) {
+                BlockPos blockPos = this.minecraft.crosshairTarget.getPos();
+                Block block = this.minecraft.world.getBlockState(blockPos).getBlock();
+                if (this.minecraft.interactionManager.getGameMode() == WorldSettings.GameMode.SPECTATOR) {
+                    bl = block.hasBlockEntity() && this.minecraft.world.getBlockEntity(blockPos) instanceof Inventory;
                 } else {
-                    var2 = var3 != null && (var3.hasMineBlockOverride(var5) || var3.hasPlaceOnBlockOverride(var5));
+                    bl = itemStack != null && (itemStack.hasMineBlockOverride(block) || itemStack.hasPlaceOnBlockOverride(block));
                 }
             }
         }
 
-        return var2;
+        return bl;
     }
 
-    private void renderAxisIndicators(float var1) {
+    private void renderAxisIndicators(float f) {
         if (this.minecraft.options.debugEnabled
             && !this.minecraft.options.hideGui
             && !this.minecraft.player.hasReducedDebugInfo()
             && !this.minecraft.options.reducedDebugInfo) {
-            Entity var2 = this.minecraft.getCamera();
+            Entity entity = this.minecraft.getCamera();
             GlStateManager.enableBlend();
             GlStateManager.blendFuncSeparate(770, 771, 1, 0);
             GL11.glLineWidth(1.0F);
@@ -970,11 +998,11 @@ public class GameRenderer implements ResourceReloadListener {
             GlStateManager.pushMatrix();
             GlStateManager.matrixMode(5888);
             GlStateManager.loadIdentity();
-            this.transformCamera(var1);
-            GlStateManager.translatef(0.0F, var2.getEyeHeight(), 0.0F);
-            WorldRenderer.renderOutline(new Box(0.0, 0.0, 0.0, 0.005, 1.0E-4, 1.0E-4), -65536);
-            WorldRenderer.renderOutline(new Box(0.0, 0.0, 0.0, 1.0E-4, 1.0E-4, 0.005), -16776961);
-            WorldRenderer.renderOutline(new Box(0.0, 0.0, 0.0, 1.0E-4, 0.0033, 1.0E-4), -16711936);
+            this.transformCamera(f);
+            GlStateManager.translatef(0.0F, entity.getEyeHeight(), 0.0F);
+            WorldRenderer.renderOutlineShape(new Box(0.0, 0.0, 0.0, 0.005, 1.0E-4, 1.0E-4), 255, 0, 0, 255);
+            WorldRenderer.renderOutlineShape(new Box(0.0, 0.0, 0.0, 1.0E-4, 1.0E-4, 0.005), 0, 0, 255, 255);
+            WorldRenderer.renderOutlineShape(new Box(0.0, 0.0, 0.0, 1.0E-4, 0.0033, 1.0E-4), 0, 255, 0, 255);
             GlStateManager.popMatrix();
             GlStateManager.depthMask(true);
             GlStateManager.enableTexture();
@@ -982,13 +1010,13 @@ public class GameRenderer implements ResourceReloadListener {
         }
     }
 
-    public void renderWorld(float var1, long var2) {
-        this.updateLightMap(var1);
+    public void renderWorld(float f, long l) {
+        this.updateLightMap(f);
         if (this.minecraft.getCamera() == null) {
             this.minecraft.setCamera(this.minecraft.player);
         }
 
-        this.pick(var1);
+        this.pick(f);
         GlStateManager.enableDepthTest();
         GlStateManager.enableAlphaTest();
         GlStateManager.alphaFunc(516, 0.5F);
@@ -996,81 +1024,79 @@ public class GameRenderer implements ResourceReloadListener {
         if (this.minecraft.options.anaglyph) {
             anaglyphFilter = 0;
             GlStateManager.colorMask(false, true, true, false);
-            this.render(0, var1, var2);
+            this.render(0, f, l);
             anaglyphFilter = 1;
             GlStateManager.colorMask(true, false, false, false);
-            this.render(1, var1, var2);
+            this.render(1, f, l);
             GlStateManager.colorMask(true, true, true, false);
         } else {
-            this.render(2, var1, var2);
+            this.render(2, f, l);
         }
 
         this.minecraft.profiler.pop();
     }
 
-    private void render(int var1, float var2, long var3) {
-        WorldRenderer var5 = this.minecraft.worldRenderer;
-        ParticleManager var6 = this.minecraft.particleManager;
-        boolean var7 = this.shouldRenderBlockOutline();
+    private void render(int i, float f, long l) {
+        WorldRenderer worldRenderer = this.minecraft.worldRenderer;
+        ParticleManager particleManager = this.minecraft.particleManager;
+        boolean bl = this.shouldRenderBlockOutline();
         GlStateManager.enableCull();
         this.minecraft.profiler.swap("clear");
         GlStateManager.viewport(0, 0, this.minecraft.width, this.minecraft.height);
-        this.setupClearColor(var2);
+        this.setupClearColor(f);
         GlStateManager.clear(16640);
         this.minecraft.profiler.swap("camera");
-        this.setupCamera(var2, var1);
+        this.setupCamera(f, i);
         Camera.setup(this.minecraft.player, this.minecraft.options.perspective == 2);
         this.minecraft.profiler.swap("frustum");
         Frustum.getInstance();
         this.minecraft.profiler.swap("culling");
-        FrustumCuller var8 = new FrustumCuller();
-        Entity var9 = this.minecraft.getCamera();
-        double var10 = var9.prevX + (var9.x - var9.prevX) * var2;
-        double var12 = var9.prevY + (var9.y - var9.prevY) * var2;
-        double var14 = var9.prevZ + (var9.z - var9.prevZ) * var2;
-        var8.prepare(var10, var12, var14);
+        Culler culler = new FrustumCuller();
+        Entity entity = this.minecraft.getCamera();
+        double d = entity.prevX + (entity.x - entity.prevX) * f;
+        double e = entity.prevY + (entity.y - entity.prevY) * f;
+        double g = entity.prevZ + (entity.z - entity.prevZ) * f;
+        culler.prepare(d, e, g);
         if (this.minecraft.options.viewDistance >= 4) {
-            this.setupFog(-1, var2);
+            this.setupFog(-1, f);
             this.minecraft.profiler.swap("sky");
             GlStateManager.matrixMode(5889);
             GlStateManager.loadIdentity();
-            Project.gluPerspective(this.getFov(var2, true), (float)this.minecraft.width / this.minecraft.height, 0.05F, this.renderDistance * 2.0F);
+            Project.gluPerspective(this.getFov(f, true), (float)this.minecraft.width / this.minecraft.height, 0.05F, this.renderDistance * 2.0F);
             GlStateManager.matrixMode(5888);
-            var5.renderSky(var2, var1);
+            worldRenderer.renderSky(f, i);
             GlStateManager.matrixMode(5889);
             GlStateManager.loadIdentity();
-            Project.gluPerspective(
-                this.getFov(var2, true), (float)this.minecraft.width / this.minecraft.height, 0.05F, this.renderDistance * MathHelper.SQRT_TWO
-            );
+            Project.gluPerspective(this.getFov(f, true), (float)this.minecraft.width / this.minecraft.height, 0.05F, this.renderDistance * MathHelper.SQRT_TWO);
             GlStateManager.matrixMode(5888);
         }
 
-        this.setupFog(0, var2);
+        this.setupFog(0, f);
         GlStateManager.shadeModel(7425);
-        if (var9.y + var9.getEyeHeight() < 128.0) {
-            this.renderClouds(var5, var2, var1);
+        if (entity.y + entity.getEyeHeight() < 128.0) {
+            this.renderClouds(worldRenderer, f, i);
         }
 
         this.minecraft.profiler.swap("prepareterrain");
-        this.setupFog(0, var2);
+        this.setupFog(0, f);
         this.minecraft.getTextureManager().bind(TextureAtlas.BLOCKS_LOCATION);
         Lighting.turnOff();
         this.minecraft.profiler.swap("terrain_setup");
-        var5.setupRender(var9, var2, var8, this.frameId++, this.minecraft.player.isSpectator());
-        if (var1 == 0 || var1 == 2) {
+        worldRenderer.setupRender(entity, f, culler, this.frameId++, this.minecraft.player.isSpectator());
+        if (i == 0 || i == 2) {
             this.minecraft.profiler.swap("updatechunks");
-            this.minecraft.worldRenderer.compileChunksUntil(var3);
+            this.minecraft.worldRenderer.compileChunksUntil(l);
         }
 
         this.minecraft.profiler.swap("terrain");
         GlStateManager.matrixMode(5888);
         GlStateManager.pushMatrix();
         GlStateManager.disableAlphaTest();
-        var5.render(BlockLayer.SOLID, var2, var1, var9);
+        worldRenderer.render(BlockLayer.SOLID, f, i, entity);
         GlStateManager.enableAlphaTest();
-        var5.render(BlockLayer.CUTOUT_MIPPED, var2, var1, var9);
+        worldRenderer.render(BlockLayer.CUTOUT_MIPPED, f, i, entity);
         this.minecraft.getTextureManager().get(TextureAtlas.BLOCKS_LOCATION).pushFilter(false, false);
-        var5.render(BlockLayer.CUTOUT, var2, var1, var9);
+        worldRenderer.render(BlockLayer.CUTOUT, f, i, entity);
         this.minecraft.getTextureManager().get(TextureAtlas.BLOCKS_LOCATION).popFilter();
         GlStateManager.shadeModel(7424);
         GlStateManager.alphaFunc(516, 0.1F);
@@ -1080,28 +1106,28 @@ public class GameRenderer implements ResourceReloadListener {
             GlStateManager.pushMatrix();
             Lighting.turnOn();
             this.minecraft.profiler.swap("entities");
-            var5.renderEntities(var9, var8, var2);
+            worldRenderer.renderEntities(entity, culler, f);
             Lighting.turnOff();
             this.disableLightMap();
             GlStateManager.matrixMode(5888);
             GlStateManager.popMatrix();
             GlStateManager.pushMatrix();
-            if (this.minecraft.crosshairTarget != null && var9.isSubmergedIn(Material.WATER) && var7) {
-                PlayerEntity var16 = (PlayerEntity)var9;
+            if (this.minecraft.crosshairTarget != null && entity.isSubmergedIn(Material.WATER) && bl) {
+                PlayerEntity playerEntity = (PlayerEntity)entity;
                 GlStateManager.disableAlphaTest();
                 this.minecraft.profiler.swap("outline");
-                var5.renderBlockOutline(var16, this.minecraft.crosshairTarget, 0, var2);
+                worldRenderer.renderBlockOutline(playerEntity, this.minecraft.crosshairTarget, 0, f);
                 GlStateManager.enableAlphaTest();
             }
         }
 
         GlStateManager.matrixMode(5888);
         GlStateManager.popMatrix();
-        if (var7 && this.minecraft.crosshairTarget != null && !var9.isSubmergedIn(Material.WATER)) {
-            PlayerEntity var17 = (PlayerEntity)var9;
+        if (bl && this.minecraft.crosshairTarget != null && !entity.isSubmergedIn(Material.WATER)) {
+            PlayerEntity playerEntity2 = (PlayerEntity)entity;
             GlStateManager.disableAlphaTest();
             this.minecraft.profiler.swap("outline");
-            var5.renderBlockOutline(var17, this.minecraft.crosshairTarget, 0, var2);
+            worldRenderer.renderBlockOutline(playerEntity2, this.minecraft.crosshairTarget, 0, f);
             GlStateManager.enableAlphaTest();
         }
 
@@ -1109,266 +1135,298 @@ public class GameRenderer implements ResourceReloadListener {
         GlStateManager.enableBlend();
         GlStateManager.blendFuncSeparate(770, 1, 1, 0);
         this.minecraft.getTextureManager().get(TextureAtlas.BLOCKS_LOCATION).pushFilter(false, false);
-        var5.renderMiningProgress(Tesselator.getInstance(), Tesselator.getInstance().getBuffer(), var9, var2);
+        worldRenderer.renderMiningProgress(Tesselator.getInstance(), Tesselator.getInstance().getBuffer(), entity, f);
         this.minecraft.getTextureManager().get(TextureAtlas.BLOCKS_LOCATION).popFilter();
         GlStateManager.disableBlend();
         if (!this.debugCamera) {
             this.enableLightMap();
             this.minecraft.profiler.swap("litParticles");
-            var6.renderLit(var9, var2);
+            particleManager.renderLit(entity, f);
             Lighting.turnOff();
-            this.setupFog(0, var2);
+            this.setupFog(0, f);
             this.minecraft.profiler.swap("particles");
-            var6.render(var9, var2);
+            particleManager.render(entity, f);
             this.disableLightMap();
         }
 
         GlStateManager.depthMask(false);
         GlStateManager.enableCull();
         this.minecraft.profiler.swap("weather");
-        this.renderSnowAndRain(var2);
+        this.renderSnowAndRain(f);
         GlStateManager.depthMask(true);
-        var5.renderWorldBorder(var9, var2);
+        worldRenderer.renderWorldBorder(entity, f);
         GlStateManager.disableBlend();
         GlStateManager.enableCull();
         GlStateManager.blendFuncSeparate(770, 771, 1, 0);
         GlStateManager.alphaFunc(516, 0.1F);
-        this.setupFog(0, var2);
+        this.setupFog(0, f);
         GlStateManager.enableBlend();
         GlStateManager.depthMask(false);
         this.minecraft.getTextureManager().bind(TextureAtlas.BLOCKS_LOCATION);
         GlStateManager.shadeModel(7425);
         this.minecraft.profiler.swap("translucent");
-        var5.render(BlockLayer.TRANSLUCENT, var2, var1, var9);
+        worldRenderer.render(BlockLayer.TRANSLUCENT, f, i, entity);
         GlStateManager.shadeModel(7424);
         GlStateManager.depthMask(true);
         GlStateManager.enableCull();
         GlStateManager.disableBlend();
         GlStateManager.disableFog();
-        if (var9.y + var9.getEyeHeight() >= 128.0) {
+        if (entity.y + entity.getEyeHeight() >= 128.0) {
             this.minecraft.profiler.swap("aboveClouds");
-            this.renderClouds(var5, var2, var1);
+            this.renderClouds(worldRenderer, f, i);
         }
 
         this.minecraft.profiler.swap("hand");
         if (this.newCamPitch) {
             GlStateManager.clear(256);
-            this.renderItemInHand(var2, var1);
-            this.renderAxisIndicators(var2);
+            this.renderItemInHand(f, i);
+            this.renderAxisIndicators(f);
         }
     }
 
-    private void renderClouds(WorldRenderer var1, float var2, int var3) {
+    private void renderClouds(WorldRenderer worldRenderer, float f, int i) {
         if (this.minecraft.options.getCloudRenderMode() != 0) {
             this.minecraft.profiler.swap("clouds");
             GlStateManager.matrixMode(5889);
             GlStateManager.loadIdentity();
-            Project.gluPerspective(this.getFov(var2, true), (float)this.minecraft.width / this.minecraft.height, 0.05F, this.renderDistance * 4.0F);
+            Project.gluPerspective(this.getFov(f, true), (float)this.minecraft.width / this.minecraft.height, 0.05F, this.renderDistance * 4.0F);
             GlStateManager.matrixMode(5888);
             GlStateManager.pushMatrix();
-            this.setupFog(0, var2);
-            var1.renderClouds(var2, var3);
+            this.setupFog(0, f);
+            worldRenderer.renderClouds(f, i);
             GlStateManager.disableFog();
             GlStateManager.popMatrix();
             GlStateManager.matrixMode(5889);
             GlStateManager.loadIdentity();
-            Project.gluPerspective(
-                this.getFov(var2, true), (float)this.minecraft.width / this.minecraft.height, 0.05F, this.renderDistance * MathHelper.SQRT_TWO
-            );
+            Project.gluPerspective(this.getFov(f, true), (float)this.minecraft.width / this.minecraft.height, 0.05F, this.renderDistance * MathHelper.SQRT_TWO);
             GlStateManager.matrixMode(5888);
         }
     }
 
     private void tickRain() {
-        float var1 = this.minecraft.world.getRain(1.0F);
+        float f = this.minecraft.world.getRain(1.0F);
         if (!this.minecraft.options.fancyGraphics) {
-            var1 /= 2.0F;
+            f /= 2.0F;
         }
 
-        if (var1 != 0.0F) {
+        if (f != 0.0F) {
             this.random.setSeed(this.ticks * 312987231L);
-            Entity var2 = this.minecraft.getCamera();
-            ClientWorld var3 = this.minecraft.world;
-            BlockPos var4 = new BlockPos(var2);
-            byte var5 = 10;
-            double var6 = 0.0;
-            double var8 = 0.0;
-            double var10 = 0.0;
-            int var12 = 0;
-            int var13 = (int)(100.0F * var1 * var1);
+            Entity entity = this.minecraft.getCamera();
+            World world = this.minecraft.world;
+            BlockPos blockPos = new BlockPos(entity);
+            int i = 10;
+            double d = 0.0;
+            double e = 0.0;
+            double g = 0.0;
+            int j = 0;
+            int k = (int)(100.0F * f * f);
             if (this.minecraft.options.particles == 1) {
-                var13 >>= 1;
+                k >>= 1;
             } else if (this.minecraft.options.particles == 2) {
-                var13 = 0;
+                k = 0;
             }
 
-            for (int var14 = 0; var14 < var13; var14++) {
-                BlockPos var15 = var3.getPrecipitationHeight(
-                    var4.add(this.random.nextInt(var5) - this.random.nextInt(var5), 0, this.random.nextInt(var5) - this.random.nextInt(var5))
+            for (int l = 0; l < k; l++) {
+                BlockPos blockPos2 = world.getPrecipitationHeight(
+                    blockPos.add(this.random.nextInt(i) - this.random.nextInt(i), 0, this.random.nextInt(i) - this.random.nextInt(i))
                 );
-                Biome var16 = var3.getBiome(var15);
-                BlockPos var17 = var15.down();
-                Block var18 = var3.getBlockState(var17).getBlock();
-                if (var15.getY() <= var4.getY() + var5 && var15.getY() >= var4.getY() - var5 && var16.isRainy() && var16.getTemperature(var15) >= 0.15F) {
-                    float var19 = this.random.nextFloat();
-                    float var20 = this.random.nextFloat();
-                    if (var18.getMaterial() == Material.LAVA) {
+                Biome biome = world.getBiome(blockPos2);
+                BlockPos blockPos3 = blockPos2.down();
+                Block block = world.getBlockState(blockPos3).getBlock();
+                if (blockPos2.getY() <= blockPos.getY() + i
+                    && blockPos2.getY() >= blockPos.getY() - i
+                    && biome.isRainy()
+                    && biome.getTemperature(blockPos2) >= 0.15F) {
+                    double h = this.random.nextDouble();
+                    double m = this.random.nextDouble();
+                    if (block.getMaterial() == Material.LAVA) {
                         this.minecraft
                             .world
                             .addParticle(
-                                ParticleType.SMOKE_NORMAL, var15.getX() + var19, var15.getY() + 0.1F - var18.getMinY(), var15.getZ() + var20, 0.0, 0.0, 0.0
+                                ParticleType.SMOKE_NORMAL, blockPos2.getX() + h, blockPos2.getY() + 0.1F - block.getMinY(), blockPos2.getZ() + m, 0.0, 0.0, 0.0
                             );
-                    } else if (var18.getMaterial() != Material.AIR) {
-                        var18.updateShape(var3, var17);
-                        if (this.random.nextInt(++var12) == 0) {
-                            var6 = var17.getX() + var19;
-                            var8 = var17.getY() + 0.1F + var18.getMaxY() - 1.0;
-                            var10 = var17.getZ() + var20;
+                    } else if (block.getMaterial() != Material.AIR) {
+                        block.updateShape(world, blockPos3);
+                        if (this.random.nextInt(++j) == 0) {
+                            d = blockPos3.getX() + h;
+                            e = blockPos3.getY() + 0.1F + block.getMaxY() - 1.0;
+                            g = blockPos3.getZ() + m;
                         }
 
                         this.minecraft
                             .world
                             .addParticle(
-                                ParticleType.WATER_DROP, var17.getX() + var19, var17.getY() + 0.1F + var18.getMaxY(), var17.getZ() + var20, 0.0, 0.0, 0.0
+                                ParticleType.WATER_DROP, blockPos3.getX() + h, blockPos3.getY() + 0.1F + block.getMaxY(), blockPos3.getZ() + m, 0.0, 0.0, 0.0
                             );
                     }
                 }
             }
 
-            if (var12 > 0 && this.random.nextInt(3) < this.weatherSoundAttempts++) {
+            if (j > 0 && this.random.nextInt(3) < this.weatherSoundAttempts++) {
                 this.weatherSoundAttempts = 0;
-                if (var8 > var4.getY() + 1 && var3.getPrecipitationHeight(var4).getY() > MathHelper.floor(var4.getY())) {
-                    this.minecraft.world.playSound(var6, var8, var10, "ambient.weather.rain", 0.1F, 0.5F, false);
+                if (e > blockPos.getY() + 1 && world.getPrecipitationHeight(blockPos).getY() > MathHelper.floor(blockPos.getY())) {
+                    this.minecraft.world.playSound(d, e, g, "ambient.weather.rain", 0.1F, 0.5F, false);
                 } else {
-                    this.minecraft.world.playSound(var6, var8, var10, "ambient.weather.rain", 0.2F, 1.0F, false);
+                    this.minecraft.world.playSound(d, e, g, "ambient.weather.rain", 0.2F, 1.0F, false);
                 }
             }
         }
     }
 
-    protected void renderSnowAndRain(float var1) {
-        float var2 = this.minecraft.world.getRain(var1);
-        if (!(var2 <= 0.0F)) {
+    protected void renderSnowAndRain(float f) {
+        float g = this.minecraft.world.getRain(f);
+        if (!(g <= 0.0F)) {
             this.enableLightMap();
-            Entity var3 = this.minecraft.getCamera();
-            ClientWorld var4 = this.minecraft.world;
-            int var5 = MathHelper.floor(var3.x);
-            int var6 = MathHelper.floor(var3.y);
-            int var7 = MathHelper.floor(var3.z);
-            Tesselator var8 = Tesselator.getInstance();
-            BufferBuilder var9 = var8.getBuffer();
+            Entity entity = this.minecraft.getCamera();
+            World world = this.minecraft.world;
+            int i = MathHelper.floor(entity.x);
+            int j = MathHelper.floor(entity.y);
+            int k = MathHelper.floor(entity.z);
+            Tesselator tesselator = Tesselator.getInstance();
+            BufferBuilder bufferBuilder = tesselator.getBuffer();
             GlStateManager.disableCull();
             GL11.glNormal3f(0.0F, 1.0F, 0.0F);
             GlStateManager.enableBlend();
             GlStateManager.blendFuncSeparate(770, 771, 1, 0);
             GlStateManager.alphaFunc(516, 0.1F);
-            double var10 = var3.prevX + (var3.x - var3.prevX) * var1;
-            double var12 = var3.prevY + (var3.y - var3.prevY) * var1;
-            double var14 = var3.prevZ + (var3.z - var3.prevZ) * var1;
-            int var16 = MathHelper.floor(var12);
-            byte var17 = 5;
+            double d = entity.prevX + (entity.x - entity.prevX) * f;
+            double e = entity.prevY + (entity.y - entity.prevY) * f;
+            double h = entity.prevZ + (entity.z - entity.prevZ) * f;
+            int l = MathHelper.floor(e);
+            int m = 5;
             if (this.minecraft.options.fancyGraphics) {
-                var17 = 10;
+                m = 10;
             }
 
-            byte var18 = -1;
-            float var19 = this.ticks + var1;
+            int n = -1;
+            float o = this.ticks + f;
+            bufferBuilder.offset(-d, -e, -h);
             GlStateManager.color4f(1.0F, 1.0F, 1.0F, 1.0F);
-            BlockPos__Mutable var20 = new BlockPos__Mutable();
+            BlockPos.Mutable mutable = new BlockPos.Mutable();
 
-            for (int var21 = var7 - var17; var21 <= var7 + var17; var21++) {
-                for (int var22 = var5 - var17; var22 <= var5 + var17; var22++) {
-                    int var23 = (var21 - var7 + 16) * 32 + var22 - var5 + 16;
-                    float var24 = this.rainSizeX[var23] * 0.5F;
-                    float var25 = this.rainSizeZ[var23] * 0.5F;
-                    var20.set(var22, 0, var21);
-                    Biome var26 = var4.getBiome(var20);
-                    if (var26.isRainy() || var26.isSnowy()) {
-                        int var27 = var4.getPrecipitationHeight(var20).getY();
-                        int var28 = var6 - var17;
-                        int var29 = var6 + var17;
-                        if (var28 < var27) {
-                            var28 = var27;
+            for (int p = k - m; p <= k + m; p++) {
+                for (int q = i - m; q <= i + m; q++) {
+                    int r = (p - k + 16) * 32 + q - i + 16;
+                    double s = this.rainSizeX[r] * 0.5;
+                    double t = this.rainSizeZ[r] * 0.5;
+                    mutable.set(q, 0, p);
+                    Biome biome = world.getBiome(mutable);
+                    if (biome.isRainy() || biome.isSnowy()) {
+                        int u = world.getPrecipitationHeight(mutable).getY();
+                        int v = j - m;
+                        int w = j + m;
+                        if (v < u) {
+                            v = u;
                         }
 
-                        if (var29 < var27) {
-                            var29 = var27;
+                        if (w < u) {
+                            w = u;
                         }
 
-                        float var30 = 1.0F;
-                        int var31 = var27;
-                        if (var31 < var16) {
-                            var31 = var16;
+                        int x = u;
+                        if (x < l) {
+                            x = l;
                         }
 
-                        if (var28 != var29) {
-                            this.random.setSeed(var22 * var22 * 3121 + var22 * 45238971 ^ var21 * var21 * 418711 + var21 * 13761);
-                            var20.set(var22, var28, var21);
-                            float var32 = var26.getTemperature(var20);
-                            if (var4.getBiomeSource().adjustTemperatureForHeight(var32, var27) >= 0.15F) {
-                                if (var18 != 0) {
-                                    if (var18 >= 0) {
-                                        var8.end();
+                        if (v != w) {
+                            this.random.setSeed(q * q * 3121 + q * 45238971 ^ p * p * 418711 + p * 13761);
+                            mutable.set(q, v, p);
+                            float y = biome.getTemperature(mutable);
+                            if (world.getBiomeSource().adjustTemperatureForHeight(y, u) >= 0.15F) {
+                                if (n != 0) {
+                                    if (n >= 0) {
+                                        tesselator.end();
                                     }
 
-                                    var18 = 0;
+                                    n = 0;
                                     this.minecraft.getTextureManager().bind(RAIN_TEXTURE_LOCATION);
-                                    var9.begin();
+                                    bufferBuilder.begin(7, DefaultVertexFormat.PARTICLE);
                                 }
 
-                                float var33 = ((this.ticks + var22 * var22 * 3121 + var22 * 45238971 + var21 * var21 * 418711 + var21 * 13761 & 31) + var1)
-                                    / 32.0F
-                                    * (3.0F + this.random.nextFloat());
-                                double var34 = var22 + 0.5F - var3.x;
-                                double var36 = var21 + 0.5F - var3.z;
-                                float var38 = MathHelper.sqrt(var34 * var34 + var36 * var36) / var17;
-                                float var39 = 1.0F;
-                                var20.set(var22, var31, var21);
-                                var9.brightness(var4.getLightColor(var20, 0));
-                                var9.color(var39, var39, var39, ((1.0F - var38 * var38) * 0.5F + 0.5F) * var2);
-                                var9.offset(-var10 * 1.0, -var12 * 1.0, -var14 * 1.0);
-                                var9.vertex(var22 - var24 + 0.5, var28, var21 - var25 + 0.5, 0.0F * var30, var28 * var30 / 4.0F + var33 * var30);
-                                var9.vertex(var22 + var24 + 0.5, var28, var21 + var25 + 0.5, 1.0F * var30, var28 * var30 / 4.0F + var33 * var30);
-                                var9.vertex(var22 + var24 + 0.5, var29, var21 + var25 + 0.5, 1.0F * var30, var29 * var30 / 4.0F + var33 * var30);
-                                var9.vertex(var22 - var24 + 0.5, var29, var21 - var25 + 0.5, 0.0F * var30, var29 * var30 / 4.0F + var33 * var30);
-                                var9.offset(0.0, 0.0, 0.0);
+                                double z = ((double)(this.ticks + q * q * 3121 + q * 45238971 + p * p * 418711 + p * 13761 & 31) + f)
+                                    / 32.0
+                                    * (3.0 + this.random.nextDouble());
+                                double ab = q + 0.5F - entity.x;
+                                double bb = p + 0.5F - entity.z;
+                                float cb = MathHelper.sqrt(ab * ab + bb * bb) / m;
+                                float db = ((1.0F - cb * cb) * 0.5F + 0.5F) * g;
+                                mutable.set(q, x, p);
+                                int eb = world.getLightColor(mutable, 0);
+                                int fb = eb >> 16 & 65535;
+                                int gb = eb & 65535;
+                                bufferBuilder.vertex(q - s + 0.5, v, p - t + 0.5)
+                                    .texture(0.0, v * 0.25 + z)
+                                    .color(1.0F, 1.0F, 1.0F, db)
+                                    .texture(fb, gb)
+                                    .nextVertex();
+                                bufferBuilder.vertex(q + s + 0.5, v, p + t + 0.5)
+                                    .texture(1.0, v * 0.25 + z)
+                                    .color(1.0F, 1.0F, 1.0F, db)
+                                    .texture(fb, gb)
+                                    .nextVertex();
+                                bufferBuilder.vertex(q + s + 0.5, w, p + t + 0.5)
+                                    .texture(1.0, w * 0.25 + z)
+                                    .color(1.0F, 1.0F, 1.0F, db)
+                                    .texture(fb, gb)
+                                    .nextVertex();
+                                bufferBuilder.vertex(q - s + 0.5, w, p - t + 0.5)
+                                    .texture(0.0, w * 0.25 + z)
+                                    .color(1.0F, 1.0F, 1.0F, db)
+                                    .texture(fb, gb)
+                                    .nextVertex();
                             } else {
-                                if (var18 != 1) {
-                                    if (var18 >= 0) {
-                                        var8.end();
+                                if (n != 1) {
+                                    if (n >= 0) {
+                                        tesselator.end();
                                     }
 
-                                    var18 = 1;
+                                    n = 1;
                                     this.minecraft.getTextureManager().bind(SNOW_TEXTURE_LOCATION);
-                                    var9.begin();
+                                    bufferBuilder.begin(7, DefaultVertexFormat.PARTICLE);
                                 }
 
-                                float var42 = ((this.ticks & 511) + var1) / 512.0F;
-                                float var43 = this.random.nextFloat() + var19 * 0.01F * (float)this.random.nextGaussian();
-                                float var35 = this.random.nextFloat() + var19 * (float)this.random.nextGaussian() * 0.001F;
-                                double var44 = var22 + 0.5F - var3.x;
-                                double var45 = var21 + 0.5F - var3.z;
-                                float var40 = MathHelper.sqrt(var44 * var44 + var45 * var45) / var17;
-                                float var41 = 1.0F;
-                                var20.set(var22, var31, var21);
-                                var9.brightness((var4.getLightColor(var20, 0) * 3 + 15728880) / 4);
-                                var9.color(var41, var41, var41, ((1.0F - var40 * var40) * 0.3F + 0.5F) * var2);
-                                var9.offset(-var10 * 1.0, -var12 * 1.0, -var14 * 1.0);
-                                var9.vertex(var22 - var24 + 0.5, var28, var21 - var25 + 0.5, 0.0F * var30 + var43, var28 * var30 / 4.0F + var42 * var30 + var35);
-                                var9.vertex(var22 + var24 + 0.5, var28, var21 + var25 + 0.5, 1.0F * var30 + var43, var28 * var30 / 4.0F + var42 * var30 + var35);
-                                var9.vertex(var22 + var24 + 0.5, var29, var21 + var25 + 0.5, 1.0F * var30 + var43, var29 * var30 / 4.0F + var42 * var30 + var35);
-                                var9.vertex(var22 - var24 + 0.5, var29, var21 - var25 + 0.5, 0.0F * var30 + var43, var29 * var30 / 4.0F + var42 * var30 + var35);
-                                var9.offset(0.0, 0.0, 0.0);
+                                double hb = ((this.ticks & 511) + f) / 512.0F;
+                                double ib = this.random.nextDouble() + o * 0.01 * (float)this.random.nextGaussian();
+                                double jb = this.random.nextDouble() + o * (float)this.random.nextGaussian() * 0.001;
+                                double kb = q + 0.5F - entity.x;
+                                double lb = p + 0.5F - entity.z;
+                                float mb = MathHelper.sqrt(kb * kb + lb * lb) / m;
+                                float nb = ((1.0F - mb * mb) * 0.3F + 0.5F) * g;
+                                mutable.set(q, x, p);
+                                int ob = (world.getLightColor(mutable, 0) * 3 + 15728880) / 4;
+                                int pb = ob >> 16 & 65535;
+                                int qb = ob & 65535;
+                                bufferBuilder.vertex(q - s + 0.5, v, p - t + 0.5)
+                                    .texture(0.0 + ib, v * 0.25 + hb + jb)
+                                    .color(1.0F, 1.0F, 1.0F, nb)
+                                    .texture(pb, qb)
+                                    .nextVertex();
+                                bufferBuilder.vertex(q + s + 0.5, v, p + t + 0.5)
+                                    .texture(1.0 + ib, v * 0.25 + hb + jb)
+                                    .color(1.0F, 1.0F, 1.0F, nb)
+                                    .texture(pb, qb)
+                                    .nextVertex();
+                                bufferBuilder.vertex(q + s + 0.5, w, p + t + 0.5)
+                                    .texture(1.0 + ib, w * 0.25 + hb + jb)
+                                    .color(1.0F, 1.0F, 1.0F, nb)
+                                    .texture(pb, qb)
+                                    .nextVertex();
+                                bufferBuilder.vertex(q - s + 0.5, w, p - t + 0.5)
+                                    .texture(0.0 + ib, w * 0.25 + hb + jb)
+                                    .color(1.0F, 1.0F, 1.0F, nb)
+                                    .texture(pb, qb)
+                                    .nextVertex();
                             }
                         }
                     }
                 }
             }
 
-            if (var18 >= 0) {
-                var8.end();
+            if (n >= 0) {
+                tesselator.end();
             }
 
+            bufferBuilder.offset(0.0, 0.0, 0.0);
             GlStateManager.enableCull();
             GlStateManager.disableBlend();
             GlStateManager.alphaFunc(516, 0.1F);
@@ -1377,174 +1435,174 @@ public class GameRenderer implements ResourceReloadListener {
     }
 
     public void setupGuiState() {
-        Window var1 = new Window(this.minecraft);
+        Window window = new Window(this.minecraft);
         GlStateManager.clear(256);
         GlStateManager.matrixMode(5889);
         GlStateManager.loadIdentity();
-        GlStateManager.ortho(0.0, var1.getScaledWidth(), var1.getScaledHeight(), 0.0, 1000.0, 3000.0);
+        GlStateManager.ortho(0.0, window.getScaledWidth(), window.getScaledHeight(), 0.0, 1000.0, 3000.0);
         GlStateManager.matrixMode(5888);
         GlStateManager.loadIdentity();
         GlStateManager.translatef(0.0F, 0.0F, -2000.0F);
     }
 
-    private void setupClearColor(float var1) {
-        ClientWorld var2 = this.minecraft.world;
-        Entity var3 = this.minecraft.getCamera();
-        float var4 = 0.25F + 0.75F * this.minecraft.options.viewDistance / 32.0F;
-        var4 = 1.0F - (float)Math.pow(var4, 0.25);
-        Vec3d var5 = var2.getSkyColor(this.minecraft.getCamera(), var1);
-        float var6 = (float)var5.x;
-        float var7 = (float)var5.y;
-        float var8 = (float)var5.z;
-        Vec3d var9 = var2.getFogColor(var1);
-        this.fogRed = (float)var9.x;
-        this.fogGreen = (float)var9.y;
-        this.fogBlue = (float)var9.z;
+    private void setupClearColor(float f) {
+        World world = this.minecraft.world;
+        Entity entity = this.minecraft.getCamera();
+        float g = 0.25F + 0.75F * this.minecraft.options.viewDistance / 32.0F;
+        g = 1.0F - (float)Math.pow(g, 0.25);
+        Vec3d vec3d = world.getSkyColor(this.minecraft.getCamera(), f);
+        float h = (float)vec3d.x;
+        float i = (float)vec3d.y;
+        float j = (float)vec3d.z;
+        Vec3d vec3d2 = world.getFogColor(f);
+        this.fogRed = (float)vec3d2.x;
+        this.fogGreen = (float)vec3d2.y;
+        this.fogBlue = (float)vec3d2.z;
         if (this.minecraft.options.viewDistance >= 4) {
-            double var10 = -1.0;
-            Vec3d var12 = MathHelper.sin(var2.getSunAngle(var1)) > 0.0F ? new Vec3d(var10, 0.0, 0.0) : new Vec3d(1.0, 0.0, 0.0);
-            float var13 = (float)var3.getRotationVec(var1).dot(var12);
-            if (var13 < 0.0F) {
-                var13 = 0.0F;
+            double d = -1.0;
+            Vec3d vec3d3 = MathHelper.sin(world.getSunAngle(f)) > 0.0F ? new Vec3d(d, 0.0, 0.0) : new Vec3d(1.0, 0.0, 0.0);
+            float k = (float)entity.getRotationVec(f).dot(vec3d3);
+            if (k < 0.0F) {
+                k = 0.0F;
             }
 
-            if (var13 > 0.0F) {
-                float[] var14 = var2.dimension.getSunriseColor(var2.getTimeOfDay(var1), var1);
-                if (var14 != null) {
-                    var13 *= var14[3];
-                    this.fogRed = this.fogRed * (1.0F - var13) + var14[0] * var13;
-                    this.fogGreen = this.fogGreen * (1.0F - var13) + var14[1] * var13;
-                    this.fogBlue = this.fogBlue * (1.0F - var13) + var14[2] * var13;
+            if (k > 0.0F) {
+                float[] fs = world.dimension.getSunriseColor(world.getTimeOfDay(f), f);
+                if (fs != null) {
+                    k *= fs[3];
+                    this.fogRed = this.fogRed * (1.0F - k) + fs[0] * k;
+                    this.fogGreen = this.fogGreen * (1.0F - k) + fs[1] * k;
+                    this.fogBlue = this.fogBlue * (1.0F - k) + fs[2] * k;
                 }
             }
         }
 
-        this.fogRed = this.fogRed + (var6 - this.fogRed) * var4;
-        this.fogGreen = this.fogGreen + (var7 - this.fogGreen) * var4;
-        this.fogBlue = this.fogBlue + (var8 - this.fogBlue) * var4;
-        float var20 = var2.getRain(var1);
-        if (var20 > 0.0F) {
-            float var11 = 1.0F - var20 * 0.5F;
-            float var22 = 1.0F - var20 * 0.4F;
-            this.fogRed *= var11;
-            this.fogGreen *= var11;
-            this.fogBlue *= var22;
+        this.fogRed = this.fogRed + (h - this.fogRed) * g;
+        this.fogGreen = this.fogGreen + (i - this.fogGreen) * g;
+        this.fogBlue = this.fogBlue + (j - this.fogBlue) * g;
+        float l = world.getRain(f);
+        if (l > 0.0F) {
+            float m = 1.0F - l * 0.5F;
+            float n = 1.0F - l * 0.4F;
+            this.fogRed *= m;
+            this.fogGreen *= m;
+            this.fogBlue *= n;
         }
 
-        float var21 = var2.getThunder(var1);
-        if (var21 > 0.0F) {
-            float var23 = 1.0F - var21 * 0.5F;
-            this.fogRed *= var23;
-            this.fogGreen *= var23;
-            this.fogBlue *= var23;
+        float o = world.getThunder(f);
+        if (o > 0.0F) {
+            float p = 1.0F - o * 0.5F;
+            this.fogRed *= p;
+            this.fogGreen *= p;
+            this.fogBlue *= p;
         }
 
-        Block var24 = Camera.getBlockInside(this.minecraft.world, var3, var1);
+        Block block = Camera.getBlockInside(this.minecraft.world, entity, f);
         if (this.thiccFog) {
-            Vec3d var26 = var2.getCloudColor(var1);
-            this.fogRed = (float)var26.x;
-            this.fogGreen = (float)var26.y;
-            this.fogBlue = (float)var26.z;
-        } else if (var24.getMaterial() == Material.WATER) {
-            float var27 = EnchantmentHelper.getRespirationLevel(var3) * 0.2F;
-            if (var3 instanceof LivingEntity && ((LivingEntity)var3).hasStatusEffect(StatusEffect.WATER_BREATHING)) {
-                var27 = var27 * 0.3F + 0.6F;
+            Vec3d vec3d4 = world.getCloudColor(f);
+            this.fogRed = (float)vec3d4.x;
+            this.fogGreen = (float)vec3d4.y;
+            this.fogBlue = (float)vec3d4.z;
+        } else if (block.getMaterial() == Material.WATER) {
+            float q = EnchantmentHelper.getRespirationLevel(entity) * 0.2F;
+            if (entity instanceof LivingEntity && ((LivingEntity)entity).hasStatusEffect(StatusEffect.WATER_BREATHING)) {
+                q = q * 0.3F + 0.6F;
             }
 
-            this.fogRed = 0.02F + var27;
-            this.fogGreen = 0.02F + var27;
-            this.fogBlue = 0.2F + var27;
-        } else if (var24.getMaterial() == Material.LAVA) {
+            this.fogRed = 0.02F + q;
+            this.fogGreen = 0.02F + q;
+            this.fogBlue = 0.2F + q;
+        } else if (block.getMaterial() == Material.LAVA) {
             this.fogRed = 0.6F;
             this.fogGreen = 0.1F;
             this.fogBlue = 0.0F;
         }
 
-        float var28 = this.lastFogBrightness + (this.fogBrightness - this.lastFogBrightness) * var1;
-        this.fogRed *= var28;
-        this.fogGreen *= var28;
-        this.fogBlue *= var28;
-        double var29 = (var3.prevY + (var3.y - var3.prevY) * var1) * var2.dimension.getFogSize();
-        if (var3 instanceof LivingEntity && ((LivingEntity)var3).hasStatusEffect(StatusEffect.BLINDNESS)) {
-            int var16 = ((LivingEntity)var3).getEffectInstance(StatusEffect.BLINDNESS).getDuration();
-            if (var16 < 20) {
-                var29 *= 1.0F - var16 / 20.0F;
+        float r = this.lastFogBrightness + (this.fogBrightness - this.lastFogBrightness) * f;
+        this.fogRed *= r;
+        this.fogGreen *= r;
+        this.fogBlue *= r;
+        double e = (entity.prevY + (entity.y - entity.prevY) * f) * world.dimension.getFogSize();
+        if (entity instanceof LivingEntity && ((LivingEntity)entity).hasStatusEffect(StatusEffect.BLINDNESS)) {
+            int s = ((LivingEntity)entity).getEffectInstance(StatusEffect.BLINDNESS).getDuration();
+            if (s < 20) {
+                e *= 1.0F - s / 20.0F;
             } else {
-                var29 = 0.0;
+                e = 0.0;
             }
         }
 
-        if (var29 < 1.0) {
-            if (var29 < 0.0) {
-                var29 = 0.0;
+        if (e < 1.0) {
+            if (e < 0.0) {
+                e = 0.0;
             }
 
-            var29 *= var29;
-            this.fogRed = (float)(this.fogRed * var29);
-            this.fogGreen = (float)(this.fogGreen * var29);
-            this.fogBlue = (float)(this.fogBlue * var29);
+            e *= e;
+            this.fogRed = (float)(this.fogRed * e);
+            this.fogGreen = (float)(this.fogGreen * e);
+            this.fogBlue = (float)(this.fogBlue * e);
         }
 
         if (this.skyDarkness > 0.0F) {
-            float var31 = this.lastSkyDarkness + (this.skyDarkness - this.lastSkyDarkness) * var1;
-            this.fogRed = this.fogRed * (1.0F - var31) + this.fogRed * 0.7F * var31;
-            this.fogGreen = this.fogGreen * (1.0F - var31) + this.fogGreen * 0.6F * var31;
-            this.fogBlue = this.fogBlue * (1.0F - var31) + this.fogBlue * 0.6F * var31;
+            float t = this.lastSkyDarkness + (this.skyDarkness - this.lastSkyDarkness) * f;
+            this.fogRed = this.fogRed * (1.0F - t) + this.fogRed * 0.7F * t;
+            this.fogGreen = this.fogGreen * (1.0F - t) + this.fogGreen * 0.6F * t;
+            this.fogBlue = this.fogBlue * (1.0F - t) + this.fogBlue * 0.6F * t;
         }
 
-        if (var3 instanceof LivingEntity && ((LivingEntity)var3).hasStatusEffect(StatusEffect.NIGHTVISION)) {
-            float var32 = this.getNightVisionScale((LivingEntity)var3, var1);
-            float var17 = 1.0F / this.fogRed;
-            if (var17 > 1.0F / this.fogGreen) {
-                var17 = 1.0F / this.fogGreen;
+        if (entity instanceof LivingEntity && ((LivingEntity)entity).hasStatusEffect(StatusEffect.NIGHTVISION)) {
+            float u = this.getNightVisionScale((LivingEntity)entity, f);
+            float v = 1.0F / this.fogRed;
+            if (v > 1.0F / this.fogGreen) {
+                v = 1.0F / this.fogGreen;
             }
 
-            if (var17 > 1.0F / this.fogBlue) {
-                var17 = 1.0F / this.fogBlue;
+            if (v > 1.0F / this.fogBlue) {
+                v = 1.0F / this.fogBlue;
             }
 
-            this.fogRed = this.fogRed * (1.0F - var32) + this.fogRed * var17 * var32;
-            this.fogGreen = this.fogGreen * (1.0F - var32) + this.fogGreen * var17 * var32;
-            this.fogBlue = this.fogBlue * (1.0F - var32) + this.fogBlue * var17 * var32;
+            this.fogRed = this.fogRed * (1.0F - u) + this.fogRed * v * u;
+            this.fogGreen = this.fogGreen * (1.0F - u) + this.fogGreen * v * u;
+            this.fogBlue = this.fogBlue * (1.0F - u) + this.fogBlue * v * u;
         }
 
         if (this.minecraft.options.anaglyph) {
-            float var33 = (this.fogRed * 30.0F + this.fogGreen * 59.0F + this.fogBlue * 11.0F) / 100.0F;
-            float var34 = (this.fogRed * 30.0F + this.fogGreen * 70.0F) / 100.0F;
-            float var18 = (this.fogRed * 30.0F + this.fogBlue * 70.0F) / 100.0F;
-            this.fogRed = var33;
-            this.fogGreen = var34;
-            this.fogBlue = var18;
+            float w = (this.fogRed * 30.0F + this.fogGreen * 59.0F + this.fogBlue * 11.0F) / 100.0F;
+            float x = (this.fogRed * 30.0F + this.fogGreen * 70.0F) / 100.0F;
+            float y = (this.fogRed * 30.0F + this.fogBlue * 70.0F) / 100.0F;
+            this.fogRed = w;
+            this.fogGreen = x;
+            this.fogBlue = y;
         }
 
         GlStateManager.clearColor(this.fogRed, this.fogGreen, this.fogBlue, 0.0F);
     }
 
-    private void setupFog(int var1, float var2) {
-        Entity var3 = this.minecraft.getCamera();
-        boolean var4 = false;
-        if (var3 instanceof PlayerEntity) {
-            var4 = ((PlayerEntity)var3).abilities.creativeMode;
+    private void setupFog(int i, float f) {
+        Entity entity = this.minecraft.getCamera();
+        boolean bl = false;
+        if (entity instanceof PlayerEntity) {
+            bl = ((PlayerEntity)entity).abilities.creativeMode;
         }
 
         GL11.glFog(2918, this.updateColorBuffer(this.fogRed, this.fogGreen, this.fogBlue, 1.0F));
         GL11.glNormal3f(0.0F, -1.0F, 0.0F);
         GlStateManager.color4f(1.0F, 1.0F, 1.0F, 1.0F);
-        Block var5 = Camera.getBlockInside(this.minecraft.world, var3, var2);
-        if (var3 instanceof LivingEntity && ((LivingEntity)var3).hasStatusEffect(StatusEffect.BLINDNESS)) {
-            float var9 = 5.0F;
-            int var7 = ((LivingEntity)var3).getEffectInstance(StatusEffect.BLINDNESS).getDuration();
-            if (var7 < 20) {
-                var9 = 5.0F + (this.renderDistance - 5.0F) * (1.0F - var7 / 20.0F);
+        Block block = Camera.getBlockInside(this.minecraft.world, entity, f);
+        if (entity instanceof LivingEntity && ((LivingEntity)entity).hasStatusEffect(StatusEffect.BLINDNESS)) {
+            float g = 5.0F;
+            int j = ((LivingEntity)entity).getEffectInstance(StatusEffect.BLINDNESS).getDuration();
+            if (j < 20) {
+                g = 5.0F + (this.renderDistance - 5.0F) * (1.0F - j / 20.0F);
             }
 
             GlStateManager.fogMode(9729);
-            if (var1 == -1) {
+            if (i == -1) {
                 GlStateManager.fogStart(0.0F);
-                GlStateManager.fogEnd(var9 * 0.8F);
+                GlStateManager.fogEnd(g * 0.8F);
             } else {
-                GlStateManager.fogStart(var9 * 0.25F);
-                GlStateManager.fogEnd(var9);
+                GlStateManager.fogStart(g * 0.25F);
+                GlStateManager.fogEnd(g);
             }
 
             if (GLContext.getCapabilities().GL_NV_fog_distance) {
@@ -1553,34 +1611,34 @@ public class GameRenderer implements ResourceReloadListener {
         } else if (this.thiccFog) {
             GlStateManager.fogMode(2048);
             GlStateManager.fogDensity(0.1F);
-        } else if (var5.getMaterial() == Material.WATER) {
+        } else if (block.getMaterial() == Material.WATER) {
             GlStateManager.fogMode(2048);
-            if (var3 instanceof LivingEntity && ((LivingEntity)var3).hasStatusEffect(StatusEffect.WATER_BREATHING)) {
+            if (entity instanceof LivingEntity && ((LivingEntity)entity).hasStatusEffect(StatusEffect.WATER_BREATHING)) {
                 GlStateManager.fogDensity(0.01F);
             } else {
-                GlStateManager.fogDensity(0.1F - EnchantmentHelper.getRespirationLevel(var3) * 0.03F);
+                GlStateManager.fogDensity(0.1F - EnchantmentHelper.getRespirationLevel(entity) * 0.03F);
             }
-        } else if (var5.getMaterial() == Material.LAVA) {
+        } else if (block.getMaterial() == Material.LAVA) {
             GlStateManager.fogMode(2048);
             GlStateManager.fogDensity(2.0F);
         } else {
-            float var6 = this.renderDistance;
+            float h = this.renderDistance;
             GlStateManager.fogMode(9729);
-            if (var1 == -1) {
+            if (i == -1) {
                 GlStateManager.fogStart(0.0F);
-                GlStateManager.fogEnd(var6);
+                GlStateManager.fogEnd(h);
             } else {
-                GlStateManager.fogStart(var6 * 0.75F);
-                GlStateManager.fogEnd(var6);
+                GlStateManager.fogStart(h * 0.75F);
+                GlStateManager.fogEnd(h);
             }
 
             if (GLContext.getCapabilities().GL_NV_fog_distance) {
                 GL11.glFogi(34138, 34139);
             }
 
-            if (this.minecraft.world.dimension.isFogThick((int)var3.x, (int)var3.z)) {
-                GlStateManager.fogStart(var6 * 0.05F);
-                GlStateManager.fogEnd(Math.min(var6, 192.0F) * 0.5F);
+            if (this.minecraft.world.dimension.isFogThick((int)entity.x, (int)entity.z)) {
+                GlStateManager.fogStart(h * 0.05F);
+                GlStateManager.fogEnd(Math.min(h, 192.0F) * 0.5F);
             }
         }
 
@@ -1589,9 +1647,9 @@ public class GameRenderer implements ResourceReloadListener {
         GlStateManager.colorMaterial(1028, 4608);
     }
 
-    private FloatBuffer updateColorBuffer(float var1, float var2, float var3, float var4) {
+    private FloatBuffer updateColorBuffer(float f, float g, float h, float i) {
         ((Buffer)this.colorBuffer).clear();
-        this.colorBuffer.put(var1).put(var2).put(var3).put(var4);
+        this.colorBuffer.put(f).put(g).put(h).put(i);
         ((Buffer)this.colorBuffer).flip();
         return this.colorBuffer;
     }

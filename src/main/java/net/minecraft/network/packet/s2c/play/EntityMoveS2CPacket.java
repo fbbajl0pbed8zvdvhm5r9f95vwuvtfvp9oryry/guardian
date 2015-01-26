@@ -1,5 +1,6 @@
 package net.minecraft.network.packet.s2c.play;
 
+import java.io.IOException;
 import net.fabricmc.api.EnvType;
 import net.fabricmc.api.Environment;
 import net.minecraft.client.network.handler.ClientPlayPacketHandler;
@@ -8,7 +9,7 @@ import net.minecraft.network.PacketByteBuf;
 import net.minecraft.network.packet.Packet;
 import net.minecraft.world.World;
 
-public class EntityMoveS2CPacket implements Packet {
+public class EntityMoveS2CPacket implements Packet<ClientPlayPacketHandler> {
     protected int id;
     protected byte dx;
     protected byte dy;
@@ -21,22 +22,22 @@ public class EntityMoveS2CPacket implements Packet {
     public EntityMoveS2CPacket() {
     }
 
-    public EntityMoveS2CPacket(int var1) {
-        this.id = var1;
+    public EntityMoveS2CPacket(int i) {
+        this.id = i;
     }
 
     @Override
-    public void read(PacketByteBuf var1) {
-        this.id = var1.readVarInt();
+    public void read(PacketByteBuf packetByteBuf) throws IOException {
+        this.id = packetByteBuf.readVarInt();
     }
 
     @Override
-    public void write(PacketByteBuf var1) {
-        var1.writeVarInt(this.id);
+    public void write(PacketByteBuf packetByteBuf) throws IOException {
+        packetByteBuf.writeVarInt(this.id);
     }
 
-    public void handle(ClientPlayPacketHandler var1) {
-        var1.handleEntityMove(this);
+    public void handle(ClientPlayPacketHandler clientPlayPacketHandler) {
+        clientPlayPacketHandler.handleEntityMove(this);
     }
 
     @Override
@@ -45,8 +46,8 @@ public class EntityMoveS2CPacket implements Packet {
     }
 
     @Environment(EnvType.CLIENT)
-    public Entity getEntity(World var1) {
-        return var1.getEntity(this.id);
+    public Entity getEntity(World world) {
+        return world.getEntity(this.id);
     }
 
     @Environment(EnvType.CLIENT)
@@ -82,6 +83,106 @@ public class EntityMoveS2CPacket implements Packet {
     @Environment(EnvType.CLIENT)
     public boolean getOnGround() {
         return this.onGround;
+    }
+
+    public static class Angles extends EntityMoveS2CPacket {
+        public Angles() {
+            this.hasAngles = true;
+        }
+
+        public Angles(int i, byte b, byte c, boolean bl) {
+            super(i);
+            this.yaw = b;
+            this.pitch = c;
+            this.hasAngles = true;
+            this.onGround = bl;
+        }
+
+        @Override
+        public void read(PacketByteBuf packetByteBuf) throws IOException {
+            super.read(packetByteBuf);
+            this.yaw = packetByteBuf.readByte();
+            this.pitch = packetByteBuf.readByte();
+            this.onGround = packetByteBuf.readBoolean();
+        }
+
+        @Override
+        public void write(PacketByteBuf packetByteBuf) throws IOException {
+            super.write(packetByteBuf);
+            packetByteBuf.writeByte(this.yaw);
+            packetByteBuf.writeByte(this.pitch);
+            packetByteBuf.writeBoolean(this.onGround);
+        }
+    }
+
+    public static class Position extends EntityMoveS2CPacket {
+        public Position() {
+        }
+
+        public Position(int i, byte b, byte c, byte d, boolean bl) {
+            super(i);
+            this.dx = b;
+            this.dy = c;
+            this.dz = d;
+            this.onGround = bl;
+        }
+
+        @Override
+        public void read(PacketByteBuf packetByteBuf) throws IOException {
+            super.read(packetByteBuf);
+            this.dx = packetByteBuf.readByte();
+            this.dy = packetByteBuf.readByte();
+            this.dz = packetByteBuf.readByte();
+            this.onGround = packetByteBuf.readBoolean();
+        }
+
+        @Override
+        public void write(PacketByteBuf packetByteBuf) throws IOException {
+            super.write(packetByteBuf);
+            packetByteBuf.writeByte(this.dx);
+            packetByteBuf.writeByte(this.dy);
+            packetByteBuf.writeByte(this.dz);
+            packetByteBuf.writeBoolean(this.onGround);
+        }
+    }
+
+    public static class PositionAndAngles extends EntityMoveS2CPacket {
+        public PositionAndAngles() {
+            this.hasAngles = true;
+        }
+
+        public PositionAndAngles(int i, byte b, byte c, byte d, byte e, byte f, boolean bl) {
+            super(i);
+            this.dx = b;
+            this.dy = c;
+            this.dz = d;
+            this.yaw = e;
+            this.pitch = f;
+            this.onGround = bl;
+            this.hasAngles = true;
+        }
+
+        @Override
+        public void read(PacketByteBuf packetByteBuf) throws IOException {
+            super.read(packetByteBuf);
+            this.dx = packetByteBuf.readByte();
+            this.dy = packetByteBuf.readByte();
+            this.dz = packetByteBuf.readByte();
+            this.yaw = packetByteBuf.readByte();
+            this.pitch = packetByteBuf.readByte();
+            this.onGround = packetByteBuf.readBoolean();
+        }
+
+        @Override
+        public void write(PacketByteBuf packetByteBuf) throws IOException {
+            super.write(packetByteBuf);
+            packetByteBuf.writeByte(this.dx);
+            packetByteBuf.writeByte(this.dy);
+            packetByteBuf.writeByte(this.dz);
+            packetByteBuf.writeByte(this.yaw);
+            packetByteBuf.writeByte(this.pitch);
+            packetByteBuf.writeBoolean(this.onGround);
+        }
     }
 }
 

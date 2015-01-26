@@ -1,5 +1,6 @@
 package net.minecraft.network.packet.s2c.play;
 
+import java.io.IOException;
 import java.util.List;
 import net.fabricmc.api.EnvType;
 import net.fabricmc.api.Environment;
@@ -8,40 +9,40 @@ import net.minecraft.entity.data.SyncedData;
 import net.minecraft.network.PacketByteBuf;
 import net.minecraft.network.packet.Packet;
 
-public class EntityDataS2CPacket implements Packet {
+public class EntityDataS2CPacket implements Packet<ClientPlayPacketHandler> {
     private int id;
-    private List dataEntries;
+    private List<SyncedData.Entry> dataEntries;
 
     public EntityDataS2CPacket() {
     }
 
-    public EntityDataS2CPacket(int var1, SyncedData var2, boolean var3) {
-        this.id = var1;
-        if (var3) {
-            this.dataEntries = var2.getAll();
+    public EntityDataS2CPacket(int i, SyncedData syncedData, boolean bl) {
+        this.id = i;
+        if (bl) {
+            this.dataEntries = syncedData.getAll();
         } else {
-            this.dataEntries = var2.collectDirty();
+            this.dataEntries = syncedData.collectDirty();
         }
     }
 
     @Override
-    public void read(PacketByteBuf var1) {
-        this.id = var1.readVarInt();
-        this.dataEntries = SyncedData.read(var1);
+    public void read(PacketByteBuf packetByteBuf) throws IOException {
+        this.id = packetByteBuf.readVarInt();
+        this.dataEntries = SyncedData.read(packetByteBuf);
     }
 
     @Override
-    public void write(PacketByteBuf var1) {
-        var1.writeVarInt(this.id);
-        SyncedData.write(this.dataEntries, var1);
+    public void write(PacketByteBuf packetByteBuf) throws IOException {
+        packetByteBuf.writeVarInt(this.id);
+        SyncedData.write(this.dataEntries, packetByteBuf);
     }
 
-    public void handle(ClientPlayPacketHandler var1) {
-        var1.handleEntityData(this);
+    public void handle(ClientPlayPacketHandler clientPlayPacketHandler) {
+        clientPlayPacketHandler.handleEntityData(this);
     }
 
     @Environment(EnvType.CLIENT)
-    public List getDataEntries() {
+    public List<SyncedData.Entry> getDataEntries() {
         return this.dataEntries;
     }
 

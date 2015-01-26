@@ -9,6 +9,7 @@ import net.fabricmc.api.EnvType;
 import net.fabricmc.api.Environment;
 import net.minecraft.block.entity.SkullBlockEntity;
 import net.minecraft.client.Minecraft;
+import net.minecraft.client.render.model.Model;
 import net.minecraft.client.render.model.block.entity.HumanoidSkullModel;
 import net.minecraft.client.render.model.block.entity.SkullModel;
 import net.minecraft.client.render.platform.GlStateManager;
@@ -18,7 +19,7 @@ import net.minecraft.resource.Identifier;
 import net.minecraft.util.math.Direction;
 
 @Environment(EnvType.CLIENT)
-public class SkullRenderer extends BlockEntityRenderer {
+public class SkullRenderer extends BlockEntityRenderer<SkullBlockEntity> {
     private static final Identifier SKELETON_LOCATION = new Identifier("textures/entity/skeleton/skeleton.png");
     private static final Identifier WITHER_SKELETON_LOCATION = new Identifier("textures/entity/skeleton/wither_skeleton.png");
     private static final Identifier ZOMBIE_LOCATION = new Identifier("textures/entity/zombie/zombie.png");
@@ -27,28 +28,30 @@ public class SkullRenderer extends BlockEntityRenderer {
     private final SkullModel model = new SkullModel(0, 0, 64, 32);
     private final SkullModel humanoidModel = new HumanoidSkullModel();
 
-    public void render(SkullBlockEntity var1, double var2, double var4, double var6, float var8, int var9) {
-        Direction var10 = Direction.byId(var1.getBlockMetadata() & 7);
-        this.render((float)var2, (float)var4, (float)var6, var10, var1.getRotation() * 360 / 16.0F, var1.getType(), var1.getProfile(), var9);
+    public void render(SkullBlockEntity skullBlockEntity, double d, double e, double f, float g, int i) {
+        Direction direction = Direction.byId(skullBlockEntity.getBlockMetadata() & 7);
+        this.render(
+            (float)d, (float)e, (float)f, direction, skullBlockEntity.getRotation() * 360 / 16.0F, skullBlockEntity.getType(), skullBlockEntity.getProfile(), i
+        );
     }
 
     @Override
-    public void init(BlockEntityRenderDispatcher var1) {
-        super.init(var1);
+    public void init(BlockEntityRenderDispatcher blockEntityRenderDispatcher) {
+        super.init(blockEntityRenderDispatcher);
         INSTANCE = this;
     }
 
-    public void render(float var1, float var2, float var3, Direction var4, float var5, int var6, GameProfile var7, int var8) {
-        SkullModel var9 = this.model;
-        if (var8 >= 0) {
-            this.bindTexture(MINING_PROGRESS_LOCATIONS[var8]);
+    public void render(float f, float g, float h, Direction direction, float i, int j, GameProfile gameProfile, int k) {
+        Model model = this.model;
+        if (k >= 0) {
+            this.bindTexture(MINING_PROGRESS_LOCATIONS[k]);
             GlStateManager.matrixMode(5890);
             GlStateManager.pushMatrix();
             GlStateManager.scalef(4.0F, 2.0F, 1.0F);
             GlStateManager.translatef(0.0625F, 0.0625F, 0.0625F);
             GlStateManager.matrixMode(5888);
         } else {
-            switch (var6) {
+            switch (j) {
                 case 0:
                 default:
                     this.bindTexture(SKELETON_LOCATION);
@@ -58,23 +61,23 @@ public class SkullRenderer extends BlockEntityRenderer {
                     break;
                 case 2:
                     this.bindTexture(ZOMBIE_LOCATION);
-                    var9 = this.humanoidModel;
+                    model = this.humanoidModel;
                     break;
                 case 3:
-                    var9 = this.humanoidModel;
-                    Identifier var10 = DefaultSkinUtils.getDefaultSkin();
-                    if (var7 != null) {
-                        Minecraft var11 = Minecraft.getInstance();
-                        Map var12 = var11.getSkinManager().getTextures(var7);
-                        if (var12.containsKey(Type.SKIN)) {
-                            var10 = var11.getSkinManager().register((MinecraftProfileTexture)var12.get(Type.SKIN), Type.SKIN);
+                    model = this.humanoidModel;
+                    Identifier identifier = DefaultSkinUtils.getDefaultSkin();
+                    if (gameProfile != null) {
+                        Minecraft minecraft = Minecraft.getInstance();
+                        Map<Type, MinecraftProfileTexture> map = minecraft.getSkinManager().getTextures(gameProfile);
+                        if (map.containsKey(Type.SKIN)) {
+                            identifier = minecraft.getSkinManager().register(map.get(Type.SKIN), Type.SKIN);
                         } else {
-                            UUID var13 = PlayerEntity.getUuid(var7);
-                            var10 = DefaultSkinUtils.getDefaultSkin(var13);
+                            UUID uUID = PlayerEntity.getUuid(gameProfile);
+                            identifier = DefaultSkinUtils.getDefaultSkin(uUID);
                         }
                     }
 
-                    this.bindTexture(var10);
+                    this.bindTexture(identifier);
                     break;
                 case 4:
                     this.bindTexture(CREEPER_LOCATION);
@@ -83,35 +86,35 @@ public class SkullRenderer extends BlockEntityRenderer {
 
         GlStateManager.pushMatrix();
         GlStateManager.disableCull();
-        if (var4 != Direction.UP) {
-            switch (var4) {
+        if (direction != Direction.UP) {
+            switch (direction) {
                 case NORTH:
-                    GlStateManager.translatef(var1 + 0.5F, var2 + 0.25F, var3 + 0.74F);
+                    GlStateManager.translatef(f + 0.5F, g + 0.25F, h + 0.74F);
                     break;
                 case SOUTH:
-                    GlStateManager.translatef(var1 + 0.5F, var2 + 0.25F, var3 + 0.26F);
-                    var5 = 180.0F;
+                    GlStateManager.translatef(f + 0.5F, g + 0.25F, h + 0.26F);
+                    i = 180.0F;
                     break;
                 case WEST:
-                    GlStateManager.translatef(var1 + 0.74F, var2 + 0.25F, var3 + 0.5F);
-                    var5 = 270.0F;
+                    GlStateManager.translatef(f + 0.74F, g + 0.25F, h + 0.5F);
+                    i = 270.0F;
                     break;
                 case EAST:
                 default:
-                    GlStateManager.translatef(var1 + 0.26F, var2 + 0.25F, var3 + 0.5F);
-                    var5 = 90.0F;
+                    GlStateManager.translatef(f + 0.26F, g + 0.25F, h + 0.5F);
+                    i = 90.0F;
             }
         } else {
-            GlStateManager.translatef(var1 + 0.5F, var2, var3 + 0.5F);
+            GlStateManager.translatef(f + 0.5F, g, h + 0.5F);
         }
 
-        float var14 = 0.0625F;
+        float l = 0.0625F;
         GlStateManager.enableRescaleNormal();
         GlStateManager.scalef(-1.0F, -1.0F, 1.0F);
         GlStateManager.enableAlphaTest();
-        var9.render(null, 0.0F, 0.0F, 0.0F, var5, 0.0F, var14);
+        model.render(null, 0.0F, 0.0F, 0.0F, i, 0.0F, l);
         GlStateManager.popMatrix();
-        if (var8 >= 0) {
+        if (k >= 0) {
             GlStateManager.matrixMode(5890);
             GlStateManager.popMatrix();
             GlStateManager.matrixMode(5888);

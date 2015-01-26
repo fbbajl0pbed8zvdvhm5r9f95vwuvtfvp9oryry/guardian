@@ -10,7 +10,7 @@ import net.minecraft.text.LiteralText;
 import net.minecraft.text.Text;
 import net.minecraft.util.math.BlockPos;
 import net.minecraft.util.math.MathHelper;
-import net.minecraft.world.HitResult__Type;
+import net.minecraft.world.HitResult;
 import org.apache.commons.lang3.StringUtils;
 import org.apache.logging.log4j.LogManager;
 import org.apache.logging.log4j.Logger;
@@ -25,15 +25,15 @@ public class ChatScreen extends Screen {
     private boolean reset;
     private boolean completed;
     private int currentMessageId;
-    private List messageHistory = Lists.newArrayList();
+    private List<String> messageHistory = Lists.newArrayList();
     protected TextFieldWidget chatField;
     private String initialChatText = "";
 
     public ChatScreen() {
     }
 
-    public ChatScreen(String var1) {
-        this.initialChatText = var1;
+    public ChatScreen(String string) {
+        this.initialChatText = string;
     }
 
     @Override
@@ -60,76 +60,76 @@ public class ChatScreen extends Screen {
     }
 
     @Override
-    protected void keyPressed(char var1, int var2) {
+    protected void keyPressed(char c, int i) {
         this.completed = false;
-        if (var2 == 15) {
+        if (i == 15) {
             this.reset();
         } else {
             this.reset = false;
         }
 
-        if (var2 == 1) {
+        if (i == 1) {
             this.minecraft.openScreen(null);
-        } else if (var2 == 28 || var2 == 156) {
-            String var3 = this.chatField.getText().trim();
-            if (var3.length() > 0) {
-                this.sendChatMessage(var3);
+        } else if (i == 28 || i == 156) {
+            String string = this.chatField.getText().trim();
+            if (string.length() > 0) {
+                this.sendChatMessage(string);
             }
 
             this.minecraft.openScreen(null);
-        } else if (var2 == 200) {
+        } else if (i == 200) {
             this.goThroughHistory(-1);
-        } else if (var2 == 208) {
+        } else if (i == 208) {
             this.goThroughHistory(1);
-        } else if (var2 == 201) {
+        } else if (i == 201) {
             this.minecraft.gui.getChat().scroll(this.minecraft.gui.getChat().getVisibleLineCount() - 1);
-        } else if (var2 == 209) {
+        } else if (i == 209) {
             this.minecraft.gui.getChat().scroll(-this.minecraft.gui.getChat().getVisibleLineCount() + 1);
         } else {
-            this.chatField.keyPressed(var1, var2);
+            this.chatField.keyPressed(c, i);
         }
     }
 
     @Override
     public void handleMouse() {
         super.handleMouse();
-        int var1 = Mouse.getEventDWheel();
-        if (var1 != 0) {
-            if (var1 > 1) {
-                var1 = 1;
+        int i = Mouse.getEventDWheel();
+        if (i != 0) {
+            if (i > 1) {
+                i = 1;
             }
 
-            if (var1 < -1) {
-                var1 = -1;
+            if (i < -1) {
+                i = -1;
             }
 
             if (!isShiftDown()) {
-                var1 *= 7;
+                i *= 7;
             }
 
-            this.minecraft.gui.getChat().scroll(var1);
+            this.minecraft.gui.getChat().scroll(i);
         }
     }
 
     @Override
-    protected void mouseClicked(int var1, int var2, int var3) {
-        if (var3 == 0) {
-            Text var4 = this.minecraft.gui.getChat().getMessageAt(Mouse.getX(), Mouse.getY());
-            if (this.handleClickEvent(var4)) {
+    protected void mouseClicked(int i, int j, int k) {
+        if (k == 0) {
+            Text text = this.minecraft.gui.getChat().getMessageAt(Mouse.getX(), Mouse.getY());
+            if (this.handleClickEvent(text)) {
                 return;
             }
         }
 
-        this.chatField.mouseClicked(var1, var2, var3);
-        super.mouseClicked(var1, var2, var3);
+        this.chatField.mouseClicked(i, j, k);
+        super.mouseClicked(i, j, k);
     }
 
     @Override
-    protected void insertText(String var1, boolean var2) {
-        if (var2) {
-            this.chatField.setText(var1);
+    protected void insertText(String string, boolean bl) {
+        if (bl) {
+            this.chatField.setText(string);
         } else {
-            this.chatField.write(var1);
+            this.chatField.write(string);
         }
     }
 
@@ -140,96 +140,96 @@ public class ChatScreen extends Screen {
                 this.currentMessageId = 0;
             }
         } else {
-            int var1 = this.chatField.getWordSkipPosition(-1, this.chatField.getCursor(), false);
+            int i = this.chatField.getWordSkipPosition(-1, this.chatField.getCursor(), false);
             this.messageHistory.clear();
             this.currentMessageId = 0;
-            String var2 = this.chatField.getText().substring(var1).toLowerCase();
-            String var3 = this.chatField.getText().substring(0, this.chatField.getCursor());
-            this.goThroughHistory(var3, var2);
+            String string = this.chatField.getText().substring(i).toLowerCase();
+            String string2 = this.chatField.getText().substring(0, this.chatField.getCursor());
+            this.goThroughHistory(string2, string);
             if (this.messageHistory.isEmpty()) {
                 return;
             }
 
             this.reset = true;
-            this.chatField.eraseCharacters(var1 - this.chatField.getCursor());
+            this.chatField.eraseCharacters(i - this.chatField.getCursor());
         }
 
         if (this.messageHistory.size() > 1) {
-            StringBuilder var4 = new StringBuilder();
+            StringBuilder stringBuilder = new StringBuilder();
 
-            for (String var6 : this.messageHistory) {
-                if (var4.length() > 0) {
-                    var4.append(", ");
+            for (String string3 : this.messageHistory) {
+                if (stringBuilder.length() > 0) {
+                    stringBuilder.append(", ");
                 }
 
-                var4.append(var6);
+                stringBuilder.append(string3);
             }
 
-            this.minecraft.gui.getChat().addMessage(new LiteralText(var4.toString()), 1);
+            this.minecraft.gui.getChat().addMessage(new LiteralText(stringBuilder.toString()), 1);
         }
 
-        this.chatField.write((String)this.messageHistory.get(this.currentMessageId++));
+        this.chatField.write(this.messageHistory.get(this.currentMessageId++));
     }
 
-    private void goThroughHistory(String var1, String var2) {
-        if (var1.length() >= 1) {
-            BlockPos var3 = null;
-            if (this.minecraft.crosshairTarget != null && this.minecraft.crosshairTarget.type == HitResult__Type.BLOCK) {
-                var3 = this.minecraft.crosshairTarget.getPos();
+    private void goThroughHistory(String string, String string2) {
+        if (string.length() >= 1) {
+            BlockPos blockPos = null;
+            if (this.minecraft.crosshairTarget != null && this.minecraft.crosshairTarget.type == HitResult.Type.BLOCK) {
+                blockPos = this.minecraft.crosshairTarget.getPos();
             }
 
-            this.minecraft.player.networkHandler.sendPacket(new CommandSuggestionsC2SPacket(var1, var3));
+            this.minecraft.player.networkHandler.sendPacket(new CommandSuggestionsC2SPacket(string, blockPos));
             this.completed = true;
         }
     }
 
-    public void goThroughHistory(int var1) {
-        int var2 = this.messageHistorySize + var1;
-        int var3 = this.minecraft.gui.getChat().getRecentMessages().size();
-        var2 = MathHelper.clamp(var2, 0, var3);
-        if (var2 != this.messageHistorySize) {
-            if (var2 == var3) {
-                this.messageHistorySize = var3;
+    public void goThroughHistory(int i) {
+        int j = this.messageHistorySize + i;
+        int k = this.minecraft.gui.getChat().getRecentMessages().size();
+        j = MathHelper.clamp(j, 0, k);
+        if (j != this.messageHistorySize) {
+            if (j == k) {
+                this.messageHistorySize = k;
                 this.chatField.setText(this.lastChatMessage);
             } else {
-                if (this.messageHistorySize == var3) {
+                if (this.messageHistorySize == k) {
                     this.lastChatMessage = this.chatField.getText();
                 }
 
-                this.chatField.setText((String)this.minecraft.gui.getChat().getRecentMessages().get(var2));
-                this.messageHistorySize = var2;
+                this.chatField.setText(this.minecraft.gui.getChat().getRecentMessages().get(j));
+                this.messageHistorySize = j;
             }
         }
     }
 
     @Override
-    public void render(int var1, int var2, float var3) {
+    public void render(int i, int j, float f) {
         fill(2, this.height - 14, this.width - 2, this.height - 2, Integer.MIN_VALUE);
         this.chatField.render();
-        Text var4 = this.minecraft.gui.getChat().getMessageAt(Mouse.getX(), Mouse.getY());
-        if (var4 != null && var4.getStyle().getHoverEvent() != null) {
-            this.renderTextHoverEffect(var4, var1, var2);
+        Text text = this.minecraft.gui.getChat().getMessageAt(Mouse.getX(), Mouse.getY());
+        if (text != null && text.getStyle().getHoverEvent() != null) {
+            this.renderTextHoverEffect(text, i, j);
         }
 
-        super.render(var1, var2, var3);
+        super.render(i, j, f);
     }
 
-    public void setMessageHistory(String[] var1) {
+    public void setMessageHistory(String[] strings) {
         if (this.completed) {
             this.reset = false;
             this.messageHistory.clear();
 
-            for (String var5 : var1) {
-                if (var5.length() > 0) {
-                    this.messageHistory.add(var5);
+            for (String string : strings) {
+                if (string.length() > 0) {
+                    this.messageHistory.add(string);
                 }
             }
 
-            String var6 = this.chatField.getText().substring(this.chatField.getWordSkipPosition(-1, this.chatField.getCursor(), false));
-            String var7 = StringUtils.getCommonPrefix(var1);
-            if (var7.length() > 0 && !var6.equalsIgnoreCase(var7)) {
+            String string2 = this.chatField.getText().substring(this.chatField.getWordSkipPosition(-1, this.chatField.getCursor(), false));
+            String string3 = StringUtils.getCommonPrefix(strings);
+            if (string3.length() > 0 && !string2.equalsIgnoreCase(string3)) {
                 this.chatField.eraseCharacters(this.chatField.getWordSkipPosition(-1, this.chatField.getCursor(), false) - this.chatField.getCursor());
-                this.chatField.write(var7);
+                this.chatField.write(string3);
             } else if (this.messageHistory.size() > 0) {
                 this.reset = true;
                 this.reset();

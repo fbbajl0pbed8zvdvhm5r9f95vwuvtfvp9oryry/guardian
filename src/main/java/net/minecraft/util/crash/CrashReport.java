@@ -5,11 +5,16 @@ import java.io.File;
 import java.io.FileWriter;
 import java.io.PrintWriter;
 import java.io.StringWriter;
+import java.lang.management.ManagementFactory;
+import java.lang.management.RuntimeMXBean;
 import java.text.SimpleDateFormat;
 import java.util.Date;
 import java.util.List;
+import java.util.concurrent.Callable;
 import net.fabricmc.api.EnvType;
 import net.fabricmc.api.Environment;
+import net.minecraft.util.Utils;
+import net.minecraft.world.biome.IntCache;
 import org.apache.commons.io.IOUtils;
 import org.apache.commons.lang3.ArrayUtils;
 import org.apache.logging.log4j.LogManager;
@@ -20,25 +25,80 @@ public class CrashReport {
     private final String description;
     private final Throwable exception;
     private final CrashReportCategory systemDetails = new CrashReportCategory(this, "System Details");
-    private final List details = Lists.newArrayList();
+    private final List<CrashReportCategory> details = Lists.newArrayList();
     private File file;
     private boolean hasStackTrace = true;
     private StackTraceElement[] stackTrace = new StackTraceElement[0];
 
-    public CrashReport(String var1, Throwable var2) {
-        this.description = var1;
-        this.exception = var2;
+    public CrashReport(String string, Throwable throwable) {
+        this.description = string;
+        this.exception = throwable;
         this.fillSystemDetails();
     }
 
     private void fillSystemDetails() {
-        this.systemDetails.add("Minecraft Version", new CrashReport__14936385(this));
-        this.systemDetails.add("Operating System", new CrashReport__08961832(this));
-        this.systemDetails.add("Java Version", new CrashReport__55197101(this));
-        this.systemDetails.add("Java VM Version", new CrashReport__03000589(this));
-        this.systemDetails.add("Memory", new CrashReport__51057851(this));
-        this.systemDetails.add("JVM Flags", new CrashReport__29061977(this));
-        this.systemDetails.add("IntCache", new CrashReport__57478049(this));
+        this.systemDetails.add("Minecraft Version", new Callable<String>() {
+            public String call() {
+                return "1.8.2-pre5";
+            }
+        });
+        this.systemDetails.add("Operating System", new Callable<String>() {
+            public String call() {
+                return System.getProperty("os.name") + " (" + System.getProperty("os.arch") + ") version " + System.getProperty("os.version");
+            }
+        });
+        this.systemDetails.add("CPU", new Callable<String>() {
+            public String call() {
+                return Utils.getCpuInfo();
+            }
+        });
+        this.systemDetails.add("Java Version", new Callable<String>() {
+            public String call() {
+                return System.getProperty("java.version") + ", " + System.getProperty("java.vendor");
+            }
+        });
+        this.systemDetails.add("Java VM Version", new Callable<String>() {
+            public String call() {
+                return System.getProperty("java.vm.name") + " (" + System.getProperty("java.vm.info") + "), " + System.getProperty("java.vm.vendor");
+            }
+        });
+        this.systemDetails.add("Memory", new Callable<String>() {
+            public String call() {
+                Runtime runtime = Runtime.getRuntime();
+                long l = runtime.maxMemory();
+                long m = runtime.totalMemory();
+                long n = runtime.freeMemory();
+                long o = l / 1024L / 1024L;
+                long p = m / 1024L / 1024L;
+                long q = n / 1024L / 1024L;
+                return n + " bytes (" + q + " MB) / " + m + " bytes (" + p + " MB) up to " + l + " bytes (" + o + " MB)";
+            }
+        });
+        this.systemDetails.add("JVM Flags", new Callable<String>() {
+            public String call() {
+                RuntimeMXBean runtimeMXBean = ManagementFactory.getRuntimeMXBean();
+                List<String> list = runtimeMXBean.getInputArguments();
+                int i = 0;
+                StringBuilder stringBuilder = new StringBuilder();
+
+                for (String string : list) {
+                    if (string.startsWith("-X")) {
+                        if (i++ > 0) {
+                            stringBuilder.append(" ");
+                        }
+
+                        stringBuilder.append(string);
+                    }
+                }
+
+                return String.format("%d total; %s", i, stringBuilder.toString());
+            }
+        });
+        this.systemDetails.add("IntCache", new Callable<String>() {
+            public String call() throws Exception {
+                return IntCache.getDebugInfo();
+            }
+        });
     }
 
     public String getDescription() {
@@ -49,84 +109,84 @@ public class CrashReport {
         return this.exception;
     }
 
-    public void addDetails(StringBuilder var1) {
+    public void addDetails(StringBuilder stringBuilder) {
         if ((this.stackTrace == null || this.stackTrace.length <= 0) && this.details.size() > 0) {
-            this.stackTrace = ArrayUtils.subarray(((CrashReportCategory)this.details.get(0)).getStackTrace(), 0, 1);
+            this.stackTrace = ArrayUtils.subarray(this.details.get(0).getStackTrace(), 0, 1);
         }
 
         if (this.stackTrace != null && this.stackTrace.length > 0) {
-            var1.append("-- Head --\n");
-            var1.append("Stacktrace:\n");
+            stringBuilder.append("-- Head --\n");
+            stringBuilder.append("Stacktrace:\n");
 
-            for (StackTraceElement var5 : this.stackTrace) {
-                var1.append("\t").append("at ").append(var5.toString());
-                var1.append("\n");
+            for (StackTraceElement stackTraceElement : this.stackTrace) {
+                stringBuilder.append("\t").append("at ").append(stackTraceElement.toString());
+                stringBuilder.append("\n");
             }
 
-            var1.append("\n");
+            stringBuilder.append("\n");
         }
 
-        for (CrashReportCategory var7 : this.details) {
-            var7.addDetails(var1);
-            var1.append("\n\n");
+        for (CrashReportCategory crashReportCategory : this.details) {
+            crashReportCategory.addDetails(stringBuilder);
+            stringBuilder.append("\n\n");
         }
 
-        this.systemDetails.addDetails(var1);
+        this.systemDetails.addDetails(stringBuilder);
     }
 
     public String getExceptionMessage() {
-        StringWriter var1 = null;
-        PrintWriter var2 = null;
-        Throwable var3 = this.exception;
-        if (var3.getMessage() == null) {
-            if (var3 instanceof NullPointerException) {
-                var3 = new NullPointerException(this.description);
-            } else if (var3 instanceof StackOverflowError) {
-                var3 = new StackOverflowError(this.description);
-            } else if (var3 instanceof OutOfMemoryError) {
-                var3 = new OutOfMemoryError(this.description);
+        StringWriter stringWriter = null;
+        PrintWriter printWriter = null;
+        Throwable throwable = this.exception;
+        if (throwable.getMessage() == null) {
+            if (throwable instanceof NullPointerException) {
+                throwable = new NullPointerException(this.description);
+            } else if (throwable instanceof StackOverflowError) {
+                throwable = new StackOverflowError(this.description);
+            } else if (throwable instanceof OutOfMemoryError) {
+                throwable = new OutOfMemoryError(this.description);
             }
 
-            var3.setStackTrace(this.exception.getStackTrace());
+            throwable.setStackTrace(this.exception.getStackTrace());
         }
 
-        String var4 = var3.toString();
+        String string = throwable.toString();
 
         try {
-            var1 = new StringWriter();
-            var2 = new PrintWriter(var1);
-            var3.printStackTrace(var2);
-            var4 = var1.toString();
+            stringWriter = new StringWriter();
+            printWriter = new PrintWriter(stringWriter);
+            throwable.printStackTrace(printWriter);
+            string = stringWriter.toString();
         } finally {
-            IOUtils.closeQuietly(var1);
-            IOUtils.closeQuietly(var2);
+            IOUtils.closeQuietly(stringWriter);
+            IOUtils.closeQuietly(printWriter);
         }
 
-        return var4;
+        return string;
     }
 
     public String build() {
-        StringBuilder var1 = new StringBuilder();
-        var1.append("---- Minecraft Crash Report ----\n");
-        var1.append("// ");
-        var1.append(getWittyComment());
-        var1.append("\n\n");
-        var1.append("Time: ");
-        var1.append(new SimpleDateFormat().format(new Date()));
-        var1.append("\n");
-        var1.append("Description: ");
-        var1.append(this.description);
-        var1.append("\n\n");
-        var1.append(this.getExceptionMessage());
-        var1.append("\n\nA detailed walkthrough of the error, its code path and all known details is as follows:\n");
+        StringBuilder stringBuilder = new StringBuilder();
+        stringBuilder.append("---- Minecraft Crash Report ----\n");
+        stringBuilder.append("// ");
+        stringBuilder.append(getWittyComment());
+        stringBuilder.append("\n\n");
+        stringBuilder.append("Time: ");
+        stringBuilder.append(new SimpleDateFormat().format(new Date()));
+        stringBuilder.append("\n");
+        stringBuilder.append("Description: ");
+        stringBuilder.append(this.description);
+        stringBuilder.append("\n\n");
+        stringBuilder.append(this.getExceptionMessage());
+        stringBuilder.append("\n\nA detailed walkthrough of the error, its code path and all known details is as follows:\n");
 
-        for (int var2 = 0; var2 < 87; var2++) {
-            var1.append("-");
+        for (int i = 0; i < 87; i++) {
+            stringBuilder.append("-");
         }
 
-        var1.append("\n\n");
-        this.addDetails(var1);
-        return var1.toString();
+        stringBuilder.append("\n\n");
+        this.addDetails(stringBuilder);
+        return stringBuilder.toString();
     }
 
     @Environment(EnvType.CLIENT)
@@ -134,23 +194,23 @@ public class CrashReport {
         return this.file;
     }
 
-    public boolean writeToFile(File var1) {
+    public boolean writeToFile(File file) {
         if (this.file != null) {
             return false;
         }
 
-        if (var1.getParentFile() != null) {
-            var1.getParentFile().mkdirs();
+        if (file.getParentFile() != null) {
+            file.getParentFile().mkdirs();
         }
 
         try {
-            FileWriter var2 = new FileWriter(var1);
-            var2.write(this.build());
-            var2.close();
-            this.file = var1;
+            FileWriter fileWriter = new FileWriter(file);
+            fileWriter.write(this.build());
+            fileWriter.close();
+            this.file = file;
             return true;
-        } catch (Throwable var3) {
-            LOGGER.error("Could not save crash report to " + var1, var3);
+        } catch (Throwable throwable) {
+            LOGGER.error("Could not save crash report to " + file, throwable);
             return false;
         }
     }
@@ -159,47 +219,47 @@ public class CrashReport {
         return this.systemDetails;
     }
 
-    public CrashReportCategory addCategory(String var1) {
-        return this.addCategory(var1, 1);
+    public CrashReportCategory addCategory(String string) {
+        return this.addCategory(string, 1);
     }
 
-    public CrashReportCategory addCategory(String var1, int var2) {
-        CrashReportCategory var3 = new CrashReportCategory(this, var1);
+    public CrashReportCategory addCategory(String string, int i) {
+        CrashReportCategory crashReportCategory = new CrashReportCategory(this, string);
         if (this.hasStackTrace) {
-            int var4 = var3.getStackTrace(var2);
-            StackTraceElement[] var5 = this.exception.getStackTrace();
-            StackTraceElement var6 = null;
-            StackTraceElement var7 = null;
-            int var8 = var5.length - var4;
-            if (var8 < 0) {
-                System.out.println("Negative index in crash report handler (" + var5.length + "/" + var4 + ")");
+            int j = crashReportCategory.getStackTrace(i);
+            StackTraceElement[] stackTraceElements = this.exception.getStackTrace();
+            StackTraceElement stackTraceElement = null;
+            StackTraceElement stackTraceElement2 = null;
+            int k = stackTraceElements.length - j;
+            if (k < 0) {
+                System.out.println("Negative index in crash report handler (" + stackTraceElements.length + "/" + j + ")");
             }
 
-            if (var5 != null && 0 <= var8 && var8 < var5.length) {
-                var6 = var5[var8];
-                if (var5.length + 1 - var4 < var5.length) {
-                    var7 = var5[var5.length + 1 - var4];
+            if (stackTraceElements != null && 0 <= k && k < stackTraceElements.length) {
+                stackTraceElement = stackTraceElements[k];
+                if (stackTraceElements.length + 1 - j < stackTraceElements.length) {
+                    stackTraceElement2 = stackTraceElements[stackTraceElements.length + 1 - j];
                 }
             }
 
-            this.hasStackTrace = var3.validateStackTrace(var6, var7);
-            if (var4 > 0 && !this.details.isEmpty()) {
-                CrashReportCategory var9 = (CrashReportCategory)this.details.get(this.details.size() - 1);
-                var9.trimStackTrace(var4);
-            } else if (var5 != null && var5.length >= var4 && 0 <= var8 && var8 < var5.length) {
-                this.stackTrace = new StackTraceElement[var8];
-                System.arraycopy(var5, 0, this.stackTrace, 0, this.stackTrace.length);
+            this.hasStackTrace = crashReportCategory.validateStackTrace(stackTraceElement, stackTraceElement2);
+            if (j > 0 && !this.details.isEmpty()) {
+                CrashReportCategory crashReportCategory2 = this.details.get(this.details.size() - 1);
+                crashReportCategory2.trimStackTrace(j);
+            } else if (stackTraceElements != null && stackTraceElements.length >= j && 0 <= k && k < stackTraceElements.length) {
+                this.stackTrace = new StackTraceElement[k];
+                System.arraycopy(stackTraceElements, 0, this.stackTrace, 0, this.stackTrace.length);
             } else {
                 this.hasStackTrace = false;
             }
         }
 
-        this.details.add(var3);
-        return var3;
+        this.details.add(crashReportCategory);
+        return crashReportCategory;
     }
 
     private static String getWittyComment() {
-        String[] var0 = new String[]{
+        String[] strings = new String[]{
             "Who set us up the TNT?",
             "Everything's going to plan. No, really, that was supposed to happen.",
             "Uh... Did I do that?",
@@ -237,21 +297,21 @@ public class CrashReport {
         };
 
         try {
-            return var0[(int)(System.nanoTime() % var0.length)];
-        } catch (Throwable var2) {
+            return strings[(int)(System.nanoTime() % strings.length)];
+        } catch (Throwable throwable) {
             return "Witty comment unavailable :(";
         }
     }
 
-    public static CrashReport of(Throwable var0, String var1) {
-        CrashReport var2;
-        if (var0 instanceof CrashException) {
-            var2 = ((CrashException)var0).getReport();
+    public static CrashReport of(Throwable throwable, String string) {
+        CrashReport crashReport;
+        if (throwable instanceof CrashException) {
+            crashReport = ((CrashException)throwable).getReport();
         } else {
-            var2 = new CrashReport(var1, var0);
+            crashReport = new CrashReport(string, throwable);
         }
 
-        return var2;
+        return crashReport;
     }
 }
 

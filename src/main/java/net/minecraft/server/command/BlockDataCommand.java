@@ -7,7 +7,7 @@ import net.minecraft.nbt.NbtException;
 import net.minecraft.nbt.SnbtParser;
 import net.minecraft.server.command.exception.CommandException;
 import net.minecraft.server.command.exception.IncorrectUsageException;
-import net.minecraft.server.command.source.CommandResults__Type;
+import net.minecraft.server.command.source.CommandResults;
 import net.minecraft.server.command.source.CommandSource;
 import net.minecraft.util.math.BlockPos;
 import net.minecraft.world.World;
@@ -24,57 +24,57 @@ public class BlockDataCommand extends AbstractCommand {
     }
 
     @Override
-    public String getUsage(CommandSource var1) {
+    public String getUsage(CommandSource commandSource) {
         return "commands.blockdata.usage";
     }
 
     @Override
-    public void run(CommandSource var1, String[] var2) {
-        if (var2.length < 4) {
+    public void run(CommandSource commandSource, String[] strings) throws CommandException {
+        if (strings.length < 4) {
             throw new IncorrectUsageException("commands.blockdata.usage");
         }
 
-        var1.addResult(CommandResults__Type.AFFECTED_BLOCKS, 0);
-        BlockPos var3 = parseBlockPos(var1, var2, 0, false);
-        World var4 = var1.getCommandSourceWorld();
-        if (!var4.isChunkLoaded(var3)) {
+        commandSource.addResult(CommandResults.Type.AFFECTED_BLOCKS, 0);
+        BlockPos blockPos = parseBlockPos(commandSource, strings, 0, false);
+        World world = commandSource.getCommandSourceWorld();
+        if (!world.isChunkLoaded(blockPos)) {
             throw new CommandException("commands.blockdata.outOfWorld");
         }
 
-        BlockEntity var5 = var4.getBlockEntity(var3);
-        if (var5 == null) {
+        BlockEntity blockEntity = world.getBlockEntity(blockPos);
+        if (blockEntity == null) {
             throw new CommandException("commands.blockdata.notValid");
         }
 
-        NbtCompound var6 = new NbtCompound();
-        var5.writeNbt(var6);
-        NbtCompound var7 = (NbtCompound)var6.copy();
+        NbtCompound nbtCompound = new NbtCompound();
+        blockEntity.writeNbt(nbtCompound);
+        NbtCompound nbtCompound2 = (NbtCompound)nbtCompound.copy();
 
-        NbtCompound var8;
+        NbtCompound nbtCompound3;
         try {
-            var8 = SnbtParser.parse(parseText(var1, var2, 3).getString());
-        } catch (NbtException var10) {
-            throw new CommandException("commands.blockdata.tagError", var10.getMessage());
+            nbtCompound3 = SnbtParser.parse(parseText(commandSource, strings, 3).getString());
+        } catch (NbtException nbtException) {
+            throw new CommandException("commands.blockdata.tagError", nbtException.getMessage());
         }
 
-        var6.merge(var8);
-        var6.putInt("x", var3.getX());
-        var6.putInt("y", var3.getY());
-        var6.putInt("z", var3.getZ());
-        if (var6.equals(var7)) {
-            throw new CommandException("commands.blockdata.failed", var6.toString());
+        nbtCompound.merge(nbtCompound3);
+        nbtCompound.putInt("x", blockPos.getX());
+        nbtCompound.putInt("y", blockPos.getY());
+        nbtCompound.putInt("z", blockPos.getZ());
+        if (nbtCompound.equals(nbtCompound2)) {
+            throw new CommandException("commands.blockdata.failed", nbtCompound.toString());
         }
 
-        var5.readNbt(var6);
-        var5.markDirty();
-        var4.notifyBlockChanged(var3);
-        var1.addResult(CommandResults__Type.AFFECTED_BLOCKS, 1);
-        sendSuccess(var1, this, "commands.blockdata.success", var6.toString());
+        blockEntity.readNbt(nbtCompound);
+        blockEntity.markDirty();
+        world.notifyBlockChanged(blockPos);
+        commandSource.addResult(CommandResults.Type.AFFECTED_BLOCKS, 1);
+        sendSuccess(commandSource, this, "commands.blockdata.success", nbtCompound.toString());
     }
 
     @Override
-    public List getSuggestions(CommandSource var1, String[] var2, BlockPos var3) {
-        return var2.length > 0 && var2.length <= 3 ? suggestCoordinate(var2, 0, var3) : null;
+    public List<String> getSuggestions(CommandSource commandSource, String[] strings, BlockPos blockPos) {
+        return strings.length > 0 && strings.length <= 3 ? suggestCoordinate(strings, 0, blockPos) : null;
     }
 }
 

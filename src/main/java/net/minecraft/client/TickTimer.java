@@ -17,39 +17,39 @@ public class TickTimer {
     private long cumTickTime;
     private double tickTimeCorrection = 1.0;
 
-    public TickTimer(float var1) {
-        this.tps = var1;
+    public TickTimer(float f) {
+        this.tps = f;
         this.lastTickTime = Minecraft.getTime();
         this.lastCorrectionTime = System.nanoTime() / 1000000L;
     }
 
     public void advance() {
-        long var1 = Minecraft.getTime();
-        long var3 = var1 - this.lastTickTime;
-        long var5 = System.nanoTime() / 1000000L;
-        double var7 = var5 / 1000.0;
-        if (var3 <= 1000L && var3 >= 0L) {
-            this.cumTickTime += var3;
+        long l = Minecraft.getTime();
+        long m = l - this.lastTickTime;
+        long n = System.nanoTime() / 1000000L;
+        double d = n / 1000.0;
+        if (m <= 1000L && m >= 0L) {
+            this.cumTickTime += m;
             if (this.cumTickTime > 1000L) {
-                long var9 = var5 - this.lastCorrectionTime;
-                double var11 = (double)this.cumTickTime / var9;
-                this.tickTimeCorrection = this.tickTimeCorrection + (var11 - this.tickTimeCorrection) * 0.2F;
-                this.lastCorrectionTime = var5;
+                long o = n - this.lastCorrectionTime;
+                double e = (double)this.cumTickTime / o;
+                this.tickTimeCorrection = this.tickTimeCorrection + (e - this.tickTimeCorrection) * 0.2F;
+                this.lastCorrectionTime = n;
                 this.cumTickTime = 0L;
             }
 
             if (this.cumTickTime < 0L) {
-                this.lastCorrectionTime = var5;
+                this.lastCorrectionTime = n;
             }
         } else {
-            this.timeSec = var7;
+            this.timeSec = d;
         }
 
-        this.lastTickTime = var1;
-        double var13 = (var7 - this.timeSec) * this.tickTimeCorrection;
-        this.timeSec = var7;
-        var13 = MathHelper.clamp(var13, 0.0, 1.0);
-        this.tickDelta = (float)(this.tickDelta + var13 * this.tpsScale * this.tps);
+        this.lastTickTime = l;
+        double f = (d - this.timeSec) * this.tickTimeCorrection;
+        this.timeSec = d;
+        f = MathHelper.clamp(f, 0.0, 1.0);
+        this.tickDelta = (float)(this.tickDelta + f * this.tpsScale * this.tps);
         this.ticksThisFrame = (int)this.tickDelta;
         this.tickDelta = this.tickDelta - this.ticksThisFrame;
         if (this.ticksThisFrame > 10) {

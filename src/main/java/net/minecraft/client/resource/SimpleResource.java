@@ -16,7 +16,7 @@ import org.apache.commons.io.IOUtils;
 
 @Environment(EnvType.CLIENT)
 public class SimpleResource implements Resource {
-    private final Map metadataProviders = Maps.newHashMap();
+    private final Map<String, ResourceMetadataSection> metadataProviders = Maps.newHashMap();
     private final String sourceName;
     private final Identifier location;
     private final InputStream resource;
@@ -25,12 +25,18 @@ public class SimpleResource implements Resource {
     private boolean hasReadMetadata;
     private JsonObject metadataJson;
 
-    public SimpleResource(String var1, Identifier var2, InputStream var3, InputStream var4, ResourceMetadataSerializerRegistry var5) {
-        this.sourceName = var1;
-        this.location = var2;
-        this.resource = var3;
-        this.metadata = var4;
-        this.metadataSerializers = var5;
+    public SimpleResource(
+        String string,
+        Identifier identifier,
+        InputStream inputStream,
+        InputStream inputStream2,
+        ResourceMetadataSerializerRegistry resourceMetadataSerializerRegistry
+    ) {
+        this.sourceName = string;
+        this.location = identifier;
+        this.resource = inputStream;
+        this.metadata = inputStream2;
+        this.metadataSerializers = resourceMetadataSerializerRegistry;
     }
 
     @Override
@@ -49,29 +55,29 @@ public class SimpleResource implements Resource {
     }
 
     @Override
-    public ResourceMetadataSection getMetadata(String var1) {
+    public <T extends ResourceMetadataSection> T getMetadata(String string) {
         if (!this.hasMetadata()) {
             return null;
         }
 
         if (this.metadataJson == null && !this.hasReadMetadata) {
             this.hasReadMetadata = true;
-            BufferedReader var2 = null;
+            BufferedReader bufferedReader = null;
 
             try {
-                var2 = new BufferedReader(new InputStreamReader(this.metadata));
-                this.metadataJson = new JsonParser().parse(var2).getAsJsonObject();
+                bufferedReader = new BufferedReader(new InputStreamReader(this.metadata));
+                this.metadataJson = new JsonParser().parse(bufferedReader).getAsJsonObject();
             } finally {
-                IOUtils.closeQuietly(var2);
+                IOUtils.closeQuietly(bufferedReader);
             }
         }
 
-        ResourceMetadataSection var6 = (ResourceMetadataSection)this.metadataProviders.get(var1);
-        if (var6 == null) {
-            var6 = this.metadataSerializers.readMetadata(var1, this.metadataJson);
+        T resourceMetadataSection = (T)this.metadataProviders.get(string);
+        if (resourceMetadataSection == null) {
+            resourceMetadataSection = this.metadataSerializers.readMetadata(string, this.metadataJson);
         }
 
-        return var6;
+        return resourceMetadataSection;
     }
 
     @Override
@@ -80,15 +86,15 @@ public class SimpleResource implements Resource {
     }
 
     @Override
-    public boolean equals(Object var1) {
-        if (this == var1) {
+    public boolean equals(Object object) {
+        if (this == object) {
             return true;
-        } else if (!(var1 instanceof SimpleResource)) {
+        } else if (!(object instanceof SimpleResource)) {
             return false;
         } else {
-            SimpleResource var2 = (SimpleResource)var1;
-            if (this.location != null ? this.location.equals(var2.location) : var2.location == null) {
-                return this.sourceName != null ? this.sourceName.equals(var2.sourceName) : var2.sourceName == null;
+            SimpleResource simpleResource = (SimpleResource)object;
+            if (this.location != null ? this.location.equals(simpleResource.location) : simpleResource.location == null) {
+                return this.sourceName != null ? this.sourceName.equals(simpleResource.sourceName) : simpleResource.sourceName == null;
             } else {
                 return false;
             }
@@ -97,8 +103,8 @@ public class SimpleResource implements Resource {
 
     @Override
     public int hashCode() {
-        int var1 = this.sourceName != null ? this.sourceName.hashCode() : 0;
-        return 31 * var1 + (this.location != null ? this.location.hashCode() : 0);
+        int i = this.sourceName != null ? this.sourceName.hashCode() : 0;
+        return 31 * i + (this.location != null ? this.location.hashCode() : 0);
     }
 }
 

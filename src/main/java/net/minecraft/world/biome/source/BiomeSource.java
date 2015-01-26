@@ -20,7 +20,7 @@ public class BiomeSource {
     private Layer noiseBiomes;
     private Layer biomes;
     private BiomeCache cache = new BiomeCache(this);
-    private List biomesForSpawnPoint;
+    private List<Biome> biomesForSpawnPoint;
     private String generatorOptions = "";
 
     protected BiomeSource() {
@@ -34,172 +34,172 @@ public class BiomeSource {
         this.biomesForSpawnPoint.add(Biome.JUNGLE_HILLS);
     }
 
-    public BiomeSource(long var1, WorldGeneratorType var3, String var4) {
+    public BiomeSource(long l, WorldGeneratorType worldGeneratorType, String string) {
         this();
-        this.generatorOptions = var4;
-        Layer[] var5 = Layer.init(var1, var3, var4);
-        this.noiseBiomes = var5[0];
-        this.biomes = var5[1];
+        this.generatorOptions = string;
+        Layer[] layers = Layer.init(l, worldGeneratorType, string);
+        this.noiseBiomes = layers[0];
+        this.biomes = layers[1];
     }
 
-    public BiomeSource(World var1) {
-        this(var1.getSeed(), var1.getData().getGeneratorType(), var1.getData().getGeneratorOptions());
+    public BiomeSource(World world) {
+        this(world.getSeed(), world.getData().getGeneratorType(), world.getData().getGeneratorOptions());
     }
 
-    public List getBiomesForSpawnPoint() {
+    public List<Biome> getBiomesForSpawnPoint() {
         return this.biomesForSpawnPoint;
     }
 
-    public Biome getBiome(BlockPos var1) {
-        return this.getBiome(var1, null);
+    public Biome getBiome(BlockPos blockPos) {
+        return this.getBiome(blockPos, null);
     }
 
-    public Biome getBiome(BlockPos var1, Biome var2) {
-        return this.cache.getBiome(var1.getX(), var1.getZ(), var2);
+    public Biome getBiome(BlockPos blockPos, Biome biome) {
+        return this.cache.getBiome(blockPos.getX(), blockPos.getZ(), biome);
     }
 
-    public float[] getDownfalls(float[] var1, int var2, int var3, int var4, int var5) {
+    public float[] getDownfalls(float[] fs, int i, int j, int k, int l) {
         IntCache.pop();
-        if (var1 == null || var1.length < var4 * var5) {
-            var1 = new float[var4 * var5];
+        if (fs == null || fs.length < k * l) {
+            fs = new float[k * l];
         }
 
-        int[] var6 = this.biomes.getArea(var2, var3, var4, var5);
+        int[] is = this.biomes.getArea(i, j, k, l);
 
-        for (int var7 = 0; var7 < var4 * var5; var7++) {
+        for (int m = 0; m < k * l; m++) {
             try {
-                float var8 = Biome.byId(var6[var7], Biome.DEFAULT).getScaledDownfall() / 65536.0F;
-                if (var8 > 1.0F) {
-                    var8 = 1.0F;
+                float f = Biome.byId(is[m], Biome.DEFAULT).getScaledDownfall() / 65536.0F;
+                if (f > 1.0F) {
+                    f = 1.0F;
                 }
 
-                var1[var7] = var8;
-            } catch (Throwable var11) {
-                CrashReport var9 = CrashReport.of(var11, "Invalid Biome id");
-                CrashReportCategory var10 = var9.addCategory("DownfallBlock");
-                var10.add("biome id", var7);
-                var10.add("downfalls[] size", var1.length);
-                var10.add("x", var2);
-                var10.add("z", var3);
-                var10.add("w", var4);
-                var10.add("h", var5);
-                throw new CrashException(var9);
+                fs[m] = f;
+            } catch (Throwable throwable) {
+                CrashReport crashReport = CrashReport.of(throwable, "Invalid Biome id");
+                CrashReportCategory crashReportCategory = crashReport.addCategory("DownfallBlock");
+                crashReportCategory.add("biome id", m);
+                crashReportCategory.add("downfalls[] size", fs.length);
+                crashReportCategory.add("x", i);
+                crashReportCategory.add("z", j);
+                crashReportCategory.add("w", k);
+                crashReportCategory.add("h", l);
+                throw new CrashException(crashReport);
             }
         }
 
-        return var1;
+        return fs;
     }
 
     @Environment(EnvType.CLIENT)
-    public float adjustTemperatureForHeight(float var1, int var2) {
-        return var1;
+    public float adjustTemperatureForHeight(float f, int i) {
+        return f;
     }
 
-    public Biome[] getNoiseBiomes(Biome[] var1, int var2, int var3, int var4, int var5) {
+    public Biome[] getNoiseBiomes(Biome[] biomes, int i, int j, int k, int l) {
         IntCache.pop();
-        if (var1 == null || var1.length < var4 * var5) {
-            var1 = new Biome[var4 * var5];
+        if (biomes == null || biomes.length < k * l) {
+            biomes = new Biome[k * l];
         }
 
-        int[] var6 = this.noiseBiomes.getArea(var2, var3, var4, var5);
+        int[] is = this.noiseBiomes.getArea(i, j, k, l);
 
         try {
-            for (int var7 = 0; var7 < var4 * var5; var7++) {
-                var1[var7] = Biome.byId(var6[var7], Biome.DEFAULT);
+            for (int m = 0; m < k * l; m++) {
+                biomes[m] = Biome.byId(is[m], Biome.DEFAULT);
             }
 
-            return var1;
-        } catch (Throwable var10) {
-            CrashReport var8 = CrashReport.of(var10, "Invalid Biome id");
-            CrashReportCategory var9 = var8.addCategory("RawBiomeBlock");
-            var9.add("biomes[] size", var1.length);
-            var9.add("x", var2);
-            var9.add("z", var3);
-            var9.add("w", var4);
-            var9.add("h", var5);
-            throw new CrashException(var8);
+            return biomes;
+        } catch (Throwable throwable) {
+            CrashReport crashReport = CrashReport.of(throwable, "Invalid Biome id");
+            CrashReportCategory crashReportCategory = crashReport.addCategory("RawBiomeBlock");
+            crashReportCategory.add("biomes[] size", biomes.length);
+            crashReportCategory.add("x", i);
+            crashReportCategory.add("z", j);
+            crashReportCategory.add("w", k);
+            crashReportCategory.add("h", l);
+            throw new CrashException(crashReport);
         }
     }
 
-    public Biome[] getBiomes(Biome[] var1, int var2, int var3, int var4, int var5) {
-        return this.getBiomes(var1, var2, var3, var4, var5, true);
+    public Biome[] getBiomes(Biome[] biomes, int i, int j, int k, int l) {
+        return this.getBiomes(biomes, i, j, k, l, true);
     }
 
-    public Biome[] getBiomes(Biome[] var1, int var2, int var3, int var4, int var5, boolean var6) {
+    public Biome[] getBiomes(Biome[] biomes, int i, int j, int k, int l, boolean bl) {
         IntCache.pop();
-        if (var1 == null || var1.length < var4 * var5) {
-            var1 = new Biome[var4 * var5];
+        if (biomes == null || biomes.length < k * l) {
+            biomes = new Biome[k * l];
         }
 
-        if (var6 && var4 == 16 && var5 == 16 && (var2 & 15) == 0 && (var3 & 15) == 0) {
-            Biome[] var9 = this.cache.getBiomes(var2, var3);
-            System.arraycopy(var9, 0, var1, 0, var4 * var5);
-            return var1;
+        if (bl && k == 16 && l == 16 && (i & 15) == 0 && (j & 15) == 0) {
+            Biome[] biomes2 = this.cache.getBiomes(i, j);
+            System.arraycopy(biomes2, 0, biomes, 0, k * l);
+            return biomes;
         }
 
-        int[] var7 = this.biomes.getArea(var2, var3, var4, var5);
+        int[] is = this.biomes.getArea(i, j, k, l);
 
-        for (int var8 = 0; var8 < var4 * var5; var8++) {
-            var1[var8] = Biome.byId(var7[var8], Biome.DEFAULT);
+        for (int m = 0; m < k * l; m++) {
+            biomes[m] = Biome.byId(is[m], Biome.DEFAULT);
         }
 
-        return var1;
+        return biomes;
     }
 
-    public boolean isBiomeWithin(int var1, int var2, int var3, List var4) {
+    public boolean isBiomeWithin(int i, int j, int k, List<Biome> list) {
         IntCache.pop();
-        int var5 = var1 - var3 >> 2;
-        int var6 = var2 - var3 >> 2;
-        int var7 = var1 + var3 >> 2;
-        int var8 = var2 + var3 >> 2;
-        int var9 = var7 - var5 + 1;
-        int var10 = var8 - var6 + 1;
-        int[] var11 = this.noiseBiomes.getArea(var5, var6, var9, var10);
+        int l = i - k >> 2;
+        int m = j - k >> 2;
+        int n = i + k >> 2;
+        int o = j + k >> 2;
+        int p = n - l + 1;
+        int q = o - m + 1;
+        int[] is = this.noiseBiomes.getArea(l, m, p, q);
 
         try {
-            for (int var12 = 0; var12 < var9 * var10; var12++) {
-                Biome var16 = Biome.byId(var11[var12]);
-                if (!var4.contains(var16)) {
+            for (int r = 0; r < p * q; r++) {
+                Biome biome = Biome.byId(is[r]);
+                if (!list.contains(biome)) {
                     return false;
                 }
             }
 
             return true;
-        } catch (Throwable var15) {
-            CrashReport var13 = CrashReport.of(var15, "Invalid Biome id");
-            CrashReportCategory var14 = var13.addCategory("Layer");
-            var14.add("Layer", this.noiseBiomes.toString());
-            var14.add("x", var1);
-            var14.add("z", var2);
-            var14.add("radius", var3);
-            var14.add("allowed", var4);
-            throw new CrashException(var13);
+        } catch (Throwable throwable) {
+            CrashReport crashReport = CrashReport.of(throwable, "Invalid Biome id");
+            CrashReportCategory crashReportCategory = crashReport.addCategory("Layer");
+            crashReportCategory.add("Layer", this.noiseBiomes.toString());
+            crashReportCategory.add("x", i);
+            crashReportCategory.add("z", j);
+            crashReportCategory.add("radius", k);
+            crashReportCategory.add("allowed", list);
+            throw new CrashException(crashReport);
         }
     }
 
-    public BlockPos findBiome(int var1, int var2, int var3, List var4, Random var5) {
+    public BlockPos findBiome(int i, int j, int k, List<Biome> list, Random random) {
         IntCache.pop();
-        int var6 = var1 - var3 >> 2;
-        int var7 = var2 - var3 >> 2;
-        int var8 = var1 + var3 >> 2;
-        int var9 = var2 + var3 >> 2;
-        int var10 = var8 - var6 + 1;
-        int var11 = var9 - var7 + 1;
-        int[] var12 = this.noiseBiomes.getArea(var6, var7, var10, var11);
-        BlockPos var13 = null;
-        int var14 = 0;
+        int l = i - k >> 2;
+        int m = j - k >> 2;
+        int n = i + k >> 2;
+        int o = j + k >> 2;
+        int p = n - l + 1;
+        int q = o - m + 1;
+        int[] is = this.noiseBiomes.getArea(l, m, p, q);
+        BlockPos blockPos = null;
+        int r = 0;
 
-        for (int var15 = 0; var15 < var10 * var11; var15++) {
-            int var16 = var6 + var15 % var10 << 2;
-            int var17 = var7 + var15 / var10 << 2;
-            Biome var18 = Biome.byId(var12[var15]);
-            if (var4.contains(var18) && (var13 == null || var5.nextInt(var14 + 1) == 0)) {
-                var13 = new BlockPos(var16, 0, var17);
-                var14++;
+        for (int s = 0; s < p * q; s++) {
+            int t = l + s % p << 2;
+            int u = m + s / p << 2;
+            Biome biome = Biome.byId(is[s]);
+            if (list.contains(biome) && (blockPos == null || random.nextInt(r + 1) == 0)) {
+                blockPos = new BlockPos(t, 0, u);
+                r++;
             }
         }
 
-        return var13;
+        return blockPos;
     }
 
     public void tick() {

@@ -10,8 +10,8 @@ import tv.twitch.chat.ChatUserInfo;
 public class ErrorTwitchStream implements TwitchStream {
     private final Throwable error;
 
-    public ErrorTwitchStream(Throwable var1) {
-        this.error = var1;
+    public ErrorTwitchStream(Throwable throwable) {
+        this.error = throwable;
     }
 
     @Override
@@ -42,11 +42,11 @@ public class ErrorTwitchStream implements TwitchStream {
     }
 
     @Override
-    public void sendActionMetadata(StreamMetadata var1, long var2) {
+    public void sendActionMetadata(StreamMetadata streamMetadata, long l) {
     }
 
     @Override
-    public void sendSpanMetadata(StreamMetadata var1, long var2, long var4) {
+    public void sendSpanMetadata(StreamMetadata streamMetadata, long l, long m) {
     }
 
     @Override
@@ -113,12 +113,12 @@ public class ErrorTwitchStream implements TwitchStream {
     }
 
     @Override
-    public ChatUserInfo m_98822256(String var1) {
+    public ChatUserInfo m_98822256(String string) {
         return null;
     }
 
     @Override
-    public void m_60493283(String var1) {
+    public void m_60493283(String string) {
     }
 
     @Override
@@ -137,7 +137,7 @@ public class ErrorTwitchStream implements TwitchStream {
     }
 
     @Override
-    public void m_81426620(boolean var1) {
+    public void m_81426620(boolean bl) {
     }
 
     @Override
@@ -146,8 +146,8 @@ public class ErrorTwitchStream implements TwitchStream {
     }
 
     @Override
-    public TwitchStream__ErrorReason getErrorReason() {
-        return TwitchStream__ErrorReason.ERROR;
+    public TwitchStream.ErrorReason getErrorReason() {
+        return TwitchStream.ErrorReason.ERROR;
     }
 
     public Throwable getError() {

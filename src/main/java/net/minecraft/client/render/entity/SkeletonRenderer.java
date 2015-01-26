@@ -2,6 +2,7 @@ package net.minecraft.client.render.entity;
 
 import net.fabricmc.api.EnvType;
 import net.fabricmc.api.Environment;
+import net.minecraft.client.render.entity.layer.ArmorLayer;
 import net.minecraft.client.render.entity.layer.ItemInHandLayer;
 import net.minecraft.client.render.model.entity.SkeletonModel;
 import net.minecraft.client.render.platform.GlStateManager;
@@ -9,18 +10,24 @@ import net.minecraft.entity.living.mob.monster.SkeletonEntity;
 import net.minecraft.resource.Identifier;
 
 @Environment(EnvType.CLIENT)
-public class SkeletonRenderer extends UndeadMobRenderer {
+public class SkeletonRenderer extends UndeadMobRenderer<SkeletonEntity> {
     private static final Identifier SKELETON_LOCATION = new Identifier("textures/entity/skeleton/skeleton.png");
     private static final Identifier WITHER_SKELETON_LOCATION = new Identifier("textures/entity/skeleton/wither_skeleton.png");
 
-    public SkeletonRenderer(EntityRenderDispatcher var1) {
-        super(var1, new SkeletonModel(), 0.5F);
+    public SkeletonRenderer(EntityRenderDispatcher entityRenderDispatcher) {
+        super(entityRenderDispatcher, new SkeletonModel(), 0.5F);
         this.addLayer(new ItemInHandLayer(this));
-        this.addLayer(new SkeletonRenderer__40964868(this, this));
+        this.addLayer(new ArmorLayer(this) {
+            @Override
+            protected void hideAll() {
+                this.innerModel = new SkeletonModel(0.5F, true);
+                this.outerModel = new SkeletonModel(1.0F, true);
+            }
+        });
     }
 
-    protected void applyScale(SkeletonEntity var1, float var2) {
-        if (var1.getType() == 1) {
+    protected void applyScale(SkeletonEntity skeletonEntity, float f) {
+        if (skeletonEntity.getType() == 1) {
             GlStateManager.scalef(1.2F, 1.2F, 1.2F);
         }
     }
@@ -30,8 +37,8 @@ public class SkeletonRenderer extends UndeadMobRenderer {
         GlStateManager.translatef(0.09375F, 0.1875F, 0.0F);
     }
 
-    protected Identifier getTextureLocation(SkeletonEntity var1) {
-        return var1.getType() == 1 ? WITHER_SKELETON_LOCATION : SKELETON_LOCATION;
+    protected Identifier getTextureLocation(SkeletonEntity skeletonEntity) {
+        return skeletonEntity.getType() == 1 ? WITHER_SKELETON_LOCATION : SKELETON_LOCATION;
     }
 }
 

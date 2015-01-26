@@ -20,30 +20,30 @@ public class DefaultResourcePackEntry extends ResourcePackEntry {
     private final ResourcePack pack = this.minecraft.getResourcePacks().defaultPack;
     private final Identifier iconLocation;
 
-    public DefaultResourcePackEntry(ResourcePacksScreen var1) {
-        super(var1);
+    public DefaultResourcePackEntry(ResourcePacksScreen resourcePacksScreen) {
+        super(resourcePacksScreen);
 
-        DynamicTexture var2;
+        DynamicTexture dynamicTexture;
         try {
-            var2 = new DynamicTexture(this.pack.getIcon());
-        } catch (IOException var4) {
-            var2 = TextureUtil.MISSING_TEXTURE;
+            dynamicTexture = new DynamicTexture(this.pack.getIcon());
+        } catch (IOException iOException) {
+            dynamicTexture = TextureUtil.MISSING_TEXTURE;
         }
 
-        this.iconLocation = this.minecraft.getTextureManager().register("texturepackicon", var2);
+        this.iconLocation = this.minecraft.getTextureManager().register("texturepackicon", dynamicTexture);
     }
 
     @Override
     protected String getDescription() {
         try {
-            ResourcePackMetadata var1 = (ResourcePackMetadata)this.pack.getMetadataSection(this.minecraft.getResourcePacks().metadataSerializers, "pack");
-            if (var1 != null) {
-                return var1.getDescription().getFormattedString();
+            ResourcePackMetadata resourcePackMetadata = this.pack.getMetadataSection(this.minecraft.getResourcePacks().metadataSerializers, "pack");
+            if (resourcePackMetadata != null) {
+                return resourcePackMetadata.getDescription().getFormattedString();
             }
-        } catch (JsonParseException var2) {
-            LOGGER.error("Couldn't load metadata info", var2);
-        } catch (IOException var3) {
-            LOGGER.error("Couldn't load metadata info", var3);
+        } catch (JsonParseException jsonParseException) {
+            LOGGER.error("Couldn't load metadata info", jsonParseException);
+        } catch (IOException iOException) {
+            LOGGER.error("Couldn't load metadata info", iOException);
         }
 
         return Formatting.RED + "Missing " + "pack.mcmeta" + " :(";

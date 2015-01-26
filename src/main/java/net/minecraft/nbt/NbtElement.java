@@ -2,15 +2,16 @@ package net.minecraft.nbt;
 
 import java.io.DataInput;
 import java.io.DataOutput;
+import java.io.IOException;
 
 public abstract class NbtElement {
     public static final String[] TYPE_NAMES = new String[]{
         "END", "BYTE", "SHORT", "INT", "LONG", "FLOAT", "DOUBLE", "BYTE[]", "STRING", "LIST", "COMPOUND", "INT[]"
     };
 
-    abstract void write(DataOutput dataOutput);
+    abstract void write(DataOutput dataOutput) throws IOException;
 
-    abstract void read(DataInput dataInput, int i, NbtReadLimiter nbtReadLimiter);
+    abstract void read(DataInput dataInput, int i, NbtReadLimiter nbtReadLimiter) throws IOException;
 
     @Override
     public abstract String toString();
@@ -20,8 +21,8 @@ public abstract class NbtElement {
     protected NbtElement() {
     }
 
-    protected static NbtElement create(byte var0) {
-        switch (var0) {
+    protected static NbtElement create(byte b) {
+        switch (b) {
             case 0:
                 return new NbtEnd();
             case 1:
@@ -58,13 +59,13 @@ public abstract class NbtElement {
     }
 
     @Override
-    public boolean equals(Object var1) {
-        if (!(var1 instanceof NbtElement)) {
+    public boolean equals(Object object) {
+        if (!(object instanceof NbtElement)) {
             return false;
         }
 
-        NbtElement var2 = (NbtElement)var1;
-        return this.getType() == var2.getType();
+        NbtElement nbtElement = (NbtElement)object;
+        return this.getType() == nbtElement.getType();
     }
 
     @Override
@@ -74,6 +75,23 @@ public abstract class NbtElement {
 
     protected String asString() {
         return this.toString();
+    }
+
+    public abstract static class Number extends NbtElement {
+        protected Number() {
+        }
+
+        public abstract long getLong();
+
+        public abstract int getInt();
+
+        public abstract short getShort();
+
+        public abstract byte getByte();
+
+        public abstract double getDouble();
+
+        public abstract float getFloat();
     }
 }
 

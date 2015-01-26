@@ -15,7 +15,7 @@ public class ResultInventory implements Inventory {
     }
 
     @Override
-    public ItemStack getItem(int var1) {
+    public ItemStack getItem(int i) {
         return this.items[0];
     }
 
@@ -35,30 +35,30 @@ public class ResultInventory implements Inventory {
     }
 
     @Override
-    public ItemStack removeItem(int var1, int var2) {
+    public ItemStack removeItem(int i, int j) {
         if (this.items[0] != null) {
-            ItemStack var3 = this.items[0];
+            ItemStack itemStack = this.items[0];
             this.items[0] = null;
-            return var3;
+            return itemStack;
         } else {
             return null;
         }
     }
 
     @Override
-    public ItemStack removeItemQuietly(int var1) {
+    public ItemStack removeItemQuietly(int i) {
         if (this.items[0] != null) {
-            ItemStack var2 = this.items[0];
+            ItemStack itemStack = this.items[0];
             this.items[0] = null;
-            return var2;
+            return itemStack;
         } else {
             return null;
         }
     }
 
     @Override
-    public void setItem(int var1, ItemStack var2) {
-        this.items[0] = var2;
+    public void setItem(int i, ItemStack itemStack) {
+        this.items[0] = itemStack;
     }
 
     @Override
@@ -71,30 +71,30 @@ public class ResultInventory implements Inventory {
     }
 
     @Override
-    public boolean isValid(PlayerEntity var1) {
+    public boolean isValid(PlayerEntity playerEntity) {
         return true;
     }
 
     @Override
-    public void onOpen(PlayerEntity var1) {
+    public void onOpen(PlayerEntity playerEntity) {
     }
 
     @Override
-    public void onClose(PlayerEntity var1) {
+    public void onClose(PlayerEntity playerEntity) {
     }
 
     @Override
-    public boolean isItemAllowed(int var1, ItemStack var2) {
+    public boolean isItemAllowed(int i, ItemStack itemStack) {
         return true;
     }
 
     @Override
-    public int getData(int var1) {
+    public int getData(int i) {
         return 0;
     }
 
     @Override
-    public void setData(int var1, int var2) {
+    public void setData(int i, int j) {
     }
 
     @Override
@@ -104,8 +104,8 @@ public class ResultInventory implements Inventory {
 
     @Override
     public void clear() {
-        for (int var1 = 0; var1 < this.items.length; var1++) {
-            this.items[var1] = null;
+        for (int i = 0; i < this.items.length; i++) {
+            this.items[i] = null;
         }
     }
 }

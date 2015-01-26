@@ -3,7 +3,6 @@ package net.minecraft.world;
 import com.google.common.base.Predicate;
 import com.google.common.collect.Lists;
 import com.google.common.collect.Sets;
-import java.util.ArrayList;
 import java.util.Calendar;
 import java.util.Collection;
 import java.util.Iterator;
@@ -11,6 +10,7 @@ import java.util.List;
 import java.util.Random;
 import java.util.Set;
 import java.util.UUID;
+import java.util.concurrent.Callable;
 import net.fabricmc.api.EnvType;
 import net.fabricmc.api.Environment;
 import net.minecraft.block.Block;
@@ -18,10 +18,8 @@ import net.minecraft.block.Blocks;
 import net.minecraft.block.HopperBlock;
 import net.minecraft.block.LiquidBlock;
 import net.minecraft.block.SlabBlock;
-import net.minecraft.block.SlabBlock__Half;
 import net.minecraft.block.SnowLayerBlock;
 import net.minecraft.block.StairsBlock;
-import net.minecraft.block.StairsBlock__Half;
 import net.minecraft.block.entity.BlockEntity;
 import net.minecraft.block.material.Material;
 import net.minecraft.block.state.BlockState;
@@ -34,17 +32,16 @@ import net.minecraft.item.ItemStack;
 import net.minecraft.nbt.NbtCompound;
 import net.minecraft.scoreboard.Scoreboard;
 import net.minecraft.server.MinecraftServer;
+import net.minecraft.server.world.ScheduledTick;
 import net.minecraft.util.Int2ObjectHashMap;
 import net.minecraft.util.Tickable;
 import net.minecraft.util.crash.CrashException;
 import net.minecraft.util.crash.CrashReport;
 import net.minecraft.util.crash.CrashReportCategory;
 import net.minecraft.util.math.BlockPos;
-import net.minecraft.util.math.BlockPos__Mutable;
 import net.minecraft.util.math.Box;
 import net.minecraft.util.math.ChunkPos;
 import net.minecraft.util.math.Direction;
-import net.minecraft.util.math.Direction__Plane;
 import net.minecraft.util.math.MathHelper;
 import net.minecraft.util.math.Vec3d;
 import net.minecraft.util.profiler.Profiler;
@@ -53,7 +50,6 @@ import net.minecraft.world.biome.source.BiomeSource;
 import net.minecraft.world.border.WorldBorder;
 import net.minecraft.world.chunk.ChunkSource;
 import net.minecraft.world.chunk.WorldChunk;
-import net.minecraft.world.chunk.WorldChunk__BlockEntityCreationType;
 import net.minecraft.world.dimension.Dimension;
 import net.minecraft.world.explosion.Explosion;
 import net.minecraft.world.gen.WorldGeneratorType;
@@ -61,19 +57,20 @@ import net.minecraft.world.gen.structure.StructureBox;
 import net.minecraft.world.saveddata.SavedData;
 import net.minecraft.world.storage.SavedDataStorage;
 import net.minecraft.world.storage.WorldStorage;
+import net.minecraft.world.storage.exception.SessionLockException;
 import net.minecraft.world.village.SavedVillageData;
 
 public abstract class World implements WorldView {
     protected boolean doTicksImmediately;
-    public final List entities = Lists.newArrayList();
-    protected final List entitiesToRemove = Lists.newArrayList();
-    public final List blockEntities = Lists.newArrayList();
-    public final List tickingBlockEntities = Lists.newArrayList();
-    private final List pendingBlockEntities = Lists.newArrayList();
-    private final List removedBlockEntities = Lists.newArrayList();
-    public final List players = Lists.newArrayList();
-    public final List globalEntities = Lists.newArrayList();
-    protected final Int2ObjectHashMap entitiesById = new Int2ObjectHashMap();
+    public final List<Entity> entities = Lists.newArrayList();
+    protected final List<Entity> entitiesToRemove = Lists.newArrayList();
+    public final List<BlockEntity> blockEntities = Lists.newArrayList();
+    public final List<BlockEntity> tickingBlockEntities = Lists.newArrayList();
+    private final List<BlockEntity> pendingBlockEntities = Lists.newArrayList();
+    private final List<BlockEntity> removedBlockEntities = Lists.newArrayList();
+    public final List<PlayerEntity> players = Lists.newArrayList();
+    public final List<Entity> globalEntities = Lists.newArrayList();
+    protected final Int2ObjectHashMap<Entity> entitiesById = new Int2ObjectHashMap<>();
     private long cloudColor = 16777215L;
     private int ambientDarkness;
     protected int randomTickLCG = new Random().nextInt();
@@ -85,7 +82,7 @@ public abstract class World implements WorldView {
     private int lightningCooldown;
     public final Random random = new Random();
     public final Dimension dimension;
-    protected List eventListeners = Lists.newArrayList();
+    protected List<WorldEventListener> eventListeners = Lists.newArrayList();
     protected ChunkSource chunkSource;
     protected final WorldStorage storage;
     protected WorldData data;
@@ -96,7 +93,7 @@ public abstract class World implements WorldView {
     private final Calendar calendar = Calendar.getInstance();
     protected Scoreboard scoreboard = new Scoreboard();
     public final boolean isClient;
-    protected Set tickingChunks = Sets.newHashSet();
+    protected Set<ChunkPos> tickingChunks = Sets.newHashSet();
     private int ambientSoundCooldown = this.random.nextInt(12000);
     protected boolean spawnAnimals = true;
     protected boolean spawnMonsters = true;
@@ -104,13 +101,13 @@ public abstract class World implements WorldView {
     private final WorldBorder worldBorder;
     int[] lightPropagation = new int[32768];
 
-    protected World(WorldStorage var1, WorldData var2, Dimension var3, Profiler var4, boolean var5) {
-        this.storage = var1;
-        this.profiler = var4;
-        this.data = var2;
-        this.dimension = var3;
-        this.isClient = var5;
-        this.worldBorder = var3.createWorldBorder();
+    protected World(WorldStorage worldStorage, WorldData worldData, Dimension dimension, Profiler profiler, boolean bl) {
+        this.storage = worldStorage;
+        this.profiler = profiler;
+        this.data = worldData;
+        this.dimension = dimension;
+        this.isClient = bl;
+        this.worldBorder = dimension.createWorldBorder();
     }
 
     public World load() {
@@ -118,20 +115,24 @@ public abstract class World implements WorldView {
     }
 
     @Override
-    public Biome getBiome(BlockPos var1) {
-        if (this.isChunkLoaded(var1)) {
-            WorldChunk var2 = this.getChunk(var1);
+    public Biome getBiome(final BlockPos blockPos) {
+        if (this.isChunkLoaded(blockPos)) {
+            WorldChunk worldChunk = this.getChunk(blockPos);
 
             try {
-                return var2.getBiome(var1, this.dimension.getBiomeSource());
-            } catch (Throwable var6) {
-                CrashReport var4 = CrashReport.of(var6, "Getting biome");
-                CrashReportCategory var5 = var4.addCategory("Coordinates of biome request");
-                var5.add("Location", new World__74853010(this, var1));
-                throw new CrashException(var4);
+                return worldChunk.getBiome(blockPos, this.dimension.getBiomeSource());
+            } catch (Throwable throwable) {
+                CrashReport crashReport = CrashReport.of(throwable, "Getting biome");
+                CrashReportCategory crashReportCategory = crashReport.addCategory("Coordinates of biome request");
+                crashReportCategory.add("Location", new Callable<String>() {
+                    public String call() throws Exception {
+                        return CrashReportCategory.formatPosition(blockPos);
+                    }
+                });
+                throw new CrashException(crashReport);
             }
         } else {
-            return this.dimension.getBiomeSource().getBiome(var1, Biome.PLAINS);
+            return this.dimension.getBiomeSource().getBiome(blockPos, Biome.PLAINS);
         }
     }
 
@@ -141,7 +142,7 @@ public abstract class World implements WorldView {
 
     protected abstract ChunkSource createChunkCache();
 
-    public void init(WorldSettings var1) {
+    public void init(WorldSettings worldSettings) {
         this.data.setInitialized(true);
     }
 
@@ -150,72 +151,74 @@ public abstract class World implements WorldView {
         this.setSpawnPoint(new BlockPos(8, 64, 8));
     }
 
-    public Block getSurfaceBlock(BlockPos var1) {
-        BlockPos var2 = new BlockPos(var1.getX(), 63, var1.getZ());
+    public Block getSurfaceBlock(BlockPos blockPos) {
+        BlockPos blockPos2 = new BlockPos(blockPos.getX(), 63, blockPos.getZ());
 
-        while (!this.isAir(var2.up())) {
-            var2 = var2.up();
+        while (!this.isAir(blockPos2.up())) {
+            blockPos2 = blockPos2.up();
         }
 
-        return this.getBlockState(var2).getBlock();
+        return this.getBlockState(blockPos2).getBlock();
     }
 
-    private boolean contains(BlockPos var1) {
-        return var1.getX() >= -30000000
-            && var1.getZ() >= -30000000
-            && var1.getX() < 30000000
-            && var1.getZ() < 30000000
-            && var1.getY() >= 0
-            && var1.getY() < 256;
+    private boolean contains(BlockPos blockPos) {
+        return blockPos.getX() >= -30000000
+            && blockPos.getZ() >= -30000000
+            && blockPos.getX() < 30000000
+            && blockPos.getZ() < 30000000
+            && blockPos.getY() >= 0
+            && blockPos.getY() < 256;
     }
 
     @Override
-    public boolean isAir(BlockPos var1) {
-        return this.getBlockState(var1).getBlock().getMaterial() == Material.AIR;
+    public boolean isAir(BlockPos blockPos) {
+        return this.getBlockState(blockPos).getBlock().getMaterial() == Material.AIR;
     }
 
-    public boolean isChunkLoaded(BlockPos var1) {
-        return this.isChunkLoaded(var1, true);
+    public boolean isChunkLoaded(BlockPos blockPos) {
+        return this.isChunkLoaded(blockPos, true);
     }
 
-    public boolean isChunkLoaded(BlockPos var1, boolean var2) {
-        return !this.contains(var1) ? false : this.isChunkLoadedAt(var1.getX() >> 4, var1.getZ() >> 4, var2);
+    public boolean isChunkLoaded(BlockPos blockPos, boolean bl) {
+        return !this.contains(blockPos) ? false : this.isChunkLoadedAt(blockPos.getX() >> 4, blockPos.getZ() >> 4, bl);
     }
 
-    public boolean isAreaLoaded(BlockPos var1, int var2) {
-        return this.isAreaLoaded(var1, var2, true);
+    public boolean isAreaLoaded(BlockPos blockPos, int i) {
+        return this.isAreaLoaded(blockPos, i, true);
     }
 
-    public boolean isAreaLoaded(BlockPos var1, int var2, boolean var3) {
-        return this.isAreaLoaded(var1.getX() - var2, var1.getY() - var2, var1.getZ() - var2, var1.getX() + var2, var1.getY() + var2, var1.getZ() + var2, var3);
+    public boolean isAreaLoaded(BlockPos blockPos, int i, boolean bl) {
+        return this.isAreaLoaded(
+            blockPos.getX() - i, blockPos.getY() - i, blockPos.getZ() - i, blockPos.getX() + i, blockPos.getY() + i, blockPos.getZ() + i, bl
+        );
     }
 
-    public boolean isAreaLoaded(BlockPos var1, BlockPos var2) {
-        return this.isAreaLoaded(var1, var2, true);
+    public boolean isAreaLoaded(BlockPos blockPos, BlockPos blockPos2) {
+        return this.isAreaLoaded(blockPos, blockPos2, true);
     }
 
-    public boolean isAreaLoaded(BlockPos var1, BlockPos var2, boolean var3) {
-        return this.isAreaLoaded(var1.getX(), var1.getY(), var1.getZ(), var2.getX(), var2.getY(), var2.getZ(), var3);
+    public boolean isAreaLoaded(BlockPos blockPos, BlockPos blockPos2, boolean bl) {
+        return this.isAreaLoaded(blockPos.getX(), blockPos.getY(), blockPos.getZ(), blockPos2.getX(), blockPos2.getY(), blockPos2.getZ(), bl);
     }
 
-    public boolean isAreaLoaded(StructureBox var1) {
-        return this.isAreaLoaded(var1, true);
+    public boolean isAreaLoaded(StructureBox structureBox) {
+        return this.isAreaLoaded(structureBox, true);
     }
 
-    public boolean isAreaLoaded(StructureBox var1, boolean var2) {
-        return this.isAreaLoaded(var1.minX, var1.minY, var1.minZ, var1.maxX, var1.maxY, var1.maxZ, var2);
+    public boolean isAreaLoaded(StructureBox structureBox, boolean bl) {
+        return this.isAreaLoaded(structureBox.minX, structureBox.minY, structureBox.minZ, structureBox.maxX, structureBox.maxY, structureBox.maxZ, bl);
     }
 
-    private boolean isAreaLoaded(int var1, int var2, int var3, int var4, int var5, int var6, boolean var7) {
-        if (var5 >= 0 && var2 < 256) {
-            var1 >>= 4;
-            var3 >>= 4;
-            var4 >>= 4;
-            var6 >>= 4;
+    private boolean isAreaLoaded(int i, int j, int k, int l, int m, int n, boolean bl) {
+        if (m >= 0 && j < 256) {
+            i >>= 4;
+            k >>= 4;
+            l >>= 4;
+            n >>= 4;
 
-            for (int var8 = var1; var8 <= var4; var8++) {
-                for (int var9 = var3; var9 <= var6; var9++) {
-                    if (!this.isChunkLoadedAt(var8, var9, var7)) {
+            for (int o = i; o <= l; o++) {
+                for (int p = k; p <= n; p++) {
+                    if (!this.isChunkLoadedAt(o, p, bl)) {
                         return false;
                     }
                 }
@@ -227,20 +230,20 @@ public abstract class World implements WorldView {
         }
     }
 
-    protected boolean isChunkLoadedAt(int var1, int var2, boolean var3) {
-        return this.chunkSource.hasChunk(var1, var2) && (var3 || !this.chunkSource.getChunk(var1, var2).isEmpty());
+    protected boolean isChunkLoadedAt(int i, int j, boolean bl) {
+        return this.chunkSource.hasChunk(i, j) && (bl || !this.chunkSource.getChunk(i, j).isEmpty());
     }
 
-    public WorldChunk getChunk(BlockPos var1) {
-        return this.getChunkAt(var1.getX() >> 4, var1.getZ() >> 4);
+    public WorldChunk getChunk(BlockPos blockPos) {
+        return this.getChunkAt(blockPos.getX() >> 4, blockPos.getZ() >> 4);
     }
 
-    public WorldChunk getChunkAt(int var1, int var2) {
-        return this.chunkSource.getChunk(var1, var2);
+    public WorldChunk getChunkAt(int i, int j) {
+        return this.chunkSource.getChunk(i, j);
     }
 
-    public boolean setBlockState(BlockPos var1, BlockState var2, int var3) {
-        if (!this.contains(var1)) {
+    public boolean setBlockState(BlockPos blockPos, BlockState blockState, int i) {
+        if (!this.contains(blockPos)) {
             return false;
         }
 
@@ -248,167 +251,175 @@ public abstract class World implements WorldView {
             return false;
         }
 
-        WorldChunk var4 = this.getChunk(var1);
-        Block var5 = var2.getBlock();
-        BlockState var6 = var4.setBlockState(var1, var2);
-        if (var6 == null) {
+        WorldChunk worldChunk = this.getChunk(blockPos);
+        Block block = blockState.getBlock();
+        BlockState blockState2 = worldChunk.setBlockState(blockPos, blockState);
+        if (blockState2 == null) {
             return false;
         }
 
-        Block var7 = var6.getBlock();
-        if (var5.getOpacity() != var7.getOpacity() || var5.getLight() != var7.getLight()) {
+        Block block2 = blockState2.getBlock();
+        if (block.getOpacity() != block2.getOpacity() || block.getLight() != block2.getLight()) {
             this.profiler.push("checkLight");
-            this.checkLight(var1);
+            this.checkLight(blockPos);
             this.profiler.pop();
         }
 
-        if ((var3 & 2) != 0 && (!this.isClient || (var3 & 4) == 0) && var4.isPopulated()) {
-            this.notifyBlockChanged(var1);
+        if ((i & 2) != 0 && (!this.isClient || (i & 4) == 0) && worldChunk.isPopulated()) {
+            this.notifyBlockChanged(blockPos);
         }
 
-        if (!this.isClient && (var3 & 1) != 0) {
-            this.onBlockChanged(var1, var6.getBlock());
-            if (var5.isAnalogSignalSource()) {
-                this.updateNeighborComparators(var1, var5);
+        if (!this.isClient && (i & 1) != 0) {
+            this.onBlockChanged(blockPos, blockState2.getBlock());
+            if (block.isAnalogSignalSource()) {
+                this.updateNeighborComparators(blockPos, block);
             }
         }
 
         return true;
     }
 
-    public boolean removeBlock(BlockPos var1) {
-        return this.setBlockState(var1, Blocks.AIR.defaultState(), 3);
+    public boolean removeBlock(BlockPos blockPos) {
+        return this.setBlockState(blockPos, Blocks.AIR.defaultState(), 3);
     }
 
-    public boolean breakBlock(BlockPos var1, boolean var2) {
-        BlockState var3 = this.getBlockState(var1);
-        Block var4 = var3.getBlock();
-        if (var4.getMaterial() == Material.AIR) {
+    public boolean breakBlock(BlockPos blockPos, boolean bl) {
+        BlockState blockState = this.getBlockState(blockPos);
+        Block block = blockState.getBlock();
+        if (block.getMaterial() == Material.AIR) {
             return false;
         }
 
-        this.doEvent(2001, var1, Block.serialize(var3));
-        if (var2) {
-            var4.dropItems(this, var1, var3, 0);
+        this.doEvent(2001, blockPos, Block.serialize(blockState));
+        if (bl) {
+            block.dropItems(this, blockPos, blockState, 0);
         }
 
-        return this.setBlockState(var1, Blocks.AIR.defaultState(), 3);
+        return this.setBlockState(blockPos, Blocks.AIR.defaultState(), 3);
     }
 
-    public boolean setBlockState(BlockPos var1, BlockState var2) {
-        return this.setBlockState(var1, var2, 3);
+    public boolean setBlockState(BlockPos blockPos, BlockState blockState) {
+        return this.setBlockState(blockPos, blockState, 3);
     }
 
-    public void notifyBlockChanged(BlockPos var1) {
-        for (int var2 = 0; var2 < this.eventListeners.size(); var2++) {
-            ((WorldEventListener)this.eventListeners.get(var2)).notifyBlockChanged(var1);
+    public void notifyBlockChanged(BlockPos blockPos) {
+        for (int i = 0; i < this.eventListeners.size(); i++) {
+            this.eventListeners.get(i).notifyBlockChanged(blockPos);
         }
     }
 
-    public void onBlockChanged(BlockPos var1, Block var2) {
+    public void onBlockChanged(BlockPos blockPos, Block block) {
         if (this.data.getGeneratorType() != WorldGeneratorType.DEBUG_ALL_BLOCK_STATES) {
-            this.updateNeighbors(var1, var2);
+            this.updateNeighbors(blockPos, block);
         }
     }
 
-    public void onHeightMapChanged(int var1, int var2, int var3, int var4) {
-        if (var3 > var4) {
-            int var5 = var4;
-            var4 = var3;
-            var3 = var5;
+    public void onHeightMapChanged(int i, int j, int k, int l) {
+        if (k > l) {
+            int m = l;
+            l = k;
+            k = m;
         }
 
         if (!this.dimension.hasNoSky()) {
-            for (int var6 = var3; var6 <= var4; var6++) {
-                this.updateLight(LightType.SKY, new BlockPos(var1, var6, var2));
+            for (int n = k; n <= l; n++) {
+                this.updateLight(LightType.SKY, new BlockPos(i, n, j));
             }
         }
 
-        this.notifyRegionChanged(var1, var3, var2, var1, var4, var2);
+        this.notifyRegionChanged(i, k, j, i, l, j);
     }
 
-    public void notifyRegionChanged(BlockPos var1, BlockPos var2) {
-        this.notifyRegionChanged(var1.getX(), var1.getY(), var1.getZ(), var2.getX(), var2.getY(), var2.getZ());
+    public void notifyRegionChanged(BlockPos blockPos, BlockPos blockPos2) {
+        this.notifyRegionChanged(blockPos.getX(), blockPos.getY(), blockPos.getZ(), blockPos2.getX(), blockPos2.getY(), blockPos2.getZ());
     }
 
-    public void notifyRegionChanged(int var1, int var2, int var3, int var4, int var5, int var6) {
-        for (int var7 = 0; var7 < this.eventListeners.size(); var7++) {
-            ((WorldEventListener)this.eventListeners.get(var7)).notifyRegionChanged(var1, var2, var3, var4, var5, var6);
-        }
-    }
-
-    public void updateNeighbors(BlockPos var1, Block var2) {
-        this.neighborChanged(var1.west(), var2);
-        this.neighborChanged(var1.east(), var2);
-        this.neighborChanged(var1.down(), var2);
-        this.neighborChanged(var1.up(), var2);
-        this.neighborChanged(var1.north(), var2);
-        this.neighborChanged(var1.south(), var2);
-    }
-
-    public void updateNeighborsExcept(BlockPos var1, Block var2, Direction var3) {
-        if (var3 != Direction.WEST) {
-            this.neighborChanged(var1.west(), var2);
-        }
-
-        if (var3 != Direction.EAST) {
-            this.neighborChanged(var1.east(), var2);
-        }
-
-        if (var3 != Direction.DOWN) {
-            this.neighborChanged(var1.down(), var2);
-        }
-
-        if (var3 != Direction.UP) {
-            this.neighborChanged(var1.up(), var2);
-        }
-
-        if (var3 != Direction.NORTH) {
-            this.neighborChanged(var1.north(), var2);
-        }
-
-        if (var3 != Direction.SOUTH) {
-            this.neighborChanged(var1.south(), var2);
+    public void notifyRegionChanged(int i, int j, int k, int l, int m, int n) {
+        for (int o = 0; o < this.eventListeners.size(); o++) {
+            this.eventListeners.get(o).notifyRegionChanged(i, j, k, l, m, n);
         }
     }
 
-    public void neighborChanged(BlockPos var1, Block var2) {
+    public void updateNeighbors(BlockPos blockPos, Block block) {
+        this.neighborChanged(blockPos.west(), block);
+        this.neighborChanged(blockPos.east(), block);
+        this.neighborChanged(blockPos.down(), block);
+        this.neighborChanged(blockPos.up(), block);
+        this.neighborChanged(blockPos.north(), block);
+        this.neighborChanged(blockPos.south(), block);
+    }
+
+    public void updateNeighborsExcept(BlockPos blockPos, Block block, Direction direction) {
+        if (direction != Direction.WEST) {
+            this.neighborChanged(blockPos.west(), block);
+        }
+
+        if (direction != Direction.EAST) {
+            this.neighborChanged(blockPos.east(), block);
+        }
+
+        if (direction != Direction.DOWN) {
+            this.neighborChanged(blockPos.down(), block);
+        }
+
+        if (direction != Direction.UP) {
+            this.neighborChanged(blockPos.up(), block);
+        }
+
+        if (direction != Direction.NORTH) {
+            this.neighborChanged(blockPos.north(), block);
+        }
+
+        if (direction != Direction.SOUTH) {
+            this.neighborChanged(blockPos.south(), block);
+        }
+    }
+
+    public void neighborChanged(BlockPos blockPos, final Block block) {
         if (!this.isClient) {
-            BlockState var3 = this.getBlockState(var1);
+            BlockState blockState = this.getBlockState(blockPos);
 
             try {
-                var3.getBlock().neighborChanged(this, var1, var3, var2);
-            } catch (Throwable var7) {
-                CrashReport var5 = CrashReport.of(var7, "Exception while updating neighbours");
-                CrashReportCategory var6 = var5.addCategory("Block being updated");
-                var6.add("Source block type", new World__34853221(this, var2));
-                CrashReportCategory.addBlockDetails(var6, var1, var3);
-                throw new CrashException(var5);
+                blockState.getBlock().neighborChanged(this, blockPos, blockState, block);
+            } catch (Throwable throwable) {
+                CrashReport crashReport = CrashReport.of(throwable, "Exception while updating neighbours");
+                CrashReportCategory crashReportCategory = crashReport.addCategory("Block being updated");
+                crashReportCategory.add("Source block type", new Callable<String>() {
+                    public String call() throws Exception {
+                        try {
+                            return String.format("ID #%d (%s // %s)", Block.getId(block), block.getTranslationKey(), block.getClass().getCanonicalName());
+                        } catch (Throwable throwablex) {
+                            return "ID #" + Block.getId(block);
+                        }
+                    }
+                });
+                CrashReportCategory.addBlockDetails(crashReportCategory, blockPos, blockState);
+                throw new CrashException(crashReport);
             }
         }
     }
 
-    public boolean willTickThisTick(BlockPos var1, Block var2) {
+    public boolean willTickThisTick(BlockPos blockPos, Block block) {
         return false;
     }
 
-    public boolean hasSkyAccess(BlockPos var1) {
-        return this.getChunk(var1).hasSkyAccess(var1);
+    public boolean hasSkyAccess(BlockPos blockPos) {
+        return this.getChunk(blockPos).hasSkyAccess(blockPos);
     }
 
-    public boolean hasSkyAccessIgnoreLiquids(BlockPos var1) {
-        if (var1.getY() >= 63) {
-            return this.hasSkyAccess(var1);
+    public boolean hasSkyAccessIgnoreLiquids(BlockPos blockPos) {
+        if (blockPos.getY() >= 63) {
+            return this.hasSkyAccess(blockPos);
         }
 
-        BlockPos var2 = new BlockPos(var1.getX(), 63, var1.getZ());
-        if (!this.hasSkyAccess(var2)) {
+        BlockPos blockPos2 = new BlockPos(blockPos.getX(), 63, blockPos.getZ());
+        if (!this.hasSkyAccess(blockPos2)) {
             return false;
         }
 
-        for (BlockPos var4 = var2.down(); var4.getY() > var1.getY(); var4 = var4.down()) {
-            Block var3 = this.getBlockState(var4).getBlock();
-            if (var3.getOpacity() > 0 && !var3.getMaterial().isLiquid()) {
+        for (BlockPos var4 = blockPos2.down(); var4.getY() > blockPos.getY(); var4 = var4.down()) {
+            Block block = this.getBlockState(var4).getBlock();
+            if (block.getOpacity() > 0 && !block.getMaterial().isLiquid()) {
                 return false;
             }
         }
@@ -416,648 +427,648 @@ public abstract class World implements WorldView {
         return true;
     }
 
-    public int getActualLight(BlockPos var1) {
-        if (var1.getY() < 0) {
+    public int getActualLight(BlockPos blockPos) {
+        if (blockPos.getY() < 0) {
             return 0;
         }
 
-        if (var1.getY() >= 256) {
-            var1 = new BlockPos(var1.getX(), 255, var1.getZ());
+        if (blockPos.getY() >= 256) {
+            blockPos = new BlockPos(blockPos.getX(), 255, blockPos.getZ());
         }
 
-        return this.getChunk(var1).getLight(var1, 0);
+        return this.getChunk(blockPos).getLight(blockPos, 0);
     }
 
-    public int getRawBrightness(BlockPos var1) {
-        return this.getRawBrightness(var1, true);
+    public int getRawBrightness(BlockPos blockPos) {
+        return this.getRawBrightness(blockPos, true);
     }
 
-    public int getRawBrightness(BlockPos var1, boolean var2) {
-        if (var1.getX() < -30000000 || var1.getZ() < -30000000 || var1.getX() >= 30000000 || var1.getZ() >= 30000000) {
+    public int getRawBrightness(BlockPos blockPos, boolean bl) {
+        if (blockPos.getX() < -30000000 || blockPos.getZ() < -30000000 || blockPos.getX() >= 30000000 || blockPos.getZ() >= 30000000) {
             return 15;
         }
 
-        if (var2 && this.getBlockState(var1).getBlock().usesNeighborLight()) {
-            int var8 = this.getRawBrightness(var1.up(), false);
-            int var4 = this.getRawBrightness(var1.east(), false);
-            int var5 = this.getRawBrightness(var1.west(), false);
-            int var6 = this.getRawBrightness(var1.south(), false);
-            int var7 = this.getRawBrightness(var1.north(), false);
-            if (var4 > var8) {
-                var8 = var4;
+        if (bl && this.getBlockState(blockPos).getBlock().usesNeighborLight()) {
+            int i = this.getRawBrightness(blockPos.up(), false);
+            int j = this.getRawBrightness(blockPos.east(), false);
+            int k = this.getRawBrightness(blockPos.west(), false);
+            int l = this.getRawBrightness(blockPos.south(), false);
+            int m = this.getRawBrightness(blockPos.north(), false);
+            if (j > i) {
+                i = j;
             }
 
-            if (var5 > var8) {
-                var8 = var5;
+            if (k > i) {
+                i = k;
             }
 
-            if (var6 > var8) {
-                var8 = var6;
+            if (l > i) {
+                i = l;
             }
 
-            if (var7 > var8) {
-                var8 = var7;
+            if (m > i) {
+                i = m;
             }
 
-            return var8;
+            return i;
         } else {
-            if (var1.getY() < 0) {
+            if (blockPos.getY() < 0) {
                 return 0;
             }
 
-            if (var1.getY() >= 256) {
-                var1 = new BlockPos(var1.getX(), 255, var1.getZ());
+            if (blockPos.getY() >= 256) {
+                blockPos = new BlockPos(blockPos.getX(), 255, blockPos.getZ());
             }
 
-            WorldChunk var3 = this.getChunk(var1);
-            return var3.getLight(var1, this.ambientDarkness);
+            WorldChunk worldChunk = this.getChunk(blockPos);
+            return worldChunk.getLight(blockPos, this.ambientDarkness);
         }
     }
 
-    public BlockPos getHeight(BlockPos var1) {
-        int var2;
-        if (var1.getX() >= -30000000 && var1.getZ() >= -30000000 && var1.getX() < 30000000 && var1.getZ() < 30000000) {
-            if (this.isChunkLoadedAt(var1.getX() >> 4, var1.getZ() >> 4, true)) {
-                var2 = this.getChunkAt(var1.getX() >> 4, var1.getZ() >> 4).getHeight(var1.getX() & 15, var1.getZ() & 15);
+    public BlockPos getHeight(BlockPos blockPos) {
+        int j;
+        if (blockPos.getX() >= -30000000 && blockPos.getZ() >= -30000000 && blockPos.getX() < 30000000 && blockPos.getZ() < 30000000) {
+            if (this.isChunkLoadedAt(blockPos.getX() >> 4, blockPos.getZ() >> 4, true)) {
+                j = this.getChunkAt(blockPos.getX() >> 4, blockPos.getZ() >> 4).getHeight(blockPos.getX() & 15, blockPos.getZ() & 15);
             } else {
-                var2 = 0;
+                j = 0;
             }
         } else {
-            var2 = 64;
+            j = 64;
         }
 
-        return new BlockPos(var1.getX(), var2, var1.getZ());
+        return new BlockPos(blockPos.getX(), j, blockPos.getZ());
     }
 
-    public int getLowestHeight(int var1, int var2) {
-        if (var1 >= -30000000 && var2 >= -30000000 && var1 < 30000000 && var2 < 30000000) {
-            if (!this.isChunkLoadedAt(var1 >> 4, var2 >> 4, true)) {
+    public int getLowestHeight(int i, int j) {
+        if (i >= -30000000 && j >= -30000000 && i < 30000000 && j < 30000000) {
+            if (!this.isChunkLoadedAt(i >> 4, j >> 4, true)) {
                 return 0;
             }
 
-            WorldChunk var3 = this.getChunkAt(var1 >> 4, var2 >> 4);
-            return var3.getLowestHeight();
+            WorldChunk worldChunk = this.getChunkAt(i >> 4, j >> 4);
+            return worldChunk.getLowestHeight();
         } else {
             return 64;
         }
     }
 
-    public int getLight(LightType var1, BlockPos var2) {
-        if (var2.getY() < 0) {
-            var2 = new BlockPos(var2.getX(), 0, var2.getZ());
+    public int getLight(LightType lightType, BlockPos blockPos) {
+        if (blockPos.getY() < 0) {
+            blockPos = new BlockPos(blockPos.getX(), 0, blockPos.getZ());
         }
 
-        if (!this.contains(var2)) {
-            return var1.defaultValue;
+        if (!this.contains(blockPos)) {
+            return lightType.defaultValue;
         }
 
-        if (!this.isChunkLoaded(var2)) {
-            return var1.defaultValue;
+        if (!this.isChunkLoaded(blockPos)) {
+            return lightType.defaultValue;
         }
 
-        WorldChunk var3 = this.getChunk(var2);
-        return var3.getLight(var1, var2);
+        WorldChunk worldChunk = this.getChunk(blockPos);
+        return worldChunk.getLight(lightType, blockPos);
     }
 
     @Environment(EnvType.CLIENT)
-    public int getBrightness(LightType var1, BlockPos var2) {
-        if (this.dimension.hasNoSky() && var1 == LightType.SKY) {
+    public int getBrightness(LightType lightType, BlockPos blockPos) {
+        if (this.dimension.hasNoSky() && lightType == LightType.SKY) {
             return 0;
         }
 
-        if (var2.getY() < 0) {
-            var2 = new BlockPos(var2.getX(), 0, var2.getZ());
+        if (blockPos.getY() < 0) {
+            blockPos = new BlockPos(blockPos.getX(), 0, blockPos.getZ());
         }
 
-        if (!this.contains(var2)) {
-            return var1.defaultValue;
+        if (!this.contains(blockPos)) {
+            return lightType.defaultValue;
         }
 
-        if (!this.isChunkLoaded(var2)) {
-            return var1.defaultValue;
+        if (!this.isChunkLoaded(blockPos)) {
+            return lightType.defaultValue;
         }
 
-        if (this.getBlockState(var2).getBlock().usesNeighborLight()) {
-            int var8 = this.getLight(var1, var2.up());
-            int var4 = this.getLight(var1, var2.east());
-            int var5 = this.getLight(var1, var2.west());
-            int var6 = this.getLight(var1, var2.south());
-            int var7 = this.getLight(var1, var2.north());
-            if (var4 > var8) {
-                var8 = var4;
+        if (this.getBlockState(blockPos).getBlock().usesNeighborLight()) {
+            int i = this.getLight(lightType, blockPos.up());
+            int j = this.getLight(lightType, blockPos.east());
+            int k = this.getLight(lightType, blockPos.west());
+            int l = this.getLight(lightType, blockPos.south());
+            int m = this.getLight(lightType, blockPos.north());
+            if (j > i) {
+                i = j;
             }
 
-            if (var5 > var8) {
-                var8 = var5;
+            if (k > i) {
+                i = k;
             }
 
-            if (var6 > var8) {
-                var8 = var6;
+            if (l > i) {
+                i = l;
             }
 
-            if (var7 > var8) {
-                var8 = var7;
+            if (m > i) {
+                i = m;
             }
 
-            return var8;
+            return i;
         } else {
-            WorldChunk var3 = this.getChunk(var2);
-            return var3.getLight(var1, var2);
+            WorldChunk worldChunk = this.getChunk(blockPos);
+            return worldChunk.getLight(lightType, blockPos);
         }
     }
 
-    public void setLight(LightType var1, BlockPos var2, int var3) {
-        if (this.contains(var2)) {
-            if (this.isChunkLoaded(var2)) {
-                WorldChunk var4 = this.getChunk(var2);
-                var4.setLight(var1, var2, var3);
-                this.notifyLightChanged(var2);
+    public void setLight(LightType lightType, BlockPos blockPos, int i) {
+        if (this.contains(blockPos)) {
+            if (this.isChunkLoaded(blockPos)) {
+                WorldChunk worldChunk = this.getChunk(blockPos);
+                worldChunk.setLight(lightType, blockPos, i);
+                this.notifyLightChanged(blockPos);
             }
         }
     }
 
-    public void notifyLightChanged(BlockPos var1) {
-        for (int var2 = 0; var2 < this.eventListeners.size(); var2++) {
-            ((WorldEventListener)this.eventListeners.get(var2)).notifyLightChanged(var1);
+    public void notifyLightChanged(BlockPos blockPos) {
+        for (int i = 0; i < this.eventListeners.size(); i++) {
+            this.eventListeners.get(i).notifyLightChanged(blockPos);
         }
     }
 
     @Environment(EnvType.CLIENT)
     @Override
-    public int getLightColor(BlockPos var1, int var2) {
-        int var3 = this.getBrightness(LightType.SKY, var1);
-        int var4 = this.getBrightness(LightType.BLOCK, var1);
-        if (var4 < var2) {
-            var4 = var2;
+    public int getLightColor(BlockPos blockPos, int i) {
+        int j = this.getBrightness(LightType.SKY, blockPos);
+        int k = this.getBrightness(LightType.BLOCK, blockPos);
+        if (k < i) {
+            k = i;
         }
 
-        return var3 << 20 | var4 << 4;
+        return j << 20 | k << 4;
     }
 
-    public float getBrightness(BlockPos var1) {
-        return this.dimension.getBrightnessTable()[this.getRawBrightness(var1)];
+    public float getBrightness(BlockPos blockPos) {
+        return this.dimension.getBrightnessTable()[this.getRawBrightness(blockPos)];
     }
 
     @Override
-    public BlockState getBlockState(BlockPos var1) {
-        if (!this.contains(var1)) {
+    public BlockState getBlockState(BlockPos blockPos) {
+        if (!this.contains(blockPos)) {
             return Blocks.AIR.defaultState();
         }
 
-        WorldChunk var2 = this.getChunk(var1);
-        return var2.getBlockState(var1);
+        WorldChunk worldChunk = this.getChunk(blockPos);
+        return worldChunk.getBlockState(blockPos);
     }
 
     public boolean isSunny() {
         return this.ambientDarkness < 4;
     }
 
-    public HitResult rayTrace(Vec3d var1, Vec3d var2) {
-        return this.rayTrace(var1, var2, false, false, false);
+    public HitResult rayTrace(Vec3d vec3d, Vec3d vec3d2) {
+        return this.rayTrace(vec3d, vec3d2, false, false, false);
     }
 
-    public HitResult rayTrace(Vec3d var1, Vec3d var2, boolean var3) {
-        return this.rayTrace(var1, var2, var3, false, false);
+    public HitResult rayTrace(Vec3d vec3d, Vec3d vec3d2, boolean bl) {
+        return this.rayTrace(vec3d, vec3d2, bl, false, false);
     }
 
-    public HitResult rayTrace(Vec3d var1, Vec3d var2, boolean var3, boolean var4, boolean var5) {
-        if (Double.isNaN(var1.x) || Double.isNaN(var1.y) || Double.isNaN(var1.z)) {
+    public HitResult rayTrace(Vec3d vec3d, Vec3d vec3d2, boolean bl, boolean bl2, boolean bl3) {
+        if (Double.isNaN(vec3d.x) || Double.isNaN(vec3d.y) || Double.isNaN(vec3d.z)) {
             return null;
         }
 
-        if (!Double.isNaN(var2.x) && !Double.isNaN(var2.y) && !Double.isNaN(var2.z)) {
-            int var6 = MathHelper.floor(var2.x);
-            int var7 = MathHelper.floor(var2.y);
-            int var8 = MathHelper.floor(var2.z);
-            int var9 = MathHelper.floor(var1.x);
-            int var10 = MathHelper.floor(var1.y);
-            int var11 = MathHelper.floor(var1.z);
-            BlockPos var12 = new BlockPos(var9, var10, var11);
-            BlockState var13 = this.getBlockState(var12);
-            Block var14 = var13.getBlock();
-            if ((!var4 || var14.getCollisionShape(this, var12, var13) != null) && var14.canRayTrace(var13, var3)) {
-                HitResult var15 = var14.rayTrace(this, var12, var1, var2);
-                if (var15 != null) {
-                    return var15;
+        if (!Double.isNaN(vec3d2.x) && !Double.isNaN(vec3d2.y) && !Double.isNaN(vec3d2.z)) {
+            int i = MathHelper.floor(vec3d2.x);
+            int j = MathHelper.floor(vec3d2.y);
+            int k = MathHelper.floor(vec3d2.z);
+            int l = MathHelper.floor(vec3d.x);
+            int m = MathHelper.floor(vec3d.y);
+            int n = MathHelper.floor(vec3d.z);
+            BlockPos blockPos = new BlockPos(l, m, n);
+            BlockState blockState = this.getBlockState(blockPos);
+            Block block = blockState.getBlock();
+            if ((!bl2 || block.getCollisionShape(this, blockPos, blockState) != null) && block.canRayTrace(blockState, bl)) {
+                HitResult hitResult = block.rayTrace(this, blockPos, vec3d, vec3d2);
+                if (hitResult != null) {
+                    return hitResult;
                 }
             }
 
-            HitResult var41 = null;
-            int var42 = 200;
+            HitResult hitResult2 = null;
+            int o = 200;
 
-            while (var42-- >= 0) {
-                if (Double.isNaN(var1.x) || Double.isNaN(var1.y) || Double.isNaN(var1.z)) {
+            while (o-- >= 0) {
+                if (Double.isNaN(vec3d.x) || Double.isNaN(vec3d.y) || Double.isNaN(vec3d.z)) {
                     return null;
                 }
 
-                if (var9 == var6 && var10 == var7 && var11 == var8) {
-                    return var5 ? var41 : null;
+                if (l == i && m == j && n == k) {
+                    return bl3 ? hitResult2 : null;
                 }
 
-                boolean var43 = true;
-                boolean var16 = true;
-                boolean var17 = true;
-                double var18 = 999.0;
-                double var20 = 999.0;
-                double var22 = 999.0;
-                if (var6 > var9) {
-                    var18 = var9 + 1.0;
-                } else if (var6 < var9) {
-                    var18 = var9 + 0.0;
+                boolean bl4 = true;
+                boolean bl5 = true;
+                boolean bl6 = true;
+                double d = 999.0;
+                double e = 999.0;
+                double f = 999.0;
+                if (i > l) {
+                    d = l + 1.0;
+                } else if (i < l) {
+                    d = l + 0.0;
                 } else {
-                    var43 = false;
+                    bl4 = false;
                 }
 
-                if (var7 > var10) {
-                    var20 = var10 + 1.0;
-                } else if (var7 < var10) {
-                    var20 = var10 + 0.0;
+                if (j > m) {
+                    e = m + 1.0;
+                } else if (j < m) {
+                    e = m + 0.0;
                 } else {
-                    var16 = false;
+                    bl5 = false;
                 }
 
-                if (var8 > var11) {
-                    var22 = var11 + 1.0;
-                } else if (var8 < var11) {
-                    var22 = var11 + 0.0;
+                if (k > n) {
+                    f = n + 1.0;
+                } else if (k < n) {
+                    f = n + 0.0;
                 } else {
-                    var17 = false;
+                    bl6 = false;
                 }
 
-                double var24 = 999.0;
-                double var26 = 999.0;
-                double var28 = 999.0;
-                double var30 = var2.x - var1.x;
-                double var32 = var2.y - var1.y;
-                double var34 = var2.z - var1.z;
-                if (var43) {
-                    var24 = (var18 - var1.x) / var30;
+                double g = 999.0;
+                double h = 999.0;
+                double p = 999.0;
+                double q = vec3d2.x - vec3d.x;
+                double r = vec3d2.y - vec3d.y;
+                double s = vec3d2.z - vec3d.z;
+                if (bl4) {
+                    g = (d - vec3d.x) / q;
                 }
 
-                if (var16) {
-                    var26 = (var20 - var1.y) / var32;
+                if (bl5) {
+                    h = (e - vec3d.y) / r;
                 }
 
-                if (var17) {
-                    var28 = (var22 - var1.z) / var34;
+                if (bl6) {
+                    p = (f - vec3d.z) / s;
                 }
 
-                if (var24 == -0.0) {
-                    var24 = -1.0E-4;
+                if (g == -0.0) {
+                    g = -1.0E-4;
                 }
 
-                if (var26 == -0.0) {
-                    var26 = -1.0E-4;
+                if (h == -0.0) {
+                    h = -1.0E-4;
                 }
 
-                if (var28 == -0.0) {
-                    var28 = -1.0E-4;
+                if (p == -0.0) {
+                    p = -1.0E-4;
                 }
 
-                Direction var36;
-                if (var24 < var26 && var24 < var28) {
-                    var36 = var6 > var9 ? Direction.WEST : Direction.EAST;
-                    var1 = new Vec3d(var18, var1.y + var32 * var24, var1.z + var34 * var24);
-                } else if (var26 < var28) {
-                    var36 = var7 > var10 ? Direction.DOWN : Direction.UP;
-                    var1 = new Vec3d(var1.x + var30 * var26, var20, var1.z + var34 * var26);
+                Direction direction;
+                if (g < h && g < p) {
+                    direction = i > l ? Direction.WEST : Direction.EAST;
+                    vec3d = new Vec3d(d, vec3d.y + r * g, vec3d.z + s * g);
+                } else if (h < p) {
+                    direction = j > m ? Direction.DOWN : Direction.UP;
+                    vec3d = new Vec3d(vec3d.x + q * h, e, vec3d.z + s * h);
                 } else {
-                    var36 = var8 > var11 ? Direction.NORTH : Direction.SOUTH;
-                    var1 = new Vec3d(var1.x + var30 * var28, var1.y + var32 * var28, var22);
+                    direction = k > n ? Direction.NORTH : Direction.SOUTH;
+                    vec3d = new Vec3d(vec3d.x + q * p, vec3d.y + r * p, f);
                 }
 
-                var9 = MathHelper.floor(var1.x) - (var36 == Direction.EAST ? 1 : 0);
-                var10 = MathHelper.floor(var1.y) - (var36 == Direction.UP ? 1 : 0);
-                var11 = MathHelper.floor(var1.z) - (var36 == Direction.SOUTH ? 1 : 0);
-                var12 = new BlockPos(var9, var10, var11);
-                BlockState var37 = this.getBlockState(var12);
-                Block var38 = var37.getBlock();
-                if (!var4 || var38.getCollisionShape(this, var12, var37) != null) {
-                    if (var38.canRayTrace(var37, var3)) {
-                        HitResult var39 = var38.rayTrace(this, var12, var1, var2);
-                        if (var39 != null) {
-                            return var39;
+                l = MathHelper.floor(vec3d.x) - (direction == Direction.EAST ? 1 : 0);
+                m = MathHelper.floor(vec3d.y) - (direction == Direction.UP ? 1 : 0);
+                n = MathHelper.floor(vec3d.z) - (direction == Direction.SOUTH ? 1 : 0);
+                blockPos = new BlockPos(l, m, n);
+                BlockState blockState2 = this.getBlockState(blockPos);
+                Block block2 = blockState2.getBlock();
+                if (!bl2 || block2.getCollisionShape(this, blockPos, blockState2) != null) {
+                    if (block2.canRayTrace(blockState2, bl)) {
+                        HitResult hitResult3 = block2.rayTrace(this, blockPos, vec3d, vec3d2);
+                        if (hitResult3 != null) {
+                            return hitResult3;
                         }
                     } else {
-                        var41 = new HitResult(HitResult__Type.MISS, var1, var36, var12);
+                        hitResult2 = new HitResult(HitResult.Type.MISS, vec3d, direction, blockPos);
                     }
                 }
             }
 
-            return var5 ? var41 : null;
+            return bl3 ? hitResult2 : null;
         } else {
             return null;
         }
     }
 
-    public void playSound(Entity var1, String var2, float var3, float var4) {
-        for (int var5 = 0; var5 < this.eventListeners.size(); var5++) {
-            ((WorldEventListener)this.eventListeners.get(var5)).playSound(var2, var1.x, var1.y, var1.z, var3, var4);
+    public void playSound(Entity entity, String string, float f, float g) {
+        for (int i = 0; i < this.eventListeners.size(); i++) {
+            this.eventListeners.get(i).playSound(string, entity.x, entity.y, entity.z, f, g);
         }
     }
 
-    public void playSound(PlayerEntity var1, String var2, float var3, float var4) {
-        for (int var5 = 0; var5 < this.eventListeners.size(); var5++) {
-            ((WorldEventListener)this.eventListeners.get(var5)).playSound(var1, var2, var1.x, var1.y, var1.z, var3, var4);
+    public void playSound(PlayerEntity playerEntity, String string, float f, float g) {
+        for (int i = 0; i < this.eventListeners.size(); i++) {
+            this.eventListeners.get(i).playSound(playerEntity, string, playerEntity.x, playerEntity.y, playerEntity.z, f, g);
         }
     }
 
-    public void playSound(double var1, double var3, double var5, String var7, float var8, float var9) {
-        for (int var10 = 0; var10 < this.eventListeners.size(); var10++) {
-            ((WorldEventListener)this.eventListeners.get(var10)).playSound(var7, var1, var3, var5, var8, var9);
+    public void playSound(double d, double e, double f, String string, float g, float h) {
+        for (int i = 0; i < this.eventListeners.size(); i++) {
+            this.eventListeners.get(i).playSound(string, d, e, f, g, h);
         }
     }
 
-    public void playSound(double var1, double var3, double var5, String var7, float var8, float var9, boolean var10) {
+    public void playSound(double d, double e, double f, String string, float g, float h, boolean bl) {
     }
 
-    public void playRecordMusic(BlockPos var1, String var2) {
-        for (int var3 = 0; var3 < this.eventListeners.size(); var3++) {
-            ((WorldEventListener)this.eventListeners.get(var3)).playRecordMusic(var2, var1);
+    public void playRecordMusic(BlockPos blockPos, String string) {
+        for (int i = 0; i < this.eventListeners.size(); i++) {
+            this.eventListeners.get(i).playRecordMusic(string, blockPos);
         }
     }
 
-    public void addParticle(ParticleType var1, double var2, double var4, double var6, double var8, double var10, double var12, int... var14) {
-        this.addParticle(var1.getId(), var1.ignoreDistance(), var2, var4, var6, var8, var10, var12, var14);
+    public void addParticle(ParticleType particleType, double d, double e, double f, double g, double h, double i, int... is) {
+        this.addParticle(particleType.getId(), particleType.ignoreDistance(), d, e, f, g, h, i, is);
     }
 
     @Environment(EnvType.CLIENT)
-    public void addParticle(ParticleType var1, boolean var2, double var3, double var5, double var7, double var9, double var11, double var13, int... var15) {
-        this.addParticle(var1.getId(), var1.ignoreDistance() | var2, var3, var5, var7, var9, var11, var13, var15);
+    public void addParticle(ParticleType particleType, boolean bl, double d, double e, double f, double g, double h, double i, int... is) {
+        this.addParticle(particleType.getId(), particleType.ignoreDistance() | bl, d, e, f, g, h, i, is);
     }
 
-    private void addParticle(int var1, boolean var2, double var3, double var5, double var7, double var9, double var11, double var13, int... var15) {
-        for (int var16 = 0; var16 < this.eventListeners.size(); var16++) {
-            ((WorldEventListener)this.eventListeners.get(var16)).addParticle(var1, var2, var3, var5, var7, var9, var11, var13, var15);
+    private void addParticle(int i, boolean bl, double d, double e, double f, double g, double h, double j, int... is) {
+        for (int k = 0; k < this.eventListeners.size(); k++) {
+            this.eventListeners.get(k).addParticle(i, bl, d, e, f, g, h, j, is);
         }
     }
 
-    public boolean addGlobalEntity(Entity var1) {
-        this.globalEntities.add(var1);
+    public boolean addGlobalEntity(Entity entity) {
+        this.globalEntities.add(entity);
         return true;
     }
 
-    public boolean addEntity(Entity var1) {
-        int var2 = MathHelper.floor(var1.x / 16.0);
-        int var3 = MathHelper.floor(var1.z / 16.0);
-        boolean var4 = var1.teleporting;
-        if (var1 instanceof PlayerEntity) {
-            var4 = true;
+    public boolean addEntity(Entity entity) {
+        int i = MathHelper.floor(entity.x / 16.0);
+        int j = MathHelper.floor(entity.z / 16.0);
+        boolean bl = entity.teleporting;
+        if (entity instanceof PlayerEntity) {
+            bl = true;
         }
 
-        if (!var4 && !this.isChunkLoadedAt(var2, var3, true)) {
+        if (!bl && !this.isChunkLoadedAt(i, j, true)) {
             return false;
         }
 
-        if (var1 instanceof PlayerEntity) {
-            PlayerEntity var5 = (PlayerEntity)var1;
-            this.players.add(var5);
+        if (entity instanceof PlayerEntity) {
+            PlayerEntity playerEntity = (PlayerEntity)entity;
+            this.players.add(playerEntity);
             this.updatePlayersSleepingStatus();
         }
 
-        this.getChunkAt(var2, var3).addEntity(var1);
-        this.entities.add(var1);
-        this.notifyEntityAdded(var1);
+        this.getChunkAt(i, j).addEntity(entity);
+        this.entities.add(entity);
+        this.notifyEntityAdded(entity);
         return true;
     }
 
-    protected void notifyEntityAdded(Entity var1) {
-        for (int var2 = 0; var2 < this.eventListeners.size(); var2++) {
-            ((WorldEventListener)this.eventListeners.get(var2)).notifyEntityAdded(var1);
+    protected void notifyEntityAdded(Entity entity) {
+        for (int i = 0; i < this.eventListeners.size(); i++) {
+            this.eventListeners.get(i).notifyEntityAdded(entity);
         }
     }
 
-    protected void notifyEntityRemoved(Entity var1) {
-        for (int var2 = 0; var2 < this.eventListeners.size(); var2++) {
-            ((WorldEventListener)this.eventListeners.get(var2)).notifyEntityRemoved(var1);
+    protected void notifyEntityRemoved(Entity entity) {
+        for (int i = 0; i < this.eventListeners.size(); i++) {
+            this.eventListeners.get(i).notifyEntityRemoved(entity);
         }
     }
 
-    public void removeEntity(Entity var1) {
-        if (var1.rider != null) {
-            var1.rider.startRiding(null);
+    public void removeEntity(Entity entity) {
+        if (entity.rider != null) {
+            entity.rider.startRiding(null);
         }
 
-        if (var1.vehicle != null) {
-            var1.startRiding(null);
+        if (entity.vehicle != null) {
+            entity.startRiding(null);
         }
 
-        var1.remove();
-        if (var1 instanceof PlayerEntity) {
-            this.players.remove(var1);
+        entity.remove();
+        if (entity instanceof PlayerEntity) {
+            this.players.remove(entity);
             this.updatePlayersSleepingStatus();
-            this.notifyEntityRemoved(var1);
+            this.notifyEntityRemoved(entity);
         }
     }
 
-    public void removeEntityNow(Entity var1) {
-        var1.remove();
-        if (var1 instanceof PlayerEntity) {
-            this.players.remove(var1);
+    public void removeEntityNow(Entity entity) {
+        entity.remove();
+        if (entity instanceof PlayerEntity) {
+            this.players.remove(entity);
             this.updatePlayersSleepingStatus();
         }
 
-        int var2 = var1.chunkX;
-        int var3 = var1.chunkZ;
-        if (var1.inChunk && this.isChunkLoadedAt(var2, var3, true)) {
-            this.getChunkAt(var2, var3).removeEntity(var1);
+        int i = entity.chunkX;
+        int j = entity.chunkZ;
+        if (entity.inChunk && this.isChunkLoadedAt(i, j, true)) {
+            this.getChunkAt(i, j).removeEntity(entity);
         }
 
-        this.entities.remove(var1);
-        this.notifyEntityRemoved(var1);
+        this.entities.remove(entity);
+        this.notifyEntityRemoved(entity);
     }
 
-    public void addEventListener(WorldEventListener var1) {
-        this.eventListeners.add(var1);
+    public void addEventListener(WorldEventListener worldEventListener) {
+        this.eventListeners.add(worldEventListener);
     }
 
     @Environment(EnvType.CLIENT)
-    public void removeEventListener(WorldEventListener var1) {
-        this.eventListeners.remove(var1);
+    public void removeEventListener(WorldEventListener worldEventListener) {
+        this.eventListeners.remove(worldEventListener);
     }
 
-    public List getCollisions(Entity var1, Box var2) {
-        ArrayList var3 = Lists.newArrayList();
-        int var4 = MathHelper.floor(var2.minX);
-        int var5 = MathHelper.floor(var2.maxX + 1.0);
-        int var6 = MathHelper.floor(var2.minY);
-        int var7 = MathHelper.floor(var2.maxY + 1.0);
-        int var8 = MathHelper.floor(var2.minZ);
-        int var9 = MathHelper.floor(var2.maxZ + 1.0);
-        WorldBorder var10 = this.getWorldBorder();
-        boolean var11 = var1.isOutsideWorldBorder();
-        boolean var12 = this.isWithinBorder(var10, var1);
-        BlockState var13 = Blocks.STONE.defaultState();
-        BlockPos__Mutable var14 = new BlockPos__Mutable();
+    public List<Box> getCollisions(Entity entity, Box box) {
+        List<Box> list = Lists.newArrayList();
+        int i = MathHelper.floor(box.minX);
+        int j = MathHelper.floor(box.maxX + 1.0);
+        int k = MathHelper.floor(box.minY);
+        int l = MathHelper.floor(box.maxY + 1.0);
+        int m = MathHelper.floor(box.minZ);
+        int n = MathHelper.floor(box.maxZ + 1.0);
+        WorldBorder worldBorder = this.getWorldBorder();
+        boolean bl = entity.isOutsideWorldBorder();
+        boolean bl2 = this.isWithinBorder(worldBorder, entity);
+        BlockState blockState = Blocks.STONE.defaultState();
+        BlockPos.Mutable mutable = new BlockPos.Mutable();
 
-        for (int var15 = var4; var15 < var5; var15++) {
-            for (int var16 = var8; var16 < var9; var16++) {
-                if (this.isChunkLoaded(var14.set(var15, 64, var16))) {
-                    for (int var17 = var6 - 1; var17 < var7; var17++) {
-                        var14.set(var15, var17, var16);
-                        if (var11 && var12) {
-                            var1.setOutsideWorldBorder(false);
-                        } else if (!var11 && !var12) {
-                            var1.setOutsideWorldBorder(true);
+        for (int o = i; o < j; o++) {
+            for (int p = m; p < n; p++) {
+                if (this.isChunkLoaded(mutable.set(o, 64, p))) {
+                    for (int q = k - 1; q < l; q++) {
+                        mutable.set(o, q, p);
+                        if (bl && bl2) {
+                            entity.setOutsideWorldBorder(false);
+                        } else if (!bl && !bl2) {
+                            entity.setOutsideWorldBorder(true);
                         }
 
-                        BlockState var18 = var13;
-                        if (var10.contains(var14) || !var12) {
-                            var18 = this.getBlockState(var14);
+                        BlockState blockState2 = blockState;
+                        if (worldBorder.contains(mutable) || !bl2) {
+                            blockState2 = this.getBlockState(mutable);
                         }
 
-                        var18.getBlock().addCollisions(this, var14, var18, var2, var3, var1);
+                        blockState2.getBlock().addCollisions(this, mutable, blockState2, box, list, entity);
                     }
                 }
             }
         }
 
-        double var20 = 0.25;
-        List var21 = this.getEntities(var1, var2.grown(var20, var20, var20));
+        double d = 0.25;
+        List<Entity> list2 = this.getEntities(entity, box.grown(d, d, d));
 
-        for (int var22 = 0; var22 < var21.size(); var22++) {
-            if (var1.rider != var21 && var1.vehicle != var21) {
-                Box var19 = ((Entity)var21.get(var22)).getCollisionShape();
-                if (var19 != null && var19.intersects(var2)) {
-                    var3.add(var19);
+        for (int r = 0; r < list2.size(); r++) {
+            if (entity.rider != list2 && entity.vehicle != list2) {
+                Box box2 = list2.get(r).getCollisionShape();
+                if (box2 != null && box2.intersects(box)) {
+                    list.add(box2);
                 }
 
-                var19 = var1.getCollisionAgainstShape((Entity)var21.get(var22));
-                if (var19 != null && var19.intersects(var2)) {
-                    var3.add(var19);
+                box2 = entity.getCollisionAgainstShape(list2.get(r));
+                if (box2 != null && box2.intersects(box)) {
+                    list.add(box2);
                 }
             }
         }
 
-        return var3;
+        return list;
     }
 
-    public boolean isWithinBorder(WorldBorder var1, Entity var2) {
-        double var3 = var1.getMinX();
-        double var5 = var1.getMinZ();
-        double var7 = var1.getMaxX();
-        double var9 = var1.getMaxZ();
-        if (var2.isOutsideWorldBorder()) {
-            var3++;
-            var5++;
-            var7--;
-            var9--;
+    public boolean isWithinBorder(WorldBorder worldBorder, Entity entity) {
+        double d = worldBorder.getMinX();
+        double e = worldBorder.getMinZ();
+        double f = worldBorder.getMaxX();
+        double g = worldBorder.getMaxZ();
+        if (entity.isOutsideWorldBorder()) {
+            d++;
+            e++;
+            f--;
+            g--;
         } else {
-            var3--;
-            var5--;
-            var7++;
-            var9++;
+            d--;
+            e--;
+            f++;
+            g++;
         }
 
-        return var2.x > var3 && var2.x < var7 && var2.z > var5 && var2.z < var9;
+        return entity.x > d && entity.x < f && entity.z > e && entity.z < g;
     }
 
-    public List getBlockCollisions(Box var1) {
-        ArrayList var2 = Lists.newArrayList();
-        int var3 = MathHelper.floor(var1.minX);
-        int var4 = MathHelper.floor(var1.maxX + 1.0);
-        int var5 = MathHelper.floor(var1.minY);
-        int var6 = MathHelper.floor(var1.maxY + 1.0);
-        int var7 = MathHelper.floor(var1.minZ);
-        int var8 = MathHelper.floor(var1.maxZ + 1.0);
-        BlockPos__Mutable var9 = new BlockPos__Mutable();
+    public List<Box> getBlockCollisions(Box box) {
+        List<Box> list = Lists.newArrayList();
+        int i = MathHelper.floor(box.minX);
+        int j = MathHelper.floor(box.maxX + 1.0);
+        int k = MathHelper.floor(box.minY);
+        int l = MathHelper.floor(box.maxY + 1.0);
+        int m = MathHelper.floor(box.minZ);
+        int n = MathHelper.floor(box.maxZ + 1.0);
+        BlockPos.Mutable mutable = new BlockPos.Mutable();
 
-        for (int var10 = var3; var10 < var4; var10++) {
-            for (int var11 = var7; var11 < var8; var11++) {
-                if (this.isChunkLoaded(var9.set(var10, 64, var11))) {
-                    for (int var12 = var5 - 1; var12 < var6; var12++) {
-                        var9.set(var10, var12, var11);
-                        BlockState var13;
-                        if (var10 >= -30000000 && var10 < 30000000 && var11 >= -30000000 && var11 < 30000000) {
-                            var13 = this.getBlockState(var9);
+        for (int o = i; o < j; o++) {
+            for (int p = m; p < n; p++) {
+                if (this.isChunkLoaded(mutable.set(o, 64, p))) {
+                    for (int q = k - 1; q < l; q++) {
+                        mutable.set(o, q, p);
+                        BlockState blockState2;
+                        if (o >= -30000000 && o < 30000000 && p >= -30000000 && p < 30000000) {
+                            blockState2 = this.getBlockState(mutable);
                         } else {
-                            var13 = Blocks.BEDROCK.defaultState();
+                            blockState2 = Blocks.BEDROCK.defaultState();
                         }
 
-                        var13.getBlock().addCollisions(this, var9, var13, var1, var2, null);
+                        blockState2.getBlock().addCollisions(this, mutable, blockState2, box, list, null);
                     }
                 }
             }
         }
 
-        return var2;
+        return list;
     }
 
-    public int calculateAmbientDarkness(float var1) {
-        float var2 = this.getTimeOfDay(var1);
-        float var3 = 1.0F - (MathHelper.cos(var2 * (float) Math.PI * 2.0F) * 2.0F + 0.5F);
-        var3 = MathHelper.clamp(var3, 0.0F, 1.0F);
-        var3 = 1.0F - var3;
-        var3 = (float)(var3 * (1.0 - this.getRain(var1) * 5.0F / 16.0));
-        var3 = (float)(var3 * (1.0 - this.getThunder(var1) * 5.0F / 16.0));
-        var3 = 1.0F - var3;
-        return (int)(var3 * 11.0F);
-    }
-
-    @Environment(EnvType.CLIENT)
-    public float calculateAmbientLight(float var1) {
-        float var2 = this.getTimeOfDay(var1);
-        float var3 = 1.0F - (MathHelper.cos(var2 * (float) Math.PI * 2.0F) * 2.0F + 0.2F);
-        var3 = MathHelper.clamp(var3, 0.0F, 1.0F);
-        var3 = 1.0F - var3;
-        var3 = (float)(var3 * (1.0 - this.getRain(var1) * 5.0F / 16.0));
-        var3 = (float)(var3 * (1.0 - this.getThunder(var1) * 5.0F / 16.0));
-        return var3 * 0.8F + 0.2F;
+    public int calculateAmbientDarkness(float f) {
+        float g = this.getTimeOfDay(f);
+        float h = 1.0F - (MathHelper.cos(g * (float) Math.PI * 2.0F) * 2.0F + 0.5F);
+        h = MathHelper.clamp(h, 0.0F, 1.0F);
+        h = 1.0F - h;
+        h = (float)(h * (1.0 - this.getRain(f) * 5.0F / 16.0));
+        h = (float)(h * (1.0 - this.getThunder(f) * 5.0F / 16.0));
+        h = 1.0F - h;
+        return (int)(h * 11.0F);
     }
 
     @Environment(EnvType.CLIENT)
-    public Vec3d getSkyColor(Entity var1, float var2) {
-        float var3 = this.getTimeOfDay(var2);
-        float var4 = MathHelper.cos(var3 * (float) Math.PI * 2.0F) * 2.0F + 0.5F;
-        var4 = MathHelper.clamp(var4, 0.0F, 1.0F);
-        int var5 = MathHelper.floor(var1.x);
-        int var6 = MathHelper.floor(var1.y);
-        int var7 = MathHelper.floor(var1.z);
-        BlockPos var8 = new BlockPos(var5, var6, var7);
-        Biome var9 = this.getBiome(var8);
-        float var10 = var9.getTemperature(var8);
-        int var11 = var9.getSkyColor(var10);
-        float var12 = (var11 >> 16 & 0xFF) / 255.0F;
-        float var13 = (var11 >> 8 & 0xFF) / 255.0F;
-        float var14 = (var11 & 0xFF) / 255.0F;
-        var12 *= var4;
-        var13 *= var4;
-        var14 *= var4;
-        float var15 = this.getRain(var2);
-        if (var15 > 0.0F) {
-            float var16 = (var12 * 0.3F + var13 * 0.59F + var14 * 0.11F) * 0.6F;
-            float var17 = 1.0F - var15 * 0.75F;
-            var12 = var12 * var17 + var16 * (1.0F - var17);
-            var13 = var13 * var17 + var16 * (1.0F - var17);
-            var14 = var14 * var17 + var16 * (1.0F - var17);
+    public float calculateAmbientLight(float f) {
+        float g = this.getTimeOfDay(f);
+        float h = 1.0F - (MathHelper.cos(g * (float) Math.PI * 2.0F) * 2.0F + 0.2F);
+        h = MathHelper.clamp(h, 0.0F, 1.0F);
+        h = 1.0F - h;
+        h = (float)(h * (1.0 - this.getRain(f) * 5.0F / 16.0));
+        h = (float)(h * (1.0 - this.getThunder(f) * 5.0F / 16.0));
+        return h * 0.8F + 0.2F;
+    }
+
+    @Environment(EnvType.CLIENT)
+    public Vec3d getSkyColor(Entity entity, float f) {
+        float g = this.getTimeOfDay(f);
+        float h = MathHelper.cos(g * (float) Math.PI * 2.0F) * 2.0F + 0.5F;
+        h = MathHelper.clamp(h, 0.0F, 1.0F);
+        int i = MathHelper.floor(entity.x);
+        int j = MathHelper.floor(entity.y);
+        int k = MathHelper.floor(entity.z);
+        BlockPos blockPos = new BlockPos(i, j, k);
+        Biome biome = this.getBiome(blockPos);
+        float l = biome.getTemperature(blockPos);
+        int m = biome.getSkyColor(l);
+        float n = (m >> 16 & 0xFF) / 255.0F;
+        float o = (m >> 8 & 0xFF) / 255.0F;
+        float p = (m & 0xFF) / 255.0F;
+        n *= h;
+        o *= h;
+        p *= h;
+        float q = this.getRain(f);
+        if (q > 0.0F) {
+            float r = (n * 0.3F + o * 0.59F + p * 0.11F) * 0.6F;
+            float s = 1.0F - q * 0.75F;
+            n = n * s + r * (1.0F - s);
+            o = o * s + r * (1.0F - s);
+            p = p * s + r * (1.0F - s);
         }
 
-        float var23 = this.getThunder(var2);
-        if (var23 > 0.0F) {
-            float var24 = (var12 * 0.3F + var13 * 0.59F + var14 * 0.11F) * 0.2F;
-            float var18 = 1.0F - var23 * 0.75F;
-            var12 = var12 * var18 + var24 * (1.0F - var18);
-            var13 = var13 * var18 + var24 * (1.0F - var18);
-            var14 = var14 * var18 + var24 * (1.0F - var18);
+        float t = this.getThunder(f);
+        if (t > 0.0F) {
+            float u = (n * 0.3F + o * 0.59F + p * 0.11F) * 0.2F;
+            float v = 1.0F - t * 0.75F;
+            n = n * v + u * (1.0F - v);
+            o = o * v + u * (1.0F - v);
+            p = p * v + u * (1.0F - v);
         }
 
         if (this.lightningCooldown > 0) {
-            float var25 = this.lightningCooldown - var2;
-            if (var25 > 1.0F) {
-                var25 = 1.0F;
+            float w = this.lightningCooldown - f;
+            if (w > 1.0F) {
+                w = 1.0F;
             }
 
-            var25 *= 0.45F;
-            var12 = var12 * (1.0F - var25) + 0.8F * var25;
-            var13 = var13 * (1.0F - var25) + 0.8F * var25;
-            var14 = var14 * (1.0F - var25) + 1.0F * var25;
+            w *= 0.45F;
+            n = n * (1.0F - w) + 0.8F * w;
+            o = o * (1.0F - w) + 0.8F * w;
+            p = p * (1.0F - w) + 1.0F * w;
         }
 
-        return new Vec3d(var12, var13, var14);
+        return new Vec3d(n, o, p);
     }
 
-    public float getTimeOfDay(float var1) {
-        return this.dimension.getTimeOfDay(this.data.getTimeOfDay(), var1);
+    public float getTimeOfDay(float f) {
+        return this.dimension.getTimeOfDay(this.data.getTimeOfDay(), f);
     }
 
     public float getMoonSize() {
@@ -1069,167 +1080,167 @@ public abstract class World implements WorldView {
         return this.dimension.getMoonPhase(this.data.getTimeOfDay());
     }
 
-    public float getSunAngle(float var1) {
-        float var2 = this.getTimeOfDay(var1);
-        return var2 * (float) Math.PI * 2.0F;
+    public float getSunAngle(float f) {
+        float g = this.getTimeOfDay(f);
+        return g * (float) Math.PI * 2.0F;
     }
 
-    public BlockPos getPrecipitationHeight(BlockPos var1) {
-        return this.getChunk(var1).getPrecipitationHeight(var1);
-    }
-
-    @Environment(EnvType.CLIENT)
-    public Vec3d getCloudColor(float var1) {
-        float var2 = this.getTimeOfDay(var1);
-        float var3 = MathHelper.cos(var2 * (float) Math.PI * 2.0F) * 2.0F + 0.5F;
-        var3 = MathHelper.clamp(var3, 0.0F, 1.0F);
-        float var4 = (float)(this.cloudColor >> 16 & 255L) / 255.0F;
-        float var5 = (float)(this.cloudColor >> 8 & 255L) / 255.0F;
-        float var6 = (float)(this.cloudColor & 255L) / 255.0F;
-        float var7 = this.getRain(var1);
-        if (var7 > 0.0F) {
-            float var8 = (var4 * 0.3F + var5 * 0.59F + var6 * 0.11F) * 0.6F;
-            float var9 = 1.0F - var7 * 0.95F;
-            var4 = var4 * var9 + var8 * (1.0F - var9);
-            var5 = var5 * var9 + var8 * (1.0F - var9);
-            var6 = var6 * var9 + var8 * (1.0F - var9);
-        }
-
-        var4 *= var3 * 0.9F + 0.1F;
-        var5 *= var3 * 0.9F + 0.1F;
-        var6 *= var3 * 0.85F + 0.15F;
-        float var15 = this.getThunder(var1);
-        if (var15 > 0.0F) {
-            float var16 = (var4 * 0.3F + var5 * 0.59F + var6 * 0.11F) * 0.2F;
-            float var10 = 1.0F - var15 * 0.95F;
-            var4 = var4 * var10 + var16 * (1.0F - var10);
-            var5 = var5 * var10 + var16 * (1.0F - var10);
-            var6 = var6 * var10 + var16 * (1.0F - var10);
-        }
-
-        return new Vec3d(var4, var5, var6);
+    public BlockPos getPrecipitationHeight(BlockPos blockPos) {
+        return this.getChunk(blockPos).getPrecipitationHeight(blockPos);
     }
 
     @Environment(EnvType.CLIENT)
-    public Vec3d getFogColor(float var1) {
-        float var2 = this.getTimeOfDay(var1);
-        return this.dimension.getFogColor(var2, var1);
+    public Vec3d getCloudColor(float f) {
+        float g = this.getTimeOfDay(f);
+        float h = MathHelper.cos(g * (float) Math.PI * 2.0F) * 2.0F + 0.5F;
+        h = MathHelper.clamp(h, 0.0F, 1.0F);
+        float i = (float)(this.cloudColor >> 16 & 255L) / 255.0F;
+        float j = (float)(this.cloudColor >> 8 & 255L) / 255.0F;
+        float k = (float)(this.cloudColor & 255L) / 255.0F;
+        float l = this.getRain(f);
+        if (l > 0.0F) {
+            float m = (i * 0.3F + j * 0.59F + k * 0.11F) * 0.6F;
+            float n = 1.0F - l * 0.95F;
+            i = i * n + m * (1.0F - n);
+            j = j * n + m * (1.0F - n);
+            k = k * n + m * (1.0F - n);
+        }
+
+        i *= h * 0.9F + 0.1F;
+        j *= h * 0.9F + 0.1F;
+        k *= h * 0.85F + 0.15F;
+        float o = this.getThunder(f);
+        if (o > 0.0F) {
+            float p = (i * 0.3F + j * 0.59F + k * 0.11F) * 0.2F;
+            float q = 1.0F - o * 0.95F;
+            i = i * q + p * (1.0F - q);
+            j = j * q + p * (1.0F - q);
+            k = k * q + p * (1.0F - q);
+        }
+
+        return new Vec3d(i, j, k);
     }
 
-    public BlockPos getSurfaceHeight(BlockPos var1) {
-        WorldChunk var2 = this.getChunk(var1);
-        BlockPos var3 = new BlockPos(var1.getX(), var2.getHighestSectionOffset() + 16, var1.getZ());
+    @Environment(EnvType.CLIENT)
+    public Vec3d getFogColor(float f) {
+        float g = this.getTimeOfDay(f);
+        return this.dimension.getFogColor(g, f);
+    }
 
-        while (var3.getY() >= 0) {
-            BlockPos var4 = var3.down();
-            Material var5 = var2.getBlock(var4).getMaterial();
-            if (var5.blocksMovement() && var5 != Material.LEAVES) {
+    public BlockPos getSurfaceHeight(BlockPos blockPos) {
+        WorldChunk worldChunk = this.getChunk(blockPos);
+        BlockPos blockPos2 = new BlockPos(blockPos.getX(), worldChunk.getHighestSectionOffset() + 16, blockPos.getZ());
+
+        while (blockPos2.getY() >= 0) {
+            BlockPos blockPos3 = blockPos2.down();
+            Material material = worldChunk.getBlock(blockPos3).getMaterial();
+            if (material.blocksMovement() && material != Material.LEAVES) {
                 break;
             }
 
-            var3 = var4;
+            blockPos2 = blockPos3;
         }
 
-        return var3;
+        return blockPos2;
     }
 
-    public void scheduleTick(BlockPos var1, Block var2, int var3) {
+    public void scheduleTick(BlockPos blockPos, Block block, int i) {
     }
 
     @Environment(EnvType.CLIENT)
-    public float getStarBrightness(float var1) {
-        float var2 = this.getTimeOfDay(var1);
-        float var3 = 1.0F - (MathHelper.cos(var2 * (float) Math.PI * 2.0F) * 2.0F + 0.25F);
-        var3 = MathHelper.clamp(var3, 0.0F, 1.0F);
-        return var3 * var3 * 0.5F;
+    public float getStarBrightness(float f) {
+        float g = this.getTimeOfDay(f);
+        float h = 1.0F - (MathHelper.cos(g * (float) Math.PI * 2.0F) * 2.0F + 0.25F);
+        h = MathHelper.clamp(h, 0.0F, 1.0F);
+        return h * h * 0.5F;
     }
 
-    public void scheduleTick(BlockPos var1, Block var2, int var3, int var4) {
+    public void scheduleTick(BlockPos blockPos, Block block, int i, int j) {
     }
 
-    public void loadScheduledTick(BlockPos var1, Block var2, int var3, int var4) {
+    public void loadScheduledTick(BlockPos blockPos, Block block, int i, int j) {
     }
 
     public void tickEntities() {
         this.profiler.push("entities");
         this.profiler.push("global");
 
-        for (int var1 = 0; var1 < this.globalEntities.size(); var1++) {
-            Entity var2 = (Entity)this.globalEntities.get(var1);
+        for (int i = 0; i < this.globalEntities.size(); i++) {
+            Entity entity = this.globalEntities.get(i);
 
             try {
-                var2.ticks++;
-                var2.tick();
-            } catch (Throwable var9) {
-                CrashReport var4 = CrashReport.of(var9, "Ticking entity");
-                CrashReportCategory var5 = var4.addCategory("Entity being ticked");
-                if (var2 == null) {
-                    var5.add("Entity", "~~NULL~~");
+                entity.ticks++;
+                entity.tick();
+            } catch (Throwable throwable) {
+                CrashReport crashReport = CrashReport.of(throwable, "Ticking entity");
+                CrashReportCategory crashReportCategory = crashReport.addCategory("Entity being ticked");
+                if (entity == null) {
+                    crashReportCategory.add("Entity", "~~NULL~~");
                 } else {
-                    var2.populateCrashReport(var5);
+                    entity.populateCrashReport(crashReportCategory);
                 }
 
-                throw new CrashException(var4);
+                throw new CrashException(crashReport);
             }
 
-            if (var2.removed) {
-                this.globalEntities.remove(var1--);
+            if (entity.removed) {
+                this.globalEntities.remove(i--);
             }
         }
 
         this.profiler.swap("remove");
         this.entities.removeAll(this.entitiesToRemove);
 
-        for (int var10 = 0; var10 < this.entitiesToRemove.size(); var10++) {
-            Entity var14 = (Entity)this.entitiesToRemove.get(var10);
-            int var3 = var14.chunkX;
-            int var21 = var14.chunkZ;
-            if (var14.inChunk && this.isChunkLoadedAt(var3, var21, true)) {
-                this.getChunkAt(var3, var21).removeEntity(var14);
+        for (int j = 0; j < this.entitiesToRemove.size(); j++) {
+            Entity entity2 = this.entitiesToRemove.get(j);
+            int k = entity2.chunkX;
+            int l = entity2.chunkZ;
+            if (entity2.inChunk && this.isChunkLoadedAt(k, l, true)) {
+                this.getChunkAt(k, l).removeEntity(entity2);
             }
         }
 
-        for (int var11 = 0; var11 < this.entitiesToRemove.size(); var11++) {
-            this.notifyEntityRemoved((Entity)this.entitiesToRemove.get(var11));
+        for (int m = 0; m < this.entitiesToRemove.size(); m++) {
+            this.notifyEntityRemoved(this.entitiesToRemove.get(m));
         }
 
         this.entitiesToRemove.clear();
         this.profiler.swap("regular");
 
-        for (int var12 = 0; var12 < this.entities.size(); var12++) {
-            Entity var15 = (Entity)this.entities.get(var12);
-            if (var15.vehicle != null) {
-                if (!var15.vehicle.removed && var15.vehicle.rider == var15) {
+        for (int n = 0; n < this.entities.size(); n++) {
+            Entity entity3 = this.entities.get(n);
+            if (entity3.vehicle != null) {
+                if (!entity3.vehicle.removed && entity3.vehicle.rider == entity3) {
                     continue;
                 }
 
-                var15.vehicle.rider = null;
-                var15.vehicle = null;
+                entity3.vehicle.rider = null;
+                entity3.vehicle = null;
             }
 
             this.profiler.push("tick");
-            if (!var15.removed) {
+            if (!entity3.removed) {
                 try {
-                    this.tickEntity(var15);
-                } catch (Throwable var8) {
-                    CrashReport var22 = CrashReport.of(var8, "Ticking entity");
-                    CrashReportCategory var24 = var22.addCategory("Entity being ticked");
-                    var15.populateCrashReport(var24);
-                    throw new CrashException(var22);
+                    this.tickEntity(entity3);
+                } catch (Throwable throwable2) {
+                    CrashReport crashReport2 = CrashReport.of(throwable2, "Ticking entity");
+                    CrashReportCategory crashReportCategory2 = crashReport2.addCategory("Entity being ticked");
+                    entity3.populateCrashReport(crashReportCategory2);
+                    throw new CrashException(crashReport2);
                 }
             }
 
             this.profiler.pop();
             this.profiler.push("remove");
-            if (var15.removed) {
-                int var18 = var15.chunkX;
-                int var23 = var15.chunkZ;
-                if (var15.inChunk && this.isChunkLoadedAt(var18, var23, true)) {
-                    this.getChunkAt(var18, var23).removeEntity(var15);
+            if (entity3.removed) {
+                int o = entity3.chunkX;
+                int p = entity3.chunkZ;
+                if (entity3.inChunk && this.isChunkLoadedAt(o, p, true)) {
+                    this.getChunkAt(o, p).removeEntity(entity3);
                 }
 
-                this.entities.remove(var12--);
-                this.notifyEntityRemoved(var15);
+                this.entities.remove(n--);
+                this.notifyEntityRemoved(entity3);
             }
 
             this.profiler.pop();
@@ -1237,29 +1248,29 @@ public abstract class World implements WorldView {
 
         this.profiler.swap("blockEntities");
         this.isTickingBlockEntities = true;
-        Iterator var13 = this.tickingBlockEntities.iterator();
+        Iterator<BlockEntity> iterator = this.tickingBlockEntities.iterator();
 
-        while (var13.hasNext()) {
-            BlockEntity var16 = (BlockEntity)var13.next();
-            if (!var16.isRemoved() && var16.hasWorld()) {
-                BlockPos var19 = var16.getPos();
-                if (this.isChunkLoaded(var19) && this.worldBorder.contains(var19)) {
+        while (iterator.hasNext()) {
+            BlockEntity blockEntity = iterator.next();
+            if (!blockEntity.isRemoved() && blockEntity.hasWorld()) {
+                BlockPos blockPos = blockEntity.getPos();
+                if (this.isChunkLoaded(blockPos) && this.worldBorder.contains(blockPos)) {
                     try {
-                        ((Tickable)var16).tick();
-                    } catch (Throwable var7) {
-                        CrashReport var25 = CrashReport.of(var7, "Ticking block entity");
-                        CrashReportCategory var6 = var25.addCategory("Block entity being ticked");
-                        var16.populateCrashReport(var6);
-                        throw new CrashException(var25);
+                        ((Tickable)blockEntity).tick();
+                    } catch (Throwable throwable3) {
+                        CrashReport crashReport3 = CrashReport.of(throwable3, "Ticking block entity");
+                        CrashReportCategory crashReportCategory3 = crashReport3.addCategory("Block entity being ticked");
+                        blockEntity.populateCrashReport(crashReportCategory3);
+                        throw new CrashException(crashReport3);
                     }
                 }
             }
 
-            if (var16.isRemoved()) {
-                var13.remove();
-                this.blockEntities.remove(var16);
-                if (this.isChunkLoaded(var16.getPos())) {
-                    this.getChunk(var16.getPos()).removeBlockEntity(var16.getPos());
+            if (blockEntity.isRemoved()) {
+                iterator.remove();
+                this.blockEntities.remove(blockEntity);
+                if (this.isChunkLoaded(blockEntity.getPos())) {
+                    this.getChunk(blockEntity.getPos()).removeBlockEntity(blockEntity.getPos());
                 }
             }
         }
@@ -1273,18 +1284,18 @@ public abstract class World implements WorldView {
 
         this.profiler.swap("pendingBlockEntities");
         if (!this.pendingBlockEntities.isEmpty()) {
-            for (int var17 = 0; var17 < this.pendingBlockEntities.size(); var17++) {
-                BlockEntity var20 = (BlockEntity)this.pendingBlockEntities.get(var17);
-                if (!var20.isRemoved()) {
-                    if (!this.blockEntities.contains(var20)) {
-                        this.addBlockEntity(var20);
+            for (int q = 0; q < this.pendingBlockEntities.size(); q++) {
+                BlockEntity blockEntity2 = this.pendingBlockEntities.get(q);
+                if (!blockEntity2.isRemoved()) {
+                    if (!this.blockEntities.contains(blockEntity2)) {
+                        this.addBlockEntity(blockEntity2);
                     }
 
-                    if (this.isChunkLoaded(var20.getPos())) {
-                        this.getChunk(var20.getPos()).setBlockEntity(var20.getPos(), var20);
+                    if (this.isChunkLoaded(blockEntity2.getPos())) {
+                        this.getChunk(blockEntity2.getPos()).setBlockEntity(blockEntity2.getPos(), blockEntity2);
                     }
 
-                    this.notifyBlockChanged(var20.getPos());
+                    this.notifyBlockChanged(blockEntity2.getPos());
                 }
             }
 
@@ -1295,110 +1306,110 @@ public abstract class World implements WorldView {
         this.profiler.pop();
     }
 
-    public boolean addBlockEntity(BlockEntity var1) {
-        boolean var2 = this.blockEntities.add(var1);
-        if (var2 && var1 instanceof Tickable) {
-            this.tickingBlockEntities.add(var1);
+    public boolean addBlockEntity(BlockEntity blockEntity) {
+        boolean bl = this.blockEntities.add(blockEntity);
+        if (bl && blockEntity instanceof Tickable) {
+            this.tickingBlockEntities.add(blockEntity);
         }
 
-        return var2;
+        return bl;
     }
 
-    public void loadBlockEntities(Collection var1) {
+    public void loadBlockEntities(Collection<BlockEntity> collection) {
         if (this.isTickingBlockEntities) {
-            this.pendingBlockEntities.addAll(var1);
+            this.pendingBlockEntities.addAll(collection);
         } else {
-            for (BlockEntity var3 : var1) {
-                this.blockEntities.add(var3);
-                if (var3 instanceof Tickable) {
-                    this.tickingBlockEntities.add(var3);
+            for (BlockEntity blockEntity : collection) {
+                this.blockEntities.add(blockEntity);
+                if (blockEntity instanceof Tickable) {
+                    this.tickingBlockEntities.add(blockEntity);
                 }
             }
         }
     }
 
-    public void tickEntity(Entity var1) {
-        this.tickEntity(var1, true);
+    public void tickEntity(Entity entity) {
+        this.tickEntity(entity, true);
     }
 
-    public void tickEntity(Entity var1, boolean var2) {
-        int var3 = MathHelper.floor(var1.x);
-        int var4 = MathHelper.floor(var1.z);
-        byte var5 = 32;
-        if (!var2 || this.isAreaLoaded(var3 - var5, 0, var4 - var5, var3 + var5, 0, var4 + var5, true)) {
-            var1.prevX = var1.x;
-            var1.prevY = var1.y;
-            var1.prevZ = var1.z;
-            var1.lastYaw = var1.yaw;
-            var1.lastPitch = var1.pitch;
-            if (var2 && var1.inChunk) {
-                var1.ticks++;
-                if (var1.vehicle != null) {
-                    var1.rideTick();
+    public void tickEntity(Entity entity, boolean bl) {
+        int i = MathHelper.floor(entity.x);
+        int j = MathHelper.floor(entity.z);
+        int k = 32;
+        if (!bl || this.isAreaLoaded(i - k, 0, j - k, i + k, 0, j + k, true)) {
+            entity.prevX = entity.x;
+            entity.prevY = entity.y;
+            entity.prevZ = entity.z;
+            entity.lastYaw = entity.yaw;
+            entity.lastPitch = entity.pitch;
+            if (bl && entity.inChunk) {
+                entity.ticks++;
+                if (entity.vehicle != null) {
+                    entity.rideTick();
                 } else {
-                    var1.tick();
+                    entity.tick();
                 }
             }
 
             this.profiler.push("chunkCheck");
-            if (Double.isNaN(var1.x) || Double.isInfinite(var1.x)) {
-                var1.x = var1.prevX;
+            if (Double.isNaN(entity.x) || Double.isInfinite(entity.x)) {
+                entity.x = entity.prevX;
             }
 
-            if (Double.isNaN(var1.y) || Double.isInfinite(var1.y)) {
-                var1.y = var1.prevY;
+            if (Double.isNaN(entity.y) || Double.isInfinite(entity.y)) {
+                entity.y = entity.prevY;
             }
 
-            if (Double.isNaN(var1.z) || Double.isInfinite(var1.z)) {
-                var1.z = var1.prevZ;
+            if (Double.isNaN(entity.z) || Double.isInfinite(entity.z)) {
+                entity.z = entity.prevZ;
             }
 
-            if (Double.isNaN(var1.pitch) || Double.isInfinite(var1.pitch)) {
-                var1.pitch = var1.lastPitch;
+            if (Double.isNaN(entity.pitch) || Double.isInfinite(entity.pitch)) {
+                entity.pitch = entity.lastPitch;
             }
 
-            if (Double.isNaN(var1.yaw) || Double.isInfinite(var1.yaw)) {
-                var1.yaw = var1.lastYaw;
+            if (Double.isNaN(entity.yaw) || Double.isInfinite(entity.yaw)) {
+                entity.yaw = entity.lastYaw;
             }
 
-            int var6 = MathHelper.floor(var1.x / 16.0);
-            int var7 = MathHelper.floor(var1.y / 16.0);
-            int var8 = MathHelper.floor(var1.z / 16.0);
-            if (!var1.inChunk || var1.chunkX != var6 || var1.chunkY != var7 || var1.chunkZ != var8) {
-                if (var1.inChunk && this.isChunkLoadedAt(var1.chunkX, var1.chunkZ, true)) {
-                    this.getChunkAt(var1.chunkX, var1.chunkZ).removeEntity(var1, var1.chunkY);
+            int l = MathHelper.floor(entity.x / 16.0);
+            int m = MathHelper.floor(entity.y / 16.0);
+            int n = MathHelper.floor(entity.z / 16.0);
+            if (!entity.inChunk || entity.chunkX != l || entity.chunkY != m || entity.chunkZ != n) {
+                if (entity.inChunk && this.isChunkLoadedAt(entity.chunkX, entity.chunkZ, true)) {
+                    this.getChunkAt(entity.chunkX, entity.chunkZ).removeEntity(entity, entity.chunkY);
                 }
 
-                if (this.isChunkLoadedAt(var6, var8, true)) {
-                    var1.inChunk = true;
-                    this.getChunkAt(var6, var8).addEntity(var1);
+                if (this.isChunkLoadedAt(l, n, true)) {
+                    entity.inChunk = true;
+                    this.getChunkAt(l, n).addEntity(entity);
                 } else {
-                    var1.inChunk = false;
+                    entity.inChunk = false;
                 }
             }
 
             this.profiler.pop();
-            if (var2 && var1.inChunk && var1.rider != null) {
-                if (!var1.rider.removed && var1.rider.vehicle == var1) {
-                    this.tickEntity(var1.rider);
+            if (bl && entity.inChunk && entity.rider != null) {
+                if (!entity.rider.removed && entity.rider.vehicle == entity) {
+                    this.tickEntity(entity.rider);
                 } else {
-                    var1.rider.vehicle = null;
-                    var1.rider = null;
+                    entity.rider.vehicle = null;
+                    entity.rider = null;
                 }
             }
         }
     }
 
-    public boolean isUnobstructed(Box var1) {
-        return this.isUnobstructed(var1, null);
+    public boolean isUnobstructed(Box box) {
+        return this.isUnobstructed(box, null);
     }
 
-    public boolean isUnobstructed(Box var1, Entity var2) {
-        List var3 = this.getEntities(null, var1);
+    public boolean isUnobstructed(Box box, Entity entity) {
+        List<Entity> list = this.getEntities(null, box);
 
-        for (int var4 = 0; var4 < var3.size(); var4++) {
-            Entity var5 = (Entity)var3.get(var4);
-            if (!var5.removed && var5.blocksBuilding && var5 != var2 && (var2 == null || var2.vehicle != var5 && var2.rider != var5)) {
+        for (int i = 0; i < list.size(); i++) {
+            Entity entity2 = list.get(i);
+            if (!entity2.removed && entity2.blocksBuilding && entity2 != entity && (entity == null || entity.vehicle != entity2 && entity.rider != entity2)) {
                 return false;
             }
         }
@@ -1406,20 +1417,20 @@ public abstract class World implements WorldView {
         return true;
     }
 
-    public boolean containsNonAir(Box var1) {
-        int var2 = MathHelper.floor(var1.minX);
-        int var3 = MathHelper.floor(var1.maxX);
-        int var4 = MathHelper.floor(var1.minY);
-        int var5 = MathHelper.floor(var1.maxY);
-        int var6 = MathHelper.floor(var1.minZ);
-        int var7 = MathHelper.floor(var1.maxZ);
-        BlockPos__Mutable var8 = new BlockPos__Mutable();
+    public boolean containsNonAir(Box box) {
+        int i = MathHelper.floor(box.minX);
+        int j = MathHelper.floor(box.maxX);
+        int k = MathHelper.floor(box.minY);
+        int l = MathHelper.floor(box.maxY);
+        int m = MathHelper.floor(box.minZ);
+        int n = MathHelper.floor(box.maxZ);
+        BlockPos.Mutable mutable = new BlockPos.Mutable();
 
-        for (int var9 = var2; var9 <= var3; var9++) {
-            for (int var10 = var4; var10 <= var5; var10++) {
-                for (int var11 = var6; var11 <= var7; var11++) {
-                    Block var12 = this.getBlockState(var8.set(var9, var10, var11)).getBlock();
-                    if (var12.getMaterial() != Material.AIR) {
+        for (int o = i; o <= j; o++) {
+            for (int p = k; p <= l; p++) {
+                for (int q = m; q <= n; q++) {
+                    Block block = this.getBlockState(mutable.set(o, p, q)).getBlock();
+                    if (block.getMaterial() != Material.AIR) {
                         return true;
                     }
                 }
@@ -1429,20 +1440,20 @@ public abstract class World implements WorldView {
         return false;
     }
 
-    public boolean containsLiquid(Box var1) {
-        int var2 = MathHelper.floor(var1.minX);
-        int var3 = MathHelper.floor(var1.maxX);
-        int var4 = MathHelper.floor(var1.minY);
-        int var5 = MathHelper.floor(var1.maxY);
-        int var6 = MathHelper.floor(var1.minZ);
-        int var7 = MathHelper.floor(var1.maxZ);
-        BlockPos__Mutable var8 = new BlockPos__Mutable();
+    public boolean containsLiquid(Box box) {
+        int i = MathHelper.floor(box.minX);
+        int j = MathHelper.floor(box.maxX);
+        int k = MathHelper.floor(box.minY);
+        int l = MathHelper.floor(box.maxY);
+        int m = MathHelper.floor(box.minZ);
+        int n = MathHelper.floor(box.maxZ);
+        BlockPos.Mutable mutable = new BlockPos.Mutable();
 
-        for (int var9 = var2; var9 <= var3; var9++) {
-            for (int var10 = var4; var10 <= var5; var10++) {
-                for (int var11 = var6; var11 <= var7; var11++) {
-                    Block var12 = this.getBlockState(var8.set(var9, var10, var11)).getBlock();
-                    if (var12.getMaterial().isLiquid()) {
+        for (int o = i; o <= j; o++) {
+            for (int p = k; p <= l; p++) {
+                for (int q = m; q <= n; q++) {
+                    Block block = this.getBlockState(mutable.set(o, p, q)).getBlock();
+                    if (block.getMaterial().isLiquid()) {
                         return true;
                     }
                 }
@@ -1452,21 +1463,21 @@ public abstract class World implements WorldView {
         return false;
     }
 
-    public boolean containsFireSource(Box var1) {
-        int var2 = MathHelper.floor(var1.minX);
-        int var3 = MathHelper.floor(var1.maxX + 1.0);
-        int var4 = MathHelper.floor(var1.minY);
-        int var5 = MathHelper.floor(var1.maxY + 1.0);
-        int var6 = MathHelper.floor(var1.minZ);
-        int var7 = MathHelper.floor(var1.maxZ + 1.0);
-        if (this.isAreaLoaded(var2, var4, var6, var3, var5, var7, true)) {
-            BlockPos__Mutable var8 = new BlockPos__Mutable();
+    public boolean containsFireSource(Box box) {
+        int i = MathHelper.floor(box.minX);
+        int j = MathHelper.floor(box.maxX + 1.0);
+        int k = MathHelper.floor(box.minY);
+        int l = MathHelper.floor(box.maxY + 1.0);
+        int m = MathHelper.floor(box.minZ);
+        int n = MathHelper.floor(box.maxZ + 1.0);
+        if (this.isAreaLoaded(i, k, m, j, l, n, true)) {
+            BlockPos.Mutable mutable = new BlockPos.Mutable();
 
-            for (int var9 = var2; var9 < var3; var9++) {
-                for (int var10 = var4; var10 < var5; var10++) {
-                    for (int var11 = var6; var11 < var7; var11++) {
-                        Block var12 = this.getBlockState(var8.set(var9, var10, var11)).getBlock();
-                        if (var12 == Blocks.FIRE || var12 == Blocks.FLOWING_LAVA || var12 == Blocks.LAVA) {
+            for (int o = i; o < j; o++) {
+                for (int p = k; p < l; p++) {
+                    for (int q = m; q < n; q++) {
+                        Block block = this.getBlockState(mutable.set(o, p, q)).getBlock();
+                        if (block == Blocks.FIRE || block == Blocks.FLOWING_LAVA || block == Blocks.LAVA) {
                             return true;
                         }
                     }
@@ -1477,62 +1488,62 @@ public abstract class World implements WorldView {
         return false;
     }
 
-    public boolean applyLiquidDrag(Box var1, Material var2, Entity var3) {
-        int var4 = MathHelper.floor(var1.minX);
-        int var5 = MathHelper.floor(var1.maxX + 1.0);
-        int var6 = MathHelper.floor(var1.minY);
-        int var7 = MathHelper.floor(var1.maxY + 1.0);
-        int var8 = MathHelper.floor(var1.minZ);
-        int var9 = MathHelper.floor(var1.maxZ + 1.0);
-        if (!this.isAreaLoaded(var4, var6, var8, var5, var7, var9, true)) {
+    public boolean applyLiquidDrag(Box box, Material material, Entity entity) {
+        int i = MathHelper.floor(box.minX);
+        int j = MathHelper.floor(box.maxX + 1.0);
+        int k = MathHelper.floor(box.minY);
+        int l = MathHelper.floor(box.maxY + 1.0);
+        int m = MathHelper.floor(box.minZ);
+        int n = MathHelper.floor(box.maxZ + 1.0);
+        if (!this.isAreaLoaded(i, k, m, j, l, n, true)) {
             return false;
         }
 
-        boolean var10 = false;
-        Vec3d var11 = new Vec3d(0.0, 0.0, 0.0);
-        BlockPos__Mutable var12 = new BlockPos__Mutable();
+        boolean bl = false;
+        Vec3d vec3d = new Vec3d(0.0, 0.0, 0.0);
+        BlockPos.Mutable mutable = new BlockPos.Mutable();
 
-        for (int var13 = var4; var13 < var5; var13++) {
-            for (int var14 = var6; var14 < var7; var14++) {
-                for (int var15 = var8; var15 < var9; var15++) {
-                    var12.set(var13, var14, var15);
-                    BlockState var16 = this.getBlockState(var12);
-                    Block var17 = var16.getBlock();
-                    if (var17.getMaterial() == var2) {
-                        double var18 = var14 + 1 - LiquidBlock.getHeightLoss((Integer)var16.get(LiquidBlock.LEVEL));
-                        if (var7 >= var18) {
-                            var10 = true;
-                            var11 = var17.applyMaterialDrag(this, var12, var3, var11);
+        for (int o = i; o < j; o++) {
+            for (int p = k; p < l; p++) {
+                for (int q = m; q < n; q++) {
+                    mutable.set(o, p, q);
+                    BlockState blockState = this.getBlockState(mutable);
+                    Block block = blockState.getBlock();
+                    if (block.getMaterial() == material) {
+                        double d = p + 1 - LiquidBlock.getHeightLoss(blockState.get(LiquidBlock.LEVEL));
+                        if (l >= d) {
+                            bl = true;
+                            vec3d = block.applyMaterialDrag(this, mutable, entity, vec3d);
                         }
                     }
                 }
             }
         }
 
-        if (var11.length() > 0.0 && var3.hasLiquidCollision()) {
-            var11 = var11.normalize();
-            double var21 = 0.014;
-            var3.velocityX = var3.velocityX + var11.x * var21;
-            var3.velocityY = var3.velocityY + var11.y * var21;
-            var3.velocityZ = var3.velocityZ + var11.z * var21;
+        if (vec3d.length() > 0.0 && entity.hasLiquidCollision()) {
+            vec3d = vec3d.normalize();
+            double e = 0.014;
+            entity.velocityX = entity.velocityX + vec3d.x * e;
+            entity.velocityY = entity.velocityY + vec3d.y * e;
+            entity.velocityZ = entity.velocityZ + vec3d.z * e;
         }
 
-        return var10;
+        return bl;
     }
 
-    public boolean containsMaterial(Box var1, Material var2) {
-        int var3 = MathHelper.floor(var1.minX);
-        int var4 = MathHelper.floor(var1.maxX + 1.0);
-        int var5 = MathHelper.floor(var1.minY);
-        int var6 = MathHelper.floor(var1.maxY + 1.0);
-        int var7 = MathHelper.floor(var1.minZ);
-        int var8 = MathHelper.floor(var1.maxZ + 1.0);
-        BlockPos__Mutable var9 = new BlockPos__Mutable();
+    public boolean containsMaterial(Box box, Material material) {
+        int i = MathHelper.floor(box.minX);
+        int j = MathHelper.floor(box.maxX + 1.0);
+        int k = MathHelper.floor(box.minY);
+        int l = MathHelper.floor(box.maxY + 1.0);
+        int m = MathHelper.floor(box.minZ);
+        int n = MathHelper.floor(box.maxZ + 1.0);
+        BlockPos.Mutable mutable = new BlockPos.Mutable();
 
-        for (int var10 = var3; var10 < var4; var10++) {
-            for (int var11 = var5; var11 < var6; var11++) {
-                for (int var12 = var7; var12 < var8; var12++) {
-                    if (this.getBlockState(var9.set(var10, var11, var12)).getBlock().getMaterial() == var2) {
+        for (int o = i; o < j; o++) {
+            for (int p = k; p < l; p++) {
+                for (int q = m; q < n; q++) {
+                    if (this.getBlockState(mutable.set(o, p, q)).getBlock().getMaterial() == material) {
                         return true;
                     }
                 }
@@ -1542,28 +1553,28 @@ public abstract class World implements WorldView {
         return false;
     }
 
-    public boolean containsLiquid(Box var1, Material var2) {
-        int var3 = MathHelper.floor(var1.minX);
-        int var4 = MathHelper.floor(var1.maxX + 1.0);
-        int var5 = MathHelper.floor(var1.minY);
-        int var6 = MathHelper.floor(var1.maxY + 1.0);
-        int var7 = MathHelper.floor(var1.minZ);
-        int var8 = MathHelper.floor(var1.maxZ + 1.0);
-        BlockPos__Mutable var9 = new BlockPos__Mutable();
+    public boolean containsLiquid(Box box, Material material) {
+        int i = MathHelper.floor(box.minX);
+        int j = MathHelper.floor(box.maxX + 1.0);
+        int k = MathHelper.floor(box.minY);
+        int l = MathHelper.floor(box.maxY + 1.0);
+        int m = MathHelper.floor(box.minZ);
+        int n = MathHelper.floor(box.maxZ + 1.0);
+        BlockPos.Mutable mutable = new BlockPos.Mutable();
 
-        for (int var10 = var3; var10 < var4; var10++) {
-            for (int var11 = var5; var11 < var6; var11++) {
-                for (int var12 = var7; var12 < var8; var12++) {
-                    BlockState var13 = this.getBlockState(var9.set(var10, var11, var12));
-                    Block var14 = var13.getBlock();
-                    if (var14.getMaterial() == var2) {
-                        int var15 = (Integer)var13.get(LiquidBlock.LEVEL);
-                        double var16 = var11 + 1;
-                        if (var15 < 8) {
-                            var16 = var11 + 1 - var15 / 8.0;
+        for (int o = i; o < j; o++) {
+            for (int p = k; p < l; p++) {
+                for (int q = m; q < n; q++) {
+                    BlockState blockState = this.getBlockState(mutable.set(o, p, q));
+                    Block block = blockState.getBlock();
+                    if (block.getMaterial() == material) {
+                        int r = blockState.get(LiquidBlock.LEVEL);
+                        double d = p + 1;
+                        if (r < 8) {
+                            d = p + 1 - r / 8.0;
                         }
 
-                        if (var16 >= var1.minY) {
+                        if (d >= box.minY) {
                             return true;
                         }
                     }
@@ -1574,53 +1585,53 @@ public abstract class World implements WorldView {
         return false;
     }
 
-    public Explosion explode(Entity var1, double var2, double var4, double var6, float var8, boolean var9) {
-        return this.explode(var1, var2, var4, var6, var8, false, var9);
+    public Explosion explode(Entity entity, double d, double e, double f, float g, boolean bl) {
+        return this.explode(entity, d, e, f, g, false, bl);
     }
 
-    public Explosion explode(Entity var1, double var2, double var4, double var6, float var8, boolean var9, boolean var10) {
-        Explosion var11 = new Explosion(this, var1, var2, var4, var6, var8, var9, var10);
-        var11.damageEntities();
-        var11.damageBlocks(true);
-        return var11;
+    public Explosion explode(Entity entity, double d, double e, double f, float g, boolean bl, boolean bl2) {
+        Explosion explosion = new Explosion(this, entity, d, e, f, g, bl, bl2);
+        explosion.damageEntities();
+        explosion.damageBlocks(true);
+        return explosion;
     }
 
-    public float getBlockDensity(Vec3d var1, Box var2) {
-        double var3 = 1.0 / ((var2.maxX - var2.minX) * 2.0 + 1.0);
-        double var5 = 1.0 / ((var2.maxY - var2.minY) * 2.0 + 1.0);
-        double var7 = 1.0 / ((var2.maxZ - var2.minZ) * 2.0 + 1.0);
-        double var9 = (1.0 - Math.floor(1.0 / var3) * var3) / 2.0;
-        double var11 = (1.0 - Math.floor(1.0 / var7) * var7) / 2.0;
-        if (!(var3 < 0.0) && !(var5 < 0.0) && !(var7 < 0.0)) {
-            int var13 = 0;
-            int var14 = 0;
+    public float getBlockDensity(Vec3d vec3d, Box box) {
+        double d = 1.0 / ((box.maxX - box.minX) * 2.0 + 1.0);
+        double e = 1.0 / ((box.maxY - box.minY) * 2.0 + 1.0);
+        double f = 1.0 / ((box.maxZ - box.minZ) * 2.0 + 1.0);
+        double g = (1.0 - Math.floor(1.0 / d) * d) / 2.0;
+        double h = (1.0 - Math.floor(1.0 / f) * f) / 2.0;
+        if (!(d < 0.0) && !(e < 0.0) && !(f < 0.0)) {
+            int i = 0;
+            int j = 0;
 
-            for (float var15 = 0.0F; var15 <= 1.0F; var15 = (float)(var15 + var3)) {
-                for (float var16 = 0.0F; var16 <= 1.0F; var16 = (float)(var16 + var5)) {
-                    for (float var17 = 0.0F; var17 <= 1.0F; var17 = (float)(var17 + var7)) {
-                        double var18 = var2.minX + (var2.maxX - var2.minX) * var15;
-                        double var20 = var2.minY + (var2.maxY - var2.minY) * var16;
-                        double var22 = var2.minZ + (var2.maxZ - var2.minZ) * var17;
-                        if (this.rayTrace(new Vec3d(var18 + var9, var20, var22 + var11), var1) == null) {
-                            var13++;
+            for (float k = 0.0F; k <= 1.0F; k = (float)(k + d)) {
+                for (float l = 0.0F; l <= 1.0F; l = (float)(l + e)) {
+                    for (float m = 0.0F; m <= 1.0F; m = (float)(m + f)) {
+                        double n = box.minX + (box.maxX - box.minX) * k;
+                        double o = box.minY + (box.maxY - box.minY) * l;
+                        double p = box.minZ + (box.maxZ - box.minZ) * m;
+                        if (this.rayTrace(new Vec3d(n + g, o, p + h), vec3d) == null) {
+                            i++;
                         }
 
-                        var14++;
+                        j++;
                     }
                 }
             }
 
-            return (float)var13 / var14;
+            return (float)i / j;
         } else {
             return 0.0F;
         }
     }
 
-    public boolean extinguishFire(PlayerEntity var1, BlockPos var2, Direction var3) {
-        var2 = var2.offset(var3);
-        if (this.getBlockState(var2).getBlock() == Blocks.FIRE) {
-            this.doEvent(var1, 1004, var2, 0);
-            this.removeBlock(var2);
+    public boolean extinguishFire(PlayerEntity playerEntity, BlockPos blockPos, Direction direction) {
+        blockPos = blockPos.offset(direction);
+        if (this.getBlockState(blockPos).getBlock() == Blocks.FIRE) {
+            this.doEvent(playerEntity, 1004, blockPos, 0);
+            this.removeBlock(blockPos);
             return true;
         } else {
             return false;
@@ -1628,37 +1639,37 @@ public abstract class World implements WorldView {
     }
 
     @Override
-    public BlockEntity getBlockEntity(BlockPos var1) {
-        if (!this.contains(var1)) {
+    public BlockEntity getBlockEntity(BlockPos blockPos) {
+        if (!this.contains(blockPos)) {
             return null;
         }
 
-        BlockEntity var2 = null;
+        BlockEntity blockEntity = null;
         if (this.isTickingBlockEntities) {
-            for (int var3 = 0; var3 < this.pendingBlockEntities.size(); var3++) {
-                BlockEntity var4 = (BlockEntity)this.pendingBlockEntities.get(var3);
-                if (!var4.isRemoved() && var4.getPos().equals(var1)) {
-                    var2 = var4;
+            for (int i = 0; i < this.pendingBlockEntities.size(); i++) {
+                BlockEntity blockEntity2 = this.pendingBlockEntities.get(i);
+                if (!blockEntity2.isRemoved() && blockEntity2.getPos().equals(blockPos)) {
+                    blockEntity = blockEntity2;
                     break;
                 }
             }
         }
 
-        if (var2 == null) {
-            var2 = this.getChunk(var1).getBlockEntity(var1, WorldChunk__BlockEntityCreationType.IMMEDIATE);
+        if (blockEntity == null) {
+            blockEntity = this.getChunk(blockPos).getBlockEntity(blockPos, WorldChunk.BlockEntityCreationType.IMMEDIATE);
         }
 
-        if (var2 == null) {
-            for (int var5 = 0; var5 < this.pendingBlockEntities.size(); var5++) {
-                BlockEntity var6 = (BlockEntity)this.pendingBlockEntities.get(var5);
-                if (!var6.isRemoved() && var6.getPos().equals(var1)) {
-                    var2 = var6;
+        if (blockEntity == null) {
+            for (int j = 0; j < this.pendingBlockEntities.size(); j++) {
+                BlockEntity blockEntity3 = this.pendingBlockEntities.get(j);
+                if (!blockEntity3.isRemoved() && blockEntity3.getPos().equals(blockPos)) {
+                    blockEntity = blockEntity3;
                     break;
                 }
             }
         }
 
-        return var2;
+        return blockEntity;
     }
 
     @Environment(EnvType.CLIENT)
@@ -1671,94 +1682,94 @@ public abstract class World implements WorldView {
         return this.chunkSource.getDebugInfo();
     }
 
-    public void setBlockEntity(BlockPos var1, BlockEntity var2) {
-        if (var2 != null && !var2.isRemoved()) {
+    public void setBlockEntity(BlockPos blockPos, BlockEntity blockEntity) {
+        if (blockEntity != null && !blockEntity.isRemoved()) {
             if (this.isTickingBlockEntities) {
-                var2.setPos(var1);
-                Iterator var3 = this.pendingBlockEntities.iterator();
+                blockEntity.setPos(blockPos);
+                Iterator<BlockEntity> iterator = this.pendingBlockEntities.iterator();
 
-                while (var3.hasNext()) {
-                    BlockEntity var4 = (BlockEntity)var3.next();
-                    if (var4.getPos().equals(var1)) {
-                        var4.markRemoved();
-                        var3.remove();
+                while (iterator.hasNext()) {
+                    BlockEntity blockEntity2 = iterator.next();
+                    if (blockEntity2.getPos().equals(blockPos)) {
+                        blockEntity2.markRemoved();
+                        iterator.remove();
                     }
                 }
 
-                this.pendingBlockEntities.add(var2);
+                this.pendingBlockEntities.add(blockEntity);
             } else {
-                this.addBlockEntity(var2);
-                this.getChunk(var1).setBlockEntity(var1, var2);
+                this.addBlockEntity(blockEntity);
+                this.getChunk(blockPos).setBlockEntity(blockPos, blockEntity);
             }
         }
     }
 
-    public void removeBlockEntity(BlockPos var1) {
-        BlockEntity var2 = this.getBlockEntity(var1);
-        if (var2 != null && this.isTickingBlockEntities) {
-            var2.markRemoved();
-            this.pendingBlockEntities.remove(var2);
+    public void removeBlockEntity(BlockPos blockPos) {
+        BlockEntity blockEntity = this.getBlockEntity(blockPos);
+        if (blockEntity != null && this.isTickingBlockEntities) {
+            blockEntity.markRemoved();
+            this.pendingBlockEntities.remove(blockEntity);
         } else {
-            if (var2 != null) {
-                this.pendingBlockEntities.remove(var2);
-                this.blockEntities.remove(var2);
-                this.tickingBlockEntities.remove(var2);
+            if (blockEntity != null) {
+                this.pendingBlockEntities.remove(blockEntity);
+                this.blockEntities.remove(blockEntity);
+                this.tickingBlockEntities.remove(blockEntity);
             }
 
-            this.getChunk(var1).removeBlockEntity(var1);
+            this.getChunk(blockPos).removeBlockEntity(blockPos);
         }
     }
 
-    public void unloadBlockEntity(BlockEntity var1) {
-        this.removedBlockEntities.add(var1);
+    public void unloadBlockEntity(BlockEntity blockEntity) {
+        this.removedBlockEntities.add(blockEntity);
     }
 
-    public boolean isFullCube(BlockPos var1) {
-        BlockState var2 = this.getBlockState(var1);
-        Box var3 = var2.getBlock().getCollisionShape(this, var1, var2);
-        return var3 != null && var3.getAverageSideLength() >= 1.0;
+    public boolean isFullCube(BlockPos blockPos) {
+        BlockState blockState = this.getBlockState(blockPos);
+        Box box = blockState.getBlock().getCollisionShape(this, blockPos, blockState);
+        return box != null && box.getAverageSideLength() >= 1.0;
     }
 
-    public static boolean hasSolidTop(WorldView var0, BlockPos var1) {
-        BlockState var2 = var0.getBlockState(var1);
-        Block var3 = var2.getBlock();
-        if (var3.getMaterial().isSolidBlocking() && var3.isCube()) {
+    public static boolean hasSolidTop(WorldView worldView, BlockPos blockPos) {
+        BlockState blockState = worldView.getBlockState(blockPos);
+        Block block = blockState.getBlock();
+        if (block.getMaterial().isSolidBlocking() && block.isCube()) {
             return true;
-        } else if (var3 instanceof StairsBlock) {
-            return var2.get(StairsBlock.HALF) == StairsBlock__Half.TOP;
-        } else if (var3 instanceof SlabBlock) {
-            return var2.get(SlabBlock.HALF) == SlabBlock__Half.TOP;
-        } else if (var3 instanceof HopperBlock) {
+        } else if (block instanceof StairsBlock) {
+            return blockState.get(StairsBlock.HALF) == StairsBlock.Half.TOP;
+        } else if (block instanceof SlabBlock) {
+            return blockState.get(SlabBlock.HALF) == SlabBlock.Half.TOP;
+        } else if (block instanceof HopperBlock) {
             return true;
         } else {
-            return var3 instanceof SnowLayerBlock ? (Integer)var2.get(SnowLayerBlock.LAYERS) == 7 : false;
+            return block instanceof SnowLayerBlock ? blockState.get(SnowLayerBlock.LAYERS) == 7 : false;
         }
     }
 
-    public boolean isSolidBlockingCube(BlockPos var1, boolean var2) {
-        if (!this.contains(var1)) {
-            return var2;
+    public boolean isSolidBlockingCube(BlockPos blockPos, boolean bl) {
+        if (!this.contains(blockPos)) {
+            return bl;
         }
 
-        WorldChunk var3 = this.chunkSource.getChunk(var1);
-        if (var3.isEmpty()) {
-            return var2;
+        WorldChunk worldChunk = this.chunkSource.getChunk(blockPos);
+        if (worldChunk.isEmpty()) {
+            return bl;
         }
 
-        Block var4 = this.getBlockState(var1).getBlock();
-        return var4.getMaterial().isSolidBlocking() && var4.isCube();
+        Block block = this.getBlockState(blockPos).getBlock();
+        return block.getMaterial().isSolidBlocking() && block.isCube();
     }
 
     public void initAmbientDarkness() {
-        int var1 = this.calculateAmbientDarkness(1.0F);
-        if (var1 != this.ambientDarkness) {
-            this.ambientDarkness = var1;
+        int i = this.calculateAmbientDarkness(1.0F);
+        if (i != this.ambientDarkness) {
+            this.ambientDarkness = i;
         }
     }
 
-    public void setAllowedMobSpawns(boolean var1, boolean var2) {
-        this.spawnAnimals = var1;
-        this.spawnMonsters = var2;
+    public void setAllowedMobSpawns(boolean bl, boolean bl2) {
+        this.spawnAnimals = bl;
+        this.spawnMonsters = bl2;
     }
 
     public void tick() {
@@ -1777,23 +1788,23 @@ public abstract class World implements WorldView {
     protected void tickWeather() {
         if (!this.dimension.hasNoSky()) {
             if (!this.isClient) {
-                int var1 = this.data.getClearWeatherTime();
-                if (var1 > 0) {
-                    this.data.setClearWeatherTime(--var1);
+                int i = this.data.getClearWeatherTime();
+                if (i > 0) {
+                    this.data.setClearWeatherTime(--i);
                     this.data.setThunderTime(this.data.isThundering() ? 1 : 2);
                     this.data.setRainTime(this.data.isRaining() ? 1 : 2);
                 }
 
-                int var2 = this.data.getThunderTime();
-                if (var2 <= 0) {
+                int j = this.data.getThunderTime();
+                if (j <= 0) {
                     if (this.data.isThundering()) {
                         this.data.setThunderTime(this.random.nextInt(12000) + 3600);
                     } else {
                         this.data.setThunderTime(this.random.nextInt(168000) + 12000);
                     }
                 } else {
-                    this.data.setThunderTime(--var2);
-                    if (var2 <= 0) {
+                    this.data.setThunderTime(--j);
+                    if (j <= 0) {
                         this.data.setThundering(!this.data.isThundering());
                     }
                 }
@@ -1806,16 +1817,16 @@ public abstract class World implements WorldView {
                 }
 
                 this.thunder = MathHelper.clamp(this.thunder, 0.0F, 1.0F);
-                int var3 = this.data.getRainTime();
-                if (var3 <= 0) {
+                int k = this.data.getRainTime();
+                if (k <= 0) {
                     if (this.data.isRaining()) {
                         this.data.setRainTime(this.random.nextInt(12000) + 12000);
                     } else {
                         this.data.setRainTime(this.random.nextInt(168000) + 12000);
                     }
                 } else {
-                    this.data.setRainTime(--var3);
-                    if (var3 <= 0) {
+                    this.data.setRainTime(--k);
+                    if (k <= 0) {
                         this.data.setRaining(!this.data.isRaining());
                     }
                 }
@@ -1836,15 +1847,15 @@ public abstract class World implements WorldView {
         this.tickingChunks.clear();
         this.profiler.push("buildList");
 
-        for (int var1 = 0; var1 < this.players.size(); var1++) {
-            PlayerEntity var2 = (PlayerEntity)this.players.get(var1);
-            int var3 = MathHelper.floor(var2.x / 16.0);
-            int var4 = MathHelper.floor(var2.z / 16.0);
-            int var5 = this.getChunkViewDistance();
+        for (int i = 0; i < this.players.size(); i++) {
+            PlayerEntity playerEntity = this.players.get(i);
+            int j = MathHelper.floor(playerEntity.x / 16.0);
+            int k = MathHelper.floor(playerEntity.z / 16.0);
+            int l = this.getChunkViewDistance();
 
-            for (int var6 = -var5; var6 <= var5; var6++) {
-                for (int var7 = -var5; var7 <= var5; var7++) {
-                    this.tickingChunks.add(new ChunkPos(var6 + var3, var7 + var4));
+            for (int m = -l; m <= l; m++) {
+                for (int n = -l; n <= l; n++) {
+                    this.tickingChunks.add(new ChunkPos(m + j, n + k));
                 }
             }
         }
@@ -1856,12 +1867,12 @@ public abstract class World implements WorldView {
 
         this.profiler.push("playerCheckLight");
         if (!this.players.isEmpty()) {
-            int var8 = this.random.nextInt(this.players.size());
-            PlayerEntity var9 = (PlayerEntity)this.players.get(var8);
-            int var10 = MathHelper.floor(var9.x) + this.random.nextInt(11) - 5;
-            int var11 = MathHelper.floor(var9.y) + this.random.nextInt(11) - 5;
-            int var12 = MathHelper.floor(var9.z) + this.random.nextInt(11) - 5;
-            this.checkLight(new BlockPos(var10, var11, var12));
+            int o = this.random.nextInt(this.players.size());
+            PlayerEntity playerEntity2 = this.players.get(o);
+            int p = MathHelper.floor(playerEntity2.x) + this.random.nextInt(11) - 5;
+            int q = MathHelper.floor(playerEntity2.y) + this.random.nextInt(11) - 5;
+            int r = MathHelper.floor(playerEntity2.z) + this.random.nextInt(11) - 5;
+            this.checkLight(new BlockPos(p, q, r));
         }
 
         this.profiler.pop();
@@ -1869,66 +1880,69 @@ public abstract class World implements WorldView {
 
     protected abstract int getChunkViewDistance();
 
-    protected void tickAmbienceAndLight(int var1, int var2, WorldChunk var3) {
+    protected void tickAmbienceAndLight(int i, int j, WorldChunk worldChunk) {
         this.profiler.swap("moodSound");
         if (this.ambientSoundCooldown == 0 && !this.isClient) {
             this.randomTickLCG = this.randomTickLCG * 3 + 1013904223;
-            int var4 = this.randomTickLCG >> 2;
-            int var5 = var4 & 15;
-            int var6 = var4 >> 8 & 15;
-            int var7 = var4 >> 16 & 0xFF;
-            BlockPos var8 = new BlockPos(var5, var7, var6);
-            Block var9 = var3.getBlock(var8);
-            var5 += var1;
-            var6 += var2;
-            if (var9.getMaterial() == Material.AIR && this.getActualLight(var8) <= this.random.nextInt(8) && this.getLight(LightType.SKY, var8) <= 0) {
-                PlayerEntity var10 = this.getNearestPlayer(var5 + 0.5, var7 + 0.5, var6 + 0.5, 8.0);
-                if (var10 != null && var10.squaredDistanceTo(var5 + 0.5, var7 + 0.5, var6 + 0.5) > 4.0) {
-                    this.playSound(var5 + 0.5, var7 + 0.5, var6 + 0.5, "ambient.cave.cave", 0.7F, 0.8F + this.random.nextFloat() * 0.2F);
+            int k = this.randomTickLCG >> 2;
+            int l = k & 15;
+            int m = k >> 8 & 15;
+            int n = k >> 16 & 0xFF;
+            BlockPos blockPos = new BlockPos(l, n, m);
+            Block block = worldChunk.getBlock(blockPos);
+            l += i;
+            m += j;
+            if (block.getMaterial() == Material.AIR && this.getActualLight(blockPos) <= this.random.nextInt(8) && this.getLight(LightType.SKY, blockPos) <= 0) {
+                PlayerEntity playerEntity = this.getNearestPlayer(l + 0.5, n + 0.5, m + 0.5, 8.0);
+                if (playerEntity != null && playerEntity.squaredDistanceTo(l + 0.5, n + 0.5, m + 0.5) > 4.0) {
+                    this.playSound(l + 0.5, n + 0.5, m + 0.5, "ambient.cave.cave", 0.7F, 0.8F + this.random.nextFloat() * 0.2F);
                     this.ambientSoundCooldown = this.random.nextInt(12000) + 6000;
                 }
             }
         }
 
         this.profiler.swap("checkLight");
-        var3.checkBorderLight();
+        worldChunk.checkBorderLight();
     }
 
     protected void tickChunks() {
         this.purgeTickingChunks();
     }
 
-    public void tickBlockNow(Block var1, BlockPos var2, Random var3) {
+    public void tickBlockNow(Block block, BlockPos blockPos, Random random) {
         this.doTicksImmediately = true;
-        var1.tick(this, var2, this.getBlockState(var2), var3);
+        block.tick(this, blockPos, this.getBlockState(blockPos), random);
         this.doTicksImmediately = false;
     }
 
-    public boolean canFreeze(BlockPos var1) {
-        return this.canFreeze(var1, false);
+    public boolean canFreeze(BlockPos blockPos) {
+        return this.canFreeze(blockPos, false);
     }
 
-    public boolean canFreezeNaturally(BlockPos var1) {
-        return this.canFreeze(var1, true);
+    public boolean canFreezeNaturally(BlockPos blockPos) {
+        return this.canFreeze(blockPos, true);
     }
 
-    public boolean canFreeze(BlockPos var1, boolean var2) {
-        Biome var3 = this.getBiome(var1);
-        float var4 = var3.getTemperature(var1);
-        if (var4 > 0.15F) {
+    public boolean canFreeze(BlockPos blockPos, boolean bl) {
+        Biome biome = this.getBiome(blockPos);
+        float f = biome.getTemperature(blockPos);
+        if (f > 0.15F) {
             return false;
         }
 
-        if (var1.getY() >= 0 && var1.getY() < 256 && this.getLight(LightType.BLOCK, var1) < 10) {
-            BlockState var5 = this.getBlockState(var1);
-            Block var6 = var5.getBlock();
-            if ((var6 == Blocks.WATER || var6 == Blocks.FLOWING_WATER) && (Integer)var5.get(LiquidBlock.LEVEL) == 0) {
-                if (!var2) {
+        if (blockPos.getY() >= 0 && blockPos.getY() < 256 && this.getLight(LightType.BLOCK, blockPos) < 10) {
+            BlockState blockState = this.getBlockState(blockPos);
+            Block block = blockState.getBlock();
+            if ((block == Blocks.WATER || block == Blocks.FLOWING_WATER) && blockState.get(LiquidBlock.LEVEL) == 0) {
+                if (!bl) {
                     return true;
                 }
 
-                boolean var7 = this.isWater(var1.west()) && this.isWater(var1.east()) && this.isWater(var1.north()) && this.isWater(var1.south());
-                if (!var7) {
+                boolean bl2 = this.isWater(blockPos.west())
+                    && this.isWater(blockPos.east())
+                    && this.isWater(blockPos.north())
+                    && this.isWater(blockPos.south());
+                if (!bl2) {
                     return true;
                 }
             }
@@ -1937,24 +1951,24 @@ public abstract class World implements WorldView {
         return false;
     }
 
-    private boolean isWater(BlockPos var1) {
-        return this.getBlockState(var1).getBlock().getMaterial() == Material.WATER;
+    private boolean isWater(BlockPos blockPos) {
+        return this.getBlockState(blockPos).getBlock().getMaterial() == Material.WATER;
     }
 
-    public boolean canSnowFall(BlockPos var1, boolean var2) {
-        Biome var3 = this.getBiome(var1);
-        float var4 = var3.getTemperature(var1);
-        if (var4 > 0.15F) {
+    public boolean canSnowFall(BlockPos blockPos, boolean bl) {
+        Biome biome = this.getBiome(blockPos);
+        float f = biome.getTemperature(blockPos);
+        if (f > 0.15F) {
             return false;
         }
 
-        if (!var2) {
+        if (!bl) {
             return true;
         }
 
-        if (var1.getY() >= 0 && var1.getY() < 256 && this.getLight(LightType.BLOCK, var1) < 10) {
-            Block var5 = this.getBlockState(var1).getBlock();
-            if (var5.getMaterial() == Material.AIR && Blocks.SNOW_LAYER.canBePlaced(this, var1)) {
+        if (blockPos.getY() >= 0 && blockPos.getY() < 256 && this.getLight(LightType.BLOCK, blockPos) < 10) {
+            Block block = this.getBlockState(blockPos).getBlock();
+            if (block.getMaterial() == Material.AIR && Blocks.SNOW_LAYER.canBePlaced(this, blockPos)) {
                 return true;
             }
         }
@@ -1962,98 +1976,98 @@ public abstract class World implements WorldView {
         return false;
     }
 
-    public boolean checkLight(BlockPos var1) {
-        boolean var2 = false;
+    public boolean checkLight(BlockPos blockPos) {
+        boolean bl = false;
         if (!this.dimension.hasNoSky()) {
-            var2 |= this.updateLight(LightType.SKY, var1);
+            bl |= this.updateLight(LightType.SKY, blockPos);
         }
 
-        return var2 | this.updateLight(LightType.BLOCK, var1);
+        return bl | this.updateLight(LightType.BLOCK, blockPos);
     }
 
-    private int findLight(BlockPos var1, LightType var2) {
-        if (var2 == LightType.SKY && this.hasSkyAccess(var1)) {
+    private int findLight(BlockPos blockPos, LightType lightType) {
+        if (lightType == LightType.SKY && this.hasSkyAccess(blockPos)) {
             return 15;
         }
 
-        Block var3 = this.getBlockState(var1).getBlock();
-        int var4 = var2 == LightType.SKY ? 0 : var3.getLight();
-        int var5 = var3.getOpacity();
-        if (var5 >= 15 && var3.getLight() > 0) {
-            var5 = 1;
+        Block block = this.getBlockState(blockPos).getBlock();
+        int i = lightType == LightType.SKY ? 0 : block.getLight();
+        int j = block.getOpacity();
+        if (j >= 15 && block.getLight() > 0) {
+            j = 1;
         }
 
-        if (var5 < 1) {
-            var5 = 1;
+        if (j < 1) {
+            j = 1;
         }
 
-        if (var5 >= 15) {
+        if (j >= 15) {
             return 0;
         }
 
-        if (var4 >= 14) {
-            return var4;
+        if (i >= 14) {
+            return i;
         }
 
-        for (Direction var9 : Direction.values()) {
-            BlockPos var10 = var1.offset(var9);
-            int var11 = this.getLight(var2, var10) - var5;
-            if (var11 > var4) {
-                var4 = var11;
+        for (Direction direction : Direction.values()) {
+            BlockPos blockPos2 = blockPos.offset(direction);
+            int m = this.getLight(lightType, blockPos2) - j;
+            if (m > i) {
+                i = m;
             }
 
-            if (var4 >= 14) {
-                return var4;
+            if (i >= 14) {
+                return i;
             }
         }
 
-        return var4;
+        return i;
     }
 
-    public boolean updateLight(LightType var1, BlockPos var2) {
-        if (!this.isAreaLoaded(var2, 17, false)) {
+    public boolean updateLight(LightType lightType, BlockPos blockPos) {
+        if (!this.isAreaLoaded(blockPos, 17, false)) {
             return false;
         }
 
-        int var3 = 0;
-        int var4 = 0;
+        int i = 0;
+        int j = 0;
         this.profiler.push("getBrightness");
-        int var5 = this.getLight(var1, var2);
-        int var6 = this.findLight(var2, var1);
-        int var7 = var2.getX();
-        int var8 = var2.getY();
-        int var9 = var2.getZ();
-        if (var6 > var5) {
-            this.lightPropagation[var4++] = 133152;
-        } else if (var6 < var5) {
-            this.lightPropagation[var4++] = 133152 | var5 << 18;
+        int k = this.getLight(lightType, blockPos);
+        int l = this.findLight(blockPos, lightType);
+        int m = blockPos.getX();
+        int n = blockPos.getY();
+        int o = blockPos.getZ();
+        if (l > k) {
+            this.lightPropagation[j++] = 133152;
+        } else if (l < k) {
+            this.lightPropagation[j++] = 133152 | k << 18;
 
-            while (var3 < var4) {
-                int var10 = this.lightPropagation[var3++];
-                int var11 = (var10 & 63) - 32 + var7;
-                int var12 = (var10 >> 6 & 63) - 32 + var8;
-                int var13 = (var10 >> 12 & 63) - 32 + var9;
-                int var14 = var10 >> 18 & 15;
-                BlockPos var15 = new BlockPos(var11, var12, var13);
-                int var16 = this.getLight(var1, var15);
-                if (var16 == var14) {
-                    this.setLight(var1, var15, 0);
-                    if (var14 > 0) {
-                        int var17 = MathHelper.abs(var11 - var7);
-                        int var18 = MathHelper.abs(var12 - var8);
-                        int var19 = MathHelper.abs(var13 - var9);
-                        if (var17 + var18 + var19 < 17) {
-                            BlockPos__Mutable var20 = new BlockPos__Mutable();
+            while (i < j) {
+                int p = this.lightPropagation[i++];
+                int q = (p & 63) - 32 + m;
+                int r = (p >> 6 & 63) - 32 + n;
+                int s = (p >> 12 & 63) - 32 + o;
+                int t = p >> 18 & 15;
+                BlockPos blockPos2 = new BlockPos(q, r, s);
+                int u = this.getLight(lightType, blockPos2);
+                if (u == t) {
+                    this.setLight(lightType, blockPos2, 0);
+                    if (t > 0) {
+                        int v = MathHelper.abs(q - m);
+                        int w = MathHelper.abs(r - n);
+                        int x = MathHelper.abs(s - o);
+                        if (v + w + x < 17) {
+                            BlockPos.Mutable mutable = new BlockPos.Mutable();
 
-                            for (Direction var24 : Direction.values()) {
-                                int var25 = var11 + var24.getOffsetX();
-                                int var26 = var12 + var24.getOffsetY();
-                                int var27 = var13 + var24.getOffsetZ();
-                                var20.set(var25, var26, var27);
-                                int var28 = Math.max(1, this.getBlockState(var20).getBlock().getOpacity());
-                                var16 = this.getLight(var1, var20);
-                                if (var16 == var14 - var28 && var4 < this.lightPropagation.length) {
-                                    this.lightPropagation[var4++] = var25 - var7 + 32 | var26 - var8 + 32 << 6 | var27 - var9 + 32 << 12 | var14 - var28 << 18;
+                            for (Direction direction : Direction.values()) {
+                                int ab = q + direction.getOffsetX();
+                                int bb = r + direction.getOffsetY();
+                                int cb = s + direction.getOffsetZ();
+                                mutable.set(ab, bb, cb);
+                                int db = Math.max(1, this.getBlockState(mutable).getBlock().getOpacity());
+                                u = this.getLight(lightType, mutable);
+                                if (u == t - db && j < this.lightPropagation.length) {
+                                    this.lightPropagation[j++] = ab - m + 32 | bb - n + 32 << 6 | cb - o + 32 << 12 | t - db << 18;
                                 }
                             }
                         }
@@ -2061,50 +2075,50 @@ public abstract class World implements WorldView {
                 }
             }
 
-            var3 = 0;
+            i = 0;
         }
 
         this.profiler.pop();
         this.profiler.push("checkedPosition < toCheckCount");
 
-        while (var3 < var4) {
-            int var29 = this.lightPropagation[var3++];
-            int var30 = (var29 & 63) - 32 + var7;
-            int var31 = (var29 >> 6 & 63) - 32 + var8;
-            int var32 = (var29 >> 12 & 63) - 32 + var9;
-            BlockPos var33 = new BlockPos(var30, var31, var32);
-            int var34 = this.getLight(var1, var33);
-            int var36 = this.findLight(var33, var1);
-            if (var36 != var34) {
-                this.setLight(var1, var33, var36);
-                if (var36 > var34) {
-                    int var37 = Math.abs(var30 - var7);
-                    int var38 = Math.abs(var31 - var8);
-                    int var39 = Math.abs(var32 - var9);
-                    boolean var40 = var4 < this.lightPropagation.length - 6;
-                    if (var37 + var38 + var39 < 17 && var40) {
-                        if (this.getLight(var1, var33.west()) < var36) {
-                            this.lightPropagation[var4++] = var30 - 1 - var7 + 32 + (var31 - var8 + 32 << 6) + (var32 - var9 + 32 << 12);
+        while (i < j) {
+            int eb = this.lightPropagation[i++];
+            int fb = (eb & 63) - 32 + m;
+            int gb = (eb >> 6 & 63) - 32 + n;
+            int hb = (eb >> 12 & 63) - 32 + o;
+            BlockPos blockPos3 = new BlockPos(fb, gb, hb);
+            int ib = this.getLight(lightType, blockPos3);
+            int jb = this.findLight(blockPos3, lightType);
+            if (jb != ib) {
+                this.setLight(lightType, blockPos3, jb);
+                if (jb > ib) {
+                    int kb = Math.abs(fb - m);
+                    int lb = Math.abs(gb - n);
+                    int mb = Math.abs(hb - o);
+                    boolean bl = j < this.lightPropagation.length - 6;
+                    if (kb + lb + mb < 17 && bl) {
+                        if (this.getLight(lightType, blockPos3.west()) < jb) {
+                            this.lightPropagation[j++] = fb - 1 - m + 32 + (gb - n + 32 << 6) + (hb - o + 32 << 12);
                         }
 
-                        if (this.getLight(var1, var33.east()) < var36) {
-                            this.lightPropagation[var4++] = var30 + 1 - var7 + 32 + (var31 - var8 + 32 << 6) + (var32 - var9 + 32 << 12);
+                        if (this.getLight(lightType, blockPos3.east()) < jb) {
+                            this.lightPropagation[j++] = fb + 1 - m + 32 + (gb - n + 32 << 6) + (hb - o + 32 << 12);
                         }
 
-                        if (this.getLight(var1, var33.down()) < var36) {
-                            this.lightPropagation[var4++] = var30 - var7 + 32 + (var31 - 1 - var8 + 32 << 6) + (var32 - var9 + 32 << 12);
+                        if (this.getLight(lightType, blockPos3.down()) < jb) {
+                            this.lightPropagation[j++] = fb - m + 32 + (gb - 1 - n + 32 << 6) + (hb - o + 32 << 12);
                         }
 
-                        if (this.getLight(var1, var33.up()) < var36) {
-                            this.lightPropagation[var4++] = var30 - var7 + 32 + (var31 + 1 - var8 + 32 << 6) + (var32 - var9 + 32 << 12);
+                        if (this.getLight(lightType, blockPos3.up()) < jb) {
+                            this.lightPropagation[j++] = fb - m + 32 + (gb + 1 - n + 32 << 6) + (hb - o + 32 << 12);
                         }
 
-                        if (this.getLight(var1, var33.north()) < var36) {
-                            this.lightPropagation[var4++] = var30 - var7 + 32 + (var31 - var8 + 32 << 6) + (var32 - 1 - var9 + 32 << 12);
+                        if (this.getLight(lightType, blockPos3.north()) < jb) {
+                            this.lightPropagation[j++] = fb - m + 32 + (gb - n + 32 << 6) + (hb - 1 - o + 32 << 12);
                         }
 
-                        if (this.getLight(var1, var33.south()) < var36) {
-                            this.lightPropagation[var4++] = var30 - var7 + 32 + (var31 - var8 + 32 << 6) + (var32 + 1 - var9 + 32 << 12);
+                        if (this.getLight(lightType, blockPos3.south()) < jb) {
+                            this.lightPropagation[j++] = fb - m + 32 + (gb - n + 32 << 6) + (hb + 1 - o + 32 << 12);
                         }
                     }
                 }
@@ -2115,160 +2129,160 @@ public abstract class World implements WorldView {
         return true;
     }
 
-    public boolean doScheduledTicks(boolean var1) {
+    public boolean doScheduledTicks(boolean bl) {
         return false;
     }
 
-    public List getScheduledTicks(WorldChunk var1, boolean var2) {
+    public List<ScheduledTick> getScheduledTicks(WorldChunk worldChunk, boolean bl) {
         return null;
     }
 
-    public List getScheduledTicks(StructureBox var1, boolean var2) {
+    public List<ScheduledTick> getScheduledTicks(StructureBox structureBox, boolean bl) {
         return null;
     }
 
-    public List getEntities(Entity var1, Box var2) {
-        return this.getEntities(var1, var2, EntityFilter.NOT_SPECTATOR);
+    public List<Entity> getEntities(Entity entity, Box box) {
+        return this.getEntities(entity, box, EntityFilter.NOT_SPECTATOR);
     }
 
-    public List getEntities(Entity var1, Box var2, Predicate var3) {
-        ArrayList var4 = Lists.newArrayList();
-        int var5 = MathHelper.floor((var2.minX - 2.0) / 16.0);
-        int var6 = MathHelper.floor((var2.maxX + 2.0) / 16.0);
-        int var7 = MathHelper.floor((var2.minZ - 2.0) / 16.0);
-        int var8 = MathHelper.floor((var2.maxZ + 2.0) / 16.0);
+    public List<Entity> getEntities(Entity entity, Box box, Predicate<? super Entity> predicate) {
+        List<Entity> list = Lists.newArrayList();
+        int i = MathHelper.floor((box.minX - 2.0) / 16.0);
+        int j = MathHelper.floor((box.maxX + 2.0) / 16.0);
+        int k = MathHelper.floor((box.minZ - 2.0) / 16.0);
+        int l = MathHelper.floor((box.maxZ + 2.0) / 16.0);
 
-        for (int var9 = var5; var9 <= var6; var9++) {
-            for (int var10 = var7; var10 <= var8; var10++) {
-                if (this.isChunkLoadedAt(var9, var10, true)) {
-                    this.getChunkAt(var9, var10).getEntities(var1, var2, var4, var3);
+        for (int m = i; m <= j; m++) {
+            for (int n = k; n <= l; n++) {
+                if (this.isChunkLoadedAt(m, n, true)) {
+                    this.getChunkAt(m, n).getEntities(entity, box, list, predicate);
                 }
             }
         }
 
-        return var4;
+        return list;
     }
 
-    public List getEntities(Class var1, Predicate var2) {
-        ArrayList var3 = Lists.newArrayList();
+    public <T extends Entity> List<T> getEntities(Class<? extends T> class_, Predicate<? super T> predicate) {
+        List<T> list = Lists.newArrayList();
 
-        for (Entity var5 : this.entities) {
-            if (var1.isAssignableFrom(var5.getClass()) && var2.apply(var5)) {
-                var3.add(var5);
+        for (Entity entity : this.entities) {
+            if (class_.isAssignableFrom(entity.getClass()) && predicate.apply((T)entity)) {
+                list.add((T)entity);
             }
         }
 
-        return var3;
+        return list;
     }
 
-    public List getPlayers(Class var1, Predicate var2) {
-        ArrayList var3 = Lists.newArrayList();
+    public <T extends Entity> List<T> getPlayers(Class<? extends T> class_, Predicate<? super T> predicate) {
+        List<T> list = Lists.newArrayList();
 
-        for (Entity var5 : this.players) {
-            if (var1.isAssignableFrom(var5.getClass()) && var2.apply(var5)) {
-                var3.add(var5);
+        for (Entity entity : this.players) {
+            if (class_.isAssignableFrom(entity.getClass()) && predicate.apply((T)entity)) {
+                list.add((T)entity);
             }
         }
 
-        return var3;
+        return list;
     }
 
-    public List getEntitiesOfType(Class var1, Box var2) {
-        return this.getEntitiesOfType(var1, var2, EntityFilter.NOT_SPECTATOR);
+    public <T extends Entity> List<T> getEntitiesOfType(Class<? extends T> class_, Box box) {
+        return this.getEntitiesOfType(class_, box, EntityFilter.NOT_SPECTATOR);
     }
 
-    public List getEntitiesOfType(Class var1, Box var2, Predicate var3) {
-        int var4 = MathHelper.floor((var2.minX - 2.0) / 16.0);
-        int var5 = MathHelper.floor((var2.maxX + 2.0) / 16.0);
-        int var6 = MathHelper.floor((var2.minZ - 2.0) / 16.0);
-        int var7 = MathHelper.floor((var2.maxZ + 2.0) / 16.0);
-        ArrayList var8 = Lists.newArrayList();
+    public <T extends Entity> List<T> getEntitiesOfType(Class<? extends T> class_, Box box, Predicate<? super T> predicate) {
+        int i = MathHelper.floor((box.minX - 2.0) / 16.0);
+        int j = MathHelper.floor((box.maxX + 2.0) / 16.0);
+        int k = MathHelper.floor((box.minZ - 2.0) / 16.0);
+        int l = MathHelper.floor((box.maxZ + 2.0) / 16.0);
+        List<T> list = Lists.newArrayList();
 
-        for (int var9 = var4; var9 <= var5; var9++) {
-            for (int var10 = var6; var10 <= var7; var10++) {
-                if (this.isChunkLoadedAt(var9, var10, true)) {
-                    this.getChunkAt(var9, var10).getEntitiesOfType(var1, var2, var8, var3);
+        for (int m = i; m <= j; m++) {
+            for (int n = k; n <= l; n++) {
+                if (this.isChunkLoadedAt(m, n, true)) {
+                    this.getChunkAt(m, n).getEntitiesOfType(class_, box, list, predicate);
                 }
             }
         }
 
-        return var8;
+        return list;
     }
 
-    public Entity getNearestEntity(Class var1, Box var2, Entity var3) {
-        List var4 = this.getEntitiesOfType(var1, var2);
-        Entity var5 = null;
-        double var6 = Double.MAX_VALUE;
+    public <T extends Entity> T getNearestEntity(Class<? extends T> class_, Box box, T entity) {
+        List<T> list = this.getEntitiesOfType(class_, box);
+        T entity2 = null;
+        double d = Double.MAX_VALUE;
 
-        for (int var8 = 0; var8 < var4.size(); var8++) {
-            Entity var9 = (Entity)var4.get(var8);
-            if (var9 != var3 && EntityFilter.NOT_SPECTATOR.apply(var9)) {
-                double var10 = var3.squaredDistanceTo(var9);
-                if (!(var10 > var6)) {
-                    var5 = var9;
-                    var6 = var10;
+        for (int i = 0; i < list.size(); i++) {
+            T entity3 = (T)list.get(i);
+            if (entity3 != entity && EntityFilter.NOT_SPECTATOR.apply(entity3)) {
+                double e = entity.squaredDistanceTo(entity3);
+                if (!(e > d)) {
+                    entity2 = entity3;
+                    d = e;
                 }
             }
         }
 
-        return var5;
+        return entity2;
     }
 
-    public Entity getEntity(int var1) {
-        return (Entity)this.entitiesById.get(var1);
+    public Entity getEntity(int i) {
+        return this.entitiesById.get(i);
     }
 
-    public void notifyBlockEntityChanged(BlockPos var1, BlockEntity var2) {
-        if (this.isChunkLoaded(var1)) {
-            this.getChunk(var1).markDirty();
+    public void notifyBlockEntityChanged(BlockPos blockPos, BlockEntity blockEntity) {
+        if (this.isChunkLoaded(blockPos)) {
+            this.getChunk(blockPos).markDirty();
         }
     }
 
     @Environment(EnvType.CLIENT)
-    public List getEntities() {
+    public List<Entity> getEntities() {
         return this.entities;
     }
 
-    public int getEntityCount(Class var1) {
-        int var2 = 0;
+    public int getEntityCount(Class<?> class_) {
+        int i = 0;
 
-        for (Entity var4 : this.entities) {
-            if ((!(var4 instanceof MobEntity) || !((MobEntity)var4).isPersistent()) && var1.isAssignableFrom(var4.getClass())) {
-                var2++;
+        for (Entity entity : this.entities) {
+            if ((!(entity instanceof MobEntity) || !((MobEntity)entity).isPersistent()) && class_.isAssignableFrom(entity.getClass())) {
+                i++;
             }
         }
 
-        return var2;
+        return i;
     }
 
-    public void loadEntities(Collection var1) {
-        this.entities.addAll(var1);
+    public void loadEntities(Collection<Entity> collection) {
+        this.entities.addAll(collection);
 
-        for (Entity var3 : var1) {
-            this.notifyEntityAdded(var3);
+        for (Entity entity : collection) {
+            this.notifyEntityAdded(entity);
         }
     }
 
-    public void unloadEntities(Collection var1) {
-        this.entitiesToRemove.addAll(var1);
+    public void unloadEntities(Collection<Entity> collection) {
+        this.entitiesToRemove.addAll(collection);
     }
 
-    public boolean canPlace(Block var1, BlockPos var2, boolean var3, Direction var4, Entity var5, ItemStack var6) {
-        Block var7 = this.getBlockState(var2).getBlock();
-        Box var8 = var3 ? null : var1.getCollisionShape(this, var2, var1.defaultState());
-        if (var8 != null && !this.isUnobstructed(var8, var5)) {
+    public boolean canPlace(Block block, BlockPos blockPos, boolean bl, Direction direction, Entity entity, ItemStack itemStack) {
+        Block block2 = this.getBlockState(blockPos).getBlock();
+        Box box = bl ? null : block.getCollisionShape(this, blockPos, block.defaultState());
+        if (box != null && !this.isUnobstructed(box, entity)) {
             return false;
         } else {
-            return var7.getMaterial() == Material.DECORATION && var1 == Blocks.ANVIL
+            return block2.getMaterial() == Material.DECORATION && block == Blocks.ANVIL
                 ? true
-                : var7.getMaterial().isReplaceable() && var1.canBePlaced(this, var2, var4, var6);
+                : block2.getMaterial().isReplaceable() && block.canBePlaced(this, blockPos, direction, itemStack);
         }
     }
 
     @Override
-    public int getDirectSignal(BlockPos var1, Direction var2) {
-        BlockState var3 = this.getBlockState(var1);
-        return var3.getBlock().getDirectSignal(this, var1, var3, var2);
+    public int getDirectSignal(BlockPos blockPos, Direction direction) {
+        BlockState blockState = this.getBlockState(blockPos);
+        return blockState.getBlock().getDirectSignal(this, blockPos, blockState, direction);
     }
 
     @Override
@@ -2276,106 +2290,106 @@ public abstract class World implements WorldView {
         return this.data.getGeneratorType();
     }
 
-    public int getDirectNeighborSignal(BlockPos var1) {
-        int var2 = 0;
-        var2 = Math.max(var2, this.getDirectSignal(var1.down(), Direction.DOWN));
-        if (var2 >= 15) {
-            return var2;
+    public int getDirectNeighborSignal(BlockPos blockPos) {
+        int i = 0;
+        i = Math.max(i, this.getDirectSignal(blockPos.down(), Direction.DOWN));
+        if (i >= 15) {
+            return i;
         }
 
-        var2 = Math.max(var2, this.getDirectSignal(var1.up(), Direction.UP));
-        if (var2 >= 15) {
-            return var2;
+        i = Math.max(i, this.getDirectSignal(blockPos.up(), Direction.UP));
+        if (i >= 15) {
+            return i;
         }
 
-        var2 = Math.max(var2, this.getDirectSignal(var1.north(), Direction.NORTH));
-        if (var2 >= 15) {
-            return var2;
+        i = Math.max(i, this.getDirectSignal(blockPos.north(), Direction.NORTH));
+        if (i >= 15) {
+            return i;
         }
 
-        var2 = Math.max(var2, this.getDirectSignal(var1.south(), Direction.SOUTH));
-        if (var2 >= 15) {
-            return var2;
+        i = Math.max(i, this.getDirectSignal(blockPos.south(), Direction.SOUTH));
+        if (i >= 15) {
+            return i;
         }
 
-        var2 = Math.max(var2, this.getDirectSignal(var1.west(), Direction.WEST));
-        if (var2 >= 15) {
-            return var2;
+        i = Math.max(i, this.getDirectSignal(blockPos.west(), Direction.WEST));
+        if (i >= 15) {
+            return i;
         }
 
-        var2 = Math.max(var2, this.getDirectSignal(var1.east(), Direction.EAST));
-        return var2 >= 15 ? var2 : var2;
+        i = Math.max(i, this.getDirectSignal(blockPos.east(), Direction.EAST));
+        return i >= 15 ? i : i;
     }
 
-    public boolean hasSignal(BlockPos var1, Direction var2) {
-        return this.getSignal(var1, var2) > 0;
+    public boolean hasSignal(BlockPos blockPos, Direction direction) {
+        return this.getSignal(blockPos, direction) > 0;
     }
 
-    public int getSignal(BlockPos var1, Direction var2) {
-        BlockState var3 = this.getBlockState(var1);
-        Block var4 = var3.getBlock();
-        return var4.isSolid() ? this.getDirectNeighborSignal(var1) : var4.getSignal(this, var1, var3, var2);
+    public int getSignal(BlockPos blockPos, Direction direction) {
+        BlockState blockState = this.getBlockState(blockPos);
+        Block block = blockState.getBlock();
+        return block.isSolid() ? this.getDirectNeighborSignal(blockPos) : block.getSignal(this, blockPos, blockState, direction);
     }
 
-    public boolean hasNeighborSignal(BlockPos var1) {
-        if (this.getSignal(var1.down(), Direction.DOWN) > 0) {
+    public boolean hasNeighborSignal(BlockPos blockPos) {
+        if (this.getSignal(blockPos.down(), Direction.DOWN) > 0) {
             return true;
-        } else if (this.getSignal(var1.up(), Direction.UP) > 0) {
+        } else if (this.getSignal(blockPos.up(), Direction.UP) > 0) {
             return true;
-        } else if (this.getSignal(var1.north(), Direction.NORTH) > 0) {
+        } else if (this.getSignal(blockPos.north(), Direction.NORTH) > 0) {
             return true;
-        } else if (this.getSignal(var1.south(), Direction.SOUTH) > 0) {
+        } else if (this.getSignal(blockPos.south(), Direction.SOUTH) > 0) {
             return true;
         } else {
-            return this.getSignal(var1.west(), Direction.WEST) > 0 ? true : this.getSignal(var1.east(), Direction.EAST) > 0;
+            return this.getSignal(blockPos.west(), Direction.WEST) > 0 ? true : this.getSignal(blockPos.east(), Direction.EAST) > 0;
         }
     }
 
-    public int getNeighborSignal(BlockPos var1) {
-        int var2 = 0;
+    public int getNeighborSignal(BlockPos blockPos) {
+        int i = 0;
 
-        for (Direction var6 : Direction.values()) {
-            int var7 = this.getSignal(var1.offset(var6), var6);
-            if (var7 >= 15) {
+        for (Direction direction : Direction.values()) {
+            int l = this.getSignal(blockPos.offset(direction), direction);
+            if (l >= 15) {
                 return 15;
             }
 
-            if (var7 > var2) {
-                var2 = var7;
+            if (l > i) {
+                i = l;
             }
         }
 
-        return var2;
+        return i;
     }
 
-    public PlayerEntity getNearestPlayer(Entity var1, double var2) {
-        return this.getNearestPlayer(var1.x, var1.y, var1.z, var2);
+    public PlayerEntity getNearestPlayer(Entity entity, double d) {
+        return this.getNearestPlayer(entity.x, entity.y, entity.z, d);
     }
 
-    public PlayerEntity getNearestPlayer(double var1, double var3, double var5, double var7) {
-        double var9 = -1.0;
-        PlayerEntity var11 = null;
+    public PlayerEntity getNearestPlayer(double d, double e, double f, double g) {
+        double h = -1.0;
+        PlayerEntity playerEntity = null;
 
-        for (int var12 = 0; var12 < this.players.size(); var12++) {
-            PlayerEntity var13 = (PlayerEntity)this.players.get(var12);
-            if (EntityFilter.NOT_SPECTATOR.apply(var13)) {
-                double var14 = var13.squaredDistanceTo(var1, var3, var5);
-                if ((var7 < 0.0 || var14 < var7 * var7) && (var9 == -1.0 || var14 < var9)) {
-                    var9 = var14;
-                    var11 = var13;
+        for (int i = 0; i < this.players.size(); i++) {
+            PlayerEntity playerEntity2 = this.players.get(i);
+            if (EntityFilter.NOT_SPECTATOR.apply(playerEntity2)) {
+                double j = playerEntity2.squaredDistanceTo(d, e, f);
+                if ((g < 0.0 || j < g * g) && (h == -1.0 || j < h)) {
+                    h = j;
+                    playerEntity = playerEntity2;
                 }
             }
         }
 
-        return var11;
+        return playerEntity;
     }
 
-    public boolean isPlayerWithinRange(double var1, double var3, double var5, double var7) {
-        for (int var9 = 0; var9 < this.players.size(); var9++) {
-            PlayerEntity var10 = (PlayerEntity)this.players.get(var9);
-            if (EntityFilter.NOT_SPECTATOR.apply(var10)) {
-                double var11 = var10.squaredDistanceTo(var1, var3, var5);
-                if (var7 < 0.0 || var11 < var7 * var7) {
+    public boolean isPlayerWithinRange(double d, double e, double f, double g) {
+        for (int i = 0; i < this.players.size(); i++) {
+            PlayerEntity playerEntity = this.players.get(i);
+            if (EntityFilter.NOT_SPECTATOR.apply(playerEntity)) {
+                double h = playerEntity.squaredDistanceTo(d, e, f);
+                if (g < 0.0 || h < g * g) {
                     return true;
                 }
             }
@@ -2384,22 +2398,22 @@ public abstract class World implements WorldView {
         return false;
     }
 
-    public PlayerEntity getPlayer(String var1) {
-        for (int var2 = 0; var2 < this.players.size(); var2++) {
-            PlayerEntity var3 = (PlayerEntity)this.players.get(var2);
-            if (var1.equals(var3.getName())) {
-                return var3;
+    public PlayerEntity getPlayer(String string) {
+        for (int i = 0; i < this.players.size(); i++) {
+            PlayerEntity playerEntity = this.players.get(i);
+            if (string.equals(playerEntity.getName())) {
+                return playerEntity;
             }
         }
 
         return null;
     }
 
-    public PlayerEntity getPlayer(UUID var1) {
-        for (int var2 = 0; var2 < this.players.size(); var2++) {
-            PlayerEntity var3 = (PlayerEntity)this.players.get(var2);
-            if (var1.equals(var3.getUuid())) {
-                return var3;
+    public PlayerEntity getPlayer(UUID uUID) {
+        for (int i = 0; i < this.players.size(); i++) {
+            PlayerEntity playerEntity = this.players.get(i);
+            if (uUID.equals(playerEntity.getUuid())) {
+                return playerEntity;
             }
         }
 
@@ -2410,7 +2424,7 @@ public abstract class World implements WorldView {
     public void disconnect() {
     }
 
-    public void checkSessionLock() {
+    public void checkSessionLock() throws SessionLockException {
         this.storage.checkSessionLock();
     }
 
@@ -2419,8 +2433,8 @@ public abstract class World implements WorldView {
     }
 
     @Environment(EnvType.CLIENT)
-    public void setTime(long var1) {
-        this.data.setTime(var1);
+    public void setTime(long l) {
+        this.data.setTime(l);
     }
 
     public long getTime() {
@@ -2431,53 +2445,53 @@ public abstract class World implements WorldView {
         return this.data.getTimeOfDay();
     }
 
-    public void setTimeOfDay(long var1) {
-        this.data.setTimeOfDay(var1);
+    public void setTimeOfDay(long l) {
+        this.data.setTimeOfDay(l);
     }
 
     public BlockPos getSpawnPoint() {
-        BlockPos var1 = new BlockPos(this.data.getSpawnX(), this.data.getSpawnY(), this.data.getSpawnZ());
-        if (!this.getWorldBorder().contains(var1)) {
-            var1 = this.getHeight(new BlockPos(this.getWorldBorder().getCenterX(), 0.0, this.getWorldBorder().getCenterZ()));
+        BlockPos blockPos = new BlockPos(this.data.getSpawnX(), this.data.getSpawnY(), this.data.getSpawnZ());
+        if (!this.getWorldBorder().contains(blockPos)) {
+            blockPos = this.getHeight(new BlockPos(this.getWorldBorder().getCenterX(), 0.0, this.getWorldBorder().getCenterZ()));
         }
 
-        return var1;
+        return blockPos;
     }
 
-    public void setSpawnPoint(BlockPos var1) {
-        this.data.setSpawnPoint(var1);
+    public void setSpawnPoint(BlockPos blockPos) {
+        this.data.setSpawnPoint(blockPos);
     }
 
-    public boolean canModify(PlayerEntity var1, BlockPos var2) {
+    public boolean canModify(PlayerEntity playerEntity, BlockPos blockPos) {
         return true;
     }
 
     @Environment(EnvType.CLIENT)
-    public void addEntityAlways(Entity var1) {
-        int var2 = MathHelper.floor(var1.x / 16.0);
-        int var3 = MathHelper.floor(var1.z / 16.0);
-        byte var4 = 2;
+    public void addEntityAlways(Entity entity) {
+        int i = MathHelper.floor(entity.x / 16.0);
+        int j = MathHelper.floor(entity.z / 16.0);
+        int k = 2;
 
-        for (int var5 = var2 - var4; var5 <= var2 + var4; var5++) {
-            for (int var6 = var3 - var4; var6 <= var3 + var4; var6++) {
-                this.getChunkAt(var5, var6);
+        for (int l = i - k; l <= i + k; l++) {
+            for (int m = j - k; m <= j + k; m++) {
+                this.getChunkAt(l, m);
             }
         }
 
-        if (!this.entities.contains(var1)) {
-            this.entities.add(var1);
+        if (!this.entities.contains(entity)) {
+            this.entities.add(entity);
         }
     }
 
-    public void doEntityEvent(Entity var1, byte var2) {
+    public void doEntityEvent(Entity entity, byte b) {
     }
 
     public ChunkSource getChunkSource() {
         return this.chunkSource;
     }
 
-    public void addBlockEvent(BlockPos var1, Block var2, int var3, int var4) {
-        var2.doEvent(this, var1, this.getBlockState(var1), var3, var4);
+    public void addBlockEvent(BlockPos blockPos, Block block, int i, int j) {
+        block.doEvent(this, blockPos, this.getBlockState(blockPos), i, j);
     }
 
     public WorldStorage getStorage() {
@@ -2495,18 +2509,18 @@ public abstract class World implements WorldView {
     public void updatePlayersSleepingStatus() {
     }
 
-    public float getThunder(float var1) {
-        return (this.prevThunder + (this.thunder - this.prevThunder) * var1) * this.getRain(var1);
+    public float getThunder(float f) {
+        return (this.prevThunder + (this.thunder - this.prevThunder) * f) * this.getRain(f);
     }
 
     @Environment(EnvType.CLIENT)
-    public void setThunder(float var1) {
-        this.prevThunder = var1;
-        this.thunder = var1;
+    public void setThunder(float f) {
+        this.prevThunder = f;
+        this.thunder = f;
     }
 
-    public float getRain(float var1) {
-        return this.prevRain + (this.rain - this.prevRain) * var1;
+    public float getRain(float f) {
+        return this.prevRain + (this.rain - this.prevRain) * f;
     }
 
     public boolean isThundering() {
@@ -2514,76 +2528,76 @@ public abstract class World implements WorldView {
     }
 
     @Environment(EnvType.CLIENT)
-    public void setRain(float var1) {
-        this.prevRain = var1;
-        this.rain = var1;
+    public void setRain(float f) {
+        this.prevRain = f;
+        this.rain = f;
     }
 
     public boolean isRaining() {
         return this.getRain(1.0F) > 0.2;
     }
 
-    public boolean isRaining(BlockPos var1) {
+    public boolean isRaining(BlockPos blockPos) {
         if (!this.isRaining()) {
             return false;
-        } else if (!this.hasSkyAccess(var1)) {
+        } else if (!this.hasSkyAccess(blockPos)) {
             return false;
-        } else if (this.getPrecipitationHeight(var1).getY() > var1.getY()) {
+        } else if (this.getPrecipitationHeight(blockPos).getY() > blockPos.getY()) {
             return false;
         } else {
-            Biome var2 = this.getBiome(var1);
-            if (var2.isSnowy()) {
+            Biome biome = this.getBiome(blockPos);
+            if (biome.isSnowy()) {
                 return false;
             } else {
-                return this.canSnowFall(var1, false) ? false : var2.isRainy();
+                return this.canSnowFall(blockPos, false) ? false : biome.isRainy();
             }
         }
     }
 
-    public boolean isHumid(BlockPos var1) {
-        Biome var2 = this.getBiome(var1);
-        return var2.isHumid();
+    public boolean isHumid(BlockPos blockPos) {
+        Biome biome = this.getBiome(blockPos);
+        return biome.isHumid();
     }
 
     public SavedDataStorage getSavedDataStorage() {
         return this.savedDataStorage;
     }
 
-    public void setSavedData(String var1, SavedData var2) {
-        this.savedDataStorage.set(var1, var2);
+    public void setSavedData(String string, SavedData savedData) {
+        this.savedDataStorage.set(string, savedData);
     }
 
-    public SavedData loadSavedData(Class var1, String var2) {
-        return this.savedDataStorage.load(var1, var2);
+    public SavedData loadSavedData(Class<? extends SavedData> class_, String string) {
+        return this.savedDataStorage.load(class_, string);
     }
 
-    public int getSavedDataCount(String var1) {
-        return this.savedDataStorage.getNextCount(var1);
+    public int getSavedDataCount(String string) {
+        return this.savedDataStorage.getNextCount(string);
     }
 
-    public void doGlobalEvent(int var1, BlockPos var2, int var3) {
-        for (int var4 = 0; var4 < this.eventListeners.size(); var4++) {
-            ((WorldEventListener)this.eventListeners.get(var4)).doGlobalEvent(var1, var2, var3);
+    public void doGlobalEvent(int i, BlockPos blockPos, int j) {
+        for (int k = 0; k < this.eventListeners.size(); k++) {
+            this.eventListeners.get(k).doGlobalEvent(i, blockPos, j);
         }
     }
 
-    public void doEvent(int var1, BlockPos var2, int var3) {
-        this.doEvent(null, var1, var2, var3);
+    public void doEvent(int i, BlockPos blockPos, int j) {
+        this.doEvent(null, i, blockPos, j);
     }
 
-    public void doEvent(PlayerEntity var1, int var2, BlockPos var3, int var4) {
+    public void doEvent(PlayerEntity playerEntity, int i, BlockPos blockPos, int j) {
         try {
-            for (int var5 = 0; var5 < this.eventListeners.size(); var5++) {
-                ((WorldEventListener)this.eventListeners.get(var5)).doEvent(var1, var2, var3, var4);
+            for (int k = 0; k < this.eventListeners.size(); k++) {
+                this.eventListeners.get(k).doEvent(playerEntity, i, blockPos, j);
             }
-        } catch (Throwable var8) {
-            CrashReport var6 = CrashReport.of(var8, "Playing level event");
-            CrashReportCategory var7 = var6.addCategory("Level event being played");
-            var7.add("Block coordinates", CrashReportCategory.formatPosition(var3));
-            var7.add("Event source", var1);
-            var7.add("Event type", var2);
-            var7.add("Event data", var4);
-            throw new CrashException(var6);
+        } catch (Throwable throwable) {
+            CrashReport crashReport = CrashReport.of(throwable, "Playing level event");
+            CrashReportCategory crashReportCategory = crashReport.addCategory("Level event being played");
+            crashReportCategory.add("Block coordinates", CrashReportCategory.formatPosition(blockPos));
+            crashReportCategory.add("Event source", playerEntity);
+            crashReportCategory.add("Event type", i);
+            crashReportCategory.add("Event data", j);
+            throw new CrashException(crashReport);
         }
     }
 
@@ -2595,14 +2609,14 @@ public abstract class World implements WorldView {
         return this.dimension.hasNoSky() ? 128 : 256;
     }
 
-    public Random setRandomSeed(int var1, int var2, int var3) {
-        long var4 = var1 * 341873128712L + var2 * 132897987541L + this.getData().getSeed() + var3;
-        this.random.setSeed(var4);
+    public Random setRandomSeed(int i, int j, int k) {
+        long l = i * 341873128712L + j * 132897987541L + this.getData().getSeed() + k;
+        this.random.setSeed(l);
         return this.random;
     }
 
-    public BlockPos findNearestStructure(String var1, BlockPos var2) {
-        return this.getChunkSource().findNearestStructure(this, var1, var2);
+    public BlockPos findNearestStructure(String string, BlockPos blockPos) {
+        return this.getChunkSource().findNearestStructure(this, string, blockPos);
     }
 
     @Environment(EnvType.CLIENT)
@@ -2616,25 +2630,33 @@ public abstract class World implements WorldView {
         return this.data.getGeneratorType() == WorldGeneratorType.FLAT ? 0.0 : 63.0;
     }
 
-    public CrashReportCategory populateCrashReport(CrashReport var1) {
-        CrashReportCategory var2 = var1.addCategory("Affected level", 1);
-        var2.add("Level name", this.data == null ? "????" : this.data.getName());
-        var2.add("All players", new World__81161911(this));
-        var2.add("Chunk stats", new World__76511190(this));
+    public CrashReportCategory populateCrashReport(CrashReport crashReport) {
+        CrashReportCategory crashReportCategory = crashReport.addCategory("Affected level", 1);
+        crashReportCategory.add("Level name", this.data == null ? "????" : this.data.getName());
+        crashReportCategory.add("All players", new Callable<String>() {
+            public String call() {
+                return World.this.players.size() + " total; " + World.this.players.toString();
+            }
+        });
+        crashReportCategory.add("Chunk stats", new Callable<String>() {
+            public String call() {
+                return World.this.chunkSource.getDebugInfo();
+            }
+        });
 
         try {
-            this.data.populateCrashReport(var2);
-        } catch (Throwable var4) {
-            var2.add("Level Data Unobtainable", var4);
+            this.data.populateCrashReport(crashReportCategory);
+        } catch (Throwable throwable) {
+            crashReportCategory.add("Level Data Unobtainable", throwable);
         }
 
-        return var2;
+        return crashReportCategory;
     }
 
-    public void updateBlockMiningProgress(int var1, BlockPos var2, int var3) {
-        for (int var4 = 0; var4 < this.eventListeners.size(); var4++) {
-            WorldEventListener var5 = (WorldEventListener)this.eventListeners.get(var4);
-            var5.updateBlockMiningProgress(var1, var2, var3);
+    public void updateBlockMiningProgress(int i, BlockPos blockPos, int j) {
+        for (int k = 0; k < this.eventListeners.size(); k++) {
+            WorldEventListener worldEventListener = this.eventListeners.get(k);
+            worldEventListener.updateBlockMiningProgress(i, blockPos, j);
         }
     }
 
@@ -2651,36 +2673,36 @@ public abstract class World implements WorldView {
     }
 
     @Environment(EnvType.CLIENT)
-    public void addFireworksParticle(double var1, double var3, double var5, double var7, double var9, double var11, NbtCompound var13) {
+    public void addFireworksParticle(double d, double e, double f, double g, double h, double i, NbtCompound nbtCompound) {
     }
 
-    public void updateNeighborComparators(BlockPos var1, Block var2) {
-        for (Direction var4 : Direction__Plane.HORIZONTAL) {
-            BlockPos var5 = var1.offset(var4);
-            if (this.isChunkLoaded(var5)) {
-                BlockState var6 = this.getBlockState(var5);
-                if (Blocks.COMPARATOR.isSameDiode(var6.getBlock())) {
-                    var6.getBlock().neighborChanged(this, var5, var6, var2);
-                } else if (var6.getBlock().isSolid()) {
-                    var5 = var5.offset(var4);
-                    var6 = this.getBlockState(var5);
-                    if (Blocks.COMPARATOR.isSameDiode(var6.getBlock())) {
-                        var6.getBlock().neighborChanged(this, var5, var6, var2);
+    public void updateNeighborComparators(BlockPos blockPos, Block block) {
+        for (Direction direction : Direction.Plane.HORIZONTAL) {
+            BlockPos blockPos2 = blockPos.offset(direction);
+            if (this.isChunkLoaded(blockPos2)) {
+                BlockState blockState = this.getBlockState(blockPos2);
+                if (Blocks.COMPARATOR.isSameDiode(blockState.getBlock())) {
+                    blockState.getBlock().neighborChanged(this, blockPos2, blockState, block);
+                } else if (blockState.getBlock().isSolid()) {
+                    blockPos2 = blockPos2.offset(direction);
+                    blockState = this.getBlockState(blockPos2);
+                    if (Blocks.COMPARATOR.isSameDiode(blockState.getBlock())) {
+                        blockState.getBlock().neighborChanged(this, blockPos2, blockState, block);
                     }
                 }
             }
         }
     }
 
-    public LocalDifficulty getLocalDifficulty(BlockPos var1) {
-        long var2 = 0L;
-        float var4 = 0.0F;
-        if (this.isChunkLoaded(var1)) {
-            var4 = this.getMoonSize();
-            var2 = this.getChunk(var1).getInhabitedTime();
+    public LocalDifficulty getLocalDifficulty(BlockPos blockPos) {
+        long l = 0L;
+        float f = 0.0F;
+        if (this.isChunkLoaded(blockPos)) {
+            f = this.getMoonSize();
+            l = this.getChunk(blockPos).getInhabitedTime();
         }
 
-        return new LocalDifficulty(this.getDifficulty(), this.getTimeOfDay(), var2, var4);
+        return new LocalDifficulty(this.getDifficulty(), this.getTimeOfDay(), l, f);
     }
 
     public Difficulty getDifficulty() {
@@ -2691,12 +2713,12 @@ public abstract class World implements WorldView {
         return this.ambientDarkness;
     }
 
-    public void setAmbientDarkness(int var1) {
-        this.ambientDarkness = var1;
+    public void setAmbientDarkness(int i) {
+        this.ambientDarkness = i;
     }
 
-    public void setLightningCooldown(int var1) {
-        this.lightningCooldown = var1;
+    public void setLightningCooldown(int i) {
+        this.lightningCooldown = i;
     }
 
     @Environment(EnvType.CLIENT)
@@ -2716,12 +2738,12 @@ public abstract class World implements WorldView {
         return this.worldBorder;
     }
 
-    public boolean isSpawnChunk(int var1, int var2) {
-        BlockPos var3 = this.getSpawnPoint();
-        int var4 = var1 * 16 + 8 - var3.getX();
-        int var5 = var2 * 16 + 8 - var3.getZ();
-        short var6 = 128;
-        return var4 >= -var6 && var4 <= var6 && var5 >= -var6 && var5 <= var6;
+    public boolean isSpawnChunk(int i, int j) {
+        BlockPos blockPos = this.getSpawnPoint();
+        int k = i * 16 + 8 - blockPos.getX();
+        int l = j * 16 + 8 - blockPos.getZ();
+        int m = 128;
+        return k >= -m && k <= m && l >= -m && l <= m;
     }
 }
 

@@ -1,84 +1,103 @@
 package net.minecraft.inventory.menu;
 
+import net.fabricmc.api.EnvType;
+import net.fabricmc.api.Environment;
 import net.minecraft.entity.living.mob.passive.animal.HorseBaseEntity;
 import net.minecraft.entity.living.player.PlayerEntity;
 import net.minecraft.inventory.Inventory;
 import net.minecraft.inventory.slot.InventorySlot;
 import net.minecraft.item.ItemStack;
+import net.minecraft.item.Items;
 
 public class HorseMenu extends InventoryMenu {
     private Inventory inventory;
     private HorseBaseEntity horse;
 
-    public HorseMenu(Inventory var1, Inventory var2, HorseBaseEntity var3, PlayerEntity var4) {
-        this.inventory = var2;
-        this.horse = var3;
-        byte var5 = 3;
-        var2.onOpen(var4);
-        int var6 = (var5 - 4) * 18;
-        this.addSlot(new HorseMenu__76514197(this, var2, 0, 8, 18));
-        this.addSlot(new HorseMenu__16350459(this, var2, 1, 8, 36, var3));
-        if (var3.hasChest()) {
-            for (int var7 = 0; var7 < var5; var7++) {
-                for (int var8 = 0; var8 < 5; var8++) {
-                    this.addSlot(new InventorySlot(var2, 2 + var8 + var7 * 5, 80 + var8 * 18, 18 + var7 * 18));
+    public HorseMenu(Inventory inventory, Inventory inventory2, final HorseBaseEntity horseBaseEntity, PlayerEntity playerEntity) {
+        this.inventory = inventory2;
+        this.horse = horseBaseEntity;
+        int i = 3;
+        inventory2.onOpen(playerEntity);
+        int j = (i - 4) * 18;
+        this.addSlot(new InventorySlot(inventory2, 0, 8, 18) {
+            @Override
+            public boolean isItemAllowed(ItemStack itemStack) {
+                return super.isItemAllowed(itemStack) && itemStack.getItem() == Items.SADDLE && !this.hasItem();
+            }
+        });
+        this.addSlot(new InventorySlot(inventory2, 1, 8, 36) {
+            @Override
+            public boolean isItemAllowed(ItemStack itemStack) {
+                return super.isItemAllowed(itemStack) && horseBaseEntity.canHaveArmor() && HorseBaseEntity.isHorseArmor(itemStack.getItem());
+            }
+
+            @Environment(EnvType.CLIENT)
+            @Override
+            public boolean isActive() {
+                return horseBaseEntity.canHaveArmor();
+            }
+        });
+        if (horseBaseEntity.hasChest()) {
+            for (int k = 0; k < i; k++) {
+                for (int l = 0; l < 5; l++) {
+                    this.addSlot(new InventorySlot(inventory2, 2 + l + k * 5, 80 + l * 18, 18 + k * 18));
                 }
             }
         }
 
-        for (int var9 = 0; var9 < 3; var9++) {
-            for (int var11 = 0; var11 < 9; var11++) {
-                this.addSlot(new InventorySlot(var1, var11 + var9 * 9 + 9, 8 + var11 * 18, 102 + var9 * 18 + var6));
+        for (int m = 0; m < 3; m++) {
+            for (int n = 0; n < 9; n++) {
+                this.addSlot(new InventorySlot(inventory, n + m * 9 + 9, 8 + n * 18, 102 + m * 18 + j));
             }
         }
 
-        for (int var10 = 0; var10 < 9; var10++) {
-            this.addSlot(new InventorySlot(var1, var10, 8 + var10 * 18, 160 + var6));
+        for (int o = 0; o < 9; o++) {
+            this.addSlot(new InventorySlot(inventory, o, 8 + o * 18, 160 + j));
         }
     }
 
     @Override
-    public boolean isValid(PlayerEntity var1) {
-        return this.inventory.isValid(var1) && this.horse.isAlive() && this.horse.distanceTo(var1) < 8.0F;
+    public boolean isValid(PlayerEntity playerEntity) {
+        return this.inventory.isValid(playerEntity) && this.horse.isAlive() && this.horse.distanceTo(playerEntity) < 8.0F;
     }
 
     @Override
-    public ItemStack quickMoveItem(PlayerEntity var1, int var2) {
-        ItemStack var3 = null;
-        InventorySlot var4 = (InventorySlot)this.slots.get(var2);
-        if (var4 != null && var4.hasItem()) {
-            ItemStack var5 = var4.getItem();
-            var3 = var5.copy();
-            if (var2 < this.inventory.getSize()) {
-                if (!this.moveItem(var5, this.inventory.getSize(), this.slots.size(), true)) {
+    public ItemStack quickMoveItem(PlayerEntity playerEntity, int i) {
+        ItemStack itemStack = null;
+        InventorySlot inventorySlot = this.slots.get(i);
+        if (inventorySlot != null && inventorySlot.hasItem()) {
+            ItemStack itemStack2 = inventorySlot.getItem();
+            itemStack = itemStack2.copy();
+            if (i < this.inventory.getSize()) {
+                if (!this.moveItem(itemStack2, this.inventory.getSize(), this.slots.size(), true)) {
                     return null;
                 }
-            } else if (this.getSlot(1).isItemAllowed(var5) && !this.getSlot(1).hasItem()) {
-                if (!this.moveItem(var5, 1, 2, false)) {
+            } else if (this.getSlot(1).isItemAllowed(itemStack2) && !this.getSlot(1).hasItem()) {
+                if (!this.moveItem(itemStack2, 1, 2, false)) {
                     return null;
                 }
-            } else if (this.getSlot(0).isItemAllowed(var5)) {
-                if (!this.moveItem(var5, 0, 1, false)) {
+            } else if (this.getSlot(0).isItemAllowed(itemStack2)) {
+                if (!this.moveItem(itemStack2, 0, 1, false)) {
                     return null;
                 }
-            } else if (this.inventory.getSize() <= 2 || !this.moveItem(var5, 2, this.inventory.getSize(), false)) {
+            } else if (this.inventory.getSize() <= 2 || !this.moveItem(itemStack2, 2, this.inventory.getSize(), false)) {
                 return null;
             }
 
-            if (var5.size == 0) {
-                var4.setItem(null);
+            if (itemStack2.size == 0) {
+                inventorySlot.setItem(null);
             } else {
-                var4.markDirty();
+                inventorySlot.markDirty();
             }
         }
 
-        return var3;
+        return itemStack;
     }
 
     @Override
-    public void close(PlayerEntity var1) {
-        super.close(var1);
-        this.inventory.onClose(var1);
+    public void close(PlayerEntity playerEntity) {
+        super.close(playerEntity);
+        this.inventory.onClose(playerEntity);
     }
 }
 

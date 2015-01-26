@@ -15,8 +15,8 @@ public class GroundPathNavigation extends PathNavigation {
     protected WalkNodeEvaluator nodeEvaluator;
     private boolean avoidSunLight;
 
-    public GroundPathNavigation(MobEntity var1, World var2) {
-        super(var1, var2);
+    public GroundPathNavigation(MobEntity mobEntity, World world) {
+        super(mobEntity, world);
     }
 
     @Override
@@ -40,18 +40,18 @@ public class GroundPathNavigation extends PathNavigation {
 
     private int getSurfaceY() {
         if (this.mob.isInWater() && this.canFloat()) {
-            int var1 = (int)this.mob.getShape().minY;
-            Block var2 = this.world.getBlockState(new BlockPos(MathHelper.floor(this.mob.x), var1, MathHelper.floor(this.mob.z))).getBlock();
-            int var3 = 0;
+            int i = (int)this.mob.getShape().minY;
+            Block block = this.world.getBlockState(new BlockPos(MathHelper.floor(this.mob.x), i, MathHelper.floor(this.mob.z))).getBlock();
+            int j = 0;
 
-            while (var2 == Blocks.FLOWING_WATER || var2 == Blocks.WATER) {
-                var2 = this.world.getBlockState(new BlockPos(MathHelper.floor(this.mob.x), ++var1, MathHelper.floor(this.mob.z))).getBlock();
-                if (++var3 > 16) {
+            while (block == Blocks.FLOWING_WATER || block == Blocks.WATER) {
+                block = this.world.getBlockState(new BlockPos(MathHelper.floor(this.mob.x), ++i, MathHelper.floor(this.mob.z))).getBlock();
+                if (++j > 16) {
                     return (int)this.mob.getShape().minY;
                 }
             }
 
-            return var1;
+            return i;
         } else {
             return (int)(this.mob.getShape().minY + 0.5);
         }
@@ -65,10 +65,10 @@ public class GroundPathNavigation extends PathNavigation {
                 return;
             }
 
-            for (int var1 = 0; var1 < this.path.length(); var1++) {
-                PathNode var2 = this.path.getNode(var1);
-                if (this.world.hasSkyAccess(new BlockPos(var2.x, var2.y, var2.z))) {
-                    this.path.truncate(var1 - 1);
+            for (int i = 0; i < this.path.length(); i++) {
+                PathNode pathNode = this.path.getNode(i);
+                if (this.world.hasSkyAccess(new BlockPos(pathNode.x, pathNode.y, pathNode.z))) {
+                    this.path.truncate(i - 1);
                     return;
                 }
             }
@@ -76,60 +76,60 @@ public class GroundPathNavigation extends PathNavigation {
     }
 
     @Override
-    protected boolean canMoveDirectly(Vec3d var1, Vec3d var2, int var3, int var4, int var5) {
-        int var6 = MathHelper.floor(var1.x);
-        int var7 = MathHelper.floor(var1.z);
-        double var8 = var2.x - var1.x;
-        double var10 = var2.z - var1.z;
-        double var12 = var8 * var8 + var10 * var10;
-        if (var12 < 1.0E-8) {
+    protected boolean canMoveDirectly(Vec3d vec3d, Vec3d vec3d2, int i, int j, int k) {
+        int l = MathHelper.floor(vec3d.x);
+        int m = MathHelper.floor(vec3d.z);
+        double d = vec3d2.x - vec3d.x;
+        double e = vec3d2.z - vec3d.z;
+        double f = d * d + e * e;
+        if (f < 1.0E-8) {
             return false;
         }
 
-        double var14 = 1.0 / Math.sqrt(var12);
-        var8 *= var14;
-        var10 *= var14;
-        var3 += 2;
-        var5 += 2;
-        if (!this.canWalkOn(var6, (int)var1.y, var7, var3, var4, var5, var1, var8, var10)) {
+        double g = 1.0 / Math.sqrt(f);
+        d *= g;
+        e *= g;
+        i += 2;
+        k += 2;
+        if (!this.canWalkOn(l, (int)vec3d.y, m, i, j, k, vec3d, d, e)) {
             return false;
         }
 
-        var3 -= 2;
-        var5 -= 2;
-        double var16 = 1.0 / Math.abs(var8);
-        double var18 = 1.0 / Math.abs(var10);
-        double var20 = var6 * 1 - var1.x;
-        double var22 = var7 * 1 - var1.z;
-        if (var8 >= 0.0) {
-            var20++;
+        i -= 2;
+        k -= 2;
+        double h = 1.0 / Math.abs(d);
+        double n = 1.0 / Math.abs(e);
+        double o = l * 1 - vec3d.x;
+        double p = m * 1 - vec3d.z;
+        if (d >= 0.0) {
+            o++;
         }
 
-        if (var10 >= 0.0) {
-            var22++;
+        if (e >= 0.0) {
+            p++;
         }
 
-        var20 /= var8;
-        var22 /= var10;
-        int var24 = var8 < 0.0 ? -1 : 1;
-        int var25 = var10 < 0.0 ? -1 : 1;
-        int var26 = MathHelper.floor(var2.x);
-        int var27 = MathHelper.floor(var2.z);
-        int var28 = var26 - var6;
-        int var29 = var27 - var7;
+        o /= d;
+        p /= e;
+        int q = d < 0.0 ? -1 : 1;
+        int r = e < 0.0 ? -1 : 1;
+        int s = MathHelper.floor(vec3d2.x);
+        int t = MathHelper.floor(vec3d2.z);
+        int u = s - l;
+        int v = t - m;
 
-        while (var28 * var24 > 0 || var29 * var25 > 0) {
-            if (var20 < var22) {
-                var20 += var16;
-                var6 += var24;
-                var28 = var26 - var6;
+        while (u * q > 0 || v * r > 0) {
+            if (o < p) {
+                o += h;
+                l += q;
+                u = s - l;
             } else {
-                var22 += var18;
-                var7 += var25;
-                var29 = var27 - var7;
+                p += n;
+                m += r;
+                v = t - m;
             }
 
-            if (!this.canWalkOn(var6, (int)var1.y, var7, var3, var4, var5, var1, var8, var10)) {
+            if (!this.canWalkOn(l, (int)vec3d.y, m, i, j, k, vec3d, d, e)) {
                 return false;
             }
         }
@@ -137,29 +137,29 @@ public class GroundPathNavigation extends PathNavigation {
         return true;
     }
 
-    private boolean canWalkOn(int var1, int var2, int var3, int var4, int var5, int var6, Vec3d var7, double var8, double var10) {
-        int var12 = var1 - var4 / 2;
-        int var13 = var3 - var6 / 2;
-        if (!this.canWalkAbove(var12, var2, var13, var4, var5, var6, var7, var8, var10)) {
+    private boolean canWalkOn(int i, int j, int k, int l, int m, int n, Vec3d vec3d, double d, double e) {
+        int o = i - l / 2;
+        int p = k - n / 2;
+        if (!this.canWalkAbove(o, j, p, l, m, n, vec3d, d, e)) {
             return false;
         }
 
-        for (int var14 = var12; var14 < var12 + var4; var14++) {
-            for (int var15 = var13; var15 < var13 + var6; var15++) {
-                double var16 = var14 + 0.5 - var7.x;
-                double var18 = var15 + 0.5 - var7.z;
-                if (!(var16 * var8 + var18 * var10 < 0.0)) {
-                    Block var20 = this.world.getBlockState(new BlockPos(var14, var2 - 1, var15)).getBlock();
-                    Material var21 = var20.getMaterial();
-                    if (var21 == Material.AIR) {
+        for (int q = o; q < o + l; q++) {
+            for (int r = p; r < p + n; r++) {
+                double f = q + 0.5 - vec3d.x;
+                double g = r + 0.5 - vec3d.z;
+                if (!(f * d + g * e < 0.0)) {
+                    Block block = this.world.getBlockState(new BlockPos(q, j - 1, r)).getBlock();
+                    Material material = block.getMaterial();
+                    if (material == Material.AIR) {
                         return false;
                     }
 
-                    if (var21 == Material.WATER && !this.mob.isInWater()) {
+                    if (material == Material.WATER && !this.mob.isInWater()) {
                         return false;
                     }
 
-                    if (var21 == Material.LAVA) {
+                    if (material == Material.LAVA) {
                         return false;
                     }
                 }
@@ -169,13 +169,13 @@ public class GroundPathNavigation extends PathNavigation {
         return true;
     }
 
-    private boolean canWalkAbove(int var1, int var2, int var3, int var4, int var5, int var6, Vec3d var7, double var8, double var10) {
-        for (BlockPos var13 : BlockPos.iterateRegion(new BlockPos(var1, var2, var3), new BlockPos(var1 + var4 - 1, var2 + var5 - 1, var3 + var6 - 1))) {
-            double var14 = var13.getX() + 0.5 - var7.x;
-            double var16 = var13.getZ() + 0.5 - var7.z;
-            if (!(var14 * var8 + var16 * var10 < 0.0)) {
-                Block var18 = this.world.getBlockState(var13).getBlock();
-                if (!var18.canWalkThrough(this.world, var13)) {
+    private boolean canWalkAbove(int i, int j, int k, int l, int m, int n, Vec3d vec3d, double d, double e) {
+        for (BlockPos blockPos : BlockPos.iterateRegion(new BlockPos(i, j, k), new BlockPos(i + l - 1, j + m - 1, k + n - 1))) {
+            double f = blockPos.getX() + 0.5 - vec3d.x;
+            double g = blockPos.getZ() + 0.5 - vec3d.z;
+            if (!(f * d + g * e < 0.0)) {
+                Block block = this.world.getBlockState(blockPos).getBlock();
+                if (!block.canWalkThrough(this.world, blockPos)) {
                     return false;
                 }
             }
@@ -184,36 +184,36 @@ public class GroundPathNavigation extends PathNavigation {
         return true;
     }
 
-    public void setCanSwim(boolean var1) {
-        this.nodeEvaluator.setCanSwim(var1);
+    public void setCanSwim(boolean bl) {
+        this.nodeEvaluator.setCanSwim(bl);
     }
 
     public boolean canSwim() {
         return this.nodeEvaluator.canSwim();
     }
 
-    public void setCanOpenDoors(boolean var1) {
-        this.nodeEvaluator.setCanOpenDoors(var1);
+    public void setCanOpenDoors(boolean bl) {
+        this.nodeEvaluator.setCanOpenDoors(bl);
     }
 
-    public void setCanPassThroughDoors(boolean var1) {
-        this.nodeEvaluator.setCanPassThroughDoors(var1);
+    public void setCanPassThroughDoors(boolean bl) {
+        this.nodeEvaluator.setCanPassThroughDoors(bl);
     }
 
     public boolean canPassThroughDoors() {
         return this.nodeEvaluator.canPassThroughDoors();
     }
 
-    public void setCanFloat(boolean var1) {
-        this.nodeEvaluator.setCanFloat(var1);
+    public void setCanFloat(boolean bl) {
+        this.nodeEvaluator.setCanFloat(bl);
     }
 
     public boolean canFloat() {
         return this.nodeEvaluator.canFloat();
     }
 
-    public void setAvoidSunLight(boolean var1) {
-        this.avoidSunLight = var1;
+    public void setAvoidSunLight(boolean bl) {
+        this.avoidSunLight = bl;
     }
 }
 

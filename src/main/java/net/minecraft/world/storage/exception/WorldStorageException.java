@@ -5,8 +5,8 @@ import net.fabricmc.api.Environment;
 
 @Environment(EnvType.CLIENT)
 public class WorldStorageException extends Exception {
-    public WorldStorageException(String var1) {
-        super(var1);
+    public WorldStorageException(String string) {
+        super(string);
     }
 }
 

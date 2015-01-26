@@ -10,40 +10,39 @@ import net.minecraft.item.Item;
 import net.minecraft.item.ItemStack;
 import net.minecraft.util.math.BlockPos;
 import net.minecraft.util.math.Direction;
-import net.minecraft.util.math.Direction__Axis;
 import net.minecraft.world.World;
 
 public class HayBlock extends AxisBlock {
     public HayBlock() {
         super(Material.GRASS, MapColor.YELLOW);
-        this.setDefaultState(this.stateDefinition.any().set(AXIS, Direction__Axis.Y));
+        this.setDefaultState(this.stateDefinition.any().set(AXIS, Direction.Axis.Y));
         this.setCreativeModeTab(CreativeModeTab.BUILDING_BLOCKS);
     }
 
     @Override
-    public BlockState getStateFromMetadata(int var1) {
-        Direction__Axis var2 = Direction__Axis.Y;
-        int var3 = var1 & 12;
-        if (var3 == 4) {
-            var2 = Direction__Axis.X;
-        } else if (var3 == 8) {
-            var2 = Direction__Axis.Z;
+    public BlockState getStateFromMetadata(int i) {
+        Direction.Axis axis = Direction.Axis.Y;
+        int j = i & 12;
+        if (j == 4) {
+            axis = Direction.Axis.X;
+        } else if (j == 8) {
+            axis = Direction.Axis.Z;
         }
 
-        return this.defaultState().set(AXIS, var2);
+        return this.defaultState().set(AXIS, axis);
     }
 
     @Override
-    public int getMetadataFromState(BlockState var1) {
-        byte var2 = 0;
-        Direction__Axis var3 = (Direction__Axis)var1.get(AXIS);
-        if (var3 == Direction__Axis.X) {
-            var2 |= 4;
-        } else if (var3 == Direction__Axis.Z) {
-            var2 |= 8;
+    public int getMetadataFromState(BlockState blockState) {
+        int i = 0;
+        Direction.Axis axis = blockState.get(AXIS);
+        if (axis == Direction.Axis.X) {
+            i |= 4;
+        } else if (axis == Direction.Axis.Z) {
+            i |= 8;
         }
 
-        return var2;
+        return i;
     }
 
     @Override
@@ -52,13 +51,13 @@ public class HayBlock extends AxisBlock {
     }
 
     @Override
-    protected ItemStack getSilkTouchDrop(BlockState var1) {
+    protected ItemStack getSilkTouchDrop(BlockState blockState) {
         return new ItemStack(Item.byBlock(this), 1, 0);
     }
 
     @Override
-    public BlockState getPlacementState(World var1, BlockPos var2, Direction var3, float var4, float var5, float var6, int var7, LivingEntity var8) {
-        return super.getPlacementState(var1, var2, var3, var4, var5, var6, var7, var8).set(AXIS, var3.getAxis());
+    public BlockState getPlacementState(World world, BlockPos blockPos, Direction direction, float f, float g, float h, int i, LivingEntity livingEntity) {
+        return super.getPlacementState(world, blockPos, direction, f, g, h, i, livingEntity).set(AXIS, direction.getAxis());
     }
 }
 

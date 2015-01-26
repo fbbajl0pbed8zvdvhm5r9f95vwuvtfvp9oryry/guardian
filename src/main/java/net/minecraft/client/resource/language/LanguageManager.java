@@ -4,7 +4,6 @@ import com.google.common.collect.Lists;
 import com.google.common.collect.Maps;
 import com.google.common.collect.Sets;
 import java.io.IOException;
-import java.util.ArrayList;
 import java.util.List;
 import java.util.Map;
 import java.util.SortedSet;
@@ -24,43 +23,43 @@ public class LanguageManager implements ResourceReloadListener {
     private final ResourceMetadataSerializerRegistry metadataSerializers;
     private String currentCode;
     protected static final Locale LOCALE = new Locale();
-    private Map languages = Maps.newHashMap();
+    private Map<String, Language> languages = Maps.newHashMap();
 
-    public LanguageManager(ResourceMetadataSerializerRegistry var1, String var2) {
-        this.metadataSerializers = var1;
-        this.currentCode = var2;
+    public LanguageManager(ResourceMetadataSerializerRegistry resourceMetadataSerializerRegistry, String string) {
+        this.metadataSerializers = resourceMetadataSerializerRegistry;
+        this.currentCode = string;
         I18n.setLocale(LOCALE);
     }
 
-    public void reload(List var1) {
+    public void reload(List<ResourcePack> list) {
         this.languages.clear();
 
-        for (ResourcePack var3 : var1) {
+        for (ResourcePack resourcePack : list) {
             try {
-                LanguageMetadata var4 = (LanguageMetadata)var3.getMetadataSection(this.metadataSerializers, "language");
-                if (var4 != null) {
-                    for (Language var6 : var4.getLanguages()) {
-                        if (!this.languages.containsKey(var6.getCode())) {
-                            this.languages.put(var6.getCode(), var6);
+                LanguageMetadata languageMetadata = resourcePack.getMetadataSection(this.metadataSerializers, "language");
+                if (languageMetadata != null) {
+                    for (Language language : languageMetadata.getLanguages()) {
+                        if (!this.languages.containsKey(language.getCode())) {
+                            this.languages.put(language.getCode(), language);
                         }
                     }
                 }
-            } catch (RuntimeException var7) {
-                LOGGER.warn("Unable to parse metadata section of resourcepack: " + var3.getName(), var7);
-            } catch (IOException var8) {
-                LOGGER.warn("Unable to parse metadata section of resourcepack: " + var3.getName(), var8);
+            } catch (RuntimeException runtimeException) {
+                LOGGER.warn("Unable to parse metadata section of resourcepack: " + resourcePack.getName(), runtimeException);
+            } catch (IOException iOException) {
+                LOGGER.warn("Unable to parse metadata section of resourcepack: " + resourcePack.getName(), iOException);
             }
         }
     }
 
     @Override
-    public void reload(ResourceManager var1) {
-        ArrayList var2 = Lists.newArrayList("en_US");
+    public void reload(ResourceManager resourceManager) {
+        List<String> list = Lists.newArrayList("en_US");
         if (!"en_US".equals(this.currentCode)) {
-            var2.add(this.currentCode);
+            list.add(this.currentCode);
         }
 
-        LOCALE.load(var1, var2);
+        LOCALE.load(resourceManager, list);
         net.minecraft.locale.Language.setTranslations(LOCALE.translations);
     }
 
@@ -72,15 +71,15 @@ public class LanguageManager implements ResourceReloadListener {
         return this.getLanguage() != null && this.getLanguage().isBidirectional();
     }
 
-    public void setLanguage(Language var1) {
-        this.currentCode = var1.getCode();
+    public void setLanguage(Language language) {
+        this.currentCode = language.getCode();
     }
 
     public Language getLanguage() {
-        return this.languages.containsKey(this.currentCode) ? (Language)this.languages.get(this.currentCode) : (Language)this.languages.get("en_US");
+        return this.languages.containsKey(this.currentCode) ? this.languages.get(this.currentCode) : this.languages.get("en_US");
     }
 
-    public SortedSet getLanguages() {
+    public SortedSet<Language> getLanguages() {
         return Sets.newTreeSet(this.languages.values());
     }
 }

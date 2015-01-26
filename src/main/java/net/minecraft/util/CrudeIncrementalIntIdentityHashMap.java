@@ -7,31 +7,31 @@ import java.util.IdentityHashMap;
 import java.util.Iterator;
 import java.util.List;
 
-public class CrudeIncrementalIntIdentityHashMap implements IdObjectIterable {
-    private final IdentityHashMap ids = new IdentityHashMap(512);
-    private final List values = Lists.newArrayList();
+public class CrudeIncrementalIntIdentityHashMap<T> implements IdObjectIterable<T> {
+    private final IdentityHashMap<T, Integer> ids = new IdentityHashMap<>(512);
+    private final List<T> values = Lists.newArrayList();
 
-    public void put(Object var1, int var2) {
-        this.ids.put(var1, var2);
+    public void put(T object, int i) {
+        this.ids.put(object, i);
 
-        while (this.values.size() <= var2) {
+        while (this.values.size() <= i) {
             this.values.add(null);
         }
 
-        this.values.set(var2, var1);
+        this.values.set(i, object);
     }
 
-    public int getId(Object var1) {
-        Integer var2 = (Integer)this.ids.get(var1);
-        return var2 == null ? -1 : var2;
+    public int getId(T object) {
+        Integer integer = this.ids.get(object);
+        return integer == null ? -1 : integer;
     }
 
-    public final Object get(int var1) {
-        return var1 >= 0 && var1 < this.values.size() ? this.values.get(var1) : null;
+    public final T get(int i) {
+        return i >= 0 && i < this.values.size() ? this.values.get(i) : null;
     }
 
     @Override
-    public Iterator iterator() {
+    public Iterator<T> iterator() {
         return Iterators.filter(this.values.iterator(), Predicates.notNull());
     }
 }

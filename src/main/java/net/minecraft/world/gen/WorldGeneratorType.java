@@ -19,16 +19,16 @@ public class WorldGeneratorType {
     private boolean versioned;
     private boolean info;
 
-    private WorldGeneratorType(int var1, String var2) {
-        this(var1, var2, 0);
+    private WorldGeneratorType(int i, String string) {
+        this(i, string, 0);
     }
 
-    private WorldGeneratorType(int var1, String var2, int var3) {
-        this.key = var2;
-        this.version = var3;
+    private WorldGeneratorType(int i, String string, int j) {
+        this.key = string;
+        this.version = j;
         this.visible = true;
-        this.id = var1;
-        BY_ID[var1] = this;
+        this.id = i;
+        BY_ID[i] = this;
     }
 
     public String getKey() {
@@ -49,12 +49,12 @@ public class WorldGeneratorType {
         return this.version;
     }
 
-    public WorldGeneratorType getTypeForVersion(int var1) {
-        return this == DEFAULT && var1 == 0 ? DEFAULT_1_1 : this;
+    public WorldGeneratorType getTypeForVersion(int i) {
+        return this == DEFAULT && i == 0 ? DEFAULT_1_1 : this;
     }
 
-    private WorldGeneratorType setVisible(boolean var1) {
-        this.visible = var1;
+    private WorldGeneratorType setVisible(boolean bl) {
+        this.visible = bl;
         return this;
     }
 
@@ -72,10 +72,10 @@ public class WorldGeneratorType {
         return this.versioned;
     }
 
-    public static WorldGeneratorType byKey(String var0) {
-        for (int var1 = 0; var1 < BY_ID.length; var1++) {
-            if (BY_ID[var1] != null && BY_ID[var1].key.equalsIgnoreCase(var0)) {
-                return BY_ID[var1];
+    public static WorldGeneratorType byKey(String string) {
+        for (int i = 0; i < BY_ID.length; i++) {
+            if (BY_ID[i] != null && BY_ID[i].key.equalsIgnoreCase(string)) {
+                return BY_ID[i];
             }
         }
 

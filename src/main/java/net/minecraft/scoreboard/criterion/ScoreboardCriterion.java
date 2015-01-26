@@ -3,10 +3,11 @@ package net.minecraft.scoreboard.criterion;
 import com.google.common.collect.Maps;
 import java.util.List;
 import java.util.Map;
+import net.minecraft.entity.living.player.PlayerEntity;
 import net.minecraft.text.Formatting;
 
 public interface ScoreboardCriterion {
-    Map BY_NAME = Maps.newHashMap();
+    Map<String, ScoreboardCriterion> BY_NAME = Maps.newHashMap();
     ScoreboardCriterion DUMMY = new GenericCriterion("dummy");
     ScoreboardCriterion TRIGGER = new GenericCriterion("trigger");
     ScoreboardCriterion DEATH_COUNT = new GenericCriterion("deathCount");
@@ -52,10 +53,37 @@ public interface ScoreboardCriterion {
 
     String getName();
 
-    int countScore(List list);
+    int countScore(List<PlayerEntity> list);
 
     boolean isReadOnly();
 
-    ScoreboardCriterion__RenderType getRenderType();
+    ScoreboardCriterion.RenderType getRenderType();
+
+    enum RenderType {
+        INTEGER("integer"),
+        HEARTS("hearts");
+
+        private static final Map<String, ScoreboardCriterion.RenderType> BY_KEY = Maps.newHashMap();
+        private final String key;
+
+        RenderType(String string) {
+            this.key = string;
+        }
+
+        public String getKey() {
+            return this.key;
+        }
+
+        public static ScoreboardCriterion.RenderType byKey(String string) {
+            ScoreboardCriterion.RenderType renderType = BY_KEY.get(string);
+            return renderType == null ? INTEGER : renderType;
+        }
+
+        static {
+            for (ScoreboardCriterion.RenderType renderType : values()) {
+                BY_KEY.put(renderType.getKey(), renderType);
+            }
+        }
+    }
 }
 

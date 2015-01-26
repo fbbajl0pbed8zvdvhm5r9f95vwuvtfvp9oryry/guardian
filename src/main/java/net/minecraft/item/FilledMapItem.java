@@ -2,6 +2,7 @@ package net.minecraft.item;
 
 import com.google.common.collect.HashMultiset;
 import com.google.common.collect.Iterables;
+import com.google.common.collect.Multiset;
 import com.google.common.collect.Multisets;
 import java.util.List;
 import net.fabricmc.api.EnvType;
@@ -9,21 +10,17 @@ import net.fabricmc.api.Environment;
 import net.minecraft.block.Block;
 import net.minecraft.block.Blocks;
 import net.minecraft.block.DirtBlock;
-import net.minecraft.block.DirtBlock__Variant;
 import net.minecraft.block.StoneBlock;
-import net.minecraft.block.StoneBlock__Variant;
 import net.minecraft.block.material.MapColor;
 import net.minecraft.block.state.BlockState;
 import net.minecraft.entity.Entity;
 import net.minecraft.entity.living.player.PlayerEntity;
 import net.minecraft.network.packet.Packet;
 import net.minecraft.util.math.BlockPos;
-import net.minecraft.util.math.BlockPos__Mutable;
 import net.minecraft.util.math.MathHelper;
 import net.minecraft.world.World;
 import net.minecraft.world.chunk.WorldChunk;
 import net.minecraft.world.map.SavedMapData;
-import net.minecraft.world.map.SavedMapData__Holder;
 
 public class FilledMapItem extends NetworkSyncedItem {
     protected FilledMapItem() {
@@ -31,140 +28,142 @@ public class FilledMapItem extends NetworkSyncedItem {
     }
 
     @Environment(EnvType.CLIENT)
-    public static SavedMapData getMapData(int var0, World var1) {
-        String var2 = "map_" + var0;
-        SavedMapData var3 = (SavedMapData)var1.loadSavedData(SavedMapData.class, var2);
-        if (var3 == null) {
-            var3 = new SavedMapData(var2);
-            var1.setSavedData(var2, var3);
+    public static SavedMapData getMapData(int i, World world) {
+        String string = "map_" + i;
+        SavedMapData savedMapData = (SavedMapData)world.loadSavedData(SavedMapData.class, string);
+        if (savedMapData == null) {
+            savedMapData = new SavedMapData(string);
+            world.setSavedData(string, savedMapData);
         }
 
-        return var3;
+        return savedMapData;
     }
 
-    public SavedMapData getSavedMapData(ItemStack var1, World var2) {
-        String var3 = "map_" + var1.getMetadata();
-        SavedMapData var4 = (SavedMapData)var2.loadSavedData(SavedMapData.class, var3);
-        if (var4 == null && !var2.isClient) {
-            var1.setDamage(var2.getSavedDataCount("map"));
-            var3 = "map_" + var1.getMetadata();
-            var4 = new SavedMapData(var3);
-            var4.scale = 3;
-            var4.updateCenter(var2.getData().getSpawnX(), var2.getData().getSpawnZ(), var4.scale);
-            var4.dimension = (byte)var2.dimension.getId();
-            var4.markDirty();
-            var2.setSavedData(var3, var4);
+    public SavedMapData getSavedMapData(ItemStack itemStack, World world) {
+        String string = "map_" + itemStack.getMetadata();
+        SavedMapData savedMapData = (SavedMapData)world.loadSavedData(SavedMapData.class, string);
+        if (savedMapData == null && !world.isClient) {
+            itemStack.setDamage(world.getSavedDataCount("map"));
+            string = "map_" + itemStack.getMetadata();
+            savedMapData = new SavedMapData(string);
+            savedMapData.scale = 3;
+            savedMapData.updateCenter(world.getData().getSpawnX(), world.getData().getSpawnZ(), savedMapData.scale);
+            savedMapData.dimension = (byte)world.dimension.getId();
+            savedMapData.markDirty();
+            world.setSavedData(string, savedMapData);
         }
 
-        return var4;
+        return savedMapData;
     }
 
-    public void update(World var1, Entity var2, SavedMapData var3) {
-        if (var1.dimension.getId() == var3.dimension && var2 instanceof PlayerEntity) {
-            int var4 = 1 << var3.scale;
-            int var5 = var3.centerX;
-            int var6 = var3.centerZ;
-            int var7 = MathHelper.floor(var2.x - var5) / var4 + 64;
-            int var8 = MathHelper.floor(var2.z - var6) / var4 + 64;
-            int var9 = 128 / var4;
-            if (var1.dimension.hasNoSky()) {
-                var9 /= 2;
+    public void update(World world, Entity entity, SavedMapData savedMapData) {
+        if (world.dimension.getId() == savedMapData.dimension && entity instanceof PlayerEntity) {
+            int i = 1 << savedMapData.scale;
+            int j = savedMapData.centerX;
+            int k = savedMapData.centerZ;
+            int l = MathHelper.floor(entity.x - j) / i + 64;
+            int m = MathHelper.floor(entity.z - k) / i + 64;
+            int n = 128 / i;
+            if (world.dimension.hasNoSky()) {
+                n /= 2;
             }
 
-            SavedMapData__Holder var10 = var3.addHolder((PlayerEntity)var2);
-            var10.step++;
-            boolean var11 = false;
+            SavedMapData.Holder holder = savedMapData.addHolder((PlayerEntity)entity);
+            holder.step++;
+            boolean bl = false;
 
-            for (int var12 = var7 - var9 + 1; var12 < var7 + var9; var12++) {
-                if ((var12 & 15) == (var10.step & 15) || var11) {
-                    var11 = false;
-                    double var13 = 0.0;
+            for (int o = l - n + 1; o < l + n; o++) {
+                if ((o & 15) == (holder.step & 15) || bl) {
+                    bl = false;
+                    double d = 0.0;
 
-                    for (int var15 = var8 - var9 - 1; var15 < var8 + var9; var15++) {
-                        if (var12 >= 0 && var15 >= -1 && var12 < 128 && var15 < 128) {
-                            int var16 = var12 - var7;
-                            int var17 = var15 - var8;
-                            boolean var18 = var16 * var16 + var17 * var17 > (var9 - 2) * (var9 - 2);
-                            int var19 = (var5 / var4 + var12 - 64) * var4;
-                            int var20 = (var6 / var4 + var15 - 64) * var4;
-                            HashMultiset var21 = HashMultiset.create();
-                            WorldChunk var22 = var1.getChunk(new BlockPos(var19, 0, var20));
-                            if (!var22.isEmpty()) {
-                                int var23 = var19 & 15;
-                                int var24 = var20 & 15;
-                                int var25 = 0;
-                                double var26 = 0.0;
-                                if (var1.dimension.hasNoSky()) {
-                                    int var28 = var19 + var20 * 231871;
-                                    var28 = var28 * var28 * 31287121 + var28 * 11;
-                                    if ((var28 >> 20 & 1) == 0) {
-                                        var21.add(Blocks.DIRT.getMapColor(Blocks.DIRT.defaultState().set(DirtBlock.VARIANT, DirtBlock__Variant.DIRT)), 10);
+                    for (int p = m - n - 1; p < m + n; p++) {
+                        if (o >= 0 && p >= -1 && o < 128 && p < 128) {
+                            int q = o - l;
+                            int r = p - m;
+                            boolean bl2 = q * q + r * r > (n - 2) * (n - 2);
+                            int s = (j / i + o - 64) * i;
+                            int t = (k / i + p - 64) * i;
+                            Multiset<MapColor> multiset = HashMultiset.create();
+                            WorldChunk worldChunk = world.getChunk(new BlockPos(s, 0, t));
+                            if (!worldChunk.isEmpty()) {
+                                int u = s & 15;
+                                int v = t & 15;
+                                int w = 0;
+                                double e = 0.0;
+                                if (world.dimension.hasNoSky()) {
+                                    int x = s + t * 231871;
+                                    x = x * x * 31287121 + x * 11;
+                                    if ((x >> 20 & 1) == 0) {
+                                        multiset.add(Blocks.DIRT.getMapColor(Blocks.DIRT.defaultState().set(DirtBlock.VARIANT, DirtBlock.Variant.DIRT)), 10);
                                     } else {
-                                        var21.add(Blocks.STONE.getMapColor(Blocks.STONE.defaultState().set(StoneBlock.VARIANT, StoneBlock__Variant.STONE)), 100);
+                                        multiset.add(
+                                            Blocks.STONE.getMapColor(Blocks.STONE.defaultState().set(StoneBlock.VARIANT, StoneBlock.Variant.STONE)), 100
+                                        );
                                     }
 
-                                    var26 = 100.0;
+                                    e = 100.0;
                                 } else {
-                                    BlockPos__Mutable var37 = new BlockPos__Mutable();
+                                    BlockPos.Mutable mutable = new BlockPos.Mutable();
 
-                                    for (int var29 = 0; var29 < var4; var29++) {
-                                        for (int var30 = 0; var30 < var4; var30++) {
-                                            int var31 = var22.getHeight(var29 + var23, var30 + var24) + 1;
-                                            BlockState var32 = Blocks.AIR.defaultState();
-                                            if (var31 > 1) {
+                                    for (int y = 0; y < i; y++) {
+                                        for (int z = 0; z < i; z++) {
+                                            int ab = worldChunk.getHeight(y + u, z + v) + 1;
+                                            BlockState blockState = Blocks.AIR.defaultState();
+                                            if (ab > 1) {
                                                 do {
-                                                    var32 = var22.getBlockState(var37.set(var29 + var23, --var31, var30 + var24));
-                                                } while (var32.getBlock().getMapColor(var32) == MapColor.AIR && var31 > 0);
+                                                    blockState = worldChunk.getBlockState(mutable.set(y + u, --ab, z + v));
+                                                } while (blockState.getBlock().getMapColor(blockState) == MapColor.AIR && ab > 0);
 
-                                                if (var31 > 0 && var32.getBlock().getMaterial().isLiquid()) {
-                                                    int var33 = var31 - 1;
+                                                if (ab > 0 && blockState.getBlock().getMaterial().isLiquid()) {
+                                                    int bb = ab - 1;
 
-                                                    Block var34;
+                                                    Block block;
                                                     do {
-                                                        var34 = var22.getBlock(var29 + var23, var33--, var30 + var24);
-                                                        var25++;
-                                                    } while (var33 > 0 && var34.getMaterial().isLiquid());
+                                                        block = worldChunk.getBlock(y + u, bb--, z + v);
+                                                        w++;
+                                                    } while (bb > 0 && block.getMaterial().isLiquid());
                                                 }
                                             }
 
-                                            var26 += (double)var31 / (var4 * var4);
-                                            var21.add(var32.getBlock().getMapColor(var32));
+                                            e += (double)ab / (i * i);
+                                            multiset.add(blockState.getBlock().getMapColor(blockState));
                                         }
                                     }
                                 }
 
-                                var25 /= var4 * var4;
-                                double var38 = (var26 - var13) * 4.0 / (var4 + 4) + ((var12 + var15 & 1) - 0.5) * 0.4;
-                                byte var40 = 1;
-                                if (var38 > 0.6) {
-                                    var40 = 2;
+                                w /= i * i;
+                                double f = (e - d) * 4.0 / (i + 4) + ((o + p & 1) - 0.5) * 0.4;
+                                int cb = 1;
+                                if (f > 0.6) {
+                                    cb = 2;
                                 }
 
-                                if (var38 < -0.6) {
-                                    var40 = 0;
+                                if (f < -0.6) {
+                                    cb = 0;
                                 }
 
-                                MapColor var41 = Iterables.getFirst(Multisets.copyHighestCountFirst(var21), MapColor.AIR);
-                                if (var41 == MapColor.WATER) {
-                                    var38 = var25 * 0.1 + (var12 + var15 & 1) * 0.2;
-                                    var40 = 1;
-                                    if (var38 < 0.5) {
-                                        var40 = 2;
+                                MapColor mapColor = Iterables.getFirst(Multisets.copyHighestCountFirst(multiset), MapColor.AIR);
+                                if (mapColor == MapColor.WATER) {
+                                    f = w * 0.1 + (o + p & 1) * 0.2;
+                                    cb = 1;
+                                    if (f < 0.5) {
+                                        cb = 2;
                                     }
 
-                                    if (var38 > 0.9) {
-                                        var40 = 0;
+                                    if (f > 0.9) {
+                                        cb = 0;
                                     }
                                 }
 
-                                var13 = var26;
-                                if (var15 >= 0 && var16 * var16 + var17 * var17 < var9 * var9 && (!var18 || (var12 + var15 & 1) != 0)) {
-                                    byte var42 = var3.colors[var12 + var15 * 128];
-                                    byte var43 = (byte)(var41.id * 4 + var40);
-                                    if (var42 != var43) {
-                                        var3.colors[var12 + var15 * 128] = var43;
-                                        var3.markDirty(var12, var15);
-                                        var11 = true;
+                                d = e;
+                                if (p >= 0 && q * q + r * r < n * n && (!bl2 || (o + p & 1) != 0)) {
+                                    byte b = savedMapData.colors[o + p * 128];
+                                    byte c = (byte)(mapColor.id * 4 + cb);
+                                    if (b != c) {
+                                        savedMapData.colors[o + p * 128] = c;
+                                        savedMapData.markDirty(o, p);
+                                        bl = true;
                                     }
                                 }
                             }
@@ -176,53 +175,53 @@ public class FilledMapItem extends NetworkSyncedItem {
     }
 
     @Override
-    public void tick(ItemStack var1, World var2, Entity var3, int var4, boolean var5) {
-        if (!var2.isClient) {
-            SavedMapData var6 = this.getSavedMapData(var1, var2);
-            if (var3 instanceof PlayerEntity) {
-                PlayerEntity var7 = (PlayerEntity)var3;
-                var6.tickHolder(var7, var1);
+    public void tick(ItemStack itemStack, World world, Entity entity, int i, boolean bl) {
+        if (!world.isClient) {
+            SavedMapData savedMapData = this.getSavedMapData(itemStack, world);
+            if (entity instanceof PlayerEntity) {
+                PlayerEntity playerEntity = (PlayerEntity)entity;
+                savedMapData.tickHolder(playerEntity, itemStack);
             }
 
-            if (var5) {
-                this.update(var2, var3, var6);
+            if (bl) {
+                this.update(world, entity, savedMapData);
             }
         }
     }
 
     @Override
-    public Packet getUpdatePacket(ItemStack var1, World var2, PlayerEntity var3) {
-        return this.getSavedMapData(var1, var2).createUpdatePacket(var1, var2, var3);
+    public Packet getUpdatePacket(ItemStack itemStack, World world, PlayerEntity playerEntity) {
+        return this.getSavedMapData(itemStack, world).createUpdatePacket(itemStack, world, playerEntity);
     }
 
     @Override
-    public void onResult(ItemStack var1, World var2, PlayerEntity var3) {
-        if (var1.hasNbt() && var1.getNbt().getBoolean("map_is_scaling")) {
-            SavedMapData var4 = Items.FILLED_MAP.getSavedMapData(var1, var2);
-            var1.setDamage(var2.getSavedDataCount("map"));
-            SavedMapData var5 = new SavedMapData("map_" + var1.getMetadata());
-            var5.scale = (byte)(var4.scale + 1);
-            if (var5.scale > 4) {
-                var5.scale = 4;
+    public void onResult(ItemStack itemStack, World world, PlayerEntity playerEntity) {
+        if (itemStack.hasNbt() && itemStack.getNbt().getBoolean("map_is_scaling")) {
+            SavedMapData savedMapData = Items.FILLED_MAP.getSavedMapData(itemStack, world);
+            itemStack.setDamage(world.getSavedDataCount("map"));
+            SavedMapData savedMapData2 = new SavedMapData("map_" + itemStack.getMetadata());
+            savedMapData2.scale = (byte)(savedMapData.scale + 1);
+            if (savedMapData2.scale > 4) {
+                savedMapData2.scale = 4;
             }
 
-            var5.updateCenter(var4.centerX, var4.centerZ, var5.scale);
-            var5.dimension = var4.dimension;
-            var5.markDirty();
-            var2.setSavedData("map_" + var1.getMetadata(), var5);
+            savedMapData2.updateCenter(savedMapData.centerX, savedMapData.centerZ, savedMapData2.scale);
+            savedMapData2.dimension = savedMapData.dimension;
+            savedMapData2.markDirty();
+            world.setSavedData("map_" + itemStack.getMetadata(), savedMapData2);
         }
     }
 
     @Environment(EnvType.CLIENT)
     @Override
-    public void addHoverText(ItemStack var1, PlayerEntity var2, List var3, boolean var4) {
-        SavedMapData var5 = this.getSavedMapData(var1, var2.world);
-        if (var4) {
-            if (var5 == null) {
-                var3.add("Unknown map");
+    public void addHoverText(ItemStack itemStack, PlayerEntity playerEntity, List<String> list, boolean bl) {
+        SavedMapData savedMapData = this.getSavedMapData(itemStack, playerEntity.world);
+        if (bl) {
+            if (savedMapData == null) {
+                list.add("Unknown map");
             } else {
-                var3.add("Scaling at 1:" + (1 << var5.scale));
-                var3.add("(Level " + var5.scale + "/" + 4 + ")");
+                list.add("Scaling at 1:" + (1 << savedMapData.scale));
+                list.add("(Level " + savedMapData.scale + "/" + 4 + ")");
             }
         }
     }

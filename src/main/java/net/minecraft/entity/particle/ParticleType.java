@@ -2,7 +2,7 @@ package net.minecraft.entity.particle;
 
 import com.google.common.collect.Lists;
 import com.google.common.collect.Maps;
-import java.util.ArrayList;
+import java.util.List;
 import java.util.Map;
 
 public enum ParticleType {
@@ -53,18 +53,18 @@ public enum ParticleType {
     private final int id;
     private final boolean ignoreDistance;
     private final int parameterCount;
-    private static final Map BY_ID = Maps.newHashMap();
+    private static final Map<Integer, ParticleType> BY_ID = Maps.newHashMap();
     private static final String[] BASIC_TYPES;
 
-    ParticleType(String var3, int var4, boolean var5, int var6) {
-        this.key = var3;
-        this.id = var4;
-        this.ignoreDistance = var5;
-        this.parameterCount = var6;
+    ParticleType(String string, int i, boolean bl, int j) {
+        this.key = string;
+        this.id = i;
+        this.ignoreDistance = bl;
+        this.parameterCount = j;
     }
 
-    ParticleType(String var3, int var4, boolean var5) {
-        this(var3, var4, var5, 0);
+    ParticleType(String string, int i, boolean bl) {
+        this(string, i, bl, 0);
     }
 
     public static String[] getBasicTypes() {
@@ -91,21 +91,21 @@ public enum ParticleType {
         return this.parameterCount > 0;
     }
 
-    public static ParticleType byId(int var0) {
-        return (ParticleType)BY_ID.get(var0);
+    public static ParticleType byId(int i) {
+        return BY_ID.get(i);
     }
 
     static {
-        ArrayList var0 = Lists.newArrayList();
+        List<String> list = Lists.newArrayList();
 
-        for (ParticleType var4 : values()) {
-            BY_ID.put(var4.getId(), var4);
-            if (!var4.getKey().endsWith("_")) {
-                var0.add(var4.getKey());
+        for (ParticleType particleType : values()) {
+            BY_ID.put(particleType.getId(), particleType);
+            if (!particleType.getKey().endsWith("_")) {
+                list.add(particleType.getKey());
             }
         }
 
-        BASIC_TYPES = var0.toArray(new String[var0.size()]);
+        BASIC_TYPES = list.toArray(new String[list.size()]);
     }
 }
 

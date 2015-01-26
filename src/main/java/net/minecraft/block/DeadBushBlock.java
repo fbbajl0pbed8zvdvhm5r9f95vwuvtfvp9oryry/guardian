@@ -16,37 +16,37 @@ import net.minecraft.world.World;
 public class DeadBushBlock extends PlantBlock {
     protected DeadBushBlock() {
         super(Material.REPLACEABLE_PLANT);
-        float var1 = 0.4F;
-        this.setShape(0.5F - var1, 0.0F, 0.5F - var1, 0.5F + var1, 0.8F, 0.5F + var1);
+        float f = 0.4F;
+        this.setShape(0.5F - f, 0.0F, 0.5F - f, 0.5F + f, 0.8F, 0.5F + f);
     }
 
     @Override
-    public MapColor getMapColor(BlockState var1) {
+    public MapColor getMapColor(BlockState blockState) {
         return MapColor.WOOD;
     }
 
     @Override
-    protected boolean canBePlacedOn(Block var1) {
-        return var1 == Blocks.SAND || var1 == Blocks.HARDENED_CLAY || var1 == Blocks.STAINED_HARDENED_CLAY || var1 == Blocks.DIRT;
+    protected boolean canBePlacedOn(Block block) {
+        return block == Blocks.SAND || block == Blocks.HARDENED_CLAY || block == Blocks.STAINED_HARDENED_CLAY || block == Blocks.DIRT;
     }
 
     @Override
-    public boolean canBeReplaced(World var1, BlockPos var2) {
+    public boolean canBeReplaced(World world, BlockPos blockPos) {
         return true;
     }
 
     @Override
-    public Item getDropItem(BlockState var1, Random var2, int var3) {
+    public Item getDropItem(BlockState blockState, Random random, int i) {
         return null;
     }
 
     @Override
-    public void afterMinedByPlayer(World var1, PlayerEntity var2, BlockPos var3, BlockState var4, BlockEntity var5) {
-        if (!var1.isClient && var2.getItemInHand() != null && var2.getItemInHand().getItem() == Items.SHEARS) {
-            var2.incrementStat(Stats.BLOCKS_MINED[Block.getId(this)]);
-            dropItem(var1, var3, new ItemStack(Blocks.DEADBUSH, 1, 0));
+    public void afterMinedByPlayer(World world, PlayerEntity playerEntity, BlockPos blockPos, BlockState blockState, BlockEntity blockEntity) {
+        if (!world.isClient && playerEntity.getItemInHand() != null && playerEntity.getItemInHand().getItem() == Items.SHEARS) {
+            playerEntity.incrementStat(Stats.BLOCKS_MINED[Block.getId(this)]);
+            dropItem(world, blockPos, new ItemStack(Blocks.DEADBUSH, 1, 0));
         } else {
-            super.afterMinedByPlayer(var1, var2, var3, var4, var5);
+            super.afterMinedByPlayer(world, playerEntity, blockPos, blockState, blockEntity);
         }
     }
 }

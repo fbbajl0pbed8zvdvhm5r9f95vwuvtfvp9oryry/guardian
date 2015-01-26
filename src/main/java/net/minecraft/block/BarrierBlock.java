@@ -33,7 +33,7 @@ public class BarrierBlock extends Block {
     }
 
     @Override
-    public void dropItems(World var1, BlockPos var2, BlockState var3, float var4, int var5) {
+    public void dropItems(World world, BlockPos blockPos, BlockState blockState, float f, int i) {
     }
 }
 

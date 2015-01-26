@@ -9,17 +9,17 @@ public class RevengeGoal extends TrackTargetGoal {
     private int lastAttackedTime;
     private final Class[] ignoredTypes;
 
-    public RevengeGoal(PathFinderMobEntity var1, boolean var2, Class... var3) {
-        super(var1, false);
-        this.callOthersForRevenge = var2;
-        this.ignoredTypes = var3;
+    public RevengeGoal(PathFinderMobEntity pathFinderMobEntity, boolean bl, Class... classs) {
+        super(pathFinderMobEntity, false);
+        this.callOthersForRevenge = bl;
+        this.ignoredTypes = classs;
         this.setControls(1);
     }
 
     @Override
     public boolean canStart() {
-        int var1 = this.mob.getLastAttackedTime();
-        return var1 != this.lastAttackedTime && this.canTarget(this.mob.getAttacker(), false);
+        int i = this.mob.getLastAttackedTime();
+        return i != this.lastAttackedTime && this.canTarget(this.mob.getAttacker(), false);
     }
 
     @Override
@@ -27,26 +27,27 @@ public class RevengeGoal extends TrackTargetGoal {
         this.mob.setAttackTarget(this.mob.getAttacker());
         this.lastAttackedTime = this.mob.getLastAttackedTime();
         if (this.callOthersForRevenge) {
-            double var1 = this.getFollowRange();
+            double d = this.getFollowRange();
 
-            for (PathFinderMobEntity var5 : this.mob
+            for (PathFinderMobEntity pathFinderMobEntity : this.mob
                 .world
                 .getEntitiesOfType(
-                    this.mob.getClass(),
-                    new Box(this.mob.x, this.mob.y, this.mob.z, this.mob.x + 1.0, this.mob.y + 1.0, this.mob.z + 1.0).grown(var1, 10.0, var1)
+                    this.mob.getClass(), new Box(this.mob.x, this.mob.y, this.mob.z, this.mob.x + 1.0, this.mob.y + 1.0, this.mob.z + 1.0).grown(d, 10.0, d)
                 )) {
-                if (this.mob != var5 && var5.getAttackTarget() == null && !var5.isInSameTeam(this.mob.getAttacker())) {
-                    boolean var6 = false;
+                if (this.mob != pathFinderMobEntity
+                    && pathFinderMobEntity.getAttackTarget() == null
+                    && !pathFinderMobEntity.isInSameTeam(this.mob.getAttacker())) {
+                    boolean bl = false;
 
-                    for (Class var10 : this.ignoredTypes) {
-                        if (var5.getClass() == var10) {
-                            var6 = true;
+                    for (Class class_ : this.ignoredTypes) {
+                        if (pathFinderMobEntity.getClass() == class_) {
+                            bl = true;
                             break;
                         }
                     }
 
-                    if (!var6) {
-                        this.setMobEntityTarget(var5, this.mob.getAttacker());
+                    if (!bl) {
+                        this.setMobEntityTarget(pathFinderMobEntity, this.mob.getAttacker());
                     }
                 }
             }
@@ -55,8 +56,8 @@ public class RevengeGoal extends TrackTargetGoal {
         super.start();
     }
 
-    protected void setMobEntityTarget(PathFinderMobEntity var1, LivingEntity var2) {
-        var1.setAttackTarget(var2);
+    protected void setMobEntityTarget(PathFinderMobEntity pathFinderMobEntity, LivingEntity livingEntity) {
+        pathFinderMobEntity.setAttackTarget(livingEntity);
     }
 }
 

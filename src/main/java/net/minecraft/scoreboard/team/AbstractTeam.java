@@ -1,12 +1,14 @@
 package net.minecraft.scoreboard.team;
 
+import com.google.common.collect.Maps;
 import java.util.Collection;
+import java.util.Map;
 import net.fabricmc.api.EnvType;
 import net.fabricmc.api.Environment;
 
 public abstract class AbstractTeam {
-    public boolean isAlliedTo(AbstractTeam var1) {
-        return var1 == null ? false : this == var1;
+    public boolean isAlliedTo(AbstractTeam abstractTeam) {
+        return abstractTeam == null ? false : this == abstractTeam;
     }
 
     public abstract String getName();
@@ -18,11 +20,41 @@ public abstract class AbstractTeam {
 
     public abstract boolean allowFriendlyFire();
 
-    public abstract Collection getMembers();
+    public abstract Collection<String> getMembers();
 
     @Environment(EnvType.CLIENT)
-    public abstract AbstractTeam__Visibility getNameTagVisibility();
+    public abstract AbstractTeam.Visibility getNameTagVisibility();
 
-    public abstract AbstractTeam__Visibility getDeathMessageVisibility();
+    public abstract AbstractTeam.Visibility getDeathMessageVisibility();
+
+    public enum Visibility {
+        ALWAYS("always", 0),
+        NEVER("never", 1),
+        HIDE_FOR_OTHER_TEAMS("hideForOtherTeams", 2),
+        HIDE_FOR_OWN_TEAM("hideForOwnTeam", 3);
+
+        private static Map<String, AbstractTeam.Visibility> BY_KEY = Maps.newHashMap();
+        public final String key;
+        public final int id;
+
+        public static String[] getKeys() {
+            return BY_KEY.keySet().toArray(new String[BY_KEY.size()]);
+        }
+
+        public static AbstractTeam.Visibility byKey(String string) {
+            return BY_KEY.get(string);
+        }
+
+        Visibility(String string, int i) {
+            this.key = string;
+            this.id = i;
+        }
+
+        static {
+            for (AbstractTeam.Visibility visibility : values()) {
+                BY_KEY.put(visibility.key, visibility);
+            }
+        }
+    }
 }
 

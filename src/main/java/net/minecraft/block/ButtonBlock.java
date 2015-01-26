@@ -23,21 +23,21 @@ public abstract class ButtonBlock extends Block {
     public static final BooleanProperty POWERED = BooleanProperty.of("powered");
     private final boolean wooden;
 
-    protected ButtonBlock(boolean var1) {
+    protected ButtonBlock(boolean bl) {
         super(Material.DECORATION);
         this.setDefaultState(this.stateDefinition.any().set(FACING, Direction.NORTH).set(POWERED, false));
         this.setTicksRandomly(true);
         this.setCreativeModeTab(CreativeModeTab.REDSTONE);
-        this.wooden = var1;
+        this.wooden = bl;
     }
 
     @Override
-    public Box getCollisionShape(World var1, BlockPos var2, BlockState var3) {
+    public Box getCollisionShape(World world, BlockPos blockPos, BlockState blockState) {
         return null;
     }
 
     @Override
-    public int getTickRate(World var1) {
+    public int getTickRate(World world) {
         return this.wooden ? 30 : 20;
     }
 
@@ -52,14 +52,14 @@ public abstract class ButtonBlock extends Block {
     }
 
     @Override
-    public boolean canBePlaced(World var1, BlockPos var2, Direction var3) {
-        return canSurvive(var1, var2, var3.getOpposite());
+    public boolean canBePlaced(World world, BlockPos blockPos, Direction direction) {
+        return canSurvive(world, blockPos, direction.getOpposite());
     }
 
     @Override
-    public boolean canBePlaced(World var1, BlockPos var2) {
-        for (Direction var6 : Direction.values()) {
-            if (canSurvive(var1, var2, var6)) {
+    public boolean canBePlaced(World world, BlockPos blockPos) {
+        for (Direction direction : Direction.values()) {
+            if (canSurvive(world, blockPos, direction)) {
                 return true;
             }
         }
@@ -67,104 +67,104 @@ public abstract class ButtonBlock extends Block {
         return false;
     }
 
-    protected static boolean canSurvive(World var0, BlockPos var1, Direction var2) {
-        BlockPos var3 = var1.offset(var2);
-        return var2 == Direction.DOWN ? World.hasSolidTop(var0, var3) : var0.getBlockState(var3).getBlock().isSolid();
+    protected static boolean canSurvive(World world, BlockPos blockPos, Direction direction) {
+        BlockPos blockPos2 = blockPos.offset(direction);
+        return direction == Direction.DOWN ? World.hasSolidTop(world, blockPos2) : world.getBlockState(blockPos2).getBlock().isSolid();
     }
 
     @Override
-    public BlockState getPlacementState(World var1, BlockPos var2, Direction var3, float var4, float var5, float var6, int var7, LivingEntity var8) {
-        return canSurvive(var1, var2, var3.getOpposite())
-            ? this.defaultState().set(FACING, var3).set(POWERED, false)
+    public BlockState getPlacementState(World world, BlockPos blockPos, Direction direction, float f, float g, float h, int i, LivingEntity livingEntity) {
+        return canSurvive(world, blockPos, direction.getOpposite())
+            ? this.defaultState().set(FACING, direction).set(POWERED, false)
             : this.defaultState().set(FACING, Direction.DOWN).set(POWERED, false);
     }
 
     @Override
-    public void neighborChanged(World var1, BlockPos var2, BlockState var3, Block var4) {
-        if (this.canSurviveOrBreak(var1, var2, var3) && !canSurvive(var1, var2, ((Direction)var3.get(FACING)).getOpposite())) {
-            this.dropItems(var1, var2, var3, 0);
-            var1.removeBlock(var2);
+    public void neighborChanged(World world, BlockPos blockPos, BlockState blockState, Block block) {
+        if (this.canSurviveOrBreak(world, blockPos, blockState) && !canSurvive(world, blockPos, blockState.get(FACING).getOpposite())) {
+            this.dropItems(world, blockPos, blockState, 0);
+            world.removeBlock(blockPos);
         }
     }
 
-    private boolean canSurviveOrBreak(World var1, BlockPos var2, BlockState var3) {
-        if (this.canBePlaced(var1, var2)) {
+    private boolean canSurviveOrBreak(World world, BlockPos blockPos, BlockState blockState) {
+        if (this.canBePlaced(world, blockPos)) {
             return true;
         }
 
-        this.dropItems(var1, var2, var3, 0);
-        var1.removeBlock(var2);
+        this.dropItems(world, blockPos, blockState, 0);
+        world.removeBlock(blockPos);
         return false;
     }
 
     @Override
-    public void updateShape(WorldView var1, BlockPos var2) {
-        this.updateShape(var1.getBlockState(var2));
+    public void updateShape(WorldView worldView, BlockPos blockPos) {
+        this.updateShape(worldView.getBlockState(blockPos));
     }
 
-    private void updateShape(BlockState var1) {
-        Direction var2 = (Direction)var1.get(FACING);
-        boolean var3 = (Boolean)var1.get(POWERED);
-        float var4 = 0.25F;
-        float var5 = 0.375F;
-        float var6 = (var3 ? 1 : 2) / 16.0F;
-        float var7 = 0.125F;
-        float var8 = 0.1875F;
-        switch (var2) {
+    private void updateShape(BlockState blockState) {
+        Direction direction = blockState.get(FACING);
+        boolean bl = blockState.get(POWERED);
+        float f = 0.25F;
+        float g = 0.375F;
+        float h = (bl ? 1 : 2) / 16.0F;
+        float i = 0.125F;
+        float j = 0.1875F;
+        switch (direction) {
             case EAST:
-                this.setShape(0.0F, 0.375F, 0.3125F, var6, 0.625F, 0.6875F);
+                this.setShape(0.0F, 0.375F, 0.3125F, h, 0.625F, 0.6875F);
                 break;
             case WEST:
-                this.setShape(1.0F - var6, 0.375F, 0.3125F, 1.0F, 0.625F, 0.6875F);
+                this.setShape(1.0F - h, 0.375F, 0.3125F, 1.0F, 0.625F, 0.6875F);
                 break;
             case SOUTH:
-                this.setShape(0.3125F, 0.375F, 0.0F, 0.6875F, 0.625F, var6);
+                this.setShape(0.3125F, 0.375F, 0.0F, 0.6875F, 0.625F, h);
                 break;
             case NORTH:
-                this.setShape(0.3125F, 0.375F, 1.0F - var6, 0.6875F, 0.625F, 1.0F);
+                this.setShape(0.3125F, 0.375F, 1.0F - h, 0.6875F, 0.625F, 1.0F);
                 break;
             case UP:
-                this.setShape(0.3125F, 0.0F, 0.375F, 0.6875F, 0.0F + var6, 0.625F);
+                this.setShape(0.3125F, 0.0F, 0.375F, 0.6875F, 0.0F + h, 0.625F);
                 break;
             case DOWN:
-                this.setShape(0.3125F, 1.0F - var6, 0.375F, 0.6875F, 1.0F, 0.625F);
+                this.setShape(0.3125F, 1.0F - h, 0.375F, 0.6875F, 1.0F, 0.625F);
         }
     }
 
     @Override
-    public boolean use(World var1, BlockPos var2, BlockState var3, PlayerEntity var4, Direction var5, float var6, float var7, float var8) {
-        if ((Boolean)var3.get(POWERED)) {
+    public boolean use(World world, BlockPos blockPos, BlockState blockState, PlayerEntity playerEntity, Direction direction, float f, float g, float h) {
+        if (blockState.get(POWERED)) {
             return true;
         }
 
-        var1.setBlockState(var2, var3.set(POWERED, true), 3);
-        var1.notifyRegionChanged(var2, var2);
-        var1.playSound(var2.getX() + 0.5, var2.getY() + 0.5, var2.getZ() + 0.5, "random.click", 0.3F, 0.6F);
-        this.updateNeighbors(var1, var2, (Direction)var3.get(FACING));
-        var1.scheduleTick(var2, this, this.getTickRate(var1));
+        world.setBlockState(blockPos, blockState.set(POWERED, true), 3);
+        world.notifyRegionChanged(blockPos, blockPos);
+        world.playSound(blockPos.getX() + 0.5, blockPos.getY() + 0.5, blockPos.getZ() + 0.5, "random.click", 0.3F, 0.6F);
+        this.updateNeighbors(world, blockPos, blockState.get(FACING));
+        world.scheduleTick(blockPos, this, this.getTickRate(world));
         return true;
     }
 
     @Override
-    public void onRemoved(World var1, BlockPos var2, BlockState var3) {
-        if ((Boolean)var3.get(POWERED)) {
-            this.updateNeighbors(var1, var2, (Direction)var3.get(FACING));
+    public void onRemoved(World world, BlockPos blockPos, BlockState blockState) {
+        if (blockState.get(POWERED)) {
+            this.updateNeighbors(world, blockPos, blockState.get(FACING));
         }
 
-        super.onRemoved(var1, var2, var3);
+        super.onRemoved(world, blockPos, blockState);
     }
 
     @Override
-    public int getSignal(WorldView var1, BlockPos var2, BlockState var3, Direction var4) {
-        return var3.get(POWERED) ? 15 : 0;
+    public int getSignal(WorldView worldView, BlockPos blockPos, BlockState blockState, Direction direction) {
+        return blockState.get(POWERED) ? 15 : 0;
     }
 
     @Override
-    public int getDirectSignal(WorldView var1, BlockPos var2, BlockState var3, Direction var4) {
-        if (!(Boolean)var3.get(POWERED)) {
+    public int getDirectSignal(WorldView worldView, BlockPos blockPos, BlockState blockState, Direction direction) {
+        if (!blockState.get(POWERED)) {
             return 0;
         } else {
-            return var3.get(FACING) == var4 ? 15 : 0;
+            return blockState.get(FACING) == direction ? 15 : 0;
         }
     }
 
@@ -174,20 +174,20 @@ public abstract class ButtonBlock extends Block {
     }
 
     @Override
-    public void randomTick(World var1, BlockPos var2, BlockState var3, Random var4) {
+    public void randomTick(World world, BlockPos blockPos, BlockState blockState, Random random) {
     }
 
     @Override
-    public void tick(World var1, BlockPos var2, BlockState var3, Random var4) {
-        if (!var1.isClient) {
-            if ((Boolean)var3.get(POWERED)) {
+    public void tick(World world, BlockPos blockPos, BlockState blockState, Random random) {
+        if (!world.isClient) {
+            if (blockState.get(POWERED)) {
                 if (this.wooden) {
-                    this.updatePressed(var1, var2, var3);
+                    this.updatePressed(world, blockPos, blockState);
                 } else {
-                    var1.setBlockState(var2, var3.set(POWERED, false));
-                    this.updateNeighbors(var1, var2, (Direction)var3.get(FACING));
-                    var1.playSound(var2.getX() + 0.5, var2.getY() + 0.5, var2.getZ() + 0.5, "random.click", 0.3F, 0.5F);
-                    var1.notifyRegionChanged(var2, var2);
+                    world.setBlockState(blockPos, blockState.set(POWERED, false));
+                    this.updateNeighbors(world, blockPos, blockState.get(FACING));
+                    world.playSound(blockPos.getX() + 0.5, blockPos.getY() + 0.5, blockPos.getZ() + 0.5, "random.click", 0.3F, 0.5F);
+                    world.notifyRegionChanged(blockPos, blockPos);
                 }
             }
         }
@@ -195,118 +195,118 @@ public abstract class ButtonBlock extends Block {
 
     @Override
     public void resetShape() {
-        float var1 = 0.1875F;
-        float var2 = 0.125F;
-        float var3 = 0.125F;
-        this.setShape(0.5F - var1, 0.5F - var2, 0.5F - var3, 0.5F + var1, 0.5F + var2, 0.5F + var3);
+        float f = 0.1875F;
+        float g = 0.125F;
+        float h = 0.125F;
+        this.setShape(0.5F - f, 0.5F - g, 0.5F - h, 0.5F + f, 0.5F + g, 0.5F + h);
     }
 
     @Override
-    public void onEntityCollision(World var1, BlockPos var2, BlockState var3, Entity var4) {
-        if (!var1.isClient) {
+    public void onEntityCollision(World world, BlockPos blockPos, BlockState blockState, Entity entity) {
+        if (!world.isClient) {
             if (this.wooden) {
-                if (!(Boolean)var3.get(POWERED)) {
-                    this.updatePressed(var1, var2, var3);
+                if (!blockState.get(POWERED)) {
+                    this.updatePressed(world, blockPos, blockState);
                 }
             }
         }
     }
 
-    private void updatePressed(World var1, BlockPos var2, BlockState var3) {
-        this.updateShape(var3);
-        List var4 = var1.getEntitiesOfType(
+    private void updatePressed(World world, BlockPos blockPos, BlockState blockState) {
+        this.updateShape(blockState);
+        List<? extends Entity> list = world.getEntitiesOfType(
             ArrowEntity.class,
             new Box(
-                var2.getX() + this.minX,
-                var2.getY() + this.minY,
-                var2.getZ() + this.minZ,
-                var2.getX() + this.maxX,
-                var2.getY() + this.maxY,
-                var2.getZ() + this.maxZ
+                blockPos.getX() + this.minX,
+                blockPos.getY() + this.minY,
+                blockPos.getZ() + this.minZ,
+                blockPos.getX() + this.maxX,
+                blockPos.getY() + this.maxY,
+                blockPos.getZ() + this.maxZ
             )
         );
-        boolean var5 = !var4.isEmpty();
-        boolean var6 = (Boolean)var3.get(POWERED);
-        if (var5 && !var6) {
-            var1.setBlockState(var2, var3.set(POWERED, true));
-            this.updateNeighbors(var1, var2, (Direction)var3.get(FACING));
-            var1.notifyRegionChanged(var2, var2);
-            var1.playSound(var2.getX() + 0.5, var2.getY() + 0.5, var2.getZ() + 0.5, "random.click", 0.3F, 0.6F);
+        boolean bl = !list.isEmpty();
+        boolean bl2 = blockState.get(POWERED);
+        if (bl && !bl2) {
+            world.setBlockState(blockPos, blockState.set(POWERED, true));
+            this.updateNeighbors(world, blockPos, blockState.get(FACING));
+            world.notifyRegionChanged(blockPos, blockPos);
+            world.playSound(blockPos.getX() + 0.5, blockPos.getY() + 0.5, blockPos.getZ() + 0.5, "random.click", 0.3F, 0.6F);
         }
 
-        if (!var5 && var6) {
-            var1.setBlockState(var2, var3.set(POWERED, false));
-            this.updateNeighbors(var1, var2, (Direction)var3.get(FACING));
-            var1.notifyRegionChanged(var2, var2);
-            var1.playSound(var2.getX() + 0.5, var2.getY() + 0.5, var2.getZ() + 0.5, "random.click", 0.3F, 0.5F);
+        if (!bl && bl2) {
+            world.setBlockState(blockPos, blockState.set(POWERED, false));
+            this.updateNeighbors(world, blockPos, blockState.get(FACING));
+            world.notifyRegionChanged(blockPos, blockPos);
+            world.playSound(blockPos.getX() + 0.5, blockPos.getY() + 0.5, blockPos.getZ() + 0.5, "random.click", 0.3F, 0.5F);
         }
 
-        if (var5) {
-            var1.scheduleTick(var2, this, this.getTickRate(var1));
+        if (bl) {
+            world.scheduleTick(blockPos, this, this.getTickRate(world));
         }
     }
 
-    private void updateNeighbors(World var1, BlockPos var2, Direction var3) {
-        var1.updateNeighbors(var2, this);
-        var1.updateNeighbors(var2.offset(var3.getOpposite()), this);
+    private void updateNeighbors(World world, BlockPos blockPos, Direction direction) {
+        world.updateNeighbors(blockPos, this);
+        world.updateNeighbors(blockPos.offset(direction.getOpposite()), this);
     }
 
     @Override
-    public BlockState getStateFromMetadata(int var1) {
-        Direction var2;
-        switch (var1 & 7) {
+    public BlockState getStateFromMetadata(int i) {
+        Direction direction;
+        switch (i & 7) {
             case 0:
-                var2 = Direction.DOWN;
+                direction = Direction.DOWN;
                 break;
             case 1:
-                var2 = Direction.EAST;
+                direction = Direction.EAST;
                 break;
             case 2:
-                var2 = Direction.WEST;
+                direction = Direction.WEST;
                 break;
             case 3:
-                var2 = Direction.SOUTH;
+                direction = Direction.SOUTH;
                 break;
             case 4:
-                var2 = Direction.NORTH;
+                direction = Direction.NORTH;
                 break;
             case 5:
             default:
-                var2 = Direction.UP;
+                direction = Direction.UP;
         }
 
-        return this.defaultState().set(FACING, var2).set(POWERED, (var1 & 8) > 0);
+        return this.defaultState().set(FACING, direction).set(POWERED, (i & 8) > 0);
     }
 
     @Override
-    public int getMetadataFromState(BlockState var1) {
-        byte var2;
-        switch ((Direction)var1.get(FACING)) {
+    public int getMetadataFromState(BlockState blockState) {
+        int i;
+        switch ((Direction)blockState.get(FACING)) {
             case EAST:
-                var2 = 1;
+                i = 1;
                 break;
             case WEST:
-                var2 = 2;
+                i = 2;
                 break;
             case SOUTH:
-                var2 = 3;
+                i = 3;
                 break;
             case NORTH:
-                var2 = 4;
+                i = 4;
                 break;
             case UP:
             default:
-                var2 = 5;
+                i = 5;
                 break;
             case DOWN:
-                var2 = 0;
+                i = 0;
         }
 
-        if ((Boolean)var1.get(POWERED)) {
-            var2 |= 8;
+        if (blockState.get(POWERED)) {
+            i |= 8;
         }
 
-        return var2;
+        return i;
     }
 
     @Override

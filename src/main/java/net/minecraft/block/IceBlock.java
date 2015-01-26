@@ -31,42 +31,42 @@ public class IceBlock extends TransparentBlock {
     }
 
     @Override
-    public void afterMinedByPlayer(World var1, PlayerEntity var2, BlockPos var3, BlockState var4, BlockEntity var5) {
-        var2.incrementStat(Stats.BLOCKS_MINED[Block.getId(this)]);
-        var2.addFatigue(0.025F);
-        if (this.hasSilkTouchDrops() && EnchantmentHelper.hasSilkTouch(var2)) {
-            ItemStack var8 = this.getSilkTouchDrop(var4);
-            if (var8 != null) {
-                dropItem(var1, var3, var8);
+    public void afterMinedByPlayer(World world, PlayerEntity playerEntity, BlockPos blockPos, BlockState blockState, BlockEntity blockEntity) {
+        playerEntity.incrementStat(Stats.BLOCKS_MINED[Block.getId(this)]);
+        playerEntity.addFatigue(0.025F);
+        if (this.hasSilkTouchDrops() && EnchantmentHelper.hasSilkTouch(playerEntity)) {
+            ItemStack itemStack = this.getSilkTouchDrop(blockState);
+            if (itemStack != null) {
+                dropItem(world, blockPos, itemStack);
             }
         } else {
-            if (var1.dimension.yeetsWater()) {
-                var1.removeBlock(var3);
+            if (world.dimension.yeetsWater()) {
+                world.removeBlock(blockPos);
                 return;
             }
 
-            int var6 = EnchantmentHelper.getFortuneLevel(var2);
-            this.dropItems(var1, var3, var4, var6);
-            Material var7 = var1.getBlockState(var3.down()).getBlock().getMaterial();
-            if (var7.blocksMovement() || var7.isLiquid()) {
-                var1.setBlockState(var3, Blocks.FLOWING_WATER.defaultState());
+            int i = EnchantmentHelper.getFortuneLevel(playerEntity);
+            this.dropItems(world, blockPos, blockState, i);
+            Material material = world.getBlockState(blockPos.down()).getBlock().getMaterial();
+            if (material.blocksMovement() || material.isLiquid()) {
+                world.setBlockState(blockPos, Blocks.FLOWING_WATER.defaultState());
             }
         }
     }
 
     @Override
-    public int getBaseDropCount(Random var1) {
+    public int getBaseDropCount(Random random) {
         return 0;
     }
 
     @Override
-    public void tick(World var1, BlockPos var2, BlockState var3, Random var4) {
-        if (var1.getLight(LightType.BLOCK, var2) > 11 - this.getOpacity()) {
-            if (var1.dimension.yeetsWater()) {
-                var1.removeBlock(var2);
+    public void tick(World world, BlockPos blockPos, BlockState blockState, Random random) {
+        if (world.getLight(LightType.BLOCK, blockPos) > 11 - this.getOpacity()) {
+            if (world.dimension.yeetsWater()) {
+                world.removeBlock(blockPos);
             } else {
-                this.dropItems(var1, var2, var1.getBlockState(var2), 0);
-                var1.setBlockState(var2, Blocks.WATER.defaultState());
+                this.dropItems(world, blockPos, world.getBlockState(blockPos), 0);
+                world.setBlockState(blockPos, Blocks.WATER.defaultState());
             }
         }
     }

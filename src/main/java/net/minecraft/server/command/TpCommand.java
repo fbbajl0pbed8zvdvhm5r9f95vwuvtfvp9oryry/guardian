@@ -2,8 +2,9 @@ package net.minecraft.server.command;
 
 import java.util.EnumSet;
 import java.util.List;
+import java.util.Set;
 import net.minecraft.entity.Entity;
-import net.minecraft.network.packet.s2c.play.PlayerMoveS2CPacket__Argument;
+import net.minecraft.network.packet.s2c.play.PlayerMoveS2CPacket;
 import net.minecraft.server.MinecraftServer;
 import net.minecraft.server.command.exception.CommandException;
 import net.minecraft.server.command.exception.IncorrectUsageException;
@@ -24,116 +25,124 @@ public class TpCommand extends AbstractCommand {
     }
 
     @Override
-    public String getUsage(CommandSource var1) {
+    public String getUsage(CommandSource commandSource) {
         return "commands.tp.usage";
     }
 
     @Override
-    public void run(CommandSource var1, String[] var2) {
-        if (var2.length < 1) {
+    public void run(CommandSource commandSource, String[] strings) throws CommandException {
+        if (strings.length < 1) {
             throw new IncorrectUsageException("commands.tp.usage");
         }
 
-        byte var3 = 0;
-        Entity var4;
-        if (var2.length != 2 && var2.length != 4 && var2.length != 6) {
-            var4 = asPlayer(var1);
+        int i = 0;
+        Entity entity2;
+        if (strings.length != 2 && strings.length != 4 && strings.length != 6) {
+            entity2 = asPlayer(commandSource);
         } else {
-            var4 = parseEntity(var1, var2[0]);
-            var3 = 1;
+            entity2 = parseEntity(commandSource, strings[0]);
+            i = 1;
         }
 
-        if (var2.length == 1 || var2.length == 2) {
-            Entity var17 = parseEntity(var1, var2[var2.length - 1]);
-            if (var17.world != var4.world) {
+        if (strings.length == 1 || strings.length == 2) {
+            Entity entity3 = parseEntity(commandSource, strings[strings.length - 1]);
+            if (entity3.world != entity2.world) {
                 throw new CommandException("commands.tp.notSameDimension");
             }
 
-            var4.startRiding(null);
-            if (var4 instanceof ServerPlayerEntity) {
-                ((ServerPlayerEntity)var4).networkHandler.teleport(var17.x, var17.y, var17.z, var17.yaw, var17.pitch);
+            entity2.startRiding(null);
+            if (entity2 instanceof ServerPlayerEntity) {
+                ((ServerPlayerEntity)entity2).networkHandler.teleport(entity3.x, entity3.y, entity3.z, entity3.yaw, entity3.pitch);
             } else {
-                var4.setPositionAndAngles(var17.x, var17.y, var17.z, var17.yaw, var17.pitch);
+                entity2.setPositionAndAngles(entity3.x, entity3.y, entity3.z, entity3.yaw, entity3.pitch);
             }
 
-            sendSuccess(var1, this, "commands.tp.success", var4.getName(), var17.getName());
+            sendSuccess(commandSource, this, "commands.tp.success", entity2.getName(), entity3.getName());
         } else {
-            if (var2.length < var3 + 3) {
+            if (strings.length < i + 3) {
                 throw new IncorrectUsageException("commands.tp.usage");
             }
 
-            if (var4.world != null) {
-                int var5 = var3;
-                AbstractCommand__Coordinate var6 = parseTeleportCoordinate(var4.x, var2[var5++], true);
-                AbstractCommand__Coordinate var7 = parseTeleportCoordinate(var4.y, var2[var5++], 0, 0, false);
-                AbstractCommand__Coordinate var8 = parseTeleportCoordinate(var4.z, var2[var5++], true);
-                AbstractCommand__Coordinate var9 = parseTeleportCoordinate(var4.yaw, var2.length > var5 ? var2[var5++] : "~", false);
-                AbstractCommand__Coordinate var10 = parseTeleportCoordinate(var4.pitch, var2.length > var5 ? var2[var5] : "~", false);
-                if (var4 instanceof ServerPlayerEntity) {
-                    EnumSet var11 = EnumSet.noneOf(PlayerMoveS2CPacket__Argument.class);
-                    if (var6.isRelative()) {
-                        var11.add(PlayerMoveS2CPacket__Argument.X);
+            if (entity2.world != null) {
+                int j = i;
+                AbstractCommand.Coordinate coordinate = parseTeleportCoordinate(entity2.x, strings[j++], true);
+                AbstractCommand.Coordinate coordinate2 = parseTeleportCoordinate(entity2.y, strings[j++], 0, 0, false);
+                AbstractCommand.Coordinate coordinate3 = parseTeleportCoordinate(entity2.z, strings[j++], true);
+                AbstractCommand.Coordinate coordinate4 = parseTeleportCoordinate(entity2.yaw, strings.length > j ? strings[j++] : "~", false);
+                AbstractCommand.Coordinate coordinate5 = parseTeleportCoordinate(entity2.pitch, strings.length > j ? strings[j] : "~", false);
+                if (entity2 instanceof ServerPlayerEntity) {
+                    Set<PlayerMoveS2CPacket.Argument> set = EnumSet.noneOf(PlayerMoveS2CPacket.Argument.class);
+                    if (coordinate.isRelative()) {
+                        set.add(PlayerMoveS2CPacket.Argument.X);
                     }
 
-                    if (var7.isRelative()) {
-                        var11.add(PlayerMoveS2CPacket__Argument.Y);
+                    if (coordinate2.isRelative()) {
+                        set.add(PlayerMoveS2CPacket.Argument.Y);
                     }
 
-                    if (var8.isRelative()) {
-                        var11.add(PlayerMoveS2CPacket__Argument.Z);
+                    if (coordinate3.isRelative()) {
+                        set.add(PlayerMoveS2CPacket.Argument.Z);
                     }
 
-                    if (var10.isRelative()) {
-                        var11.add(PlayerMoveS2CPacket__Argument.PITCH);
+                    if (coordinate5.isRelative()) {
+                        set.add(PlayerMoveS2CPacket.Argument.PITCH);
                     }
 
-                    if (var9.isRelative()) {
-                        var11.add(PlayerMoveS2CPacket__Argument.YAW);
+                    if (coordinate4.isRelative()) {
+                        set.add(PlayerMoveS2CPacket.Argument.YAW);
                     }
 
-                    float var12 = (float)var9.getInput();
-                    if (!var9.isRelative()) {
-                        var12 = MathHelper.wrapDegrees(var12);
+                    float f = (float)coordinate4.getInput();
+                    if (!coordinate4.isRelative()) {
+                        f = MathHelper.wrapDegrees(f);
                     }
 
-                    float var13 = (float)var10.getInput();
-                    if (!var10.isRelative()) {
-                        var13 = MathHelper.wrapDegrees(var13);
+                    float g = (float)coordinate5.getInput();
+                    if (!coordinate5.isRelative()) {
+                        g = MathHelper.wrapDegrees(g);
                     }
 
-                    if (var13 > 90.0F || var13 < -90.0F) {
-                        var13 = MathHelper.wrapDegrees(180.0F - var13);
-                        var12 = MathHelper.wrapDegrees(var12 + 180.0F);
+                    if (g > 90.0F || g < -90.0F) {
+                        g = MathHelper.wrapDegrees(180.0F - g);
+                        f = MathHelper.wrapDegrees(f + 180.0F);
                     }
 
-                    var4.startRiding(null);
-                    ((ServerPlayerEntity)var4).networkHandler.teleport(var6.getInput(), var7.getInput(), var8.getInput(), var12, var13, var11);
-                    var4.setHeadYaw(var12);
+                    entity2.startRiding(null);
+                    ((ServerPlayerEntity)entity2).networkHandler.teleport(coordinate.getInput(), coordinate2.getInput(), coordinate3.getInput(), f, g, set);
+                    entity2.setHeadYaw(f);
                 } else {
-                    float var18 = (float)MathHelper.wrapDegrees(var9.getCoordinate());
-                    float var19 = (float)MathHelper.wrapDegrees(var10.getCoordinate());
-                    if (var19 > 90.0F || var19 < -90.0F) {
-                        var19 = MathHelper.wrapDegrees(180.0F - var19);
-                        var18 = MathHelper.wrapDegrees(var18 + 180.0F);
+                    float h = (float)MathHelper.wrapDegrees(coordinate4.getCoordinate());
+                    float k = (float)MathHelper.wrapDegrees(coordinate5.getCoordinate());
+                    if (k > 90.0F || k < -90.0F) {
+                        k = MathHelper.wrapDegrees(180.0F - k);
+                        h = MathHelper.wrapDegrees(h + 180.0F);
                     }
 
-                    var4.setPositionAndAngles(var6.getCoordinate(), var7.getCoordinate(), var8.getCoordinate(), var18, var19);
-                    var4.setHeadYaw(var18);
+                    entity2.setPositionAndAngles(coordinate.getCoordinate(), coordinate2.getCoordinate(), coordinate3.getCoordinate(), h, k);
+                    entity2.setHeadYaw(h);
                 }
 
-                sendSuccess(var1, this, "commands.tp.success.coordinates", var4.getName(), var6.getCoordinate(), var7.getCoordinate(), var8.getCoordinate());
+                sendSuccess(
+                    commandSource,
+                    this,
+                    "commands.tp.success.coordinates",
+                    entity2.getName(),
+                    coordinate.getCoordinate(),
+                    coordinate2.getCoordinate(),
+                    coordinate3.getCoordinate()
+                );
             }
         }
     }
 
     @Override
-    public List getSuggestions(CommandSource var1, String[] var2, BlockPos var3) {
-        return var2.length != 1 && var2.length != 2 ? null : suggestMatching(var2, MinecraftServer.getInstance().getPlayerNames());
+    public List<String> getSuggestions(CommandSource commandSource, String[] strings, BlockPos blockPos) {
+        return strings.length != 1 && strings.length != 2 ? null : suggestMatching(strings, MinecraftServer.getInstance().getPlayerNames());
     }
 
     @Override
-    public boolean hasTargetSelectorAt(String[] var1, int var2) {
-        return var2 == 0;
+    public boolean hasTargetSelectorAt(String[] strings, int i) {
+        return i == 0;
     }
 }
 

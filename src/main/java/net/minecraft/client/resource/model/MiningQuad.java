@@ -10,53 +10,53 @@ import net.minecraft.client.render.texture.TextureAtlasSprite;
 public class MiningQuad extends BakedQuad {
     private final TextureAtlasSprite miningSprite;
 
-    public MiningQuad(BakedQuad var1, TextureAtlasSprite var2) {
-        super(Arrays.copyOf(var1.getVertices(), var1.getVertices().length), var1.tintIndex, FaceBakery.getFacing(var1.getVertices()));
-        this.miningSprite = var2;
+    public MiningQuad(BakedQuad bakedQuad, TextureAtlasSprite textureAtlasSprite) {
+        super(Arrays.copyOf(bakedQuad.getVertices(), bakedQuad.getVertices().length), bakedQuad.tintIndex, FaceBakery.getFacing(bakedQuad.getVertices()));
+        this.miningSprite = textureAtlasSprite;
         this.calculateTextureCoords();
     }
 
     private void calculateTextureCoords() {
-        for (int var1 = 0; var1 < 4; var1++) {
-            this.calculateTextureCoords(var1);
+        for (int i = 0; i < 4; i++) {
+            this.calculateTextureCoords(i);
         }
     }
 
-    private void calculateTextureCoords(int var1) {
-        int var2 = 7 * var1;
-        float var3 = Float.intBitsToFloat(this.vertices[var2]);
-        float var4 = Float.intBitsToFloat(this.vertices[var2 + 1]);
-        float var5 = Float.intBitsToFloat(this.vertices[var2 + 2]);
-        float var6 = 0.0F;
-        float var7 = 0.0F;
+    private void calculateTextureCoords(int i) {
+        int j = 7 * i;
+        float f = Float.intBitsToFloat(this.vertices[j]);
+        float g = Float.intBitsToFloat(this.vertices[j + 1]);
+        float h = Float.intBitsToFloat(this.vertices[j + 2]);
+        float k = 0.0F;
+        float l = 0.0F;
         switch (this.face) {
             case DOWN:
-                var6 = var3 * 16.0F;
-                var7 = (1.0F - var5) * 16.0F;
+                k = f * 16.0F;
+                l = (1.0F - h) * 16.0F;
                 break;
             case UP:
-                var6 = var3 * 16.0F;
-                var7 = var5 * 16.0F;
+                k = f * 16.0F;
+                l = h * 16.0F;
                 break;
             case NORTH:
-                var6 = (1.0F - var3) * 16.0F;
-                var7 = (1.0F - var4) * 16.0F;
+                k = (1.0F - f) * 16.0F;
+                l = (1.0F - g) * 16.0F;
                 break;
             case SOUTH:
-                var6 = var3 * 16.0F;
-                var7 = (1.0F - var4) * 16.0F;
+                k = f * 16.0F;
+                l = (1.0F - g) * 16.0F;
                 break;
             case WEST:
-                var6 = var5 * 16.0F;
-                var7 = (1.0F - var4) * 16.0F;
+                k = h * 16.0F;
+                l = (1.0F - g) * 16.0F;
                 break;
             case EAST:
-                var6 = (1.0F - var5) * 16.0F;
-                var7 = (1.0F - var4) * 16.0F;
+                k = (1.0F - h) * 16.0F;
+                l = (1.0F - g) * 16.0F;
         }
 
-        this.vertices[var2 + 4] = Float.floatToRawIntBits(this.miningSprite.getU(var6));
-        this.vertices[var2 + 4 + 1] = Float.floatToRawIntBits(this.miningSprite.getV(var7));
+        this.vertices[j + 4] = Float.floatToRawIntBits(this.miningSprite.getU(k));
+        this.vertices[j + 4 + 1] = Float.floatToRawIntBits(this.miningSprite.getV(l));
     }
 }
 

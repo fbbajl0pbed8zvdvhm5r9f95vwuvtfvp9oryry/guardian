@@ -13,21 +13,21 @@ import net.minecraft.text.Text;
 @Environment(EnvType.CLIENT)
 public class MenuInventory extends SimpleInventory implements LockableMenuProvider {
     private String type;
-    private Map data = Maps.newHashMap();
+    private Map<Integer, Integer> data = Maps.newHashMap();
 
-    public MenuInventory(String var1, Text var2, int var3) {
-        super(var2, var3);
-        this.type = var1;
+    public MenuInventory(String string, Text text, int i) {
+        super(text, i);
+        this.type = string;
     }
 
     @Override
-    public int getData(int var1) {
-        return this.data.containsKey(var1) ? (Integer)this.data.get(var1) : 0;
+    public int getData(int i) {
+        return this.data.containsKey(i) ? this.data.get(i) : 0;
     }
 
     @Override
-    public void setData(int var1, int var2) {
-        this.data.put(var1, var2);
+    public void setData(int i, int j) {
+        this.data.put(i, j);
     }
 
     @Override
@@ -41,7 +41,7 @@ public class MenuInventory extends SimpleInventory implements LockableMenuProvid
     }
 
     @Override
-    public void setLock(InventoryLock var1) {
+    public void setLock(InventoryLock inventoryLock) {
     }
 
     @Override
@@ -55,7 +55,7 @@ public class MenuInventory extends SimpleInventory implements LockableMenuProvid
     }
 
     @Override
-    public InventoryMenu createMenu(PlayerInventory var1, PlayerEntity var2) {
+    public InventoryMenu createMenu(PlayerInventory playerInventory, PlayerEntity playerEntity) {
         throw new UnsupportedOperationException();
     }
 }

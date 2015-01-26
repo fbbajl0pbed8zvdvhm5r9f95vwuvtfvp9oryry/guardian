@@ -16,27 +16,27 @@ public class ServerProperties {
     private final Properties properties = new Properties();
     private final File file;
 
-    public ServerProperties(File var1) {
-        this.file = var1;
-        if (var1.exists()) {
-            FileInputStream var2 = null;
+    public ServerProperties(File file) {
+        this.file = file;
+        if (file.exists()) {
+            FileInputStream fileInputStream = null;
 
             try {
-                var2 = new FileInputStream(var1);
-                this.properties.load(var2);
-            } catch (Exception var12) {
-                LOGGER.warn("Failed to load " + var1, var12);
+                fileInputStream = new FileInputStream(file);
+                this.properties.load(fileInputStream);
+            } catch (Exception exception) {
+                LOGGER.warn("Failed to load " + file, exception);
                 this.generate();
             } finally {
-                if (var2 != null) {
+                if (fileInputStream != null) {
                     try {
-                        var2.close();
+                        fileInputStream.close();
                     } catch (IOException var11) {
                     }
                 }
             }
         } else {
-            LOGGER.warn(var1 + " does not exist");
+            LOGGER.warn(file + " does not exist");
             this.generate();
         }
     }
@@ -47,18 +47,18 @@ public class ServerProperties {
     }
 
     public void save() {
-        FileOutputStream var1 = null;
+        FileOutputStream fileOutputStream = null;
 
         try {
-            var1 = new FileOutputStream(this.file);
-            this.properties.store(var1, "Minecraft server properties");
-        } catch (Exception var11) {
-            LOGGER.warn("Failed to save " + this.file, var11);
+            fileOutputStream = new FileOutputStream(this.file);
+            this.properties.store(fileOutputStream, "Minecraft server properties");
+        } catch (Exception exception) {
+            LOGGER.warn("Failed to save " + this.file, exception);
             this.generate();
         } finally {
-            if (var1 != null) {
+            if (fileOutputStream != null) {
                 try {
-                    var1.close();
+                    fileOutputStream.close();
                 } catch (IOException var10) {
                 }
             }
@@ -69,48 +69,48 @@ public class ServerProperties {
         return this.file;
     }
 
-    public String getString(String var1, String var2) {
-        if (!this.properties.containsKey(var1)) {
-            this.properties.setProperty(var1, var2);
+    public String getString(String string, String string2) {
+        if (!this.properties.containsKey(string)) {
+            this.properties.setProperty(string, string2);
             this.save();
             this.save();
         }
 
-        return this.properties.getProperty(var1, var2);
+        return this.properties.getProperty(string, string2);
     }
 
-    public int getInt(String var1, int var2) {
+    public int getInt(String string, int i) {
         try {
-            return Integer.parseInt(this.getString(var1, "" + var2));
-        } catch (Exception var4) {
-            this.properties.setProperty(var1, "" + var2);
+            return Integer.parseInt(this.getString(string, "" + i));
+        } catch (Exception exception) {
+            this.properties.setProperty(string, "" + i);
             this.save();
-            return var2;
+            return i;
         }
     }
 
-    public long getOrDefault(String var1, long var2) {
+    public long getOrDefault(String string, long l) {
         try {
-            return Long.parseLong(this.getString(var1, "" + var2));
-        } catch (Exception var5) {
-            this.properties.setProperty(var1, "" + var2);
+            return Long.parseLong(this.getString(string, "" + l));
+        } catch (Exception exception) {
+            this.properties.setProperty(string, "" + l);
             this.save();
-            return var2;
+            return l;
         }
     }
 
-    public boolean getBoolean(String var1, boolean var2) {
+    public boolean getBoolean(String string, boolean bl) {
         try {
-            return Boolean.parseBoolean(this.getString(var1, "" + var2));
-        } catch (Exception var4) {
-            this.properties.setProperty(var1, "" + var2);
+            return Boolean.parseBoolean(this.getString(string, "" + bl));
+        } catch (Exception exception) {
+            this.properties.setProperty(string, "" + bl);
             this.save();
-            return var2;
+            return bl;
         }
     }
 
-    public void set(String var1, Object var2) {
-        this.properties.setProperty(var1, "" + var2);
+    public void set(String string, Object object) {
+        this.properties.setProperty(string, "" + object);
     }
 }
 

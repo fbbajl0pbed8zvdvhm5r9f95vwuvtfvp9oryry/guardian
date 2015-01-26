@@ -14,26 +14,26 @@ public class DispenserScreen extends InventoryMenuScreen {
     private final PlayerInventory playerInventory;
     public Inventory inventory;
 
-    public DispenserScreen(PlayerInventory var1, Inventory var2) {
-        super(new DispenserMenu(var1, var2));
-        this.playerInventory = var1;
-        this.inventory = var2;
+    public DispenserScreen(PlayerInventory playerInventory, Inventory inventory) {
+        super(new DispenserMenu(playerInventory, inventory));
+        this.playerInventory = playerInventory;
+        this.inventory = inventory;
     }
 
     @Override
-    protected void renderLabels(int var1, int var2) {
-        String var3 = this.inventory.getDisplayName().getString();
-        this.textRenderer.draw(var3, this.backgroundWidth / 2 - this.textRenderer.getWidth(var3) / 2, 6, 4210752);
+    protected void renderLabels(int i, int j) {
+        String string = this.inventory.getDisplayName().getString();
+        this.textRenderer.draw(string, this.backgroundWidth / 2 - this.textRenderer.getWidth(string) / 2, 6, 4210752);
         this.textRenderer.draw(this.playerInventory.getDisplayName().getString(), 8, this.backgroundHeight - 96 + 2, 4210752);
     }
 
     @Override
-    protected void renderMenuBackground(float var1, int var2, int var3) {
+    protected void renderMenuBackground(float f, int i, int j) {
         GlStateManager.color4f(1.0F, 1.0F, 1.0F, 1.0F);
         this.minecraft.getTextureManager().bind(MENU_LOCATION);
-        int var4 = (this.width - this.backgroundWidth) / 2;
-        int var5 = (this.height - this.backgroundHeight) / 2;
-        this.drawTexture(var4, var5, 0, 0, this.backgroundWidth, this.backgroundHeight);
+        int k = (this.width - this.backgroundWidth) / 2;
+        int l = (this.height - this.backgroundHeight) / 2;
+        this.drawTexture(k, l, 0, 0, this.backgroundWidth, this.backgroundHeight);
     }
 }
 

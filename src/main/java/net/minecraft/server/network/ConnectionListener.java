@@ -1,24 +1,45 @@
 package net.minecraft.server.network;
 
 import com.google.common.collect.Lists;
+import com.google.common.util.concurrent.ThreadFactoryBuilder;
 import io.netty.bootstrap.ServerBootstrap;
+import io.netty.channel.Channel;
+import io.netty.channel.ChannelException;
 import io.netty.channel.ChannelFuture;
+import io.netty.channel.ChannelInitializer;
+import io.netty.channel.ChannelOption;
 import io.netty.channel.EventLoopGroup;
 import io.netty.channel.epoll.Epoll;
+import io.netty.channel.epoll.EpollEventLoopGroup;
 import io.netty.channel.epoll.EpollServerSocketChannel;
 import io.netty.channel.local.LocalAddress;
+import io.netty.channel.local.LocalEventLoopGroup;
 import io.netty.channel.local.LocalServerChannel;
+import io.netty.channel.nio.NioEventLoopGroup;
+import io.netty.channel.socket.ServerSocketChannel;
 import io.netty.channel.socket.nio.NioServerSocketChannel;
+import io.netty.handler.timeout.ReadTimeoutHandler;
+import io.netty.util.concurrent.Future;
+import io.netty.util.concurrent.GenericFutureListener;
+import java.io.IOException;
 import java.net.InetAddress;
 import java.net.SocketAddress;
 import java.util.Collections;
 import java.util.Iterator;
 import java.util.List;
+import java.util.concurrent.Callable;
 import net.fabricmc.api.EnvType;
 import net.fabricmc.api.Environment;
 import net.minecraft.network.Connection;
+import net.minecraft.network.PacketDecoder;
+import net.minecraft.network.PacketEncoder;
+import net.minecraft.network.PacketFlow;
+import net.minecraft.network.SizePrepender;
+import net.minecraft.network.SplitterHandler;
 import net.minecraft.network.packet.s2c.play.DisconnectS2CPacket;
 import net.minecraft.server.MinecraftServer;
+import net.minecraft.server.network.handler.LocalHandshakeNetworkHandler;
+import net.minecraft.server.network.handler.RemoteHandshakeNetworkHandler;
 import net.minecraft.text.LiteralText;
 import net.minecraft.util.LazySupplier;
 import net.minecraft.util.crash.CrashException;
@@ -29,40 +50,74 @@ import org.apache.logging.log4j.Logger;
 
 public class ConnectionListener {
     private static final Logger LOGGER = LogManager.getLogger();
-    public static final LazySupplier NETWORK_GROUP = new ConnectionListener__71375587();
-    public static final LazySupplier EPOLL_EVENT_LOOP_GROUP = new ConnectionListener__75240841();
-    public static final LazySupplier LOCAL_NETWORK_GROUP = new ConnectionListener__71807764();
+    public static final LazySupplier<NioEventLoopGroup> NETWORK_GROUP = new LazySupplier<NioEventLoopGroup>() {
+        protected NioEventLoopGroup load() {
+            return new NioEventLoopGroup(0, new ThreadFactoryBuilder().setNameFormat("Netty Server IO #%d").setDaemon(true).build());
+        }
+    };
+    public static final LazySupplier<EpollEventLoopGroup> EPOLL_EVENT_LOOP_GROUP = new LazySupplier<EpollEventLoopGroup>() {
+        protected EpollEventLoopGroup load() {
+            return new EpollEventLoopGroup(0, new ThreadFactoryBuilder().setNameFormat("Netty Epoll Server IO #%d").setDaemon(true).build());
+        }
+    };
+    public static final LazySupplier<LocalEventLoopGroup> LOCAL_NETWORK_GROUP = new LazySupplier<LocalEventLoopGroup>() {
+        protected LocalEventLoopGroup load() {
+            return new LocalEventLoopGroup(0, new ThreadFactoryBuilder().setNameFormat("Netty Local Server IO #%d").setDaemon(true).build());
+        }
+    };
     private final MinecraftServer server;
     public volatile boolean open;
-    private final List channels = Collections.synchronizedList(Lists.newArrayList());
-    private final List connections = Collections.synchronizedList(Lists.newArrayList());
+    private final List<ChannelFuture> channels = Collections.synchronizedList(Lists.newArrayList());
+    private final List<Connection> connections = Collections.synchronizedList(Lists.newArrayList());
 
-    public ConnectionListener(MinecraftServer var1) {
-        this.server = var1;
+    public ConnectionListener(MinecraftServer minecraftServer) {
+        this.server = minecraftServer;
         this.open = true;
     }
 
-    public void bind(InetAddress var1, int var2) {
+    public void bind(InetAddress inetAddress, int i) throws IOException {
         synchronized (this.channels) {
-            Class<EpollServerSocketChannel> var4;
-            LazySupplier var5;
+            Class<? extends ServerSocketChannel> class_;
+            LazySupplier<? extends EventLoopGroup> lazySupplier;
             if (Epoll.isAvailable() && this.server.useNativeTransport()) {
-                var4 = EpollServerSocketChannel.class;
-                var5 = EPOLL_EVENT_LOOP_GROUP;
+                class_ = EpollServerSocketChannel.class;
+                lazySupplier = EPOLL_EVENT_LOOP_GROUP;
                 LOGGER.info("Using epoll channel type");
             } else {
-                var4 = NioServerSocketChannel.class;
-                var5 = NETWORK_GROUP;
+                class_ = NioServerSocketChannel.class;
+                lazySupplier = NETWORK_GROUP;
                 LOGGER.info("Using default channel type");
             }
 
             this.channels
                 .add(
                     new ServerBootstrap()
-                        .channel(var4)
-                        .childHandler(new ConnectionListener__40061135(this))
-                        .group((EventLoopGroup)var5.get())
-                        .localAddress(var1, var2)
+                        .channel(class_)
+                        .childHandler(
+                            new ChannelInitializer<Channel>() {
+                                @Override
+                                protected void initChannel(Channel channel) throws Exception {
+                                    try {
+                                        channel.config().setOption(ChannelOption.TCP_NODELAY, true);
+                                    } catch (ChannelException var3) {
+                                    }
+
+                                    channel.pipeline()
+                                        .addLast("timeout", new ReadTimeoutHandler(30))
+                                        .addLast("legacy_query", new LegacyQueryHandler(ConnectionListener.this))
+                                        .addLast("splitter", new SplitterHandler())
+                                        .addLast("decoder", new PacketDecoder(PacketFlow.SERVERBOUND))
+                                        .addLast("prepender", new SizePrepender())
+                                        .addLast("encoder", new PacketEncoder(PacketFlow.CLIENTBOUND));
+                                    Connection connection = new Connection(PacketFlow.SERVERBOUND);
+                                    ConnectionListener.this.connections.add(connection);
+                                    channel.pipeline().addLast("packet_handler", connection);
+                                    connection.setListener(new RemoteHandshakeNetworkHandler(ConnectionListener.this.server, connection));
+                                }
+                            }
+                        )
+                        .group(lazySupplier.get())
+                        .localAddress(inetAddress, i)
                         .bind()
                         .syncUninterruptibly()
                 );
@@ -71,28 +126,30 @@ public class ConnectionListener {
 
     @Environment(EnvType.CLIENT)
     public SocketAddress bindLocal() {
-        ChannelFuture var1;
+        ChannelFuture channelFuture;
         synchronized (this.channels) {
-            var1 = new ServerBootstrap()
-                .channel(LocalServerChannel.class)
-                .childHandler(new ConnectionListener__20655083(this))
-                .group((EventLoopGroup)NETWORK_GROUP.get())
-                .localAddress(LocalAddress.ANY)
-                .bind()
-                .syncUninterruptibly();
-            this.channels.add(var1);
+            channelFuture = new ServerBootstrap().channel(LocalServerChannel.class).childHandler(new ChannelInitializer<Channel>() {
+                @Override
+                protected void initChannel(Channel channel) throws Exception {
+                    Connection connection = new Connection(PacketFlow.SERVERBOUND);
+                    connection.setListener(new LocalHandshakeNetworkHandler(ConnectionListener.this.server, connection));
+                    ConnectionListener.this.connections.add(connection);
+                    channel.pipeline().addLast("packet_handler", connection);
+                }
+            }).group(NETWORK_GROUP.get()).localAddress(LocalAddress.ANY).bind().syncUninterruptibly();
+            this.channels.add(channelFuture);
         }
 
-        return var1.channel().localAddress();
+        return channelFuture.channel().localAddress();
     }
 
     public void close() {
         this.open = false;
 
-        for (ChannelFuture var2 : this.channels) {
+        for (ChannelFuture channelFuture : this.channels) {
             try {
-                var2.channel().close().sync();
-            } catch (InterruptedException var4) {
+                channelFuture.channel().close().sync();
+            } catch (InterruptedException interruptedException) {
                 LOGGER.error("Interrupted whilst closing channel");
             }
         }
@@ -100,29 +157,38 @@ public class ConnectionListener {
 
     public void tick() {
         synchronized (this.connections) {
-            Iterator var2 = this.connections.iterator();
+            Iterator<Connection> iterator = this.connections.iterator();
 
-            while (var2.hasNext()) {
-                Connection var3 = (Connection)var2.next();
-                if (!var3.isConnecting()) {
-                    if (!var3.isConnected()) {
-                        var2.remove();
-                        var3.handleDisconnection();
+            while (iterator.hasNext()) {
+                final Connection connection = iterator.next();
+                if (!connection.isConnecting()) {
+                    if (!connection.isConnected()) {
+                        iterator.remove();
+                        connection.handleDisconnection();
                     } else {
                         try {
-                            var3.tick();
-                        } catch (Exception var8) {
-                            if (var3.isLocal()) {
-                                CrashReport var10 = CrashReport.of(var8, "Ticking memory connection");
-                                CrashReportCategory var6 = var10.addCategory("Ticking connection");
-                                var6.add("Connection", new ConnectionListener__43252897(this, var3));
-                                throw new CrashException(var10);
+                            connection.tick();
+                        } catch (Exception exception) {
+                            if (connection.isLocal()) {
+                                CrashReport crashReport = CrashReport.of(exception, "Ticking memory connection");
+                                CrashReportCategory crashReportCategory = crashReport.addCategory("Ticking connection");
+                                crashReportCategory.add("Connection", new Callable<String>() {
+                                    public String call() throws Exception {
+                                        return connection.toString();
+                                    }
+                                });
+                                throw new CrashException(crashReport);
                             }
 
-                            LOGGER.warn("Failed to handle packet for " + var3.getAddress(), var8);
-                            LiteralText var5 = new LiteralText("Internal server error");
-                            var3.send(new DisconnectS2CPacket(var5), new ConnectionListener__59430194(this, var3, var5));
-                            var3.disableAutoRead();
+                            LOGGER.warn("Failed to handle packet for " + connection.getAddress(), exception);
+                            final LiteralText literalText = new LiteralText("Internal server error");
+                            connection.send(new DisconnectS2CPacket(literalText), new GenericFutureListener<Future<? super Void>>() {
+                                @Override
+                                public void operationComplete(Future<? super Void> future) throws Exception {
+                                    connection.disconnect(literalText);
+                                }
+                            });
+                            connection.disableAutoRead();
                         }
                     }
                 }

@@ -34,21 +34,21 @@ public class SnowLayerBlock extends Block {
     }
 
     @Override
-    public boolean canWalkThrough(WorldView var1, BlockPos var2) {
-        return (Integer)var1.getBlockState(var2).get(LAYERS) < 5;
+    public boolean canWalkThrough(WorldView worldView, BlockPos blockPos) {
+        return worldView.getBlockState(blockPos).get(LAYERS) < 5;
     }
 
     @Override
-    public Box getCollisionShape(World var1, BlockPos var2, BlockState var3) {
-        int var4 = (Integer)var3.get(LAYERS) - 1;
-        float var5 = 0.125F;
+    public Box getCollisionShape(World world, BlockPos blockPos, BlockState blockState) {
+        int i = blockState.get(LAYERS) - 1;
+        float f = 0.125F;
         return new Box(
-            var2.getX() + this.minX,
-            var2.getY() + this.minY,
-            var2.getZ() + this.minZ,
-            var2.getX() + this.maxX,
-            var2.getY() + var4 * var5,
-            var2.getZ() + this.maxZ
+            blockPos.getX() + this.minX,
+            blockPos.getY() + this.minY,
+            blockPos.getZ() + this.minZ,
+            blockPos.getX() + this.maxX,
+            blockPos.getY() + i * f,
+            blockPos.getZ() + this.maxZ
         );
     }
 
@@ -68,24 +68,24 @@ public class SnowLayerBlock extends Block {
     }
 
     @Override
-    public void updateShape(WorldView var1, BlockPos var2) {
-        BlockState var3 = var1.getBlockState(var2);
-        this.updateShape((Integer)var3.get(LAYERS));
+    public void updateShape(WorldView worldView, BlockPos blockPos) {
+        BlockState blockState = worldView.getBlockState(blockPos);
+        this.updateShape(blockState.get(LAYERS));
     }
 
-    protected void updateShape(int var1) {
-        this.setShape(0.0F, 0.0F, 0.0F, 1.0F, var1 / 8.0F, 1.0F);
+    protected void updateShape(int i) {
+        this.setShape(0.0F, 0.0F, 0.0F, 1.0F, i / 8.0F, 1.0F);
     }
 
     @Override
-    public boolean canBePlaced(World var1, BlockPos var2) {
-        BlockState var3 = var1.getBlockState(var2.down());
-        Block var4 = var3.getBlock();
-        if (var4 != Blocks.ICE && var4 != Blocks.PACKED_ICE) {
-            if (var4.getMaterial() == Material.LEAVES) {
+    public boolean canBePlaced(World world, BlockPos blockPos) {
+        BlockState blockState = world.getBlockState(blockPos.down());
+        Block block = blockState.getBlock();
+        if (block != Blocks.ICE && block != Blocks.PACKED_ICE) {
+            if (block.getMaterial() == Material.LEAVES) {
                 return true;
             } else {
-                return var4 == this && var3.get(LAYERS) >= 7 ? true : var4.isSolidRender() && var4.material.blocksMovement();
+                return block == this && blockState.get(LAYERS) >= 7 ? true : block.isSolidRender() && block.material.blocksMovement();
             }
         } else {
             return false;
@@ -93,14 +93,14 @@ public class SnowLayerBlock extends Block {
     }
 
     @Override
-    public void neighborChanged(World var1, BlockPos var2, BlockState var3, Block var4) {
-        this.canSurviveOrBreak(var1, var2, var3);
+    public void neighborChanged(World world, BlockPos blockPos, BlockState blockState, Block block) {
+        this.canSurviveOrBreak(world, blockPos, blockState);
     }
 
-    private boolean canSurviveOrBreak(World var1, BlockPos var2, BlockState var3) {
-        if (!this.canBePlaced(var1, var2)) {
-            this.dropItems(var1, var2, var3, 0);
-            var1.removeBlock(var2);
+    private boolean canSurviveOrBreak(World world, BlockPos blockPos, BlockState blockState) {
+        if (!this.canBePlaced(world, blockPos)) {
+            this.dropItems(world, blockPos, blockState, 0);
+            world.removeBlock(blockPos);
             return false;
         } else {
             return true;
@@ -108,49 +108,49 @@ public class SnowLayerBlock extends Block {
     }
 
     @Override
-    public void afterMinedByPlayer(World var1, PlayerEntity var2, BlockPos var3, BlockState var4, BlockEntity var5) {
-        dropItem(var1, var3, new ItemStack(Items.SNOWBALL, (Integer)var4.get(LAYERS) + 1, 0));
-        var1.removeBlock(var3);
-        var2.incrementStat(Stats.BLOCKS_MINED[Block.getId(this)]);
+    public void afterMinedByPlayer(World world, PlayerEntity playerEntity, BlockPos blockPos, BlockState blockState, BlockEntity blockEntity) {
+        dropItem(world, blockPos, new ItemStack(Items.SNOWBALL, blockState.get(LAYERS) + 1, 0));
+        world.removeBlock(blockPos);
+        playerEntity.incrementStat(Stats.BLOCKS_MINED[Block.getId(this)]);
     }
 
     @Override
-    public Item getDropItem(BlockState var1, Random var2, int var3) {
+    public Item getDropItem(BlockState blockState, Random random, int i) {
         return Items.SNOWBALL;
     }
 
     @Override
-    public int getBaseDropCount(Random var1) {
+    public int getBaseDropCount(Random random) {
         return 0;
     }
 
     @Override
-    public void tick(World var1, BlockPos var2, BlockState var3, Random var4) {
-        if (var1.getLight(LightType.BLOCK, var2) > 11) {
-            this.dropItems(var1, var2, var1.getBlockState(var2), 0);
-            var1.removeBlock(var2);
+    public void tick(World world, BlockPos blockPos, BlockState blockState, Random random) {
+        if (world.getLight(LightType.BLOCK, blockPos) > 11) {
+            this.dropItems(world, blockPos, world.getBlockState(blockPos), 0);
+            world.removeBlock(blockPos);
         }
     }
 
     @Environment(EnvType.CLIENT)
     @Override
-    public boolean shouldRenderFace(WorldView var1, BlockPos var2, Direction var3) {
-        return var3 == Direction.UP ? true : super.shouldRenderFace(var1, var2, var3);
+    public boolean shouldRenderFace(WorldView worldView, BlockPos blockPos, Direction direction) {
+        return direction == Direction.UP ? true : super.shouldRenderFace(worldView, blockPos, direction);
     }
 
     @Override
-    public BlockState getStateFromMetadata(int var1) {
-        return this.defaultState().set(LAYERS, (var1 & 7) + 1);
+    public BlockState getStateFromMetadata(int i) {
+        return this.defaultState().set(LAYERS, (i & 7) + 1);
     }
 
     @Override
-    public boolean canBeReplaced(World var1, BlockPos var2) {
-        return (Integer)var1.getBlockState(var2).get(LAYERS) == 1;
+    public boolean canBeReplaced(World world, BlockPos blockPos) {
+        return world.getBlockState(blockPos).get(LAYERS) == 1;
     }
 
     @Override
-    public int getMetadataFromState(BlockState var1) {
-        return (Integer)var1.get(LAYERS) - 1;
+    public int getMetadataFromState(BlockState blockState) {
+        return blockState.get(LAYERS) - 1;
     }
 
     @Override

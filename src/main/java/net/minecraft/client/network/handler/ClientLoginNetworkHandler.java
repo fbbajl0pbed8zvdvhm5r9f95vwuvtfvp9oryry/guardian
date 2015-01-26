@@ -5,6 +5,8 @@ import com.mojang.authlib.exceptions.AuthenticationException;
 import com.mojang.authlib.exceptions.AuthenticationUnavailableException;
 import com.mojang.authlib.exceptions.InvalidCredentialsException;
 import com.mojang.authlib.minecraft.MinecraftSessionService;
+import io.netty.util.concurrent.Future;
+import io.netty.util.concurrent.GenericFutureListener;
 import java.math.BigInteger;
 import java.security.PublicKey;
 import javax.crypto.SecretKey;
@@ -34,42 +36,47 @@ public class ClientLoginNetworkHandler implements ClientLoginPacketHandler {
     private final Connection connection;
     private GameProfile profile;
 
-    public ClientLoginNetworkHandler(Connection var1, Minecraft var2, Screen var3) {
-        this.connection = var1;
-        this.minecraft = var2;
-        this.screen = var3;
+    public ClientLoginNetworkHandler(Connection connection, Minecraft minecraft, Screen screen) {
+        this.connection = connection;
+        this.minecraft = minecraft;
+        this.screen = screen;
     }
 
     @Override
-    public void handleHello(HelloS2CPacket var1) {
-        SecretKey var2 = EncryptionUtils.generateSecretKey();
-        String var3 = var1.getServerKey();
-        PublicKey var4 = var1.getPublicKey();
-        String var5 = new BigInteger(EncryptionUtils.digest(var3, var4, var2)).toString(16);
+    public void handleHello(HelloS2CPacket helloS2CPacket) {
+        final SecretKey secretKey = EncryptionUtils.generateSecretKey();
+        String string = helloS2CPacket.getServerKey();
+        PublicKey publicKey = helloS2CPacket.getPublicKey();
+        String string2 = new BigInteger(EncryptionUtils.digest(string, publicKey, secretKey)).toString(16);
         if (this.minecraft.getCurrentServerEntry() != null && this.minecraft.getCurrentServerEntry().isLocal()) {
             try {
-                this.getSessionService().joinServer(this.minecraft.getSession().getProfile(), this.minecraft.getSession().getAccessToken(), var5);
-            } catch (AuthenticationException var10) {
+                this.getSessionService().joinServer(this.minecraft.getSession().getProfile(), this.minecraft.getSession().getAccessToken(), string2);
+            } catch (AuthenticationException authenticationException) {
                 LOGGER.warn("Couldn't connect to auth servers but will continue to join LAN");
             }
         } else {
             try {
-                this.getSessionService().joinServer(this.minecraft.getSession().getProfile(), this.minecraft.getSession().getAccessToken(), var5);
-            } catch (AuthenticationUnavailableException var7) {
+                this.getSessionService().joinServer(this.minecraft.getSession().getProfile(), this.minecraft.getSession().getAccessToken(), string2);
+            } catch (AuthenticationUnavailableException authenticationUnavailableException) {
                 this.connection
                     .disconnect(new TranslatableText("disconnect.loginFailedInfo", new TranslatableText("disconnect.loginFailedInfo.serversUnavailable")));
                 return;
-            } catch (InvalidCredentialsException var8) {
+            } catch (InvalidCredentialsException invalidCredentialsException) {
                 this.connection
                     .disconnect(new TranslatableText("disconnect.loginFailedInfo", new TranslatableText("disconnect.loginFailedInfo.invalidSession")));
                 return;
-            } catch (AuthenticationException var9) {
-                this.connection.disconnect(new TranslatableText("disconnect.loginFailedInfo", var9.getMessage()));
+            } catch (AuthenticationException authenticationException2) {
+                this.connection.disconnect(new TranslatableText("disconnect.loginFailedInfo", authenticationException2.getMessage()));
                 return;
             }
         }
 
-        this.connection.send(new KeyC2SPacket(var2, var4, var1.getNonce()), new ClientLoginNetworkHandler__39404518(this, var2));
+        this.connection.send(new KeyC2SPacket(secretKey, publicKey, helloS2CPacket.getNonce()), new GenericFutureListener<Future<? super Void>>() {
+            @Override
+            public void operationComplete(Future<? super Void> future) throws Exception {
+                ClientLoginNetworkHandler.this.connection.setupEncryption(secretKey);
+            }
+        });
     }
 
     private MinecraftSessionService getSessionService() {
@@ -77,26 +84,26 @@ public class ClientLoginNetworkHandler implements ClientLoginPacketHandler {
     }
 
     @Override
-    public void handleLoginSuccess(LoginSuccessS2CPacket var1) {
-        this.profile = var1.getProfile();
+    public void handleLoginSuccess(LoginSuccessS2CPacket loginSuccessS2CPacket) {
+        this.profile = loginSuccessS2CPacket.getProfile();
         this.connection.setProtocol(NetworkProtocol.PLAY);
         this.connection.setListener(new ClientPlayNetworkHandler(this.minecraft, this.screen, this.connection, this.profile));
     }
 
     @Override
-    public void onDisconnect(Text var1) {
-        this.minecraft.openScreen(new DisconnectedScreen(this.screen, "connect.failed", var1));
+    public void onDisconnect(Text text) {
+        this.minecraft.openScreen(new DisconnectedScreen(this.screen, "connect.failed", text));
     }
 
     @Override
-    public void handleLoginFail(LoginFailS2CPacket var1) {
-        this.connection.disconnect(var1.getReason());
+    public void handleLoginFail(LoginFailS2CPacket loginFailS2CPacket) {
+        this.connection.disconnect(loginFailS2CPacket.getReason());
     }
 
     @Override
-    public void handleCompressionThreshold(CompressionThresholdS2CPacket var1) {
+    public void handleCompressionThreshold(CompressionThresholdS2CPacket compressionThresholdS2CPacket) {
         if (!this.connection.isLocal()) {
-            this.connection.setCompressionThreshold(var1.getCompressionThreshold());
+            this.connection.setCompressionThreshold(compressionThresholdS2CPacket.getCompressionThreshold());
         }
     }
 }

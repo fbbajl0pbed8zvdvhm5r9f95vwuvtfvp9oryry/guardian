@@ -11,18 +11,21 @@ import net.minecraft.block.state.property.IntegerProperty;
 import net.minecraft.entity.FallingBlockEntity;
 import net.minecraft.entity.living.LivingEntity;
 import net.minecraft.entity.living.player.PlayerEntity;
+import net.minecraft.entity.living.player.PlayerInventory;
+import net.minecraft.inventory.menu.AnvilMenu;
+import net.minecraft.inventory.menu.InventoryMenu;
 import net.minecraft.item.CreativeModeTab;
 import net.minecraft.item.Item;
 import net.minecraft.item.ItemStack;
+import net.minecraft.text.Text;
+import net.minecraft.text.TranslatableText;
 import net.minecraft.util.math.BlockPos;
 import net.minecraft.util.math.Direction;
-import net.minecraft.util.math.Direction__Axis;
-import net.minecraft.util.math.Direction__Plane;
 import net.minecraft.world.World;
 import net.minecraft.world.WorldView;
 
 public class AnvilBlock extends FallingBlock {
-    public static final DirectionProperty FACING = DirectionProperty.of("facing", Direction__Plane.HORIZONTAL);
+    public static final DirectionProperty FACING = DirectionProperty.of("facing", Direction.Plane.HORIZONTAL);
     public static final IntegerProperty DAMAGE = IntegerProperty.of("damage", 0, 2);
 
     protected AnvilBlock() {
@@ -43,29 +46,29 @@ public class AnvilBlock extends FallingBlock {
     }
 
     @Override
-    public BlockState getPlacementState(World var1, BlockPos var2, Direction var3, float var4, float var5, float var6, int var7, LivingEntity var8) {
-        Direction var9 = var8.getHorizontalFacing().clockwiseY();
-        return super.getPlacementState(var1, var2, var3, var4, var5, var6, var7, var8).set(FACING, var9).set(DAMAGE, var7 >> 2);
+    public BlockState getPlacementState(World world, BlockPos blockPos, Direction direction, float f, float g, float h, int i, LivingEntity livingEntity) {
+        Direction direction2 = livingEntity.getHorizontalFacing().clockwiseY();
+        return super.getPlacementState(world, blockPos, direction, f, g, h, i, livingEntity).set(FACING, direction2).set(DAMAGE, i >> 2);
     }
 
     @Override
-    public boolean use(World var1, BlockPos var2, BlockState var3, PlayerEntity var4, Direction var5, float var6, float var7, float var8) {
-        if (!var1.isClient) {
-            var4.openMenu(new AnvilBlock__MenuProvider(var1, var2));
+    public boolean use(World world, BlockPos blockPos, BlockState blockState, PlayerEntity playerEntity, Direction direction, float f, float g, float h) {
+        if (!world.isClient) {
+            playerEntity.openMenu(new AnvilBlock.MenuProvider(world, blockPos));
         }
 
         return true;
     }
 
     @Override
-    public int getDropItemMetadata(BlockState var1) {
-        return (Integer)var1.get(DAMAGE);
+    public int getDropItemMetadata(BlockState blockState) {
+        return blockState.get(DAMAGE);
     }
 
     @Override
-    public void updateShape(WorldView var1, BlockPos var2) {
-        Direction var3 = (Direction)var1.getBlockState(var2).get(FACING);
-        if (var3.getAxis() == Direction__Axis.X) {
+    public void updateShape(WorldView worldView, BlockPos blockPos) {
+        Direction direction = worldView.getBlockState(blockPos).get(FACING);
+        if (direction.getAxis() == Direction.Axis.X) {
             this.setShape(0.0F, 0.0F, 0.125F, 1.0F, 1.0F, 0.875F);
         } else {
             this.setShape(0.125F, 0.0F, 0.0F, 0.875F, 1.0F, 1.0F);
@@ -74,49 +77,84 @@ public class AnvilBlock extends FallingBlock {
 
     @Environment(EnvType.CLIENT)
     @Override
-    public void addToCreativeMenu(Item var1, CreativeModeTab var2, List var3) {
-        var3.add(new ItemStack(var1, 1, 0));
-        var3.add(new ItemStack(var1, 1, 1));
-        var3.add(new ItemStack(var1, 1, 2));
+    public void addToCreativeMenu(Item item, CreativeModeTab creativeModeTab, List<ItemStack> list) {
+        list.add(new ItemStack(item, 1, 0));
+        list.add(new ItemStack(item, 1, 1));
+        list.add(new ItemStack(item, 1, 2));
     }
 
     @Override
-    protected void beforeStartFalling(FallingBlockEntity var1) {
-        var1.setHurtingEntities(true);
+    protected void beforeStartFalling(FallingBlockEntity fallingBlockEntity) {
+        fallingBlockEntity.setHurtingEntities(true);
     }
 
     @Override
-    public void onTickFallingBlockEntity(World var1, BlockPos var2) {
-        var1.doEvent(1022, var2, 0);
+    public void onTickFallingBlockEntity(World world, BlockPos blockPos) {
+        world.doEvent(1022, blockPos, 0);
     }
 
     @Environment(EnvType.CLIENT)
     @Override
-    public boolean shouldRenderFace(WorldView var1, BlockPos var2, Direction var3) {
+    public boolean shouldRenderFace(WorldView worldView, BlockPos blockPos, Direction direction) {
         return true;
     }
 
     @Environment(EnvType.CLIENT)
     @Override
-    public BlockState getStateForRendering(BlockState var1) {
+    public BlockState getStateForRendering(BlockState blockState) {
         return this.defaultState().set(FACING, Direction.SOUTH);
     }
 
     @Override
-    public BlockState getStateFromMetadata(int var1) {
-        return this.defaultState().set(FACING, Direction.byIdHorizontal(var1 & 3)).set(DAMAGE, (var1 & 15) >> 2);
+    public BlockState getStateFromMetadata(int i) {
+        return this.defaultState().set(FACING, Direction.byIdHorizontal(i & 3)).set(DAMAGE, (i & 15) >> 2);
     }
 
     @Override
-    public int getMetadataFromState(BlockState var1) {
-        int var2 = 0;
-        var2 |= ((Direction)var1.get(FACING)).getIdHorizontal();
-        return var2 | (Integer)var1.get(DAMAGE) << 2;
+    public int getMetadataFromState(BlockState blockState) {
+        int i = 0;
+        i |= blockState.get(FACING).getIdHorizontal();
+        return i | blockState.get(DAMAGE) << 2;
     }
 
     @Override
     protected StateDefinition createStateDefinition() {
         return new StateDefinition(this, FACING, DAMAGE);
+    }
+
+    public static class MenuProvider implements net.minecraft.inventory.menu.MenuProvider {
+        private final World world;
+        private final BlockPos pos;
+
+        public MenuProvider(World world, BlockPos blockPos) {
+            this.world = world;
+            this.pos = blockPos;
+        }
+
+        @Override
+        public String getName() {
+            return "anvil";
+        }
+
+        @Override
+        public boolean hasCustomName() {
+            return false;
+        }
+
+        @Override
+        public Text getDisplayName() {
+            return new TranslatableText(Blocks.ANVIL.getTranslationKey() + ".name");
+        }
+
+        @Override
+        public InventoryMenu createMenu(PlayerInventory playerInventory, PlayerEntity playerEntity) {
+            return new AnvilMenu(playerInventory, this.world, this.pos, playerEntity);
+        }
+
+        @Override
+        public String getMenuType() {
+            return "minecraft:anvil";
+        }
     }
 }
 

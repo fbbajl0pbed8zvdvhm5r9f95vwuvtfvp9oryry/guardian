@@ -10,10 +10,10 @@ import net.minecraft.client.resource.language.I18n;
 import net.minecraft.util.Int2ObjectHashMap;
 
 @Environment(EnvType.CLIENT)
-public class KeyBinding implements Comparable {
-    private static final List ALL = Lists.newArrayList();
-    private static final Int2ObjectHashMap BY_KEY_CODE = new Int2ObjectHashMap();
-    private static final Set CATEGORIES = Sets.newHashSet();
+public class KeyBinding implements Comparable<KeyBinding> {
+    private static final List<KeyBinding> ALL = Lists.newArrayList();
+    private static final Int2ObjectHashMap<KeyBinding> BY_KEY_CODE = new Int2ObjectHashMap<>();
+    private static final Set<String> CATEGORIES = Sets.newHashSet();
     private final String name;
     private final int defaultKeyCode;
     private final String category;
@@ -21,50 +21,50 @@ public class KeyBinding implements Comparable {
     private boolean pressed;
     private int clickCount;
 
-    public static void click(int var0) {
-        if (var0 != 0) {
-            KeyBinding var1 = (KeyBinding)BY_KEY_CODE.get(var0);
-            if (var1 != null) {
-                var1.clickCount++;
+    public static void click(int i) {
+        if (i != 0) {
+            KeyBinding keyBinding = BY_KEY_CODE.get(i);
+            if (keyBinding != null) {
+                keyBinding.clickCount++;
             }
         }
     }
 
-    public static void set(int var0, boolean var1) {
-        if (var0 != 0) {
-            KeyBinding var2 = (KeyBinding)BY_KEY_CODE.get(var0);
-            if (var2 != null) {
-                var2.pressed = var1;
+    public static void set(int i, boolean bl) {
+        if (i != 0) {
+            KeyBinding keyBinding = BY_KEY_CODE.get(i);
+            if (keyBinding != null) {
+                keyBinding.pressed = bl;
             }
         }
     }
 
     public static void releaseAll() {
-        for (KeyBinding var1 : ALL) {
-            var1.release();
+        for (KeyBinding keyBinding : ALL) {
+            keyBinding.release();
         }
     }
 
     public static void resetMapping() {
         BY_KEY_CODE.clear();
 
-        for (KeyBinding var1 : ALL) {
-            BY_KEY_CODE.put(var1.keyCode, var1);
+        for (KeyBinding keyBinding : ALL) {
+            BY_KEY_CODE.put(keyBinding.keyCode, keyBinding);
         }
     }
 
-    public static Set getCategories() {
+    public static Set<String> getCategories() {
         return CATEGORIES;
     }
 
-    public KeyBinding(String var1, int var2, String var3) {
-        this.name = var1;
-        this.keyCode = var2;
-        this.defaultKeyCode = var2;
-        this.category = var3;
+    public KeyBinding(String string, int i, String string2) {
+        this.name = string;
+        this.keyCode = i;
+        this.defaultKeyCode = i;
+        this.category = string2;
         ALL.add(this);
-        BY_KEY_CODE.put(var2, this);
-        CATEGORIES.add(var3);
+        BY_KEY_CODE.put(i, this);
+        CATEGORIES.add(string2);
     }
 
     public boolean isPressed() {
@@ -101,17 +101,17 @@ public class KeyBinding implements Comparable {
         return this.keyCode;
     }
 
-    public void setKeyCode(int var1) {
-        this.keyCode = var1;
+    public void setKeyCode(int i) {
+        this.keyCode = i;
     }
 
-    public int compareTo(KeyBinding var1) {
-        int var2 = I18n.translate(this.category).compareTo(I18n.translate(var1.category));
-        if (var2 == 0) {
-            var2 = I18n.translate(this.name).compareTo(I18n.translate(var1.name));
+    public int compareTo(KeyBinding keyBinding) {
+        int i = I18n.translate(this.category).compareTo(I18n.translate(keyBinding.category));
+        if (i == 0) {
+            i = I18n.translate(this.name).compareTo(I18n.translate(keyBinding.name));
         }
 
-        return var2;
+        return i;
     }
 }
 

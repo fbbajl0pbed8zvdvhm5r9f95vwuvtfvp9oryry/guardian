@@ -12,38 +12,38 @@ import net.minecraft.world.dimension.NetherDimension;
 import net.minecraft.world.dimension.TheEndDimension;
 
 public class AnvilWorldStorage extends AlphaWorldStorage {
-    public AnvilWorldStorage(File var1, String var2, boolean var3) {
-        super(var1, var2, var3);
+    public AnvilWorldStorage(File file, String string, boolean bl) {
+        super(file, string, bl);
     }
 
     @Override
-    public ChunkStorage getChunkStorage(Dimension var1) {
-        File var2 = this.getDirectory();
-        if (var1 instanceof NetherDimension) {
-            File var4 = new File(var2, "DIM-1");
-            var4.mkdirs();
-            return new AnvilChunkStorage(var4);
-        } else if (var1 instanceof TheEndDimension) {
-            File var3 = new File(var2, "DIM1");
-            var3.mkdirs();
-            return new AnvilChunkStorage(var3);
+    public ChunkStorage getChunkStorage(Dimension dimension) {
+        File file = this.getDirectory();
+        if (dimension instanceof NetherDimension) {
+            File file2 = new File(file, "DIM-1");
+            file2.mkdirs();
+            return new AnvilChunkStorage(file2);
+        } else if (dimension instanceof TheEndDimension) {
+            File file3 = new File(file, "DIM1");
+            file3.mkdirs();
+            return new AnvilChunkStorage(file3);
         } else {
-            return new AnvilChunkStorage(var2);
+            return new AnvilChunkStorage(file);
         }
     }
 
     @Override
-    public void saveData(WorldData var1, NbtCompound var2) {
-        var1.setVersion(19133);
-        super.saveData(var1, var2);
+    public void saveData(WorldData worldData, NbtCompound nbtCompound) {
+        worldData.setVersion(19133);
+        super.saveData(worldData, nbtCompound);
     }
 
     @Override
     public void forceSave() {
         try {
             ChunkIo.getInstance().waitUntilFinished();
-        } catch (InterruptedException var2) {
-            var2.printStackTrace();
+        } catch (InterruptedException interruptedException) {
+            interruptedException.printStackTrace();
         }
 
         RegionIo.flush();

@@ -9,42 +9,53 @@ import net.minecraft.client.render.platform.GlStateManager;
 import net.minecraft.util.math.MathHelper;
 
 @Environment(EnvType.CLIENT)
-public class CapeLayer implements EntityRenderLayer {
+public class CapeLayer implements EntityRenderLayer<ClientPlayerEntity> {
     private final PlayerRenderer parent;
 
-    public CapeLayer(PlayerRenderer var1) {
-        this.parent = var1;
+    public CapeLayer(PlayerRenderer playerRenderer) {
+        this.parent = playerRenderer;
     }
 
-    public void render(ClientPlayerEntity var1, float var2, float var3, float var4, float var5, float var6, float var7, float var8) {
-        if (var1.hasInfo() && !var1.isInvisible() && var1.isModelPartVisible(PlayerModelPart.CAPE) && var1.getCapeTextureLocation() != null) {
+    public void render(ClientPlayerEntity clientPlayerEntity, float f, float g, float h, float i, float j, float k, float l) {
+        if (clientPlayerEntity.hasInfo()
+            && !clientPlayerEntity.isInvisible()
+            && clientPlayerEntity.isModelPartVisible(PlayerModelPart.CAPE)
+            && clientPlayerEntity.getCapeTextureLocation() != null) {
             GlStateManager.color4f(1.0F, 1.0F, 1.0F, 1.0F);
-            this.parent.bindTexture(var1.getCapeTextureLocation());
+            this.parent.bindTexture(clientPlayerEntity.getCapeTextureLocation());
             GlStateManager.pushMatrix();
             GlStateManager.translatef(0.0F, 0.0F, 0.125F);
-            double var9 = var1.lastCapeX + (var1.capeX - var1.lastCapeX) * var4 - (var1.lastX + (var1.x - var1.lastX) * var4);
-            double var11 = var1.lastCapeY + (var1.capeY - var1.lastCapeY) * var4 - (var1.lastY + (var1.y - var1.lastY) * var4);
-            double var13 = var1.lastCapeZ + (var1.capeZ - var1.lastCapeZ) * var4 - (var1.lastZ + (var1.z - var1.lastZ) * var4);
-            float var15 = var1.lastBodyYaw + (var1.bodyYaw - var1.lastBodyYaw) * var4;
-            double var16 = MathHelper.sin(var15 * (float) Math.PI / 180.0F);
-            double var18 = -MathHelper.cos(var15 * (float) Math.PI / 180.0F);
-            float var20 = (float)var11 * 10.0F;
-            var20 = MathHelper.clamp(var20, -6.0F, 32.0F);
-            float var21 = (float)(var9 * var16 + var13 * var18) * 100.0F;
-            float var22 = (float)(var9 * var18 - var13 * var16) * 100.0F;
-            if (var21 < 0.0F) {
-                var21 = 0.0F;
+            double d = clientPlayerEntity.lastCapeX
+                + (clientPlayerEntity.capeX - clientPlayerEntity.lastCapeX) * h
+                - (clientPlayerEntity.lastX + (clientPlayerEntity.x - clientPlayerEntity.lastX) * h);
+            double e = clientPlayerEntity.lastCapeY
+                + (clientPlayerEntity.capeY - clientPlayerEntity.lastCapeY) * h
+                - (clientPlayerEntity.lastY + (clientPlayerEntity.y - clientPlayerEntity.lastY) * h);
+            double m = clientPlayerEntity.lastCapeZ
+                + (clientPlayerEntity.capeZ - clientPlayerEntity.lastCapeZ) * h
+                - (clientPlayerEntity.lastZ + (clientPlayerEntity.z - clientPlayerEntity.lastZ) * h);
+            float n = clientPlayerEntity.lastBodyYaw + (clientPlayerEntity.bodyYaw - clientPlayerEntity.lastBodyYaw) * h;
+            double o = MathHelper.sin(n * (float) Math.PI / 180.0F);
+            double p = -MathHelper.cos(n * (float) Math.PI / 180.0F);
+            float q = (float)e * 10.0F;
+            q = MathHelper.clamp(q, -6.0F, 32.0F);
+            float r = (float)(d * o + m * p) * 100.0F;
+            float s = (float)(d * p - m * o) * 100.0F;
+            if (r < 0.0F) {
+                r = 0.0F;
             }
 
-            float var23 = var1.lastBob + (var1.bob - var1.lastBob) * var4;
-            var20 += MathHelper.sin((var1.lastWalkDistance + (var1.walkDistance - var1.lastWalkDistance) * var4) * 6.0F) * 32.0F * var23;
-            if (var1.isSneaking()) {
-                var20 += 25.0F;
+            float t = clientPlayerEntity.lastBob + (clientPlayerEntity.bob - clientPlayerEntity.lastBob) * h;
+            q += MathHelper.sin((clientPlayerEntity.lastWalkDistance + (clientPlayerEntity.walkDistance - clientPlayerEntity.lastWalkDistance) * h) * 6.0F)
+                * 32.0F
+                * t;
+            if (clientPlayerEntity.isSneaking()) {
+                q += 25.0F;
             }
 
-            GlStateManager.rotatef(6.0F + var21 / 2.0F + var20, 1.0F, 0.0F, 0.0F);
-            GlStateManager.rotatef(var22 / 2.0F, 0.0F, 0.0F, 1.0F);
-            GlStateManager.rotatef(-var22 / 2.0F, 0.0F, 1.0F, 0.0F);
+            GlStateManager.rotatef(6.0F + r / 2.0F + q, 1.0F, 0.0F, 0.0F);
+            GlStateManager.rotatef(s / 2.0F, 0.0F, 0.0F, 1.0F);
+            GlStateManager.rotatef(-s / 2.0F, 0.0F, 1.0F, 0.0F);
             GlStateManager.rotatef(180.0F, 0.0F, 1.0F, 0.0F);
             this.parent.getModel().renderCape(0.0625F);
             GlStateManager.popMatrix();

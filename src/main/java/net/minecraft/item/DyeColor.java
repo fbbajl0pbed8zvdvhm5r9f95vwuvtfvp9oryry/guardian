@@ -31,13 +31,13 @@ public enum DyeColor implements StringSerializable {
     private final MapColor mapColor;
     private final Formatting formatting;
 
-    DyeColor(int var3, int var4, String var5, String var6, MapColor var7, Formatting var8) {
-        this.id = var3;
-        this.metadata = var4;
-        this.key = var5;
-        this.name = var6;
-        this.mapColor = var7;
-        this.formatting = var8;
+    DyeColor(int i, int j, String string, String string2, MapColor mapColor, Formatting formatting) {
+        this.id = i;
+        this.metadata = j;
+        this.key = string;
+        this.name = string2;
+        this.mapColor = mapColor;
+        this.formatting = formatting;
     }
 
     public int getId() {
@@ -56,20 +56,20 @@ public enum DyeColor implements StringSerializable {
         return this.mapColor;
     }
 
-    public static DyeColor byMetadata(int var0) {
-        if (var0 < 0 || var0 >= BY_METADATA.length) {
-            var0 = 0;
+    public static DyeColor byMetadata(int i) {
+        if (i < 0 || i >= BY_METADATA.length) {
+            i = 0;
         }
 
-        return BY_METADATA[var0];
+        return BY_METADATA[i];
     }
 
-    public static DyeColor byId(int var0) {
-        if (var0 < 0 || var0 >= BY_ID.length) {
-            var0 = 0;
+    public static DyeColor byId(int i) {
+        if (i < 0 || i >= BY_ID.length) {
+            i = 0;
         }
 
-        return BY_ID[var0];
+        return BY_ID[i];
     }
 
     @Override
@@ -83,9 +83,9 @@ public enum DyeColor implements StringSerializable {
     }
 
     static {
-        for (DyeColor var3 : values()) {
-            BY_ID[var3.getId()] = var3;
-            BY_METADATA[var3.getMetadata()] = var3;
+        for (DyeColor dyeColor : values()) {
+            BY_ID[dyeColor.getId()] = dyeColor;
+            BY_METADATA[dyeColor.getMetadata()] = dyeColor;
         }
     }
 }

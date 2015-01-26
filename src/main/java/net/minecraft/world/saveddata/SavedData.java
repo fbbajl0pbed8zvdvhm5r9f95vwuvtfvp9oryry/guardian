@@ -6,8 +6,8 @@ public abstract class SavedData {
     public final String id;
     private boolean dirty;
 
-    public SavedData(String var1) {
-        this.id = var1;
+    public SavedData(String string) {
+        this.id = string;
     }
 
     public abstract void readNbt(NbtCompound nbtCompound);
@@ -18,8 +18,8 @@ public abstract class SavedData {
         this.setDirty(true);
     }
 
-    public void setDirty(boolean var1) {
-        this.dirty = var1;
+    public void setDirty(boolean bl) {
+        this.dirty = bl;
     }
 
     public boolean isDirty() {

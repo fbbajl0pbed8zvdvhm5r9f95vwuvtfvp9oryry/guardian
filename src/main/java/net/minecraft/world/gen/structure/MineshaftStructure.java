@@ -15,22 +15,22 @@ public class MineshaftStructure extends StructureFeature {
         return "Mineshaft";
     }
 
-    public MineshaftStructure(Map var1) {
-        for (Entry var3 : var1.entrySet()) {
-            if (((String)var3.getKey()).equals("chance")) {
-                this.spawnChance = MathHelper.parseDouble((String)var3.getValue(), this.spawnChance);
+    public MineshaftStructure(Map<String, String> map) {
+        for (Entry<String, String> entry : map.entrySet()) {
+            if (entry.getKey().equals("chance")) {
+                this.spawnChance = MathHelper.parseDouble(entry.getValue(), this.spawnChance);
             }
         }
     }
 
     @Override
-    protected boolean isFeatureChunk(int var1, int var2) {
-        return this.random.nextDouble() < this.spawnChance && this.random.nextInt(80) < Math.max(Math.abs(var1), Math.abs(var2));
+    protected boolean isFeatureChunk(int i, int j) {
+        return this.random.nextDouble() < this.spawnChance && this.random.nextInt(80) < Math.max(Math.abs(i), Math.abs(j));
     }
 
     @Override
-    protected StructureStart createStructure(int var1, int var2) {
-        return new MineshaftStart(this.world, this.random, var1, var2);
+    protected StructureStart createStructure(int i, int j) {
+        return new MineshaftStart(this.world, this.random, i, j);
     }
 }
 

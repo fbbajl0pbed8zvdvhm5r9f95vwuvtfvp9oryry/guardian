@@ -4,21 +4,21 @@ public class BinaryHeap {
     private PathNode[] heap = new PathNode[1024];
     private int size;
 
-    public PathNode insert(PathNode var1) {
-        if (var1.heapIndex >= 0) {
+    public PathNode insert(PathNode pathNode) {
+        if (pathNode.heapIndex >= 0) {
             throw new IllegalStateException("OW KNOWS!");
         }
 
         if (this.size == this.heap.length) {
-            PathNode[] var2 = new PathNode[this.size << 1];
-            System.arraycopy(this.heap, 0, var2, 0, this.size);
-            this.heap = var2;
+            PathNode[] pathNodes = new PathNode[this.size << 1];
+            System.arraycopy(this.heap, 0, pathNodes, 0, this.size);
+            this.heap = pathNodes;
         }
 
-        this.heap[this.size] = var1;
-        var1.heapIndex = this.size;
+        this.heap[this.size] = pathNode;
+        pathNode.heapIndex = this.size;
         this.upHeap(this.size++);
-        return var1;
+        return pathNode;
     }
 
     public void clear() {
@@ -26,91 +26,91 @@ public class BinaryHeap {
     }
 
     public PathNode pop() {
-        PathNode var1 = this.heap[0];
+        PathNode pathNode = this.heap[0];
         this.heap[0] = this.heap[--this.size];
         this.heap[this.size] = null;
         if (this.size > 0) {
             this.shiftDown(0);
         }
 
-        var1.heapIndex = -1;
-        return var1;
+        pathNode.heapIndex = -1;
+        return pathNode;
     }
 
-    public void setWeight(PathNode var1, float var2) {
-        float var3 = var1.weight;
-        var1.weight = var2;
-        if (var2 < var3) {
-            this.upHeap(var1.heapIndex);
+    public void setWeight(PathNode pathNode, float f) {
+        float g = pathNode.weight;
+        pathNode.weight = f;
+        if (f < g) {
+            this.upHeap(pathNode.heapIndex);
         } else {
-            this.shiftDown(var1.heapIndex);
+            this.shiftDown(pathNode.heapIndex);
         }
     }
 
-    private void upHeap(int var1) {
-        PathNode var2 = this.heap[var1];
-        float var3 = var2.weight;
+    private void upHeap(int i) {
+        PathNode pathNode = this.heap[i];
+        float f = pathNode.weight;
 
-        while (var1 > 0) {
-            int var4 = var1 - 1 >> 1;
-            PathNode var5 = this.heap[var4];
-            if (!(var3 < var5.weight)) {
+        while (i > 0) {
+            int j = i - 1 >> 1;
+            PathNode pathNode2 = this.heap[j];
+            if (!(f < pathNode2.weight)) {
                 break;
             }
 
-            this.heap[var1] = var5;
-            var5.heapIndex = var1;
-            var1 = var4;
+            this.heap[i] = pathNode2;
+            pathNode2.heapIndex = i;
+            i = j;
         }
 
-        this.heap[var1] = var2;
-        var2.heapIndex = var1;
+        this.heap[i] = pathNode;
+        pathNode.heapIndex = i;
     }
 
-    private void shiftDown(int var1) {
-        PathNode var2 = this.heap[var1];
-        float var3 = var2.weight;
+    private void shiftDown(int i) {
+        PathNode pathNode = this.heap[i];
+        float f = pathNode.weight;
 
         while (true) {
-            int var4 = 1 + (var1 << 1);
-            int var5 = var4 + 1;
-            if (var4 >= this.size) {
+            int j = 1 + (i << 1);
+            int k = j + 1;
+            if (j >= this.size) {
                 break;
             }
 
-            PathNode var6 = this.heap[var4];
-            float var7 = var6.weight;
-            PathNode var8;
-            float var9;
-            if (var5 >= this.size) {
-                var8 = null;
-                var9 = Float.POSITIVE_INFINITY;
+            PathNode pathNode2 = this.heap[j];
+            float g = pathNode2.weight;
+            PathNode pathNode3;
+            float h;
+            if (k >= this.size) {
+                pathNode3 = null;
+                h = Float.POSITIVE_INFINITY;
             } else {
-                var8 = this.heap[var5];
-                var9 = var8.weight;
+                pathNode3 = this.heap[k];
+                h = pathNode3.weight;
             }
 
-            if (var7 < var9) {
-                if (!(var7 < var3)) {
+            if (g < h) {
+                if (!(g < f)) {
                     break;
                 }
 
-                this.heap[var1] = var6;
-                var6.heapIndex = var1;
-                var1 = var4;
+                this.heap[i] = pathNode2;
+                pathNode2.heapIndex = i;
+                i = j;
             } else {
-                if (!(var9 < var3)) {
+                if (!(h < f)) {
                     break;
                 }
 
-                this.heap[var1] = var8;
-                var8.heapIndex = var1;
-                var1 = var5;
+                this.heap[i] = pathNode3;
+                pathNode3.heapIndex = i;
+                i = k;
             }
         }
 
-        this.heap[var1] = var2;
-        var2.heapIndex = var1;
+        this.heap[i] = pathNode;
+        pathNode.heapIndex = i;
     }
 
     public boolean isEmpty() {

@@ -1,5 +1,6 @@
 package net.minecraft.network.packet.c2s.login;
 
+import java.io.IOException;
 import java.security.PrivateKey;
 import java.security.PublicKey;
 import javax.crypto.SecretKey;
@@ -10,7 +11,7 @@ import net.minecraft.network.encryption.EncryptionUtils;
 import net.minecraft.network.packet.Packet;
 import net.minecraft.server.network.handler.ServerLoginPacketHandler;
 
-public class KeyC2SPacket implements Packet {
+public class KeyC2SPacket implements Packet<ServerLoginPacketHandler> {
     private byte[] reply = new byte[0];
     private byte[] nonce = new byte[0];
 
@@ -18,33 +19,33 @@ public class KeyC2SPacket implements Packet {
     }
 
     @Environment(EnvType.CLIENT)
-    public KeyC2SPacket(SecretKey var1, PublicKey var2, byte[] var3) {
-        this.reply = EncryptionUtils.encrypt(var2, var1.getEncoded());
-        this.nonce = EncryptionUtils.encrypt(var2, var3);
+    public KeyC2SPacket(SecretKey secretKey, PublicKey publicKey, byte[] bs) {
+        this.reply = EncryptionUtils.encrypt(publicKey, secretKey.getEncoded());
+        this.nonce = EncryptionUtils.encrypt(publicKey, bs);
     }
 
     @Override
-    public void read(PacketByteBuf var1) {
-        this.reply = var1.readByteArray();
-        this.nonce = var1.readByteArray();
+    public void read(PacketByteBuf packetByteBuf) throws IOException {
+        this.reply = packetByteBuf.readByteArray();
+        this.nonce = packetByteBuf.readByteArray();
     }
 
     @Override
-    public void write(PacketByteBuf var1) {
-        var1.writeByteArray(this.reply);
-        var1.writeByteArray(this.nonce);
+    public void write(PacketByteBuf packetByteBuf) throws IOException {
+        packetByteBuf.writeByteArray(this.reply);
+        packetByteBuf.writeByteArray(this.nonce);
     }
 
-    public void handle(ServerLoginPacketHandler var1) {
-        var1.handleKey(this);
+    public void handle(ServerLoginPacketHandler serverLoginPacketHandler) {
+        serverLoginPacketHandler.handleKey(this);
     }
 
-    public SecretKey getSecretKey(PrivateKey var1) {
-        return EncryptionUtils.decryptSecretKey(var1, this.reply);
+    public SecretKey getSecretKey(PrivateKey privateKey) {
+        return EncryptionUtils.decryptSecretKey(privateKey, this.reply);
     }
 
-    public byte[] getNonce(PrivateKey var1) {
-        return var1 == null ? this.nonce : EncryptionUtils.decrypt(var1, this.nonce);
+    public byte[] getNonce(PrivateKey privateKey) {
+        return privateKey == null ? this.nonce : EncryptionUtils.decrypt(privateKey, this.nonce);
     }
 }
 

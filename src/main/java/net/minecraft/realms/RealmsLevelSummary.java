@@ -5,11 +5,11 @@ import net.fabricmc.api.Environment;
 import net.minecraft.world.storage.WorldSaveInfo;
 
 @Environment(EnvType.CLIENT)
-public class RealmsLevelSummary implements Comparable {
+public class RealmsLevelSummary implements Comparable<RealmsLevelSummary> {
     private WorldSaveInfo info;
 
-    public RealmsLevelSummary(WorldSaveInfo var1) {
-        this.info = var1;
+    public RealmsLevelSummary(WorldSaveInfo worldSaveInfo) {
+        this.info = worldSaveInfo;
     }
 
     public int getGamemodeId() {
@@ -40,19 +40,19 @@ public class RealmsLevelSummary implements Comparable {
         return this.info.getLastPlayed();
     }
 
-    public int compareTo(WorldSaveInfo var1) {
-        return this.info.compareTo(var1);
+    public int compareTo(WorldSaveInfo worldSaveInfo) {
+        return this.info.compareTo(worldSaveInfo);
     }
 
     public long getSize() {
         return this.info.getSize();
     }
 
-    public int compareTo(RealmsLevelSummary var1) {
-        if (this.info.getLastPlayed() < var1.getLastPlayed()) {
+    public int compareTo(RealmsLevelSummary realmsLevelSummary) {
+        if (this.info.getLastPlayed() < realmsLevelSummary.getLastPlayed()) {
             return 1;
         } else {
-            return this.info.getLastPlayed() > var1.getLastPlayed() ? -1 : this.info.getSaveName().compareTo(var1.getSaveName());
+            return this.info.getLastPlayed() > realmsLevelSummary.getLastPlayed() ? -1 : this.info.getSaveName().compareTo(realmsLevelSummary.getSaveName());
         }
     }
 }

@@ -10,100 +10,81 @@ import org.apache.logging.log4j.Logger;
 @Environment(EnvType.CLIENT)
 public class VertexFormat {
     private static final Logger LOGGER = LogManager.getLogger();
-    private final List elements = Lists.newArrayList();
-    private final List offsets = Lists.newArrayList();
+    private final List<VertexFormatElement> elements = Lists.newArrayList();
+    private final List<Integer> offsets = Lists.newArrayList();
     private int size = 0;
     private int colorOffset = -1;
-    private List offsetsUv = Lists.newArrayList();
+    private List<Integer> offsetsUv = Lists.newArrayList();
     private int normalOffset = -1;
 
-    public VertexFormat(VertexFormat var1) {
+    public VertexFormat(VertexFormat vertexFormat) {
         this();
 
-        for (int var2 = 0; var2 < var1.getElementCount(); var2++) {
-            this.add(var1.getElement(var2));
+        for (int i = 0; i < vertexFormat.getElementCount(); i++) {
+            this.addElement(vertexFormat.getElement(i));
         }
 
-        this.size = var1.getVertexSize();
+        this.size = vertexFormat.getVertexSize();
     }
 
     public VertexFormat() {
     }
 
-    public void clear() {
-        this.elements.clear();
-        this.offsets.clear();
-        this.colorOffset = -1;
-        this.offsetsUv.clear();
-        this.normalOffset = -1;
-        this.size = 0;
-    }
-
-    public void add(VertexFormatElement var1) {
-        if (var1.isPosition() && this.hasPositionElement()) {
+    public VertexFormat addElement(VertexFormatElement vertexFormatElement) {
+        if (vertexFormatElement.isPosition() && this.hasPositionElement()) {
             LOGGER.warn("VertexFormat error: Trying to add a position VertexFormatElement when one already exists, ignoring.");
-        } else {
-            this.elements.add(var1);
-            this.offsets.add(this.size);
-            switch (var1.getUsage()) {
-                case NORMAL:
-                    this.normalOffset = this.size;
-                    break;
-                case COLOR:
-                    this.colorOffset = this.size;
-                    break;
-                case UV:
-                    this.offsetsUv.add(var1.getIndex(), this.size);
-            }
-
-            this.size = this.size + var1.getByteSize();
+            return this;
         }
-    }
 
-    public boolean hasNormal() {
-        return this.normalOffset >= 0;
+        this.elements.add(vertexFormatElement);
+        this.offsets.add(this.size);
+        switch (vertexFormatElement.getUsage()) {
+            case NORMAL:
+                this.normalOffset = this.size;
+                break;
+            case COLOR:
+                this.colorOffset = this.size;
+                break;
+            case UV:
+                this.offsetsUv.add(vertexFormatElement.getIndex(), this.size);
+        }
+
+        this.size = this.size + vertexFormatElement.getByteSize();
+        return this;
     }
 
     public int getNormalOffset() {
         return this.normalOffset;
     }
 
-    public boolean hasColor() {
-        return this.colorOffset >= 0;
-    }
-
     public int getColorOffset() {
         return this.colorOffset;
     }
 
-    public boolean hasUv(int var1) {
-        return this.offsetsUv.size() - 1 >= var1;
-    }
-
-    public int getUvOffset(int var1) {
-        return (Integer)this.offsetsUv.get(var1);
+    public int getUvOffset(int i) {
+        return this.offsetsUv.get(i);
     }
 
     @Override
     public String toString() {
-        String var1 = "format: " + this.elements.size() + " elements: ";
+        String string = "format: " + this.elements.size() + " elements: ";
 
-        for (int var2 = 0; var2 < this.elements.size(); var2++) {
-            var1 = var1 + ((VertexFormatElement)this.elements.get(var2)).toString();
-            if (var2 != this.elements.size() - 1) {
-                var1 = var1 + " ";
+        for (int i = 0; i < this.elements.size(); i++) {
+            string = string + this.elements.get(i).toString();
+            if (i != this.elements.size() - 1) {
+                string = string + " ";
             }
         }
 
-        return var1;
+        return string;
     }
 
     private boolean hasPositionElement() {
-        int var1 = 0;
+        int i = 0;
 
-        for (int var2 = this.elements.size(); var1 < var2; var1++) {
-            VertexFormatElement var3 = (VertexFormatElement)this.elements.get(var1);
-            if (var3.isPosition()) {
+        for (int j = this.elements.size(); i < j; i++) {
+            VertexFormatElement vertexFormatElement = this.elements.get(i);
+            if (vertexFormatElement.isPosition()) {
                 return true;
             }
         }
@@ -119,7 +100,7 @@ public class VertexFormat {
         return this.size;
     }
 
-    public List getElements() {
+    public List<VertexFormatElement> getElements() {
         return this.elements;
     }
 
@@ -127,26 +108,26 @@ public class VertexFormat {
         return this.elements.size();
     }
 
-    public VertexFormatElement getElement(int var1) {
-        return (VertexFormatElement)this.elements.get(var1);
+    public VertexFormatElement getElement(int i) {
+        return this.elements.get(i);
     }
 
-    public int getOffset(int var1) {
-        return (Integer)this.offsets.get(var1);
+    public int getOffset(int i) {
+        return this.offsets.get(i);
     }
 
     @Override
-    public boolean equals(Object var1) {
-        if (this == var1) {
+    public boolean equals(Object object) {
+        if (this == object) {
             return true;
         }
 
-        if (var1 != null && this.getClass() == var1.getClass()) {
-            VertexFormat var2 = (VertexFormat)var1;
-            if (this.size != var2.size) {
+        if (object != null && this.getClass() == object.getClass()) {
+            VertexFormat vertexFormat = (VertexFormat)object;
+            if (this.size != vertexFormat.size) {
                 return false;
             } else {
-                return !this.elements.equals(var2.elements) ? false : this.offsets.equals(var2.offsets);
+                return !this.elements.equals(vertexFormat.elements) ? false : this.offsets.equals(vertexFormat.offsets);
             }
         } else {
             return false;
@@ -155,9 +136,9 @@ public class VertexFormat {
 
     @Override
     public int hashCode() {
-        int var1 = this.elements.hashCode();
-        var1 = 31 * var1 + this.offsets.hashCode();
-        return 31 * var1 + this.size;
+        int i = this.elements.hashCode();
+        i = 31 * i + this.offsets.hashCode();
+        return 31 * i + this.size;
     }
 }
 

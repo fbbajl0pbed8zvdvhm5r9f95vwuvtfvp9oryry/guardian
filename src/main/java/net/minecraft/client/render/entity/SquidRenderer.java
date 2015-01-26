@@ -8,29 +8,29 @@ import net.minecraft.entity.living.mob.water.SquidEntity;
 import net.minecraft.resource.Identifier;
 
 @Environment(EnvType.CLIENT)
-public class SquidRenderer extends MobRenderer {
+public class SquidRenderer extends MobRenderer<SquidEntity> {
     private static final Identifier SQUID_LOCATION = new Identifier("textures/entity/squid.png");
 
-    public SquidRenderer(EntityRenderDispatcher var1, Model var2, float var3) {
-        super(var1, var2, var3);
+    public SquidRenderer(EntityRenderDispatcher entityRenderDispatcher, Model model, float f) {
+        super(entityRenderDispatcher, model, f);
     }
 
-    protected Identifier getTextureLocation(SquidEntity var1) {
+    protected Identifier getTextureLocation(SquidEntity squidEntity) {
         return SQUID_LOCATION;
     }
 
-    protected void applyRotation(SquidEntity var1, float var2, float var3, float var4) {
-        float var5 = var1.lastBodyPitch + (var1.bodyPitch - var1.lastBodyPitch) * var4;
-        float var6 = var1.lastBodyRoll + (var1.bodyRoll - var1.lastBodyRoll) * var4;
+    protected void applyRotation(SquidEntity squidEntity, float f, float g, float h) {
+        float i = squidEntity.lastBodyPitch + (squidEntity.bodyPitch - squidEntity.lastBodyPitch) * h;
+        float j = squidEntity.lastBodyRoll + (squidEntity.bodyRoll - squidEntity.lastBodyRoll) * h;
         GlStateManager.translatef(0.0F, 0.5F, 0.0F);
-        GlStateManager.rotatef(180.0F - var3, 0.0F, 1.0F, 0.0F);
-        GlStateManager.rotatef(var5, 1.0F, 0.0F, 0.0F);
-        GlStateManager.rotatef(var6, 0.0F, 1.0F, 0.0F);
+        GlStateManager.rotatef(180.0F - g, 0.0F, 1.0F, 0.0F);
+        GlStateManager.rotatef(i, 1.0F, 0.0F, 0.0F);
+        GlStateManager.rotatef(j, 0.0F, 1.0F, 0.0F);
         GlStateManager.translatef(0.0F, -1.2F, 0.0F);
     }
 
-    protected float getBob(SquidEntity var1, float var2) {
-        return var1.lastTentacleRotation + (var1.tentacleRotation - var1.lastTentacleRotation) * var2;
+    protected float getBob(SquidEntity squidEntity, float f) {
+        return squidEntity.lastTentacleRotation + (squidEntity.tentacleRotation - squidEntity.lastTentacleRotation) * f;
     }
 }
 

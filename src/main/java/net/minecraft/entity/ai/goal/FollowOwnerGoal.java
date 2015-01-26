@@ -22,23 +22,23 @@ public class FollowOwnerGoal extends Goal {
     float minDistance;
     private boolean isInWater;
 
-    public FollowOwnerGoal(TameableEntity var1, double var2, float var4, float var5) {
-        this.pet = var1;
-        this.world = var1.world;
-        this.speed = var2;
-        this.navigation = var1.getNavigation();
-        this.minDistance = var4;
-        this.maxDistance = var5;
+    public FollowOwnerGoal(TameableEntity tameableEntity, double d, float f, float g) {
+        this.pet = tameableEntity;
+        this.world = tameableEntity.world;
+        this.speed = d;
+        this.navigation = tameableEntity.getNavigation();
+        this.minDistance = f;
+        this.maxDistance = g;
         this.setControls(3);
-        if (!(var1.getNavigation() instanceof GroundPathNavigation)) {
+        if (!(tameableEntity.getNavigation() instanceof GroundPathNavigation)) {
             throw new IllegalArgumentException("Unsupported mob type for FollowOwnerGoal");
         }
     }
 
     @Override
     public boolean canStart() {
-        LivingEntity var1 = this.pet.getOwner();
-        if (var1 == null) {
+        LivingEntity livingEntity = this.pet.getOwner();
+        if (livingEntity == null) {
             return false;
         }
 
@@ -46,11 +46,11 @@ public class FollowOwnerGoal extends Goal {
             return false;
         }
 
-        if (this.pet.squaredDistanceTo(var1) < this.minDistance * this.minDistance) {
+        if (this.pet.squaredDistanceTo(livingEntity) < this.minDistance * this.minDistance) {
             return false;
         }
 
-        this.owner = var1;
+        this.owner = livingEntity;
         return true;
     }
 
@@ -73,10 +73,10 @@ public class FollowOwnerGoal extends Goal {
         ((GroundPathNavigation)this.pet.getNavigation()).setCanSwim(true);
     }
 
-    private boolean canTeleportTo(BlockPos var1) {
-        BlockState var2 = this.world.getBlockState(var1);
-        Block var3 = var2.getBlock();
-        return var3 == Blocks.AIR ? true : !var3.isCube();
+    private boolean canTeleportTo(BlockPos blockPos) {
+        BlockState blockState = this.world.getBlockState(blockPos);
+        Block block = blockState.getBlock();
+        return block == Blocks.AIR ? true : !block.isCube();
     }
 
     @Override
@@ -88,17 +88,17 @@ public class FollowOwnerGoal extends Goal {
                 if (!this.navigation.moveTo(this.owner, this.speed)) {
                     if (!this.pet.isLeashed()) {
                         if (!(this.pet.squaredDistanceTo(this.owner) < 144.0)) {
-                            int var1 = MathHelper.floor(this.owner.x) - 2;
-                            int var2 = MathHelper.floor(this.owner.z) - 2;
-                            int var3 = MathHelper.floor(this.owner.getShape().minY);
+                            int i = MathHelper.floor(this.owner.x) - 2;
+                            int j = MathHelper.floor(this.owner.z) - 2;
+                            int k = MathHelper.floor(this.owner.getShape().minY);
 
-                            for (int var4 = 0; var4 <= 4; var4++) {
-                                for (int var5 = 0; var5 <= 4; var5++) {
-                                    if ((var4 < 1 || var5 < 1 || var4 > 3 || var5 > 3)
-                                        && World.hasSolidTop(this.world, new BlockPos(var1 + var4, var3 - 1, var2 + var5))
-                                        && this.canTeleportTo(new BlockPos(var1 + var4, var3, var2 + var5))
-                                        && this.canTeleportTo(new BlockPos(var1 + var4, var3 + 1, var2 + var5))) {
-                                        this.pet.setPositionAndAngles(var1 + var4 + 0.5F, var3, var2 + var5 + 0.5F, this.pet.yaw, this.pet.pitch);
+                            for (int l = 0; l <= 4; l++) {
+                                for (int m = 0; m <= 4; m++) {
+                                    if ((l < 1 || m < 1 || l > 3 || m > 3)
+                                        && World.hasSolidTop(this.world, new BlockPos(i + l, k - 1, j + m))
+                                        && this.canTeleportTo(new BlockPos(i + l, k, j + m))
+                                        && this.canTeleportTo(new BlockPos(i + l, k + 1, j + m))) {
+                                        this.pet.setPositionAndAngles(i + l + 0.5F, k, j + m + 0.5F, this.pet.yaw, this.pet.pitch);
                                         this.navigation.stop();
                                         return;
                                     }

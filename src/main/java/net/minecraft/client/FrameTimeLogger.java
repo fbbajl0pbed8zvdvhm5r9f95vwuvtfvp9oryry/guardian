@@ -10,8 +10,8 @@ public class FrameTimeLogger {
     private int length;
     private int endTime;
 
-    public void log(long var1) {
-        this.frameTimes[this.endTime] = var1;
+    public void log(long l) {
+        this.frameTimes[this.endTime] = l;
         this.endTime++;
         if (this.endTime == 240) {
             this.endTime = 0;
@@ -25,9 +25,9 @@ public class FrameTimeLogger {
         }
     }
 
-    public int scaleFrameTime(long var1, int var3) {
-        double var4 = var1 / 1.6666666E7;
-        return (int)(var4 * var3);
+    public int scaleFrameTime(long l, int i) {
+        double d = l / 1.6666666E7;
+        return (int)(d * i);
     }
 
     public int getStartTime() {
@@ -38,8 +38,8 @@ public class FrameTimeLogger {
         return this.endTime;
     }
 
-    public int wrapIndex(int var1) {
-        return var1 % 240;
+    public int wrapIndex(int i) {
+        return i % 240;
     }
 
     public long[] getFrameTimes() {

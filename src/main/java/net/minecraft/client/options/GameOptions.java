@@ -11,6 +11,7 @@ import java.io.FileReader;
 import java.io.FileWriter;
 import java.io.PrintWriter;
 import java.lang.reflect.ParameterizedType;
+import java.lang.reflect.Type;
 import java.util.List;
 import java.util.Map;
 import java.util.Set;
@@ -23,8 +24,9 @@ import net.minecraft.client.render.texture.TextureAtlas;
 import net.minecraft.client.resource.language.I18n;
 import net.minecraft.client.sound.SoundCategory;
 import net.minecraft.client.twitch.Twitch;
-import net.minecraft.entity.living.player.PlayerEntity__ChatVisibility;
+import net.minecraft.entity.living.player.PlayerEntity;
 import net.minecraft.network.packet.c2s.play.ClientSettingsC2SPacket;
+import net.minecraft.util.math.MathHelper;
 import net.minecraft.world.Difficulty;
 import org.apache.commons.lang3.ArrayUtils;
 import org.apache.logging.log4j.LogManager;
@@ -37,7 +39,22 @@ import org.lwjgl.opengl.Display;
 public class GameOptions {
     private static final Logger LOGGER = LogManager.getLogger();
     private static final Gson GSON = new Gson();
-    private static final ParameterizedType STRING_LIST_TYPE = new GameOptions__79585668();
+    private static final ParameterizedType STRING_LIST_TYPE = new ParameterizedType() {
+        @Override
+        public Type[] getActualTypeArguments() {
+            return new Type[]{String.class};
+        }
+
+        @Override
+        public Type getRawType() {
+            return List.class;
+        }
+
+        @Override
+        public Type getOwnerType() {
+            return null;
+        }
+    };
     private static final String[] GUI_SCALE_SETTINGS = new String[]{
         "options.guiScale.auto", "options.guiScale.small", "options.guiScale.normal", "options.guiScale.large"
     };
@@ -64,8 +81,8 @@ public class GameOptions {
     public int cloudRenderMode = 2;
     public boolean fancyGraphics = true;
     public int ambientOcclusion = 2;
-    public List resourcePacks = Lists.newArrayList();
-    public PlayerEntity__ChatVisibility chatVisibility = PlayerEntity__ChatVisibility.FULL;
+    public List<String> resourcePacks = Lists.newArrayList();
+    public PlayerEntity.ChatVisibility chatVisibility = PlayerEntity.ChatVisibility.FULL;
     public boolean chatColors = true;
     public boolean chatLinks = true;
     public boolean chatLinksPrompt = true;
@@ -79,7 +96,7 @@ public class GameOptions {
     public boolean hideServerAddress;
     public boolean advancedItemTooltips;
     public boolean pauseOnUnfocus = true;
-    private final Set playerModelParts = Sets.newHashSet(PlayerModelPart.values());
+    private final Set<PlayerModelPart> playerModelParts = Sets.newHashSet(PlayerModelPart.values());
     public boolean touchscreen;
     public int overrideWidth;
     public int overrideHeight;
@@ -90,7 +107,7 @@ public class GameOptions {
     public float focusedChatHeight = 1.0F;
     public boolean showInventoryAchievementHint = true;
     public int mipmapLevels = 4;
-    private Map soundCategoryVolumes = Maps.newEnumMap(SoundCategory.class);
+    private Map<SoundCategory, Float> soundCategoryVolumes = Maps.newEnumMap(SoundCategory.class);
     public float streamBytesPerPixel = 0.5F;
     public float streamMicVolume = 1.0F;
     public float streamSystemVolume = 1.0F;
@@ -104,7 +121,6 @@ public class GameOptions {
     public int streamMicToggleBehavior = 0;
     public boolean useNativeTransport = true;
     public boolean renderClouds = true;
-    public int chunksPerFrame = 16;
     public KeyBinding forwardKey = new KeyBinding("key.forward", 17, "key.categories.movement");
     public KeyBinding leftKey = new KeyBinding("key.left", 30, "key.categories.movement");
     public KeyBinding backKey = new KeyBinding("key.back", 31, "key.categories.movement");
@@ -188,89 +204,89 @@ public class GameOptions {
     public String language = "en_US";
     public boolean forceUnicodeFont = false;
 
-    public GameOptions(Minecraft var1, File var2) {
-        this.minecraft = var1;
-        this.file = new File(var2, "options.txt");
-        if (var1.is64Bit() && Runtime.getRuntime().maxMemory() >= 1000000000L) {
-            GameOptions__Option.RENDER_DISTANCE.setMax(32.0F);
+    public GameOptions(Minecraft minecraft, File file) {
+        this.minecraft = minecraft;
+        this.file = new File(file, "options.txt");
+        if (minecraft.is64Bit() && Runtime.getRuntime().maxMemory() >= 1000000000L) {
+            GameOptions.Option.RENDER_DISTANCE.setMax(32.0F);
         } else {
-            GameOptions__Option.RENDER_DISTANCE.setMax(16.0F);
+            GameOptions.Option.RENDER_DISTANCE.setMax(16.0F);
         }
 
-        this.viewDistance = var1.is64Bit() ? 12 : 8;
+        this.viewDistance = minecraft.is64Bit() ? 12 : 8;
         this.load();
     }
 
     public GameOptions() {
     }
 
-    public static String getKeyName(int var0) {
-        if (var0 < 0) {
-            return I18n.translate("key.mouseButton", var0 + 101);
+    public static String getKeyName(int i) {
+        if (i < 0) {
+            return I18n.translate("key.mouseButton", i + 101);
         } else {
-            return var0 < 256 ? Keyboard.getKeyName(var0) : String.format("%c", (char)(var0 - 256)).toUpperCase();
+            return i < 256 ? Keyboard.getKeyName(i) : String.format("%c", (char)(i - 256)).toUpperCase();
         }
     }
 
-    public static boolean isPressed(KeyBinding var0) {
-        if (var0.getKeyCode() == 0) {
+    public static boolean isPressed(KeyBinding keyBinding) {
+        if (keyBinding.getKeyCode() == 0) {
             return false;
         } else {
-            return var0.getKeyCode() < 0 ? Mouse.isButtonDown(var0.getKeyCode() + 100) : Keyboard.isKeyDown(var0.getKeyCode());
+            return keyBinding.getKeyCode() < 0 ? Mouse.isButtonDown(keyBinding.getKeyCode() + 100) : Keyboard.isKeyDown(keyBinding.getKeyCode());
         }
     }
 
-    public void setKeyCode(KeyBinding var1, int var2) {
-        var1.setKeyCode(var2);
+    public void setKeyCode(KeyBinding keyBinding, int i) {
+        keyBinding.setKeyCode(i);
         this.save();
     }
 
-    public void set(GameOptions__Option var1, float var2) {
-        if (var1 == GameOptions__Option.SENSITIVITY) {
-            this.mouseSensitivity = var2;
+    public void set(GameOptions.Option option, float f) {
+        if (option == GameOptions.Option.SENSITIVITY) {
+            this.mouseSensitivity = f;
         }
 
-        if (var1 == GameOptions__Option.FOV) {
-            this.fov = var2;
+        if (option == GameOptions.Option.FOV) {
+            this.fov = f;
         }
 
-        if (var1 == GameOptions__Option.GAMMA) {
-            this.gamma = var2;
+        if (option == GameOptions.Option.GAMMA) {
+            this.gamma = f;
         }
 
-        if (var1 == GameOptions__Option.FRAMERATE_LIMIT) {
-            this.fpsLimit = (int)var2;
+        if (option == GameOptions.Option.FRAMERATE_LIMIT) {
+            this.fpsLimit = (int)f;
         }
 
-        if (var1 == GameOptions__Option.CHAT_OPACITY) {
-            this.chatOpacity = var2;
+        if (option == GameOptions.Option.CHAT_OPACITY) {
+            this.chatOpacity = f;
             this.minecraft.gui.getChat().reset();
         }
 
-        if (var1 == GameOptions__Option.CHAT_HEIGHT_FOCUSED) {
-            this.focusedChatHeight = var2;
+        if (option == GameOptions.Option.CHAT_HEIGHT_FOCUSED) {
+            this.focusedChatHeight = f;
             this.minecraft.gui.getChat().reset();
         }
 
-        if (var1 == GameOptions__Option.CHAT_HEIGHT_UNFOCUSED) {
-            this.unfocusedChatHeight = var2;
+        if (option == GameOptions.Option.CHAT_HEIGHT_UNFOCUSED) {
+            this.unfocusedChatHeight = f;
             this.minecraft.gui.getChat().reset();
         }
 
-        if (var1 == GameOptions__Option.CHAT_WIDTH) {
-            this.chatWidth = var2;
+        if (option == GameOptions.Option.CHAT_WIDTH) {
+            this.chatWidth = f;
             this.minecraft.gui.getChat().reset();
         }
 
-        if (var1 == GameOptions__Option.CHAT_SCALE) {
-            this.chatScale = var2;
+        if (option == GameOptions.Option.CHAT_SCALE) {
+            this.chatScale = f;
             this.minecraft.gui.getChat().reset();
         }
 
-        if (var1 == GameOptions__Option.MAPMAP_LEVELS) {
-            int var3 = this.mipmapLevels;
-            this.mipmapLevels = (int)var2;
-            if (var3 != var2) {
+        if (option == GameOptions.Option.MAPMAP_LEVELS) {
+            int i = this.mipmapLevels;
+            this.mipmapLevels = (int)f;
+            if (i != f) {
                 this.minecraft.getBlocksAtlas().setMaxMipLevel(this.mipmapLevels);
                 this.minecraft.getTextureManager().bind(TextureAtlas.BLOCKS_LOCATION);
                 this.minecraft.getBlocksAtlas().setFilter(false, this.mipmapLevels > 0);
@@ -278,201 +294,201 @@ public class GameOptions {
             }
         }
 
-        if (var1 == GameOptions__Option.BLOCK_ALTERNATIVES) {
+        if (option == GameOptions.Option.BLOCK_ALTERNATIVES) {
             this.allowBlockAlternatives = !this.allowBlockAlternatives;
             this.minecraft.worldRenderer.reload();
         }
 
-        if (var1 == GameOptions__Option.RENDER_DISTANCE) {
-            this.viewDistance = (int)var2;
+        if (option == GameOptions.Option.RENDER_DISTANCE) {
+            this.viewDistance = (int)f;
             this.minecraft.worldRenderer.onViewChanged();
         }
 
-        if (var1 == GameOptions__Option.STREAM_BYTES_PER_PIXEL) {
-            this.streamBytesPerPixel = var2;
+        if (option == GameOptions.Option.STREAM_BYTES_PER_PIXEL) {
+            this.streamBytesPerPixel = f;
         }
 
-        if (var1 == GameOptions__Option.STREAM_VOLUME_MIC) {
-            this.streamMicVolume = var2;
+        if (option == GameOptions.Option.STREAM_VOLUME_MIC) {
+            this.streamMicVolume = f;
             this.minecraft.getTwitchStream().updateVolume();
         }
 
-        if (var1 == GameOptions__Option.STREAM_VOLUME_SYSTEM) {
-            this.streamSystemVolume = var2;
+        if (option == GameOptions.Option.STREAM_VOLUME_SYSTEM) {
+            this.streamSystemVolume = f;
             this.minecraft.getTwitchStream().updateVolume();
         }
 
-        if (var1 == GameOptions__Option.STREAM_KBPS) {
-            this.streamKbps = var2;
+        if (option == GameOptions.Option.STREAM_KBPS) {
+            this.streamKbps = f;
         }
 
-        if (var1 == GameOptions__Option.STREAM_FPS) {
-            this.streamFps = var2;
+        if (option == GameOptions.Option.STREAM_FPS) {
+            this.streamFps = f;
         }
     }
 
-    public void set(GameOptions__Option var1, int var2) {
-        if (var1 == GameOptions__Option.INVERT_MOUSE) {
+    public void set(GameOptions.Option option, int i) {
+        if (option == GameOptions.Option.INVERT_MOUSE) {
             this.invertMouseY = !this.invertMouseY;
         }
 
-        if (var1 == GameOptions__Option.GUI_SCALE) {
-            this.guiScale = this.guiScale + var2 & 3;
+        if (option == GameOptions.Option.GUI_SCALE) {
+            this.guiScale = this.guiScale + i & 3;
         }
 
-        if (var1 == GameOptions__Option.PARTICLES) {
-            this.particles = (this.particles + var2) % 3;
+        if (option == GameOptions.Option.PARTICLES) {
+            this.particles = (this.particles + i) % 3;
         }
 
-        if (var1 == GameOptions__Option.VIEW_BOBBING) {
+        if (option == GameOptions.Option.VIEW_BOBBING) {
             this.viewBobbing = !this.viewBobbing;
         }
 
-        if (var1 == GameOptions__Option.RENDER_CLOUDS) {
-            this.cloudRenderMode = (this.cloudRenderMode + var2) % 3;
+        if (option == GameOptions.Option.RENDER_CLOUDS) {
+            this.cloudRenderMode = (this.cloudRenderMode + i) % 3;
         }
 
-        if (var1 == GameOptions__Option.FORCE_UNICODE_FONT) {
+        if (option == GameOptions.Option.FORCE_UNICODE_FONT) {
             this.forceUnicodeFont = !this.forceUnicodeFont;
             this.minecraft.textRenderer.setUnicode(this.minecraft.getLanguageManager().isUnicode() || this.forceUnicodeFont);
         }
 
-        if (var1 == GameOptions__Option.FBO_ENABLE) {
+        if (option == GameOptions.Option.FBO_ENABLE) {
             this.fboEnable = !this.fboEnable;
         }
 
-        if (var1 == GameOptions__Option.ANAGLYPH) {
+        if (option == GameOptions.Option.ANAGLYPH) {
             this.anaglyph = !this.anaglyph;
             this.minecraft.reloadResources();
         }
 
-        if (var1 == GameOptions__Option.GRAPHICS) {
+        if (option == GameOptions.Option.GRAPHICS) {
             this.fancyGraphics = !this.fancyGraphics;
             this.minecraft.worldRenderer.reload();
         }
 
-        if (var1 == GameOptions__Option.AMBIENT_OCCLUSION) {
-            this.ambientOcclusion = (this.ambientOcclusion + var2) % 3;
+        if (option == GameOptions.Option.AMBIENT_OCCLUSION) {
+            this.ambientOcclusion = (this.ambientOcclusion + i) % 3;
             this.minecraft.worldRenderer.reload();
         }
 
-        if (var1 == GameOptions__Option.CHAT_VISIBILITY) {
-            this.chatVisibility = PlayerEntity__ChatVisibility.byIndex((this.chatVisibility.getIndex() + var2) % 3);
+        if (option == GameOptions.Option.CHAT_VISIBILITY) {
+            this.chatVisibility = PlayerEntity.ChatVisibility.byIndex((this.chatVisibility.getIndex() + i) % 3);
         }
 
-        if (var1 == GameOptions__Option.STREAM_COMPRESSION) {
-            this.streamCompression = (this.streamCompression + var2) % 3;
+        if (option == GameOptions.Option.STREAM_COMPRESSION) {
+            this.streamCompression = (this.streamCompression + i) % 3;
         }
 
-        if (var1 == GameOptions__Option.STREAM_SEND_METADATA) {
+        if (option == GameOptions.Option.STREAM_SEND_METADATA) {
             this.streamSendMetadata = !this.streamSendMetadata;
         }
 
-        if (var1 == GameOptions__Option.STREAM_CHAT_ENABLED) {
-            this.streamChatEnabled = (this.streamChatEnabled + var2) % 3;
+        if (option == GameOptions.Option.STREAM_CHAT_ENABLED) {
+            this.streamChatEnabled = (this.streamChatEnabled + i) % 3;
         }
 
-        if (var1 == GameOptions__Option.STREAM_CHAT_USER_FILTER) {
-            this.streamChatUserFilter = (this.streamChatUserFilter + var2) % 3;
+        if (option == GameOptions.Option.STREAM_CHAT_USER_FILTER) {
+            this.streamChatUserFilter = (this.streamChatUserFilter + i) % 3;
         }
 
-        if (var1 == GameOptions__Option.STREAM_MIC_TOGGLE_BEHAVIOR) {
-            this.streamMicToggleBehavior = (this.streamMicToggleBehavior + var2) % 2;
+        if (option == GameOptions.Option.STREAM_MIC_TOGGLE_BEHAVIOR) {
+            this.streamMicToggleBehavior = (this.streamMicToggleBehavior + i) % 2;
         }
 
-        if (var1 == GameOptions__Option.CHAT_COLOR) {
+        if (option == GameOptions.Option.CHAT_COLOR) {
             this.chatColors = !this.chatColors;
         }
 
-        if (var1 == GameOptions__Option.CHAT_LINKS) {
+        if (option == GameOptions.Option.CHAT_LINKS) {
             this.chatLinks = !this.chatLinks;
         }
 
-        if (var1 == GameOptions__Option.CHAT_LINKS_PROMPT) {
+        if (option == GameOptions.Option.CHAT_LINKS_PROMPT) {
             this.chatLinksPrompt = !this.chatLinksPrompt;
         }
 
-        if (var1 == GameOptions__Option.SNOOPER_ENABLED) {
+        if (option == GameOptions.Option.SNOOPER_ENABLED) {
             this.snooperEnabled = !this.snooperEnabled;
         }
 
-        if (var1 == GameOptions__Option.TOUCHSCREEN) {
+        if (option == GameOptions.Option.TOUCHSCREEN) {
             this.touchscreen = !this.touchscreen;
         }
 
-        if (var1 == GameOptions__Option.USE_FULLSCREEN) {
+        if (option == GameOptions.Option.USE_FULLSCREEN) {
             this.fullscreen = !this.fullscreen;
             if (this.minecraft.isFullscreen() != this.fullscreen) {
                 this.minecraft.toggleFullscreen();
             }
         }
 
-        if (var1 == GameOptions__Option.ENABLE_VSYNC) {
+        if (option == GameOptions.Option.ENABLE_VSYNC) {
             this.vsync = !this.vsync;
             Display.setVSyncEnabled(this.vsync);
         }
 
-        if (var1 == GameOptions__Option.USE_VBO) {
+        if (option == GameOptions.Option.USE_VBO) {
             this.useVbo = !this.useVbo;
             this.minecraft.worldRenderer.reload();
         }
 
-        if (var1 == GameOptions__Option.BLOCK_ALTERNATIVES) {
+        if (option == GameOptions.Option.BLOCK_ALTERNATIVES) {
             this.allowBlockAlternatives = !this.allowBlockAlternatives;
             this.minecraft.worldRenderer.reload();
         }
 
-        if (var1 == GameOptions__Option.REDUCED_DEBUG_INFO) {
+        if (option == GameOptions.Option.REDUCED_DEBUG_INFO) {
             this.reducedDebugInfo = !this.reducedDebugInfo;
         }
 
-        if (var1 == GameOptions__Option.ENTITY_SHADOWS) {
+        if (option == GameOptions.Option.ENTITY_SHADOWS) {
             this.renderClouds = !this.renderClouds;
         }
 
         this.save();
     }
 
-    public float getFloat(GameOptions__Option var1) {
-        if (var1 == GameOptions__Option.FOV) {
+    public float getFloat(GameOptions.Option option) {
+        if (option == GameOptions.Option.FOV) {
             return this.fov;
-        } else if (var1 == GameOptions__Option.GAMMA) {
+        } else if (option == GameOptions.Option.GAMMA) {
             return this.gamma;
-        } else if (var1 == GameOptions__Option.SATURATION) {
+        } else if (option == GameOptions.Option.SATURATION) {
             return this.saturation;
-        } else if (var1 == GameOptions__Option.SENSITIVITY) {
+        } else if (option == GameOptions.Option.SENSITIVITY) {
             return this.mouseSensitivity;
-        } else if (var1 == GameOptions__Option.CHAT_OPACITY) {
+        } else if (option == GameOptions.Option.CHAT_OPACITY) {
             return this.chatOpacity;
-        } else if (var1 == GameOptions__Option.CHAT_HEIGHT_FOCUSED) {
+        } else if (option == GameOptions.Option.CHAT_HEIGHT_FOCUSED) {
             return this.focusedChatHeight;
-        } else if (var1 == GameOptions__Option.CHAT_HEIGHT_UNFOCUSED) {
+        } else if (option == GameOptions.Option.CHAT_HEIGHT_UNFOCUSED) {
             return this.unfocusedChatHeight;
-        } else if (var1 == GameOptions__Option.CHAT_SCALE) {
+        } else if (option == GameOptions.Option.CHAT_SCALE) {
             return this.chatScale;
-        } else if (var1 == GameOptions__Option.CHAT_WIDTH) {
+        } else if (option == GameOptions.Option.CHAT_WIDTH) {
             return this.chatWidth;
-        } else if (var1 == GameOptions__Option.FRAMERATE_LIMIT) {
+        } else if (option == GameOptions.Option.FRAMERATE_LIMIT) {
             return this.fpsLimit;
-        } else if (var1 == GameOptions__Option.MAPMAP_LEVELS) {
+        } else if (option == GameOptions.Option.MAPMAP_LEVELS) {
             return this.mipmapLevels;
-        } else if (var1 == GameOptions__Option.RENDER_DISTANCE) {
+        } else if (option == GameOptions.Option.RENDER_DISTANCE) {
             return this.viewDistance;
-        } else if (var1 == GameOptions__Option.STREAM_BYTES_PER_PIXEL) {
+        } else if (option == GameOptions.Option.STREAM_BYTES_PER_PIXEL) {
             return this.streamBytesPerPixel;
-        } else if (var1 == GameOptions__Option.STREAM_VOLUME_MIC) {
+        } else if (option == GameOptions.Option.STREAM_VOLUME_MIC) {
             return this.streamMicVolume;
-        } else if (var1 == GameOptions__Option.STREAM_VOLUME_SYSTEM) {
+        } else if (option == GameOptions.Option.STREAM_VOLUME_SYSTEM) {
             return this.streamSystemVolume;
-        } else if (var1 == GameOptions__Option.STREAM_KBPS) {
+        } else if (option == GameOptions.Option.STREAM_KBPS) {
             return this.streamKbps;
         } else {
-            return var1 == GameOptions__Option.STREAM_FPS ? this.streamFps : 0.0F;
+            return option == GameOptions.Option.STREAM_FPS ? this.streamFps : 0.0F;
         }
     }
 
-    public boolean getBoolean(GameOptions__Option var1) {
-        switch (var1) {
+    public boolean getBoolean(GameOptions.Option option) {
+        switch (option) {
             case INVERT_MOUSE:
                 return this.invertMouseY;
             case VIEW_BOBBING:
@@ -512,121 +528,121 @@ public class GameOptions {
         }
     }
 
-    private static String translateIntegerValue(String[] var0, int var1) {
-        if (var1 < 0 || var1 >= var0.length) {
-            var1 = 0;
+    private static String translateIntegerValue(String[] strings, int i) {
+        if (i < 0 || i >= strings.length) {
+            i = 0;
         }
 
-        return I18n.translate(var0[var1]);
+        return I18n.translate(strings[i]);
     }
 
-    public String getAsString(GameOptions__Option var1) {
-        String var2 = I18n.translate(var1.getName()) + ": ";
-        if (var1.isFloat()) {
-            float var6 = this.getFloat(var1);
-            float var4 = var1.normalize(var6);
-            if (var1 == GameOptions__Option.SENSITIVITY) {
-                if (var4 == 0.0F) {
-                    return var2 + I18n.translate("options.sensitivity.min");
+    public String getAsString(GameOptions.Option option) {
+        String string = I18n.translate(option.getName()) + ": ";
+        if (option.isFloat()) {
+            float f = this.getFloat(option);
+            float g = option.normalize(f);
+            if (option == GameOptions.Option.SENSITIVITY) {
+                if (g == 0.0F) {
+                    return string + I18n.translate("options.sensitivity.min");
                 } else {
-                    return var4 == 1.0F ? var2 + I18n.translate("options.sensitivity.max") : var2 + (int)(var4 * 200.0F) + "%";
+                    return g == 1.0F ? string + I18n.translate("options.sensitivity.max") : string + (int)(g * 200.0F) + "%";
                 }
-            } else if (var1 == GameOptions__Option.FOV) {
-                if (var6 == 70.0F) {
-                    return var2 + I18n.translate("options.fov.min");
+            } else if (option == GameOptions.Option.FOV) {
+                if (f == 70.0F) {
+                    return string + I18n.translate("options.fov.min");
                 } else {
-                    return var6 == 110.0F ? var2 + I18n.translate("options.fov.max") : var2 + (int)var6;
+                    return f == 110.0F ? string + I18n.translate("options.fov.max") : string + (int)f;
                 }
             } else {
-                if (var1 == GameOptions__Option.FRAMERATE_LIMIT) {
-                    return var6 == GameOptions__Option.getMaxValue(var1) ? var2 + I18n.translate("options.framerateLimit.max") : var2 + (int)var6 + " fps";
+                if (option == GameOptions.Option.FRAMERATE_LIMIT) {
+                    return f == option.max ? string + I18n.translate("options.framerateLimit.max") : string + (int)f + " fps";
                 }
 
-                if (var1 == GameOptions__Option.RENDER_CLOUDS) {
-                    return var6 == GameOptions__Option.m_34530385(var1) ? var2 + I18n.translate("options.cloudHeight.min") : var2 + ((int)var6 + 128);
+                if (option == GameOptions.Option.RENDER_CLOUDS) {
+                    return f == option.min ? string + I18n.translate("options.cloudHeight.min") : string + ((int)f + 128);
                 }
 
-                if (var1 == GameOptions__Option.GAMMA) {
-                    if (var4 == 0.0F) {
-                        return var2 + I18n.translate("options.gamma.min");
+                if (option == GameOptions.Option.GAMMA) {
+                    if (g == 0.0F) {
+                        return string + I18n.translate("options.gamma.min");
                     } else {
-                        return var4 == 1.0F ? var2 + I18n.translate("options.gamma.max") : var2 + "+" + (int)(var4 * 100.0F) + "%";
+                        return g == 1.0F ? string + I18n.translate("options.gamma.max") : string + "+" + (int)(g * 100.0F) + "%";
                     }
-                } else if (var1 == GameOptions__Option.SATURATION) {
-                    return var2 + (int)(var4 * 400.0F) + "%";
-                } else if (var1 == GameOptions__Option.CHAT_OPACITY) {
-                    return var2 + (int)(var4 * 90.0F + 10.0F) + "%";
-                } else if (var1 == GameOptions__Option.CHAT_HEIGHT_UNFOCUSED) {
-                    return var2 + ChatGui.getHeight(var4) + "px";
-                } else if (var1 == GameOptions__Option.CHAT_HEIGHT_FOCUSED) {
-                    return var2 + ChatGui.getHeight(var4) + "px";
-                } else if (var1 == GameOptions__Option.CHAT_WIDTH) {
-                    return var2 + ChatGui.getWidth(var4) + "px";
-                } else if (var1 == GameOptions__Option.RENDER_DISTANCE) {
-                    return var2 + (int)var6 + " chunks";
-                } else if (var1 == GameOptions__Option.MAPMAP_LEVELS) {
-                    return var6 == 0.0F ? var2 + I18n.translate("options.off") : var2 + (int)var6;
-                } else if (var1 == GameOptions__Option.STREAM_FPS) {
-                    return var2 + Twitch.m_07155626(var4) + " fps";
-                } else if (var1 == GameOptions__Option.STREAM_KBPS) {
-                    return var2 + Twitch.m_19819309(var4) + " Kbps";
-                } else if (var1 == GameOptions__Option.STREAM_BYTES_PER_PIXEL) {
-                    return var2 + String.format("%.3f bpp", Twitch.m_70909363(var4));
+                } else if (option == GameOptions.Option.SATURATION) {
+                    return string + (int)(g * 400.0F) + "%";
+                } else if (option == GameOptions.Option.CHAT_OPACITY) {
+                    return string + (int)(g * 90.0F + 10.0F) + "%";
+                } else if (option == GameOptions.Option.CHAT_HEIGHT_UNFOCUSED) {
+                    return string + ChatGui.getHeight(g) + "px";
+                } else if (option == GameOptions.Option.CHAT_HEIGHT_FOCUSED) {
+                    return string + ChatGui.getHeight(g) + "px";
+                } else if (option == GameOptions.Option.CHAT_WIDTH) {
+                    return string + ChatGui.getWidth(g) + "px";
+                } else if (option == GameOptions.Option.RENDER_DISTANCE) {
+                    return string + (int)f + " chunks";
+                } else if (option == GameOptions.Option.MAPMAP_LEVELS) {
+                    return f == 0.0F ? string + I18n.translate("options.off") : string + (int)f;
+                } else if (option == GameOptions.Option.STREAM_FPS) {
+                    return string + Twitch.m_07155626(g) + " fps";
+                } else if (option == GameOptions.Option.STREAM_KBPS) {
+                    return string + Twitch.m_19819309(g) + " Kbps";
+                } else if (option == GameOptions.Option.STREAM_BYTES_PER_PIXEL) {
+                    return string + String.format("%.3f bpp", Twitch.m_70909363(g));
                 } else {
-                    return var4 == 0.0F ? var2 + I18n.translate("options.off") : var2 + (int)(var4 * 100.0F) + "%";
+                    return g == 0.0F ? string + I18n.translate("options.off") : string + (int)(g * 100.0F) + "%";
                 }
             }
         } else {
-            if (var1.isBoolean()) {
-                boolean var5 = this.getBoolean(var1);
-                return var5 ? var2 + I18n.translate("options.on") : var2 + I18n.translate("options.off");
+            if (option.isBoolean()) {
+                boolean bl = this.getBoolean(option);
+                return bl ? string + I18n.translate("options.on") : string + I18n.translate("options.off");
             }
 
-            if (var1 == GameOptions__Option.GUI_SCALE) {
-                return var2 + translateIntegerValue(GUI_SCALE_SETTINGS, this.guiScale);
+            if (option == GameOptions.Option.GUI_SCALE) {
+                return string + translateIntegerValue(GUI_SCALE_SETTINGS, this.guiScale);
             }
 
-            if (var1 == GameOptions__Option.CHAT_VISIBILITY) {
-                return var2 + I18n.translate(this.chatVisibility.getId());
+            if (option == GameOptions.Option.CHAT_VISIBILITY) {
+                return string + I18n.translate(this.chatVisibility.getId());
             }
 
-            if (var1 == GameOptions__Option.PARTICLES) {
-                return var2 + translateIntegerValue(PARTICLE_SETTINGS, this.particles);
+            if (option == GameOptions.Option.PARTICLES) {
+                return string + translateIntegerValue(PARTICLE_SETTINGS, this.particles);
             }
 
-            if (var1 == GameOptions__Option.AMBIENT_OCCLUSION) {
-                return var2 + translateIntegerValue(AMBIENT_OCCLUSION_SETTINGS, this.ambientOcclusion);
+            if (option == GameOptions.Option.AMBIENT_OCCLUSION) {
+                return string + translateIntegerValue(AMBIENT_OCCLUSION_SETTINGS, this.ambientOcclusion);
             }
 
-            if (var1 == GameOptions__Option.STREAM_COMPRESSION) {
-                return var2 + translateIntegerValue(STREAM_COMPRESSION_SETTINGS, this.streamCompression);
+            if (option == GameOptions.Option.STREAM_COMPRESSION) {
+                return string + translateIntegerValue(STREAM_COMPRESSION_SETTINGS, this.streamCompression);
             }
 
-            if (var1 == GameOptions__Option.STREAM_CHAT_ENABLED) {
-                return var2 + translateIntegerValue(STREAM_CHAT_ENABLED_SETTINGS, this.streamChatEnabled);
+            if (option == GameOptions.Option.STREAM_CHAT_ENABLED) {
+                return string + translateIntegerValue(STREAM_CHAT_ENABLED_SETTINGS, this.streamChatEnabled);
             }
 
-            if (var1 == GameOptions__Option.STREAM_CHAT_USER_FILTER) {
-                return var2 + translateIntegerValue(STREAM_USER_FILTER_SETTINGS, this.streamChatUserFilter);
+            if (option == GameOptions.Option.STREAM_CHAT_USER_FILTER) {
+                return string + translateIntegerValue(STREAM_USER_FILTER_SETTINGS, this.streamChatUserFilter);
             }
 
-            if (var1 == GameOptions__Option.STREAM_MIC_TOGGLE_BEHAVIOR) {
-                return var2 + translateIntegerValue(STREAM_MIC_TOGGLE_SETTINGS, this.streamMicToggleBehavior);
+            if (option == GameOptions.Option.STREAM_MIC_TOGGLE_BEHAVIOR) {
+                return string + translateIntegerValue(STREAM_MIC_TOGGLE_SETTINGS, this.streamMicToggleBehavior);
             }
 
-            if (var1 == GameOptions__Option.RENDER_CLOUDS) {
-                return var2 + translateIntegerValue(GRAPHICS_SETTINGS, this.cloudRenderMode);
+            if (option == GameOptions.Option.RENDER_CLOUDS) {
+                return string + translateIntegerValue(GRAPHICS_SETTINGS, this.cloudRenderMode);
             }
 
-            if (var1 == GameOptions__Option.GRAPHICS) {
+            if (option == GameOptions.Option.GRAPHICS) {
                 if (this.fancyGraphics) {
-                    return var2 + I18n.translate("options.graphics.fancy");
+                    return string + I18n.translate("options.graphics.fancy");
                 }
 
-                String var3 = "options.graphics.fast";
-                return var2 + I18n.translate("options.graphics.fast");
+                String string2 = "options.graphics.fast";
+                return string + I18n.translate("options.graphics.fast");
             } else {
-                return var2;
+                return string;
             }
         }
     }
@@ -637,432 +653,427 @@ public class GameOptions {
                 return;
             }
 
-            BufferedReader var1 = new BufferedReader(new FileReader(this.file));
-            String var2 = "";
+            BufferedReader bufferedReader = new BufferedReader(new FileReader(this.file));
+            String string = "";
             this.soundCategoryVolumes.clear();
 
-            while ((var2 = var1.readLine()) != null) {
+            while ((string = bufferedReader.readLine()) != null) {
                 try {
-                    String[] var3 = var2.split(":");
-                    if (var3[0].equals("mouseSensitivity")) {
-                        this.mouseSensitivity = this.parseFloat(var3[1]);
+                    String[] strings = string.split(":");
+                    if (strings[0].equals("mouseSensitivity")) {
+                        this.mouseSensitivity = this.parseFloat(strings[1]);
                     }
 
-                    if (var3[0].equals("fov")) {
-                        this.fov = this.parseFloat(var3[1]) * 40.0F + 70.0F;
+                    if (strings[0].equals("fov")) {
+                        this.fov = this.parseFloat(strings[1]) * 40.0F + 70.0F;
                     }
 
-                    if (var3[0].equals("gamma")) {
-                        this.gamma = this.parseFloat(var3[1]);
+                    if (strings[0].equals("gamma")) {
+                        this.gamma = this.parseFloat(strings[1]);
                     }
 
-                    if (var3[0].equals("saturation")) {
-                        this.saturation = this.parseFloat(var3[1]);
+                    if (strings[0].equals("saturation")) {
+                        this.saturation = this.parseFloat(strings[1]);
                     }
 
-                    if (var3[0].equals("invertYMouse")) {
-                        this.invertMouseY = var3[1].equals("true");
+                    if (strings[0].equals("invertYMouse")) {
+                        this.invertMouseY = strings[1].equals("true");
                     }
 
-                    if (var3[0].equals("renderDistance")) {
-                        this.viewDistance = Integer.parseInt(var3[1]);
+                    if (strings[0].equals("renderDistance")) {
+                        this.viewDistance = Integer.parseInt(strings[1]);
                     }
 
-                    if (var3[0].equals("guiScale")) {
-                        this.guiScale = Integer.parseInt(var3[1]);
+                    if (strings[0].equals("guiScale")) {
+                        this.guiScale = Integer.parseInt(strings[1]);
                     }
 
-                    if (var3[0].equals("particles")) {
-                        this.particles = Integer.parseInt(var3[1]);
+                    if (strings[0].equals("particles")) {
+                        this.particles = Integer.parseInt(strings[1]);
                     }
 
-                    if (var3[0].equals("bobView")) {
-                        this.viewBobbing = var3[1].equals("true");
+                    if (strings[0].equals("bobView")) {
+                        this.viewBobbing = strings[1].equals("true");
                     }
 
-                    if (var3[0].equals("anaglyph3d")) {
-                        this.anaglyph = var3[1].equals("true");
+                    if (strings[0].equals("anaglyph3d")) {
+                        this.anaglyph = strings[1].equals("true");
                     }
 
-                    if (var3[0].equals("maxFps")) {
-                        this.fpsLimit = Integer.parseInt(var3[1]);
+                    if (strings[0].equals("maxFps")) {
+                        this.fpsLimit = Integer.parseInt(strings[1]);
                     }
 
-                    if (var3[0].equals("fboEnable")) {
-                        this.fboEnable = var3[1].equals("true");
+                    if (strings[0].equals("fboEnable")) {
+                        this.fboEnable = strings[1].equals("true");
                     }
 
-                    if (var3[0].equals("difficulty")) {
-                        this.difficulty = Difficulty.byId(Integer.parseInt(var3[1]));
+                    if (strings[0].equals("difficulty")) {
+                        this.difficulty = Difficulty.byId(Integer.parseInt(strings[1]));
                     }
 
-                    if (var3[0].equals("fancyGraphics")) {
-                        this.fancyGraphics = var3[1].equals("true");
+                    if (strings[0].equals("fancyGraphics")) {
+                        this.fancyGraphics = strings[1].equals("true");
                     }
 
-                    if (var3[0].equals("ao")) {
-                        if (var3[1].equals("true")) {
+                    if (strings[0].equals("ao")) {
+                        if (strings[1].equals("true")) {
                             this.ambientOcclusion = 2;
-                        } else if (var3[1].equals("false")) {
+                        } else if (strings[1].equals("false")) {
                             this.ambientOcclusion = 0;
                         } else {
-                            this.ambientOcclusion = Integer.parseInt(var3[1]);
+                            this.ambientOcclusion = Integer.parseInt(strings[1]);
                         }
                     }
 
-                    if (var3[0].equals("renderClouds")) {
-                        if (var3[1].equals("true")) {
+                    if (strings[0].equals("renderClouds")) {
+                        if (strings[1].equals("true")) {
                             this.cloudRenderMode = 2;
-                        } else if (var3[1].equals("false")) {
+                        } else if (strings[1].equals("false")) {
                             this.cloudRenderMode = 0;
-                        } else if (var3[1].equals("fast")) {
+                        } else if (strings[1].equals("fast")) {
                             this.cloudRenderMode = 1;
                         }
                     }
 
-                    if (var3[0].equals("resourcePacks")) {
-                        this.resourcePacks = GSON.fromJson(var2.substring(var2.indexOf(58) + 1), STRING_LIST_TYPE);
+                    if (strings[0].equals("resourcePacks")) {
+                        this.resourcePacks = GSON.fromJson(string.substring(string.indexOf(58) + 1), STRING_LIST_TYPE);
                         if (this.resourcePacks == null) {
                             this.resourcePacks = Lists.newArrayList();
                         }
                     }
 
-                    if (var3[0].equals("lastServer") && var3.length >= 2) {
-                        this.lastServer = var2.substring(var2.indexOf(58) + 1);
+                    if (strings[0].equals("lastServer") && strings.length >= 2) {
+                        this.lastServer = string.substring(string.indexOf(58) + 1);
                     }
 
-                    if (var3[0].equals("lang") && var3.length >= 2) {
-                        this.language = var3[1];
+                    if (strings[0].equals("lang") && strings.length >= 2) {
+                        this.language = strings[1];
                     }
 
-                    if (var3[0].equals("chatVisibility")) {
-                        this.chatVisibility = PlayerEntity__ChatVisibility.byIndex(Integer.parseInt(var3[1]));
+                    if (strings[0].equals("chatVisibility")) {
+                        this.chatVisibility = PlayerEntity.ChatVisibility.byIndex(Integer.parseInt(strings[1]));
                     }
 
-                    if (var3[0].equals("chatColors")) {
-                        this.chatColors = var3[1].equals("true");
+                    if (strings[0].equals("chatColors")) {
+                        this.chatColors = strings[1].equals("true");
                     }
 
-                    if (var3[0].equals("chatLinks")) {
-                        this.chatLinks = var3[1].equals("true");
+                    if (strings[0].equals("chatLinks")) {
+                        this.chatLinks = strings[1].equals("true");
                     }
 
-                    if (var3[0].equals("chatLinksPrompt")) {
-                        this.chatLinksPrompt = var3[1].equals("true");
+                    if (strings[0].equals("chatLinksPrompt")) {
+                        this.chatLinksPrompt = strings[1].equals("true");
                     }
 
-                    if (var3[0].equals("chatOpacity")) {
-                        this.chatOpacity = this.parseFloat(var3[1]);
+                    if (strings[0].equals("chatOpacity")) {
+                        this.chatOpacity = this.parseFloat(strings[1]);
                     }
 
-                    if (var3[0].equals("snooperEnabled")) {
-                        this.snooperEnabled = var3[1].equals("true");
+                    if (strings[0].equals("snooperEnabled")) {
+                        this.snooperEnabled = strings[1].equals("true");
                     }
 
-                    if (var3[0].equals("fullscreen")) {
-                        this.fullscreen = var3[1].equals("true");
+                    if (strings[0].equals("fullscreen")) {
+                        this.fullscreen = strings[1].equals("true");
                     }
 
-                    if (var3[0].equals("enableVsync")) {
-                        this.vsync = var3[1].equals("true");
+                    if (strings[0].equals("enableVsync")) {
+                        this.vsync = strings[1].equals("true");
                     }
 
-                    if (var3[0].equals("useVbo")) {
-                        this.useVbo = var3[1].equals("true");
+                    if (strings[0].equals("useVbo")) {
+                        this.useVbo = strings[1].equals("true");
                     }
 
-                    if (var3[0].equals("hideServerAddress")) {
-                        this.hideServerAddress = var3[1].equals("true");
+                    if (strings[0].equals("hideServerAddress")) {
+                        this.hideServerAddress = strings[1].equals("true");
                     }
 
-                    if (var3[0].equals("advancedItemTooltips")) {
-                        this.advancedItemTooltips = var3[1].equals("true");
+                    if (strings[0].equals("advancedItemTooltips")) {
+                        this.advancedItemTooltips = strings[1].equals("true");
                     }
 
-                    if (var3[0].equals("pauseOnLostFocus")) {
-                        this.pauseOnUnfocus = var3[1].equals("true");
+                    if (strings[0].equals("pauseOnLostFocus")) {
+                        this.pauseOnUnfocus = strings[1].equals("true");
                     }
 
-                    if (var3[0].equals("touchscreen")) {
-                        this.touchscreen = var3[1].equals("true");
+                    if (strings[0].equals("touchscreen")) {
+                        this.touchscreen = strings[1].equals("true");
                     }
 
-                    if (var3[0].equals("overrideHeight")) {
-                        this.overrideHeight = Integer.parseInt(var3[1]);
+                    if (strings[0].equals("overrideHeight")) {
+                        this.overrideHeight = Integer.parseInt(strings[1]);
                     }
 
-                    if (var3[0].equals("overrideWidth")) {
-                        this.overrideWidth = Integer.parseInt(var3[1]);
+                    if (strings[0].equals("overrideWidth")) {
+                        this.overrideWidth = Integer.parseInt(strings[1]);
                     }
 
-                    if (var3[0].equals("heldItemTooltips")) {
-                        this.itemInHandTooltips = var3[1].equals("true");
+                    if (strings[0].equals("heldItemTooltips")) {
+                        this.itemInHandTooltips = strings[1].equals("true");
                     }
 
-                    if (var3[0].equals("chatHeightFocused")) {
-                        this.focusedChatHeight = this.parseFloat(var3[1]);
+                    if (strings[0].equals("chatHeightFocused")) {
+                        this.focusedChatHeight = this.parseFloat(strings[1]);
                     }
 
-                    if (var3[0].equals("chatHeightUnfocused")) {
-                        this.unfocusedChatHeight = this.parseFloat(var3[1]);
+                    if (strings[0].equals("chatHeightUnfocused")) {
+                        this.unfocusedChatHeight = this.parseFloat(strings[1]);
                     }
 
-                    if (var3[0].equals("chatScale")) {
-                        this.chatScale = this.parseFloat(var3[1]);
+                    if (strings[0].equals("chatScale")) {
+                        this.chatScale = this.parseFloat(strings[1]);
                     }
 
-                    if (var3[0].equals("chatWidth")) {
-                        this.chatWidth = this.parseFloat(var3[1]);
+                    if (strings[0].equals("chatWidth")) {
+                        this.chatWidth = this.parseFloat(strings[1]);
                     }
 
-                    if (var3[0].equals("showInventoryAchievementHint")) {
-                        this.showInventoryAchievementHint = var3[1].equals("true");
+                    if (strings[0].equals("showInventoryAchievementHint")) {
+                        this.showInventoryAchievementHint = strings[1].equals("true");
                     }
 
-                    if (var3[0].equals("mipmapLevels")) {
-                        this.mipmapLevels = Integer.parseInt(var3[1]);
+                    if (strings[0].equals("mipmapLevels")) {
+                        this.mipmapLevels = Integer.parseInt(strings[1]);
                     }
 
-                    if (var3[0].equals("streamBytesPerPixel")) {
-                        this.streamBytesPerPixel = this.parseFloat(var3[1]);
+                    if (strings[0].equals("streamBytesPerPixel")) {
+                        this.streamBytesPerPixel = this.parseFloat(strings[1]);
                     }
 
-                    if (var3[0].equals("streamMicVolume")) {
-                        this.streamMicVolume = this.parseFloat(var3[1]);
+                    if (strings[0].equals("streamMicVolume")) {
+                        this.streamMicVolume = this.parseFloat(strings[1]);
                     }
 
-                    if (var3[0].equals("streamSystemVolume")) {
-                        this.streamSystemVolume = this.parseFloat(var3[1]);
+                    if (strings[0].equals("streamSystemVolume")) {
+                        this.streamSystemVolume = this.parseFloat(strings[1]);
                     }
 
-                    if (var3[0].equals("streamKbps")) {
-                        this.streamKbps = this.parseFloat(var3[1]);
+                    if (strings[0].equals("streamKbps")) {
+                        this.streamKbps = this.parseFloat(strings[1]);
                     }
 
-                    if (var3[0].equals("streamFps")) {
-                        this.streamFps = this.parseFloat(var3[1]);
+                    if (strings[0].equals("streamFps")) {
+                        this.streamFps = this.parseFloat(strings[1]);
                     }
 
-                    if (var3[0].equals("streamCompression")) {
-                        this.streamCompression = Integer.parseInt(var3[1]);
+                    if (strings[0].equals("streamCompression")) {
+                        this.streamCompression = Integer.parseInt(strings[1]);
                     }
 
-                    if (var3[0].equals("streamSendMetadata")) {
-                        this.streamSendMetadata = var3[1].equals("true");
+                    if (strings[0].equals("streamSendMetadata")) {
+                        this.streamSendMetadata = strings[1].equals("true");
                     }
 
-                    if (var3[0].equals("streamPreferredServer") && var3.length >= 2) {
-                        this.streamPreferredServer = var2.substring(var2.indexOf(58) + 1);
+                    if (strings[0].equals("streamPreferredServer") && strings.length >= 2) {
+                        this.streamPreferredServer = string.substring(string.indexOf(58) + 1);
                     }
 
-                    if (var3[0].equals("streamChatEnabled")) {
-                        this.streamChatEnabled = Integer.parseInt(var3[1]);
+                    if (strings[0].equals("streamChatEnabled")) {
+                        this.streamChatEnabled = Integer.parseInt(strings[1]);
                     }
 
-                    if (var3[0].equals("streamChatUserFilter")) {
-                        this.streamChatUserFilter = Integer.parseInt(var3[1]);
+                    if (strings[0].equals("streamChatUserFilter")) {
+                        this.streamChatUserFilter = Integer.parseInt(strings[1]);
                     }
 
-                    if (var3[0].equals("streamMicToggleBehavior")) {
-                        this.streamMicToggleBehavior = Integer.parseInt(var3[1]);
+                    if (strings[0].equals("streamMicToggleBehavior")) {
+                        this.streamMicToggleBehavior = Integer.parseInt(strings[1]);
                     }
 
-                    if (var3[0].equals("forceUnicodeFont")) {
-                        this.forceUnicodeFont = var3[1].equals("true");
+                    if (strings[0].equals("forceUnicodeFont")) {
+                        this.forceUnicodeFont = strings[1].equals("true");
                     }
 
-                    if (var3[0].equals("allowBlockAlternatives")) {
-                        this.allowBlockAlternatives = var3[1].equals("true");
+                    if (strings[0].equals("allowBlockAlternatives")) {
+                        this.allowBlockAlternatives = strings[1].equals("true");
                     }
 
-                    if (var3[0].equals("reducedDebugInfo")) {
-                        this.reducedDebugInfo = var3[1].equals("true");
+                    if (strings[0].equals("reducedDebugInfo")) {
+                        this.reducedDebugInfo = strings[1].equals("true");
                     }
 
-                    if (var3[0].equals("useNativeTransport")) {
-                        this.useNativeTransport = var3[1].equals("true");
+                    if (strings[0].equals("useNativeTransport")) {
+                        this.useNativeTransport = strings[1].equals("true");
                     }
 
-                    if (var3[0].equals("entityShadows")) {
-                        this.renderClouds = var3[1].equals("true");
+                    if (strings[0].equals("entityShadows")) {
+                        this.renderClouds = strings[1].equals("true");
                     }
 
-                    if (var3[0].equals("uploadsPerFrame")) {
-                        this.chunksPerFrame = Integer.parseInt(var3[1]);
-                    }
-
-                    for (KeyBinding var7 : this.keyBindings) {
-                        if (var3[0].equals("key_" + var7.getName())) {
-                            var7.setKeyCode(Integer.parseInt(var3[1]));
+                    for (KeyBinding keyBinding : this.keyBindings) {
+                        if (strings[0].equals("key_" + keyBinding.getName())) {
+                            keyBinding.setKeyCode(Integer.parseInt(strings[1]));
                         }
                     }
 
-                    for (SoundCategory var17 : SoundCategory.values()) {
-                        if (var3[0].equals("soundCategory_" + var17.getName())) {
-                            this.soundCategoryVolumes.put(var17, this.parseFloat(var3[1]));
+                    for (SoundCategory soundCategory : SoundCategory.values()) {
+                        if (strings[0].equals("soundCategory_" + soundCategory.getName())) {
+                            this.soundCategoryVolumes.put(soundCategory, this.parseFloat(strings[1]));
                         }
                     }
 
-                    for (PlayerModelPart var18 : PlayerModelPart.values()) {
-                        if (var3[0].equals("modelPart_" + var18.getKey())) {
-                            this.setPlayerModelPart(var18, var3[1].equals("true"));
+                    for (PlayerModelPart playerModelPart : PlayerModelPart.values()) {
+                        if (strings[0].equals("modelPart_" + playerModelPart.getKey())) {
+                            this.setPlayerModelPart(playerModelPart, strings[1].equals("true"));
                         }
                     }
-                } catch (Exception var8) {
-                    LOGGER.warn("Skipping bad option: " + var2);
+                } catch (Exception exception) {
+                    LOGGER.warn("Skipping bad option: " + string);
                 }
             }
 
             KeyBinding.resetMapping();
-            var1.close();
-        } catch (Exception var9) {
-            LOGGER.error("Failed to load options", var9);
+            bufferedReader.close();
+        } catch (Exception exception2) {
+            LOGGER.error("Failed to load options", exception2);
         }
     }
 
-    private float parseFloat(String var1) {
-        if (var1.equals("true")) {
+    private float parseFloat(String string) {
+        if (string.equals("true")) {
             return 1.0F;
         } else {
-            return var1.equals("false") ? 0.0F : Float.parseFloat(var1);
+            return string.equals("false") ? 0.0F : Float.parseFloat(string);
         }
     }
 
     public void save() {
         try {
-            PrintWriter var1 = new PrintWriter(new FileWriter(this.file));
-            var1.println("invertYMouse:" + this.invertMouseY);
-            var1.println("mouseSensitivity:" + this.mouseSensitivity);
-            var1.println("fov:" + (this.fov - 70.0F) / 40.0F);
-            var1.println("gamma:" + this.gamma);
-            var1.println("saturation:" + this.saturation);
-            var1.println("renderDistance:" + this.viewDistance);
-            var1.println("guiScale:" + this.guiScale);
-            var1.println("particles:" + this.particles);
-            var1.println("bobView:" + this.viewBobbing);
-            var1.println("anaglyph3d:" + this.anaglyph);
-            var1.println("maxFps:" + this.fpsLimit);
-            var1.println("fboEnable:" + this.fboEnable);
-            var1.println("difficulty:" + this.difficulty.getId());
-            var1.println("fancyGraphics:" + this.fancyGraphics);
-            var1.println("ao:" + this.ambientOcclusion);
+            PrintWriter printWriter = new PrintWriter(new FileWriter(this.file));
+            printWriter.println("invertYMouse:" + this.invertMouseY);
+            printWriter.println("mouseSensitivity:" + this.mouseSensitivity);
+            printWriter.println("fov:" + (this.fov - 70.0F) / 40.0F);
+            printWriter.println("gamma:" + this.gamma);
+            printWriter.println("saturation:" + this.saturation);
+            printWriter.println("renderDistance:" + this.viewDistance);
+            printWriter.println("guiScale:" + this.guiScale);
+            printWriter.println("particles:" + this.particles);
+            printWriter.println("bobView:" + this.viewBobbing);
+            printWriter.println("anaglyph3d:" + this.anaglyph);
+            printWriter.println("maxFps:" + this.fpsLimit);
+            printWriter.println("fboEnable:" + this.fboEnable);
+            printWriter.println("difficulty:" + this.difficulty.getId());
+            printWriter.println("fancyGraphics:" + this.fancyGraphics);
+            printWriter.println("ao:" + this.ambientOcclusion);
             switch (this.cloudRenderMode) {
                 case 0:
-                    var1.println("renderClouds:false");
+                    printWriter.println("renderClouds:false");
                     break;
                 case 1:
-                    var1.println("renderClouds:fast");
+                    printWriter.println("renderClouds:fast");
                     break;
                 case 2:
-                    var1.println("renderClouds:true");
+                    printWriter.println("renderClouds:true");
             }
 
-            var1.println("resourcePacks:" + GSON.toJson(this.resourcePacks));
-            var1.println("lastServer:" + this.lastServer);
-            var1.println("lang:" + this.language);
-            var1.println("chatVisibility:" + this.chatVisibility.getIndex());
-            var1.println("chatColors:" + this.chatColors);
-            var1.println("chatLinks:" + this.chatLinks);
-            var1.println("chatLinksPrompt:" + this.chatLinksPrompt);
-            var1.println("chatOpacity:" + this.chatOpacity);
-            var1.println("snooperEnabled:" + this.snooperEnabled);
-            var1.println("fullscreen:" + this.fullscreen);
-            var1.println("enableVsync:" + this.vsync);
-            var1.println("useVbo:" + this.useVbo);
-            var1.println("hideServerAddress:" + this.hideServerAddress);
-            var1.println("advancedItemTooltips:" + this.advancedItemTooltips);
-            var1.println("pauseOnLostFocus:" + this.pauseOnUnfocus);
-            var1.println("touchscreen:" + this.touchscreen);
-            var1.println("overrideWidth:" + this.overrideWidth);
-            var1.println("overrideHeight:" + this.overrideHeight);
-            var1.println("heldItemTooltips:" + this.itemInHandTooltips);
-            var1.println("chatHeightFocused:" + this.focusedChatHeight);
-            var1.println("chatHeightUnfocused:" + this.unfocusedChatHeight);
-            var1.println("chatScale:" + this.chatScale);
-            var1.println("chatWidth:" + this.chatWidth);
-            var1.println("showInventoryAchievementHint:" + this.showInventoryAchievementHint);
-            var1.println("mipmapLevels:" + this.mipmapLevels);
-            var1.println("streamBytesPerPixel:" + this.streamBytesPerPixel);
-            var1.println("streamMicVolume:" + this.streamMicVolume);
-            var1.println("streamSystemVolume:" + this.streamSystemVolume);
-            var1.println("streamKbps:" + this.streamKbps);
-            var1.println("streamFps:" + this.streamFps);
-            var1.println("streamCompression:" + this.streamCompression);
-            var1.println("streamSendMetadata:" + this.streamSendMetadata);
-            var1.println("streamPreferredServer:" + this.streamPreferredServer);
-            var1.println("streamChatEnabled:" + this.streamChatEnabled);
-            var1.println("streamChatUserFilter:" + this.streamChatUserFilter);
-            var1.println("streamMicToggleBehavior:" + this.streamMicToggleBehavior);
-            var1.println("forceUnicodeFont:" + this.forceUnicodeFont);
-            var1.println("allowBlockAlternatives:" + this.allowBlockAlternatives);
-            var1.println("reducedDebugInfo:" + this.reducedDebugInfo);
-            var1.println("useNativeTransport:" + this.useNativeTransport);
-            var1.println("entityShadows:" + this.renderClouds);
-            var1.println("uploadsPerFrame:" + this.chunksPerFrame);
+            printWriter.println("resourcePacks:" + GSON.toJson(this.resourcePacks));
+            printWriter.println("lastServer:" + this.lastServer);
+            printWriter.println("lang:" + this.language);
+            printWriter.println("chatVisibility:" + this.chatVisibility.getIndex());
+            printWriter.println("chatColors:" + this.chatColors);
+            printWriter.println("chatLinks:" + this.chatLinks);
+            printWriter.println("chatLinksPrompt:" + this.chatLinksPrompt);
+            printWriter.println("chatOpacity:" + this.chatOpacity);
+            printWriter.println("snooperEnabled:" + this.snooperEnabled);
+            printWriter.println("fullscreen:" + this.fullscreen);
+            printWriter.println("enableVsync:" + this.vsync);
+            printWriter.println("useVbo:" + this.useVbo);
+            printWriter.println("hideServerAddress:" + this.hideServerAddress);
+            printWriter.println("advancedItemTooltips:" + this.advancedItemTooltips);
+            printWriter.println("pauseOnLostFocus:" + this.pauseOnUnfocus);
+            printWriter.println("touchscreen:" + this.touchscreen);
+            printWriter.println("overrideWidth:" + this.overrideWidth);
+            printWriter.println("overrideHeight:" + this.overrideHeight);
+            printWriter.println("heldItemTooltips:" + this.itemInHandTooltips);
+            printWriter.println("chatHeightFocused:" + this.focusedChatHeight);
+            printWriter.println("chatHeightUnfocused:" + this.unfocusedChatHeight);
+            printWriter.println("chatScale:" + this.chatScale);
+            printWriter.println("chatWidth:" + this.chatWidth);
+            printWriter.println("showInventoryAchievementHint:" + this.showInventoryAchievementHint);
+            printWriter.println("mipmapLevels:" + this.mipmapLevels);
+            printWriter.println("streamBytesPerPixel:" + this.streamBytesPerPixel);
+            printWriter.println("streamMicVolume:" + this.streamMicVolume);
+            printWriter.println("streamSystemVolume:" + this.streamSystemVolume);
+            printWriter.println("streamKbps:" + this.streamKbps);
+            printWriter.println("streamFps:" + this.streamFps);
+            printWriter.println("streamCompression:" + this.streamCompression);
+            printWriter.println("streamSendMetadata:" + this.streamSendMetadata);
+            printWriter.println("streamPreferredServer:" + this.streamPreferredServer);
+            printWriter.println("streamChatEnabled:" + this.streamChatEnabled);
+            printWriter.println("streamChatUserFilter:" + this.streamChatUserFilter);
+            printWriter.println("streamMicToggleBehavior:" + this.streamMicToggleBehavior);
+            printWriter.println("forceUnicodeFont:" + this.forceUnicodeFont);
+            printWriter.println("allowBlockAlternatives:" + this.allowBlockAlternatives);
+            printWriter.println("reducedDebugInfo:" + this.reducedDebugInfo);
+            printWriter.println("useNativeTransport:" + this.useNativeTransport);
+            printWriter.println("entityShadows:" + this.renderClouds);
 
-            for (KeyBinding var5 : this.keyBindings) {
-                var1.println("key_" + var5.getName() + ":" + var5.getKeyCode());
+            for (KeyBinding keyBinding : this.keyBindings) {
+                printWriter.println("key_" + keyBinding.getName() + ":" + keyBinding.getKeyCode());
             }
 
-            for (SoundCategory var13 : SoundCategory.values()) {
-                var1.println("soundCategory_" + var13.getName() + ":" + this.getSoundCategoryVolume(var13));
+            for (SoundCategory soundCategory : SoundCategory.values()) {
+                printWriter.println("soundCategory_" + soundCategory.getName() + ":" + this.getSoundCategoryVolume(soundCategory));
             }
 
-            for (PlayerModelPart var14 : PlayerModelPart.values()) {
-                var1.println("modelPart_" + var14.getKey() + ":" + this.playerModelParts.contains(var14));
+            for (PlayerModelPart playerModelPart : PlayerModelPart.values()) {
+                printWriter.println("modelPart_" + playerModelPart.getKey() + ":" + this.playerModelParts.contains(playerModelPart));
             }
 
-            var1.close();
-        } catch (Exception var6) {
-            LOGGER.error("Failed to save options", var6);
+            printWriter.close();
+        } catch (Exception exception) {
+            LOGGER.error("Failed to save options", exception);
         }
 
         this.syncClientSettings();
     }
 
-    public float getSoundCategoryVolume(SoundCategory var1) {
-        return this.soundCategoryVolumes.containsKey(var1) ? (Float)this.soundCategoryVolumes.get(var1) : 1.0F;
+    public float getSoundCategoryVolume(SoundCategory soundCategory) {
+        return this.soundCategoryVolumes.containsKey(soundCategory) ? this.soundCategoryVolumes.get(soundCategory) : 1.0F;
     }
 
-    public void setSoundCategoryVolume(SoundCategory var1, float var2) {
-        this.minecraft.getSoundManager().setVolume(var1, var2);
-        this.soundCategoryVolumes.put(var1, var2);
+    public void setSoundCategoryVolume(SoundCategory soundCategory, float f) {
+        this.minecraft.getSoundManager().setVolume(soundCategory, f);
+        this.soundCategoryVolumes.put(soundCategory, f);
     }
 
     public void syncClientSettings() {
         if (this.minecraft.player != null) {
-            int var1 = 0;
+            int i = 0;
 
-            for (PlayerModelPart var3 : this.playerModelParts) {
-                var1 |= var3.getFlag();
+            for (PlayerModelPart playerModelPart : this.playerModelParts) {
+                i |= playerModelPart.getFlag();
             }
 
             this.minecraft
                 .player
                 .networkHandler
-                .sendPacket(new ClientSettingsC2SPacket(this.language, this.viewDistance, this.chatVisibility, this.chatColors, var1));
+                .sendPacket(new ClientSettingsC2SPacket(this.language, this.viewDistance, this.chatVisibility, this.chatColors, i));
         }
     }
 
-    public Set getPlayerModelParts() {
+    public Set<PlayerModelPart> getPlayerModelParts() {
         return ImmutableSet.copyOf(this.playerModelParts);
     }
 
-    public void setPlayerModelPart(PlayerModelPart var1, boolean var2) {
-        if (var2) {
-            this.playerModelParts.add(var1);
+    public void setPlayerModelPart(PlayerModelPart playerModelPart, boolean bl) {
+        if (bl) {
+            this.playerModelParts.add(playerModelPart);
         } else {
-            this.playerModelParts.remove(var1);
+            this.playerModelParts.remove(playerModelPart);
         }
 
         this.syncClientSettings();
     }
 
-    public void togglePlayerModelPart(PlayerModelPart var1) {
-        if (!this.getPlayerModelParts().contains(var1)) {
-            this.playerModelParts.add(var1);
+    public void togglePlayerModelPart(PlayerModelPart playerModelPart) {
+        if (!this.getPlayerModelParts().contains(playerModelPart)) {
+            this.playerModelParts.add(playerModelPart);
         } else {
-            this.playerModelParts.remove(var1);
+            this.playerModelParts.remove(playerModelPart);
         }
 
         this.syncClientSettings();
@@ -1074,6 +1085,129 @@ public class GameOptions {
 
     public boolean shouldUseNativeTransport() {
         return this.useNativeTransport;
+    }
+
+    @Environment(EnvType.CLIENT)
+    public enum Option {
+        INVERT_MOUSE("options.invertMouse", false, true),
+        SENSITIVITY("options.sensitivity", true, false),
+        FOV("options.fov", true, false, 30.0F, 110.0F, 1.0F),
+        GAMMA("options.gamma", true, false),
+        SATURATION("options.saturation", true, false),
+        RENDER_DISTANCE("options.renderDistance", true, false, 2.0F, 16.0F, 1.0F),
+        VIEW_BOBBING("options.viewBobbing", false, true),
+        ANAGLYPH("options.anaglyph", false, true),
+        FRAMERATE_LIMIT("options.framerateLimit", true, false, 10.0F, 260.0F, 10.0F),
+        FBO_ENABLE("options.fboEnable", false, true),
+        RENDER_CLOUDS("options.renderClouds", false, false),
+        GRAPHICS("options.graphics", false, false),
+        AMBIENT_OCCLUSION("options.ao", false, false),
+        GUI_SCALE("options.guiScale", false, false),
+        PARTICLES("options.particles", false, false),
+        CHAT_VISIBILITY("options.chat.visibility", false, false),
+        CHAT_COLOR("options.chat.color", false, true),
+        CHAT_LINKS("options.chat.links", false, true),
+        CHAT_OPACITY("options.chat.opacity", true, false),
+        CHAT_LINKS_PROMPT("options.chat.links.prompt", false, true),
+        SNOOPER_ENABLED("options.snooper", false, true),
+        USE_FULLSCREEN("options.fullscreen", false, true),
+        ENABLE_VSYNC("options.vsync", false, true),
+        USE_VBO("options.vbo", false, true),
+        TOUCHSCREEN("options.touchscreen", false, true),
+        CHAT_SCALE("options.chat.scale", true, false),
+        CHAT_WIDTH("options.chat.width", true, false),
+        CHAT_HEIGHT_FOCUSED("options.chat.height.focused", true, false),
+        CHAT_HEIGHT_UNFOCUSED("options.chat.height.unfocused", true, false),
+        MAPMAP_LEVELS("options.mipmapLevels", true, false, 0.0F, 4.0F, 1.0F),
+        FORCE_UNICODE_FONT("options.forceUnicodeFont", false, true),
+        STREAM_BYTES_PER_PIXEL("options.stream.bytesPerPixel", true, false),
+        STREAM_VOLUME_MIC("options.stream.micVolumne", true, false),
+        STREAM_VOLUME_SYSTEM("options.stream.systemVolume", true, false),
+        STREAM_KBPS("options.stream.kbps", true, false),
+        STREAM_FPS("options.stream.fps", true, false),
+        STREAM_COMPRESSION("options.stream.compression", false, false),
+        STREAM_SEND_METADATA("options.stream.sendMetadata", false, true),
+        STREAM_CHAT_ENABLED("options.stream.chat.enabled", false, false),
+        STREAM_CHAT_USER_FILTER("options.stream.chat.userFilter", false, false),
+        STREAM_MIC_TOGGLE_BEHAVIOR("options.stream.micToggleBehavior", false, false),
+        BLOCK_ALTERNATIVES("options.blockAlternatives", false, true),
+        REDUCED_DEBUG_INFO("options.reducedDebugInfo", false, true),
+        ENTITY_SHADOWS("options.entityShadows", false, true);
+
+        private final boolean isFloat;
+        private final boolean isBoolean;
+        private final String name;
+        private final float step;
+        private float min;
+        private float max;
+
+        public static GameOptions.Option byId(int i) {
+            for (GameOptions.Option option : values()) {
+                if (option.getId() == i) {
+                    return option;
+                }
+            }
+
+            return null;
+        }
+
+        Option(String string, boolean bl, boolean bl2) {
+            this(string, bl, bl2, 0.0F, 1.0F, 0.0F);
+        }
+
+        Option(String string, boolean bl, boolean bl2, float f, float g, float h) {
+            this.name = string;
+            this.isFloat = bl;
+            this.isBoolean = bl2;
+            this.min = f;
+            this.max = g;
+            this.step = h;
+        }
+
+        public boolean isFloat() {
+            return this.isFloat;
+        }
+
+        public boolean isBoolean() {
+            return this.isBoolean;
+        }
+
+        public int getId() {
+            return this.ordinal();
+        }
+
+        public String getName() {
+            return this.name;
+        }
+
+        public float getMax() {
+            return this.max;
+        }
+
+        public void setMax(float f) {
+            this.max = f;
+        }
+
+        public float normalize(float f) {
+            return MathHelper.clamp((this.clampAndRoundToStepMultiple(f) - this.min) / (this.max - this.min), 0.0F, 1.0F);
+        }
+
+        public float denormalize(float f) {
+            return this.clampAndRoundToStepMultiple(this.min + (this.max - this.min) * MathHelper.clamp(f, 0.0F, 1.0F));
+        }
+
+        public float clampAndRoundToStepMultiple(float f) {
+            f = this.roundToStepMultiple(f);
+            return MathHelper.clamp(f, this.min, this.max);
+        }
+
+        protected float roundToStepMultiple(float f) {
+            if (this.step > 0.0F) {
+                f = this.step * Math.round(f / this.step);
+            }
+
+            return f;
+        }
     }
 }
 

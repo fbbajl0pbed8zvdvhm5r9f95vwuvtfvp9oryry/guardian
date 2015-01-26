@@ -19,99 +19,99 @@ public class CraftingTableMenu extends InventoryMenu {
     private World world;
     private BlockPos pos;
 
-    public CraftingTableMenu(PlayerInventory var1, World var2, BlockPos var3) {
-        this.world = var2;
-        this.pos = var3;
-        this.addSlot(new CraftingResultSlot(var1.player, this.inventory, this.resultInventory, 0, 124, 35));
+    public CraftingTableMenu(PlayerInventory playerInventory, World world, BlockPos blockPos) {
+        this.world = world;
+        this.pos = blockPos;
+        this.addSlot(new CraftingResultSlot(playerInventory.player, this.inventory, this.resultInventory, 0, 124, 35));
 
-        for (int var4 = 0; var4 < 3; var4++) {
-            for (int var5 = 0; var5 < 3; var5++) {
-                this.addSlot(new InventorySlot(this.inventory, var5 + var4 * 3, 30 + var5 * 18, 17 + var4 * 18));
+        for (int i = 0; i < 3; i++) {
+            for (int j = 0; j < 3; j++) {
+                this.addSlot(new InventorySlot(this.inventory, j + i * 3, 30 + j * 18, 17 + i * 18));
             }
         }
 
-        for (int var6 = 0; var6 < 3; var6++) {
-            for (int var8 = 0; var8 < 9; var8++) {
-                this.addSlot(new InventorySlot(var1, var8 + var6 * 9 + 9, 8 + var8 * 18, 84 + var6 * 18));
+        for (int k = 0; k < 3; k++) {
+            for (int l = 0; l < 9; l++) {
+                this.addSlot(new InventorySlot(playerInventory, l + k * 9 + 9, 8 + l * 18, 84 + k * 18));
             }
         }
 
-        for (int var7 = 0; var7 < 9; var7++) {
-            this.addSlot(new InventorySlot(var1, var7, 8 + var7 * 18, 142));
+        for (int m = 0; m < 9; m++) {
+            this.addSlot(new InventorySlot(playerInventory, m, 8 + m * 18, 142));
         }
 
         this.onContentsChanged(this.inventory);
     }
 
     @Override
-    public void onContentsChanged(Inventory var1) {
+    public void onContentsChanged(Inventory inventory) {
         this.resultInventory.setItem(0, CraftingManager.getInstance().getResult(this.inventory, this.world));
     }
 
     @Override
-    public void close(PlayerEntity var1) {
-        super.close(var1);
+    public void close(PlayerEntity playerEntity) {
+        super.close(playerEntity);
         if (!this.world.isClient) {
-            for (int var2 = 0; var2 < 9; var2++) {
-                ItemStack var3 = this.inventory.removeItemQuietly(var2);
-                if (var3 != null) {
-                    var1.dropItem(var3, false);
+            for (int i = 0; i < 9; i++) {
+                ItemStack itemStack = this.inventory.removeItemQuietly(i);
+                if (itemStack != null) {
+                    playerEntity.dropItem(itemStack, false);
                 }
             }
         }
     }
 
     @Override
-    public boolean isValid(PlayerEntity var1) {
+    public boolean isValid(PlayerEntity playerEntity) {
         return this.world.getBlockState(this.pos).getBlock() != Blocks.CRAFTING_TABLE
             ? false
-            : !(var1.squaredDistanceTo(this.pos.getX() + 0.5, this.pos.getY() + 0.5, this.pos.getZ() + 0.5) > 64.0);
+            : !(playerEntity.squaredDistanceTo(this.pos.getX() + 0.5, this.pos.getY() + 0.5, this.pos.getZ() + 0.5) > 64.0);
     }
 
     @Override
-    public ItemStack quickMoveItem(PlayerEntity var1, int var2) {
-        ItemStack var3 = null;
-        InventorySlot var4 = (InventorySlot)this.slots.get(var2);
-        if (var4 != null && var4.hasItem()) {
-            ItemStack var5 = var4.getItem();
-            var3 = var5.copy();
-            if (var2 == 0) {
-                if (!this.moveItem(var5, 10, 46, true)) {
+    public ItemStack quickMoveItem(PlayerEntity playerEntity, int i) {
+        ItemStack itemStack = null;
+        InventorySlot inventorySlot = this.slots.get(i);
+        if (inventorySlot != null && inventorySlot.hasItem()) {
+            ItemStack itemStack2 = inventorySlot.getItem();
+            itemStack = itemStack2.copy();
+            if (i == 0) {
+                if (!this.moveItem(itemStack2, 10, 46, true)) {
                     return null;
                 }
 
-                var4.onQuickMoved(var5, var3);
-            } else if (var2 >= 10 && var2 < 37) {
-                if (!this.moveItem(var5, 37, 46, false)) {
+                inventorySlot.onQuickMoved(itemStack2, itemStack);
+            } else if (i >= 10 && i < 37) {
+                if (!this.moveItem(itemStack2, 37, 46, false)) {
                     return null;
                 }
-            } else if (var2 >= 37 && var2 < 46) {
-                if (!this.moveItem(var5, 10, 37, false)) {
+            } else if (i >= 37 && i < 46) {
+                if (!this.moveItem(itemStack2, 10, 37, false)) {
                     return null;
                 }
-            } else if (!this.moveItem(var5, 10, 46, false)) {
+            } else if (!this.moveItem(itemStack2, 10, 46, false)) {
                 return null;
             }
 
-            if (var5.size == 0) {
-                var4.setItem(null);
+            if (itemStack2.size == 0) {
+                inventorySlot.setItem(null);
             } else {
-                var4.markDirty();
+                inventorySlot.markDirty();
             }
 
-            if (var5.size == var3.size) {
+            if (itemStack2.size == itemStack.size) {
                 return null;
             }
 
-            var4.onItemRemoved(var1, var5);
+            inventorySlot.onItemRemoved(playerEntity, itemStack2);
         }
 
-        return var3;
+        return itemStack;
     }
 
     @Override
-    public boolean canRemoveForPickupAll(ItemStack var1, InventorySlot var2) {
-        return var2.inventory != this.resultInventory && super.canRemoveForPickupAll(var1, var2);
+    public boolean canRemoveForPickupAll(ItemStack itemStack, InventorySlot inventorySlot) {
+        return inventorySlot.inventory != this.resultInventory && super.canRemoveForPickupAll(itemStack, inventorySlot);
     }
 }
 

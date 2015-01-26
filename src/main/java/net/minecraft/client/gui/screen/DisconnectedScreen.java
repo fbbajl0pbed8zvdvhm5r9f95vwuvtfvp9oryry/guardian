@@ -11,18 +11,18 @@ import net.minecraft.text.Text;
 public class DisconnectedScreen extends Screen {
     private String title;
     private Text reason;
-    private List textLines;
+    private List<String> textLines;
     private final Screen parent;
     private int textHeight;
 
-    public DisconnectedScreen(Screen var1, String var2, Text var3) {
-        this.parent = var1;
-        this.title = I18n.translate(var2);
-        this.reason = var3;
+    public DisconnectedScreen(Screen screen, String string, Text text) {
+        this.parent = screen;
+        this.title = I18n.translate(string);
+        this.reason = text;
     }
 
     @Override
-    protected void keyPressed(char var1, int var2) {
+    protected void keyPressed(char c, int i) {
     }
 
     @Override
@@ -35,27 +35,27 @@ public class DisconnectedScreen extends Screen {
     }
 
     @Override
-    protected void buttonClicked(ButtonWidget var1) {
-        if (var1.id == 0) {
+    protected void buttonClicked(ButtonWidget buttonWidget) {
+        if (buttonWidget.id == 0) {
             this.minecraft.openScreen(this.parent);
         }
     }
 
     @Override
-    public void render(int var1, int var2, float var3) {
+    public void render(int i, int j, float f) {
         this.renderBackground();
         this.drawCenteredString(
             this.textRenderer, this.title, this.width / 2, this.height / 2 - this.textHeight / 2 - this.textRenderer.fontHeight * 2, 11184810
         );
-        int var4 = this.height / 2 - this.textHeight / 2;
+        int k = this.height / 2 - this.textHeight / 2;
         if (this.textLines != null) {
-            for (String var6 : this.textLines) {
-                this.drawCenteredString(this.textRenderer, var6, this.width / 2, var4, 16777215);
-                var4 += this.textRenderer.fontHeight;
+            for (String string : this.textLines) {
+                this.drawCenteredString(this.textRenderer, string, this.width / 2, k, 16777215);
+                k += this.textRenderer.fontHeight;
             }
         }
 
-        super.render(var1, var2, var3);
+        super.render(i, j, f);
     }
 }
 

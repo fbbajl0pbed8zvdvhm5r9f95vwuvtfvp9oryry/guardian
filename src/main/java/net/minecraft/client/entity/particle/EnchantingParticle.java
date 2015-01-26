@@ -11,20 +11,20 @@ public class EnchantingParticle extends Particle {
     private double startY;
     private double startZ;
 
-    protected EnchantingParticle(World var1, double var2, double var4, double var6, double var8, double var10, double var12) {
-        super(var1, var2, var4, var6, var8, var10, var12);
-        this.velocityX = var8;
-        this.velocityY = var10;
-        this.velocityZ = var12;
-        this.startX = var2;
-        this.startY = var4;
-        this.startZ = var6;
-        this.x = this.lastX = var2 + var8;
-        this.y = this.lastY = var4 + var10;
-        this.z = this.lastZ = var6 + var12;
-        float var14 = this.random.nextFloat() * 0.6F + 0.4F;
+    protected EnchantingParticle(World world, double d, double e, double f, double g, double h, double i) {
+        super(world, d, e, f, g, h, i);
+        this.velocityX = g;
+        this.velocityY = h;
+        this.velocityZ = i;
+        this.startX = d;
+        this.startY = e;
+        this.startZ = f;
+        this.x = this.lastX = d + g;
+        this.y = this.lastY = e + h;
+        this.z = this.lastZ = f + i;
+        float j = this.random.nextFloat() * 0.6F + 0.4F;
         this.baseScale = this.size = this.random.nextFloat() * 0.5F + 0.2F;
-        this.red = this.green = this.blue = 1.0F * var14;
+        this.red = this.green = this.blue = 1.0F * j;
         this.green *= 0.9F;
         this.red *= 0.9F;
         this.lifetime = (int)(Math.random() * 10.0) + 30;
@@ -33,28 +33,28 @@ public class EnchantingParticle extends Particle {
     }
 
     @Override
-    public int getLightLevel(float var1) {
-        int var2 = super.getLightLevel(var1);
-        float var3 = (float)this.age / this.lifetime;
-        var3 *= var3;
-        var3 *= var3;
-        int var4 = var2 & 0xFF;
-        int var5 = var2 >> 16 & 0xFF;
-        var5 += (int)(var3 * 15.0F * 16.0F);
-        if (var5 > 240) {
-            var5 = 240;
+    public int getLightLevel(float f) {
+        int i = super.getLightLevel(f);
+        float g = (float)this.age / this.lifetime;
+        g *= g;
+        g *= g;
+        int j = i & 0xFF;
+        int k = i >> 16 & 0xFF;
+        k += (int)(g * 15.0F * 16.0F);
+        if (k > 240) {
+            k = 240;
         }
 
-        return var4 | var5 << 16;
+        return j | k << 16;
     }
 
     @Override
-    public float getBrightness(float var1) {
-        float var2 = super.getBrightness(var1);
-        float var3 = (float)this.age / this.lifetime;
-        var3 *= var3;
-        var3 *= var3;
-        return var2 * (1.0F - var3) + var3;
+    public float getBrightness(float f) {
+        float g = super.getBrightness(f);
+        float h = (float)this.age / this.lifetime;
+        h *= h;
+        h *= h;
+        return g * (1.0F - h) + h;
     }
 
     @Override
@@ -62,16 +62,24 @@ public class EnchantingParticle extends Particle {
         this.lastX = this.x;
         this.lastY = this.y;
         this.lastZ = this.z;
-        float var1 = (float)this.age / this.lifetime;
-        var1 = 1.0F - var1;
-        float var2 = 1.0F - var1;
-        var2 *= var2;
-        var2 *= var2;
-        this.x = this.startX + this.velocityX * var1;
-        this.y = this.startY + this.velocityY * var1 - var2 * 1.2F;
-        this.z = this.startZ + this.velocityZ * var1;
+        float f = (float)this.age / this.lifetime;
+        f = 1.0F - f;
+        float g = 1.0F - f;
+        g *= g;
+        g *= g;
+        this.x = this.startX + this.velocityX * f;
+        this.y = this.startY + this.velocityY * f - g * 1.2F;
+        this.z = this.startZ + this.velocityZ * f;
         if (this.age++ >= this.lifetime) {
             this.remove();
+        }
+    }
+
+    @Environment(EnvType.CLIENT)
+    public static class Factory implements ParticleFactory {
+        @Override
+        public Particle create(int i, World world, double d, double e, double f, double g, double h, double j, int... is) {
+            return new EnchantingParticle(world, d, e, f, g, h, j);
         }
     }
 }

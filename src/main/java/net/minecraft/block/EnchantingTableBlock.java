@@ -32,31 +32,31 @@ public class EnchantingTableBlock extends BlockWithBlockEntity {
 
     @Environment(EnvType.CLIENT)
     @Override
-    public void randomDisplayTick(World var1, BlockPos var2, BlockState var3, Random var4) {
-        super.randomDisplayTick(var1, var2, var3, var4);
+    public void randomDisplayTick(World world, BlockPos blockPos, BlockState blockState, Random random) {
+        super.randomDisplayTick(world, blockPos, blockState, random);
 
-        for (int var5 = -2; var5 <= 2; var5++) {
-            for (int var6 = -2; var6 <= 2; var6++) {
-                if (var5 > -2 && var5 < 2 && var6 == -1) {
-                    var6 = 2;
+        for (int i = -2; i <= 2; i++) {
+            for (int j = -2; j <= 2; j++) {
+                if (i > -2 && i < 2 && j == -1) {
+                    j = 2;
                 }
 
-                if (var4.nextInt(16) == 0) {
-                    for (int var7 = 0; var7 <= 1; var7++) {
-                        BlockPos var8 = var2.add(var5, var7, var6);
-                        if (var1.getBlockState(var8).getBlock() == Blocks.BOOKSHELF) {
-                            if (!var1.isAir(var2.add(var5 / 2, 0, var6 / 2))) {
+                if (random.nextInt(16) == 0) {
+                    for (int k = 0; k <= 1; k++) {
+                        BlockPos blockPos2 = blockPos.add(i, k, j);
+                        if (world.getBlockState(blockPos2).getBlock() == Blocks.BOOKSHELF) {
+                            if (!world.isAir(blockPos.add(i / 2, 0, j / 2))) {
                                 break;
                             }
 
-                            var1.addParticle(
+                            world.addParticle(
                                 ParticleType.ENCHANTMENT_TABLE,
-                                var2.getX() + 0.5,
-                                var2.getY() + 2.0,
-                                var2.getZ() + 0.5,
-                                var5 + var4.nextFloat() - 0.5,
-                                var7 - var4.nextFloat() - 1.0F,
-                                var6 + var4.nextFloat() - 0.5
+                                blockPos.getX() + 0.5,
+                                blockPos.getY() + 2.0,
+                                blockPos.getZ() + 0.5,
+                                i + random.nextFloat() - 0.5,
+                                k - random.nextFloat() - 1.0F,
+                                j + random.nextFloat() - 0.5
                             );
                         }
                     }
@@ -76,31 +76,31 @@ public class EnchantingTableBlock extends BlockWithBlockEntity {
     }
 
     @Override
-    public BlockEntity createBlockEntity(World var1, int var2) {
+    public BlockEntity createBlockEntity(World world, int i) {
         return new EnchantingTableBlockEntity();
     }
 
     @Override
-    public boolean use(World var1, BlockPos var2, BlockState var3, PlayerEntity var4, Direction var5, float var6, float var7, float var8) {
-        if (var1.isClient) {
+    public boolean use(World world, BlockPos blockPos, BlockState blockState, PlayerEntity playerEntity, Direction direction, float f, float g, float h) {
+        if (world.isClient) {
             return true;
         }
 
-        BlockEntity var9 = var1.getBlockEntity(var2);
-        if (var9 instanceof EnchantingTableBlockEntity) {
-            var4.openMenu((EnchantingTableBlockEntity)var9);
+        BlockEntity blockEntity = world.getBlockEntity(blockPos);
+        if (blockEntity instanceof EnchantingTableBlockEntity) {
+            playerEntity.openMenu((EnchantingTableBlockEntity)blockEntity);
         }
 
         return true;
     }
 
     @Override
-    public void onPlaced(World var1, BlockPos var2, BlockState var3, LivingEntity var4, ItemStack var5) {
-        super.onPlaced(var1, var2, var3, var4, var5);
-        if (var5.hasCustomHoverName()) {
-            BlockEntity var6 = var1.getBlockEntity(var2);
-            if (var6 instanceof EnchantingTableBlockEntity) {
-                ((EnchantingTableBlockEntity)var6).setCustomName(var5.getHoverName());
+    public void onPlaced(World world, BlockPos blockPos, BlockState blockState, LivingEntity livingEntity, ItemStack itemStack) {
+        super.onPlaced(world, blockPos, blockState, livingEntity, itemStack);
+        if (itemStack.hasCustomHoverName()) {
+            BlockEntity blockEntity = world.getBlockEntity(blockPos);
+            if (blockEntity instanceof EnchantingTableBlockEntity) {
+                ((EnchantingTableBlockEntity)blockEntity).setCustomName(itemStack.getHoverName());
             }
         }
     }

@@ -7,12 +7,12 @@ import net.fabricmc.api.Environment;
 public class RealmsScrolledSelectionList {
     private final RealmsScrolledSelectionListProxy proxy;
 
-    public RealmsScrolledSelectionList(int var1, int var2, int var3, int var4, int var5) {
-        this.proxy = new RealmsScrolledSelectionListProxy(this, var1, var2, var3, var4, var5);
+    public RealmsScrolledSelectionList(int i, int j, int k, int l, int m) {
+        this.proxy = new RealmsScrolledSelectionListProxy(this, i, j, k, l, m);
     }
 
-    public void render(int var1, int var2, float var3) {
-        this.proxy.render(var1, var2, var3);
+    public void render(int i, int j, float f) {
+        this.proxy.render(i, j, f);
     }
 
     public int getWidth() {
@@ -27,21 +27,21 @@ public class RealmsScrolledSelectionList {
         return this.proxy.getMouseX();
     }
 
-    protected void renderEntry(int var1, int var2, int var3, int var4, Tezzelator var5, int var6, int var7) {
+    protected void renderEntry(int i, int j, int k, int l, Tezzelator tezzelator, int m, int n) {
     }
 
-    public void renderEntry(int var1, int var2, int var3, int var4, int var5, int var6) {
-        this.renderEntry(var1, var2, var3, var4, Tezzelator.INSTANCE, var5, var6);
+    public void renderEntry(int i, int j, int k, int l, int m, int n) {
+        this.renderEntry(i, j, k, l, Tezzelator.INSTANCE, m, n);
     }
 
     public int size() {
         return 0;
     }
 
-    public void entryClicked(int var1, boolean var2, int var3, int var4) {
+    public void entryClicked(int i, boolean bl, int j, int k) {
     }
 
-    public boolean isEntrySelected(int var1) {
+    public boolean isEntrySelected(int i) {
         return false;
     }
 
@@ -60,15 +60,15 @@ public class RealmsScrolledSelectionList {
         this.proxy.handleMouse();
     }
 
-    public void scroll(int var1) {
-        this.proxy.scroll(var1);
+    public void scroll(int i) {
+        this.proxy.scroll(i);
     }
 
     public int getScrollAmount() {
         return this.proxy.getScrollAmount();
     }
 
-    protected void m_55472119(int var1, int var2, int var3, int var4) {
+    protected void m_55472119(int i, int j, int k, int l) {
     }
 }
 

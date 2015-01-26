@@ -3,16 +3,15 @@ package net.minecraft.stat;
 import com.google.common.collect.Lists;
 import com.google.common.collect.Maps;
 import com.google.common.collect.Sets;
-import java.util.HashSet;
 import java.util.List;
 import java.util.Map;
+import java.util.Set;
 import net.minecraft.block.Block;
 import net.minecraft.block.Blocks;
 import net.minecraft.crafting.CraftingManager;
 import net.minecraft.crafting.SmeltingManager;
 import net.minecraft.crafting.recipe.Recipe;
 import net.minecraft.entity.Entities;
-import net.minecraft.entity.Entities__SpawnEggData;
 import net.minecraft.item.BlockItem;
 import net.minecraft.item.Item;
 import net.minecraft.item.ItemStack;
@@ -21,11 +20,11 @@ import net.minecraft.stat.achievement.Achievements;
 import net.minecraft.text.TranslatableText;
 
 public class Stats {
-    protected static Map BY_KEY = Maps.newHashMap();
-    public static List ALL = Lists.newArrayList();
-    public static List GENERAL = Lists.newArrayList();
-    public static List USED = Lists.newArrayList();
-    public static List MINED = Lists.newArrayList();
+    protected static Map<String, Stat> BY_KEY = Maps.newHashMap();
+    public static List<Stat> ALL = Lists.newArrayList();
+    public static List<Stat> GENERAL = Lists.newArrayList();
+    public static List<ItemStat> USED = Lists.newArrayList();
+    public static List<ItemStat> MINED = Lists.newArrayList();
     public static Stat GAMES_LEFT = new DistanceStat("stat.leaveGame", new TranslatableText("stat.leaveGame")).setLocal().register();
     public static Stat MINUTES_PLAYED = new DistanceStat("stat.playOneMinute", new TranslatableText("stat.playOneMinute"), Stat.TIME_FORMATTER)
         .setLocal()
@@ -101,25 +100,25 @@ public class Stats {
     }
 
     private static void initItemsCraftedStats() {
-        HashSet var0 = Sets.newHashSet();
+        Set<Item> set = Sets.newHashSet();
 
-        for (Recipe var2 : CraftingManager.getInstance().getRecipes()) {
-            if (var2.getResult() != null) {
-                var0.add(var2.getResult().getItem());
+        for (Recipe recipe : CraftingManager.getInstance().getRecipes()) {
+            if (recipe.getResult() != null) {
+                set.add(recipe.getResult().getItem());
             }
         }
 
-        for (ItemStack var7 : SmeltingManager.getInstance().getRecipes().values()) {
-            var0.add(var7.getItem());
+        for (ItemStack itemStack : SmeltingManager.getInstance().getRecipes().values()) {
+            set.add(itemStack.getItem());
         }
 
-        for (Item var8 : var0) {
-            if (var8 != null) {
-                int var3 = Item.getId(var8);
-                String var4 = translationKey(var8);
-                if (var4 != null) {
-                    ITEMS_CRAFTED[var3] = new ItemStat(
-                            "stat.craftItem.", var4, new TranslatableText("stat.craftItem", new ItemStack(var8).getDisplayName()), var8
+        for (Item item : set) {
+            if (item != null) {
+                int i = Item.getId(item);
+                String string = translationKey(item);
+                if (string != null) {
+                    ITEMS_CRAFTED[i] = new ItemStat(
+                            "stat.craftItem.", string, new TranslatableText("stat.craftItem", new ItemStack(item).getDisplayName()), item
                         )
                         .register();
                 }
@@ -130,17 +129,17 @@ public class Stats {
     }
 
     private static void initBlocksMinedStats() {
-        for (Block var1 : Block.REGISTRY) {
-            Item var2 = Item.byBlock(var1);
-            if (var2 != null) {
-                int var3 = Block.getId(var1);
-                String var4 = translationKey(var2);
-                if (var4 != null && var1.hasStats()) {
-                    BLOCKS_MINED[var3] = new ItemStat(
-                            "stat.mineBlock.", var4, new TranslatableText("stat.mineBlock", new ItemStack(var1).getDisplayName()), var2
+        for (Block block : Block.REGISTRY) {
+            Item item = Item.byBlock(block);
+            if (item != null) {
+                int i = Block.getId(block);
+                String string = translationKey(item);
+                if (string != null && block.hasStats()) {
+                    BLOCKS_MINED[i] = new ItemStat(
+                            "stat.mineBlock.", string, new TranslatableText("stat.mineBlock", new ItemStack(block).getDisplayName()), item
                         )
                         .register();
-                    MINED.add((ItemStat)BLOCKS_MINED[var3]);
+                    MINED.add((ItemStat)BLOCKS_MINED[i]);
                 }
             }
         }
@@ -149,15 +148,15 @@ public class Stats {
     }
 
     private static void initItemsUsedStats() {
-        for (Item var1 : Item.REGISTRY) {
-            if (var1 != null) {
-                int var2 = Item.getId(var1);
-                String var3 = translationKey(var1);
-                if (var3 != null) {
-                    ITEMS_USED[var2] = new ItemStat("stat.useItem.", var3, new TranslatableText("stat.useItem", new ItemStack(var1).getDisplayName()), var1)
+        for (Item item : Item.REGISTRY) {
+            if (item != null) {
+                int i = Item.getId(item);
+                String string = translationKey(item);
+                if (string != null) {
+                    ITEMS_USED[i] = new ItemStat("stat.useItem.", string, new TranslatableText("stat.useItem", new ItemStack(item).getDisplayName()), item)
                         .register();
-                    if (!(var1 instanceof BlockItem)) {
-                        USED.add((ItemStat)ITEMS_USED[var2]);
+                    if (!(item instanceof BlockItem)) {
+                        USED.add((ItemStat)ITEMS_USED[i]);
                     }
                 }
             }
@@ -167,13 +166,13 @@ public class Stats {
     }
 
     private static void initItemsBrokenStats() {
-        for (Item var1 : Item.REGISTRY) {
-            if (var1 != null) {
-                int var2 = Item.getId(var1);
-                String var3 = translationKey(var1);
-                if (var3 != null && var1.isDamageable()) {
-                    ITEMS_BROKEN[var2] = new ItemStat(
-                            "stat.breakItem.", var3, new TranslatableText("stat.breakItem", new ItemStack(var1).getDisplayName()), var1
+        for (Item item : Item.REGISTRY) {
+            if (item != null) {
+                int i = Item.getId(item);
+                String string = translationKey(item);
+                if (string != null && item.isDamageable()) {
+                    ITEMS_BROKEN[i] = new ItemStat(
+                            "stat.breakItem.", string, new TranslatableText("stat.breakItem", new ItemStack(item).getDisplayName()), item
                         )
                         .register();
                 }
@@ -183,57 +182,58 @@ public class Stats {
         mergeBlockStats(ITEMS_BROKEN);
     }
 
-    private static String translationKey(Item var0) {
-        Identifier var1 = (Identifier)Item.REGISTRY.getKey(var0);
-        return var1 != null ? var1.toString().replace(':', '.') : null;
+    private static String translationKey(Item item) {
+        Identifier identifier = Item.REGISTRY.getKey(item);
+        return identifier != null ? identifier.toString().replace(':', '.') : null;
     }
 
-    private static void mergeBlockStats(Stat[] var0) {
-        mergeBlockStats(var0, Blocks.WATER, Blocks.FLOWING_WATER);
-        mergeBlockStats(var0, Blocks.LAVA, Blocks.FLOWING_LAVA);
-        mergeBlockStats(var0, Blocks.LIT_PUMPKIN, Blocks.PUMPKIN);
-        mergeBlockStats(var0, Blocks.LIT_FURNACE, Blocks.FURNACE);
-        mergeBlockStats(var0, Blocks.LIT_REDSTONE_ORE, Blocks.REDSTONE_ORE);
-        mergeBlockStats(var0, Blocks.POWERED_REPEATER, Blocks.REPEATER);
-        mergeBlockStats(var0, Blocks.POWERED_COMPARATOR, Blocks.COMPARATOR);
-        mergeBlockStats(var0, Blocks.REDSTONE_TORCH, Blocks.UNLIT_REDSTONE_TORCH);
-        mergeBlockStats(var0, Blocks.LIT_REDSTONE_LAMP, Blocks.REDSTONE_LAMP);
-        mergeBlockStats(var0, Blocks.DOUBLE_STONE_SLAB, Blocks.STONE_SLAB);
-        mergeBlockStats(var0, Blocks.DOUBLE_WOODEN_SLAB, Blocks.WOODEN_SLAB);
-        mergeBlockStats(var0, Blocks.DOUBLE_RED_SANDSTONE_SLAB, Blocks.RED_SANDSTONE_SLAB);
-        mergeBlockStats(var0, Blocks.GRASS, Blocks.DIRT);
-        mergeBlockStats(var0, Blocks.FARMLAND, Blocks.DIRT);
+    private static void mergeBlockStats(Stat[] stats) {
+        mergeBlockStats(stats, Blocks.WATER, Blocks.FLOWING_WATER);
+        mergeBlockStats(stats, Blocks.LAVA, Blocks.FLOWING_LAVA);
+        mergeBlockStats(stats, Blocks.LIT_PUMPKIN, Blocks.PUMPKIN);
+        mergeBlockStats(stats, Blocks.LIT_FURNACE, Blocks.FURNACE);
+        mergeBlockStats(stats, Blocks.LIT_REDSTONE_ORE, Blocks.REDSTONE_ORE);
+        mergeBlockStats(stats, Blocks.POWERED_REPEATER, Blocks.REPEATER);
+        mergeBlockStats(stats, Blocks.POWERED_COMPARATOR, Blocks.COMPARATOR);
+        mergeBlockStats(stats, Blocks.REDSTONE_TORCH, Blocks.UNLIT_REDSTONE_TORCH);
+        mergeBlockStats(stats, Blocks.LIT_REDSTONE_LAMP, Blocks.REDSTONE_LAMP);
+        mergeBlockStats(stats, Blocks.DOUBLE_STONE_SLAB, Blocks.STONE_SLAB);
+        mergeBlockStats(stats, Blocks.DOUBLE_WOODEN_SLAB, Blocks.WOODEN_SLAB);
+        mergeBlockStats(stats, Blocks.DOUBLE_RED_SANDSTONE_SLAB, Blocks.RED_SANDSTONE_SLAB);
+        mergeBlockStats(stats, Blocks.GRASS, Blocks.DIRT);
+        mergeBlockStats(stats, Blocks.FARMLAND, Blocks.DIRT);
     }
 
-    private static void mergeBlockStats(Stat[] var0, Block var1, Block var2) {
-        int var3 = Block.getId(var1);
-        int var4 = Block.getId(var2);
-        if (var0[var3] != null && var0[var4] == null) {
-            var0[var4] = var0[var3];
+    private static void mergeBlockStats(Stat[] stats, Block block, Block block2) {
+        int i = Block.getId(block);
+        int j = Block.getId(block2);
+        if (stats[i] != null && stats[j] == null) {
+            stats[j] = stats[i];
         } else {
-            ALL.remove(var0[var3]);
-            MINED.remove(var0[var3]);
-            GENERAL.remove(var0[var3]);
-            var0[var3] = var0[var4];
+            ALL.remove(stats[i]);
+            MINED.remove(stats[i]);
+            GENERAL.remove(stats[i]);
+            stats[i] = stats[j];
         }
     }
 
-    public static Stat createEntityKillStat(Entities__SpawnEggData var0) {
-        String var1 = Entities.getKey(var0.id);
-        return var1 == null
+    public static Stat createEntityKillStat(Entities.SpawnEggData spawnEggData) {
+        String string = Entities.getKey(spawnEggData.id);
+        return string == null
             ? null
-            : new Stat("stat.killEntity." + var1, new TranslatableText("stat.entityKill", new TranslatableText("entity." + var1 + ".name"))).register();
+            : new Stat("stat.killEntity." + string, new TranslatableText("stat.entityKill", new TranslatableText("entity." + string + ".name"))).register();
     }
 
-    public static Stat createKilledByEntityStat(Entities__SpawnEggData var0) {
-        String var1 = Entities.getKey(var0.id);
-        return var1 == null
+    public static Stat createKilledByEntityStat(Entities.SpawnEggData spawnEggData) {
+        String string = Entities.getKey(spawnEggData.id);
+        return string == null
             ? null
-            : new Stat("stat.entityKilledBy." + var1, new TranslatableText("stat.entityKilledBy", new TranslatableText("entity." + var1 + ".name"))).register();
+            : new Stat("stat.entityKilledBy." + string, new TranslatableText("stat.entityKilledBy", new TranslatableText("entity." + string + ".name")))
+                .register();
     }
 
-    public static Stat byKey(String var0) {
-        return (Stat)BY_KEY.get(var0);
+    public static Stat byKey(String string) {
+        return BY_KEY.get(string);
     }
 }
 

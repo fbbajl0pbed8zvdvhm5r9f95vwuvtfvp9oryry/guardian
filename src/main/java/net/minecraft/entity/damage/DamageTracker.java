@@ -13,7 +13,7 @@ import net.minecraft.text.TranslatableText;
 import net.minecraft.util.math.BlockPos;
 
 public class DamageTracker {
-    private final List records = Lists.newArrayList();
+    private final List<DamageRecord> records = Lists.newArrayList();
     private final LivingEntity entity;
     private int lastDamageTime;
     private int ageOfLastDamage;
@@ -22,17 +22,17 @@ public class DamageTracker {
     private boolean takingDamage;
     private String nextFallLocation;
 
-    public DamageTracker(LivingEntity var1) {
-        this.entity = var1;
+    public DamageTracker(LivingEntity livingEntity) {
+        this.entity = livingEntity;
     }
 
     public void prepareForNextDamage() {
         this.clearFallLocation();
         if (this.entity.isClimbing()) {
-            Block var1 = this.entity.world.getBlockState(new BlockPos(this.entity.x, this.entity.getShape().minY, this.entity.z)).getBlock();
-            if (var1 == Blocks.LADDER) {
+            Block block = this.entity.world.getBlockState(new BlockPos(this.entity.x, this.entity.getShape().minY, this.entity.z)).getBlock();
+            if (block == Blocks.LADDER) {
                 this.nextFallLocation = "ladder";
-            } else if (var1 == Blocks.VINE) {
+            } else if (block == Blocks.VINE) {
                 this.nextFallLocation = "vines";
             }
         } else if (this.entity.isInWater()) {
@@ -40,14 +40,14 @@ public class DamageTracker {
         }
     }
 
-    public void recordDamage(DamageSource var1, float var2, float var3) {
+    public void recordDamage(DamageSource damageSource, float f, float g) {
         this.resetStatus();
         this.prepareForNextDamage();
-        DamageRecord var4 = new DamageRecord(var1, this.entity.ticks, var2, var3, this.nextFallLocation, this.entity.fallDistance);
-        this.records.add(var4);
+        DamageRecord damageRecord = new DamageRecord(damageSource, this.entity.ticks, f, g, this.nextFallLocation, this.entity.fallDistance);
+        this.records.add(damageRecord);
         this.lastDamageTime = this.entity.ticks;
         this.takingDamage = true;
-        if (var4.isCombat() && !this.inCombatWithMob && this.entity.isAlive()) {
+        if (damageRecord.isCombat() && !this.inCombatWithMob && this.entity.isAlive()) {
             this.inCombatWithMob = true;
             this.ageOfLastDamage = this.entity.ticks;
             this.lastStatusChangeAge = this.ageOfLastDamage;
@@ -60,96 +60,96 @@ public class DamageTracker {
             return new TranslatableText("death.attack.generic", this.entity.getDisplayName());
         }
 
-        DamageRecord var1 = this.getDamageBeforeLargestFall();
-        DamageRecord var2 = (DamageRecord)this.records.get(this.records.size() - 1);
-        Text var4 = var2.getAttackerName();
-        Entity var5 = var2.getSource().getAttacker();
-        Text var3;
-        if (var1 != null && var2.getSource() == DamageSource.FALL) {
-            Text var6 = var1.getAttackerName();
-            if (var1.getSource() == DamageSource.FALL || var1.getSource() == DamageSource.OUT_OF_WORLD) {
-                var3 = new TranslatableText("death.fell.accident." + this.getFallLocation(var1), this.entity.getDisplayName());
-            } else if (var6 != null && (var4 == null || !var6.equals(var4))) {
-                Entity var9 = var1.getSource().getAttacker();
-                ItemStack var8 = var9 instanceof LivingEntity ? ((LivingEntity)var9).getDisplayItemInHand() : null;
-                if (var8 != null && var8.hasCustomHoverName()) {
-                    var3 = new TranslatableText("death.fell.assist.item", this.entity.getDisplayName(), var6, var8.getDisplayName());
+        DamageRecord damageRecord = this.getDamageBeforeLargestFall();
+        DamageRecord damageRecord2 = this.records.get(this.records.size() - 1);
+        Text text = damageRecord2.getAttackerName();
+        Entity entity = damageRecord2.getSource().getAttacker();
+        Text text3;
+        if (damageRecord != null && damageRecord2.getSource() == DamageSource.FALL) {
+            Text text2 = damageRecord.getAttackerName();
+            if (damageRecord.getSource() == DamageSource.FALL || damageRecord.getSource() == DamageSource.OUT_OF_WORLD) {
+                text3 = new TranslatableText("death.fell.accident." + this.getFallLocation(damageRecord), this.entity.getDisplayName());
+            } else if (text2 != null && (text == null || !text2.equals(text))) {
+                Entity entity2 = damageRecord.getSource().getAttacker();
+                ItemStack itemStack = entity2 instanceof LivingEntity ? ((LivingEntity)entity2).getDisplayItemInHand() : null;
+                if (itemStack != null && itemStack.hasCustomHoverName()) {
+                    text3 = new TranslatableText("death.fell.assist.item", this.entity.getDisplayName(), text2, itemStack.getDisplayName());
                 } else {
-                    var3 = new TranslatableText("death.fell.assist", this.entity.getDisplayName(), var6);
+                    text3 = new TranslatableText("death.fell.assist", this.entity.getDisplayName(), text2);
                 }
-            } else if (var4 != null) {
-                ItemStack var7 = var5 instanceof LivingEntity ? ((LivingEntity)var5).getDisplayItemInHand() : null;
-                if (var7 != null && var7.hasCustomHoverName()) {
-                    var3 = new TranslatableText("death.fell.finish.item", this.entity.getDisplayName(), var4, var7.getDisplayName());
+            } else if (text != null) {
+                ItemStack itemStack2 = entity instanceof LivingEntity ? ((LivingEntity)entity).getDisplayItemInHand() : null;
+                if (itemStack2 != null && itemStack2.hasCustomHoverName()) {
+                    text3 = new TranslatableText("death.fell.finish.item", this.entity.getDisplayName(), text, itemStack2.getDisplayName());
                 } else {
-                    var3 = new TranslatableText("death.fell.finish", this.entity.getDisplayName(), var4);
+                    text3 = new TranslatableText("death.fell.finish", this.entity.getDisplayName(), text);
                 }
             } else {
-                var3 = new TranslatableText("death.fell.killer", this.entity.getDisplayName());
+                text3 = new TranslatableText("death.fell.killer", this.entity.getDisplayName());
             }
         } else {
-            var3 = var2.getSource().getDeathMessage(this.entity);
+            text3 = damageRecord2.getSource().getDeathMessage(this.entity);
         }
 
-        return var3;
+        return text3;
     }
 
     public LivingEntity getInitialAttacker() {
-        LivingEntity var1 = null;
-        PlayerEntity var2 = null;
-        float var3 = 0.0F;
-        float var4 = 0.0F;
+        LivingEntity livingEntity = null;
+        PlayerEntity playerEntity = null;
+        float f = 0.0F;
+        float g = 0.0F;
 
-        for (DamageRecord var6 : this.records) {
-            if (var6.getSource().getAttacker() instanceof PlayerEntity && (var2 == null || var6.getDamage() > var4)) {
-                var4 = var6.getDamage();
-                var2 = (PlayerEntity)var6.getSource().getAttacker();
+        for (DamageRecord damageRecord : this.records) {
+            if (damageRecord.getSource().getAttacker() instanceof PlayerEntity && (playerEntity == null || damageRecord.getDamage() > g)) {
+                g = damageRecord.getDamage();
+                playerEntity = (PlayerEntity)damageRecord.getSource().getAttacker();
             }
 
-            if (var6.getSource().getAttacker() instanceof LivingEntity && (var1 == null || var6.getDamage() > var3)) {
-                var3 = var6.getDamage();
-                var1 = (LivingEntity)var6.getSource().getAttacker();
+            if (damageRecord.getSource().getAttacker() instanceof LivingEntity && (livingEntity == null || damageRecord.getDamage() > f)) {
+                f = damageRecord.getDamage();
+                livingEntity = (LivingEntity)damageRecord.getSource().getAttacker();
             }
         }
 
-        return var2 != null && var4 >= var3 / 3.0F ? var2 : var1;
+        return playerEntity != null && g >= f / 3.0F ? playerEntity : livingEntity;
     }
 
     private DamageRecord getDamageBeforeLargestFall() {
-        DamageRecord var1 = null;
-        DamageRecord var2 = null;
-        byte var3 = 0;
-        float var4 = 0.0F;
+        DamageRecord damageRecord = null;
+        DamageRecord damageRecord2 = null;
+        int i = 0;
+        float f = 0.0F;
 
-        for (int var5 = 0; var5 < this.records.size(); var5++) {
-            DamageRecord var6 = (DamageRecord)this.records.get(var5);
-            DamageRecord var7 = var5 > 0 ? (DamageRecord)this.records.get(var5 - 1) : null;
-            if ((var6.getSource() == DamageSource.FALL || var6.getSource() == DamageSource.OUT_OF_WORLD)
-                && var6.getFallDistance() > 0.0F
-                && (var1 == null || var6.getFallDistance() > var4)) {
-                if (var5 > 0) {
-                    var1 = var7;
+        for (int j = 0; j < this.records.size(); j++) {
+            DamageRecord damageRecord3 = this.records.get(j);
+            DamageRecord damageRecord4 = j > 0 ? this.records.get(j - 1) : null;
+            if ((damageRecord3.getSource() == DamageSource.FALL || damageRecord3.getSource() == DamageSource.OUT_OF_WORLD)
+                && damageRecord3.getFallDistance() > 0.0F
+                && (damageRecord == null || damageRecord3.getFallDistance() > f)) {
+                if (j > 0) {
+                    damageRecord = damageRecord4;
                 } else {
-                    var1 = var6;
+                    damageRecord = damageRecord3;
                 }
 
-                var4 = var6.getFallDistance();
+                f = damageRecord3.getFallDistance();
             }
 
-            if (var6.getFallLocation() != null && (var2 == null || var6.getDamage() > var3)) {
-                var2 = var6;
+            if (damageRecord3.getFallLocation() != null && (damageRecord2 == null || damageRecord3.getDamage() > i)) {
+                damageRecord2 = damageRecord3;
             }
         }
 
-        if (var4 > 5.0F && var1 != null) {
-            return var1;
+        if (f > 5.0F && damageRecord != null) {
+            return damageRecord;
         } else {
-            return var3 > 5 && var2 != null ? var2 : null;
+            return i > 5 && damageRecord2 != null ? damageRecord2 : null;
         }
     }
 
-    private String getFallLocation(DamageRecord var1) {
-        return var1.getFallLocation() == null ? "generic" : var1.getFallLocation();
+    private String getFallLocation(DamageRecord damageRecord) {
+        return damageRecord.getFallLocation() == null ? "generic" : damageRecord.getFallLocation();
     }
 
     public int getDuration() {
@@ -161,13 +161,13 @@ public class DamageTracker {
     }
 
     public void resetStatus() {
-        int var1 = this.inCombatWithMob ? 300 : 100;
-        if (this.takingDamage && (!this.entity.isAlive() || this.entity.ticks - this.lastDamageTime > var1)) {
-            boolean var2 = this.inCombatWithMob;
+        int i = this.inCombatWithMob ? 300 : 100;
+        if (this.takingDamage && (!this.entity.isAlive() || this.entity.ticks - this.lastDamageTime > i)) {
+            boolean bl = this.inCombatWithMob;
             this.takingDamage = false;
             this.inCombatWithMob = false;
             this.lastStatusChangeAge = this.entity.ticks;
-            if (var2) {
+            if (bl) {
                 this.entity.endCombat();
             }
 

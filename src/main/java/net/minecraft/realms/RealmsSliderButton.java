@@ -14,15 +14,15 @@ public class RealmsSliderButton extends RealmsButton {
     private final float max;
     private int f_52753498;
 
-    public RealmsSliderButton(int var1, int var2, int var3, int var4, int var5, int var6) {
-        this(var1, var2, var3, var4, var6, 0, 1.0F, var5);
+    public RealmsSliderButton(int i, int j, int k, int l, int m, int n) {
+        this(i, j, k, l, n, 0, 1.0F, m);
     }
 
-    public RealmsSliderButton(int var1, int var2, int var3, int var4, int var5, int var6, float var7, float var8) {
-        super(var1, var2, var3, var4, 20, "");
-        this.min = var7;
-        this.max = var8;
-        this.value = this.normalize(var6);
+    public RealmsSliderButton(int i, int j, int k, int l, int m, int n, float f, float g) {
+        super(i, j, k, l, 20, "");
+        this.min = f;
+        this.max = g;
+        this.value = this.normalize(n);
         this.getProxy().message = this.getMessage();
     }
 
@@ -30,41 +30,41 @@ public class RealmsSliderButton extends RealmsButton {
         return "";
     }
 
-    public float normalize(float var1) {
-        return MathHelper.clamp((this.m_62135529(var1) - this.min) / (this.max - this.min), 0.0F, 1.0F);
+    public float normalize(float f) {
+        return MathHelper.clamp((this.m_62135529(f) - this.min) / (this.max - this.min), 0.0F, 1.0F);
     }
 
-    public float denormalize(float var1) {
-        return this.m_62135529(this.min + (this.max - this.min) * MathHelper.clamp(var1, 0.0F, 1.0F));
+    public float denormalize(float f) {
+        return this.m_62135529(this.min + (this.max - this.min) * MathHelper.clamp(f, 0.0F, 1.0F));
     }
 
-    public float m_62135529(float var1) {
-        var1 = this.m_76977555(var1);
-        return MathHelper.clamp(var1, this.min, this.max);
+    public float m_62135529(float f) {
+        f = this.m_76977555(f);
+        return MathHelper.clamp(f, this.min, this.max);
     }
 
-    protected float m_76977555(float var1) {
+    protected float m_76977555(float f) {
         if (this.f_52753498 > 0) {
-            var1 = this.f_52753498 * Math.round(var1 / this.f_52753498);
+            f = this.f_52753498 * Math.round(f / this.f_52753498);
         }
 
-        return var1;
+        return f;
     }
 
     @Override
-    public int getSuperYImage(boolean var1) {
+    public int getSuperYImage(boolean bl) {
         return 0;
     }
 
     @Override
-    public void renderBackground(int var1, int var2) {
+    public void renderBackground(int i, int j) {
         if (this.getProxy().visible) {
             if (this.dragging) {
-                this.value = (float)(var1 - (this.getProxy().x + 4)) / (this.getProxy().getWidth() - 8);
+                this.value = (float)(i - (this.getProxy().x + 4)) / (this.getProxy().getWidth() - 8);
                 this.value = MathHelper.clamp(this.value, 0.0F, 1.0F);
-                float var3 = this.denormalize(this.value);
-                this.onChanged(var3);
-                this.value = this.normalize(var3);
+                float f = this.denormalize(this.value);
+                this.onChanged(f);
+                this.value = this.normalize(f);
                 this.getProxy().message = this.getMessage();
             }
 
@@ -76,19 +76,19 @@ public class RealmsSliderButton extends RealmsButton {
     }
 
     @Override
-    public void mouseClicked(int var1, int var2) {
-        this.value = (float)(var1 - (this.getProxy().x + 4)) / (this.getProxy().getWidth() - 8);
+    public void mouseClicked(int i, int j) {
+        this.value = (float)(i - (this.getProxy().x + 4)) / (this.getProxy().getWidth() - 8);
         this.value = MathHelper.clamp(this.value, 0.0F, 1.0F);
         this.onChanged(this.denormalize(this.value));
         this.getProxy().message = this.getMessage();
         this.dragging = true;
     }
 
-    public void onChanged(float var1) {
+    public void onChanged(float f) {
     }
 
     @Override
-    public void mouseReleased(int var1, int var2) {
+    public void mouseReleased(int i, int j) {
         this.dragging = false;
     }
 }

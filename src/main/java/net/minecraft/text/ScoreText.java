@@ -10,9 +10,9 @@ public class ScoreText extends BaseText {
     private final String objective;
     private String value = "";
 
-    public ScoreText(String var1, String var2) {
-        this.owner = var1;
-        this.objective = var2;
+    public ScoreText(String string, String string2) {
+        this.owner = string;
+        this.objective = string2;
     }
 
     public String getOwner() {
@@ -23,19 +23,19 @@ public class ScoreText extends BaseText {
         return this.objective;
     }
 
-    public void setValue(String var1) {
-        this.value = var1;
+    public void setValue(String string) {
+        this.value = string;
     }
 
     @Override
     public String getContent() {
-        MinecraftServer var1 = MinecraftServer.getInstance();
-        if (var1 != null && var1.hasGameDirectory() && StringUtils.isStringEmpty(this.value)) {
-            Scoreboard var2 = var1.getWorld(0).getScoreboard();
-            ScoreboardObjective var3 = var2.getObjective(this.objective);
-            if (var2.hasScore(this.owner, var3)) {
-                ScoreboardScore var4 = var2.getScore(this.owner, var3);
-                this.setValue(String.format("%d", var4.get()));
+        MinecraftServer minecraftServer = MinecraftServer.getInstance();
+        if (minecraftServer != null && minecraftServer.hasGameDirectory() && StringUtils.isStringEmpty(this.value)) {
+            Scoreboard scoreboard = minecraftServer.getWorld(0).getScoreboard();
+            ScoreboardObjective scoreboardObjective = scoreboard.getObjective(this.objective);
+            if (scoreboard.hasScore(this.owner, scoreboardObjective)) {
+                ScoreboardScore scoreboardScore = scoreboard.getScore(this.owner, scoreboardObjective);
+                this.setValue(String.format("%d", scoreboardScore.get()));
             } else {
                 this.value = "";
             }
@@ -45,29 +45,29 @@ public class ScoreText extends BaseText {
     }
 
     public ScoreText copy() {
-        ScoreText var1 = new ScoreText(this.owner, this.objective);
-        var1.setValue(this.value);
-        var1.setStyle(this.getStyle().deepCopy());
+        ScoreText scoreText = new ScoreText(this.owner, this.objective);
+        scoreText.setValue(this.value);
+        scoreText.setStyle(this.getStyle().deepCopy());
 
-        for (Text var3 : this.getSiblings()) {
-            var1.append(var3.copy());
+        for (Text text : this.getSiblings()) {
+            scoreText.append(text.copy());
         }
 
-        return var1;
+        return scoreText;
     }
 
     @Override
-    public boolean equals(Object var1) {
-        if (this == var1) {
+    public boolean equals(Object object) {
+        if (this == object) {
             return true;
         }
 
-        if (!(var1 instanceof ScoreText)) {
+        if (!(object instanceof ScoreText)) {
             return false;
         }
 
-        ScoreText var2 = (ScoreText)var1;
-        return this.owner.equals(var2.owner) && this.objective.equals(var2.objective) && super.equals(var1);
+        ScoreText scoreText = (ScoreText)object;
+        return this.owner.equals(scoreText.owner) && this.objective.equals(scoreText.objective) && super.equals(object);
     }
 
     @Override

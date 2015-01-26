@@ -1,7 +1,9 @@
 package net.minecraft.client;
 
+import com.google.common.collect.Maps;
 import com.mojang.authlib.GameProfile;
 import com.mojang.util.UUIDTypeAdapter;
+import java.util.Map;
 import java.util.UUID;
 import net.fabricmc.api.EnvType;
 import net.fabricmc.api.Environment;
@@ -11,13 +13,13 @@ public class Session {
     private final String username;
     private final String uuid;
     private final String accessToken;
-    private final Session__Type type;
+    private final Session.Type type;
 
-    public Session(String var1, String var2, String var3, String var4) {
-        this.username = var1;
-        this.uuid = var2;
-        this.accessToken = var3;
-        this.type = Session__Type.byId(var4);
+    public Session(String string, String string2, String string3, String string4) {
+        this.username = string;
+        this.uuid = string2;
+        this.accessToken = string3;
+        this.type = Session.Type.byId(string4);
     }
 
     public String getSessionId() {
@@ -38,15 +40,38 @@ public class Session {
 
     public GameProfile getProfile() {
         try {
-            UUID var1 = UUIDTypeAdapter.fromString(this.getUuid());
-            return new GameProfile(var1, this.getUsername());
-        } catch (IllegalArgumentException var2) {
+            UUID uUID = UUIDTypeAdapter.fromString(this.getUuid());
+            return new GameProfile(uUID, this.getUsername());
+        } catch (IllegalArgumentException illegalArgumentException) {
             return new GameProfile(null, this.getUsername());
         }
     }
 
-    public Session__Type getType() {
+    public Session.Type getType() {
         return this.type;
+    }
+
+    @Environment(EnvType.CLIENT)
+    public enum Type {
+        LEGACY("legacy"),
+        MOJANG("mojang");
+
+        private static final Map<String, Session.Type> BY_ID = Maps.newHashMap();
+        private final String id;
+
+        Type(String string) {
+            this.id = string;
+        }
+
+        public static Session.Type byId(String string) {
+            return BY_ID.get(string.toLowerCase());
+        }
+
+        static {
+            for (Session.Type type : values()) {
+                BY_ID.put(type.id, type);
+            }
+        }
     }
 }
 

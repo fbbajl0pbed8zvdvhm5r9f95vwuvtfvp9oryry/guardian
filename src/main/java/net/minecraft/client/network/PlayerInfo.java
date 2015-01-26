@@ -2,20 +2,23 @@ package net.minecraft.client.network;
 
 import com.google.common.base.Objects;
 import com.mojang.authlib.GameProfile;
+import com.mojang.authlib.minecraft.MinecraftProfileTexture;
+import com.mojang.authlib.minecraft.MinecraftProfileTexture.Type;
 import net.fabricmc.api.EnvType;
 import net.fabricmc.api.Environment;
 import net.minecraft.client.Minecraft;
 import net.minecraft.client.resource.skin.DefaultSkinUtils;
-import net.minecraft.network.packet.s2c.play.PlayerInfoS2CPacket__Entry;
+import net.minecraft.client.resource.skin.SkinManager;
+import net.minecraft.network.packet.s2c.play.PlayerInfoS2CPacket;
 import net.minecraft.resource.Identifier;
 import net.minecraft.scoreboard.team.Team;
 import net.minecraft.text.Text;
-import net.minecraft.world.WorldSettings__GameMode;
+import net.minecraft.world.WorldSettings;
 
 @Environment(EnvType.CLIENT)
 public class PlayerInfo {
     private final GameProfile profile;
-    private WorldSettings__GameMode gameMode;
+    private WorldSettings.GameMode gameMode;
     private int ping;
     private boolean waitingForTextures = false;
     private Identifier skinTexture;
@@ -28,22 +31,22 @@ public class PlayerInfo {
     private long lastHealthAnimationTime = 0L;
     private long renderVisibility = 0L;
 
-    public PlayerInfo(GameProfile var1) {
-        this.profile = var1;
+    public PlayerInfo(GameProfile gameProfile) {
+        this.profile = gameProfile;
     }
 
-    public PlayerInfo(PlayerInfoS2CPacket__Entry var1) {
-        this.profile = var1.getProfile();
-        this.gameMode = var1.getGameMode();
-        this.ping = var1.getPing();
-        this.displayName = var1.getDisplayName();
+    public PlayerInfo(PlayerInfoS2CPacket.Entry entry) {
+        this.profile = entry.getProfile();
+        this.gameMode = entry.getGameMode();
+        this.ping = entry.getPing();
+        this.displayName = entry.getDisplayName();
     }
 
     public GameProfile getProfile() {
         return this.profile;
     }
 
-    public WorldSettings__GameMode getGameMode() {
+    public WorldSettings.GameMode getGameMode() {
         return this.gameMode;
     }
 
@@ -51,12 +54,12 @@ public class PlayerInfo {
         return this.ping;
     }
 
-    protected void setGameMode(WorldSettings__GameMode var1) {
-        this.gameMode = var1;
+    protected void setGameMode(WorldSettings.GameMode gameMode) {
+        this.gameMode = gameMode;
     }
 
-    protected void setPing(int var1) {
-        this.ping = var1;
+    protected void setPing(int i) {
+        this.ping = i;
     }
 
     public boolean hasSkinTexture() {
@@ -91,13 +94,28 @@ public class PlayerInfo {
         synchronized (this) {
             if (!this.waitingForTextures) {
                 this.waitingForTextures = true;
-                Minecraft.getInstance().getSkinManager().register(this.profile, new PlayerInfo__71417623(this), true);
+                Minecraft.getInstance().getSkinManager().register(this.profile, new SkinManager.SkinTextureCallback() {
+                    @Override
+                    public void textureAvailable(Type type, Identifier identifier, MinecraftProfileTexture minecraftProfileTexture) {
+                        switch (type) {
+                            case SKIN:
+                                PlayerInfo.this.skinTexture = identifier;
+                                PlayerInfo.this.modelType = minecraftProfileTexture.getMetadata("model");
+                                if (PlayerInfo.this.modelType == null) {
+                                    PlayerInfo.this.modelType = "default";
+                                }
+                                break;
+                            case CAPE:
+                                PlayerInfo.this.capeTexture = identifier;
+                        }
+                    }
+                }, true);
             }
         }
     }
 
-    public void setDisplayName(Text var1) {
-        this.displayName = var1;
+    public void setDisplayName(Text text) {
+        this.displayName = text;
     }
 
     public Text getDisplayName() {
@@ -108,40 +126,40 @@ public class PlayerInfo {
         return this.lastHealth;
     }
 
-    public void setLastHealth(int var1) {
-        this.lastHealth = var1;
+    public void setLastHealth(int i) {
+        this.lastHealth = i;
     }
 
     public int getHealth() {
         return this.health;
     }
 
-    public void setHealth(int var1) {
-        this.health = var1;
+    public void setHealth(int i) {
+        this.health = i;
     }
 
     public long getLastHealthUpdateTime() {
         return this.lastHealthUpdateTime;
     }
 
-    public void setLastHealthUpdateTime(long var1) {
-        this.lastHealthUpdateTime = var1;
+    public void setLastHealthUpdateTime(long l) {
+        this.lastHealthUpdateTime = l;
     }
 
     public long getLastHealthAnimationTime() {
         return this.lastHealthAnimationTime;
     }
 
-    public void setLastHealthAnimationTime(long var1) {
-        this.lastHealthAnimationTime = var1;
+    public void setLastHealthAnimationTime(long l) {
+        this.lastHealthAnimationTime = l;
     }
 
     public long getRenderVisibility() {
         return this.renderVisibility;
     }
 
-    public void setRenderVisibility(long var1) {
-        this.renderVisibility = var1;
+    public void setRenderVisibility(long l) {
+        this.renderVisibility = l;
     }
 }
 

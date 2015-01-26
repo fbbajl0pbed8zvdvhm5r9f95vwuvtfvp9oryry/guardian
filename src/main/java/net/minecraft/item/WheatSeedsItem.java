@@ -10,21 +10,21 @@ public class WheatSeedsItem extends Item {
     private Block plantBlock;
     private Block soilBlock;
 
-    public WheatSeedsItem(Block var1, Block var2) {
-        this.plantBlock = var1;
-        this.soilBlock = var2;
+    public WheatSeedsItem(Block block, Block block2) {
+        this.plantBlock = block;
+        this.soilBlock = block2;
         this.setCreativeModeTab(CreativeModeTab.MATERIALS);
     }
 
     @Override
-    public boolean useOn(ItemStack var1, PlayerEntity var2, World var3, BlockPos var4, Direction var5, float var6, float var7, float var8) {
-        if (var5 != Direction.UP) {
+    public boolean useOn(ItemStack itemStack, PlayerEntity playerEntity, World world, BlockPos blockPos, Direction direction, float f, float g, float h) {
+        if (direction != Direction.UP) {
             return false;
-        } else if (!var2.canUseItemOn(var4.offset(var5), var5, var1)) {
+        } else if (!playerEntity.canUseItemOn(blockPos.offset(direction), direction, itemStack)) {
             return false;
-        } else if (var3.getBlockState(var4).getBlock() == this.soilBlock && var3.isAir(var4.up())) {
-            var3.setBlockState(var4.up(), this.plantBlock.defaultState());
-            var1.size--;
+        } else if (world.getBlockState(blockPos).getBlock() == this.soilBlock && world.isAir(blockPos.up())) {
+            world.setBlockState(blockPos.up(), this.plantBlock.defaultState());
+            itemStack.size--;
             return true;
         } else {
             return false;

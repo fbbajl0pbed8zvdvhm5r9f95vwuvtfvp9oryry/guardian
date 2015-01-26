@@ -11,12 +11,12 @@ public class RealmsButton {
     protected static final Identifier TEXTURE_LOCATION = new Identifier("textures/gui/widgets.png");
     private RealmsButtonProxy proxy;
 
-    public RealmsButton(int var1, int var2, int var3, String var4) {
-        this.proxy = new RealmsButtonProxy(this, var1, var2, var3, var4);
+    public RealmsButton(int i, int j, int k, String string) {
+        this.proxy = new RealmsButtonProxy(this, i, j, k, string);
     }
 
-    public RealmsButton(int var1, int var2, int var3, int var4, int var5, String var6) {
-        this.proxy = new RealmsButtonProxy(this, var1, var2, var3, var6, var4, var5);
+    public RealmsButton(int i, int j, int k, int l, int m, String string) {
+        this.proxy = new RealmsButtonProxy(this, i, j, k, string, l, m);
     }
 
     public ButtonWidget getProxy() {
@@ -31,12 +31,12 @@ public class RealmsButton {
         return this.proxy.isActive();
     }
 
-    public void setActive(boolean var1) {
-        this.proxy.setActive(var1);
+    public void setActive(boolean bl) {
+        this.proxy.setActive(bl);
     }
 
-    public void setMessage(String var1) {
-        this.proxy.setMessage(var1);
+    public void setMessage(String string) {
+        this.proxy.setMessage(string);
     }
 
     public int getWidth() {
@@ -51,25 +51,25 @@ public class RealmsButton {
         return this.proxy.getY();
     }
 
-    public void render(int var1, int var2) {
-        this.proxy.render(Minecraft.getInstance(), var1, var2);
+    public void render(int i, int j) {
+        this.proxy.render(Minecraft.getInstance(), i, j);
     }
 
-    public void mouseClicked(int var1, int var2) {
+    public void mouseClicked(int i, int j) {
     }
 
-    public void mouseReleased(int var1, int var2) {
+    public void mouseReleased(int i, int j) {
     }
 
-    public void drawTexture(int var1, int var2, int var3, int var4, int var5, int var6) {
-        this.proxy.drawTexture(var1, var2, var3, var4, var5, var6);
+    public void drawTexture(int i, int j, int k, int l, int m, int n) {
+        this.proxy.drawTexture(i, j, k, l, m, n);
     }
 
-    public void renderBackground(int var1, int var2) {
+    public void renderBackground(int i, int j) {
     }
 
-    public int getSuperYImage(boolean var1) {
-        return this.proxy.getSuperYImage(var1);
+    public int getSuperYImage(boolean bl) {
+        return this.proxy.getSuperYImage(bl);
     }
 }
 

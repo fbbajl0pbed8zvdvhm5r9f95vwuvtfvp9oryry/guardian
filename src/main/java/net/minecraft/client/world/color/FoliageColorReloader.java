@@ -13,9 +13,9 @@ public class FoliageColorReloader implements ResourceReloadListener {
     private static final Identifier FOLIAGE_LOCATION = new Identifier("textures/colormap/foliage.png");
 
     @Override
-    public void reload(ResourceManager var1) {
+    public void reload(ResourceManager resourceManager) {
         try {
-            FoliageColors.set(TextureUtil.getPixels(var1, FOLIAGE_LOCATION));
+            FoliageColors.set(TextureUtil.getPixels(resourceManager, FOLIAGE_LOCATION));
         } catch (IOException var3) {
         }
     }
