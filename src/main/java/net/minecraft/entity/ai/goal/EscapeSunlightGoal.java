@@ -14,10 +14,10 @@ public class EscapeSunlightGoal extends Goal {
     private double speed;
     private World world;
 
-    public EscapeSunlightGoal(PathFinderMobEntity var1, double var2) {
-        this.entity = var1;
-        this.speed = var2;
-        this.world = var1.world;
+    public EscapeSunlightGoal(PathFinderMobEntity pathFinderMobEntity, double d) {
+        this.entity = pathFinderMobEntity;
+        this.speed = d;
+        this.world = pathFinderMobEntity.world;
         this.setControls(1);
     }
 
@@ -35,14 +35,14 @@ public class EscapeSunlightGoal extends Goal {
             return false;
         }
 
-        Vec3d var1 = this.getShadedLocationPos();
-        if (var1 == null) {
+        Vec3d vec3d = this.getShadedLocationPos();
+        if (vec3d == null) {
             return false;
         }
 
-        this.targetX = var1.x;
-        this.targetY = var1.y;
-        this.targetZ = var1.z;
+        this.targetX = vec3d.x;
+        this.targetY = vec3d.y;
+        this.targetZ = vec3d.z;
         return true;
     }
 
@@ -57,13 +57,13 @@ public class EscapeSunlightGoal extends Goal {
     }
 
     private Vec3d getShadedLocationPos() {
-        Random var1 = this.entity.getRandom();
-        BlockPos var2 = new BlockPos(this.entity.x, this.entity.getShape().minY, this.entity.z);
+        Random random = this.entity.getRandom();
+        BlockPos blockPos = new BlockPos(this.entity.x, this.entity.getShape().minY, this.entity.z);
 
-        for (int var3 = 0; var3 < 10; var3++) {
-            BlockPos var4 = var2.add(var1.nextInt(20) - 10, var1.nextInt(6) - 3, var1.nextInt(20) - 10);
-            if (!this.world.hasSkyAccess(var4) && this.entity.getPathfindingFavor(var4) < 0.0F) {
-                return new Vec3d(var4.getX(), var4.getY(), var4.getZ());
+        for (int i = 0; i < 10; i++) {
+            BlockPos blockPos2 = blockPos.add(random.nextInt(20) - 10, random.nextInt(6) - 3, random.nextInt(20) - 10);
+            if (!this.world.hasSkyAccess(blockPos2) && this.entity.getPathfindingFavor(blockPos2) < 0.0F) {
+                return new Vec3d(blockPos2.getX(), blockPos2.getY(), blockPos2.getZ());
             }
         }
 

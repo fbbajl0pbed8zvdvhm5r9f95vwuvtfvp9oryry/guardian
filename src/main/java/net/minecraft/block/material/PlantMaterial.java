@@ -1,8 +1,8 @@
 package net.minecraft.block.material;
 
 public class PlantMaterial extends Material {
-    public PlantMaterial(MapColor var1) {
-        super(var1);
+    public PlantMaterial(MapColor mapColor) {
+        super(mapColor);
         this.setCanBeBrokenInAdventureMode();
     }
 

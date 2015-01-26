@@ -12,23 +12,23 @@ public class HorseBondWithPlayerGoal extends Goal {
     private double targetY;
     private double targetZ;
 
-    public HorseBondWithPlayerGoal(HorseBaseEntity var1, double var2) {
-        this.horse = var1;
-        this.speed = var2;
+    public HorseBondWithPlayerGoal(HorseBaseEntity horseBaseEntity, double d) {
+        this.horse = horseBaseEntity;
+        this.speed = d;
         this.setControls(1);
     }
 
     @Override
     public boolean canStart() {
         if (!this.horse.isTame() && this.horse.rider != null) {
-            Vec3d var1 = TargetFinder.getTarget(this.horse, 5, 4);
-            if (var1 == null) {
+            Vec3d vec3d = TargetFinder.getTarget(this.horse, 5, 4);
+            if (vec3d == null) {
                 return false;
             }
 
-            this.targetX = var1.x;
-            this.targetY = var1.y;
-            this.targetZ = var1.z;
+            this.targetX = vec3d.x;
+            this.targetY = vec3d.y;
+            this.targetZ = vec3d.z;
             return true;
         } else {
             return false;
@@ -49,9 +49,9 @@ public class HorseBondWithPlayerGoal extends Goal {
     public void tick() {
         if (this.horse.getRandom().nextInt(50) == 0) {
             if (this.horse.rider instanceof PlayerEntity) {
-                int var1 = this.horse.getTemper();
-                int var2 = this.horse.getMaxTemper();
-                if (var2 > 0 && this.horse.getRandom().nextInt(var2) < var1) {
+                int i = this.horse.getTemper();
+                int j = this.horse.getMaxTemper();
+                if (j > 0 && this.horse.getRandom().nextInt(j) < i) {
                     this.horse.bondWithPlayer((PlayerEntity)this.horse.rider);
                     this.horse.world.doEntityEvent(this.horse, (byte)7);
                     return;

@@ -11,36 +11,36 @@ import org.apache.logging.log4j.Logger;
 import org.apache.logging.log4j.Marker;
 import org.apache.logging.log4j.MarkerManager;
 
-public class PacketEncoder extends MessageToByteEncoder {
+public class PacketEncoder extends MessageToByteEncoder<Packet> {
     private static final Logger LOGGER = LogManager.getLogger();
     private static final Marker MARKER = MarkerManager.getMarker("PACKET_SENT", Connection.MARKER_NETWORK_PACKETS);
     private final PacketFlow flow;
 
-    public PacketEncoder(PacketFlow var1) {
-        this.flow = var1;
+    public PacketEncoder(PacketFlow packetFlow) {
+        this.flow = packetFlow;
     }
 
-    protected void encode(ChannelHandlerContext var1, Packet var2, ByteBuf var3) {
-        Integer var4 = var1.channel().<NetworkProtocol>attr(Connection.PROTOCOL).get().getPacketId(this.flow, var2);
+    protected void encode(ChannelHandlerContext channelHandlerContext, Packet packet, ByteBuf byteBuf) throws Exception {
+        Integer integer = channelHandlerContext.channel().attr(Connection.PROTOCOL).get().getPacketId(this.flow, packet);
         if (LOGGER.isDebugEnabled()) {
-            LOGGER.debug(MARKER, "OUT: [{}:{}] {}", var1.channel().attr(Connection.PROTOCOL).get(), var4, var2.getClass().getName());
+            LOGGER.debug(MARKER, "OUT: [{}:{}] {}", channelHandlerContext.channel().attr(Connection.PROTOCOL).get(), integer, packet.getClass().getName());
         }
 
-        if (var4 == null) {
+        if (integer == null) {
             throw new IOException("Can't serialize unregistered packet");
         }
 
-        PacketByteBuf var5 = new PacketByteBuf(var3);
-        var5.writeVarInt(var4);
+        PacketByteBuf packetByteBuf = new PacketByteBuf(byteBuf);
+        packetByteBuf.writeVarInt(integer);
 
         try {
-            if (var2 instanceof AddPlayerS2CPacket) {
-                var2 = var2;
+            if (packet instanceof AddPlayerS2CPacket) {
+                packet = packet;
             }
 
-            var2.write(var5);
-        } catch (Throwable var7) {
-            LOGGER.error(var7);
+            packet.write(packetByteBuf);
+        } catch (Throwable throwable) {
+            LOGGER.error(throwable);
         }
     }
 }

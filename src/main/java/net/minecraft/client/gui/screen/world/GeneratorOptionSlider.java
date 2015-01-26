@@ -14,27 +14,27 @@ public class GeneratorOptionSlider extends ButtonWidget {
     private String key;
     private final float min;
     private final float max;
-    private final OverworldGeneratorOptionsWidget__Controller controller;
-    private GeneratorOptionSlider__ValueFormatter formatter;
+    private final OverworldGeneratorOptionsWidget.Controller controller;
+    private GeneratorOptionSlider.ValueFormatter formatter;
 
     public GeneratorOptionSlider(
-        OverworldGeneratorOptionsWidget__Controller var1,
-        int var2,
-        int var3,
-        int var4,
-        String var5,
-        float var6,
-        float var7,
-        float var8,
-        GeneratorOptionSlider__ValueFormatter var9
+        OverworldGeneratorOptionsWidget.Controller controller,
+        int i,
+        int j,
+        int k,
+        String string,
+        float f,
+        float g,
+        float h,
+        GeneratorOptionSlider.ValueFormatter valueFormatter
     ) {
-        super(var2, var3, var4, 150, 20, "");
-        this.key = var5;
-        this.min = var6;
-        this.max = var7;
-        this.amount = (var8 - var6) / (var7 - var6);
-        this.formatter = var9;
-        this.controller = var1;
+        super(i, j, k, 150, 20, "");
+        this.key = string;
+        this.min = f;
+        this.max = g;
+        this.amount = (h - f) / (g - f);
+        this.formatter = valueFormatter;
+        this.controller = controller;
         this.message = this.updateMessage();
     }
 
@@ -42,10 +42,10 @@ public class GeneratorOptionSlider extends ButtonWidget {
         return this.min + (this.max - this.min) * this.amount;
     }
 
-    public void setValue(float var1, boolean var2) {
-        this.amount = (var1 - this.min) / (this.max - this.min);
+    public void setValue(float f, boolean bl) {
+        this.amount = (f - this.min) / (this.max - this.min);
         this.message = this.updateMessage();
-        if (var2) {
+        if (bl) {
             this.controller.setValue(this.id, this.getValue());
         }
     }
@@ -61,15 +61,15 @@ public class GeneratorOptionSlider extends ButtonWidget {
     }
 
     @Override
-    protected int getYImage(boolean var1) {
+    protected int getYImage(boolean bl) {
         return 0;
     }
 
     @Override
-    protected void renderBackground(Minecraft var1, int var2, int var3) {
+    protected void renderBackground(Minecraft minecraft, int i, int j) {
         if (this.visible) {
             if (this.hovered) {
-                this.amount = (float)(var2 - (this.x + 4)) / (this.width - 8);
+                this.amount = (float)(i - (this.x + 4)) / (this.width - 8);
                 if (this.amount < 0.0F) {
                     this.amount = 0.0F;
                 }
@@ -88,16 +88,16 @@ public class GeneratorOptionSlider extends ButtonWidget {
         }
     }
 
-    public void setAmount(float var1) {
-        this.amount = var1;
+    public void setAmount(float f) {
+        this.amount = f;
         this.message = this.updateMessage();
         this.controller.setValue(this.id, this.getValue());
     }
 
     @Override
-    public boolean mouseClicked(Minecraft var1, int var2, int var3) {
-        if (super.mouseClicked(var1, var2, var3)) {
-            this.amount = (float)(var2 - (this.x + 4)) / (this.width - 8);
+    public boolean mouseClicked(Minecraft minecraft, int i, int j) {
+        if (super.mouseClicked(minecraft, i, j)) {
+            this.amount = (float)(i - (this.x + 4)) / (this.width - 8);
             if (this.amount < 0.0F) {
                 this.amount = 0.0F;
             }
@@ -116,8 +116,13 @@ public class GeneratorOptionSlider extends ButtonWidget {
     }
 
     @Override
-    public void mouseReleased(int var1, int var2) {
+    public void mouseReleased(int i, int j) {
         this.hovered = false;
+    }
+
+    @Environment(EnvType.CLIENT)
+    public interface ValueFormatter {
+        String formatValue(int i, String string, float f);
     }
 }
 

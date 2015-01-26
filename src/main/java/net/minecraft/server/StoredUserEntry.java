@@ -2,18 +2,18 @@ package net.minecraft.server;
 
 import com.google.gson.JsonObject;
 
-public class StoredUserEntry {
-    private final Object user;
+public class StoredUserEntry<T> {
+    private final T user;
 
-    public StoredUserEntry(Object var1) {
-        this.user = var1;
+    public StoredUserEntry(T object) {
+        this.user = object;
     }
 
-    protected StoredUserEntry(Object var1, JsonObject var2) {
-        this.user = var1;
+    protected StoredUserEntry(T object, JsonObject jsonObject) {
+        this.user = object;
     }
 
-    Object getUser() {
+    T getUser() {
         return this.user;
     }
 
@@ -21,7 +21,7 @@ public class StoredUserEntry {
         return false;
     }
 
-    protected void serialize(JsonObject var1) {
+    protected void serialize(JsonObject jsonObject) {
     }
 }
 

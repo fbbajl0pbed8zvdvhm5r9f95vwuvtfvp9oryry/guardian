@@ -3,21 +3,20 @@ package net.minecraft.scoreboard;
 import net.fabricmc.api.EnvType;
 import net.fabricmc.api.Environment;
 import net.minecraft.scoreboard.criterion.ScoreboardCriterion;
-import net.minecraft.scoreboard.criterion.ScoreboardCriterion__RenderType;
 
 public class ScoreboardObjective {
     private final Scoreboard scoreboard;
     private final String name;
     private final ScoreboardCriterion criterion;
-    private ScoreboardCriterion__RenderType renderType;
+    private ScoreboardCriterion.RenderType renderType;
     private String displayName;
 
-    public ScoreboardObjective(Scoreboard var1, String var2, ScoreboardCriterion var3) {
-        this.scoreboard = var1;
-        this.name = var2;
-        this.criterion = var3;
-        this.displayName = var2;
-        this.renderType = var3.getRenderType();
+    public ScoreboardObjective(Scoreboard scoreboard, String string, ScoreboardCriterion scoreboardCriterion) {
+        this.scoreboard = scoreboard;
+        this.name = string;
+        this.criterion = scoreboardCriterion;
+        this.displayName = string;
+        this.renderType = scoreboardCriterion.getRenderType();
     }
 
     @Environment(EnvType.CLIENT)
@@ -37,17 +36,17 @@ public class ScoreboardObjective {
         return this.displayName;
     }
 
-    public void setDisplayName(String var1) {
-        this.displayName = var1;
+    public void setDisplayName(String string) {
+        this.displayName = string;
         this.scoreboard.onObjectiveUpdated(this);
     }
 
-    public ScoreboardCriterion__RenderType getRenderType() {
+    public ScoreboardCriterion.RenderType getRenderType() {
         return this.renderType;
     }
 
-    public void setRenderType(ScoreboardCriterion__RenderType var1) {
-        this.renderType = var1;
+    public void setRenderType(ScoreboardCriterion.RenderType renderType) {
+        this.renderType = renderType;
         this.scoreboard.onObjectiveUpdated(this);
     }
 }

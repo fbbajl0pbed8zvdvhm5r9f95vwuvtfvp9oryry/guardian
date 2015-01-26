@@ -1,12 +1,13 @@
 package net.minecraft.network.packet.c2s.play;
 
+import java.io.IOException;
 import net.fabricmc.api.EnvType;
 import net.fabricmc.api.Environment;
 import net.minecraft.network.PacketByteBuf;
 import net.minecraft.network.packet.Packet;
 import net.minecraft.server.network.handler.ServerPlayPacketHandler;
 
-public class MenuClickButtonC2SPacket implements Packet {
+public class MenuClickButtonC2SPacket implements Packet<ServerPlayPacketHandler> {
     private int menuId;
     private int buttonId;
 
@@ -14,25 +15,25 @@ public class MenuClickButtonC2SPacket implements Packet {
     }
 
     @Environment(EnvType.CLIENT)
-    public MenuClickButtonC2SPacket(int var1, int var2) {
-        this.menuId = var1;
-        this.buttonId = var2;
+    public MenuClickButtonC2SPacket(int i, int j) {
+        this.menuId = i;
+        this.buttonId = j;
     }
 
-    public void handle(ServerPlayPacketHandler var1) {
-        var1.handleMenuClickButton(this);
-    }
-
-    @Override
-    public void read(PacketByteBuf var1) {
-        this.menuId = var1.readByte();
-        this.buttonId = var1.readByte();
+    public void handle(ServerPlayPacketHandler serverPlayPacketHandler) {
+        serverPlayPacketHandler.handleMenuClickButton(this);
     }
 
     @Override
-    public void write(PacketByteBuf var1) {
-        var1.writeByte(this.menuId);
-        var1.writeByte(this.buttonId);
+    public void read(PacketByteBuf packetByteBuf) throws IOException {
+        this.menuId = packetByteBuf.readByte();
+        this.buttonId = packetByteBuf.readByte();
+    }
+
+    @Override
+    public void write(PacketByteBuf packetByteBuf) throws IOException {
+        packetByteBuf.writeByte(this.menuId);
+        packetByteBuf.writeByte(this.buttonId);
     }
 
     public int getMenuId() {

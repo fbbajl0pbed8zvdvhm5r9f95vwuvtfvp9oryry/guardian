@@ -21,8 +21,8 @@ public class EndermiteEntity extends MonsterEntity {
     private int lifeTime = 0;
     private boolean playerSpawned = false;
 
-    public EndermiteEntity(World var1) {
-        super(var1);
+    public EndermiteEntity(World world) {
+        super(world);
         this.xpDrop = 3;
         this.setSize(0.4F, 0.3F);
         this.goalSelector.addGoal(1, new SwimGoal(this));
@@ -31,7 +31,7 @@ public class EndermiteEntity extends MonsterEntity {
         this.goalSelector.addGoal(7, new LookAtEntityGoal(this, PlayerEntity.class, 8.0F));
         this.goalSelector.addGoal(8, new LookAroundGoal(this));
         this.targetSelector.addGoal(1, new RevengeGoal(this, true));
-        this.targetSelector.addGoal(2, new ActiveTargetGoal(this, PlayerEntity.class, true));
+        this.targetSelector.addGoal(2, new ActiveTargetGoal<>(this, PlayerEntity.class, true));
     }
 
     @Override
@@ -68,7 +68,7 @@ public class EndermiteEntity extends MonsterEntity {
     }
 
     @Override
-    protected void playStepSound(BlockPos var1, Block var2) {
+    protected void playStepSound(BlockPos blockPos, Block block) {
         this.playSound("mob.silverfish.step", 0.15F, 1.0F);
     }
 
@@ -78,17 +78,17 @@ public class EndermiteEntity extends MonsterEntity {
     }
 
     @Override
-    public void readCustomNbt(NbtCompound var1) {
-        super.readCustomNbt(var1);
-        this.lifeTime = var1.getInt("Lifetime");
-        this.playerSpawned = var1.getBoolean("PlayerSpawned");
+    public void readCustomNbt(NbtCompound nbtCompound) {
+        super.readCustomNbt(nbtCompound);
+        this.lifeTime = nbtCompound.getInt("Lifetime");
+        this.playerSpawned = nbtCompound.getBoolean("PlayerSpawned");
     }
 
     @Override
-    public void writeCustomNbt(NbtCompound var1) {
-        super.writeCustomNbt(var1);
-        var1.putInt("Lifetime", this.lifeTime);
-        var1.putBoolean("PlayerSpawned", this.playerSpawned);
+    public void writeCustomNbt(NbtCompound nbtCompound) {
+        super.writeCustomNbt(nbtCompound);
+        nbtCompound.putInt("Lifetime", this.lifeTime);
+        nbtCompound.putBoolean("PlayerSpawned", this.playerSpawned);
     }
 
     @Override
@@ -101,15 +101,15 @@ public class EndermiteEntity extends MonsterEntity {
         return this.playerSpawned;
     }
 
-    public void setPlayerSpawned(boolean var1) {
-        this.playerSpawned = var1;
+    public void setPlayerSpawned(boolean bl) {
+        this.playerSpawned = bl;
     }
 
     @Override
     public void mobTick() {
         super.mobTick();
         if (this.world.isClient) {
-            for (int var1 = 0; var1 < 2; var1++) {
+            for (int i = 0; i < 2; i++) {
                 this.world
                     .addParticle(
                         ParticleType.PORTAL,
@@ -140,8 +140,8 @@ public class EndermiteEntity extends MonsterEntity {
     @Override
     public boolean canSpawn() {
         if (super.canSpawn()) {
-            PlayerEntity var1 = this.world.getNearestPlayer(this, 5.0);
-            return var1 == null;
+            PlayerEntity playerEntity = this.world.getNearestPlayer(this, 5.0);
+            return playerEntity == null;
         } else {
             return false;
         }

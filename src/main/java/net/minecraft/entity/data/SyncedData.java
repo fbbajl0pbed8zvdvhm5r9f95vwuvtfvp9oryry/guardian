@@ -2,7 +2,7 @@ package net.minecraft.entity.data;
 
 import com.google.common.collect.Lists;
 import com.google.common.collect.Maps;
-import java.util.ArrayList;
+import java.io.IOException;
 import java.util.List;
 import java.util.Map;
 import java.util.concurrent.locks.ReadWriteLock;
@@ -22,101 +22,101 @@ import org.apache.commons.lang3.ObjectUtils;
 public class SyncedData {
     private final Entity entity;
     private boolean empty = true;
-    private static final Map DATA_TYPES = Maps.newHashMap();
-    private final Map entries = Maps.newHashMap();
+    private static final Map<Class<?>, Integer> DATA_TYPES = Maps.newHashMap();
+    private final Map<Integer, SyncedData.Entry> entries = Maps.newHashMap();
     private boolean dirty;
     private ReadWriteLock lock = new ReentrantReadWriteLock();
 
-    public SyncedData(Entity var1) {
-        this.entity = var1;
+    public SyncedData(Entity entity) {
+        this.entity = entity;
     }
 
-    public void register(int var1, Object var2) {
-        Integer var3 = (Integer)DATA_TYPES.get(var2.getClass());
-        if (var3 == null) {
-            throw new IllegalArgumentException("Unknown data type: " + var2.getClass());
+    public <T> void register(int i, T object) {
+        Integer integer = DATA_TYPES.get(object.getClass());
+        if (integer == null) {
+            throw new IllegalArgumentException("Unknown data type: " + object.getClass());
         }
 
-        if (var1 > 31) {
-            throw new IllegalArgumentException("Data value id is too big with " + var1 + "! (Max is " + 31 + ")");
+        if (i > 31) {
+            throw new IllegalArgumentException("Data value id is too big with " + i + "! (Max is " + 31 + ")");
         }
 
-        if (this.entries.containsKey(var1)) {
-            throw new IllegalArgumentException("Duplicate id value for " + var1 + "!");
+        if (this.entries.containsKey(i)) {
+            throw new IllegalArgumentException("Duplicate id value for " + i + "!");
         }
 
-        SyncedData__Entry var4 = new SyncedData__Entry(var3, var1, var2);
+        SyncedData.Entry entry = new SyncedData.Entry(integer, i, object);
         this.lock.writeLock().lock();
-        this.entries.put(var1, var4);
+        this.entries.put(i, entry);
         this.lock.writeLock().unlock();
         this.empty = false;
     }
 
-    public void add(int var1, int var2) {
-        SyncedData__Entry var3 = new SyncedData__Entry(var2, var1, null);
+    public void add(int i, int j) {
+        SyncedData.Entry entry = new SyncedData.Entry(j, i, null);
         this.lock.writeLock().lock();
-        this.entries.put(var1, var3);
+        this.entries.put(i, entry);
         this.lock.writeLock().unlock();
         this.empty = false;
     }
 
-    public byte getByte(int var1) {
-        return (Byte)this.getEntry(var1).getValue();
+    public byte getByte(int i) {
+        return (Byte)this.getEntry(i).getValue();
     }
 
-    public short getShort(int var1) {
-        return (Short)this.getEntry(var1).getValue();
+    public short getShort(int i) {
+        return (Short)this.getEntry(i).getValue();
     }
 
-    public int getInt(int var1) {
-        return (Integer)this.getEntry(var1).getValue();
+    public int getInt(int i) {
+        return (Integer)this.getEntry(i).getValue();
     }
 
-    public float getFloat(int var1) {
-        return (Float)this.getEntry(var1).getValue();
+    public float getFloat(int i) {
+        return (Float)this.getEntry(i).getValue();
     }
 
-    public String getString(int var1) {
-        return (String)this.getEntry(var1).getValue();
+    public String getString(int i) {
+        return (String)this.getEntry(i).getValue();
     }
 
-    public ItemStack getItem(int var1) {
-        return (ItemStack)this.getEntry(var1).getValue();
+    public ItemStack getItem(int i) {
+        return (ItemStack)this.getEntry(i).getValue();
     }
 
-    private SyncedData__Entry getEntry(int var1) {
+    private SyncedData.Entry getEntry(int i) {
         this.lock.readLock().lock();
 
-        SyncedData__Entry var2;
+        SyncedData.Entry entry;
         try {
-            var2 = (SyncedData__Entry)this.entries.get(var1);
-        } catch (Throwable var6) {
-            CrashReport var4 = CrashReport.of(var6, "Getting synched entity data");
-            CrashReportCategory var5 = var4.addCategory("Synched entity data");
-            var5.add("Data ID", var1);
-            throw new CrashException(var4);
+            entry = this.entries.get(i);
+        } catch (Throwable throwable) {
+            CrashReport crashReport = CrashReport.of(throwable, "Getting synched entity data");
+            CrashReportCategory crashReportCategory = crashReport.addCategory("Synched entity data");
+            crashReportCategory.add("Data ID", i);
+            throw new CrashException(crashReport);
         }
 
         this.lock.readLock().unlock();
-        return var2;
+        return entry;
     }
 
-    public Rotation getRotation(int var1) {
-        return (Rotation)this.getEntry(var1).getValue();
+    public Rotation getRotation(int i) {
+        return (Rotation)this.getEntry(i).getValue();
     }
 
-    public void update(int var1, Object var2) {
-        SyncedData__Entry var3 = this.getEntry(var1);
-        if (ObjectUtils.notEqual(var2, var3.getValue())) {
-            var3.setValue(var2);
-            this.entity.onDataValueChanged(var1);
-            var3.setDirty(true);
+    public <T> void update(int i, T object) {
+        SyncedData.Entry entry = this.getEntry(i);
+        if (ObjectUtils.notEqual(object, entry.getValue())) {
+            entry.setValue(object);
+            this.entity.onDataValueChanged(i);
+            entry.setDirty(true);
             this.dirty = true;
         }
     }
 
-    public void markDirty(int var1) {
-        SyncedData__Entry.setModified(this.getEntry(var1), true);
+    public void markDirty(int i) {
+        this.getEntry(i).dirty = true;
         this.dirty = true;
     }
 
@@ -124,29 +124,29 @@ public class SyncedData {
         return this.dirty;
     }
 
-    public static void write(List var0, PacketByteBuf var1) {
-        if (var0 != null) {
-            for (SyncedData__Entry var3 : var0) {
-                writeEntry(var1, var3);
+    public static void write(List<SyncedData.Entry> list, PacketByteBuf packetByteBuf) throws IOException {
+        if (list != null) {
+            for (SyncedData.Entry entry : list) {
+                writeEntry(packetByteBuf, entry);
             }
         }
 
-        var1.writeByte(127);
+        packetByteBuf.writeByte(127);
     }
 
-    public List collectDirty() {
-        ArrayList var1 = null;
+    public List<SyncedData.Entry> collectDirty() {
+        List<SyncedData.Entry> list = null;
         if (this.dirty) {
             this.lock.readLock().lock();
 
-            for (SyncedData__Entry var3 : this.entries.values()) {
-                if (var3.isDirty()) {
-                    var3.setDirty(false);
-                    if (var1 == null) {
-                        var1 = Lists.newArrayList();
+            for (SyncedData.Entry entry : this.entries.values()) {
+                if (entry.isDirty()) {
+                    entry.setDirty(false);
+                    if (list == null) {
+                        list = Lists.newArrayList();
                     }
 
-                    var1.add(var3);
+                    list.add(entry);
                 }
             }
 
@@ -154,131 +154,131 @@ public class SyncedData {
         }
 
         this.dirty = false;
-        return var1;
+        return list;
     }
 
-    public void write(PacketByteBuf var1) {
+    public void write(PacketByteBuf packetByteBuf) throws IOException {
         this.lock.readLock().lock();
 
-        for (SyncedData__Entry var3 : this.entries.values()) {
-            writeEntry(var1, var3);
+        for (SyncedData.Entry entry : this.entries.values()) {
+            writeEntry(packetByteBuf, entry);
         }
 
         this.lock.readLock().unlock();
-        var1.writeByte(127);
+        packetByteBuf.writeByte(127);
     }
 
-    public List getAll() {
-        ArrayList var1 = null;
+    public List<SyncedData.Entry> getAll() {
+        List<SyncedData.Entry> list = null;
         this.lock.readLock().lock();
 
-        for (SyncedData__Entry var3 : this.entries.values()) {
-            if (var1 == null) {
-                var1 = Lists.newArrayList();
+        for (SyncedData.Entry entry : this.entries.values()) {
+            if (list == null) {
+                list = Lists.newArrayList();
             }
 
-            var1.add(var3);
+            list.add(entry);
         }
 
         this.lock.readLock().unlock();
-        return var1;
+        return list;
     }
 
-    private static void writeEntry(PacketByteBuf var0, SyncedData__Entry var1) {
-        int var2 = (var1.getType() << 5 | var1.getId() & 31) & 0xFF;
-        var0.writeByte(var2);
-        switch (var1.getType()) {
+    private static void writeEntry(PacketByteBuf packetByteBuf, SyncedData.Entry entry) throws IOException {
+        int i = (entry.getType() << 5 | entry.getId() & 31) & 0xFF;
+        packetByteBuf.writeByte(i);
+        switch (entry.getType()) {
             case 0:
-                var0.writeByte((Byte)var1.getValue());
+                packetByteBuf.writeByte((Byte)entry.getValue());
                 break;
             case 1:
-                var0.writeShort((Short)var1.getValue());
+                packetByteBuf.writeShort((Short)entry.getValue());
                 break;
             case 2:
-                var0.writeInt((Integer)var1.getValue());
+                packetByteBuf.writeInt((Integer)entry.getValue());
                 break;
             case 3:
-                var0.writeFloat((Float)var1.getValue());
+                packetByteBuf.writeFloat((Float)entry.getValue());
                 break;
             case 4:
-                var0.writeString((String)var1.getValue());
+                packetByteBuf.writeString((String)entry.getValue());
                 break;
             case 5:
-                ItemStack var3 = (ItemStack)var1.getValue();
-                var0.writeItem(var3);
+                ItemStack itemStack = (ItemStack)entry.getValue();
+                packetByteBuf.writeItem(itemStack);
                 break;
             case 6:
-                BlockPos var4 = (BlockPos)var1.getValue();
-                var0.writeInt(var4.getX());
-                var0.writeInt(var4.getY());
-                var0.writeInt(var4.getZ());
+                BlockPos blockPos = (BlockPos)entry.getValue();
+                packetByteBuf.writeInt(blockPos.getX());
+                packetByteBuf.writeInt(blockPos.getY());
+                packetByteBuf.writeInt(blockPos.getZ());
                 break;
             case 7:
-                Rotation var5 = (Rotation)var1.getValue();
-                var0.writeFloat(var5.getPitch());
-                var0.writeFloat(var5.getYaw());
-                var0.writeFloat(var5.getRoll());
+                Rotation rotation = (Rotation)entry.getValue();
+                packetByteBuf.writeFloat(rotation.getPitch());
+                packetByteBuf.writeFloat(rotation.getYaw());
+                packetByteBuf.writeFloat(rotation.getRoll());
         }
     }
 
-    public static List read(PacketByteBuf var0) {
-        ArrayList var1 = null;
+    public static List<SyncedData.Entry> read(PacketByteBuf packetByteBuf) throws IOException {
+        List<SyncedData.Entry> list = null;
 
-        for (byte var2 = var0.readByte(); var2 != 127; var2 = var0.readByte()) {
-            if (var1 == null) {
-                var1 = Lists.newArrayList();
+        for (int i = packetByteBuf.readByte(); i != 127; i = packetByteBuf.readByte()) {
+            if (list == null) {
+                list = Lists.newArrayList();
             }
 
-            int var3 = (var2 & 224) >> 5;
-            int var4 = var2 & 31;
-            SyncedData__Entry var5 = null;
-            switch (var3) {
+            int j = (i & 224) >> 5;
+            int k = i & 31;
+            SyncedData.Entry entry = null;
+            switch (j) {
                 case 0:
-                    var5 = new SyncedData__Entry(var3, var4, var0.readByte());
+                    entry = new SyncedData.Entry(j, k, packetByteBuf.readByte());
                     break;
                 case 1:
-                    var5 = new SyncedData__Entry(var3, var4, var0.readShort());
+                    entry = new SyncedData.Entry(j, k, packetByteBuf.readShort());
                     break;
                 case 2:
-                    var5 = new SyncedData__Entry(var3, var4, var0.readInt());
+                    entry = new SyncedData.Entry(j, k, packetByteBuf.readInt());
                     break;
                 case 3:
-                    var5 = new SyncedData__Entry(var3, var4, var0.readFloat());
+                    entry = new SyncedData.Entry(j, k, packetByteBuf.readFloat());
                     break;
                 case 4:
-                    var5 = new SyncedData__Entry(var3, var4, var0.readString(32767));
+                    entry = new SyncedData.Entry(j, k, packetByteBuf.readString(32767));
                     break;
                 case 5:
-                    var5 = new SyncedData__Entry(var3, var4, var0.readItem());
+                    entry = new SyncedData.Entry(j, k, packetByteBuf.readItem());
                     break;
                 case 6:
-                    int var6 = var0.readInt();
-                    int var7 = var0.readInt();
-                    int var8 = var0.readInt();
-                    var5 = new SyncedData__Entry(var3, var4, new BlockPos(var6, var7, var8));
+                    int l = packetByteBuf.readInt();
+                    int m = packetByteBuf.readInt();
+                    int n = packetByteBuf.readInt();
+                    entry = new SyncedData.Entry(j, k, new BlockPos(l, m, n));
                     break;
                 case 7:
-                    float var9 = var0.readFloat();
-                    float var10 = var0.readFloat();
-                    float var11 = var0.readFloat();
-                    var5 = new SyncedData__Entry(var3, var4, new Rotation(var9, var10, var11));
+                    float f = packetByteBuf.readFloat();
+                    float g = packetByteBuf.readFloat();
+                    float h = packetByteBuf.readFloat();
+                    entry = new SyncedData.Entry(j, k, new Rotation(f, g, h));
             }
 
-            var1.add(var5);
+            list.add(entry);
         }
 
-        return var1;
+        return list;
     }
 
     @Environment(EnvType.CLIENT)
-    public void update(List var1) {
+    public void update(List<SyncedData.Entry> list) {
         this.lock.writeLock().lock();
 
-        for (SyncedData__Entry var3 : var1) {
-            SyncedData__Entry var4 = (SyncedData__Entry)this.entries.get(var3.getId());
-            if (var4 != null) {
-                var4.setValue(var3.getValue());
-                this.entity.onDataValueChanged(var3.getId());
+        for (SyncedData.Entry entry : list) {
+            SyncedData.Entry entry2 = this.entries.get(entry.getId());
+            if (entry2 != null) {
+                entry2.setValue(entry.getValue());
+                this.entity.onDataValueChanged(entry.getId());
             }
         }
 
@@ -303,6 +303,44 @@ public class SyncedData {
         DATA_TYPES.put(ItemStack.class, 5);
         DATA_TYPES.put(BlockPos.class, 6);
         DATA_TYPES.put(Rotation.class, 7);
+    }
+
+    public static class Entry {
+        private final int type;
+        private final int id;
+        private Object value;
+        private boolean dirty;
+
+        public Entry(int i, int j, Object object) {
+            this.id = j;
+            this.value = object;
+            this.type = i;
+            this.dirty = true;
+        }
+
+        public int getId() {
+            return this.id;
+        }
+
+        public void setValue(Object object) {
+            this.value = object;
+        }
+
+        public Object getValue() {
+            return this.value;
+        }
+
+        public int getType() {
+            return this.type;
+        }
+
+        public boolean isDirty() {
+            return this.dirty;
+        }
+
+        public void setDirty(boolean bl) {
+            this.dirty = bl;
+        }
     }
 }
 

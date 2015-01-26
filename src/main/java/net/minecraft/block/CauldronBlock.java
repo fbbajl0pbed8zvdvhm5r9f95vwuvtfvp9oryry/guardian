@@ -14,7 +14,6 @@ import net.minecraft.entity.Entity;
 import net.minecraft.entity.ItemEntity;
 import net.minecraft.entity.living.player.PlayerEntity;
 import net.minecraft.item.ArmorItem;
-import net.minecraft.item.ArmorItem__Tier;
 import net.minecraft.item.BannerItem;
 import net.minecraft.item.Item;
 import net.minecraft.item.ItemStack;
@@ -36,18 +35,18 @@ public class CauldronBlock extends Block {
     }
 
     @Override
-    public void addCollisions(World var1, BlockPos var2, BlockState var3, Box var4, List var5, Entity var6) {
+    public void addCollisions(World world, BlockPos blockPos, BlockState blockState, Box box, List<Box> list, Entity entity) {
         this.setShape(0.0F, 0.0F, 0.0F, 1.0F, 0.3125F, 1.0F);
-        super.addCollisions(var1, var2, var3, var4, var5, var6);
-        float var7 = 0.125F;
-        this.setShape(0.0F, 0.0F, 0.0F, var7, 1.0F, 1.0F);
-        super.addCollisions(var1, var2, var3, var4, var5, var6);
-        this.setShape(0.0F, 0.0F, 0.0F, 1.0F, 1.0F, var7);
-        super.addCollisions(var1, var2, var3, var4, var5, var6);
-        this.setShape(1.0F - var7, 0.0F, 0.0F, 1.0F, 1.0F, 1.0F);
-        super.addCollisions(var1, var2, var3, var4, var5, var6);
-        this.setShape(0.0F, 0.0F, 1.0F - var7, 1.0F, 1.0F, 1.0F);
-        super.addCollisions(var1, var2, var3, var4, var5, var6);
+        super.addCollisions(world, blockPos, blockState, box, list, entity);
+        float f = 0.125F;
+        this.setShape(0.0F, 0.0F, 0.0F, f, 1.0F, 1.0F);
+        super.addCollisions(world, blockPos, blockState, box, list, entity);
+        this.setShape(0.0F, 0.0F, 0.0F, 1.0F, 1.0F, f);
+        super.addCollisions(world, blockPos, blockState, box, list, entity);
+        this.setShape(1.0F - f, 0.0F, 0.0F, 1.0F, 1.0F, 1.0F);
+        super.addCollisions(world, blockPos, blockState, box, list, entity);
+        this.setShape(0.0F, 0.0F, 1.0F - f, 1.0F, 1.0F, 1.0F);
+        super.addCollisions(world, blockPos, blockState, box, list, entity);
         this.resetShape();
     }
 
@@ -67,92 +66,92 @@ public class CauldronBlock extends Block {
     }
 
     @Override
-    public void onEntityCollision(World var1, BlockPos var2, BlockState var3, Entity var4) {
-        int var5 = (Integer)var3.get(LEVEL);
-        float var6 = var2.getY() + (6.0F + 3 * var5) / 16.0F;
-        if (!var1.isClient && var4.isOnFire() && var5 > 0 && var4.getShape().minY <= var6) {
-            var4.extinguish();
-            this.setLevel(var1, var2, var3, var5 - 1);
+    public void onEntityCollision(World world, BlockPos blockPos, BlockState blockState, Entity entity) {
+        int i = blockState.get(LEVEL);
+        float f = blockPos.getY() + (6.0F + 3 * i) / 16.0F;
+        if (!world.isClient && entity.isOnFire() && i > 0 && entity.getShape().minY <= f) {
+            entity.extinguish();
+            this.setLevel(world, blockPos, blockState, i - 1);
         }
     }
 
     @Override
-    public boolean use(World var1, BlockPos var2, BlockState var3, PlayerEntity var4, Direction var5, float var6, float var7, float var8) {
-        if (var1.isClient) {
+    public boolean use(World world, BlockPos blockPos, BlockState blockState, PlayerEntity playerEntity, Direction direction, float f, float g, float h) {
+        if (world.isClient) {
             return true;
         }
 
-        ItemStack var9 = var4.inventory.getSelectedItem();
-        if (var9 == null) {
+        ItemStack itemStack = playerEntity.inventory.getSelectedItem();
+        if (itemStack == null) {
             return true;
         }
 
-        int var10 = (Integer)var3.get(LEVEL);
-        Item var11 = var9.getItem();
-        if (var11 == Items.WATER_BUCKET) {
-            if (var10 < 3) {
-                if (!var4.abilities.creativeMode) {
-                    var4.inventory.setItem(var4.inventory.selectedSlot, new ItemStack(Items.BUCKET));
+        int i = blockState.get(LEVEL);
+        Item item = itemStack.getItem();
+        if (item == Items.WATER_BUCKET) {
+            if (i < 3) {
+                if (!playerEntity.abilities.creativeMode) {
+                    playerEntity.inventory.setItem(playerEntity.inventory.selectedSlot, new ItemStack(Items.BUCKET));
                 }
 
-                var4.incrementStat(Stats.CAULDRONS_FILLED);
-                this.setLevel(var1, var2, var3, 3);
+                playerEntity.incrementStat(Stats.CAULDRONS_FILLED);
+                this.setLevel(world, blockPos, blockState, 3);
             }
 
             return true;
-        } else if (var11 == Items.GLASS_BOTTLE) {
-            if (var10 > 0) {
-                if (!var4.abilities.creativeMode) {
-                    ItemStack var14 = new ItemStack(Items.POTION, 1, 0);
-                    if (!var4.inventory.addItem(var14)) {
-                        var1.addEntity(new ItemEntity(var1, var2.getX() + 0.5, var2.getY() + 1.5, var2.getZ() + 0.5, var14));
-                    } else if (var4 instanceof ServerPlayerEntity) {
-                        ((ServerPlayerEntity)var4).setMenu(var4.playerMenu);
+        } else if (item == Items.GLASS_BOTTLE) {
+            if (i > 0) {
+                if (!playerEntity.abilities.creativeMode) {
+                    ItemStack itemStack2 = new ItemStack(Items.POTION, 1, 0);
+                    if (!playerEntity.inventory.addItem(itemStack2)) {
+                        world.addEntity(new ItemEntity(world, blockPos.getX() + 0.5, blockPos.getY() + 1.5, blockPos.getZ() + 0.5, itemStack2));
+                    } else if (playerEntity instanceof ServerPlayerEntity) {
+                        ((ServerPlayerEntity)playerEntity).setMenu(playerEntity.playerMenu);
                     }
 
-                    var4.incrementStat(Stats.CAULDRONS_USED);
-                    var9.size--;
-                    if (var9.size <= 0) {
-                        var4.inventory.setItem(var4.inventory.selectedSlot, null);
+                    playerEntity.incrementStat(Stats.CAULDRONS_USED);
+                    itemStack.size--;
+                    if (itemStack.size <= 0) {
+                        playerEntity.inventory.setItem(playerEntity.inventory.selectedSlot, null);
                     }
                 }
 
-                this.setLevel(var1, var2, var3, var10 - 1);
+                this.setLevel(world, blockPos, blockState, i - 1);
             }
 
             return true;
         } else {
-            if (var10 > 0 && var11 instanceof ArmorItem) {
-                ArmorItem var12 = (ArmorItem)var11;
-                if (var12.getTier() == ArmorItem__Tier.CLOTH && var12.hasColor(var9)) {
-                    var12.removeColor(var9);
-                    this.setLevel(var1, var2, var3, var10 - 1);
-                    var4.incrementStat(Stats.ARMOR_CLEANED);
+            if (i > 0 && item instanceof ArmorItem) {
+                ArmorItem armorItem = (ArmorItem)item;
+                if (armorItem.getTier() == ArmorItem.Tier.CLOTH && armorItem.hasColor(itemStack)) {
+                    armorItem.removeColor(itemStack);
+                    this.setLevel(world, blockPos, blockState, i - 1);
+                    playerEntity.incrementStat(Stats.ARMOR_CLEANED);
                     return true;
                 }
             }
 
-            if (var10 > 0 && var11 instanceof BannerItem && BannerBlockEntity.getPatternCount(var9) > 0) {
-                ItemStack var13 = var9.copy();
-                var13.size = 1;
-                BannerBlockEntity.removeLastPattern(var13);
-                if (var9.size <= 1 && !var4.abilities.creativeMode) {
-                    var4.inventory.setItem(var4.inventory.selectedSlot, var13);
+            if (i > 0 && item instanceof BannerItem && BannerBlockEntity.getPatternCount(itemStack) > 0) {
+                ItemStack itemStack3 = itemStack.copy();
+                itemStack3.size = 1;
+                BannerBlockEntity.removeLastPattern(itemStack3);
+                if (itemStack.size <= 1 && !playerEntity.abilities.creativeMode) {
+                    playerEntity.inventory.setItem(playerEntity.inventory.selectedSlot, itemStack3);
                 } else {
-                    if (!var4.inventory.addItem(var13)) {
-                        var1.addEntity(new ItemEntity(var1, var2.getX() + 0.5, var2.getY() + 1.5, var2.getZ() + 0.5, var13));
-                    } else if (var4 instanceof ServerPlayerEntity) {
-                        ((ServerPlayerEntity)var4).setMenu(var4.playerMenu);
+                    if (!playerEntity.inventory.addItem(itemStack3)) {
+                        world.addEntity(new ItemEntity(world, blockPos.getX() + 0.5, blockPos.getY() + 1.5, blockPos.getZ() + 0.5, itemStack3));
+                    } else if (playerEntity instanceof ServerPlayerEntity) {
+                        ((ServerPlayerEntity)playerEntity).setMenu(playerEntity.playerMenu);
                     }
 
-                    var4.incrementStat(Stats.BANNER_CLEANED);
-                    if (!var4.abilities.creativeMode) {
-                        var9.size--;
+                    playerEntity.incrementStat(Stats.BANNER_CLEANED);
+                    if (!playerEntity.abilities.creativeMode) {
+                        itemStack.size--;
                     }
                 }
 
-                if (!var4.abilities.creativeMode) {
-                    this.setLevel(var1, var2, var3, var10 - 1);
+                if (!playerEntity.abilities.creativeMode) {
+                    this.setLevel(world, blockPos, blockState, i - 1);
                 }
 
                 return true;
@@ -162,29 +161,29 @@ public class CauldronBlock extends Block {
         }
     }
 
-    public void setLevel(World var1, BlockPos var2, BlockState var3, int var4) {
-        var1.setBlockState(var2, var3.set(LEVEL, MathHelper.clamp(var4, 0, 3)), 2);
-        var1.updateNeighborComparators(var2, this);
+    public void setLevel(World world, BlockPos blockPos, BlockState blockState, int i) {
+        world.setBlockState(blockPos, blockState.set(LEVEL, MathHelper.clamp(i, 0, 3)), 2);
+        world.updateNeighborComparators(blockPos, this);
     }
 
     @Override
-    public void randomPrecipitationTick(World var1, BlockPos var2) {
-        if (var1.random.nextInt(20) == 1) {
-            BlockState var3 = var1.getBlockState(var2);
-            if ((Integer)var3.get(LEVEL) < 3) {
-                var1.setBlockState(var2, var3.next(LEVEL), 2);
+    public void randomPrecipitationTick(World world, BlockPos blockPos) {
+        if (world.random.nextInt(20) == 1) {
+            BlockState blockState = world.getBlockState(blockPos);
+            if (blockState.get(LEVEL) < 3) {
+                world.setBlockState(blockPos, blockState.next(LEVEL), 2);
             }
         }
     }
 
     @Override
-    public Item getDropItem(BlockState var1, Random var2, int var3) {
+    public Item getDropItem(BlockState blockState, Random random, int i) {
         return Items.CAULDRON;
     }
 
     @Environment(EnvType.CLIENT)
     @Override
-    public Item getPickItem(World var1, BlockPos var2) {
+    public Item getPickItem(World world, BlockPos blockPos) {
         return Items.CAULDRON;
     }
 
@@ -194,18 +193,18 @@ public class CauldronBlock extends Block {
     }
 
     @Override
-    public int getAnalogSignal(World var1, BlockPos var2) {
-        return (Integer)var1.getBlockState(var2).get(LEVEL);
+    public int getAnalogSignal(World world, BlockPos blockPos) {
+        return world.getBlockState(blockPos).get(LEVEL);
     }
 
     @Override
-    public BlockState getStateFromMetadata(int var1) {
-        return this.defaultState().set(LEVEL, var1);
+    public BlockState getStateFromMetadata(int i) {
+        return this.defaultState().set(LEVEL, i);
     }
 
     @Override
-    public int getMetadataFromState(BlockState var1) {
-        return (Integer)var1.get(LEVEL);
+    public int getMetadataFromState(BlockState blockState) {
+        return blockState.get(LEVEL);
     }
 
     @Override

@@ -10,9 +10,11 @@ import org.lwjgl.input.Mouse;
 public class RealmsClickableScrolledSelectionListProxy extends ListWidget {
     private final RealmsClickableScrolledSelectionList delegate;
 
-    public RealmsClickableScrolledSelectionListProxy(RealmsClickableScrolledSelectionList var1, int var2, int var3, int var4, int var5, int var6) {
-        super(Minecraft.getInstance(), var2, var3, var4, var5, var6);
-        this.delegate = var1;
+    public RealmsClickableScrolledSelectionListProxy(
+        RealmsClickableScrolledSelectionList realmsClickableScrolledSelectionList, int i, int j, int k, int l, int m
+    ) {
+        super(Minecraft.getInstance(), i, j, k, l, m);
+        this.delegate = realmsClickableScrolledSelectionList;
     }
 
     @Override
@@ -21,13 +23,13 @@ public class RealmsClickableScrolledSelectionListProxy extends ListWidget {
     }
 
     @Override
-    protected void entryClicked(int var1, boolean var2, int var3, int var4) {
-        this.delegate.selectItem(var1, var2, var3, var4);
+    protected void entryClicked(int i, boolean bl, int j, int k) {
+        this.delegate.selectItem(i, bl, j, k);
     }
 
     @Override
-    protected boolean isEntrySelected(int var1) {
-        return this.delegate.isSelectedItem(var1);
+    protected boolean isEntrySelected(int i) {
+        return this.delegate.isSelectedItem(i);
     }
 
     @Override
@@ -36,8 +38,8 @@ public class RealmsClickableScrolledSelectionListProxy extends ListWidget {
     }
 
     @Override
-    protected void renderEntry(int var1, int var2, int var3, int var4, int var5, int var6) {
-        this.delegate.renderItem(var1, var2, var3, var4, var5, var6);
+    protected void renderEntry(int i, int j, int k, int l, int m, int n) {
+        this.delegate.renderItem(i, j, k, l, m, n);
     }
 
     public int getWidth() {
@@ -70,26 +72,26 @@ public class RealmsClickableScrolledSelectionListProxy extends ListWidget {
         }
     }
 
-    public void renderSelected(int var1, int var2, int var3, Tezzelator var4) {
-        this.delegate.renderSelected(var1, var2, var3, var4);
+    public void renderSelected(int i, int j, int k, Tezzelator tezzelator) {
+        this.delegate.renderSelected(i, j, k, tezzelator);
     }
 
     @Override
-    protected void renderList(int var1, int var2, int var3, int var4) {
-        int var5 = this.size();
+    protected void renderList(int i, int j, int k, int l) {
+        int m = this.size();
 
-        for (int var6 = 0; var6 < var5; var6++) {
-            int var7 = var2 + var6 * this.entryHeight + this.headerHeight;
-            int var8 = this.entryHeight - 4;
-            if (var7 > this.maxY || var7 + var8 < this.minY) {
-                this.renderEntryOutOfBounds(var6, var1, var7);
+        for (int n = 0; n < m; n++) {
+            int o = j + n * this.entryHeight + this.headerHeight;
+            int p = this.entryHeight - 4;
+            if (o > this.maxY || o + p < this.minY) {
+                this.renderEntryOutOfBounds(n, i, o);
             }
 
-            if (this.renderSelectionHighlight && this.isEntrySelected(var6)) {
-                this.renderSelected(this.width, var7, var8, Tezzelator.instance);
+            if (this.renderSelectionHighlight && this.isEntrySelected(n)) {
+                this.renderSelected(this.width, o, p, Tezzelator.instance);
             }
 
-            this.renderEntry(var6, var1, var7, var8, var3, var4);
+            this.renderEntry(n, i, o, p, k, l);
         }
     }
 }

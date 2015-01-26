@@ -8,51 +8,52 @@ import net.minecraft.client.render.model.Box;
 import net.minecraft.client.render.model.ModelPart;
 import net.minecraft.client.render.platform.GlStateManager;
 import net.minecraft.client.render.platform.Lighting;
+import net.minecraft.entity.Entity;
 import net.minecraft.entity.living.LivingEntity;
 import net.minecraft.entity.projectile.ArrowEntity;
 import net.minecraft.util.math.MathHelper;
 
 @Environment(EnvType.CLIENT)
-public class StuckArrowLayer implements EntityRenderLayer {
+public class StuckArrowLayer implements EntityRenderLayer<LivingEntity> {
     private final LivingEntityRenderer parent;
 
-    public StuckArrowLayer(LivingEntityRenderer var1) {
-        this.parent = var1;
+    public StuckArrowLayer(LivingEntityRenderer livingEntityRenderer) {
+        this.parent = livingEntityRenderer;
     }
 
     @Override
-    public void render(LivingEntity var1, float var2, float var3, float var4, float var5, float var6, float var7, float var8) {
-        int var9 = var1.getStuckArrows();
-        if (var9 > 0) {
-            ArrowEntity var10 = new ArrowEntity(var1.world, var1.x, var1.y, var1.z);
-            Random var11 = new Random(var1.getNetworkId());
+    public void render(LivingEntity livingEntity, float f, float g, float h, float i, float j, float k, float l) {
+        int m = livingEntity.getStuckArrows();
+        if (m > 0) {
+            Entity entity = new ArrowEntity(livingEntity.world, livingEntity.x, livingEntity.y, livingEntity.z);
+            Random random = new Random(livingEntity.getNetworkId());
             Lighting.turnOff();
 
-            for (int var12 = 0; var12 < var9; var12++) {
+            for (int n = 0; n < m; n++) {
                 GlStateManager.pushMatrix();
-                ModelPart var13 = this.parent.getModel().pickPart(var11);
-                Box var14 = (Box)var13.boxes.get(var11.nextInt(var13.boxes.size()));
-                var13.transform(0.0625F);
-                float var15 = var11.nextFloat();
-                float var16 = var11.nextFloat();
-                float var17 = var11.nextFloat();
-                float var18 = (var14.minX + (var14.maxX - var14.minX) * var15) / 16.0F;
-                float var19 = (var14.minY + (var14.maxY - var14.minY) * var16) / 16.0F;
-                float var20 = (var14.minZ + (var14.maxZ - var14.minZ) * var17) / 16.0F;
-                GlStateManager.translatef(var18, var19, var20);
-                var15 = var15 * 2.0F - 1.0F;
-                var16 = var16 * 2.0F - 1.0F;
-                var17 = var17 * 2.0F - 1.0F;
-                var15 *= -1.0F;
-                var16 *= -1.0F;
-                var17 *= -1.0F;
-                float var21 = MathHelper.sqrt(var15 * var15 + var17 * var17);
-                var10.lastYaw = var10.yaw = (float)(Math.atan2(var15, var17) * 180.0 / (float) Math.PI);
-                var10.lastPitch = var10.pitch = (float)(Math.atan2(var16, var21) * 180.0 / (float) Math.PI);
-                double var22 = 0.0;
-                double var24 = 0.0;
-                double var26 = 0.0;
-                this.parent.getDispatcher().render(var10, var22, var24, var26, 0.0F, var4);
+                ModelPart modelPart = this.parent.getModel().pickPart(random);
+                Box box = modelPart.boxes.get(random.nextInt(modelPart.boxes.size()));
+                modelPart.transform(0.0625F);
+                float o = random.nextFloat();
+                float p = random.nextFloat();
+                float q = random.nextFloat();
+                float r = (box.minX + (box.maxX - box.minX) * o) / 16.0F;
+                float s = (box.minY + (box.maxY - box.minY) * p) / 16.0F;
+                float t = (box.minZ + (box.maxZ - box.minZ) * q) / 16.0F;
+                GlStateManager.translatef(r, s, t);
+                o = o * 2.0F - 1.0F;
+                p = p * 2.0F - 1.0F;
+                q = q * 2.0F - 1.0F;
+                o *= -1.0F;
+                p *= -1.0F;
+                q *= -1.0F;
+                float u = MathHelper.sqrt(o * o + q * q);
+                entity.lastYaw = entity.yaw = (float)(Math.atan2(o, q) * 180.0 / (float) Math.PI);
+                entity.lastPitch = entity.pitch = (float)(Math.atan2(p, u) * 180.0 / (float) Math.PI);
+                double d = 0.0;
+                double e = 0.0;
+                double v = 0.0;
+                this.parent.getDispatcher().render(entity, d, e, v, 0.0F, h);
                 GlStateManager.popMatrix();
             }
 

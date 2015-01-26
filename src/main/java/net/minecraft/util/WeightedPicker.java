@@ -4,38 +4,46 @@ import java.util.Collection;
 import java.util.Random;
 
 public class WeightedPicker {
-    public static int getTotalWeight(Collection var0) {
-        int var1 = 0;
+    public static int getTotalWeight(Collection<? extends WeightedPicker.Entry> collection) {
+        int i = 0;
 
-        for (WeightedPicker__Entry var3 : var0) {
-            var1 += var3.weight;
+        for (WeightedPicker.Entry entry : collection) {
+            i += entry.weight;
         }
 
-        return var1;
+        return i;
     }
 
-    public static WeightedPicker__Entry pick(Random var0, Collection var1, int var2) {
-        if (var2 <= 0) {
+    public static <T extends WeightedPicker.Entry> T pick(Random random, Collection<T> collection, int i) {
+        if (i <= 0) {
             throw new IllegalArgumentException();
         }
 
-        int var3 = var0.nextInt(var2);
-        return pick(var1, var3);
+        int j = random.nextInt(i);
+        return pick(collection, j);
     }
 
-    public static WeightedPicker__Entry pick(Collection var0, int var1) {
-        for (WeightedPicker__Entry var3 : var0) {
-            var1 -= var3.weight;
-            if (var1 < 0) {
-                return var3;
+    public static <T extends WeightedPicker.Entry> T pick(Collection<T> collection, int i) {
+        for (T entry : collection) {
+            i -= entry.weight;
+            if (i < 0) {
+                return entry;
             }
         }
 
         return null;
     }
 
-    public static WeightedPicker__Entry pick(Random var0, Collection var1) {
-        return pick(var0, var1, getTotalWeight(var1));
+    public static <T extends WeightedPicker.Entry> T pick(Random random, Collection<T> collection) {
+        return pick(random, collection, getTotalWeight(collection));
+    }
+
+    public static class Entry {
+        protected int weight;
+
+        public Entry(int i) {
+            this.weight = i;
+        }
     }
 }
 

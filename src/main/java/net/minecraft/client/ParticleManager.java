@@ -2,64 +2,54 @@ package net.minecraft.client;
 
 import com.google.common.collect.Lists;
 import com.google.common.collect.Maps;
-import java.util.ArrayList;
 import java.util.List;
 import java.util.Map;
 import java.util.Random;
+import java.util.concurrent.Callable;
 import net.fabricmc.api.EnvType;
 import net.fabricmc.api.Environment;
 import net.minecraft.block.Block;
 import net.minecraft.block.material.Material;
 import net.minecraft.block.state.BlockState;
-import net.minecraft.client.entity.particle.BarrierParticle__Factory;
-import net.minecraft.client.entity.particle.BlockDustParticle__Factory;
+import net.minecraft.client.entity.particle.BarrierParticle;
+import net.minecraft.client.entity.particle.BlockDustParticle;
 import net.minecraft.client.entity.particle.BlockParticle;
-import net.minecraft.client.entity.particle.BlockParticle__Factory;
-import net.minecraft.client.entity.particle.CloudParticle__Factory;
-import net.minecraft.client.entity.particle.CriticalHitParticle__Factory;
-import net.minecraft.client.entity.particle.CriticalHitParticle__MagicFactory;
-import net.minecraft.client.entity.particle.DepthSuspendParticle__Factory;
-import net.minecraft.client.entity.particle.DepthSuspendParticle__HappyFactory;
+import net.minecraft.client.entity.particle.CloudParticle;
+import net.minecraft.client.entity.particle.CriticalHitParticle;
+import net.minecraft.client.entity.particle.DepthSuspendParticle;
 import net.minecraft.client.entity.particle.EmitterParticle;
-import net.minecraft.client.entity.particle.EmotionParticle__AngryFactory;
-import net.minecraft.client.entity.particle.EmotionParticle__Factory;
-import net.minecraft.client.entity.particle.EnchantingParticle__Factory;
-import net.minecraft.client.entity.particle.ExplosionParticle__Factory;
-import net.minecraft.client.entity.particle.FireworksParticles__Factory;
-import net.minecraft.client.entity.particle.FlameParticle__Factory;
-import net.minecraft.client.entity.particle.FootstepParticle__Factory;
-import net.minecraft.client.entity.particle.HugeExplosionParticle__Factory;
-import net.minecraft.client.entity.particle.ItemParticle__Factory;
-import net.minecraft.client.entity.particle.ItemParticle__SlimeBallFactory;
-import net.minecraft.client.entity.particle.ItemParticle__SnowballFactory;
-import net.minecraft.client.entity.particle.LargeExplosionParticle__Factory;
-import net.minecraft.client.entity.particle.LargeSmokeParticle__Factory;
-import net.minecraft.client.entity.particle.LavaParticle__Factory;
-import net.minecraft.client.entity.particle.LiquidDripParticle__LavaFactory;
-import net.minecraft.client.entity.particle.LiquidDripParticle__WaterFactory;
-import net.minecraft.client.entity.particle.MobAppearanceParticle__Factory;
-import net.minecraft.client.entity.particle.NoteParticle__Factory;
+import net.minecraft.client.entity.particle.EmotionParticle;
+import net.minecraft.client.entity.particle.EnchantingParticle;
+import net.minecraft.client.entity.particle.ExplosionParticle;
+import net.minecraft.client.entity.particle.FireworksParticles;
+import net.minecraft.client.entity.particle.FlameParticle;
+import net.minecraft.client.entity.particle.FootstepParticle;
+import net.minecraft.client.entity.particle.HugeExplosionParticle;
+import net.minecraft.client.entity.particle.ItemParticle;
+import net.minecraft.client.entity.particle.LargeExplosionParticle;
+import net.minecraft.client.entity.particle.LargeSmokeParticle;
+import net.minecraft.client.entity.particle.LavaParticle;
+import net.minecraft.client.entity.particle.LiquidDripParticle;
+import net.minecraft.client.entity.particle.MobAppearanceParticle;
+import net.minecraft.client.entity.particle.NoteParticle;
 import net.minecraft.client.entity.particle.Particle;
 import net.minecraft.client.entity.particle.ParticleFactory;
-import net.minecraft.client.entity.particle.PortalParticle__Factory;
-import net.minecraft.client.entity.particle.RainSplashParticle__Factory;
-import net.minecraft.client.entity.particle.RedstoneParticle__Factory;
-import net.minecraft.client.entity.particle.SmokeParticle__Factory;
-import net.minecraft.client.entity.particle.SnowShovelParticle__Factory;
-import net.minecraft.client.entity.particle.SpellParticle__Factory;
-import net.minecraft.client.entity.particle.SpellParticle__InstantFactory;
-import net.minecraft.client.entity.particle.SpellParticle__MobAmbientFactory;
-import net.minecraft.client.entity.particle.SpellParticle__MobFactory;
-import net.minecraft.client.entity.particle.SpellParticle__WitchFactory;
-import net.minecraft.client.entity.particle.SuspendedParticle__Factory;
-import net.minecraft.client.entity.particle.WakeParticle__Factory;
-import net.minecraft.client.entity.particle.WaterBubbleParticle__Factory;
-import net.minecraft.client.entity.particle.WaterSplashParticle__Factory;
+import net.minecraft.client.entity.particle.PortalParticle;
+import net.minecraft.client.entity.particle.RainSplashParticle;
+import net.minecraft.client.entity.particle.RedstoneParticle;
+import net.minecraft.client.entity.particle.SmokeParticle;
+import net.minecraft.client.entity.particle.SnowShovelParticle;
+import net.minecraft.client.entity.particle.SpellParticle;
+import net.minecraft.client.entity.particle.SuspendedParticle;
+import net.minecraft.client.entity.particle.WakeParticle;
+import net.minecraft.client.entity.particle.WaterBubbleParticle;
+import net.minecraft.client.entity.particle.WaterSplashParticle;
 import net.minecraft.client.render.Camera;
 import net.minecraft.client.render.platform.GlStateManager;
 import net.minecraft.client.render.texture.TextureAtlas;
 import net.minecraft.client.render.texture.TextureManager;
 import net.minecraft.client.render.vertex.BufferBuilder;
+import net.minecraft.client.render.vertex.DefaultVertexFormat;
 import net.minecraft.client.render.vertex.Tesselator;
 import net.minecraft.entity.Entity;
 import net.minecraft.entity.particle.ParticleType;
@@ -76,21 +66,21 @@ import net.minecraft.world.World;
 public class ParticleManager {
     private static final Identifier PARTICLES_LOCATION = new Identifier("textures/particle/particles.png");
     protected World world;
-    private List[][] particles = new List[4][];
-    private List emitters = Lists.newArrayList();
+    private List<Particle>[][] particles = new List[4][];
+    private List<EmitterParticle> emitters = Lists.newArrayList();
     private TextureManager textureManager;
     private Random random = new Random();
-    private Map factories = Maps.newHashMap();
+    private Map<Integer, ParticleFactory> factories = Maps.newHashMap();
 
-    public ParticleManager(World var1, TextureManager var2) {
-        this.world = var1;
-        this.textureManager = var2;
+    public ParticleManager(World world, TextureManager textureManager) {
+        this.world = world;
+        this.textureManager = textureManager;
 
-        for (int var3 = 0; var3 < 4; var3++) {
-            this.particles[var3] = new List[2];
+        for (int i = 0; i < 4; i++) {
+            this.particles[i] = new List[2];
 
-            for (int var4 = 0; var4 < 2; var4++) {
-                this.particles[var3][var4] = Lists.newArrayList();
+            for (int j = 0; j < 2; j++) {
+                this.particles[i][j] = Lists.newArrayList();
             }
         }
 
@@ -98,147 +88,161 @@ public class ParticleManager {
     }
 
     private void registerFactories() {
-        this.register(ParticleType.EXPLOSION_NORMAL.getId(), new ExplosionParticle__Factory());
-        this.register(ParticleType.WATER_BUBBLE.getId(), new WaterBubbleParticle__Factory());
-        this.register(ParticleType.WATER_SPLASH.getId(), new WaterSplashParticle__Factory());
-        this.register(ParticleType.WATER_WAKE.getId(), new WakeParticle__Factory());
-        this.register(ParticleType.WATER_DROP.getId(), new RainSplashParticle__Factory());
-        this.register(ParticleType.SUSPENDED.getId(), new SuspendedParticle__Factory());
-        this.register(ParticleType.SUSPENDED_DEPTH.getId(), new DepthSuspendParticle__Factory());
-        this.register(ParticleType.CRIT.getId(), new CriticalHitParticle__Factory());
-        this.register(ParticleType.CRIT_MAGIC.getId(), new CriticalHitParticle__MagicFactory());
-        this.register(ParticleType.SMOKE_NORMAL.getId(), new SmokeParticle__Factory());
-        this.register(ParticleType.SMOKE_LARGE.getId(), new LargeSmokeParticle__Factory());
-        this.register(ParticleType.SPELL.getId(), new SpellParticle__Factory());
-        this.register(ParticleType.SPELL_INSTANT.getId(), new SpellParticle__InstantFactory());
-        this.register(ParticleType.SPELL_MOB.getId(), new SpellParticle__MobFactory());
-        this.register(ParticleType.SPELL_MOB_AMBIENT.getId(), new SpellParticle__MobAmbientFactory());
-        this.register(ParticleType.SPELL_WITCH.getId(), new SpellParticle__WitchFactory());
-        this.register(ParticleType.DRIP_WATER.getId(), new LiquidDripParticle__WaterFactory());
-        this.register(ParticleType.DRIP_LAVA.getId(), new LiquidDripParticle__LavaFactory());
-        this.register(ParticleType.VILLAGER_ANGRY.getId(), new EmotionParticle__AngryFactory());
-        this.register(ParticleType.VILLAGER_HAPPY.getId(), new DepthSuspendParticle__HappyFactory());
-        this.register(ParticleType.TOWN_AURA.getId(), new DepthSuspendParticle__Factory());
-        this.register(ParticleType.NOTE.getId(), new NoteParticle__Factory());
-        this.register(ParticleType.PORTAL.getId(), new PortalParticle__Factory());
-        this.register(ParticleType.ENCHANTMENT_TABLE.getId(), new EnchantingParticle__Factory());
-        this.register(ParticleType.FLAME.getId(), new FlameParticle__Factory());
-        this.register(ParticleType.LAVA.getId(), new LavaParticle__Factory());
-        this.register(ParticleType.FOOTSTEP.getId(), new FootstepParticle__Factory());
-        this.register(ParticleType.CLOUD.getId(), new CloudParticle__Factory());
-        this.register(ParticleType.REDSTONE.getId(), new RedstoneParticle__Factory());
-        this.register(ParticleType.SNOWBALL.getId(), new ItemParticle__SnowballFactory());
-        this.register(ParticleType.SNOW_SHOVEL.getId(), new SnowShovelParticle__Factory());
-        this.register(ParticleType.SLIME.getId(), new ItemParticle__SlimeBallFactory());
-        this.register(ParticleType.HEART.getId(), new EmotionParticle__Factory());
-        this.register(ParticleType.BARRIER.getId(), new BarrierParticle__Factory());
-        this.register(ParticleType.ITEM_CRACK.getId(), new ItemParticle__Factory());
-        this.register(ParticleType.BLOCK_CRACK.getId(), new BlockParticle__Factory());
-        this.register(ParticleType.BLOCK_DUST.getId(), new BlockDustParticle__Factory());
-        this.register(ParticleType.EXPLOSION_HUGE.getId(), new HugeExplosionParticle__Factory());
-        this.register(ParticleType.EXPLOSION_LARGE.getId(), new LargeExplosionParticle__Factory());
-        this.register(ParticleType.FIREWORKS_SPARK.getId(), new FireworksParticles__Factory());
-        this.register(ParticleType.MOB_APPEARANCE.getId(), new MobAppearanceParticle__Factory());
+        this.register(ParticleType.EXPLOSION_NORMAL.getId(), new ExplosionParticle.Factory());
+        this.register(ParticleType.WATER_BUBBLE.getId(), new WaterBubbleParticle.Factory());
+        this.register(ParticleType.WATER_SPLASH.getId(), new WaterSplashParticle.Factory());
+        this.register(ParticleType.WATER_WAKE.getId(), new WakeParticle.Factory());
+        this.register(ParticleType.WATER_DROP.getId(), new RainSplashParticle.Factory());
+        this.register(ParticleType.SUSPENDED.getId(), new SuspendedParticle.Factory());
+        this.register(ParticleType.SUSPENDED_DEPTH.getId(), new DepthSuspendParticle.Factory());
+        this.register(ParticleType.CRIT.getId(), new CriticalHitParticle.Factory());
+        this.register(ParticleType.CRIT_MAGIC.getId(), new CriticalHitParticle.MagicFactory());
+        this.register(ParticleType.SMOKE_NORMAL.getId(), new SmokeParticle.Factory());
+        this.register(ParticleType.SMOKE_LARGE.getId(), new LargeSmokeParticle.Factory());
+        this.register(ParticleType.SPELL.getId(), new SpellParticle.Factory());
+        this.register(ParticleType.SPELL_INSTANT.getId(), new SpellParticle.InstantFactory());
+        this.register(ParticleType.SPELL_MOB.getId(), new SpellParticle.MobFactory());
+        this.register(ParticleType.SPELL_MOB_AMBIENT.getId(), new SpellParticle.MobAmbientFactory());
+        this.register(ParticleType.SPELL_WITCH.getId(), new SpellParticle.WitchFactory());
+        this.register(ParticleType.DRIP_WATER.getId(), new LiquidDripParticle.WaterFactory());
+        this.register(ParticleType.DRIP_LAVA.getId(), new LiquidDripParticle.LavaFactory());
+        this.register(ParticleType.VILLAGER_ANGRY.getId(), new EmotionParticle.AngryFactory());
+        this.register(ParticleType.VILLAGER_HAPPY.getId(), new DepthSuspendParticle.HappyFactory());
+        this.register(ParticleType.TOWN_AURA.getId(), new DepthSuspendParticle.Factory());
+        this.register(ParticleType.NOTE.getId(), new NoteParticle.Factory());
+        this.register(ParticleType.PORTAL.getId(), new PortalParticle.Factory());
+        this.register(ParticleType.ENCHANTMENT_TABLE.getId(), new EnchantingParticle.Factory());
+        this.register(ParticleType.FLAME.getId(), new FlameParticle.Factory());
+        this.register(ParticleType.LAVA.getId(), new LavaParticle.Factory());
+        this.register(ParticleType.FOOTSTEP.getId(), new FootstepParticle.Factory());
+        this.register(ParticleType.CLOUD.getId(), new CloudParticle.Factory());
+        this.register(ParticleType.REDSTONE.getId(), new RedstoneParticle.Factory());
+        this.register(ParticleType.SNOWBALL.getId(), new ItemParticle.SnowballFactory());
+        this.register(ParticleType.SNOW_SHOVEL.getId(), new SnowShovelParticle.Factory());
+        this.register(ParticleType.SLIME.getId(), new ItemParticle.SlimeBallFactory());
+        this.register(ParticleType.HEART.getId(), new EmotionParticle.Factory());
+        this.register(ParticleType.BARRIER.getId(), new BarrierParticle.Factory());
+        this.register(ParticleType.ITEM_CRACK.getId(), new ItemParticle.Factory());
+        this.register(ParticleType.BLOCK_CRACK.getId(), new BlockParticle.Factory());
+        this.register(ParticleType.BLOCK_DUST.getId(), new BlockDustParticle.Factory());
+        this.register(ParticleType.EXPLOSION_HUGE.getId(), new HugeExplosionParticle.Factory());
+        this.register(ParticleType.EXPLOSION_LARGE.getId(), new LargeExplosionParticle.Factory());
+        this.register(ParticleType.FIREWORKS_SPARK.getId(), new FireworksParticles.Factory());
+        this.register(ParticleType.MOB_APPEARANCE.getId(), new MobAppearanceParticle.Factory());
     }
 
-    public void register(int var1, ParticleFactory var2) {
-        this.factories.put(var1, var2);
+    public void register(int i, ParticleFactory particleFactory) {
+        this.factories.put(i, particleFactory);
     }
 
-    public void addEmitter(Entity var1, ParticleType var2) {
-        this.emitters.add(new EmitterParticle(this.world, var1, var2));
+    public void addEmitter(Entity entity, ParticleType particleType) {
+        this.emitters.add(new EmitterParticle(this.world, entity, particleType));
     }
 
-    public Particle addParticle(int var1, double var2, double var4, double var6, double var8, double var10, double var12, int... var14) {
-        ParticleFactory var15 = (ParticleFactory)this.factories.get(var1);
-        if (var15 != null) {
-            Particle var16 = var15.create(var1, this.world, var2, var4, var6, var8, var10, var12, var14);
-            if (var16 != null) {
-                this.add(var16);
-                return var16;
+    public Particle addParticle(int i, double d, double e, double f, double g, double h, double j, int... is) {
+        ParticleFactory particleFactory = this.factories.get(i);
+        if (particleFactory != null) {
+            Particle particle = particleFactory.create(i, this.world, d, e, f, g, h, j, is);
+            if (particle != null) {
+                this.add(particle);
+                return particle;
             }
         }
 
         return null;
     }
 
-    public void add(Particle var1) {
-        int var2 = var1.getAtlasType();
-        int var3 = var1.getAlpha() != 1.0F ? 0 : 1;
-        if (this.particles[var2][var3].size() >= 4000) {
-            this.particles[var2][var3].remove(0);
+    public void add(Particle particle) {
+        int i = particle.getAtlasType();
+        int j = particle.getAlpha() != 1.0F ? 0 : 1;
+        if (this.particles[i][j].size() >= 4000) {
+            this.particles[i][j].remove(0);
         }
 
-        this.particles[var2][var3].add(var1);
+        this.particles[i][j].add(particle);
     }
 
     public void tick() {
-        for (int var1 = 0; var1 < 4; var1++) {
-            this.tickParticles(var1);
+        for (int i = 0; i < 4; i++) {
+            this.tickParticles(i);
         }
 
-        ArrayList var4 = Lists.newArrayList();
+        List<EmitterParticle> list = Lists.newArrayList();
 
-        for (EmitterParticle var3 : this.emitters) {
-            var3.tick();
-            if (var3.removed) {
-                var4.add(var3);
+        for (EmitterParticle emitterParticle : this.emitters) {
+            emitterParticle.tick();
+            if (emitterParticle.removed) {
+                list.add(emitterParticle);
             }
         }
 
-        this.emitters.removeAll(var4);
+        this.emitters.removeAll(list);
     }
 
-    private void tickParticles(int var1) {
-        for (int var2 = 0; var2 < 2; var2++) {
-            this.tickParticles(this.particles[var1][var2]);
+    private void tickParticles(int i) {
+        for (int j = 0; j < 2; j++) {
+            this.tickParticles(this.particles[i][j]);
         }
     }
 
-    private void tickParticles(List var1) {
-        ArrayList var2 = Lists.newArrayList();
+    private void tickParticles(List<Particle> list) {
+        List<Particle> list2 = Lists.newArrayList();
 
-        for (int var3 = 0; var3 < var1.size(); var3++) {
-            Particle var4 = (Particle)var1.get(var3);
-            this.tickParticle(var4);
-            if (var4.removed) {
-                var2.add(var4);
+        for (int i = 0; i < list.size(); i++) {
+            Particle particle = list.get(i);
+            this.tickParticle(particle);
+            if (particle.removed) {
+                list2.add(particle);
             }
         }
 
-        var1.removeAll(var2);
+        list.removeAll(list2);
     }
 
-    private void tickParticle(Particle var1) {
+    private void tickParticle(final Particle particle) {
         try {
-            var1.tick();
-        } catch (Throwable var6) {
-            CrashReport var3 = CrashReport.of(var6, "Ticking Particle");
-            CrashReportCategory var4 = var3.addCategory("Particle being ticked");
-            int var5 = var1.getAtlasType();
-            var4.add("Particle", new ParticleManager__1668053(this, var1));
-            var4.add("Particle Type", new ParticleManager__5297362(this, var5));
-            throw new CrashException(var3);
+            particle.tick();
+        } catch (Throwable throwable) {
+            CrashReport crashReport = CrashReport.of(throwable, "Ticking Particle");
+            CrashReportCategory crashReportCategory = crashReport.addCategory("Particle being ticked");
+            final int i = particle.getAtlasType();
+            crashReportCategory.add("Particle", new Callable<String>() {
+                public String call() throws Exception {
+                    return particle.toString();
+                }
+            });
+            crashReportCategory.add("Particle Type", new Callable<String>() {
+                public String call() throws Exception {
+                    if (i == 0) {
+                        return "MISC_TEXTURE";
+                    } else if (i == 1) {
+                        return "TERRAIN_TEXTURE";
+                    } else {
+                        return i == 3 ? "ENTITY_PARTICLE_TEXTURE" : "Unknown - " + i;
+                    }
+                }
+            });
+            throw new CrashException(crashReport);
         }
     }
 
-    public void render(Entity var1, float var2) {
-        float var3 = Camera.dx();
-        float var4 = Camera.dz();
-        float var5 = Camera.forwards();
-        float var6 = Camera.sideways();
-        float var7 = Camera.dy();
-        Particle.lerpCameraX = var1.prevX + (var1.x - var1.prevX) * var2;
-        Particle.lerpCameraY = var1.prevY + (var1.y - var1.prevY) * var2;
-        Particle.lerpCameraZ = var1.prevZ + (var1.z - var1.prevZ) * var2;
+    public void render(Entity entity, float f) {
+        float g = Camera.dx();
+        float h = Camera.dz();
+        float i = Camera.forwards();
+        float j = Camera.sideways();
+        float k = Camera.dy();
+        Particle.lerpCameraX = entity.prevX + (entity.x - entity.prevX) * f;
+        Particle.lerpCameraY = entity.prevY + (entity.y - entity.prevY) * f;
+        Particle.lerpCameraZ = entity.prevZ + (entity.z - entity.prevZ) * f;
         GlStateManager.enableBlend();
         GlStateManager.blendFunc(770, 771);
         GlStateManager.alphaFunc(516, 0.003921569F);
 
-        for (int var8 = 0; var8 < 3; var8++) {
-            for (int var9 = 0; var9 < 2; var9++) {
-                if (!this.particles[var8][var9].isEmpty()) {
-                    switch (var9) {
+        for (int l = 0; l < 3; l++) {
+            for (int m = 0; m < 2; m++) {
+                if (!this.particles[l][m].isEmpty()) {
+                    switch (m) {
                         case 0:
                             GlStateManager.depthMask(false);
                             break;
@@ -246,7 +250,7 @@ public class ParticleManager {
                             GlStateManager.depthMask(true);
                     }
 
-                    switch (var8) {
+                    switch (l) {
                         case 0:
                         default:
                             this.textureManager.bind(PARTICLES_LOCATION);
@@ -256,27 +260,40 @@ public class ParticleManager {
                     }
 
                     GlStateManager.color4f(1.0F, 1.0F, 1.0F, 1.0F);
-                    Tesselator var10 = Tesselator.getInstance();
-                    BufferBuilder var11 = var10.getBuffer();
-                    var11.begin();
+                    Tesselator tesselator = Tesselator.getInstance();
+                    BufferBuilder bufferBuilder = tesselator.getBuffer();
+                    bufferBuilder.begin(7, DefaultVertexFormat.PARTICLE);
 
-                    for (int var12 = 0; var12 < this.particles[var8][var9].size(); var12++) {
-                        Particle var13 = (Particle)this.particles[var8][var9].get(var12);
-                        var11.brightness(var13.getLightLevel(var2));
+                    for (int n = 0; n < this.particles[l][m].size(); n++) {
+                        final Particle particle = this.particles[l][m].get(n);
 
                         try {
-                            var13.render(var11, var1, var2, var3, var7, var4, var5, var6);
-                        } catch (Throwable var18) {
-                            CrashReport var15 = CrashReport.of(var18, "Rendering Particle");
-                            CrashReportCategory var16 = var15.addCategory("Particle being rendered");
-                            int var17 = var8;
-                            var16.add("Particle", new ParticleManager__6897118(this, var13));
-                            var16.add("Particle Type", new ParticleManager__6340567(this, var17));
-                            throw new CrashException(var15);
+                            particle.render(bufferBuilder, entity, f, g, k, h, i, j);
+                        } catch (Throwable throwable) {
+                            CrashReport crashReport = CrashReport.of(throwable, "Rendering Particle");
+                            CrashReportCategory crashReportCategory = crashReport.addCategory("Particle being rendered");
+                            final int o = l;
+                            crashReportCategory.add("Particle", new Callable<String>() {
+                                public String call() throws Exception {
+                                    return particle.toString();
+                                }
+                            });
+                            crashReportCategory.add("Particle Type", new Callable<String>() {
+                                public String call() throws Exception {
+                                    if (o == 0) {
+                                        return "MISC_TEXTURE";
+                                    } else if (o == 1) {
+                                        return "TERRAIN_TEXTURE";
+                                    } else {
+                                        return o == 3 ? "ENTITY_PARTICLE_TEXTURE" : "Unknown - " + o;
+                                    }
+                                }
+                            });
+                            throw new CrashException(crashReport);
                         }
                     }
 
-                    var10.end();
+                    tesselator.end();
                 }
             }
         }
@@ -286,57 +303,54 @@ public class ParticleManager {
         GlStateManager.alphaFunc(516, 0.1F);
     }
 
-    public void renderLit(Entity var1, float var2) {
-        float var3 = (float) (Math.PI / 180.0);
-        float var4 = MathHelper.cos(var1.yaw * (float) (Math.PI / 180.0));
-        float var5 = MathHelper.sin(var1.yaw * (float) (Math.PI / 180.0));
-        float var6 = -var5 * MathHelper.sin(var1.pitch * (float) (Math.PI / 180.0));
-        float var7 = var4 * MathHelper.sin(var1.pitch * (float) (Math.PI / 180.0));
-        float var8 = MathHelper.cos(var1.pitch * (float) (Math.PI / 180.0));
+    public void renderLit(Entity entity, float f) {
+        float g = (float) (Math.PI / 180.0);
+        float h = MathHelper.cos(entity.yaw * (float) (Math.PI / 180.0));
+        float i = MathHelper.sin(entity.yaw * (float) (Math.PI / 180.0));
+        float j = -i * MathHelper.sin(entity.pitch * (float) (Math.PI / 180.0));
+        float k = h * MathHelper.sin(entity.pitch * (float) (Math.PI / 180.0));
+        float l = MathHelper.cos(entity.pitch * (float) (Math.PI / 180.0));
 
-        for (int var9 = 0; var9 < 2; var9++) {
-            List var10 = this.particles[3][var9];
-            if (!var10.isEmpty()) {
-                Tesselator var11 = Tesselator.getInstance();
-                BufferBuilder var12 = var11.getBuffer();
+        for (int m = 0; m < 2; m++) {
+            List<Particle> list = this.particles[3][m];
+            if (!list.isEmpty()) {
+                Tesselator tesselator = Tesselator.getInstance();
+                BufferBuilder bufferBuilder = tesselator.getBuffer();
 
-                for (int var13 = 0; var13 < var10.size(); var13++) {
-                    Particle var14 = (Particle)var10.get(var13);
-                    var12.brightness(var14.getLightLevel(var2));
-                    var14.render(var12, var1, var2, var4, var8, var5, var6, var7);
+                for (int n = 0; n < list.size(); n++) {
+                    Particle particle = list.get(n);
+                    particle.render(bufferBuilder, entity, f, h, l, i, j, k);
                 }
             }
         }
     }
 
-    public void setWorld(World var1) {
-        this.world = var1;
+    public void setWorld(World world) {
+        this.world = world;
 
-        for (int var2 = 0; var2 < 4; var2++) {
-            for (int var3 = 0; var3 < 2; var3++) {
-                this.particles[var2][var3].clear();
+        for (int i = 0; i < 4; i++) {
+            for (int j = 0; j < 2; j++) {
+                this.particles[i][j].clear();
             }
         }
 
         this.emitters.clear();
     }
 
-    public void addBlockMiningParticles(BlockPos var1, BlockState var2) {
-        if (var2.getBlock().getMaterial() != Material.AIR) {
-            var2 = var2.getBlock().resolveVirtualProperties(var2, this.world, var1);
-            byte var3 = 4;
+    public void addBlockMiningParticles(BlockPos blockPos, BlockState blockState) {
+        if (blockState.getBlock().getMaterial() != Material.AIR) {
+            blockState = blockState.getBlock().resolveVirtualProperties(blockState, this.world, blockPos);
+            int i = 4;
 
-            for (int var4 = 0; var4 < var3; var4++) {
-                for (int var5 = 0; var5 < var3; var5++) {
-                    for (int var6 = 0; var6 < var3; var6++) {
-                        double var7 = var1.getX() + (var4 + 0.5) / var3;
-                        double var9 = var1.getY() + (var5 + 0.5) / var3;
-                        double var11 = var1.getZ() + (var6 + 0.5) / var3;
+            for (int j = 0; j < i; j++) {
+                for (int k = 0; k < i; k++) {
+                    for (int l = 0; l < i; l++) {
+                        double d = blockPos.getX() + (j + 0.5) / i;
+                        double e = blockPos.getY() + (k + 0.5) / i;
+                        double f = blockPos.getZ() + (l + 0.5) / i;
                         this.add(
-                            new BlockParticle(
-                                    this.world, var7, var9, var11, var7 - var1.getX() - 0.5, var9 - var1.getY() - 0.5, var11 - var1.getZ() - 0.5, var2
-                                )
-                                .init(var1)
+                            new BlockParticle(this.world, d, e, f, d - blockPos.getX() - 0.5, e - blockPos.getY() - 0.5, f - blockPos.getZ() - 0.5, blockState)
+                                .init(blockPos)
                         );
                     }
                 }
@@ -344,72 +358,72 @@ public class ParticleManager {
         }
     }
 
-    public void addBlockMiningParticles(BlockPos var1, Direction var2) {
-        BlockState var3 = this.world.getBlockState(var1);
-        Block var4 = var3.getBlock();
-        if (var4.getRenderType() != -1) {
-            int var5 = var1.getX();
-            int var6 = var1.getY();
-            int var7 = var1.getZ();
-            float var8 = 0.1F;
-            double var9 = var5 + this.random.nextDouble() * (var4.getMaxX() - var4.getMinX() - var8 * 2.0F) + var8 + var4.getMinX();
-            double var11 = var6 + this.random.nextDouble() * (var4.getMaxY() - var4.getMinY() - var8 * 2.0F) + var8 + var4.getMinY();
-            double var13 = var7 + this.random.nextDouble() * (var4.getMaxZ() - var4.getMinZ() - var8 * 2.0F) + var8 + var4.getMinZ();
-            if (var2 == Direction.DOWN) {
-                var11 = var6 + var4.getMinY() - var8;
+    public void addBlockMiningParticles(BlockPos blockPos, Direction direction) {
+        BlockState blockState = this.world.getBlockState(blockPos);
+        Block block = blockState.getBlock();
+        if (block.getRenderType() != -1) {
+            int i = blockPos.getX();
+            int j = blockPos.getY();
+            int k = blockPos.getZ();
+            float f = 0.1F;
+            double d = i + this.random.nextDouble() * (block.getMaxX() - block.getMinX() - f * 2.0F) + f + block.getMinX();
+            double e = j + this.random.nextDouble() * (block.getMaxY() - block.getMinY() - f * 2.0F) + f + block.getMinY();
+            double g = k + this.random.nextDouble() * (block.getMaxZ() - block.getMinZ() - f * 2.0F) + f + block.getMinZ();
+            if (direction == Direction.DOWN) {
+                e = j + block.getMinY() - f;
             }
 
-            if (var2 == Direction.UP) {
-                var11 = var6 + var4.getMaxY() + var8;
+            if (direction == Direction.UP) {
+                e = j + block.getMaxY() + f;
             }
 
-            if (var2 == Direction.NORTH) {
-                var13 = var7 + var4.getMinZ() - var8;
+            if (direction == Direction.NORTH) {
+                g = k + block.getMinZ() - f;
             }
 
-            if (var2 == Direction.SOUTH) {
-                var13 = var7 + var4.getMaxZ() + var8;
+            if (direction == Direction.SOUTH) {
+                g = k + block.getMaxZ() + f;
             }
 
-            if (var2 == Direction.WEST) {
-                var9 = var5 + var4.getMinX() - var8;
+            if (direction == Direction.WEST) {
+                d = i + block.getMinX() - f;
             }
 
-            if (var2 == Direction.EAST) {
-                var9 = var5 + var4.getMaxX() + var8;
+            if (direction == Direction.EAST) {
+                d = i + block.getMaxX() + f;
             }
 
-            this.add(new BlockParticle(this.world, var9, var11, var13, 0.0, 0.0, 0.0, var3).init(var1).multiplyVelocity(0.2F).multiplySize(0.6F));
+            this.add(new BlockParticle(this.world, d, e, g, 0.0, 0.0, 0.0, blockState).init(blockPos).multiplyVelocity(0.2F).multiplySize(0.6F));
         }
     }
 
-    public void setTranslucent(Particle var1) {
-        this.changeLayer(var1, 1, 0);
+    public void setTranslucent(Particle particle) {
+        this.changeLayer(particle, 1, 0);
     }
 
-    public void setOpaque(Particle var1) {
-        this.changeLayer(var1, 0, 1);
+    public void setOpaque(Particle particle) {
+        this.changeLayer(particle, 0, 1);
     }
 
-    private void changeLayer(Particle var1, int var2, int var3) {
-        for (int var4 = 0; var4 < 4; var4++) {
-            if (this.particles[var4][var2].contains(var1)) {
-                this.particles[var4][var2].remove(var1);
-                this.particles[var4][var3].add(var1);
+    private void changeLayer(Particle particle, int i, int j) {
+        for (int k = 0; k < 4; k++) {
+            if (this.particles[k][i].contains(particle)) {
+                this.particles[k][i].remove(particle);
+                this.particles[k][j].add(particle);
             }
         }
     }
 
     public String getDebugInfo() {
-        int var1 = 0;
+        int i = 0;
 
-        for (int var2 = 0; var2 < 4; var2++) {
-            for (int var3 = 0; var3 < 2; var3++) {
-                var1 += this.particles[var2][var3].size();
+        for (int j = 0; j < 4; j++) {
+            for (int k = 0; k < 2; k++) {
+                i += this.particles[j][k].size();
             }
         }
 
-        return "" + var1;
+        return "" + i;
     }
 }
 

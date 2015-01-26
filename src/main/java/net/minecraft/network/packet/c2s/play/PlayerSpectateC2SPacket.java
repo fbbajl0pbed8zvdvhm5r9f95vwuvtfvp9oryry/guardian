@@ -1,5 +1,6 @@
 package net.minecraft.network.packet.c2s.play;
 
+import java.io.IOException;
 import java.util.UUID;
 import net.minecraft.entity.Entity;
 import net.minecraft.network.PacketByteBuf;
@@ -7,32 +8,32 @@ import net.minecraft.network.packet.Packet;
 import net.minecraft.server.network.handler.ServerPlayPacketHandler;
 import net.minecraft.server.world.ServerWorld;
 
-public class PlayerSpectateC2SPacket implements Packet {
+public class PlayerSpectateC2SPacket implements Packet<ServerPlayPacketHandler> {
     private UUID targetUuid;
 
     public PlayerSpectateC2SPacket() {
     }
 
-    public PlayerSpectateC2SPacket(UUID var1) {
-        this.targetUuid = var1;
+    public PlayerSpectateC2SPacket(UUID uUID) {
+        this.targetUuid = uUID;
     }
 
     @Override
-    public void read(PacketByteBuf var1) {
-        this.targetUuid = var1.readUuid();
+    public void read(PacketByteBuf packetByteBuf) throws IOException {
+        this.targetUuid = packetByteBuf.readUuid();
     }
 
     @Override
-    public void write(PacketByteBuf var1) {
-        var1.writeUuid(this.targetUuid);
+    public void write(PacketByteBuf packetByteBuf) throws IOException {
+        packetByteBuf.writeUuid(this.targetUuid);
     }
 
-    public void handle(ServerPlayPacketHandler var1) {
-        var1.handlePlayerSpectate(this);
+    public void handle(ServerPlayPacketHandler serverPlayPacketHandler) {
+        serverPlayPacketHandler.handlePlayerSpectate(this);
     }
 
-    public Entity getSpectateTarget(ServerWorld var1) {
-        return var1.getEntity(this.targetUuid);
+    public Entity getSpectateTarget(ServerWorld serverWorld) {
+        return serverWorld.getEntity(this.targetUuid);
     }
 }
 

@@ -7,13 +7,17 @@ import com.google.common.util.concurrent.ThreadFactoryBuilder;
 import java.io.BufferedReader;
 import java.io.DataOutputStream;
 import java.io.File;
+import java.io.FileOutputStream;
 import java.io.IOException;
+import java.io.InputStream;
 import java.io.InputStreamReader;
+import java.io.OutputStream;
 import java.io.UnsupportedEncodingException;
 import java.net.HttpURLConnection;
 import java.net.Proxy;
 import java.net.ServerSocket;
 import java.net.URL;
+import java.net.URLConnection;
 import java.net.URLEncoder;
 import java.util.Map;
 import java.util.Map.Entry;
@@ -22,6 +26,8 @@ import java.util.concurrent.atomic.AtomicInteger;
 import net.fabricmc.api.EnvType;
 import net.fabricmc.api.Environment;
 import net.minecraft.server.MinecraftServer;
+import org.apache.commons.io.FileUtils;
+import org.apache.commons.io.IOUtils;
 import org.apache.logging.log4j.LogManager;
 import org.apache.logging.log4j.Logger;
 
@@ -32,71 +38,71 @@ public class HttpUtil {
     private static final AtomicInteger downloadThreadCounter = new AtomicInteger(0);
     private static final Logger LOGGER = LogManager.getLogger();
 
-    public static String buildString(Map var0) {
-        StringBuilder var1 = new StringBuilder();
+    public static String buildString(Map<String, Object> map) {
+        StringBuilder stringBuilder = new StringBuilder();
 
-        for (Entry var3 : var0.entrySet()) {
-            if (var1.length() > 0) {
-                var1.append('&');
+        for (Entry<String, Object> entry : map.entrySet()) {
+            if (stringBuilder.length() > 0) {
+                stringBuilder.append('&');
             }
 
             try {
-                var1.append(URLEncoder.encode((String)var3.getKey(), "UTF-8"));
-            } catch (UnsupportedEncodingException var6) {
-                var6.printStackTrace();
+                stringBuilder.append(URLEncoder.encode(entry.getKey(), "UTF-8"));
+            } catch (UnsupportedEncodingException unsupportedEncodingException) {
+                unsupportedEncodingException.printStackTrace();
             }
 
-            if (var3.getValue() != null) {
-                var1.append('=');
+            if (entry.getValue() != null) {
+                stringBuilder.append('=');
 
                 try {
-                    var1.append(URLEncoder.encode(var3.getValue().toString(), "UTF-8"));
-                } catch (UnsupportedEncodingException var5) {
-                    var5.printStackTrace();
+                    stringBuilder.append(URLEncoder.encode(entry.getValue().toString(), "UTF-8"));
+                } catch (UnsupportedEncodingException unsupportedEncodingException2) {
+                    unsupportedEncodingException2.printStackTrace();
                 }
             }
         }
 
-        return var1.toString();
+        return stringBuilder.toString();
     }
 
-    public static String post(URL var0, Map var1, boolean var2) {
-        return post(var0, buildString(var1), var2);
+    public static String post(URL uRL, Map<String, Object> map, boolean bl) {
+        return post(uRL, buildString(map), bl);
     }
 
-    private static String post(URL var0, String var1, boolean var2) {
+    private static String post(URL uRL, String string, boolean bl) {
         try {
-            Proxy var3 = MinecraftServer.getInstance() == null ? null : MinecraftServer.getInstance().getProxy();
-            if (var3 == null) {
-                var3 = Proxy.NO_PROXY;
+            Proxy proxy = MinecraftServer.getInstance() == null ? null : MinecraftServer.getInstance().getProxy();
+            if (proxy == null) {
+                proxy = Proxy.NO_PROXY;
             }
 
-            HttpURLConnection var4 = (HttpURLConnection)var0.openConnection(var3);
-            var4.setRequestMethod("POST");
-            var4.setRequestProperty("Content-Type", "application/x-www-form-urlencoded");
-            var4.setRequestProperty("Content-Length", "" + var1.getBytes().length);
-            var4.setRequestProperty("Content-Language", "en-US");
-            var4.setUseCaches(false);
-            var4.setDoInput(true);
-            var4.setDoOutput(true);
-            DataOutputStream var5 = new DataOutputStream(var4.getOutputStream());
-            var5.writeBytes(var1);
-            var5.flush();
-            var5.close();
-            BufferedReader var6 = new BufferedReader(new InputStreamReader(var4.getInputStream()));
-            StringBuffer var8 = new StringBuffer();
+            HttpURLConnection httpURLConnection = (HttpURLConnection)uRL.openConnection(proxy);
+            httpURLConnection.setRequestMethod("POST");
+            httpURLConnection.setRequestProperty("Content-Type", "application/x-www-form-urlencoded");
+            httpURLConnection.setRequestProperty("Content-Length", "" + string.getBytes().length);
+            httpURLConnection.setRequestProperty("Content-Language", "en-US");
+            httpURLConnection.setUseCaches(false);
+            httpURLConnection.setDoInput(true);
+            httpURLConnection.setDoOutput(true);
+            DataOutputStream dataOutputStream = new DataOutputStream(httpURLConnection.getOutputStream());
+            dataOutputStream.writeBytes(string);
+            dataOutputStream.flush();
+            dataOutputStream.close();
+            BufferedReader bufferedReader = new BufferedReader(new InputStreamReader(httpURLConnection.getInputStream()));
+            StringBuffer stringBuffer = new StringBuffer();
 
-            String var7;
-            while ((var7 = var6.readLine()) != null) {
-                var8.append(var7);
-                var8.append('\r');
+            String string2;
+            while ((string2 = bufferedReader.readLine()) != null) {
+                stringBuffer.append(string2);
+                stringBuffer.append('\r');
             }
 
-            var6.close();
-            return var8.toString();
-        } catch (Exception var9) {
-            if (!var2) {
-                LOGGER.error("Could not post to " + var0, var9);
+            bufferedReader.close();
+            return stringBuffer.toString();
+        } catch (Exception exception) {
+            if (!bl) {
+                LOGGER.error("Could not post to " + uRL, exception);
             }
 
             return "";
@@ -104,45 +110,135 @@ public class HttpUtil {
     }
 
     @Environment(EnvType.CLIENT)
-    public static ListenableFuture downloadServerResourcePack(File var0, String var1, Map var2, int var3, ProgressListener var4, Proxy var5) {
-        return DOWNLOAD_THREAD_FACTORY.submit(new HttpUtil__1012733(var4, var1, var5, var2, var0, var3));
+    public static ListenableFuture<Object> downloadServerResourcePack(
+        final File file, final String string, final Map<String, String> map, final int i, final ProgressListener progressListener, final Proxy proxy
+    ) {
+        return (ListenableFuture<Object>)DOWNLOAD_THREAD_FACTORY.submit(new Runnable() {
+            @Override
+            public void run() {
+                InputStream inputStream = null;
+                OutputStream outputStream = null;
+                if (progressListener != null) {
+                    progressListener.updateTitle("Downloading Resource Pack");
+                    progressListener.progressStage("Making Request...");
+                }
+
+                try {
+                    try {
+                        byte[] bs = new byte[4096];
+                        URL uRL = new URL(string);
+                        URLConnection uRLConnection = uRL.openConnection(proxy);
+                        float f = 0.0F;
+                        float g = map.entrySet().size();
+
+                        for (Entry<String, String> entry : map.entrySet()) {
+                            uRLConnection.setRequestProperty(entry.getKey(), entry.getValue());
+                            if (progressListener != null) {
+                                progressListener.progressStagePercentage((int)(++f / g * 100.0F));
+                            }
+                        }
+
+                        inputStream = uRLConnection.getInputStream();
+                        g = uRLConnection.getContentLength();
+                        int ix = uRLConnection.getContentLength();
+                        if (progressListener != null) {
+                            progressListener.progressStage(String.format("Downloading file (%.2f MB)...", g / 1000.0F / 1000.0F));
+                        }
+
+                        if (file.exists()) {
+                            long l = file.length();
+                            if (l == ix) {
+                                if (progressListener != null) {
+                                    progressListener.setDone();
+                                }
+
+                                return;
+                            }
+
+                            HttpUtil.LOGGER.warn("Deleting " + file + " as it does not match what we currently have (" + ix + " vs our " + l + ").");
+                            FileUtils.deleteQuietly(file);
+                        } else if (file.getParentFile() != null) {
+                            file.getParentFile().mkdirs();
+                        }
+
+                        outputStream = new DataOutputStream(new FileOutputStream(file));
+                        if (i > 0 && g > i) {
+                            if (progressListener != null) {
+                                progressListener.setDone();
+                            }
+
+                            throw new IOException("Filesize is bigger than maximum allowed (file is " + f + ", limit is " + i + ")");
+                        }
+
+                        int j = 0;
+
+                        while ((j = inputStream.read(bs)) >= 0) {
+                            f += j;
+                            if (progressListener != null) {
+                                progressListener.progressStagePercentage((int)(f / g * 100.0F));
+                            }
+
+                            if (i > 0 && f > i) {
+                                if (progressListener != null) {
+                                    progressListener.setDone();
+                                }
+
+                                throw new IOException("Filesize was bigger than maximum allowed (got >= " + f + ", limit was " + i + ")");
+                            }
+
+                            outputStream.write(bs, 0, j);
+                        }
+
+                        if (progressListener != null) {
+                            progressListener.setDone();
+                            return;
+                        }
+                    } catch (Throwable throwable) {
+                        throwable.printStackTrace();
+                    }
+                } finally {
+                    IOUtils.closeQuietly(inputStream);
+                    IOUtils.closeQuietly(outputStream);
+                }
+            }
+        });
     }
 
     @Environment(EnvType.CLIENT)
-    public static int getLocalPort() {
-        ServerSocket var0 = null;
-        int var1 = -1;
+    public static int getLocalPort() throws IOException {
+        ServerSocket serverSocket = null;
+        int i = -1;
 
         try {
-            var0 = new ServerSocket(0);
-            var1 = var0.getLocalPort();
+            serverSocket = new ServerSocket(0);
+            i = serverSocket.getLocalPort();
         } finally {
             try {
-                if (var0 != null) {
-                    var0.close();
+                if (serverSocket != null) {
+                    serverSocket.close();
                 }
             } catch (IOException var8) {
             }
         }
 
-        return var1;
+        return i;
     }
 
     @Environment(EnvType.CLIENT)
-    public static String getUrlContents(URL var0) {
-        HttpURLConnection var1 = (HttpURLConnection)var0.openConnection();
-        var1.setRequestMethod("GET");
-        BufferedReader var2 = new BufferedReader(new InputStreamReader(var1.getInputStream()));
-        StringBuilder var4 = new StringBuilder();
+    public static String getUrlContents(URL uRL) throws IOException {
+        HttpURLConnection httpURLConnection = (HttpURLConnection)uRL.openConnection();
+        httpURLConnection.setRequestMethod("GET");
+        BufferedReader bufferedReader = new BufferedReader(new InputStreamReader(httpURLConnection.getInputStream()));
+        StringBuilder stringBuilder = new StringBuilder();
 
-        String var3;
-        while ((var3 = var2.readLine()) != null) {
-            var4.append(var3);
-            var4.append('\r');
+        String string;
+        while ((string = bufferedReader.readLine()) != null) {
+            stringBuilder.append(string);
+            stringBuilder.append('\r');
         }
 
-        var2.close();
-        return var4.toString();
+        bufferedReader.close();
+        return stringBuilder.toString();
     }
 }
 

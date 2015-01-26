@@ -31,52 +31,52 @@ public class Camera {
     private static float forwards;
     private static float sideways;
 
-    public static void setup(PlayerEntity var0, boolean var1) {
+    public static void setup(PlayerEntity playerEntity, boolean bl) {
         GlStateManager.getFloat(2982, glFloatBuffer1);
         GlStateManager.getFloat(2983, glFloatBuffer2);
         GL11.glGetInteger(2978, glIntBuffer);
-        float var2 = (glIntBuffer.get(0) + glIntBuffer.get(2)) / 2;
-        float var3 = (glIntBuffer.get(1) + glIntBuffer.get(3)) / 2;
-        GLU.gluUnProject(var2, var3, 0.0F, glFloatBuffer1, glFloatBuffer2, glIntBuffer, POSITION_BUFFER);
+        float f = (glIntBuffer.get(0) + glIntBuffer.get(2)) / 2;
+        float g = (glIntBuffer.get(1) + glIntBuffer.get(3)) / 2;
+        GLU.gluUnProject(f, g, 0.0F, glFloatBuffer1, glFloatBuffer2, glIntBuffer, POSITION_BUFFER);
         offset = new Vec3d(POSITION_BUFFER.get(0), POSITION_BUFFER.get(1), POSITION_BUFFER.get(2));
-        int var4 = var1 ? 1 : 0;
-        float var5 = var0.pitch;
-        float var6 = var0.yaw;
-        dx = MathHelper.cos(var6 * (float) Math.PI / 180.0F) * (1 - var4 * 2);
-        dz = MathHelper.sin(var6 * (float) Math.PI / 180.0F) * (1 - var4 * 2);
-        forwards = -dz * MathHelper.sin(var5 * (float) Math.PI / 180.0F) * (1 - var4 * 2);
-        sideways = dx * MathHelper.sin(var5 * (float) Math.PI / 180.0F) * (1 - var4 * 2);
-        dy = MathHelper.cos(var5 * (float) Math.PI / 180.0F);
+        int i = bl ? 1 : 0;
+        float h = playerEntity.pitch;
+        float j = playerEntity.yaw;
+        dx = MathHelper.cos(j * (float) Math.PI / 180.0F) * (1 - i * 2);
+        dz = MathHelper.sin(j * (float) Math.PI / 180.0F) * (1 - i * 2);
+        forwards = -dz * MathHelper.sin(h * (float) Math.PI / 180.0F) * (1 - i * 2);
+        sideways = dx * MathHelper.sin(h * (float) Math.PI / 180.0F) * (1 - i * 2);
+        dy = MathHelper.cos(h * (float) Math.PI / 180.0F);
     }
 
-    public static Vec3d getPos(Entity var0, double var1) {
-        double var3 = var0.lastX + (var0.x - var0.lastX) * var1;
-        double var5 = var0.lastY + (var0.y - var0.lastY) * var1;
-        double var7 = var0.lastZ + (var0.z - var0.lastZ) * var1;
-        double var9 = var3 + offset.x;
-        double var11 = var5 + offset.y;
-        double var13 = var7 + offset.z;
-        return new Vec3d(var9, var11, var13);
+    public static Vec3d getPos(Entity entity, double d) {
+        double e = entity.lastX + (entity.x - entity.lastX) * d;
+        double f = entity.lastY + (entity.y - entity.lastY) * d;
+        double g = entity.lastZ + (entity.z - entity.lastZ) * d;
+        double h = e + offset.x;
+        double i = f + offset.y;
+        double j = g + offset.z;
+        return new Vec3d(h, i, j);
     }
 
-    public static Block getBlockInside(World var0, Entity var1, float var2) {
-        Vec3d var3 = getPos(var1, var2);
-        BlockPos var4 = new BlockPos(var3);
-        BlockState var5 = var0.getBlockState(var4);
-        Block var6 = var5.getBlock();
-        if (var6.getMaterial().isLiquid()) {
-            float var7 = 0.0F;
-            if (var5.getBlock() instanceof LiquidBlock) {
-                var7 = LiquidBlock.getHeightLoss((Integer)var5.get(LiquidBlock.LEVEL)) - 0.11111111F;
+    public static Block getBlockInside(World world, Entity entity, float f) {
+        Vec3d vec3d = getPos(entity, f);
+        BlockPos blockPos = new BlockPos(vec3d);
+        BlockState blockState = world.getBlockState(blockPos);
+        Block block = blockState.getBlock();
+        if (block.getMaterial().isLiquid()) {
+            float g = 0.0F;
+            if (blockState.getBlock() instanceof LiquidBlock) {
+                g = LiquidBlock.getHeightLoss(blockState.get(LiquidBlock.LEVEL)) - 0.11111111F;
             }
 
-            float var8 = var4.getY() + 1 - var7;
-            if (var3.y >= var8) {
-                var6 = var0.getBlockState(var4.up()).getBlock();
+            float h = blockPos.getY() + 1 - g;
+            if (vec3d.y >= h) {
+                block = world.getBlockState(blockPos.up()).getBlock();
             }
         }
 
-        return var6;
+        return block;
     }
 
     public static Vec3d offset() {

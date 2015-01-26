@@ -7,14 +7,14 @@ import net.minecraft.util.math.BlockPos;
 import net.minecraft.world.Difficulty;
 import net.minecraft.world.GameRules;
 import net.minecraft.world.WorldData;
-import net.minecraft.world.WorldSettings__GameMode;
+import net.minecraft.world.WorldSettings;
 import net.minecraft.world.gen.WorldGeneratorType;
 
 public class ReadOnlyWorldData extends WorldData {
     private final WorldData properties;
 
-    public ReadOnlyWorldData(WorldData var1) {
-        this.properties = var1;
+    public ReadOnlyWorldData(WorldData worldData) {
+        this.properties = worldData;
     }
 
     @Override
@@ -23,8 +23,8 @@ public class ReadOnlyWorldData extends WorldData {
     }
 
     @Override
-    public NbtCompound toNbt(NbtCompound var1) {
-        return this.properties.toNbt(var1);
+    public NbtCompound toNbt(NbtCompound nbtCompound) {
+        return this.properties.toNbt(nbtCompound);
     }
 
     @Override
@@ -105,59 +105,59 @@ public class ReadOnlyWorldData extends WorldData {
     }
 
     @Override
-    public WorldSettings__GameMode getDefaultGamemode() {
+    public WorldSettings.GameMode getDefaultGamemode() {
         return this.properties.getDefaultGamemode();
     }
 
     @Environment(EnvType.CLIENT)
     @Override
-    public void setSpawnX(int var1) {
+    public void setSpawnX(int i) {
     }
 
     @Environment(EnvType.CLIENT)
     @Override
-    public void setSpawnY(int var1) {
+    public void setSpawnY(int i) {
     }
 
     @Environment(EnvType.CLIENT)
     @Override
-    public void setSpawnZ(int var1) {
+    public void setSpawnZ(int i) {
     }
 
     @Override
-    public void setTime(long var1) {
+    public void setTime(long l) {
     }
 
     @Override
-    public void setTimeOfDay(long var1) {
+    public void setTimeOfDay(long l) {
     }
 
     @Override
-    public void setSpawnPoint(BlockPos var1) {
+    public void setSpawnPoint(BlockPos blockPos) {
     }
 
     @Override
-    public void setName(String var1) {
+    public void setName(String string) {
     }
 
     @Override
-    public void setVersion(int var1) {
+    public void setVersion(int i) {
     }
 
     @Override
-    public void setThundering(boolean var1) {
+    public void setThundering(boolean bl) {
     }
 
     @Override
-    public void setThunderTime(int var1) {
+    public void setThunderTime(int i) {
     }
 
     @Override
-    public void setRaining(boolean var1) {
+    public void setRaining(boolean bl) {
     }
 
     @Override
-    public void setRainTime(int var1) {
+    public void setRainTime(int i) {
     }
 
     @Override
@@ -176,7 +176,7 @@ public class ReadOnlyWorldData extends WorldData {
     }
 
     @Override
-    public void setGeneratorType(WorldGeneratorType var1) {
+    public void setGeneratorType(WorldGeneratorType worldGeneratorType) {
     }
 
     @Override
@@ -185,7 +185,7 @@ public class ReadOnlyWorldData extends WorldData {
     }
 
     @Override
-    public void setAllowCommands(boolean var1) {
+    public void setAllowCommands(boolean bl) {
     }
 
     @Override
@@ -194,7 +194,7 @@ public class ReadOnlyWorldData extends WorldData {
     }
 
     @Override
-    public void setInitialized(boolean var1) {
+    public void setInitialized(boolean bl) {
     }
 
     @Override
@@ -208,7 +208,7 @@ public class ReadOnlyWorldData extends WorldData {
     }
 
     @Override
-    public void setDifficulty(Difficulty var1) {
+    public void setDifficulty(Difficulty difficulty) {
     }
 
     @Override
@@ -217,7 +217,7 @@ public class ReadOnlyWorldData extends WorldData {
     }
 
     @Override
-    public void setDifficultyLocked(boolean var1) {
+    public void setDifficultyLocked(boolean bl) {
     }
 }
 

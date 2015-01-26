@@ -9,10 +9,10 @@ import net.minecraft.resource.Identifier;
 public class GuardianAttackSoundInstance extends AbstractTickableSoundInstance {
     private final GuardianEntity guardian;
 
-    public GuardianAttackSoundInstance(GuardianEntity var1) {
+    public GuardianAttackSoundInstance(GuardianEntity guardianEntity) {
         super(new Identifier("minecraft:mob.guardian.attack"));
-        this.guardian = var1;
-        this.attenuation = SoundInstance__Attenuation.NONE;
+        this.guardian = guardianEntity;
+        this.attenuation = SoundInstance.Attenuation.NONE;
         this.looping = true;
         this.period = 0;
     }
@@ -23,9 +23,9 @@ public class GuardianAttackSoundInstance extends AbstractTickableSoundInstance {
             this.x = (float)this.guardian.x;
             this.y = (float)this.guardian.y;
             this.z = (float)this.guardian.z;
-            float var1 = this.guardian.getBeamProgress(0.0F);
-            this.volume = 0.0F + 1.0F * var1 * var1;
-            this.pitch = 0.7F + 0.5F * var1;
+            float f = this.guardian.getBeamProgress(0.0F);
+            this.volume = 0.0F + 1.0F * f * f;
+            this.pitch = 0.7F + 0.5F * f;
         } else {
             this.done = true;
         }

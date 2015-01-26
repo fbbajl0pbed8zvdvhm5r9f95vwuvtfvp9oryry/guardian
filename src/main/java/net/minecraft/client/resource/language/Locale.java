@@ -21,18 +21,18 @@ import org.apache.commons.io.IOUtils;
 public class Locale {
     private static final Splitter SPLITTER = Splitter.on('=').limit(2);
     private static final Pattern ILLEGAL_CHARACTERS_PATTERN = Pattern.compile("%(\\d+\\$)?[\\d\\.]*[df]");
-    Map translations = Maps.newHashMap();
+    Map<String, String> translations = Maps.newHashMap();
     private boolean unicode;
 
-    public synchronized void load(ResourceManager var1, List var2) {
+    public synchronized void load(ResourceManager resourceManager, List<String> list) {
         this.translations.clear();
 
-        for (String var4 : var2) {
-            String var5 = String.format("lang/%s.lang", var4);
+        for (String string : list) {
+            String string2 = String.format("lang/%s.lang", string);
 
-            for (String var7 : var1.getNamespaces()) {
+            for (String string3 : resourceManager.getNamespaces()) {
                 try {
-                    this.load(var1.getResources(new Identifier(var7, var5)));
+                    this.load(resourceManager.getResources(new Identifier(string3, string2)));
                 } catch (IOException var9) {
                 }
             }
@@ -47,61 +47,61 @@ public class Locale {
 
     private void checkUnicodeUsage() {
         this.unicode = false;
-        int var1 = 0;
-        int var2 = 0;
+        int i = 0;
+        int j = 0;
 
-        for (String var4 : this.translations.values()) {
-            int var5 = var4.length();
-            var2 += var5;
+        for (String string : this.translations.values()) {
+            int k = string.length();
+            j += k;
 
-            for (int var6 = 0; var6 < var5; var6++) {
-                if (var4.charAt(var6) >= 256) {
-                    var1++;
+            for (int l = 0; l < k; l++) {
+                if (string.charAt(l) >= 256) {
+                    i++;
                 }
             }
         }
 
-        float var7 = (float)var1 / var2;
-        this.unicode = var7 > 0.1;
+        float f = (float)i / j;
+        this.unicode = f > 0.1;
     }
 
-    private void load(List var1) {
-        for (Resource var3 : var1) {
-            InputStream var4 = var3.asStream();
+    private void load(List<Resource> list) throws IOException {
+        for (Resource resource : list) {
+            InputStream inputStream = resource.asStream();
 
             try {
-                this.load(var4);
+                this.load(inputStream);
             } finally {
-                IOUtils.closeQuietly(var4);
+                IOUtils.closeQuietly(inputStream);
             }
         }
     }
 
-    private void load(InputStream var1) {
-        for (String var3 : IOUtils.readLines(var1, Charsets.UTF_8)) {
-            if (!var3.isEmpty() && var3.charAt(0) != '#') {
-                String[] var4 = Iterables.toArray(SPLITTER.split(var3), String.class);
-                if (var4 != null && var4.length == 2) {
-                    String var5 = var4[0];
-                    String var6 = ILLEGAL_CHARACTERS_PATTERN.matcher(var4[1]).replaceAll("%$1s");
-                    this.translations.put(var5, var6);
+    private void load(InputStream inputStream) throws IOException {
+        for (String string : IOUtils.readLines(inputStream, Charsets.UTF_8)) {
+            if (!string.isEmpty() && string.charAt(0) != '#') {
+                String[] strings = Iterables.toArray(SPLITTER.split(string), String.class);
+                if (strings != null && strings.length == 2) {
+                    String string2 = strings[0];
+                    String string3 = ILLEGAL_CHARACTERS_PATTERN.matcher(strings[1]).replaceAll("%$1s");
+                    this.translations.put(string2, string3);
                 }
             }
         }
     }
 
-    private String getTranslationOrKey(String var1) {
-        String var2 = (String)this.translations.get(var1);
-        return var2 == null ? var1 : var2;
+    private String getTranslationOrKey(String string) {
+        String string2 = this.translations.get(string);
+        return string2 == null ? string : string2;
     }
 
-    public String translate(String var1, Object[] var2) {
-        String var3 = this.getTranslationOrKey(var1);
+    public String translate(String string, Object[] objects) {
+        String string2 = this.getTranslationOrKey(string);
 
         try {
-            return String.format(var3, var2);
-        } catch (IllegalFormatException var5) {
-            return "Format error: " + var3;
+            return String.format(string2, objects);
+        } catch (IllegalFormatException illegalFormatException) {
+            return "Format error: " + string2;
         }
     }
 }

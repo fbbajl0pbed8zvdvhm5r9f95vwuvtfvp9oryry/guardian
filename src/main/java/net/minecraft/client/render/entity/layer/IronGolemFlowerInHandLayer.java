@@ -13,30 +13,30 @@ import net.minecraft.client.render.texture.TextureAtlas;
 import net.minecraft.entity.living.mob.IronGolemEntity;
 
 @Environment(EnvType.CLIENT)
-public class IronGolemFlowerInHandLayer implements EntityRenderLayer {
+public class IronGolemFlowerInHandLayer implements EntityRenderLayer<IronGolemEntity> {
     private final IronGolemRenderer parent;
 
-    public IronGolemFlowerInHandLayer(IronGolemRenderer var1) {
-        this.parent = var1;
+    public IronGolemFlowerInHandLayer(IronGolemRenderer ironGolemRenderer) {
+        this.parent = ironGolemRenderer;
     }
 
-    public void render(IronGolemEntity var1, float var2, float var3, float var4, float var5, float var6, float var7, float var8) {
-        if (var1.getLookingAtVillagerTicks() != 0) {
-            BlockRenderDispatcher var9 = Minecraft.getInstance().getBlockRenderDispatcher();
+    public void render(IronGolemEntity ironGolemEntity, float f, float g, float h, float i, float j, float k, float l) {
+        if (ironGolemEntity.getLookingAtVillagerTicks() != 0) {
+            BlockRenderDispatcher blockRenderDispatcher = Minecraft.getInstance().getBlockRenderDispatcher();
             GlStateManager.enableRescaleNormal();
             GlStateManager.pushMatrix();
             GlStateManager.rotatef(5.0F + 180.0F * ((IronGolemModel)this.parent.getModel()).rightArm.rotationX / (float) Math.PI, 1.0F, 0.0F, 0.0F);
             GlStateManager.rotatef(90.0F, 1.0F, 0.0F, 0.0F);
             GlStateManager.translatef(-0.9375F, -0.625F, -0.9375F);
-            float var10 = 0.5F;
-            GlStateManager.scalef(var10, -var10, var10);
-            int var11 = var1.getLightLevel(var4);
-            int var12 = var11 % 65536;
-            int var13 = var11 / 65536;
-            GLX.multiTexCoord2f(GLX.GL_TEXTURE1, var12 / 1.0F, var13 / 1.0F);
+            float m = 0.5F;
+            GlStateManager.scalef(m, -m, m);
+            int n = ironGolemEntity.getLightLevel(h);
+            int o = n % 65536;
+            int p = n / 65536;
+            GLX.multiTexCoord2f(GLX.GL_TEXTURE1, o / 1.0F, p / 1.0F);
             GlStateManager.color4f(1.0F, 1.0F, 1.0F, 1.0F);
             this.parent.bindTexture(TextureAtlas.BLOCKS_LOCATION);
-            var9.renderAsItem(Blocks.RED_FLOWER.defaultState(), 1.0F);
+            blockRenderDispatcher.renderAsItem(Blocks.RED_FLOWER.defaultState(), 1.0F);
             GlStateManager.popMatrix();
             GlStateManager.disableRescaleNormal();
         }

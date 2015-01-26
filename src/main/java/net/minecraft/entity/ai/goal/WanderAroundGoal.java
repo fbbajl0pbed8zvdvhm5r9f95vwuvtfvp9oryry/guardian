@@ -13,14 +13,14 @@ public class WanderAroundGoal extends Goal {
     private int interval;
     private boolean shouldUpdateGoal;
 
-    public WanderAroundGoal(PathFinderMobEntity var1, double var2) {
-        this(var1, var2, 120);
+    public WanderAroundGoal(PathFinderMobEntity pathFinderMobEntity, double d) {
+        this(pathFinderMobEntity, d, 120);
     }
 
-    public WanderAroundGoal(PathFinderMobEntity var1, double var2, int var4) {
-        this.entity = var1;
-        this.speed = var2;
-        this.interval = var4;
+    public WanderAroundGoal(PathFinderMobEntity pathFinderMobEntity, double d, int i) {
+        this.entity = pathFinderMobEntity;
+        this.speed = d;
+        this.interval = i;
         this.setControls(1);
     }
 
@@ -36,14 +36,14 @@ public class WanderAroundGoal extends Goal {
             }
         }
 
-        Vec3d var1 = TargetFinder.getTarget(this.entity, 10, 7);
-        if (var1 == null) {
+        Vec3d vec3d = TargetFinder.getTarget(this.entity, 10, 7);
+        if (vec3d == null) {
             return false;
         }
 
-        this.targetX = var1.x;
-        this.targetY = var1.y;
-        this.targetZ = var1.z;
+        this.targetX = vec3d.x;
+        this.targetY = vec3d.y;
+        this.targetZ = vec3d.z;
         this.shouldUpdateGoal = false;
         return true;
     }
@@ -62,8 +62,8 @@ public class WanderAroundGoal extends Goal {
         this.shouldUpdateGoal = true;
     }
 
-    public void setInterval(int var1) {
-        this.interval = var1;
+    public void setInterval(int i) {
+        this.interval = i;
     }
 }
 

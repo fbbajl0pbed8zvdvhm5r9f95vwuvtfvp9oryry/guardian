@@ -1,6 +1,7 @@
 package net.minecraft.entity.living.mob.passive;
 
 import net.minecraft.entity.Entities;
+import net.minecraft.entity.Entity;
 import net.minecraft.entity.living.mob.PathFinderMobEntity;
 import net.minecraft.entity.living.player.PlayerEntity;
 import net.minecraft.entity.particle.ParticleType;
@@ -17,32 +18,32 @@ public abstract class PassiveEntity extends PathFinderMobEntity {
     private float ageWidth = -1.0F;
     private float ageHeight;
 
-    public PassiveEntity(World var1) {
-        super(var1);
+    public PassiveEntity(World world) {
+        super(world);
     }
 
     public abstract PassiveEntity makeChild(PassiveEntity passiveEntity);
 
     @Override
-    public boolean interactMob(PlayerEntity var1) {
-        ItemStack var2 = var1.inventory.getSelectedItem();
-        if (var2 != null && var2.getItem() == Items.SPAWN_EGG) {
+    public boolean interactMob(PlayerEntity playerEntity) {
+        ItemStack itemStack = playerEntity.inventory.getSelectedItem();
+        if (itemStack != null && itemStack.getItem() == Items.SPAWN_EGG) {
             if (!this.world.isClient) {
-                Class var3 = Entities.getType(var2.getMetadata());
-                if (var3 != null && this.getClass() == var3) {
-                    PassiveEntity var4 = this.makeChild(this);
-                    if (var4 != null) {
-                        var4.setBreedingAge(-24000);
-                        var4.setPositionAndAngles(this.x, this.y, this.z, 0.0F, 0.0F);
-                        this.world.addEntity(var4);
-                        if (var2.hasCustomHoverName()) {
-                            var4.setCustomName(var2.getHoverName());
+                Class<? extends Entity> class_ = Entities.getType(itemStack.getMetadata());
+                if (class_ != null && this.getClass() == class_) {
+                    PassiveEntity passiveEntity = this.makeChild(this);
+                    if (passiveEntity != null) {
+                        passiveEntity.setBreedingAge(-24000);
+                        passiveEntity.setPositionAndAngles(this.x, this.y, this.z, 0.0F, 0.0F);
+                        this.world.addEntity(passiveEntity);
+                        if (itemStack.hasCustomHoverName()) {
+                            passiveEntity.setCustomName(itemStack.getHoverName());
                         }
 
-                        if (!var1.abilities.creativeMode) {
-                            var2.size--;
-                            if (var2.size <= 0) {
-                                var1.inventory.setItem(var1.inventory.selectedSlot, null);
+                        if (!playerEntity.abilities.creativeMode) {
+                            itemStack.size--;
+                            if (itemStack.size <= 0) {
+                                playerEntity.inventory.setItem(playerEntity.inventory.selectedSlot, null);
                             }
                         }
                     }
@@ -65,21 +66,21 @@ public abstract class PassiveEntity extends PathFinderMobEntity {
         return this.world.isClient ? this.syncedData.getByte(12) : this.breedingAge;
     }
 
-    public void growUp(int var1, boolean var2) {
-        int var3 = this.getBreedingAge();
-        int var4 = var3;
-        var3 += var1 * 20;
-        if (var3 > 0) {
-            var3 = 0;
-            if (var4 < 0) {
+    public void growUp(int i, boolean bl) {
+        int j = this.getBreedingAge();
+        int k = j;
+        j += i * 20;
+        if (j > 0) {
+            j = 0;
+            if (k < 0) {
                 this.onGrowUp();
             }
         }
 
-        int var5 = var3 - var4;
-        this.setBreedingAge(var3);
-        if (var2) {
-            this.forcedAge += var5;
+        int l = j - k;
+        this.setBreedingAge(j);
+        if (bl) {
+            this.forcedAge += l;
             if (this.happyTicksRemaining == 0) {
                 this.happyTicksRemaining = 40;
             }
@@ -90,28 +91,28 @@ public abstract class PassiveEntity extends PathFinderMobEntity {
         }
     }
 
-    public void growUp(int var1) {
-        this.growUp(var1, false);
+    public void growUp(int i) {
+        this.growUp(i, false);
     }
 
-    public void setBreedingAge(int var1) {
-        this.syncedData.update(12, (byte)MathHelper.clamp(var1, -1, 1));
-        this.breedingAge = var1;
+    public void setBreedingAge(int i) {
+        this.syncedData.update(12, (byte)MathHelper.clamp(i, -1, 1));
+        this.breedingAge = i;
         this.setAgeSize(this.isBaby());
     }
 
     @Override
-    public void writeCustomNbt(NbtCompound var1) {
-        super.writeCustomNbt(var1);
-        var1.putInt("Age", this.getBreedingAge());
-        var1.putInt("ForcedAge", this.forcedAge);
+    public void writeCustomNbt(NbtCompound nbtCompound) {
+        super.writeCustomNbt(nbtCompound);
+        nbtCompound.putInt("Age", this.getBreedingAge());
+        nbtCompound.putInt("ForcedAge", this.forcedAge);
     }
 
     @Override
-    public void readCustomNbt(NbtCompound var1) {
-        super.readCustomNbt(var1);
-        this.setBreedingAge(var1.getInt("Age"));
-        this.forcedAge = var1.getInt("ForcedAge");
+    public void readCustomNbt(NbtCompound nbtCompound) {
+        super.readCustomNbt(nbtCompound);
+        this.setBreedingAge(nbtCompound.getInt("Age"));
+        this.forcedAge = nbtCompound.getInt("ForcedAge");
     }
 
     @Override
@@ -137,14 +138,14 @@ public abstract class PassiveEntity extends PathFinderMobEntity {
 
             this.setAgeSize(this.isBaby());
         } else {
-            int var1 = this.getBreedingAge();
-            if (var1 < 0) {
-                this.setBreedingAge(++var1);
-                if (var1 == 0) {
+            int i = this.getBreedingAge();
+            if (i < 0) {
+                this.setBreedingAge(++i);
+                if (i == 0) {
                     this.onGrowUp();
                 }
-            } else if (var1 > 0) {
-                this.setBreedingAge(--var1);
+            } else if (i > 0) {
+                this.setBreedingAge(--i);
             }
         }
     }
@@ -157,22 +158,22 @@ public abstract class PassiveEntity extends PathFinderMobEntity {
         return this.getBreedingAge() < 0;
     }
 
-    public void setAgeSize(boolean var1) {
-        this.resizeBounds(var1 ? 0.5F : 1.0F);
+    public void setAgeSize(boolean bl) {
+        this.resizeBounds(bl ? 0.5F : 1.0F);
     }
 
     @Override
-    protected final void setSize(float var1, float var2) {
-        boolean var3 = this.ageWidth > 0.0F;
-        this.ageWidth = var1;
-        this.ageHeight = var2;
-        if (!var3) {
+    protected final void setSize(float f, float g) {
+        boolean bl = this.ageWidth > 0.0F;
+        this.ageWidth = f;
+        this.ageHeight = g;
+        if (!bl) {
             this.resizeBounds(1.0F);
         }
     }
 
-    protected final void resizeBounds(float var1) {
-        super.setSize(this.ageWidth * var1, this.ageHeight * var1);
+    protected final void resizeBounds(float f) {
+        super.setSize(this.ageWidth * f, this.ageHeight * f);
     }
 }
 

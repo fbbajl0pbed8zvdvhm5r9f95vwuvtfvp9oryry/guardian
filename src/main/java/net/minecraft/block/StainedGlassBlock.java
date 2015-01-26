@@ -18,34 +18,34 @@ import net.minecraft.util.math.BlockPos;
 import net.minecraft.world.World;
 
 public class StainedGlassBlock extends TransparentBlock {
-    public static final EnumProperty COLOR = EnumProperty.of("color", DyeColor.class);
+    public static final EnumProperty<DyeColor> COLOR = EnumProperty.of("color", DyeColor.class);
 
-    public StainedGlassBlock(Material var1) {
-        super(var1, false);
+    public StainedGlassBlock(Material material) {
+        super(material, false);
         this.setDefaultState(this.stateDefinition.any().set(COLOR, DyeColor.WHITE));
         this.setCreativeModeTab(CreativeModeTab.BUILDING_BLOCKS);
     }
 
     @Override
-    public int getDropItemMetadata(BlockState var1) {
-        return ((DyeColor)var1.get(COLOR)).getId();
+    public int getDropItemMetadata(BlockState blockState) {
+        return blockState.get(COLOR).getId();
     }
 
     @Environment(EnvType.CLIENT)
     @Override
-    public void addToCreativeMenu(Item var1, CreativeModeTab var2, List var3) {
-        for (DyeColor var7 : DyeColor.values()) {
-            var3.add(new ItemStack(var1, 1, var7.getId()));
+    public void addToCreativeMenu(Item item, CreativeModeTab creativeModeTab, List<ItemStack> list) {
+        for (DyeColor dyeColor : DyeColor.values()) {
+            list.add(new ItemStack(item, 1, dyeColor.getId()));
         }
     }
 
     @Override
-    public MapColor getMapColor(BlockState var1) {
-        return ((DyeColor)var1.get(COLOR)).getMapColor();
+    public MapColor getMapColor(BlockState blockState) {
+        return blockState.get(COLOR).getMapColor();
     }
 
     @Override
-    public int getBaseDropCount(Random var1) {
+    public int getBaseDropCount(Random random) {
         return 0;
     }
 
@@ -66,27 +66,27 @@ public class StainedGlassBlock extends TransparentBlock {
     }
 
     @Override
-    public BlockState getStateFromMetadata(int var1) {
-        return this.defaultState().set(COLOR, DyeColor.byId(var1));
+    public BlockState getStateFromMetadata(int i) {
+        return this.defaultState().set(COLOR, DyeColor.byId(i));
     }
 
     @Override
-    public void onAdded(World var1, BlockPos var2, BlockState var3) {
-        if (!var1.isClient) {
-            BeaconBlock.updateBeam(var1, var2);
+    public void onAdded(World world, BlockPos blockPos, BlockState blockState) {
+        if (!world.isClient) {
+            BeaconBlock.updateBeam(world, blockPos);
         }
     }
 
     @Override
-    public void onRemoved(World var1, BlockPos var2, BlockState var3) {
-        if (!var1.isClient) {
-            BeaconBlock.updateBeam(var1, var2);
+    public void onRemoved(World world, BlockPos blockPos, BlockState blockState) {
+        if (!world.isClient) {
+            BeaconBlock.updateBeam(world, blockPos);
         }
     }
 
     @Override
-    public int getMetadataFromState(BlockState var1) {
-        return ((DyeColor)var1.get(COLOR)).getId();
+    public int getMetadataFromState(BlockState blockState) {
+        return blockState.get(COLOR).getId();
     }
 
     @Override

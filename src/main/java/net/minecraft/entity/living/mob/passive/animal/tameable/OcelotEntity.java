@@ -33,11 +33,11 @@ import net.minecraft.world.LocalDifficulty;
 import net.minecraft.world.World;
 
 public class OcelotEntity extends TameableEntity {
-    private FleeEntityGoal fleeGoal;
+    private FleeEntityGoal<PlayerEntity> fleeGoal;
     private TemptGoal temptGoal;
 
-    public OcelotEntity(World var1) {
-        super(var1);
+    public OcelotEntity(World world) {
+        super(world);
         this.setSize(0.6F, 0.7F);
         ((GroundPathNavigation)this.getNavigation()).setCanSwim(true);
         this.goalSelector.addGoal(1, new SwimGoal(this));
@@ -50,7 +50,7 @@ public class OcelotEntity extends TameableEntity {
         this.goalSelector.addGoal(9, new AnimalBreedGoal(this, 0.8));
         this.goalSelector.addGoal(10, new WanderAroundGoal(this, 0.8));
         this.goalSelector.addGoal(11, new LookAtEntityGoal(this, PlayerEntity.class, 10.0F));
-        this.targetSelector.addGoal(1, new UntamedActiveTargetGoal(this, ChickenEntity.class, false, null));
+        this.targetSelector.addGoal(1, new UntamedActiveTargetGoal<>(this, ChickenEntity.class, false, null));
     }
 
     @Override
@@ -62,11 +62,11 @@ public class OcelotEntity extends TameableEntity {
     @Override
     public void mobAiTick() {
         if (this.getMovementControl().isMoving()) {
-            double var1 = this.getMovementControl().getSpeed();
-            if (var1 == 0.6) {
+            double d = this.getMovementControl().getSpeed();
+            if (d == 0.6) {
                 this.setSneaking(true);
                 this.setSprinting(false);
-            } else if (var1 == 1.33) {
+            } else if (d == 1.33) {
                 this.setSneaking(false);
                 this.setSprinting(true);
             } else {
@@ -92,19 +92,19 @@ public class OcelotEntity extends TameableEntity {
     }
 
     @Override
-    public void takeFallDamage(float var1, float var2) {
+    public void takeFallDamage(float f, float g) {
     }
 
     @Override
-    public void writeCustomNbt(NbtCompound var1) {
-        super.writeCustomNbt(var1);
-        var1.putInt("CatType", this.getVariant());
+    public void writeCustomNbt(NbtCompound nbtCompound) {
+        super.writeCustomNbt(nbtCompound);
+        nbtCompound.putInt("CatType", this.getVariant());
     }
 
     @Override
-    public void readCustomNbt(NbtCompound var1) {
-        super.readCustomNbt(var1);
-        this.setCatVariant(var1.getInt("CatType"));
+    public void readCustomNbt(NbtCompound nbtCompound) {
+        super.readCustomNbt(nbtCompound);
+        this.setCatVariant(nbtCompound.getInt("CatType"));
     }
 
     @Override
@@ -141,45 +141,45 @@ public class OcelotEntity extends TameableEntity {
     }
 
     @Override
-    public boolean tryDamage(Entity var1) {
-        return var1.takeDamage(DamageSource.mob(this), 3.0F);
+    public boolean tryDamage(Entity entity) {
+        return entity.takeDamage(DamageSource.mob(this), 3.0F);
     }
 
     @Override
-    public boolean takeDamage(DamageSource var1, float var2) {
-        if (this.isInvulnerable(var1)) {
+    public boolean takeDamage(DamageSource damageSource, float f) {
+        if (this.isInvulnerable(damageSource)) {
             return false;
         }
 
         this.sitGoal.setEnabledWithOwner(false);
-        return super.takeDamage(var1, var2);
+        return super.takeDamage(damageSource, f);
     }
 
     @Override
-    protected void dropItems(boolean var1, int var2) {
+    protected void dropItems(boolean bl, int i) {
     }
 
     @Override
-    public boolean interactMob(PlayerEntity var1) {
-        ItemStack var2 = var1.inventory.getSelectedItem();
+    public boolean interactMob(PlayerEntity playerEntity) {
+        ItemStack itemStack = playerEntity.inventory.getSelectedItem();
         if (this.isTamed()) {
-            if (this.isOwner(var1) && !this.world.isClient && !this.isBreedingItem(var2)) {
+            if (this.isOwner(playerEntity) && !this.world.isClient && !this.isBreedingItem(itemStack)) {
                 this.sitGoal.setEnabledWithOwner(!this.isSitting());
             }
-        } else if (this.temptGoal.isActive() && var2 != null && var2.getItem() == Items.FISH && var1.squaredDistanceTo(this) < 9.0) {
-            if (!var1.abilities.creativeMode) {
-                var2.size--;
+        } else if (this.temptGoal.isActive() && itemStack != null && itemStack.getItem() == Items.FISH && playerEntity.squaredDistanceTo(this) < 9.0) {
+            if (!playerEntity.abilities.creativeMode) {
+                itemStack.size--;
             }
 
-            if (var2.size <= 0) {
-                var1.inventory.setItem(var1.inventory.selectedSlot, null);
+            if (itemStack.size <= 0) {
+                playerEntity.inventory.setItem(playerEntity.inventory.selectedSlot, null);
             }
 
             if (!this.world.isClient) {
                 if (this.random.nextInt(3) == 0) {
                     this.setTamed(true);
                     this.setCatVariant(1 + this.world.random.nextInt(3));
-                    this.setOwnerName(var1.getUuid().toString());
+                    this.setOwnerName(playerEntity.getUuid().toString());
                     this.addTamingParticles(true);
                     this.sitGoal.setEnabledWithOwner(true);
                     this.world.doEntityEvent(this, (byte)7);
@@ -192,28 +192,28 @@ public class OcelotEntity extends TameableEntity {
             return true;
         }
 
-        return super.interactMob(var1);
+        return super.interactMob(playerEntity);
     }
 
-    public OcelotEntity makeChild(PassiveEntity var1) {
-        OcelotEntity var2 = new OcelotEntity(this.world);
+    public OcelotEntity makeChild(PassiveEntity passiveEntity) {
+        OcelotEntity ocelotEntity = new OcelotEntity(this.world);
         if (this.isTamed()) {
-            var2.setOwnerName(this.getOwnerName());
-            var2.setTamed(true);
-            var2.setCatVariant(this.getVariant());
+            ocelotEntity.setOwnerName(this.getOwnerName());
+            ocelotEntity.setTamed(true);
+            ocelotEntity.setCatVariant(this.getVariant());
         }
 
-        return var2;
+        return ocelotEntity;
     }
 
     @Override
-    public boolean isBreedingItem(ItemStack var1) {
-        return var1 != null && var1.getItem() == Items.FISH;
+    public boolean isBreedingItem(ItemStack itemStack) {
+        return itemStack != null && itemStack.getItem() == Items.FISH;
     }
 
     @Override
-    public boolean canBreedWith(AnimalEntity var1) {
-        if (var1 == this) {
+    public boolean canBreedWith(AnimalEntity animalEntity) {
+        if (animalEntity == this) {
             return false;
         }
 
@@ -221,20 +221,20 @@ public class OcelotEntity extends TameableEntity {
             return false;
         }
 
-        if (!(var1 instanceof OcelotEntity)) {
+        if (!(animalEntity instanceof OcelotEntity)) {
             return false;
         }
 
-        OcelotEntity var2 = (OcelotEntity)var1;
-        return !var2.isTamed() ? false : this.isInLove() && var2.isInLove();
+        OcelotEntity ocelotEntity = (OcelotEntity)animalEntity;
+        return !ocelotEntity.isTamed() ? false : this.isInLove() && ocelotEntity.isInLove();
     }
 
     public int getVariant() {
         return this.syncedData.getByte(18);
     }
 
-    public void setCatVariant(int var1) {
-        this.syncedData.update(18, (byte)var1);
+    public void setCatVariant(int i) {
+        this.syncedData.update(18, (byte)i);
     }
 
     @Override
@@ -247,13 +247,13 @@ public class OcelotEntity extends TameableEntity {
         if (this.world.isUnobstructed(this.getShape(), this)
             && this.world.getCollisions(this, this.getShape()).isEmpty()
             && !this.world.containsLiquid(this.getShape())) {
-            BlockPos var1 = new BlockPos(this.x, this.getShape().minY, this.z);
-            if (var1.getY() < 63) {
+            BlockPos blockPos = new BlockPos(this.x, this.getShape().minY, this.z);
+            if (blockPos.getY() < 63) {
                 return false;
             }
 
-            Block var2 = this.world.getBlockState(var1.down()).getBlock();
-            if (var2 == Blocks.GRASS || var2.getMaterial() == Material.LEAVES) {
+            Block block = this.world.getBlockState(blockPos.down()).getBlock();
+            if (block == Blocks.GRASS || block.getMaterial() == Material.LEAVES) {
                 return true;
             }
         }
@@ -271,14 +271,14 @@ public class OcelotEntity extends TameableEntity {
     }
 
     @Override
-    public void setTamed(boolean var1) {
-        super.setTamed(var1);
+    public void setTamed(boolean bl) {
+        super.setTamed(bl);
     }
 
     @Override
     protected void onTamedChanged() {
         if (this.fleeGoal == null) {
-            this.fleeGoal = new FleeEntityGoal(this, PlayerEntity.class, 16.0F, 0.8, 1.33);
+            this.fleeGoal = new FleeEntityGoal<>(this, PlayerEntity.class, 16.0F, 0.8, 1.33);
         }
 
         this.goalSelector.removeGoal(this.fleeGoal);
@@ -288,18 +288,18 @@ public class OcelotEntity extends TameableEntity {
     }
 
     @Override
-    public EntityData initialize(LocalDifficulty var1, EntityData var2) {
-        var2 = super.initialize(var1, var2);
+    public EntityData initialize(LocalDifficulty localDifficulty, EntityData entityData) {
+        entityData = super.initialize(localDifficulty, entityData);
         if (this.world.random.nextInt(7) == 0) {
-            for (int var3 = 0; var3 < 2; var3++) {
-                OcelotEntity var4 = new OcelotEntity(this.world);
-                var4.setPositionAndAngles(this.x, this.y, this.z, this.yaw, 0.0F);
-                var4.setBreedingAge(-24000);
-                this.world.addEntity(var4);
+            for (int i = 0; i < 2; i++) {
+                OcelotEntity ocelotEntity = new OcelotEntity(this.world);
+                ocelotEntity.setPositionAndAngles(this.x, this.y, this.z, this.yaw, 0.0F);
+                ocelotEntity.setBreedingAge(-24000);
+                this.world.addEntity(ocelotEntity);
             }
         }
 
-        return var2;
+        return entityData;
     }
 }
 

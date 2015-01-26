@@ -16,30 +16,30 @@ public class GameMenuScreen extends Screen {
     public void init() {
         this.saveStep = 0;
         this.buttons.clear();
-        byte var1 = -16;
-        byte var2 = 98;
-        this.buttons.add(new ButtonWidget(1, this.width / 2 - 100, this.height / 4 + 120 + var1, I18n.translate("menu.returnToMenu")));
+        int i = -16;
+        int j = 98;
+        this.buttons.add(new ButtonWidget(1, this.width / 2 - 100, this.height / 4 + 120 + i, I18n.translate("menu.returnToMenu")));
         if (!this.minecraft.isIntegratedServerRunning()) {
-            ((ButtonWidget)this.buttons.get(0)).message = I18n.translate("menu.disconnect");
+            this.buttons.get(0).message = I18n.translate("menu.disconnect");
         }
 
-        this.buttons.add(new ButtonWidget(4, this.width / 2 - 100, this.height / 4 + 24 + var1, I18n.translate("menu.returnToGame")));
-        this.buttons.add(new ButtonWidget(0, this.width / 2 - 100, this.height / 4 + 96 + var1, 98, 20, I18n.translate("menu.options")));
-        ButtonWidget var3;
-        this.buttons.add(var3 = new ButtonWidget(7, this.width / 2 + 2, this.height / 4 + 96 + var1, 98, 20, I18n.translate("menu.shareToLan")));
-        this.buttons.add(new ButtonWidget(5, this.width / 2 - 100, this.height / 4 + 48 + var1, 98, 20, I18n.translate("gui.achievements")));
-        this.buttons.add(new ButtonWidget(6, this.width / 2 + 2, this.height / 4 + 48 + var1, 98, 20, I18n.translate("gui.stats")));
-        var3.active = this.minecraft.isSingleplayer() && !this.minecraft.getServer().isPublished();
+        this.buttons.add(new ButtonWidget(4, this.width / 2 - 100, this.height / 4 + 24 + i, I18n.translate("menu.returnToGame")));
+        this.buttons.add(new ButtonWidget(0, this.width / 2 - 100, this.height / 4 + 96 + i, 98, 20, I18n.translate("menu.options")));
+        ButtonWidget buttonWidget;
+        this.buttons.add(buttonWidget = new ButtonWidget(7, this.width / 2 + 2, this.height / 4 + 96 + i, 98, 20, I18n.translate("menu.shareToLan")));
+        this.buttons.add(new ButtonWidget(5, this.width / 2 - 100, this.height / 4 + 48 + i, 98, 20, I18n.translate("gui.achievements")));
+        this.buttons.add(new ButtonWidget(6, this.width / 2 + 2, this.height / 4 + 48 + i, 98, 20, I18n.translate("gui.stats")));
+        buttonWidget.active = this.minecraft.isSingleplayer() && !this.minecraft.getServer().isPublished();
     }
 
     @Override
-    protected void buttonClicked(ButtonWidget var1) {
-        switch (var1.id) {
+    protected void buttonClicked(ButtonWidget buttonWidget) {
+        switch (buttonWidget.id) {
             case 0:
                 this.minecraft.openScreen(new OptionsScreen(this, this.minecraft.options));
                 break;
             case 1:
-                var1.active = false;
+                buttonWidget.active = false;
                 this.minecraft.world.disconnect();
                 this.minecraft.setWorld(null);
                 this.minecraft.openScreen(new TitleScreen());
@@ -69,10 +69,10 @@ public class GameMenuScreen extends Screen {
     }
 
     @Override
-    public void render(int var1, int var2, float var3) {
+    public void render(int i, int j, float f) {
         this.renderBackground();
         this.drawCenteredString(this.textRenderer, I18n.translate("menu.game"), this.width / 2, 40, 16777215);
-        super.render(var1, var2, var3);
+        super.render(i, j, f);
     }
 }
 

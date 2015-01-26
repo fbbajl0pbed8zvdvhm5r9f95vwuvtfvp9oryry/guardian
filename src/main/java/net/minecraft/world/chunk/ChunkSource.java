@@ -5,6 +5,7 @@ import net.minecraft.entity.living.mob.MobCategory;
 import net.minecraft.util.ProgressListener;
 import net.minecraft.util.math.BlockPos;
 import net.minecraft.world.World;
+import net.minecraft.world.biome.Biome;
 
 public interface ChunkSource {
     boolean hasChunk(int i, int j);
@@ -25,7 +26,7 @@ public interface ChunkSource {
 
     String getDebugInfo();
 
-    List getSpawnEntries(MobCategory mobCategory, BlockPos blockPos);
+    List<Biome.SpawnEntry> getSpawnEntries(MobCategory mobCategory, BlockPos blockPos);
 
     BlockPos findNearestStructure(World world, String string, BlockPos blockPos);
 

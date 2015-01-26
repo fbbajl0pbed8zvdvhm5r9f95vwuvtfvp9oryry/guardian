@@ -14,16 +14,16 @@ public class DefaultSkinUtils {
         return STEVE_SKIN;
     }
 
-    public static Identifier getDefaultSkin(UUID var0) {
-        return isAlexDefault(var0) ? ALEX_SKIN : STEVE_SKIN;
+    public static Identifier getDefaultSkin(UUID uUID) {
+        return isAlexDefault(uUID) ? ALEX_SKIN : STEVE_SKIN;
     }
 
-    public static String getDefaultModelType(UUID var0) {
-        return isAlexDefault(var0) ? "slim" : "default";
+    public static String getDefaultModelType(UUID uUID) {
+        return isAlexDefault(uUID) ? "slim" : "default";
     }
 
-    private static boolean isAlexDefault(UUID var0) {
-        return (var0.hashCode() & 1) == 1;
+    private static boolean isAlexDefault(UUID uUID) {
+        return (uUID.hashCode() & 1) == 1;
     }
 }
 

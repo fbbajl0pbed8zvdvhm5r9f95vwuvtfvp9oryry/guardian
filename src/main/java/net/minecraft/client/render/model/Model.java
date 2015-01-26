@@ -15,45 +15,45 @@ public abstract class Model {
     public float attackAnimationProgress;
     public boolean riding;
     public boolean isBaby = true;
-    public List parts = Lists.newArrayList();
-    private Map texturePositions = Maps.newHashMap();
+    public List<ModelPart> parts = Lists.newArrayList();
+    private Map<String, TexturePos> texturePositions = Maps.newHashMap();
     public int textureWidth = 64;
     public int textureHeight = 32;
 
-    public void render(Entity var1, float var2, float var3, float var4, float var5, float var6, float var7) {
+    public void render(Entity entity, float f, float g, float h, float i, float j, float k) {
     }
 
-    public void setupAnimation(float var1, float var2, float var3, float var4, float var5, float var6, Entity var7) {
+    public void setupAnimation(float f, float g, float h, float i, float j, float k, Entity entity) {
     }
 
-    public void prepare(LivingEntity var1, float var2, float var3, float var4) {
+    public void prepare(LivingEntity livingEntity, float f, float g, float h) {
     }
 
-    public ModelPart pickPart(Random var1) {
-        return (ModelPart)this.parts.get(var1.nextInt(this.parts.size()));
+    public ModelPart pickPart(Random random) {
+        return this.parts.get(random.nextInt(this.parts.size()));
     }
 
-    protected void setTexturePos(String var1, int var2, int var3) {
-        this.texturePositions.put(var1, new TexturePos(var2, var3));
+    protected void setTexturePos(String string, int i, int j) {
+        this.texturePositions.put(string, new TexturePos(i, j));
     }
 
-    public TexturePos getTexturePos(String var1) {
-        return (TexturePos)this.texturePositions.get(var1);
+    public TexturePos getTexturePos(String string) {
+        return this.texturePositions.get(string);
     }
 
-    public static void copyRotation(ModelPart var0, ModelPart var1) {
-        var1.rotationX = var0.rotationX;
-        var1.rotationY = var0.rotationY;
-        var1.rotationZ = var0.rotationZ;
-        var1.x = var0.x;
-        var1.y = var0.y;
-        var1.z = var0.z;
+    public static void copyRotation(ModelPart modelPart, ModelPart modelPart2) {
+        modelPart2.rotationX = modelPart.rotationX;
+        modelPart2.rotationY = modelPart.rotationY;
+        modelPart2.rotationZ = modelPart.rotationZ;
+        modelPart2.x = modelPart.x;
+        modelPart2.y = modelPart.y;
+        modelPart2.z = modelPart.z;
     }
 
-    public void copyPropertiesFrom(Model var1) {
-        this.attackAnimationProgress = var1.attackAnimationProgress;
-        this.riding = var1.riding;
-        this.isBaby = var1.isBaby;
+    public void copyPropertiesFrom(Model model) {
+        this.attackAnimationProgress = model.attackAnimationProgress;
+        this.riding = model.riding;
+        this.isBaby = model.isBaby;
     }
 }
 

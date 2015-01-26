@@ -3,43 +3,44 @@ package net.minecraft.network.encryption;
 import io.netty.buffer.ByteBuf;
 import io.netty.channel.ChannelHandlerContext;
 import javax.crypto.Cipher;
+import javax.crypto.ShortBufferException;
 
 public class PacketEncryptionManager {
     private final Cipher cipher;
     private byte[] conversionBuffer = new byte[0];
     private byte[] encryptionBuffer = new byte[0];
 
-    protected PacketEncryptionManager(Cipher var1) {
-        this.cipher = var1;
+    protected PacketEncryptionManager(Cipher cipher) {
+        this.cipher = cipher;
     }
 
-    private byte[] toByteArray(ByteBuf var1) {
-        int var2 = var1.readableBytes();
-        if (this.conversionBuffer.length < var2) {
-            this.conversionBuffer = new byte[var2];
+    private byte[] toByteArray(ByteBuf byteBuf) {
+        int i = byteBuf.readableBytes();
+        if (this.conversionBuffer.length < i) {
+            this.conversionBuffer = new byte[i];
         }
 
-        var1.readBytes(this.conversionBuffer, 0, var2);
+        byteBuf.readBytes(this.conversionBuffer, 0, i);
         return this.conversionBuffer;
     }
 
-    protected ByteBuf decrypt(ChannelHandlerContext var1, ByteBuf var2) {
-        int var3 = var2.readableBytes();
-        byte[] var4 = this.toByteArray(var2);
-        ByteBuf var5 = var1.alloc().heapBuffer(this.cipher.getOutputSize(var3));
-        var5.writerIndex(this.cipher.update(var4, 0, var3, var5.array(), var5.arrayOffset()));
-        return var5;
+    protected ByteBuf decrypt(ChannelHandlerContext channelHandlerContext, ByteBuf byteBuf) throws ShortBufferException {
+        int i = byteBuf.readableBytes();
+        byte[] bs = this.toByteArray(byteBuf);
+        ByteBuf byteBuf2 = channelHandlerContext.alloc().heapBuffer(this.cipher.getOutputSize(i));
+        byteBuf2.writerIndex(this.cipher.update(bs, 0, i, byteBuf2.array(), byteBuf2.arrayOffset()));
+        return byteBuf2;
     }
 
-    protected void encrypt(ByteBuf var1, ByteBuf var2) {
-        int var3 = var1.readableBytes();
-        byte[] var4 = this.toByteArray(var1);
-        int var5 = this.cipher.getOutputSize(var3);
-        if (this.encryptionBuffer.length < var5) {
-            this.encryptionBuffer = new byte[var5];
+    protected void encrypt(ByteBuf byteBuf, ByteBuf byteBuf2) throws ShortBufferException {
+        int i = byteBuf.readableBytes();
+        byte[] bs = this.toByteArray(byteBuf);
+        int j = this.cipher.getOutputSize(i);
+        if (this.encryptionBuffer.length < j) {
+            this.encryptionBuffer = new byte[j];
         }
 
-        var2.writeBytes(this.encryptionBuffer, 0, this.cipher.update(var4, 0, var3, this.encryptionBuffer));
+        byteBuf2.writeBytes(this.encryptionBuffer, 0, this.cipher.update(bs, 0, i, this.encryptionBuffer));
     }
 }
 

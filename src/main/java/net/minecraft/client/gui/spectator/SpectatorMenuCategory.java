@@ -7,7 +7,7 @@ import net.minecraft.text.Text;
 
 @Environment(EnvType.CLIENT)
 public interface SpectatorMenuCategory {
-    List getItems();
+    List<SpectatorMenuItem> getItems();
 
     Text getPrompt();
 }

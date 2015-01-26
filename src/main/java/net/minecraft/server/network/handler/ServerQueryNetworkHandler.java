@@ -12,23 +12,23 @@ public class ServerQueryNetworkHandler implements ServerQueryPacketHandler {
     private final MinecraftServer server;
     private final Connection connection;
 
-    public ServerQueryNetworkHandler(MinecraftServer var1, Connection var2) {
-        this.server = var1;
-        this.connection = var2;
+    public ServerQueryNetworkHandler(MinecraftServer minecraftServer, Connection connection) {
+        this.server = minecraftServer;
+        this.connection = connection;
     }
 
     @Override
-    public void onDisconnect(Text var1) {
+    public void onDisconnect(Text text) {
     }
 
     @Override
-    public void handleServerStatus(ServerStatusC2SPacket var1) {
+    public void handleServerStatus(ServerStatusC2SPacket serverStatusC2SPacket) {
         this.connection.send(new ServerStatusS2CPacket(this.server.getStatus()));
     }
 
     @Override
-    public void handlePing(PingC2SPacket var1) {
-        this.connection.send(new PingS2CPacket(var1.getTime()));
+    public void handlePing(PingC2SPacket pingC2SPacket) {
+        this.connection.send(new PingS2CPacket(pingC2SPacket.getTime()));
     }
 }
 

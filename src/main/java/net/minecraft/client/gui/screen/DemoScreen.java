@@ -19,23 +19,23 @@ public class DemoScreen extends Screen {
     @Override
     public void init() {
         this.buttons.clear();
-        byte var1 = -16;
-        this.buttons.add(new ButtonWidget(1, this.width / 2 - 116, this.height / 2 + 62 + var1, 114, 20, I18n.translate("demo.help.buy")));
-        this.buttons.add(new ButtonWidget(2, this.width / 2 + 2, this.height / 2 + 62 + var1, 114, 20, I18n.translate("demo.help.later")));
+        int i = -16;
+        this.buttons.add(new ButtonWidget(1, this.width / 2 - 116, this.height / 2 + 62 + i, 114, 20, I18n.translate("demo.help.buy")));
+        this.buttons.add(new ButtonWidget(2, this.width / 2 + 2, this.height / 2 + 62 + i, 114, 20, I18n.translate("demo.help.later")));
     }
 
     @Override
-    protected void buttonClicked(ButtonWidget var1) {
-        switch (var1.id) {
+    protected void buttonClicked(ButtonWidget buttonWidget) {
+        switch (buttonWidget.id) {
             case 1:
-                var1.active = false;
+                buttonWidget.active = false;
 
                 try {
-                    Class var2 = Class.forName("java.awt.Desktop");
-                    Object var3 = var2.getMethod("getDesktop").invoke(null);
-                    var2.getMethod("browse", URI.class).invoke(var3, new URI("http://www.minecraft.net/store?source=demo"));
-                } catch (Throwable var4) {
-                    LOGGER.error("Couldn't open link", var4);
+                    Class<?> class_ = Class.forName("java.awt.Desktop");
+                    Object object = class_.getMethod("getDesktop").invoke(null);
+                    class_.getMethod("browse", URI.class).invoke(object, new URI("http://www.minecraft.net/store?source=demo"));
+                } catch (Throwable throwable) {
+                    LOGGER.error("Couldn't open link", throwable);
                 }
                 break;
             case 2:
@@ -54,37 +54,37 @@ public class DemoScreen extends Screen {
         super.renderBackground();
         GlStateManager.color4f(1.0F, 1.0F, 1.0F, 1.0F);
         this.minecraft.getTextureManager().bind(BACKGROUND_LOCATION);
-        int var1 = (this.width - 248) / 2;
-        int var2 = (this.height - 166) / 2;
-        this.drawTexture(var1, var2, 0, 0, 248, 166);
+        int i = (this.width - 248) / 2;
+        int j = (this.height - 166) / 2;
+        this.drawTexture(i, j, 0, 0, 248, 166);
     }
 
     @Override
-    public void render(int var1, int var2, float var3) {
+    public void render(int i, int j, float f) {
         this.renderBackground();
-        int var4 = (this.width - 248) / 2 + 10;
-        int var5 = (this.height - 166) / 2 + 8;
-        this.textRenderer.draw(I18n.translate("demo.help.title"), var4, var5, 2039583);
-        var5 += 12;
-        GameOptions var6 = this.minecraft.options;
+        int k = (this.width - 248) / 2 + 10;
+        int l = (this.height - 166) / 2 + 8;
+        this.textRenderer.draw(I18n.translate("demo.help.title"), k, l, 2039583);
+        l += 12;
+        GameOptions gameOptions = this.minecraft.options;
         this.textRenderer
             .draw(
                 I18n.translate(
                     "demo.help.movementShort",
-                    GameOptions.getKeyName(var6.forwardKey.getKeyCode()),
-                    GameOptions.getKeyName(var6.leftKey.getKeyCode()),
-                    GameOptions.getKeyName(var6.backKey.getKeyCode()),
-                    GameOptions.getKeyName(var6.rightKey.getKeyCode())
+                    GameOptions.getKeyName(gameOptions.forwardKey.getKeyCode()),
+                    GameOptions.getKeyName(gameOptions.leftKey.getKeyCode()),
+                    GameOptions.getKeyName(gameOptions.backKey.getKeyCode()),
+                    GameOptions.getKeyName(gameOptions.rightKey.getKeyCode())
                 ),
-                var4,
-                var5,
+                k,
+                l,
                 5197647
             );
-        this.textRenderer.draw(I18n.translate("demo.help.movementMouse"), var4, var5 + 12, 5197647);
-        this.textRenderer.draw(I18n.translate("demo.help.jump", GameOptions.getKeyName(var6.jumpKey.getKeyCode())), var4, var5 + 24, 5197647);
-        this.textRenderer.draw(I18n.translate("demo.help.inventory", GameOptions.getKeyName(var6.inventoryKey.getKeyCode())), var4, var5 + 36, 5197647);
-        this.textRenderer.splitAndDraw(I18n.translate("demo.help.fullWrapped"), var4, var5 + 68, 218, 2039583);
-        super.render(var1, var2, var3);
+        this.textRenderer.draw(I18n.translate("demo.help.movementMouse"), k, l + 12, 5197647);
+        this.textRenderer.draw(I18n.translate("demo.help.jump", GameOptions.getKeyName(gameOptions.jumpKey.getKeyCode())), k, l + 24, 5197647);
+        this.textRenderer.draw(I18n.translate("demo.help.inventory", GameOptions.getKeyName(gameOptions.inventoryKey.getKeyCode())), k, l + 36, 5197647);
+        this.textRenderer.splitAndDraw(I18n.translate("demo.help.fullWrapped"), k, l + 68, 218, 2039583);
+        super.render(i, j, f);
     }
 }
 

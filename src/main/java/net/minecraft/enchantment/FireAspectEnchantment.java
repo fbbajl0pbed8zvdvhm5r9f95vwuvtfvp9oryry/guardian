@@ -3,19 +3,19 @@ package net.minecraft.enchantment;
 import net.minecraft.resource.Identifier;
 
 public class FireAspectEnchantment extends Enchantment {
-    protected FireAspectEnchantment(int var1, Identifier var2, int var3) {
-        super(var1, var2, var3, EnchantmentCategory.WEAPON);
+    protected FireAspectEnchantment(int i, Identifier identifier, int j) {
+        super(i, identifier, j, EnchantmentCategory.WEAPON);
         this.setKey("fire");
     }
 
     @Override
-    public int getMinXpRequirement(int var1) {
-        return 10 + 20 * (var1 - 1);
+    public int getMinXpRequirement(int i) {
+        return 10 + 20 * (i - 1);
     }
 
     @Override
-    public int getMaxXpRequirement(int var1) {
-        return super.getMinXpRequirement(var1) + 50;
+    public int getMaxXpRequirement(int i) {
+        return super.getMinXpRequirement(i) + 50;
     }
 
     @Override

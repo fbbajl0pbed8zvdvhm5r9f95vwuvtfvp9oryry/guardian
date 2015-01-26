@@ -12,7 +12,7 @@ public class NetherrackBlock extends Block {
     }
 
     @Override
-    public MapColor getMapColor(BlockState var1) {
+    public MapColor getMapColor(BlockState blockState) {
         return MapColor.NETHER;
     }
 }

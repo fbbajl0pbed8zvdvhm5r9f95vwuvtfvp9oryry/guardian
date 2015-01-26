@@ -1,15 +1,26 @@
 package net.minecraft.client.render.model.block;
 
+import com.google.common.collect.Lists;
+import com.google.common.collect.Maps;
 import com.google.gson.Gson;
 import com.google.gson.GsonBuilder;
+import com.google.gson.JsonDeserializationContext;
+import com.google.gson.JsonDeserializer;
+import com.google.gson.JsonElement;
+import com.google.gson.JsonObject;
+import com.google.gson.JsonParseException;
 import java.io.Reader;
 import java.io.StringReader;
+import java.lang.reflect.Type;
 import java.util.Collections;
 import java.util.List;
 import java.util.Map;
+import java.util.Map.Entry;
 import net.fabricmc.api.EnvType;
 import net.fabricmc.api.Environment;
 import net.minecraft.resource.Identifier;
+import net.minecraft.util.JsonUtils;
+import org.apache.commons.lang3.StringUtils;
 import org.apache.logging.log4j.LogManager;
 import org.apache.logging.log4j.Logger;
 
@@ -17,48 +28,50 @@ import org.apache.logging.log4j.Logger;
 public class BlockModel {
     private static final Logger LOGGER = LogManager.getLogger();
     static final Gson GSON = new GsonBuilder()
-        .registerTypeAdapter(BlockModel.class, new BlockModel__Serializer())
-        .registerTypeAdapter(BlockElement.class, new BlockElement__Serializer())
-        .registerTypeAdapter(BlockElementFace.class, new BlockElementFace__Serializer())
-        .registerTypeAdapter(BlockElementTexture.class, new BlockElementTexture__Serializer())
-        .registerTypeAdapter(ModelTransformation.class, new ModelTransformation__Serializer())
-        .registerTypeAdapter(ModelTransformations.class, new ModelTransformations__Serializer())
+        .registerTypeAdapter(BlockModel.class, new BlockModel.Serializer())
+        .registerTypeAdapter(BlockElement.class, new BlockElement.Serializer())
+        .registerTypeAdapter(BlockElementFace.class, new BlockElementFace.Serializer())
+        .registerTypeAdapter(BlockElementTexture.class, new BlockElementTexture.Serializer())
+        .registerTypeAdapter(ModelTransformation.class, new ModelTransformation.Serializer())
+        .registerTypeAdapter(ModelTransformations.class, new ModelTransformations.Serializer())
         .create();
-    private final List elements;
+    private final List<BlockElement> elements;
     private final boolean gui3d;
     private final boolean ambientOcclusion;
     private ModelTransformations transformations;
     public String name = "";
-    protected final Map textures;
+    protected final Map<String, String> textures;
     protected BlockModel parent;
     protected Identifier parentLocation;
 
-    public static BlockModel fromJson(Reader var0) {
-        return GSON.fromJson(var0, BlockModel.class);
+    public static BlockModel fromJson(Reader reader) {
+        return GSON.fromJson(reader, BlockModel.class);
     }
 
-    public static BlockModel fromJson(String var0) {
-        return fromJson(new StringReader(var0));
+    public static BlockModel fromJson(String string) {
+        return fromJson(new StringReader(string));
     }
 
-    protected BlockModel(List var1, Map var2, boolean var3, boolean var4, ModelTransformations var5) {
-        this(null, var1, var2, var3, var4, var5);
+    protected BlockModel(List<BlockElement> list, Map<String, String> map, boolean bl, boolean bl2, ModelTransformations modelTransformations) {
+        this(null, list, map, bl, bl2, modelTransformations);
     }
 
-    protected BlockModel(Identifier var1, Map var2, boolean var3, boolean var4, ModelTransformations var5) {
-        this(var1, Collections.emptyList(), var2, var3, var4, var5);
+    protected BlockModel(Identifier identifier, Map<String, String> map, boolean bl, boolean bl2, ModelTransformations modelTransformations) {
+        this(identifier, Collections.emptyList(), map, bl, bl2, modelTransformations);
     }
 
-    private BlockModel(Identifier var1, List var2, Map var3, boolean var4, boolean var5, ModelTransformations var6) {
-        this.elements = var2;
-        this.ambientOcclusion = var4;
-        this.gui3d = var5;
-        this.textures = var3;
-        this.parentLocation = var1;
-        this.transformations = var6;
+    private BlockModel(
+        Identifier identifier, List<BlockElement> list, Map<String, String> map, boolean bl, boolean bl2, ModelTransformations modelTransformations
+    ) {
+        this.elements = list;
+        this.ambientOcclusion = bl;
+        this.gui3d = bl2;
+        this.textures = map;
+        this.parentLocation = identifier;
+        this.transformations = modelTransformations;
     }
 
-    public List getElements() {
+    public List<BlockElement> getElements() {
         return this.hasParent() ? this.parent.getElements() : this.elements;
     }
 
@@ -78,49 +91,49 @@ public class BlockModel {
         return this.parentLocation == null || this.parent != null && this.parent.isComplete();
     }
 
-    public void findParent(Map var1) {
+    public void findParent(Map<Identifier, BlockModel> map) {
         if (this.parentLocation != null) {
-            this.parent = (BlockModel)var1.get(this.parentLocation);
+            this.parent = map.get(this.parentLocation);
         }
     }
 
-    public boolean hasTexture(String var1) {
-        return !"missingno".equals(this.getTexture(var1));
+    public boolean hasTexture(String string) {
+        return !"missingno".equals(this.getTexture(string));
     }
 
-    public String getTexture(String var1) {
-        if (!this.isTextureReference(var1)) {
-            var1 = '#' + var1;
+    public String getTexture(String string) {
+        if (!this.isTextureReference(string)) {
+            string = '#' + string;
         }
 
-        return this.getTexture(var1, new BlockModel__TextureContext(this, null));
+        return this.getTexture(string, new BlockModel.TextureContext(this));
     }
 
-    private String getTexture(String var1, BlockModel__TextureContext var2) {
-        if (this.isTextureReference(var1)) {
-            if (this == var2.current) {
-                LOGGER.warn("Unable to resolve texture due to upward reference: " + var1 + " in " + this.name);
+    private String getTexture(String string, BlockModel.TextureContext textureContext) {
+        if (this.isTextureReference(string)) {
+            if (this == textureContext.current) {
+                LOGGER.warn("Unable to resolve texture due to upward reference: " + string + " in " + this.name);
                 return "missingno";
             }
 
-            String var3 = (String)this.textures.get(var1.substring(1));
-            if (var3 == null && this.hasParent()) {
-                var3 = this.parent.getTexture(var1, var2);
+            String string2 = this.textures.get(string.substring(1));
+            if (string2 == null && this.hasParent()) {
+                string2 = this.parent.getTexture(string, textureContext);
             }
 
-            var2.current = this;
-            if (var3 != null && this.isTextureReference(var3)) {
-                var3 = var2.root.getTexture(var3, var2);
+            textureContext.current = this;
+            if (string2 != null && this.isTextureReference(string2)) {
+                string2 = textureContext.root.getTexture(string2, textureContext);
             }
 
-            return var3 != null && !this.isTextureReference(var3) ? var3 : "missingno";
+            return string2 != null && !this.isTextureReference(string2) ? string2 : "missingno";
         } else {
-            return var1;
+            return string;
         }
     }
 
-    private boolean isTextureReference(String var1) {
-        return var1.charAt(0) == '#';
+    private boolean isTextureReference(String string) {
+        return string.charAt(0) == '#';
     }
 
     public Identifier getParentLocation() {
@@ -131,38 +144,110 @@ public class BlockModel {
         return this.hasParent() ? this.parent.getRoot() : this;
     }
 
-    public ModelTransformation getThirdPersonTransformation() {
-        return this.parent != null && this.transformations.thirdPerson == ModelTransformation.NONE
-            ? this.parent.getThirdPersonTransformation()
-            : this.transformations.thirdPerson;
+    public ModelTransformations getTransformations() {
+        ModelTransformation modelTransformation = this.getTransformation(ModelTransformations.Type.THIRD_PERSON);
+        ModelTransformation modelTransformation2 = this.getTransformation(ModelTransformations.Type.FIRST_PERSON);
+        ModelTransformation modelTransformation3 = this.getTransformation(ModelTransformations.Type.HEAD);
+        ModelTransformation modelTransformation4 = this.getTransformation(ModelTransformations.Type.GUI);
+        ModelTransformation modelTransformation5 = this.getTransformation(ModelTransformations.Type.GROUND);
+        ModelTransformation modelTransformation6 = this.getTransformation(ModelTransformations.Type.FIXED);
+        return new ModelTransformations(
+            modelTransformation, modelTransformation2, modelTransformation3, modelTransformation4, modelTransformation5, modelTransformation6
+        );
     }
 
-    public ModelTransformation getFirstPersonTransformation() {
-        return this.parent != null && this.transformations.firstPerson == ModelTransformation.NONE
-            ? this.parent.getFirstPersonTransformation()
-            : this.transformations.firstPerson;
+    private ModelTransformation getTransformation(ModelTransformations.Type type) {
+        return this.parent != null && !this.transformations.has(type) ? this.parent.getTransformation(type) : this.transformations.get(type);
     }
 
-    public ModelTransformation getHeadTransformation() {
-        return this.parent != null && this.transformations.head == ModelTransformation.NONE ? this.parent.getHeadTransformation() : this.transformations.head;
-    }
-
-    public ModelTransformation getGuiTransformation() {
-        return this.parent != null && this.transformations.gui == ModelTransformation.NONE ? this.parent.getGuiTransformation() : this.transformations.gui;
-    }
-
-    public static void checkHierarchy(Map var0) {
-        for (BlockModel var2 : var0.values()) {
+    public static void checkHierarchy(Map<Identifier, BlockModel> map) {
+        for (BlockModel blockModel : map.values()) {
             try {
-                BlockModel var3 = var2.parent;
+                BlockModel blockModel2 = blockModel.parent;
 
-                for (BlockModel var4 = var3.parent; var3 != var4; var4 = var4.parent.parent) {
-                    var3 = var3.parent;
+                for (BlockModel blockModel3 = blockModel2.parent; blockModel2 != blockModel3; blockModel3 = blockModel3.parent.parent) {
+                    blockModel2 = blockModel2.parent;
                 }
 
-                throw new BlockModel__InvalidHierarchyException();
+                throw new BlockModel.InvalidHierarchyException();
             } catch (NullPointerException var5) {
             }
+        }
+    }
+
+    @Environment(EnvType.CLIENT)
+    public static class InvalidHierarchyException extends RuntimeException {
+    }
+
+    @Environment(EnvType.CLIENT)
+    public static class Serializer implements JsonDeserializer<BlockModel> {
+        public BlockModel deserialize(JsonElement jsonElement, Type type, JsonDeserializationContext jsonDeserializationContext) throws JsonParseException {
+            JsonObject jsonObject = jsonElement.getAsJsonObject();
+            List<BlockElement> list = this.deserializeElements(jsonDeserializationContext, jsonObject);
+            String string = this.getParentName(jsonObject);
+            boolean bl = StringUtils.isEmpty(string);
+            boolean bl2 = list.isEmpty();
+            if (bl2 && bl) {
+                throw new JsonParseException("BlockModel requires either elements or parent, found neither");
+            }
+
+            if (!bl && !bl2) {
+                throw new JsonParseException("BlockModel requires either elements or parent, found both");
+            }
+
+            Map<String, String> map = this.deserializeTextures(jsonObject);
+            boolean bl3 = this.getAmbientOcclusion(jsonObject);
+            ModelTransformations modelTransformations = ModelTransformations.NONE;
+            if (jsonObject.has("display")) {
+                JsonObject jsonObject2 = JsonUtils.getJsonObject(jsonObject, "display");
+                modelTransformations = jsonDeserializationContext.deserialize(jsonObject2, ModelTransformations.class);
+            }
+
+            return bl2
+                ? new BlockModel(new Identifier(string), map, bl3, true, modelTransformations)
+                : new BlockModel(list, map, bl3, true, modelTransformations);
+        }
+
+        private Map<String, String> deserializeTextures(JsonObject jsonObject) {
+            Map<String, String> map = Maps.newHashMap();
+            if (jsonObject.has("textures")) {
+                JsonObject jsonObject2 = jsonObject.getAsJsonObject("textures");
+
+                for (Entry<String, JsonElement> entry : jsonObject2.entrySet()) {
+                    map.put(entry.getKey(), entry.getValue().getAsString());
+                }
+            }
+
+            return map;
+        }
+
+        private String getParentName(JsonObject jsonObject) {
+            return JsonUtils.getStringOrDefault(jsonObject, "parent", "");
+        }
+
+        protected boolean getAmbientOcclusion(JsonObject jsonObject) {
+            return JsonUtils.getBooleanOrDefault(jsonObject, "ambientocclusion", true);
+        }
+
+        protected List<BlockElement> deserializeElements(JsonDeserializationContext jsonDeserializationContext, JsonObject jsonObject) {
+            List<BlockElement> list = Lists.newArrayList();
+            if (jsonObject.has("elements")) {
+                for (JsonElement jsonElement : JsonUtils.getJsonArray(jsonObject, "elements")) {
+                    list.add(jsonDeserializationContext.deserialize(jsonElement, BlockElement.class));
+                }
+            }
+
+            return list;
+        }
+    }
+
+    @Environment(EnvType.CLIENT)
+    static final class TextureContext {
+        public final BlockModel root;
+        public BlockModel current;
+
+        private TextureContext(BlockModel blockModel) {
+            this.root = blockModel;
         }
     }
 }

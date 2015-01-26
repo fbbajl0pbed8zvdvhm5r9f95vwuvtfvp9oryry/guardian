@@ -13,12 +13,12 @@ public class CraftingInventory implements Inventory {
     private final int height;
     private final InventoryMenu menu;
 
-    public CraftingInventory(InventoryMenu var1, int var2, int var3) {
-        int var4 = var2 * var3;
-        this.items = new ItemStack[var4];
-        this.menu = var1;
-        this.size = var2;
-        this.height = var3;
+    public CraftingInventory(InventoryMenu inventoryMenu, int i, int j) {
+        int k = i * j;
+        this.items = new ItemStack[k];
+        this.menu = inventoryMenu;
+        this.size = i;
+        this.height = j;
     }
 
     @Override
@@ -27,12 +27,12 @@ public class CraftingInventory implements Inventory {
     }
 
     @Override
-    public ItemStack getItem(int var1) {
-        return var1 >= this.getSize() ? null : this.items[var1];
+    public ItemStack getItem(int i) {
+        return i >= this.getSize() ? null : this.items[i];
     }
 
-    public ItemStack getItem(int var1, int var2) {
-        return var1 >= 0 && var1 < this.size && var2 >= 0 && var2 <= this.height ? this.getItem(var1 + var2 * this.size) : null;
+    public ItemStack getItem(int i, int j) {
+        return i >= 0 && i < this.size && j >= 0 && j <= this.height ? this.getItem(i + j * this.size) : null;
     }
 
     @Override
@@ -51,41 +51,41 @@ public class CraftingInventory implements Inventory {
     }
 
     @Override
-    public ItemStack removeItemQuietly(int var1) {
-        if (this.items[var1] != null) {
-            ItemStack var2 = this.items[var1];
-            this.items[var1] = null;
-            return var2;
+    public ItemStack removeItemQuietly(int i) {
+        if (this.items[i] != null) {
+            ItemStack itemStack = this.items[i];
+            this.items[i] = null;
+            return itemStack;
         } else {
             return null;
         }
     }
 
     @Override
-    public ItemStack removeItem(int var1, int var2) {
-        if (this.items[var1] != null) {
-            if (this.items[var1].size <= var2) {
-                ItemStack var4 = this.items[var1];
-                this.items[var1] = null;
+    public ItemStack removeItem(int i, int j) {
+        if (this.items[i] != null) {
+            if (this.items[i].size <= j) {
+                ItemStack itemStack = this.items[i];
+                this.items[i] = null;
                 this.menu.onContentsChanged(this);
-                return var4;
+                return itemStack;
             }
 
-            ItemStack var3 = this.items[var1].split(var2);
-            if (this.items[var1].size == 0) {
-                this.items[var1] = null;
+            ItemStack itemStack2 = this.items[i].split(j);
+            if (this.items[i].size == 0) {
+                this.items[i] = null;
             }
 
             this.menu.onContentsChanged(this);
-            return var3;
+            return itemStack2;
         } else {
             return null;
         }
     }
 
     @Override
-    public void setItem(int var1, ItemStack var2) {
-        this.items[var1] = var2;
+    public void setItem(int i, ItemStack itemStack) {
+        this.items[i] = itemStack;
         this.menu.onContentsChanged(this);
     }
 
@@ -99,30 +99,30 @@ public class CraftingInventory implements Inventory {
     }
 
     @Override
-    public boolean isValid(PlayerEntity var1) {
+    public boolean isValid(PlayerEntity playerEntity) {
         return true;
     }
 
     @Override
-    public void onOpen(PlayerEntity var1) {
+    public void onOpen(PlayerEntity playerEntity) {
     }
 
     @Override
-    public void onClose(PlayerEntity var1) {
+    public void onClose(PlayerEntity playerEntity) {
     }
 
     @Override
-    public boolean isItemAllowed(int var1, ItemStack var2) {
+    public boolean isItemAllowed(int i, ItemStack itemStack) {
         return true;
     }
 
     @Override
-    public int getData(int var1) {
+    public int getData(int i) {
         return 0;
     }
 
     @Override
-    public void setData(int var1, int var2) {
+    public void setData(int i, int j) {
     }
 
     @Override
@@ -132,8 +132,8 @@ public class CraftingInventory implements Inventory {
 
     @Override
     public void clear() {
-        for (int var1 = 0; var1 < this.items.length; var1++) {
-            this.items[var1] = null;
+        for (int i = 0; i < this.items.length; i++) {
+            this.items[i] = null;
         }
     }
 

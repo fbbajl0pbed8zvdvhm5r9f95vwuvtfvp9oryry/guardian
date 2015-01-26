@@ -1,7 +1,7 @@
 package net.minecraft.network.packet.s2c.play;
 
 import com.google.common.collect.Lists;
-import java.util.ArrayList;
+import java.io.IOException;
 import java.util.Collection;
 import java.util.List;
 import java.util.UUID;
@@ -13,61 +13,66 @@ import net.minecraft.entity.living.attribute.EntityAttributeInstance;
 import net.minecraft.network.PacketByteBuf;
 import net.minecraft.network.packet.Packet;
 
-public class EntityAttributesS2CPacket implements Packet {
+public class EntityAttributesS2CPacket implements Packet<ClientPlayPacketHandler> {
     private int id;
-    private final List entries = Lists.newArrayList();
+    private final List<EntityAttributesS2CPacket.Entry> entries = Lists.newArrayList();
 
     public EntityAttributesS2CPacket() {
     }
 
-    public EntityAttributesS2CPacket(int var1, Collection var2) {
-        this.id = var1;
+    public EntityAttributesS2CPacket(int i, Collection<EntityAttributeInstance> collection) {
+        this.id = i;
 
-        for (EntityAttributeInstance var4 : var2) {
-            this.entries.add(new EntityAttributesS2CPacket__Entry(this, var4.getAttribute().getName(), var4.getBase(), var4.getModifiers()));
+        for (EntityAttributeInstance entityAttributeInstance : collection) {
+            this.entries
+                .add(
+                    new EntityAttributesS2CPacket.Entry(
+                        entityAttributeInstance.getAttribute().getName(), entityAttributeInstance.getBase(), entityAttributeInstance.getModifiers()
+                    )
+                );
         }
     }
 
     @Override
-    public void read(PacketByteBuf var1) {
-        this.id = var1.readVarInt();
-        int var2 = var1.readInt();
+    public void read(PacketByteBuf packetByteBuf) throws IOException {
+        this.id = packetByteBuf.readVarInt();
+        int i = packetByteBuf.readInt();
 
-        for (int var3 = 0; var3 < var2; var3++) {
-            String var4 = var1.readString(64);
-            double var5 = var1.readDouble();
-            ArrayList var7 = Lists.newArrayList();
-            int var8 = var1.readVarInt();
+        for (int j = 0; j < i; j++) {
+            String string = packetByteBuf.readString(64);
+            double d = packetByteBuf.readDouble();
+            List<AttributeModifier> list = Lists.newArrayList();
+            int k = packetByteBuf.readVarInt();
 
-            for (int var9 = 0; var9 < var8; var9++) {
-                UUID var10 = var1.readUuid();
-                var7.add(new AttributeModifier(var10, "Unknown synced attribute modifier", var1.readDouble(), var1.readByte()));
+            for (int l = 0; l < k; l++) {
+                UUID uUID = packetByteBuf.readUuid();
+                list.add(new AttributeModifier(uUID, "Unknown synced attribute modifier", packetByteBuf.readDouble(), packetByteBuf.readByte()));
             }
 
-            this.entries.add(new EntityAttributesS2CPacket__Entry(this, var4, var5, var7));
+            this.entries.add(new EntityAttributesS2CPacket.Entry(string, d, list));
         }
     }
 
     @Override
-    public void write(PacketByteBuf var1) {
-        var1.writeVarInt(this.id);
-        var1.writeInt(this.entries.size());
+    public void write(PacketByteBuf packetByteBuf) throws IOException {
+        packetByteBuf.writeVarInt(this.id);
+        packetByteBuf.writeInt(this.entries.size());
 
-        for (EntityAttributesS2CPacket__Entry var3 : this.entries) {
-            var1.writeString(var3.getId());
-            var1.writeDouble(var3.getBaseValue());
-            var1.writeVarInt(var3.getModifiers().size());
+        for (EntityAttributesS2CPacket.Entry entry : this.entries) {
+            packetByteBuf.writeString(entry.getId());
+            packetByteBuf.writeDouble(entry.getBaseValue());
+            packetByteBuf.writeVarInt(entry.getModifiers().size());
 
-            for (AttributeModifier var5 : var3.getModifiers()) {
-                var1.writeUuid(var5.getId());
-                var1.writeDouble(var5.get());
-                var1.writeByte(var5.getOperation());
+            for (AttributeModifier attributeModifier : entry.getModifiers()) {
+                packetByteBuf.writeUuid(attributeModifier.getId());
+                packetByteBuf.writeDouble(attributeModifier.get());
+                packetByteBuf.writeByte(attributeModifier.getOperation());
             }
         }
     }
 
-    public void handle(ClientPlayPacketHandler var1) {
-        var1.handleEntityAttributes(this);
+    public void handle(ClientPlayPacketHandler clientPlayPacketHandler) {
+        clientPlayPacketHandler.handleEntityAttributes(this);
     }
 
     @Environment(EnvType.CLIENT)
@@ -76,8 +81,32 @@ public class EntityAttributesS2CPacket implements Packet {
     }
 
     @Environment(EnvType.CLIENT)
-    public List getEntries() {
+    public List<EntityAttributesS2CPacket.Entry> getEntries() {
         return this.entries;
+    }
+
+    public class Entry {
+        private final String id;
+        private final double baseValue;
+        private final Collection<AttributeModifier> modifiers;
+
+        public Entry(String string, double d, Collection<AttributeModifier> collection) {
+            this.id = string;
+            this.baseValue = d;
+            this.modifiers = collection;
+        }
+
+        public String getId() {
+            return this.id;
+        }
+
+        public double getBaseValue() {
+            return this.baseValue;
+        }
+
+        public Collection<AttributeModifier> getModifiers() {
+            return this.modifiers;
+        }
     }
 }
 

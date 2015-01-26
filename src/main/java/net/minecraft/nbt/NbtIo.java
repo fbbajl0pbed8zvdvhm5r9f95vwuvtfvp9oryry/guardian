@@ -21,114 +21,114 @@ import net.minecraft.util.crash.CrashReport;
 import net.minecraft.util.crash.CrashReportCategory;
 
 public class NbtIo {
-    public static NbtCompound readCompressed(InputStream var0) {
-        DataInputStream var1 = new DataInputStream(new BufferedInputStream(new GZIPInputStream(var0)));
+    public static NbtCompound readCompressed(InputStream inputStream) throws IOException {
+        DataInputStream dataInputStream = new DataInputStream(new BufferedInputStream(new GZIPInputStream(inputStream)));
 
         try {
-            return read(var1, NbtReadLimiter.UNLIMITED);
+            return read(dataInputStream, NbtReadLimiter.UNLIMITED);
         } finally {
-            var1.close();
+            dataInputStream.close();
         }
     }
 
-    public static void writeCompressed(NbtCompound var0, OutputStream var1) {
-        DataOutputStream var2 = new DataOutputStream(new BufferedOutputStream(new GZIPOutputStream(var1)));
+    public static void writeCompressed(NbtCompound nbtCompound, OutputStream outputStream) throws IOException {
+        DataOutputStream dataOutputStream = new DataOutputStream(new BufferedOutputStream(new GZIPOutputStream(outputStream)));
 
         try {
-            write(var0, var2);
+            write(nbtCompound, dataOutputStream);
         } finally {
-            var2.close();
+            dataOutputStream.close();
         }
     }
 
     @Environment(EnvType.CLIENT)
-    public static void writeSafely(NbtCompound var0, File var1) {
-        File var2 = new File(var1.getAbsolutePath() + "_tmp");
-        if (var2.exists()) {
-            var2.delete();
+    public static void writeSafely(NbtCompound nbtCompound, File file) throws IOException {
+        File file2 = new File(file.getAbsolutePath() + "_tmp");
+        if (file2.exists()) {
+            file2.delete();
         }
 
-        write(var0, var2);
-        if (var1.exists()) {
-            var1.delete();
+        write(nbtCompound, file2);
+        if (file.exists()) {
+            file.delete();
         }
 
-        if (var1.exists()) {
-            throw new IOException("Failed to delete " + var1);
+        if (file.exists()) {
+            throw new IOException("Failed to delete " + file);
         }
 
-        var2.renameTo(var1);
+        file2.renameTo(file);
     }
 
     @Environment(EnvType.CLIENT)
-    public static void write(NbtCompound var0, File var1) {
-        DataOutputStream var2 = new DataOutputStream(new FileOutputStream(var1));
+    public static void write(NbtCompound nbtCompound, File file) throws IOException {
+        DataOutputStream dataOutputStream = new DataOutputStream(new FileOutputStream(file));
 
         try {
-            write(var0, var2);
+            write(nbtCompound, dataOutputStream);
         } finally {
-            var2.close();
+            dataOutputStream.close();
         }
     }
 
     @Environment(EnvType.CLIENT)
-    public static NbtCompound read(File var0) {
-        if (!var0.exists()) {
+    public static NbtCompound read(File file) throws IOException {
+        if (!file.exists()) {
             return null;
         }
 
-        DataInputStream var1 = new DataInputStream(new FileInputStream(var0));
+        DataInputStream dataInputStream = new DataInputStream(new FileInputStream(file));
 
         try {
-            return read(var1, NbtReadLimiter.UNLIMITED);
+            return read(dataInputStream, NbtReadLimiter.UNLIMITED);
         } finally {
-            var1.close();
+            dataInputStream.close();
         }
     }
 
-    public static NbtCompound read(DataInputStream var0) {
-        return read(var0, NbtReadLimiter.UNLIMITED);
+    public static NbtCompound read(DataInputStream dataInputStream) throws IOException {
+        return read(dataInputStream, NbtReadLimiter.UNLIMITED);
     }
 
-    public static NbtCompound read(DataInput var0, NbtReadLimiter var1) {
-        NbtElement var2 = read(var0, 0, var1);
-        if (var2 instanceof NbtCompound) {
-            return (NbtCompound)var2;
+    public static NbtCompound read(DataInput dataInput, NbtReadLimiter nbtReadLimiter) throws IOException {
+        NbtElement nbtElement = read(dataInput, 0, nbtReadLimiter);
+        if (nbtElement instanceof NbtCompound) {
+            return (NbtCompound)nbtElement;
         } else {
             throw new IOException("Root tag must be a named compound tag");
         }
     }
 
-    public static void write(NbtCompound var0, DataOutput var1) {
-        write((NbtElement)var0, var1);
+    public static void write(NbtCompound nbtCompound, DataOutput dataOutput) throws IOException {
+        write((NbtElement)nbtCompound, dataOutput);
     }
 
-    private static void write(NbtElement var0, DataOutput var1) {
-        var1.writeByte(var0.getType());
-        if (var0.getType() != 0) {
-            var1.writeUTF("");
-            var0.write(var1);
+    private static void write(NbtElement nbtElement, DataOutput dataOutput) throws IOException {
+        dataOutput.writeByte(nbtElement.getType());
+        if (nbtElement.getType() != 0) {
+            dataOutput.writeUTF("");
+            nbtElement.write(dataOutput);
         }
     }
 
-    private static NbtElement read(DataInput var0, int var1, NbtReadLimiter var2) {
-        byte var3 = var0.readByte();
-        if (var3 == 0) {
+    private static NbtElement read(DataInput dataInput, int i, NbtReadLimiter nbtReadLimiter) throws IOException {
+        byte b = dataInput.readByte();
+        if (b == 0) {
             return new NbtEnd();
         }
 
-        var0.readUTF();
-        NbtElement var4 = NbtElement.create(var3);
+        dataInput.readUTF();
+        NbtElement nbtElement = NbtElement.create(b);
 
         try {
-            var4.read(var0, var1, var2);
-            return var4;
-        } catch (IOException var8) {
-            CrashReport var6 = CrashReport.of(var8, "Loading NBT data");
-            CrashReportCategory var7 = var6.addCategory("NBT Tag");
-            var7.add("Tag name", "[UNNAMED TAG]");
-            var7.add("Tag type", var3);
-            throw new CrashException(var6);
+            nbtElement.read(dataInput, i, nbtReadLimiter);
+            return nbtElement;
+        } catch (IOException iOException) {
+            CrashReport crashReport = CrashReport.of(iOException, "Loading NBT data");
+            CrashReportCategory crashReportCategory = crashReport.addCategory("NBT Tag");
+            crashReportCategory.add("Tag name", "[UNNAMED TAG]");
+            crashReportCategory.add("Tag type", b);
+            throw new CrashException(crashReport);
         }
     }
 }

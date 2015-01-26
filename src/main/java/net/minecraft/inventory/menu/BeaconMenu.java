@@ -6,38 +6,39 @@ import net.minecraft.entity.living.player.PlayerEntity;
 import net.minecraft.inventory.Inventory;
 import net.minecraft.inventory.slot.InventorySlot;
 import net.minecraft.item.ItemStack;
+import net.minecraft.item.Items;
 
 public class BeaconMenu extends InventoryMenu {
     private Inventory inventory;
-    private final BeaconMenu__PaymentSlot paymentSlot;
+    private final BeaconMenu.PaymentSlot paymentSlot;
 
-    public BeaconMenu(Inventory var1, Inventory var2) {
-        this.inventory = var2;
-        this.addSlot(this.paymentSlot = new BeaconMenu__PaymentSlot(this, var2, 0, 136, 110));
-        byte var3 = 36;
-        short var4 = 137;
+    public BeaconMenu(Inventory inventory, Inventory inventory2) {
+        this.inventory = inventory2;
+        this.addSlot(this.paymentSlot = new BeaconMenu.PaymentSlot(inventory2, 0, 136, 110));
+        int i = 36;
+        int j = 137;
 
-        for (int var5 = 0; var5 < 3; var5++) {
-            for (int var6 = 0; var6 < 9; var6++) {
-                this.addSlot(new InventorySlot(var1, var6 + var5 * 9 + 9, var3 + var6 * 18, var4 + var5 * 18));
+        for (int k = 0; k < 3; k++) {
+            for (int l = 0; l < 9; l++) {
+                this.addSlot(new InventorySlot(inventory, l + k * 9 + 9, i + l * 18, j + k * 18));
             }
         }
 
-        for (int var7 = 0; var7 < 9; var7++) {
-            this.addSlot(new InventorySlot(var1, var7, var3 + var7 * 18, 58 + var4));
+        for (int m = 0; m < 9; m++) {
+            this.addSlot(new InventorySlot(inventory, m, i + m * 18, 58 + j));
         }
     }
 
     @Override
-    public void addListener(InventoryMenuListener var1) {
-        super.addListener(var1);
-        var1.updateData(this, this.inventory);
+    public void addListener(InventoryMenuListener inventoryMenuListener) {
+        super.addListener(inventoryMenuListener);
+        inventoryMenuListener.updateData(this, this.inventory);
     }
 
     @Environment(EnvType.CLIENT)
     @Override
-    public void setData(int var1, int var2) {
-        this.inventory.setData(var1, var2);
+    public void setData(int i, int j) {
+        this.inventory.setData(i, j);
     }
 
     public Inventory getBeacon() {
@@ -45,53 +46,85 @@ public class BeaconMenu extends InventoryMenu {
     }
 
     @Override
-    public boolean isValid(PlayerEntity var1) {
-        return this.inventory.isValid(var1);
+    public void close(PlayerEntity playerEntity) {
+        super.close(playerEntity);
+        if (playerEntity != null && !playerEntity.world.isClient) {
+            ItemStack itemStack = this.paymentSlot.removeItem(this.paymentSlot.getMaxStackSize());
+            if (itemStack != null) {
+                playerEntity.dropItem(itemStack, false);
+            }
+        }
     }
 
     @Override
-    public ItemStack quickMoveItem(PlayerEntity var1, int var2) {
-        ItemStack var3 = null;
-        InventorySlot var4 = (InventorySlot)this.slots.get(var2);
-        if (var4 != null && var4.hasItem()) {
-            ItemStack var5 = var4.getItem();
-            var3 = var5.copy();
-            if (var2 == 0) {
-                if (!this.moveItem(var5, 1, 37, true)) {
+    public boolean isValid(PlayerEntity playerEntity) {
+        return this.inventory.isValid(playerEntity);
+    }
+
+    @Override
+    public ItemStack quickMoveItem(PlayerEntity playerEntity, int i) {
+        ItemStack itemStack = null;
+        InventorySlot inventorySlot = this.slots.get(i);
+        if (inventorySlot != null && inventorySlot.hasItem()) {
+            ItemStack itemStack2 = inventorySlot.getItem();
+            itemStack = itemStack2.copy();
+            if (i == 0) {
+                if (!this.moveItem(itemStack2, 1, 37, true)) {
                     return null;
                 }
 
-                var4.onQuickMoved(var5, var3);
-            } else if (!this.paymentSlot.hasItem() && this.paymentSlot.isItemAllowed(var5) && var5.size == 1) {
-                if (!this.moveItem(var5, 0, 1, false)) {
+                inventorySlot.onQuickMoved(itemStack2, itemStack);
+            } else if (!this.paymentSlot.hasItem() && this.paymentSlot.isItemAllowed(itemStack2) && itemStack2.size == 1) {
+                if (!this.moveItem(itemStack2, 0, 1, false)) {
                     return null;
                 }
-            } else if (var2 >= 1 && var2 < 28) {
-                if (!this.moveItem(var5, 28, 37, false)) {
+            } else if (i >= 1 && i < 28) {
+                if (!this.moveItem(itemStack2, 28, 37, false)) {
                     return null;
                 }
-            } else if (var2 >= 28 && var2 < 37) {
-                if (!this.moveItem(var5, 1, 28, false)) {
+            } else if (i >= 28 && i < 37) {
+                if (!this.moveItem(itemStack2, 1, 28, false)) {
                     return null;
                 }
-            } else if (!this.moveItem(var5, 1, 37, false)) {
+            } else if (!this.moveItem(itemStack2, 1, 37, false)) {
                 return null;
             }
 
-            if (var5.size == 0) {
-                var4.setItem(null);
+            if (itemStack2.size == 0) {
+                inventorySlot.setItem(null);
             } else {
-                var4.markDirty();
+                inventorySlot.markDirty();
             }
 
-            if (var5.size == var3.size) {
+            if (itemStack2.size == itemStack.size) {
                 return null;
             }
 
-            var4.onItemRemoved(var1, var5);
+            inventorySlot.onItemRemoved(playerEntity, itemStack2);
         }
 
-        return var3;
+        return itemStack;
+    }
+
+    class PaymentSlot extends InventorySlot {
+        public PaymentSlot(Inventory inventory, int i, int j, int k) {
+            super(inventory, i, j, k);
+        }
+
+        @Override
+        public boolean isItemAllowed(ItemStack itemStack) {
+            return itemStack == null
+                ? false
+                : itemStack.getItem() == Items.EMERALD
+                    || itemStack.getItem() == Items.DIAMOND
+                    || itemStack.getItem() == Items.GOLD_INGOT
+                    || itemStack.getItem() == Items.IRON_INGOT;
+        }
+
+        @Override
+        public int getMaxStackSize() {
+            return 1;
+        }
     }
 }
 

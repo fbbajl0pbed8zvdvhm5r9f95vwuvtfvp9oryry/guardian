@@ -11,25 +11,25 @@ import net.minecraft.text.Formatting;
 @Environment(EnvType.CLIENT)
 public abstract class ResourcePackListWidget extends EntryListWidget {
     protected final Minecraft minecraft;
-    protected final List packs;
+    protected final List<ResourcePackEntry> packs;
 
-    public ResourcePackListWidget(Minecraft var1, int var2, int var3, List var4) {
-        super(var1, var2, var3, 32, var3 - 55 + 4, 36);
-        this.minecraft = var1;
-        this.packs = var4;
+    public ResourcePackListWidget(Minecraft minecraft, int i, int j, List<ResourcePackEntry> list) {
+        super(minecraft, i, j, 32, j - 55 + 4, 36);
+        this.minecraft = minecraft;
+        this.packs = list;
         this.centerAlongY = false;
-        this.setHeader(true, (int)(var1.textRenderer.fontHeight * 1.5F));
+        this.setHeader(true, (int)(minecraft.textRenderer.fontHeight * 1.5F));
     }
 
     @Override
-    protected void renderHeader(int var1, int var2, Tesselator var3) {
-        String var4 = Formatting.UNDERLINE + "" + Formatting.BOLD + this.getTitle();
-        this.minecraft.textRenderer.draw(var4, var1 + this.width / 2 - this.minecraft.textRenderer.getWidth(var4) / 2, Math.min(this.minY + 3, var2), 16777215);
+    protected void renderHeader(int i, int j, Tesselator tesselator) {
+        String string = Formatting.UNDERLINE + "" + Formatting.BOLD + this.getTitle();
+        this.minecraft.textRenderer.draw(string, i + this.width / 2 - this.minecraft.textRenderer.getWidth(string) / 2, Math.min(this.minY + 3, j), 16777215);
     }
 
     protected abstract String getTitle();
 
-    public List getPacks() {
+    public List<ResourcePackEntry> getPacks() {
         return this.packs;
     }
 
@@ -38,8 +38,8 @@ public abstract class ResourcePackListWidget extends EntryListWidget {
         return this.getPacks().size();
     }
 
-    public ResourcePackEntry getEntry(int var1) {
-        return (ResourcePackEntry)this.getPacks().get(var1);
+    public ResourcePackEntry getEntry(int i) {
+        return this.getPacks().get(i);
     }
 
     @Override

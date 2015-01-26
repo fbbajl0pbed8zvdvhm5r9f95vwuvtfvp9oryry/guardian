@@ -10,37 +10,37 @@ import net.minecraft.resource.Identifier;
 import net.minecraft.util.math.MathHelper;
 
 @Environment(EnvType.CLIENT)
-public class CreeperRenderer extends MobRenderer {
+public class CreeperRenderer extends MobRenderer<CreeperEntity> {
     private static final Identifier CREEPER_LOCATION = new Identifier("textures/entity/creeper/creeper.png");
 
-    public CreeperRenderer(EntityRenderDispatcher var1) {
-        super(var1, new CreeperModel(), 0.5F);
+    public CreeperRenderer(EntityRenderDispatcher entityRenderDispatcher) {
+        super(entityRenderDispatcher, new CreeperModel(), 0.5F);
         this.addLayer(new CreeperChargeLayer(this));
     }
 
-    protected void applyScale(CreeperEntity var1, float var2) {
-        float var3 = var1.getFuse(var2);
-        float var4 = 1.0F + MathHelper.sin(var3 * 100.0F) * var3 * 0.01F;
-        var3 = MathHelper.clamp(var3, 0.0F, 1.0F);
-        var3 *= var3;
-        var3 *= var3;
-        float var5 = (1.0F + var3 * 0.4F) * var4;
-        float var6 = (1.0F + var3 * 0.1F) / var4;
-        GlStateManager.scalef(var5, var6, var5);
+    protected void applyScale(CreeperEntity creeperEntity, float f) {
+        float g = creeperEntity.getFuse(f);
+        float h = 1.0F + MathHelper.sin(g * 100.0F) * g * 0.01F;
+        g = MathHelper.clamp(g, 0.0F, 1.0F);
+        g *= g;
+        g *= g;
+        float i = (1.0F + g * 0.4F) * h;
+        float j = (1.0F + g * 0.1F) / h;
+        GlStateManager.scalef(i, j, i);
     }
 
-    protected int getOverlayColor(CreeperEntity var1, float var2, float var3) {
-        float var4 = var1.getFuse(var3);
-        if ((int)(var4 * 10.0F) % 2 == 0) {
+    protected int getOverlayColor(CreeperEntity creeperEntity, float f, float g) {
+        float h = creeperEntity.getFuse(g);
+        if ((int)(h * 10.0F) % 2 == 0) {
             return 0;
         }
 
-        int var5 = (int)(var4 * 0.2F * 255.0F);
-        var5 = MathHelper.clamp(var5, 0, 255);
-        return var5 << 24 | 16777215;
+        int i = (int)(h * 0.2F * 255.0F);
+        i = MathHelper.clamp(i, 0, 255);
+        return i << 24 | 16777215;
     }
 
-    protected Identifier getTextureLocation(CreeperEntity var1) {
+    protected Identifier getTextureLocation(CreeperEntity creeperEntity) {
         return CREEPER_LOCATION;
     }
 }

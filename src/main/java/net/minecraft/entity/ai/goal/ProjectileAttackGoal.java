@@ -17,33 +17,33 @@ public class ProjectileAttackGoal extends Goal {
     private float attackRange;
     private float squaredAttackRange;
 
-    public ProjectileAttackGoal(RangedAttackMob var1, double var2, int var4, float var5) {
-        this(var1, var2, var4, var4, var5);
+    public ProjectileAttackGoal(RangedAttackMob rangedAttackMob, double d, int i, float f) {
+        this(rangedAttackMob, d, i, i, f);
     }
 
-    public ProjectileAttackGoal(RangedAttackMob var1, double var2, int var4, int var5, float var6) {
-        if (!(var1 instanceof LivingEntity)) {
+    public ProjectileAttackGoal(RangedAttackMob rangedAttackMob, double d, int i, int j, float f) {
+        if (!(rangedAttackMob instanceof LivingEntity)) {
             throw new IllegalArgumentException("ArrowAttackGoal requires Mob implements RangedAttackMob");
         }
 
-        this.rangedAttackMob = var1;
-        this.mob = (MobEntity)var1;
-        this.speed = var2;
-        this.minCooldown = var4;
-        this.maxCooldown = var5;
-        this.attackRange = var6;
-        this.squaredAttackRange = var6 * var6;
+        this.rangedAttackMob = rangedAttackMob;
+        this.mob = (MobEntity)rangedAttackMob;
+        this.speed = d;
+        this.minCooldown = i;
+        this.maxCooldown = j;
+        this.attackRange = f;
+        this.squaredAttackRange = f * f;
         this.setControls(3);
     }
 
     @Override
     public boolean canStart() {
-        LivingEntity var1 = this.mob.getAttackTarget();
-        if (var1 == null) {
+        LivingEntity livingEntity = this.mob.getAttackTarget();
+        if (livingEntity == null) {
             return false;
         }
 
-        this.target = var1;
+        this.target = livingEntity;
         return true;
     }
 
@@ -61,15 +61,15 @@ public class ProjectileAttackGoal extends Goal {
 
     @Override
     public void tick() {
-        double var1 = this.mob.squaredDistanceTo(this.target.x, this.target.getShape().minY, this.target.z);
-        boolean var3 = this.mob.getMobVisibilityCache().canSee(this.target);
-        if (var3) {
+        double d = this.mob.squaredDistanceTo(this.target.x, this.target.getShape().minY, this.target.z);
+        boolean bl = this.mob.getMobVisibilityCache().canSee(this.target);
+        if (bl) {
             this.seenTargetTicks++;
         } else {
             this.seenTargetTicks = 0;
         }
 
-        if (!(var1 > this.squaredAttackRange) && this.seenTargetTicks >= 20) {
+        if (!(d > this.squaredAttackRange) && this.seenTargetTicks >= 20) {
             this.mob.getNavigation().stop();
         } else {
             this.mob.getNavigation().moveTo(this.target, this.speed);
@@ -77,18 +77,18 @@ public class ProjectileAttackGoal extends Goal {
 
         this.mob.getLookControl().setLookatValues(this.target, 30.0F, 30.0F);
         if (--this.ticksUntilNextAttack == 0) {
-            if (var1 > this.squaredAttackRange || !var3) {
+            if (d > this.squaredAttackRange || !bl) {
                 return;
             }
 
-            float var4 = MathHelper.sqrt(var1) / this.attackRange;
-            float var5 = var4;
-            var5 = MathHelper.clamp(var5, 0.1F, 1.0F);
-            this.rangedAttackMob.doRangedAttack(this.target, var5);
-            this.ticksUntilNextAttack = MathHelper.floor(var4 * (this.maxCooldown - this.minCooldown) + this.minCooldown);
+            float f = MathHelper.sqrt(d) / this.attackRange;
+            float g = f;
+            g = MathHelper.clamp(g, 0.1F, 1.0F);
+            this.rangedAttackMob.doRangedAttack(this.target, g);
+            this.ticksUntilNextAttack = MathHelper.floor(f * (this.maxCooldown - this.minCooldown) + this.minCooldown);
         } else if (this.ticksUntilNextAttack < 0) {
-            float var6 = MathHelper.sqrt(var1) / this.attackRange;
-            this.ticksUntilNextAttack = MathHelper.floor(var6 * (this.maxCooldown - this.minCooldown) + this.minCooldown);
+            float h = MathHelper.sqrt(d) / this.attackRange;
+            this.ticksUntilNextAttack = MathHelper.floor(h * (this.maxCooldown - this.minCooldown) + this.minCooldown);
         }
     }
 }

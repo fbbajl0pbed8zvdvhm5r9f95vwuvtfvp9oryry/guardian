@@ -1,20 +1,21 @@
 package net.minecraft.network.packet.c2s.query;
 
+import java.io.IOException;
 import net.minecraft.network.PacketByteBuf;
 import net.minecraft.network.packet.Packet;
 import net.minecraft.server.network.handler.ServerQueryPacketHandler;
 
-public class ServerStatusC2SPacket implements Packet {
+public class ServerStatusC2SPacket implements Packet<ServerQueryPacketHandler> {
     @Override
-    public void read(PacketByteBuf var1) {
+    public void read(PacketByteBuf packetByteBuf) throws IOException {
     }
 
     @Override
-    public void write(PacketByteBuf var1) {
+    public void write(PacketByteBuf packetByteBuf) throws IOException {
     }
 
-    public void handle(ServerQueryPacketHandler var1) {
-        var1.handleServerStatus(this);
+    public void handle(ServerQueryPacketHandler serverQueryPacketHandler) {
+        serverQueryPacketHandler.handleServerStatus(this);
     }
 }
 

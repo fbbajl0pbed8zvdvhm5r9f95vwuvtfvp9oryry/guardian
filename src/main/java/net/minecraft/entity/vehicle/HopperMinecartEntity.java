@@ -22,17 +22,17 @@ public class HopperMinecartEntity extends InventoryMinecartEntity implements Hop
     private int transferCooldown = -1;
     private BlockPos f_0016592 = BlockPos.ORIGIN;
 
-    public HopperMinecartEntity(World var1) {
-        super(var1);
+    public HopperMinecartEntity(World world) {
+        super(world);
     }
 
-    public HopperMinecartEntity(World var1, double var2, double var4, double var6) {
-        super(var1, var2, var4, var6);
+    public HopperMinecartEntity(World world, double d, double e, double f) {
+        super(world, d, e, f);
     }
 
     @Override
-    public MinecartEntity__Type getMinecartType() {
-        return MinecartEntity__Type.HOPPER;
+    public MinecartEntity.Type getMinecartType() {
+        return MinecartEntity.Type.HOPPER;
     }
 
     @Override
@@ -51,19 +51,19 @@ public class HopperMinecartEntity extends InventoryMinecartEntity implements Hop
     }
 
     @Override
-    public boolean interact(PlayerEntity var1) {
+    public boolean interact(PlayerEntity playerEntity) {
         if (!this.world.isClient) {
-            var1.openChestMenu(this);
+            playerEntity.openChestMenu(this);
         }
 
         return true;
     }
 
     @Override
-    public void onActivatorRail(int var1, int var2, int var3, boolean var4) {
-        boolean var5 = !var4;
-        if (var5 != this.isEnabled()) {
-            this.setEnabled(var5);
+    public void onActivatorRail(int i, int j, int k, boolean bl) {
+        boolean bl2 = !bl;
+        if (bl2 != this.isEnabled()) {
+            this.setEnabled(bl2);
         }
     }
 
@@ -71,8 +71,8 @@ public class HopperMinecartEntity extends InventoryMinecartEntity implements Hop
         return this.enabled;
     }
 
-    public void setEnabled(boolean var1) {
-        this.enabled = var1;
+    public void setEnabled(boolean bl) {
+        this.enabled = bl;
     }
 
     @Override
@@ -99,8 +99,8 @@ public class HopperMinecartEntity extends InventoryMinecartEntity implements Hop
     public void tick() {
         super.tick();
         if (!this.world.isClient && this.isAlive() && this.isEnabled()) {
-            BlockPos var1 = new BlockPos(this);
-            if (var1.equals(this.f_0016592)) {
+            BlockPos blockPos = new BlockPos(this);
+            if (blockPos.equals(this.f_0016592)) {
                 this.transferCooldown--;
             } else {
                 this.setTransferCooldown(0);
@@ -121,36 +121,36 @@ public class HopperMinecartEntity extends InventoryMinecartEntity implements Hop
             return true;
         }
 
-        List var1 = this.world.getEntitiesOfType(ItemEntity.class, this.getShape().grown(0.25, 0.0, 0.25), EntityFilter.ALIVE);
-        if (var1.size() > 0) {
-            HopperBlockEntity.pickUpItem(this, (ItemEntity)var1.get(0));
+        List<ItemEntity> list = this.world.getEntitiesOfType(ItemEntity.class, this.getShape().grown(0.25, 0.0, 0.25), EntityFilter.ALIVE);
+        if (list.size() > 0) {
+            HopperBlockEntity.pickUpItem(this, list.get(0));
         }
 
         return false;
     }
 
     @Override
-    public void dropItems(DamageSource var1) {
-        super.dropItems(var1);
+    public void dropItems(DamageSource damageSource) {
+        super.dropItems(damageSource);
         if (this.world.getGameRules().getBoolean("doEntityDrops")) {
             this.dropItem(Item.byBlock(Blocks.HOPPER), 1, 0.0F);
         }
     }
 
     @Override
-    protected void writeCustomNbt(NbtCompound var1) {
-        super.writeCustomNbt(var1);
-        var1.putInt("TransferCooldown", this.transferCooldown);
+    protected void writeCustomNbt(NbtCompound nbtCompound) {
+        super.writeCustomNbt(nbtCompound);
+        nbtCompound.putInt("TransferCooldown", this.transferCooldown);
     }
 
     @Override
-    protected void readCustomNbt(NbtCompound var1) {
-        super.readCustomNbt(var1);
-        this.transferCooldown = var1.getInt("TransferCooldown");
+    protected void readCustomNbt(NbtCompound nbtCompound) {
+        super.readCustomNbt(nbtCompound);
+        this.transferCooldown = nbtCompound.getInt("TransferCooldown");
     }
 
-    public void setTransferCooldown(int var1) {
-        this.transferCooldown = var1;
+    public void setTransferCooldown(int i) {
+        this.transferCooldown = i;
     }
 
     public boolean hasTransferCooldown() {
@@ -163,8 +163,8 @@ public class HopperMinecartEntity extends InventoryMinecartEntity implements Hop
     }
 
     @Override
-    public InventoryMenu createMenu(PlayerInventory var1, PlayerEntity var2) {
-        return new HopperMenu(var1, this, var2);
+    public InventoryMenu createMenu(PlayerInventory playerInventory, PlayerEntity playerEntity) {
+        return new HopperMenu(playerInventory, this, playerEntity);
     }
 }
 

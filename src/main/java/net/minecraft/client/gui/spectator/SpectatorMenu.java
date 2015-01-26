@@ -2,52 +2,73 @@ package net.minecraft.client.gui.spectator;
 
 import com.google.common.base.Objects;
 import com.google.common.collect.Lists;
-import java.util.ArrayList;
 import java.util.List;
 import net.fabricmc.api.EnvType;
 import net.fabricmc.api.Environment;
+import net.minecraft.client.Minecraft;
+import net.minecraft.client.gui.GuiElement;
+import net.minecraft.text.LiteralText;
+import net.minecraft.text.Text;
 
 @Environment(EnvType.CLIENT)
 public class SpectatorMenu {
-    private static final SpectatorMenuItem CLOSE_HUD = new SpectatorMenu__CloseMenuItem(null);
-    private static final SpectatorMenuItem SCROLL_LEFT = new SpectatorMenu__PaginationMenuItem(-1, true);
-    private static final SpectatorMenuItem SCROLL_RIGHT_ENABLED = new SpectatorMenu__PaginationMenuItem(1, true);
-    private static final SpectatorMenuItem SCROLL_RIGHT_DISABLED = new SpectatorMenu__PaginationMenuItem(1, false);
-    public static final SpectatorMenuItem EMPTY_SLOT = new SpectatorMenu__3946661();
+    private static final SpectatorMenuItem CLOSE_HUD = new SpectatorMenu.CloseMenuItem();
+    private static final SpectatorMenuItem SCROLL_LEFT = new SpectatorMenu.PaginationMenuItem(-1, true);
+    private static final SpectatorMenuItem SCROLL_RIGHT_ENABLED = new SpectatorMenu.PaginationMenuItem(1, true);
+    private static final SpectatorMenuItem SCROLL_RIGHT_DISABLED = new SpectatorMenu.PaginationMenuItem(1, false);
+    public static final SpectatorMenuItem EMPTY_SLOT = new SpectatorMenuItem() {
+        @Override
+        public void select(SpectatorMenu spectatorMenu) {
+        }
+
+        @Override
+        public Text getDisplayName() {
+            return new LiteralText("");
+        }
+
+        @Override
+        public void render(float f, int i) {
+        }
+
+        @Override
+        public boolean isEnabled() {
+            return false;
+        }
+    };
     private final SpectatorMenuListener listener;
-    private final List previousPages = Lists.newArrayList();
+    private final List<SpectatorMenuPage> previousPages = Lists.newArrayList();
     private SpectatorMenuCategory category;
     private int selectedSlot = -1;
     private int page;
 
-    public SpectatorMenu(SpectatorMenuListener var1) {
+    public SpectatorMenu(SpectatorMenuListener spectatorMenuListener) {
         this.category = new RootCategory();
-        this.listener = var1;
+        this.listener = spectatorMenuListener;
     }
 
-    public SpectatorMenuItem getItem(int var1) {
-        int var2 = var1 + this.page * 6;
-        if (this.page > 0 && var1 == 0) {
+    public SpectatorMenuItem getItem(int i) {
+        int j = i + this.page * 6;
+        if (this.page > 0 && i == 0) {
             return SCROLL_LEFT;
-        } else if (var1 == 7) {
-            return var2 < this.category.getItems().size() ? SCROLL_RIGHT_ENABLED : SCROLL_RIGHT_DISABLED;
-        } else if (var1 == 8) {
+        } else if (i == 7) {
+            return j < this.category.getItems().size() ? SCROLL_RIGHT_ENABLED : SCROLL_RIGHT_DISABLED;
+        } else if (i == 8) {
             return CLOSE_HUD;
         } else {
-            return var2 >= 0 && var2 < this.category.getItems().size()
-                ? (SpectatorMenuItem)Objects.firstNonNull(this.category.getItems().get(var2), EMPTY_SLOT)
+            return j >= 0 && j < this.category.getItems().size()
+                ? (SpectatorMenuItem)Objects.firstNonNull(this.category.getItems().get(j), EMPTY_SLOT)
                 : EMPTY_SLOT;
         }
     }
 
-    public List getItems() {
-        ArrayList var1 = Lists.newArrayList();
+    public List<SpectatorMenuItem> getItems() {
+        List<SpectatorMenuItem> list = Lists.newArrayList();
 
-        for (int var2 = 0; var2 <= 8; var2++) {
-            var1.add(this.getItem(var2));
+        for (int i = 0; i <= 8; i++) {
+            list.add(this.getItem(i));
         }
 
-        return var1;
+        return list;
     }
 
     public SpectatorMenuItem getSelectedItem() {
@@ -58,13 +79,13 @@ public class SpectatorMenu {
         return this.category;
     }
 
-    public void selectSlot(int var1) {
-        SpectatorMenuItem var2 = this.getItem(var1);
-        if (var2 != EMPTY_SLOT) {
-            if (this.selectedSlot == var1 && var2.isEnabled()) {
-                var2.select(this);
+    public void selectSlot(int i) {
+        SpectatorMenuItem spectatorMenuItem = this.getItem(i);
+        if (spectatorMenuItem != EMPTY_SLOT) {
+            if (this.selectedSlot == i && spectatorMenuItem.isEnabled()) {
+                spectatorMenuItem.select(this);
             } else {
-                this.selectedSlot = var1;
+                this.selectedSlot = i;
             }
         }
     }
@@ -77,15 +98,78 @@ public class SpectatorMenu {
         return this.selectedSlot;
     }
 
-    public void setCategory(SpectatorMenuCategory var1) {
+    public void setCategory(SpectatorMenuCategory spectatorMenuCategory) {
         this.previousPages.add(this.getSelectedPage());
-        this.category = var1;
+        this.category = spectatorMenuCategory;
         this.selectedSlot = -1;
         this.page = 0;
     }
 
     public SpectatorMenuPage getSelectedPage() {
         return new SpectatorMenuPage(this.category, this.getItems(), this.selectedSlot);
+    }
+
+    @Environment(EnvType.CLIENT)
+    static class CloseMenuItem implements SpectatorMenuItem {
+        private CloseMenuItem() {
+        }
+
+        @Override
+        public void select(SpectatorMenu spectatorMenu) {
+            spectatorMenu.close();
+        }
+
+        @Override
+        public Text getDisplayName() {
+            return new LiteralText("Close menu");
+        }
+
+        @Override
+        public void render(float f, int i) {
+            Minecraft.getInstance().getTextureManager().bind(SpectatorGui.SPECTATOR_WIDGETS_LOCATION);
+            GuiElement.drawTexture(0, 0, 128.0F, 0.0F, 16, 16, 256.0F, 256.0F);
+        }
+
+        @Override
+        public boolean isEnabled() {
+            return true;
+        }
+    }
+
+    @Environment(EnvType.CLIENT)
+    static class PaginationMenuItem implements SpectatorMenuItem {
+        private final int slot;
+        private final boolean enabled;
+
+        public PaginationMenuItem(int i, boolean bl) {
+            this.slot = i;
+            this.enabled = bl;
+        }
+
+        @Override
+        public void select(SpectatorMenu spectatorMenu) {
+            spectatorMenu.page += this.slot;
+        }
+
+        @Override
+        public Text getDisplayName() {
+            return this.slot < 0 ? new LiteralText("Previous Page") : new LiteralText("Next Page");
+        }
+
+        @Override
+        public void render(float f, int i) {
+            Minecraft.getInstance().getTextureManager().bind(SpectatorGui.SPECTATOR_WIDGETS_LOCATION);
+            if (this.slot < 0) {
+                GuiElement.drawTexture(0, 0, 144.0F, 0.0F, 16, 16, 256.0F, 256.0F);
+            } else {
+                GuiElement.drawTexture(0, 0, 160.0F, 0.0F, 16, 16, 256.0F, 256.0F);
+            }
+        }
+
+        @Override
+        public boolean isEnabled() {
+            return this.enabled;
+        }
     }
 }
 

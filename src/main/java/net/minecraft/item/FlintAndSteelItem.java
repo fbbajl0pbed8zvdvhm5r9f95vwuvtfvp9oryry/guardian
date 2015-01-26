@@ -15,18 +15,18 @@ public class FlintAndSteelItem extends Item {
     }
 
     @Override
-    public boolean useOn(ItemStack var1, PlayerEntity var2, World var3, BlockPos var4, Direction var5, float var6, float var7, float var8) {
-        var4 = var4.offset(var5);
-        if (!var2.canUseItemOn(var4, var5, var1)) {
+    public boolean useOn(ItemStack itemStack, PlayerEntity playerEntity, World world, BlockPos blockPos, Direction direction, float f, float g, float h) {
+        blockPos = blockPos.offset(direction);
+        if (!playerEntity.canUseItemOn(blockPos, direction, itemStack)) {
             return false;
         }
 
-        if (var3.getBlockState(var4).getBlock().getMaterial() == Material.AIR) {
-            var3.playSound(var4.getX() + 0.5, var4.getY() + 0.5, var4.getZ() + 0.5, "fire.ignite", 1.0F, random.nextFloat() * 0.4F + 0.8F);
-            var3.setBlockState(var4, Blocks.FIRE.defaultState());
+        if (world.getBlockState(blockPos).getBlock().getMaterial() == Material.AIR) {
+            world.playSound(blockPos.getX() + 0.5, blockPos.getY() + 0.5, blockPos.getZ() + 0.5, "fire.ignite", 1.0F, random.nextFloat() * 0.4F + 0.8F);
+            world.setBlockState(blockPos, Blocks.FIRE.defaultState());
         }
 
-        var1.takeDamageAndBreak(1, var2);
+        itemStack.takeDamageAndBreak(1, playerEntity);
         return true;
     }
 }

@@ -8,18 +8,18 @@ import net.minecraft.client.render.platform.GlStateManager;
 import net.minecraft.resource.Identifier;
 
 @Environment(EnvType.CLIENT)
-public class EnderChestRenderer extends BlockEntityRenderer {
+public class EnderChestRenderer extends BlockEntityRenderer<EnderChestBlockEntity> {
     private static final Identifier ENDER_CHEST_LOCATION = new Identifier("textures/entity/chest/ender.png");
     private ChestModel model = new ChestModel();
 
-    public void render(EnderChestBlockEntity var1, double var2, double var4, double var6, float var8, int var9) {
-        int var10 = 0;
-        if (var1.hasWorld()) {
-            var10 = var1.getBlockMetadata();
+    public void render(EnderChestBlockEntity enderChestBlockEntity, double d, double e, double f, float g, int i) {
+        int j = 0;
+        if (enderChestBlockEntity.hasWorld()) {
+            j = enderChestBlockEntity.getBlockMetadata();
         }
 
-        if (var9 >= 0) {
-            this.bindTexture(MINING_PROGRESS_LOCATIONS[var9]);
+        if (i >= 0) {
+            this.bindTexture(MINING_PROGRESS_LOCATIONS[i]);
             GlStateManager.matrixMode(5890);
             GlStateManager.pushMatrix();
             GlStateManager.scalef(4.0F, 4.0F, 1.0F);
@@ -32,37 +32,37 @@ public class EnderChestRenderer extends BlockEntityRenderer {
         GlStateManager.pushMatrix();
         GlStateManager.enableRescaleNormal();
         GlStateManager.color4f(1.0F, 1.0F, 1.0F, 1.0F);
-        GlStateManager.translatef((float)var2, (float)var4 + 1.0F, (float)var6 + 1.0F);
+        GlStateManager.translatef((float)d, (float)e + 1.0F, (float)f + 1.0F);
         GlStateManager.scalef(1.0F, -1.0F, -1.0F);
         GlStateManager.translatef(0.5F, 0.5F, 0.5F);
-        short var11 = 0;
-        if (var10 == 2) {
-            var11 = 180;
+        int k = 0;
+        if (j == 2) {
+            k = 180;
         }
 
-        if (var10 == 3) {
-            var11 = 0;
+        if (j == 3) {
+            k = 0;
         }
 
-        if (var10 == 4) {
-            var11 = 90;
+        if (j == 4) {
+            k = 90;
         }
 
-        if (var10 == 5) {
-            var11 = -90;
+        if (j == 5) {
+            k = -90;
         }
 
-        GlStateManager.rotatef(var11, 0.0F, 1.0F, 0.0F);
+        GlStateManager.rotatef(k, 0.0F, 1.0F, 0.0F);
         GlStateManager.translatef(-0.5F, -0.5F, -0.5F);
-        float var12 = var1.lastAnimationProgress + (var1.animationProgress - var1.lastAnimationProgress) * var8;
-        var12 = 1.0F - var12;
-        var12 = 1.0F - var12 * var12 * var12;
-        this.model.lid.rotationX = -(var12 * (float) Math.PI / 2.0F);
+        float h = enderChestBlockEntity.lastAnimationProgress + (enderChestBlockEntity.animationProgress - enderChestBlockEntity.lastAnimationProgress) * g;
+        h = 1.0F - h;
+        h = 1.0F - h * h * h;
+        this.model.lid.rotationX = -(h * (float) Math.PI / 2.0F);
         this.model.renderParts();
         GlStateManager.disableRescaleNormal();
         GlStateManager.popMatrix();
         GlStateManager.color4f(1.0F, 1.0F, 1.0F, 1.0F);
-        if (var9 >= 0) {
+        if (i >= 0) {
             GlStateManager.matrixMode(5890);
             GlStateManager.popMatrix();
             GlStateManager.matrixMode(5888);

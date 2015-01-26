@@ -1,13 +1,13 @@
 package net.minecraft.client.gui.screen.menu;
 
 import com.google.common.base.Predicate;
+import java.net.IDN;
 import net.fabricmc.api.EnvType;
 import net.fabricmc.api.Environment;
 import net.minecraft.client.gui.screen.Screen;
 import net.minecraft.client.gui.widget.ButtonWidget;
 import net.minecraft.client.gui.widget.TextFieldWidget;
 import net.minecraft.client.options.ServerListEntry;
-import net.minecraft.client.options.ServerListEntry__ResourcePackStatus;
 import net.minecraft.client.resource.language.I18n;
 import org.lwjgl.input.Keyboard;
 
@@ -18,11 +18,29 @@ public class AddServerScreen extends Screen {
     private TextFieldWidget addressField;
     private TextFieldWidget serverNameField;
     private ButtonWidget resourcePackButton;
-    private Predicate addressFilter = new AddServerScreen__7330295(this);
+    private Predicate<String> addressFilter = new Predicate<String>() {
+        public boolean apply(String string) {
+            if (string.length() == 0) {
+                return true;
+            }
 
-    public AddServerScreen(Screen var1, ServerListEntry var2) {
-        this.parent = var1;
-        this.server = var2;
+            String[] strings = string.split(":");
+            if (strings.length == 0) {
+                return true;
+            }
+
+            try {
+                String string2 = IDN.toASCII(strings[0]);
+                return true;
+            } catch (IllegalArgumentException illegalArgumentException) {
+                return false;
+            }
+        }
+    };
+
+    public AddServerScreen(Screen screen, ServerListEntry serverListEntry) {
+        this.parent = screen;
+        this.server = serverListEntry;
     }
 
     @Override
@@ -53,7 +71,7 @@ public class AddServerScreen extends Screen {
         this.addressField.setMaxLength(128);
         this.addressField.setText(this.server.ip);
         this.addressField.setFilter(this.addressFilter);
-        ((ButtonWidget)this.buttons.get(0)).active = this.addressField.getText().length() > 0
+        this.buttons.get(0).active = this.addressField.getText().length() > 0
             && this.addressField.getText().split(":").length > 0
             && this.serverNameField.getText().length() > 0;
     }
@@ -64,20 +82,20 @@ public class AddServerScreen extends Screen {
     }
 
     @Override
-    protected void buttonClicked(ButtonWidget var1) {
-        if (var1.active) {
-            if (var1.id == 2) {
+    protected void buttonClicked(ButtonWidget buttonWidget) {
+        if (buttonWidget.active) {
+            if (buttonWidget.id == 2) {
                 this.server
                     .setResourcePackStatus(
-                        ServerListEntry__ResourcePackStatus.values()[(this.server.getResourcePackStatus().ordinal() + 1)
-                            % ServerListEntry__ResourcePackStatus.values().length]
+                        ServerListEntry.ResourcePackStatus.values()[(this.server.getResourcePackStatus().ordinal() + 1)
+                            % ServerListEntry.ResourcePackStatus.values().length]
                     );
                 this.resourcePackButton.message = I18n.translate("addServer.resourcePack")
                     + ": "
                     + this.server.getResourcePackStatus().getMessage().getFormattedString();
-            } else if (var1.id == 1) {
+            } else if (buttonWidget.id == 1) {
                 this.parent.confirmResult(false, 0);
-            } else if (var1.id == 0) {
+            } else if (buttonWidget.id == 0) {
                 this.server.name = this.serverNameField.getText();
                 this.server.ip = this.addressField.getText();
                 this.parent.confirmResult(true, 0);
@@ -86,39 +104,39 @@ public class AddServerScreen extends Screen {
     }
 
     @Override
-    protected void keyPressed(char var1, int var2) {
-        this.serverNameField.keyPressed(var1, var2);
-        this.addressField.keyPressed(var1, var2);
-        if (var2 == 15) {
+    protected void keyPressed(char c, int i) {
+        this.serverNameField.keyPressed(c, i);
+        this.addressField.keyPressed(c, i);
+        if (i == 15) {
             this.serverNameField.setFocused(!this.serverNameField.isFocused());
             this.addressField.setFocused(!this.addressField.isFocused());
         }
 
-        if (var2 == 28 || var2 == 156) {
-            this.buttonClicked((ButtonWidget)this.buttons.get(0));
+        if (i == 28 || i == 156) {
+            this.buttonClicked(this.buttons.get(0));
         }
 
-        ((ButtonWidget)this.buttons.get(0)).active = this.addressField.getText().length() > 0
+        this.buttons.get(0).active = this.addressField.getText().length() > 0
             && this.addressField.getText().split(":").length > 0
             && this.serverNameField.getText().length() > 0;
     }
 
     @Override
-    protected void mouseClicked(int var1, int var2, int var3) {
-        super.mouseClicked(var1, var2, var3);
-        this.addressField.mouseClicked(var1, var2, var3);
-        this.serverNameField.mouseClicked(var1, var2, var3);
+    protected void mouseClicked(int i, int j, int k) {
+        super.mouseClicked(i, j, k);
+        this.addressField.mouseClicked(i, j, k);
+        this.serverNameField.mouseClicked(i, j, k);
     }
 
     @Override
-    public void render(int var1, int var2, float var3) {
+    public void render(int i, int j, float f) {
         this.renderBackground();
         this.drawCenteredString(this.textRenderer, I18n.translate("addServer.title"), this.width / 2, 17, 16777215);
         this.drawString(this.textRenderer, I18n.translate("addServer.enterName"), this.width / 2 - 100, 53, 10526880);
         this.drawString(this.textRenderer, I18n.translate("addServer.enterIp"), this.width / 2 - 100, 94, 10526880);
         this.serverNameField.render();
         this.addressField.render();
-        super.render(var1, var2, var3);
+        super.render(i, j, f);
     }
 }
 

@@ -9,7 +9,7 @@ import net.minecraft.util.math.ChunkPos;
 import net.minecraft.world.World;
 
 public abstract class StructureStart {
-    protected LinkedList pieces = new LinkedList();
+    protected LinkedList<StructurePiece> pieces = new LinkedList<>();
     protected StructureBox bounds;
     private int chunkX;
     private int chunkZ;
@@ -17,26 +17,26 @@ public abstract class StructureStart {
     public StructureStart() {
     }
 
-    public StructureStart(int var1, int var2) {
-        this.chunkX = var1;
-        this.chunkZ = var2;
+    public StructureStart(int i, int j) {
+        this.chunkX = i;
+        this.chunkZ = j;
     }
 
     public StructureBox getBounds() {
         return this.bounds;
     }
 
-    public LinkedList getPieces() {
+    public LinkedList<StructurePiece> getPieces() {
         return this.pieces;
     }
 
-    public void postProcess(World var1, Random var2, StructureBox var3) {
-        Iterator var4 = this.pieces.iterator();
+    public void postProcess(World world, Random random, StructureBox structureBox) {
+        Iterator<StructurePiece> iterator = this.pieces.iterator();
 
-        while (var4.hasNext()) {
-            StructurePiece var5 = (StructurePiece)var4.next();
-            if (var5.getBounds().intersects(var3) && !var5.postProcess(var1, var2, var3)) {
-                var4.remove();
+        while (iterator.hasNext()) {
+            StructurePiece structurePiece = iterator.next();
+            if (structurePiece.getBounds().intersects(structureBox) && !structurePiece.postProcess(world, random, structureBox)) {
+                iterator.remove();
             }
         }
     }
@@ -44,79 +44,79 @@ public abstract class StructureStart {
     protected void findBounds() {
         this.bounds = StructureBox.infinite();
 
-        for (StructurePiece var2 : this.pieces) {
-            this.bounds.union(var2.getBounds());
+        for (StructurePiece structurePiece : this.pieces) {
+            this.bounds.union(structurePiece.getBounds());
         }
     }
 
-    public NbtCompound toNbt(int var1, int var2) {
-        NbtCompound var3 = new NbtCompound();
-        var3.putString("id", StructureRegistry.getId(this));
-        var3.putInt("ChunkX", var1);
-        var3.putInt("ChunkZ", var2);
-        var3.put("BB", this.bounds.toNbt());
-        NbtList var4 = new NbtList();
+    public NbtCompound toNbt(int i, int j) {
+        NbtCompound nbtCompound = new NbtCompound();
+        nbtCompound.putString("id", StructureRegistry.getId(this));
+        nbtCompound.putInt("ChunkX", i);
+        nbtCompound.putInt("ChunkZ", j);
+        nbtCompound.put("BB", this.bounds.toNbt());
+        NbtList nbtList = new NbtList();
 
-        for (StructurePiece var6 : this.pieces) {
-            var4.addElement(var6.toNbt());
+        for (StructurePiece structurePiece : this.pieces) {
+            nbtList.addElement(structurePiece.toNbt());
         }
 
-        var3.put("Children", var4);
-        this.writeValidityNbt(var3);
-        return var3;
+        nbtCompound.put("Children", nbtList);
+        this.writeValidityNbt(nbtCompound);
+        return nbtCompound;
     }
 
-    public void writeValidityNbt(NbtCompound var1) {
+    public void writeValidityNbt(NbtCompound nbtCompound) {
     }
 
-    public void readNbt(World var1, NbtCompound var2) {
-        this.chunkX = var2.getInt("ChunkX");
-        this.chunkZ = var2.getInt("ChunkZ");
-        if (var2.contains("BB")) {
-            this.bounds = new StructureBox(var2.getIntArray("BB"));
+    public void readNbt(World world, NbtCompound nbtCompound) {
+        this.chunkX = nbtCompound.getInt("ChunkX");
+        this.chunkZ = nbtCompound.getInt("ChunkZ");
+        if (nbtCompound.contains("BB")) {
+            this.bounds = new StructureBox(nbtCompound.getIntArray("BB"));
         }
 
-        NbtList var3 = var2.getList("Children", 10);
+        NbtList nbtList = nbtCompound.getList("Children", 10);
 
-        for (int var4 = 0; var4 < var3.size(); var4++) {
-            this.pieces.add(StructureRegistry.getPieceFromNbt(var3.getCompound(var4), var1));
+        for (int i = 0; i < nbtList.size(); i++) {
+            this.pieces.add(StructureRegistry.getPieceFromNbt(nbtList.getCompound(i), world));
         }
 
-        this.readValidityNbt(var2);
+        this.readValidityNbt(nbtCompound);
     }
 
-    public void readValidityNbt(NbtCompound var1) {
+    public void readValidityNbt(NbtCompound nbtCompound) {
     }
 
-    protected void moveBelowSeaLevel(World var1, Random var2, int var3) {
-        int var4 = 63 - var3;
-        int var5 = this.bounds.getSpanY() + 1;
-        if (var5 < var4) {
-            var5 += var2.nextInt(var4 - var5);
+    protected void moveBelowSeaLevel(World world, Random random, int i) {
+        int j = 63 - i;
+        int k = this.bounds.getSpanY() + 1;
+        if (k < j) {
+            k += random.nextInt(j - k);
         }
 
-        int var6 = var5 - this.bounds.maxY;
-        this.bounds.move(0, var6, 0);
+        int l = k - this.bounds.maxY;
+        this.bounds.move(0, l, 0);
 
-        for (StructurePiece var8 : this.pieces) {
-            var8.move(0, var6, 0);
+        for (StructurePiece structurePiece : this.pieces) {
+            structurePiece.move(0, l, 0);
         }
     }
 
-    protected void moveBetweenYCoords(World var1, Random var2, int var3, int var4) {
-        int var5 = var4 - var3 + 1 - this.bounds.getSpanY();
-        int var6 = 1;
-        if (var5 > 1) {
-            var6 = var3 + var2.nextInt(var5);
+    protected void moveBetweenYCoords(World world, Random random, int i, int j) {
+        int k = j - i + 1 - this.bounds.getSpanY();
+        int l = 1;
+        if (k > 1) {
+            l = i + random.nextInt(k);
         } else {
-            var6 = var3;
+            l = i;
         }
 
-        int var7 = var6 - this.bounds.minY;
-        this.bounds.move(0, var7, 0);
+        int m = l - this.bounds.minY;
+        this.bounds.move(0, m, 0);
 
-        for (StructurePiece var9 : this.pieces) {
-            var9.move(0, var7, 0);
+        for (StructurePiece structurePiece : this.pieces) {
+            structurePiece.move(0, m, 0);
         }
     }
 
@@ -124,11 +124,11 @@ public abstract class StructureStart {
         return true;
     }
 
-    public boolean isValid(ChunkPos var1) {
+    public boolean isValid(ChunkPos chunkPos) {
         return true;
     }
 
-    public void postPlacement(ChunkPos var1) {
+    public void postPlacement(ChunkPos chunkPos) {
     }
 
     public int getChunkX() {

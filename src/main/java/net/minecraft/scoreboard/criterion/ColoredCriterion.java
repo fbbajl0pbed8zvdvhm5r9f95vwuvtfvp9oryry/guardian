@@ -1,13 +1,14 @@
 package net.minecraft.scoreboard.criterion;
 
 import java.util.List;
+import net.minecraft.entity.living.player.PlayerEntity;
 import net.minecraft.text.Formatting;
 
 public class ColoredCriterion implements ScoreboardCriterion {
     private final String name;
 
-    public ColoredCriterion(String var1, Formatting var2) {
-        this.name = var1 + var2.getName();
+    public ColoredCriterion(String string, Formatting formatting) {
+        this.name = string + formatting.getName();
         ScoreboardCriterion.BY_NAME.put(this.name, this);
     }
 
@@ -17,7 +18,7 @@ public class ColoredCriterion implements ScoreboardCriterion {
     }
 
     @Override
-    public int countScore(List var1) {
+    public int countScore(List<PlayerEntity> list) {
         return 0;
     }
 
@@ -27,8 +28,8 @@ public class ColoredCriterion implements ScoreboardCriterion {
     }
 
     @Override
-    public ScoreboardCriterion__RenderType getRenderType() {
-        return ScoreboardCriterion__RenderType.INTEGER;
+    public ScoreboardCriterion.RenderType getRenderType() {
+        return ScoreboardCriterion.RenderType.INTEGER;
     }
 }
 

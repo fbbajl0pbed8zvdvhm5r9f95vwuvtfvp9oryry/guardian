@@ -21,13 +21,13 @@ public class TemptGoal extends Goal {
     private boolean scaredByMovement;
     private boolean inWater;
 
-    public TemptGoal(PathFinderMobEntity var1, double var2, Item var4, boolean var5) {
-        this.mob = var1;
-        this.speed = var2;
-        this.temptItem = var4;
-        this.scaredByMovement = var5;
+    public TemptGoal(PathFinderMobEntity pathFinderMobEntity, double d, Item item, boolean bl) {
+        this.mob = pathFinderMobEntity;
+        this.speed = d;
+        this.temptItem = item;
+        this.scaredByMovement = bl;
         this.setControls(3);
-        if (!(var1.getNavigation() instanceof GroundPathNavigation)) {
+        if (!(pathFinderMobEntity.getNavigation() instanceof GroundPathNavigation)) {
             throw new IllegalArgumentException("Unsupported mob type for TemptGoal");
         }
     }
@@ -44,8 +44,8 @@ public class TemptGoal extends Goal {
             return false;
         }
 
-        ItemStack var1 = this.player.getItemInHand();
-        return var1 == null ? false : var1.getItem() == this.temptItem;
+        ItemStack itemStack = this.player.getItemInHand();
+        return itemStack == null ? false : itemStack.getItem() == this.temptItem;
     }
 
     @Override

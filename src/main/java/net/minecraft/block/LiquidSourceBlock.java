@@ -8,52 +8,52 @@ import net.minecraft.util.math.Direction;
 import net.minecraft.world.World;
 
 public class LiquidSourceBlock extends LiquidBlock {
-    protected LiquidSourceBlock(Material var1) {
-        super(var1);
+    protected LiquidSourceBlock(Material material) {
+        super(material);
         this.setTicksRandomly(false);
-        if (var1 == Material.LAVA) {
+        if (material == Material.LAVA) {
             this.setTicksRandomly(true);
         }
     }
 
     @Override
-    public void neighborChanged(World var1, BlockPos var2, BlockState var3, Block var4) {
-        if (!this.checkSpreadCollisions(var1, var2, var3)) {
-            this.convertToFlowing(var1, var2, var3);
+    public void neighborChanged(World world, BlockPos blockPos, BlockState blockState, Block block) {
+        if (!this.checkSpreadCollisions(world, blockPos, blockState)) {
+            this.convertToFlowing(world, blockPos, blockState);
         }
     }
 
-    private void convertToFlowing(World var1, BlockPos var2, BlockState var3) {
-        FlowingLiquidBlock var4 = getFlowing(this.material);
-        var1.setBlockState(var2, var4.defaultState().set(LEVEL, var3.get(LEVEL)), 2);
-        var1.scheduleTick(var2, var4, this.getTickRate(var1));
+    private void convertToFlowing(World world, BlockPos blockPos, BlockState blockState) {
+        FlowingLiquidBlock flowingLiquidBlock = getFlowing(this.material);
+        world.setBlockState(blockPos, flowingLiquidBlock.defaultState().set(LEVEL, blockState.get(LEVEL)), 2);
+        world.scheduleTick(blockPos, flowingLiquidBlock, this.getTickRate(world));
     }
 
     @Override
-    public void tick(World var1, BlockPos var2, BlockState var3, Random var4) {
+    public void tick(World world, BlockPos blockPos, BlockState blockState, Random random) {
         if (this.material == Material.LAVA) {
-            if (var1.getGameRules().getBoolean("doFireTick")) {
-                int var5 = var4.nextInt(3);
-                if (var5 > 0) {
-                    BlockPos var6 = var2;
+            if (world.getGameRules().getBoolean("doFireTick")) {
+                int i = random.nextInt(3);
+                if (i > 0) {
+                    BlockPos blockPos2 = blockPos;
 
-                    for (int var7 = 0; var7 < var5; var7++) {
-                        var6 = var6.add(var4.nextInt(3) - 1, 1, var4.nextInt(3) - 1);
-                        Block var8 = var1.getBlockState(var6).getBlock();
-                        if (var8.material == Material.AIR) {
-                            if (this.hasFlammableNeighbor(var1, var6)) {
-                                var1.setBlockState(var6, Blocks.FIRE.defaultState());
+                    for (int j = 0; j < i; j++) {
+                        blockPos2 = blockPos2.add(random.nextInt(3) - 1, 1, random.nextInt(3) - 1);
+                        Block block = world.getBlockState(blockPos2).getBlock();
+                        if (block.material == Material.AIR) {
+                            if (this.hasFlammableNeighbor(world, blockPos2)) {
+                                world.setBlockState(blockPos2, Blocks.FIRE.defaultState());
                                 return;
                             }
-                        } else if (var8.material.blocksMovement()) {
+                        } else if (block.material.blocksMovement()) {
                             return;
                         }
                     }
                 } else {
-                    for (int var9 = 0; var9 < 3; var9++) {
-                        BlockPos var10 = var2.add(var4.nextInt(3) - 1, 0, var4.nextInt(3) - 1);
-                        if (var1.isAir(var10.up()) && this.isFlammable(var1, var10)) {
-                            var1.setBlockState(var10.up(), Blocks.FIRE.defaultState());
+                    for (int k = 0; k < 3; k++) {
+                        BlockPos blockPos3 = blockPos.add(random.nextInt(3) - 1, 0, random.nextInt(3) - 1);
+                        if (world.isAir(blockPos3.up()) && this.isFlammable(world, blockPos3)) {
+                            world.setBlockState(blockPos3.up(), Blocks.FIRE.defaultState());
                         }
                     }
                 }
@@ -61,9 +61,9 @@ public class LiquidSourceBlock extends LiquidBlock {
         }
     }
 
-    protected boolean hasFlammableNeighbor(World var1, BlockPos var2) {
-        for (Direction var6 : Direction.values()) {
-            if (this.isFlammable(var1, var2.offset(var6))) {
+    protected boolean hasFlammableNeighbor(World world, BlockPos blockPos) {
+        for (Direction direction : Direction.values()) {
+            if (this.isFlammable(world, blockPos.offset(direction))) {
                 return true;
             }
         }
@@ -71,8 +71,8 @@ public class LiquidSourceBlock extends LiquidBlock {
         return false;
     }
 
-    private boolean isFlammable(World var1, BlockPos var2) {
-        return var1.getBlockState(var2).getBlock().getMaterial().isFlammable();
+    private boolean isFlammable(World world, BlockPos blockPos) {
+        return world.getBlockState(blockPos).getBlock().getMaterial().isFlammable();
     }
 }
 

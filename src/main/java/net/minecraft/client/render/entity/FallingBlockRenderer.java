@@ -18,46 +18,45 @@ import net.minecraft.util.math.BlockPos;
 import net.minecraft.world.World;
 
 @Environment(EnvType.CLIENT)
-public class FallingBlockRenderer extends EntityRenderer {
-    public FallingBlockRenderer(EntityRenderDispatcher var1) {
-        super(var1);
+public class FallingBlockRenderer extends EntityRenderer<FallingBlockEntity> {
+    public FallingBlockRenderer(EntityRenderDispatcher entityRenderDispatcher) {
+        super(entityRenderDispatcher);
         this.shadowSize = 0.5F;
     }
 
-    public void render(FallingBlockEntity var1, double var2, double var4, double var6, float var8, float var9) {
-        if (var1.getBlock() != null) {
+    public void render(FallingBlockEntity fallingBlockEntity, double d, double e, double f, float g, float h) {
+        if (fallingBlockEntity.getBlock() != null) {
             this.bindTexture(TextureAtlas.BLOCKS_LOCATION);
-            BlockState var10 = var1.getBlock();
-            Block var11 = var10.getBlock();
-            BlockPos var12 = new BlockPos(var1);
-            World var13 = var1.getWorld();
-            if (var10 != var13.getBlockState(var12) && var11.getRenderType() != -1) {
-                if (var11.getRenderType() == 3) {
+            BlockState blockState = fallingBlockEntity.getBlock();
+            Block block = blockState.getBlock();
+            BlockPos blockPos = new BlockPos(fallingBlockEntity);
+            World world = fallingBlockEntity.getWorld();
+            if (blockState != world.getBlockState(blockPos) && block.getRenderType() != -1) {
+                if (block.getRenderType() == 3) {
                     GlStateManager.pushMatrix();
-                    GlStateManager.translatef((float)var2, (float)var4, (float)var6);
+                    GlStateManager.translatef((float)d, (float)e, (float)f);
                     GlStateManager.disableLighting();
-                    Tesselator var14 = Tesselator.getInstance();
-                    BufferBuilder var15 = var14.getBuffer();
-                    var15.begin();
-                    var15.format(DefaultVertexFormat.BLOCK);
-                    int var16 = var12.getX();
-                    int var17 = var12.getY();
-                    int var18 = var12.getZ();
-                    var15.offset(-var16 - 0.5F, -var17, -var18 - 0.5F);
-                    BlockRenderDispatcher var19 = Minecraft.getInstance().getBlockRenderDispatcher();
-                    BakedModel var20 = var19.getModel(var10, var13, null);
-                    var19.getModelRenderer().render(var13, var20, var10, var12, var15, false);
-                    var15.offset(0.0, 0.0, 0.0);
-                    var14.end();
+                    Tesselator tesselator = Tesselator.getInstance();
+                    BufferBuilder bufferBuilder = tesselator.getBuffer();
+                    bufferBuilder.begin(7, DefaultVertexFormat.BLOCK);
+                    int i = blockPos.getX();
+                    int j = blockPos.getY();
+                    int k = blockPos.getZ();
+                    bufferBuilder.offset(-i - 0.5F, -j, -k - 0.5F);
+                    BlockRenderDispatcher blockRenderDispatcher = Minecraft.getInstance().getBlockRenderDispatcher();
+                    BakedModel bakedModel = blockRenderDispatcher.getModel(blockState, world, null);
+                    blockRenderDispatcher.getModelRenderer().render(world, bakedModel, blockState, blockPos, bufferBuilder, false);
+                    bufferBuilder.offset(0.0, 0.0, 0.0);
+                    tesselator.end();
                     GlStateManager.enableLighting();
                     GlStateManager.popMatrix();
-                    super.render(var1, var2, var4, var6, var8, var9);
+                    super.render(fallingBlockEntity, d, e, f, g, h);
                 }
             }
         }
     }
 
-    protected Identifier getTextureLocation(FallingBlockEntity var1) {
+    protected Identifier getTextureLocation(FallingBlockEntity fallingBlockEntity) {
         return TextureAtlas.BLOCKS_LOCATION;
     }
 }

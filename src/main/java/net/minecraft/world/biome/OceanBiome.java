@@ -5,19 +5,19 @@ import net.minecraft.world.World;
 import net.minecraft.world.chunk.BlockStateStorage;
 
 public class OceanBiome extends Biome {
-    public OceanBiome(int var1) {
-        super(var1);
+    public OceanBiome(int i) {
+        super(i);
         this.passiveEntries.clear();
     }
 
     @Override
-    public Biome__TemperatureCategory getTemperatureCategory() {
-        return Biome__TemperatureCategory.OCEAN;
+    public Biome.TemperatureCategory getTemperatureCategory() {
+        return Biome.TemperatureCategory.OCEAN;
     }
 
     @Override
-    public void prepareAndBuildSurfaces(World var1, Random var2, BlockStateStorage var3, int var4, int var5, double var6) {
-        super.prepareAndBuildSurfaces(var1, var2, var3, var4, var5, var6);
+    public void prepareAndBuildSurfaces(World world, Random random, BlockStateStorage blockStateStorage, int i, int j, double d) {
+        super.prepareAndBuildSurfaces(world, random, blockStateStorage, i, j, d);
     }
 }
 

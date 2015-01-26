@@ -14,9 +14,9 @@ public class TraderInventory implements Inventory {
     private TradeOffer offer;
     private int offerIndex;
 
-    public TraderInventory(PlayerEntity var1, Trader var2) {
-        this.player = var1;
-        this.trader = var2;
+    public TraderInventory(PlayerEntity playerEntity, Trader trader) {
+        this.player = playerEntity;
+        this.trader = trader;
     }
 
     @Override
@@ -25,67 +25,67 @@ public class TraderInventory implements Inventory {
     }
 
     @Override
-    public ItemStack getItem(int var1) {
-        return this.items[var1];
+    public ItemStack getItem(int i) {
+        return this.items[i];
     }
 
     @Override
-    public ItemStack removeItem(int var1, int var2) {
-        if (this.items[var1] != null) {
-            if (var1 == 2) {
-                ItemStack var5 = this.items[var1];
-                this.items[var1] = null;
-                return var5;
+    public ItemStack removeItem(int i, int j) {
+        if (this.items[i] != null) {
+            if (i == 2) {
+                ItemStack itemStack = this.items[i];
+                this.items[i] = null;
+                return itemStack;
             }
 
-            if (this.items[var1].size <= var2) {
-                ItemStack var4 = this.items[var1];
-                this.items[var1] = null;
-                if (this.isInputSlot(var1)) {
+            if (this.items[i].size <= j) {
+                ItemStack itemStack2 = this.items[i];
+                this.items[i] = null;
+                if (this.isInputSlot(i)) {
                     this.updateOffer();
                 }
 
-                return var4;
+                return itemStack2;
             } else {
-                ItemStack var3 = this.items[var1].split(var2);
-                if (this.items[var1].size == 0) {
-                    this.items[var1] = null;
+                ItemStack itemStack3 = this.items[i].split(j);
+                if (this.items[i].size == 0) {
+                    this.items[i] = null;
                 }
 
-                if (this.isInputSlot(var1)) {
+                if (this.isInputSlot(i)) {
                     this.updateOffer();
                 }
 
-                return var3;
+                return itemStack3;
             }
         } else {
             return null;
         }
     }
 
-    private boolean isInputSlot(int var1) {
-        return var1 == 0 || var1 == 1;
+    private boolean isInputSlot(int i) {
+        return i == 0 || i == 1;
     }
 
     @Override
-    public ItemStack removeItemQuietly(int var1) {
-        if (this.items[var1] != null) {
-            ItemStack var2 = this.items[var1];
-            this.items[var1] = null;
-            return var2;
+    public ItemStack removeItemQuietly(int i) {
+        if (this.items[i] != null) {
+            ItemStack itemStack = this.items[i];
+            this.items[i] = null;
+            return itemStack;
         } else {
             return null;
         }
     }
 
     @Override
-    public void setItem(int var1, ItemStack var2) {
-        this.items[var1] = var2;
-        if (var2 != null && var2.size > this.getMaxStackSize()) {
-            var2.size = this.getMaxStackSize();
+    public void setItem(int i, ItemStack itemStack) {
+        this.items[i] = itemStack;
+        if (itemStack != null && itemStack.size > this.getMaxStackSize()) {
+            itemStack.size = this.getMaxStackSize();
         }
 
-        if (this.isInputSlot(var1)) {
+        if (this.isInputSlot(i)) {
             this.updateOffer();
         }
     }
@@ -111,20 +111,20 @@ public class TraderInventory implements Inventory {
     }
 
     @Override
-    public boolean isValid(PlayerEntity var1) {
-        return this.trader.getCustomer() == var1;
+    public boolean isValid(PlayerEntity playerEntity) {
+        return this.trader.getCustomer() == playerEntity;
     }
 
     @Override
-    public void onOpen(PlayerEntity var1) {
+    public void onOpen(PlayerEntity playerEntity) {
     }
 
     @Override
-    public void onClose(PlayerEntity var1) {
+    public void onClose(PlayerEntity playerEntity) {
     }
 
     @Override
-    public boolean isItemAllowed(int var1, ItemStack var2) {
+    public boolean isItemAllowed(int i, ItemStack itemStack) {
         return true;
     }
 
@@ -135,27 +135,27 @@ public class TraderInventory implements Inventory {
 
     public void updateOffer() {
         this.offer = null;
-        ItemStack var1 = this.items[0];
-        ItemStack var2 = this.items[1];
-        if (var1 == null) {
-            var1 = var2;
-            var2 = null;
+        ItemStack itemStack = this.items[0];
+        ItemStack itemStack2 = this.items[1];
+        if (itemStack == null) {
+            itemStack = itemStack2;
+            itemStack2 = null;
         }
 
-        if (var1 == null) {
+        if (itemStack == null) {
             this.setItem(2, null);
         } else {
-            TradeOffers var3 = this.trader.getOffers(this.player);
-            if (var3 != null) {
-                TradeOffer var4 = var3.get(var1, var2, this.offerIndex);
-                if (var4 != null && !var4.isDisabled()) {
-                    this.offer = var4;
-                    this.setItem(2, var4.getResult().copy());
-                } else if (var2 != null) {
-                    var4 = var3.get(var2, var1, this.offerIndex);
-                    if (var4 != null && !var4.isDisabled()) {
-                        this.offer = var4;
-                        this.setItem(2, var4.getResult().copy());
+            TradeOffers tradeOffers = this.trader.getOffers(this.player);
+            if (tradeOffers != null) {
+                TradeOffer tradeOffer = tradeOffers.get(itemStack, itemStack2, this.offerIndex);
+                if (tradeOffer != null && !tradeOffer.isDisabled()) {
+                    this.offer = tradeOffer;
+                    this.setItem(2, tradeOffer.getResult().copy());
+                } else if (itemStack2 != null) {
+                    tradeOffer = tradeOffers.get(itemStack2, itemStack, this.offerIndex);
+                    if (tradeOffer != null && !tradeOffer.isDisabled()) {
+                        this.offer = tradeOffer;
+                        this.setItem(2, tradeOffer.getResult().copy());
                     } else {
                         this.setItem(2, null);
                     }
@@ -172,18 +172,18 @@ public class TraderInventory implements Inventory {
         return this.offer;
     }
 
-    public void setOffer(int var1) {
-        this.offerIndex = var1;
+    public void setOffer(int i) {
+        this.offerIndex = i;
         this.updateOffer();
     }
 
     @Override
-    public int getData(int var1) {
+    public int getData(int i) {
         return 0;
     }
 
     @Override
-    public void setData(int var1, int var2) {
+    public void setData(int i, int j) {
     }
 
     @Override
@@ -193,8 +193,8 @@ public class TraderInventory implements Inventory {
 
     @Override
     public void clear() {
-        for (int var1 = 0; var1 < this.items.length; var1++) {
-            this.items[var1] = null;
+        for (int i = 0; i < this.items.length; i++) {
+            this.items[i] = null;
         }
     }
 }

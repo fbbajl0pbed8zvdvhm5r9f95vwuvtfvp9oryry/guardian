@@ -21,73 +21,73 @@ public class NetherWartBlock extends PlantBlock {
         super(Material.PLANT, MapColor.RED);
         this.setDefaultState(this.stateDefinition.any().set(AGE, 0));
         this.setTicksRandomly(true);
-        float var1 = 0.5F;
-        this.setShape(0.5F - var1, 0.0F, 0.5F - var1, 0.5F + var1, 0.25F, 0.5F + var1);
+        float f = 0.5F;
+        this.setShape(0.5F - f, 0.0F, 0.5F - f, 0.5F + f, 0.25F, 0.5F + f);
         this.setCreativeModeTab(null);
     }
 
     @Override
-    protected boolean canBePlacedOn(Block var1) {
-        return var1 == Blocks.SOUL_SAND;
+    protected boolean canBePlacedOn(Block block) {
+        return block == Blocks.SOUL_SAND;
     }
 
     @Override
-    public boolean canSurvive(World var1, BlockPos var2, BlockState var3) {
-        return this.canBePlacedOn(var1.getBlockState(var2.down()).getBlock());
+    public boolean canSurvive(World world, BlockPos blockPos, BlockState blockState) {
+        return this.canBePlacedOn(world.getBlockState(blockPos.down()).getBlock());
     }
 
     @Override
-    public void tick(World var1, BlockPos var2, BlockState var3, Random var4) {
-        int var5 = (Integer)var3.get(AGE);
-        if (var5 < 3 && var4.nextInt(10) == 0) {
-            var3 = var3.set(AGE, var5 + 1);
-            var1.setBlockState(var2, var3, 2);
+    public void tick(World world, BlockPos blockPos, BlockState blockState, Random random) {
+        int i = blockState.get(AGE);
+        if (i < 3 && random.nextInt(10) == 0) {
+            blockState = blockState.set(AGE, i + 1);
+            world.setBlockState(blockPos, blockState, 2);
         }
 
-        super.tick(var1, var2, var3, var4);
+        super.tick(world, blockPos, blockState, random);
     }
 
     @Override
-    public void dropItems(World var1, BlockPos var2, BlockState var3, float var4, int var5) {
-        if (!var1.isClient) {
-            int var6 = 1;
-            if ((Integer)var3.get(AGE) >= 3) {
-                var6 = 2 + var1.random.nextInt(3);
-                if (var5 > 0) {
-                    var6 += var1.random.nextInt(var5 + 1);
+    public void dropItems(World world, BlockPos blockPos, BlockState blockState, float f, int i) {
+        if (!world.isClient) {
+            int j = 1;
+            if (blockState.get(AGE) >= 3) {
+                j = 2 + world.random.nextInt(3);
+                if (i > 0) {
+                    j += world.random.nextInt(i + 1);
                 }
             }
 
-            for (int var7 = 0; var7 < var6; var7++) {
-                dropItem(var1, var2, new ItemStack(Items.NETHER_WART));
+            for (int k = 0; k < j; k++) {
+                dropItem(world, blockPos, new ItemStack(Items.NETHER_WART));
             }
         }
     }
 
     @Override
-    public Item getDropItem(BlockState var1, Random var2, int var3) {
+    public Item getDropItem(BlockState blockState, Random random, int i) {
         return null;
     }
 
     @Override
-    public int getBaseDropCount(Random var1) {
+    public int getBaseDropCount(Random random) {
         return 0;
     }
 
     @Environment(EnvType.CLIENT)
     @Override
-    public Item getPickItem(World var1, BlockPos var2) {
+    public Item getPickItem(World world, BlockPos blockPos) {
         return Items.NETHER_WART;
     }
 
     @Override
-    public BlockState getStateFromMetadata(int var1) {
-        return this.defaultState().set(AGE, var1);
+    public BlockState getStateFromMetadata(int i) {
+        return this.defaultState().set(AGE, i);
     }
 
     @Override
-    public int getMetadataFromState(BlockState var1) {
-        return (Integer)var1.get(AGE);
+    public int getMetadataFromState(BlockState blockState) {
+        return blockState.get(AGE);
     }
 
     @Override

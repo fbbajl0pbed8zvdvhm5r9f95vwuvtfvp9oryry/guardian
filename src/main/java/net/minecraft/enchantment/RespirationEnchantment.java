@@ -3,19 +3,19 @@ package net.minecraft.enchantment;
 import net.minecraft.resource.Identifier;
 
 public class RespirationEnchantment extends Enchantment {
-    public RespirationEnchantment(int var1, Identifier var2, int var3) {
-        super(var1, var2, var3, EnchantmentCategory.ARMOR_HEAD);
+    public RespirationEnchantment(int i, Identifier identifier, int j) {
+        super(i, identifier, j, EnchantmentCategory.ARMOR_HEAD);
         this.setKey("oxygen");
     }
 
     @Override
-    public int getMinXpRequirement(int var1) {
-        return 10 * var1;
+    public int getMinXpRequirement(int i) {
+        return 10 * i;
     }
 
     @Override
-    public int getMaxXpRequirement(int var1) {
-        return this.getMinXpRequirement(var1) + 30;
+    public int getMaxXpRequirement(int i) {
+        return this.getMinXpRequirement(i) + 30;
     }
 
     @Override

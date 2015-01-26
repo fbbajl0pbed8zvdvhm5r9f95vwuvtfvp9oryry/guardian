@@ -11,7 +11,6 @@ import net.minecraft.client.gui.widget.TextFieldWidget;
 import net.minecraft.client.resource.language.I18n;
 import net.minecraft.world.WorldData;
 import net.minecraft.world.WorldSettings;
-import net.minecraft.world.WorldSettings__GameMode;
 import net.minecraft.world.gen.WorldGeneratorType;
 import net.minecraft.world.storage.WorldStorageSource;
 import org.apache.commons.lang3.StringUtils;
@@ -72,8 +71,8 @@ public class CreateWorldScreen extends Screen {
         "LPT9"
     };
 
-    public CreateWorldScreen(Screen var1) {
-        this.parent = var1;
+    public CreateWorldScreen(Screen screen) {
+        this.parent = screen;
         this.seed = "";
         this.worldName = I18n.translate("selectWorld.newWorld");
     }
@@ -115,8 +114,8 @@ public class CreateWorldScreen extends Screen {
     private void getSaveDirectoryName() {
         this.worldSaveName = this.displayNameField.getText().trim();
 
-        for (char var4 : SharedConstants.INVALID_FILE_CHARS) {
-            this.worldSaveName = this.worldSaveName.replace(var4, '_');
+        for (char c : SharedConstants.INVALID_FILE_CHARS) {
+            this.worldSaveName = this.worldSaveName.replace(c, '_');
         }
 
         if (StringUtils.isEmpty(this.worldSaveName)) {
@@ -155,20 +154,20 @@ public class CreateWorldScreen extends Screen {
         }
     }
 
-    public static String getWorldSaveName(WorldStorageSource var0, String var1) {
-        var1 = var1.replaceAll("[\\./\"]", "_");
+    public static String getWorldSaveName(WorldStorageSource worldStorageSource, String string) {
+        string = string.replaceAll("[\\./\"]", "_");
 
-        for (String var5 : ILLEGAL_FOLDER_NAMES) {
-            if (var1.equalsIgnoreCase(var5)) {
-                var1 = "_" + var1 + "_";
+        for (String string2 : ILLEGAL_FOLDER_NAMES) {
+            if (string.equalsIgnoreCase(string2)) {
+                string = "_" + string + "_";
             }
         }
 
-        while (var0.getData(var1) != null) {
-            var1 = var1 + "-";
+        while (worldStorageSource.getData(string) != null) {
+            string = string + "-";
         }
 
-        return var1;
+        return string;
     }
 
     @Override
@@ -177,45 +176,45 @@ public class CreateWorldScreen extends Screen {
     }
 
     @Override
-    protected void buttonClicked(ButtonWidget var1) {
-        if (var1.active) {
-            if (var1.id == 1) {
+    protected void buttonClicked(ButtonWidget buttonWidget) {
+        if (buttonWidget.active) {
+            if (buttonWidget.id == 1) {
                 this.minecraft.openScreen(this.parent);
-            } else if (var1.id == 0) {
+            } else if (buttonWidget.id == 0) {
                 this.minecraft.openScreen(null);
                 if (this.creatingLevel) {
                     return;
                 }
 
                 this.creatingLevel = true;
-                long var2 = new Random().nextLong();
-                String var4 = this.seedField.getText();
-                if (!StringUtils.isEmpty(var4)) {
+                long l = new Random().nextLong();
+                String string = this.seedField.getText();
+                if (!StringUtils.isEmpty(string)) {
                     try {
-                        long var5 = Long.parseLong(var4);
-                        if (var5 != 0L) {
-                            var2 = var5;
+                        long m = Long.parseLong(string);
+                        if (m != 0L) {
+                            l = m;
                         }
-                    } catch (NumberFormatException var7) {
-                        var2 = var4.hashCode();
+                    } catch (NumberFormatException numberFormatException) {
+                        l = string.hashCode();
                     }
                 }
 
-                WorldSettings__GameMode var8 = WorldSettings__GameMode.byKey(this.gameModeName);
-                WorldSettings var6 = new WorldSettings(var2, var8, this.structures, this.hardcore, WorldGeneratorType.BY_ID[this.generatorType]);
-                var6.setGeneratorOptions(this.generatorOptions);
+                WorldSettings.GameMode gameMode = WorldSettings.GameMode.byKey(this.gameModeName);
+                WorldSettings worldSettings = new WorldSettings(l, gameMode, this.structures, this.hardcore, WorldGeneratorType.BY_ID[this.generatorType]);
+                worldSettings.setGeneratorOptions(this.generatorOptions);
                 if (this.bonusChest && !this.hardcore) {
-                    var6.enableBonusChest();
+                    worldSettings.enableBonusChest();
                 }
 
                 if (this.allowCommands && !this.hardcore) {
-                    var6.enableCommands();
+                    worldSettings.enableCommands();
                 }
 
-                this.minecraft.startGame(this.worldSaveName, this.displayNameField.getText().trim(), var6);
-            } else if (var1.id == 3) {
+                this.minecraft.startGame(this.worldSaveName, this.displayNameField.getText().trim(), worldSettings);
+            } else if (buttonWidget.id == 3) {
                 this.toggleMoreOptions();
-            } else if (var1.id == 2) {
+            } else if (buttonWidget.id == 2) {
                 if (this.gameModeName.equals("survival")) {
                     if (!this.cheatsEnabled) {
                         this.allowCommands = false;
@@ -251,13 +250,13 @@ public class CreateWorldScreen extends Screen {
                 }
 
                 this.updateSettingsLabels();
-            } else if (var1.id == 4) {
+            } else if (buttonWidget.id == 4) {
                 this.structures = !this.structures;
                 this.updateSettingsLabels();
-            } else if (var1.id == 7) {
+            } else if (buttonWidget.id == 7) {
                 this.bonusChest = !this.bonusChest;
                 this.updateSettingsLabels();
-            } else if (var1.id == 5) {
+            } else if (buttonWidget.id == 5) {
                 this.generatorType++;
                 if (this.generatorType >= WorldGeneratorType.BY_ID.length) {
                     this.generatorType = 0;
@@ -273,11 +272,11 @@ public class CreateWorldScreen extends Screen {
                 this.generatorOptions = "";
                 this.updateSettingsLabels();
                 this.setScreen(this.moreOptionsOpen);
-            } else if (var1.id == 6) {
+            } else if (buttonWidget.id == 6) {
                 this.cheatsEnabled = true;
                 this.allowCommands = !this.allowCommands;
                 this.updateSettingsLabels();
-            } else if (var1.id == 8) {
+            } else if (buttonWidget.id == 8) {
                 if (WorldGeneratorType.BY_ID[this.generatorType] == WorldGeneratorType.FLAT) {
                     this.minecraft.openScreen(new CustomizeFlatWorldScreen(this, this.generatorOptions));
                 } else {
@@ -288,11 +287,11 @@ public class CreateWorldScreen extends Screen {
     }
 
     private boolean canShowCurrentWorldGenerator() {
-        WorldGeneratorType var1 = WorldGeneratorType.BY_ID[this.generatorType];
-        if (var1 == null || !var1.isVisible()) {
+        WorldGeneratorType worldGeneratorType = WorldGeneratorType.BY_ID[this.generatorType];
+        if (worldGeneratorType == null || !worldGeneratorType.isVisible()) {
             return false;
         } else {
-            return var1 == WorldGeneratorType.DEBUG_ALL_BLOCK_STATES ? isShiftDown() : true;
+            return worldGeneratorType == WorldGeneratorType.DEBUG_ALL_BLOCK_STATES ? isShiftDown() : true;
         }
     }
 
@@ -300,8 +299,8 @@ public class CreateWorldScreen extends Screen {
         this.setScreen(!this.moreOptionsOpen);
     }
 
-    private void setScreen(boolean var1) {
-        this.moreOptionsOpen = var1;
+    private void setScreen(boolean bl) {
+        this.moreOptionsOpen = bl;
         if (WorldGeneratorType.BY_ID[this.generatorType] == WorldGeneratorType.DEBUG_ALL_BLOCK_STATES) {
             this.gameMode.visible = !this.moreOptionsOpen;
             this.gameMode.active = false;
@@ -343,35 +342,35 @@ public class CreateWorldScreen extends Screen {
     }
 
     @Override
-    protected void keyPressed(char var1, int var2) {
+    protected void keyPressed(char c, int i) {
         if (this.displayNameField.isFocused() && !this.moreOptionsOpen) {
-            this.displayNameField.keyPressed(var1, var2);
+            this.displayNameField.keyPressed(c, i);
             this.worldName = this.displayNameField.getText();
         } else if (this.seedField.isFocused() && this.moreOptionsOpen) {
-            this.seedField.keyPressed(var1, var2);
+            this.seedField.keyPressed(c, i);
             this.seed = this.seedField.getText();
         }
 
-        if (var2 == 28 || var2 == 156) {
-            this.buttonClicked((ButtonWidget)this.buttons.get(0));
+        if (i == 28 || i == 156) {
+            this.buttonClicked(this.buttons.get(0));
         }
 
-        ((ButtonWidget)this.buttons.get(0)).active = this.displayNameField.getText().length() > 0;
+        this.buttons.get(0).active = this.displayNameField.getText().length() > 0;
         this.getSaveDirectoryName();
     }
 
     @Override
-    protected void mouseClicked(int var1, int var2, int var3) {
-        super.mouseClicked(var1, var2, var3);
+    protected void mouseClicked(int i, int j, int k) {
+        super.mouseClicked(i, j, k);
         if (this.moreOptionsOpen) {
-            this.seedField.mouseClicked(var1, var2, var3);
+            this.seedField.mouseClicked(i, j, k);
         } else {
-            this.displayNameField.mouseClicked(var1, var2, var3);
+            this.displayNameField.mouseClicked(i, j, k);
         }
     }
 
     @Override
-    public void render(int var1, int var2, float var3) {
+    public void render(int i, int j, float f) {
         this.renderBackground();
         this.drawCenteredString(this.textRenderer, I18n.translate("selectWorld.create"), this.width / 2, 20, -1);
         if (this.moreOptionsOpen) {
@@ -404,21 +403,21 @@ public class CreateWorldScreen extends Screen {
             this.drawString(this.textRenderer, this.secondGameModeDescriptionLine, this.width / 2 - 100, 149, -6250336);
         }
 
-        super.render(var1, var2, var3);
+        super.render(i, j, f);
     }
 
-    public void copyWorld(WorldData var1) {
-        this.worldName = I18n.translate("selectWorld.newWorld.copyOf", var1.getName());
-        this.seed = var1.getSeed() + "";
-        this.generatorType = var1.getGeneratorType().getId();
-        this.generatorOptions = var1.getGeneratorOptions();
-        this.structures = var1.allowStructures();
-        this.allowCommands = var1.allowCommands();
-        if (var1.isHardcore()) {
+    public void copyWorld(WorldData worldData) {
+        this.worldName = I18n.translate("selectWorld.newWorld.copyOf", worldData.getName());
+        this.seed = worldData.getSeed() + "";
+        this.generatorType = worldData.getGeneratorType().getId();
+        this.generatorOptions = worldData.getGeneratorOptions();
+        this.structures = worldData.allowStructures();
+        this.allowCommands = worldData.allowCommands();
+        if (worldData.isHardcore()) {
             this.gameModeName = "hardcore";
-        } else if (var1.getDefaultGamemode().isSurvival()) {
+        } else if (worldData.getDefaultGamemode().isSurvival()) {
             this.gameModeName = "survival";
-        } else if (var1.getDefaultGamemode().isCreative()) {
+        } else if (worldData.getDefaultGamemode().isCreative()) {
             this.gameModeName = "creative";
         }
     }

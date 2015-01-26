@@ -1,10 +1,10 @@
 package net.minecraft.util;
 
-public abstract class LazySupplier {
-    private Object value;
+public abstract class LazySupplier<T> {
+    private T value;
     private boolean loaded = false;
 
-    public Object get() {
+    public T get() {
         if (!this.loaded) {
             this.loaded = true;
             this.value = this.load();
@@ -13,6 +13,6 @@ public abstract class LazySupplier {
         return this.value;
     }
 
-    protected abstract Object load();
+    protected abstract T load();
 }
 

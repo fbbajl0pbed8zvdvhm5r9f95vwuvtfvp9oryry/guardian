@@ -1,5 +1,6 @@
 package net.minecraft.network.packet.s2c.login;
 
+import java.io.IOException;
 import java.security.PublicKey;
 import net.fabricmc.api.EnvType;
 import net.fabricmc.api.Environment;
@@ -8,7 +9,7 @@ import net.minecraft.network.PacketByteBuf;
 import net.minecraft.network.encryption.EncryptionUtils;
 import net.minecraft.network.packet.Packet;
 
-public class HelloS2CPacket implements Packet {
+public class HelloS2CPacket implements Packet<ClientLoginPacketHandler> {
     private String key;
     private PublicKey publicKey;
     private byte[] nonce;
@@ -16,28 +17,28 @@ public class HelloS2CPacket implements Packet {
     public HelloS2CPacket() {
     }
 
-    public HelloS2CPacket(String var1, PublicKey var2, byte[] var3) {
-        this.key = var1;
-        this.publicKey = var2;
-        this.nonce = var3;
+    public HelloS2CPacket(String string, PublicKey publicKey, byte[] bs) {
+        this.key = string;
+        this.publicKey = publicKey;
+        this.nonce = bs;
     }
 
     @Override
-    public void read(PacketByteBuf var1) {
-        this.key = var1.readString(20);
-        this.publicKey = EncryptionUtils.generatePublicKey(var1.readByteArray());
-        this.nonce = var1.readByteArray();
+    public void read(PacketByteBuf packetByteBuf) throws IOException {
+        this.key = packetByteBuf.readString(20);
+        this.publicKey = EncryptionUtils.generatePublicKey(packetByteBuf.readByteArray());
+        this.nonce = packetByteBuf.readByteArray();
     }
 
     @Override
-    public void write(PacketByteBuf var1) {
-        var1.writeString(this.key);
-        var1.writeByteArray(this.publicKey.getEncoded());
-        var1.writeByteArray(this.nonce);
+    public void write(PacketByteBuf packetByteBuf) throws IOException {
+        packetByteBuf.writeString(this.key);
+        packetByteBuf.writeByteArray(this.publicKey.getEncoded());
+        packetByteBuf.writeByteArray(this.nonce);
     }
 
-    public void handle(ClientLoginPacketHandler var1) {
-        var1.handleHello(this);
+    public void handle(ClientLoginPacketHandler clientLoginPacketHandler) {
+        clientLoginPacketHandler.handleHello(this);
     }
 
     @Environment(EnvType.CLIENT)

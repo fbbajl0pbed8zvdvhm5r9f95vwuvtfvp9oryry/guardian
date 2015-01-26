@@ -4,10 +4,10 @@ import net.fabricmc.api.EnvType;
 import net.fabricmc.api.Environment;
 import net.minecraft.client.gui.widget.ButtonWidget;
 import net.minecraft.client.resource.language.I18n;
-import net.minecraft.text.BaseText;
 import net.minecraft.text.LiteralText;
+import net.minecraft.text.Text;
 import net.minecraft.text.TranslatableText;
-import net.minecraft.world.WorldSettings__GameMode;
+import net.minecraft.world.WorldSettings;
 
 @Environment(EnvType.CLIENT)
 public class OpenToLanScreen extends Screen {
@@ -17,8 +17,8 @@ public class OpenToLanScreen extends Screen {
     private String gameMode = "survival";
     private boolean allowCommands;
 
-    public OpenToLanScreen(Screen var1) {
-        this.parent = var1;
+    public OpenToLanScreen(Screen screen) {
+        this.parent = screen;
     }
 
     @Override
@@ -42,10 +42,10 @@ public class OpenToLanScreen extends Screen {
     }
 
     @Override
-    protected void buttonClicked(ButtonWidget var1) {
-        if (var1.id == 102) {
+    protected void buttonClicked(ButtonWidget buttonWidget) {
+        if (buttonWidget.id == 102) {
             this.minecraft.openScreen(this.parent);
-        } else if (var1.id == 104) {
+        } else if (buttonWidget.id == 104) {
             if (this.gameMode.equals("spectator")) {
                 this.gameMode = "creative";
             } else if (this.gameMode.equals("creative")) {
@@ -57,29 +57,29 @@ public class OpenToLanScreen extends Screen {
             }
 
             this.updateButtonTexts();
-        } else if (var1.id == 103) {
+        } else if (buttonWidget.id == 103) {
             this.allowCommands = !this.allowCommands;
             this.updateButtonTexts();
-        } else if (var1.id == 101) {
+        } else if (buttonWidget.id == 101) {
             this.minecraft.openScreen(null);
-            String var2 = this.minecraft.getServer().publish(WorldSettings__GameMode.byKey(this.gameMode), this.allowCommands);
-            BaseText var3;
-            if (var2 != null) {
-                var3 = new TranslatableText("commands.publish.started", var2);
+            String string = this.minecraft.getServer().publish(WorldSettings.GameMode.byKey(this.gameMode), this.allowCommands);
+            Text text;
+            if (string != null) {
+                text = new TranslatableText("commands.publish.started", string);
             } else {
-                var3 = new LiteralText("commands.publish.failed");
+                text = new LiteralText("commands.publish.failed");
             }
 
-            this.minecraft.gui.getChat().addMessage(var3);
+            this.minecraft.gui.getChat().addMessage(text);
         }
     }
 
     @Override
-    public void render(int var1, int var2, float var3) {
+    public void render(int i, int j, float f) {
         this.renderBackground();
         this.drawCenteredString(this.textRenderer, I18n.translate("lanServer.title"), this.width / 2, 50, 16777215);
         this.drawCenteredString(this.textRenderer, I18n.translate("lanServer.otherPlayers"), this.width / 2, 82, 16777215);
-        super.render(var1, var2, var3);
+        super.render(i, j, f);
     }
 }
 

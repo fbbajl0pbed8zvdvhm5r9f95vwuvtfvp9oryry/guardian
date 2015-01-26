@@ -6,9 +6,9 @@ import net.minecraft.client.render.entity.LivingEntityRenderer;
 import net.minecraft.client.render.model.entity.HumanoidModel;
 
 @Environment(EnvType.CLIENT)
-public class ArmorLayer extends AbstractArmorLayer {
-    public ArmorLayer(LivingEntityRenderer var1) {
-        super(var1);
+public class ArmorLayer extends AbstractArmorLayer<HumanoidModel> {
+    public ArmorLayer(LivingEntityRenderer<?> livingEntityRenderer) {
+        super(livingEntityRenderer);
     }
 
     @Override
@@ -17,31 +17,31 @@ public class ArmorLayer extends AbstractArmorLayer {
         this.outerModel = new HumanoidModel(1.0F);
     }
 
-    protected void setVisible(HumanoidModel var1, int var2) {
-        this.setInvisible(var1);
-        switch (var2) {
+    protected void setVisible(HumanoidModel humanoidModel, int i) {
+        this.setInvisible(humanoidModel);
+        switch (i) {
             case 1:
-                var1.rightLeg.visible = true;
-                var1.leftLeg.visible = true;
+                humanoidModel.rightLeg.visible = true;
+                humanoidModel.leftLeg.visible = true;
                 break;
             case 2:
-                var1.body.visible = true;
-                var1.rightLeg.visible = true;
-                var1.leftLeg.visible = true;
+                humanoidModel.body.visible = true;
+                humanoidModel.rightLeg.visible = true;
+                humanoidModel.leftLeg.visible = true;
                 break;
             case 3:
-                var1.body.visible = true;
-                var1.rightArm.visible = true;
-                var1.leftArm.visible = true;
+                humanoidModel.body.visible = true;
+                humanoidModel.rightArm.visible = true;
+                humanoidModel.leftArm.visible = true;
                 break;
             case 4:
-                var1.head.visible = true;
-                var1.hat.visible = true;
+                humanoidModel.head.visible = true;
+                humanoidModel.hat.visible = true;
         }
     }
 
-    protected void setInvisible(HumanoidModel var1) {
-        var1.setVisible(false);
+    protected void setInvisible(HumanoidModel humanoidModel) {
+        humanoidModel.setVisible(false);
     }
 }
 

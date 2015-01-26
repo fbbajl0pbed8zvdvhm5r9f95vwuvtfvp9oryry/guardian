@@ -9,122 +9,122 @@ public class RegionHillsLayer extends Layer {
     private static final Logger LOGGER = LogManager.getLogger();
     private Layer riverLayer;
 
-    public RegionHillsLayer(long var1, Layer var3, Layer var4) {
-        super(var1);
-        this.parent = var3;
-        this.riverLayer = var4;
+    public RegionHillsLayer(long l, Layer layer, Layer layer2) {
+        super(l);
+        this.parent = layer;
+        this.riverLayer = layer2;
     }
 
     @Override
-    public int[] getArea(int var1, int var2, int var3, int var4) {
-        int[] var5 = this.parent.getArea(var1 - 1, var2 - 1, var3 + 2, var4 + 2);
-        int[] var6 = this.riverLayer.getArea(var1 - 1, var2 - 1, var3 + 2, var4 + 2);
-        int[] var7 = IntCache.push(var3 * var4);
+    public int[] getArea(int i, int j, int k, int l) {
+        int[] is = this.parent.getArea(i - 1, j - 1, k + 2, l + 2);
+        int[] js = this.riverLayer.getArea(i - 1, j - 1, k + 2, l + 2);
+        int[] ks = IntCache.push(k * l);
 
-        for (int var8 = 0; var8 < var4; var8++) {
-            for (int var9 = 0; var9 < var3; var9++) {
-                this.setChunkSeed(var9 + var1, var8 + var2);
-                int var10 = var5[var9 + 1 + (var8 + 1) * (var3 + 2)];
-                int var11 = var6[var9 + 1 + (var8 + 1) * (var3 + 2)];
-                boolean var12 = (var11 - 2) % 29 == 0;
-                if (var10 > 255) {
-                    LOGGER.debug("old! " + var10);
+        for (int m = 0; m < l; m++) {
+            for (int n = 0; n < k; n++) {
+                this.setChunkSeed(n + i, m + j);
+                int o = is[n + 1 + (m + 1) * (k + 2)];
+                int p = js[n + 1 + (m + 1) * (k + 2)];
+                boolean bl = (p - 2) % 29 == 0;
+                if (o > 255) {
+                    LOGGER.debug("old! " + o);
                 }
 
-                if (var10 != 0 && var11 >= 2 && (var11 - 2) % 29 == 1 && var10 < 128) {
-                    if (Biome.byId(var10 + 128) != null) {
-                        var7[var9 + var8 * var3] = var10 + 128;
+                if (o != 0 && p >= 2 && (p - 2) % 29 == 1 && o < 128) {
+                    if (Biome.byId(o + 128) != null) {
+                        ks[n + m * k] = o + 128;
                     } else {
-                        var7[var9 + var8 * var3] = var10;
+                        ks[n + m * k] = o;
                     }
-                } else if (this.nextInt(3) != 0 && !var12) {
-                    var7[var9 + var8 * var3] = var10;
+                } else if (this.nextInt(3) != 0 && !bl) {
+                    ks[n + m * k] = o;
                 } else {
-                    int var13 = var10;
-                    if (var10 == Biome.DESERT.id) {
-                        var13 = Biome.DESERT_HILLS.id;
-                    } else if (var10 == Biome.FOREST.id) {
-                        var13 = Biome.FOREST_HILLS.id;
-                    } else if (var10 == Biome.BIRCH_FOREST.id) {
-                        var13 = Biome.BIRCH_FOREST_HILLS.id;
-                    } else if (var10 == Biome.ROOFED_FOREST.id) {
-                        var13 = Biome.PLAINS.id;
-                    } else if (var10 == Biome.TAIGA.id) {
-                        var13 = Biome.TAIGA_HILLS.id;
-                    } else if (var10 == Biome.MEGA_TAIGA.id) {
-                        var13 = Biome.MEGA_TAIGA_HILLS.id;
-                    } else if (var10 == Biome.COLD_TAIGA.id) {
-                        var13 = Biome.COLD_TAIGA_HILLS.id;
-                    } else if (var10 == Biome.PLAINS.id) {
+                    int q = o;
+                    if (o == Biome.DESERT.id) {
+                        q = Biome.DESERT_HILLS.id;
+                    } else if (o == Biome.FOREST.id) {
+                        q = Biome.FOREST_HILLS.id;
+                    } else if (o == Biome.BIRCH_FOREST.id) {
+                        q = Biome.BIRCH_FOREST_HILLS.id;
+                    } else if (o == Biome.ROOFED_FOREST.id) {
+                        q = Biome.PLAINS.id;
+                    } else if (o == Biome.TAIGA.id) {
+                        q = Biome.TAIGA_HILLS.id;
+                    } else if (o == Biome.MEGA_TAIGA.id) {
+                        q = Biome.MEGA_TAIGA_HILLS.id;
+                    } else if (o == Biome.COLD_TAIGA.id) {
+                        q = Biome.COLD_TAIGA_HILLS.id;
+                    } else if (o == Biome.PLAINS.id) {
                         if (this.nextInt(3) == 0) {
-                            var13 = Biome.FOREST_HILLS.id;
+                            q = Biome.FOREST_HILLS.id;
                         } else {
-                            var13 = Biome.FOREST.id;
+                            q = Biome.FOREST.id;
                         }
-                    } else if (var10 == Biome.ICE_PLAINS.id) {
-                        var13 = Biome.ICE_MOUNTAINS.id;
-                    } else if (var10 == Biome.JUNGLE.id) {
-                        var13 = Biome.JUNGLE_HILLS.id;
-                    } else if (var10 == Biome.OCEAN.id) {
-                        var13 = Biome.DEEP_OCEAN.id;
-                    } else if (var10 == Biome.EXTREME_HILLS.id) {
-                        var13 = Biome.EXTREME_HILLS_PLUS.id;
-                    } else if (var10 == Biome.SAVANNA.id) {
-                        var13 = Biome.SAVANNA_PLATEAU.id;
-                    } else if (isSame(var10, Biome.MESA_PLATEAU_F.id)) {
-                        var13 = Biome.MESA.id;
-                    } else if (var10 == Biome.DEEP_OCEAN.id && this.nextInt(3) == 0) {
-                        int var14 = this.nextInt(2);
-                        if (var14 == 0) {
-                            var13 = Biome.PLAINS.id;
+                    } else if (o == Biome.ICE_PLAINS.id) {
+                        q = Biome.ICE_MOUNTAINS.id;
+                    } else if (o == Biome.JUNGLE.id) {
+                        q = Biome.JUNGLE_HILLS.id;
+                    } else if (o == Biome.OCEAN.id) {
+                        q = Biome.DEEP_OCEAN.id;
+                    } else if (o == Biome.EXTREME_HILLS.id) {
+                        q = Biome.EXTREME_HILLS_PLUS.id;
+                    } else if (o == Biome.SAVANNA.id) {
+                        q = Biome.SAVANNA_PLATEAU.id;
+                    } else if (isSame(o, Biome.MESA_PLATEAU_F.id)) {
+                        q = Biome.MESA.id;
+                    } else if (o == Biome.DEEP_OCEAN.id && this.nextInt(3) == 0) {
+                        int r = this.nextInt(2);
+                        if (r == 0) {
+                            q = Biome.PLAINS.id;
                         } else {
-                            var13 = Biome.FOREST.id;
-                        }
-                    }
-
-                    if (var12 && var13 != var10) {
-                        if (Biome.byId(var13 + 128) != null) {
-                            var13 += 128;
-                        } else {
-                            var13 = var10;
+                            q = Biome.FOREST.id;
                         }
                     }
 
-                    if (var13 == var10) {
-                        var7[var9 + var8 * var3] = var10;
+                    if (bl && q != o) {
+                        if (Biome.byId(q + 128) != null) {
+                            q += 128;
+                        } else {
+                            q = o;
+                        }
+                    }
+
+                    if (q == o) {
+                        ks[n + m * k] = o;
                     } else {
-                        int var19 = var5[var9 + 1 + (var8 + 1 - 1) * (var3 + 2)];
-                        int var15 = var5[var9 + 1 + 1 + (var8 + 1) * (var3 + 2)];
-                        int var16 = var5[var9 + 1 - 1 + (var8 + 1) * (var3 + 2)];
-                        int var17 = var5[var9 + 1 + (var8 + 1 + 1) * (var3 + 2)];
-                        int var18 = 0;
-                        if (isSame(var19, var10)) {
-                            var18++;
+                        int s = is[n + 1 + (m + 1 - 1) * (k + 2)];
+                        int t = is[n + 1 + 1 + (m + 1) * (k + 2)];
+                        int u = is[n + 1 - 1 + (m + 1) * (k + 2)];
+                        int v = is[n + 1 + (m + 1 + 1) * (k + 2)];
+                        int w = 0;
+                        if (isSame(s, o)) {
+                            w++;
                         }
 
-                        if (isSame(var15, var10)) {
-                            var18++;
+                        if (isSame(t, o)) {
+                            w++;
                         }
 
-                        if (isSame(var16, var10)) {
-                            var18++;
+                        if (isSame(u, o)) {
+                            w++;
                         }
 
-                        if (isSame(var17, var10)) {
-                            var18++;
+                        if (isSame(v, o)) {
+                            w++;
                         }
 
-                        if (var18 >= 3) {
-                            var7[var9 + var8 * var3] = var13;
+                        if (w >= 3) {
+                            ks[n + m * k] = q;
                         } else {
-                            var7[var9 + var8 * var3] = var10;
+                            ks[n + m * k] = o;
                         }
                     }
                 }
             }
         }
 
-        return var7;
+        return ks;
     }
 }
 

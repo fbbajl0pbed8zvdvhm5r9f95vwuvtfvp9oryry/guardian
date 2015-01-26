@@ -5,11 +5,13 @@ import java.util.List;
 import java.util.Map;
 import java.util.Random;
 import java.util.Map.Entry;
+import net.minecraft.nbt.NbtCompound;
 import net.minecraft.util.math.MathHelper;
+import net.minecraft.world.World;
 import net.minecraft.world.biome.Biome;
 
 public class VillageStructure extends StructureFeature {
-    public static final List VALID_BIOMES = Arrays.asList(Biome.PLAINS, Biome.DESERT, Biome.SAVANNA);
+    public static final List<Biome> VALID_BIOMES = Arrays.asList(Biome.PLAINS, Biome.DESERT, Biome.SAVANNA);
     private int size;
     private int distance = 32;
     private int minDistance = 8;
@@ -17,14 +19,14 @@ public class VillageStructure extends StructureFeature {
     public VillageStructure() {
     }
 
-    public VillageStructure(Map var1) {
+    public VillageStructure(Map<String, String> map) {
         this();
 
-        for (Entry var3 : var1.entrySet()) {
-            if (((String)var3.getKey()).equals("size")) {
-                this.size = MathHelper.parseInt((String)var3.getValue(), this.size, 0);
-            } else if (((String)var3.getKey()).equals("distance")) {
-                this.distance = MathHelper.parseInt((String)var3.getValue(), this.distance, this.minDistance + 1);
+        for (Entry<String, String> entry : map.entrySet()) {
+            if (entry.getKey().equals("size")) {
+                this.size = MathHelper.parseInt(entry.getValue(), this.size, 0);
+            } else if (entry.getKey().equals("distance")) {
+                this.distance = MathHelper.parseInt(entry.getValue(), this.distance, this.minDistance + 1);
             }
         }
     }
@@ -35,29 +37,29 @@ public class VillageStructure extends StructureFeature {
     }
 
     @Override
-    protected boolean isFeatureChunk(int var1, int var2) {
-        int var3 = var1;
-        int var4 = var2;
-        if (var1 < 0) {
-            var1 -= this.distance - 1;
+    protected boolean isFeatureChunk(int i, int j) {
+        int k = i;
+        int l = j;
+        if (i < 0) {
+            i -= this.distance - 1;
         }
 
-        if (var2 < 0) {
-            var2 -= this.distance - 1;
+        if (j < 0) {
+            j -= this.distance - 1;
         }
 
-        int var5 = var1 / this.distance;
-        int var6 = var2 / this.distance;
-        Random var7 = this.world.setRandomSeed(var5, var6, 10387312);
-        var5 *= this.distance;
-        var6 *= this.distance;
-        var5 += var7.nextInt(this.distance - this.minDistance);
-        var6 += var7.nextInt(this.distance - this.minDistance);
-        var1 = var3;
-        var2 = var4;
-        if (var1 == var5 && var2 == var6) {
-            boolean var8 = this.world.getBiomeSource().isBiomeWithin(var1 * 16 + 8, var2 * 16 + 8, 0, VALID_BIOMES);
-            if (var8) {
+        int m = i / this.distance;
+        int n = j / this.distance;
+        Random random = this.world.setRandomSeed(m, n, 10387312);
+        m *= this.distance;
+        n *= this.distance;
+        m += random.nextInt(this.distance - this.minDistance);
+        n += random.nextInt(this.distance - this.minDistance);
+        i = k;
+        j = l;
+        if (i == m && j == n) {
+            boolean bl = this.world.getBiomeSource().isBiomeWithin(i * 16 + 8, j * 16 + 8, 0, VALID_BIOMES);
+            if (bl) {
                 return true;
             }
         }
@@ -66,8 +68,65 @@ public class VillageStructure extends StructureFeature {
     }
 
     @Override
-    protected StructureStart createStructure(int var1, int var2) {
-        return new VillageStructure__Start(this.world, this.random, var1, var2, this.size);
+    protected StructureStart createStructure(int i, int j) {
+        return new VillageStructure.Start(this.world, this.random, i, j, this.size);
+    }
+
+    public static class Start extends StructureStart {
+        private boolean valid;
+
+        public Start() {
+        }
+
+        public Start(World world, Random random, int i, int j, int k) {
+            super(i, j);
+            List<VillagePieces.VillagePieceWeight> list = VillagePieces.getPieceWeights(random, k);
+            VillagePieces.Start start = new VillagePieces.Start(world.getBiomeSource(), 0, random, (i << 4) + 2, (j << 4) + 2, list, k);
+            this.pieces.add(start);
+            start.addChildren(start, this.pieces, random);
+            List<StructurePiece> list2 = start.roadPieces;
+            List<StructurePiece> list3 = start.buildingPieces;
+
+            while (!list2.isEmpty() || !list3.isEmpty()) {
+                if (list2.isEmpty()) {
+                    int l = random.nextInt(list3.size());
+                    StructurePiece structurePiece = list3.remove(l);
+                    structurePiece.addChildren(start, this.pieces, random);
+                } else {
+                    int m = random.nextInt(list2.size());
+                    StructurePiece structurePiece2 = list2.remove(m);
+                    structurePiece2.addChildren(start, this.pieces, random);
+                }
+            }
+
+            this.findBounds();
+            int n = 0;
+
+            for (StructurePiece structurePiece3 : this.pieces) {
+                if (!(structurePiece3 instanceof VillagePieces.RoadPiece)) {
+                    n++;
+                }
+            }
+
+            this.valid = n > 2;
+        }
+
+        @Override
+        public boolean isValid() {
+            return this.valid;
+        }
+
+        @Override
+        public void writeValidityNbt(NbtCompound nbtCompound) {
+            super.writeValidityNbt(nbtCompound);
+            nbtCompound.putBoolean("Valid", this.valid);
+        }
+
+        @Override
+        public void readValidityNbt(NbtCompound nbtCompound) {
+            super.readValidityNbt(nbtCompound);
+            this.valid = nbtCompound.getBoolean("Valid");
+        }
     }
 }
 

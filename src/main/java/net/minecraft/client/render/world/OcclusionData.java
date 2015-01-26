@@ -11,54 +11,54 @@ public class OcclusionData {
     private static final int FACINGS = Direction.values().length;
     private final BitSet data = new BitSet(FACINGS * FACINGS);
 
-    public void add(Set var1) {
-        for (Direction var3 : var1) {
-            for (Direction var5 : var1) {
-                this.set(var3, var5, true);
+    public void add(Set<Direction> set) {
+        for (Direction direction : set) {
+            for (Direction direction2 : set) {
+                this.set(direction, direction2, true);
             }
         }
     }
 
-    public void set(Direction var1, Direction var2, boolean var3) {
-        this.data.set(var1.ordinal() + var2.ordinal() * FACINGS, var3);
-        this.data.set(var2.ordinal() + var1.ordinal() * FACINGS, var3);
+    public void set(Direction direction, Direction direction2, boolean bl) {
+        this.data.set(direction.ordinal() + direction2.ordinal() * FACINGS, bl);
+        this.data.set(direction2.ordinal() + direction.ordinal() * FACINGS, bl);
     }
 
-    public void fill(boolean var1) {
-        this.data.set(0, this.data.size(), var1);
+    public void fill(boolean bl) {
+        this.data.set(0, this.data.size(), bl);
     }
 
-    public boolean isVisible(Direction var1, Direction var2) {
-        return this.data.get(var1.ordinal() + var2.ordinal() * FACINGS);
+    public boolean isVisible(Direction direction, Direction direction2) {
+        return this.data.get(direction.ordinal() + direction2.ordinal() * FACINGS);
     }
 
     @Override
     public String toString() {
-        StringBuilder var1 = new StringBuilder();
-        var1.append(' ');
+        StringBuilder stringBuilder = new StringBuilder();
+        stringBuilder.append(' ');
 
-        for (Direction var5 : Direction.values()) {
-            var1.append(' ').append(var5.toString().toUpperCase().charAt(0));
+        for (Direction direction : Direction.values()) {
+            stringBuilder.append(' ').append(direction.toString().toUpperCase().charAt(0));
         }
 
-        var1.append('\n');
+        stringBuilder.append('\n');
 
-        for (Direction var14 : Direction.values()) {
-            var1.append(var14.toString().toUpperCase().charAt(0));
+        for (Direction direction2 : Direction.values()) {
+            stringBuilder.append(direction2.toString().toUpperCase().charAt(0));
 
-            for (Direction var9 : Direction.values()) {
-                if (var14 == var9) {
-                    var1.append("  ");
+            for (Direction direction3 : Direction.values()) {
+                if (direction2 == direction3) {
+                    stringBuilder.append("  ");
                 } else {
-                    boolean var10 = this.isVisible(var14, var9);
-                    var1.append(' ').append((char)(var10 ? 'Y' : 'n'));
+                    boolean bl = this.isVisible(direction2, direction3);
+                    stringBuilder.append(' ').append((char)(bl ? 'Y' : 'n'));
                 }
             }
 
-            var1.append('\n');
+            stringBuilder.append('\n');
         }
 
-        return var1.toString();
+        return stringBuilder.toString();
     }
 }
 

@@ -3,9 +3,8 @@ package net.minecraft.world.biome;
 import java.util.Random;
 import net.minecraft.block.Blocks;
 import net.minecraft.block.DirtBlock;
-import net.minecraft.block.DirtBlock__Variant;
-import net.minecraft.block.DoublePlantBlock__Variant;
-import net.minecraft.block.TallPlantBlock__Type;
+import net.minecraft.block.DoublePlantBlock;
+import net.minecraft.block.TallPlantBlock;
 import net.minecraft.entity.living.mob.passive.animal.tameable.WolfEntity;
 import net.minecraft.util.math.BlockPos;
 import net.minecraft.world.World;
@@ -26,12 +25,12 @@ public class TaigaBiome extends Biome {
     private static final BlockVeinFeature MOSSY_BOULDER = new BlockVeinFeature(Blocks.MOSSY_COBBLESTONE, 0);
     private int variant;
 
-    public TaigaBiome(int var1, int var2) {
-        super(var1);
-        this.variant = var2;
-        this.passiveEntries.add(new Biome__SpawnEntry(WolfEntity.class, 8, 4, 4));
+    public TaigaBiome(int i, int j) {
+        super(i);
+        this.variant = j;
+        this.passiveEntries.add(new Biome.SpawnEntry(WolfEntity.class, 8, 4, 4));
         this.decorator.treeAttempts = 10;
-        if (var2 != 1 && var2 != 2) {
+        if (j != 1 && j != 2) {
             this.decorator.grassAttempts = 1;
             this.decorator.mushroomAttempts = 1;
         } else {
@@ -42,69 +41,69 @@ public class TaigaBiome extends Biome {
     }
 
     @Override
-    public AbstractTreeFeature pickTree(Random var1) {
-        if ((this.variant == 1 || this.variant == 2) && var1.nextInt(3) == 0) {
-            return this.variant != 2 && var1.nextInt(13) != 0 ? GIANT_PINE_TREE : GIANT_SPRUCE_TREE;
+    public AbstractTreeFeature pickTree(Random random) {
+        if ((this.variant == 1 || this.variant == 2) && random.nextInt(3) == 0) {
+            return this.variant != 2 && random.nextInt(13) != 0 ? GIANT_PINE_TREE : GIANT_SPRUCE_TREE;
         } else {
-            return var1.nextInt(3) == 0 ? PINE_TREE : SPRUCE_TREE;
+            return random.nextInt(3) == 0 ? PINE_TREE : SPRUCE_TREE;
         }
     }
 
     @Override
-    public Feature pickPlant(Random var1) {
-        return var1.nextInt(5) > 0 ? new TallPlantFeature(TallPlantBlock__Type.FERN) : new TallPlantFeature(TallPlantBlock__Type.GRASS);
+    public Feature pickPlant(Random random) {
+        return random.nextInt(5) > 0 ? new TallPlantFeature(TallPlantBlock.Type.FERN) : new TallPlantFeature(TallPlantBlock.Type.GRASS);
     }
 
     @Override
-    public void decorate(World var1, Random var2, BlockPos var3) {
+    public void decorate(World world, Random random, BlockPos blockPos) {
         if (this.variant == 1 || this.variant == 2) {
-            int var4 = var2.nextInt(3);
+            int i = random.nextInt(3);
 
-            for (int var5 = 0; var5 < var4; var5++) {
-                int var6 = var2.nextInt(16) + 8;
-                int var7 = var2.nextInt(16) + 8;
-                BlockPos var8 = var1.getHeight(var3.add(var6, 0, var7));
-                MOSSY_BOULDER.place(var1, var2, var8);
+            for (int j = 0; j < i; j++) {
+                int k = random.nextInt(16) + 8;
+                int l = random.nextInt(16) + 8;
+                BlockPos blockPos2 = world.getHeight(blockPos.add(k, 0, l));
+                MOSSY_BOULDER.place(world, random, blockPos2);
             }
         }
 
-        DOUBLE_PLANT.setVariant(DoublePlantBlock__Variant.FERN);
+        DOUBLE_PLANT.setVariant(DoublePlantBlock.Variant.FERN);
 
-        for (int var9 = 0; var9 < 7; var9++) {
-            int var10 = var2.nextInt(16) + 8;
-            int var11 = var2.nextInt(16) + 8;
-            int var12 = var2.nextInt(var1.getHeight(var3.add(var10, 0, var11)).getY() + 32);
-            DOUBLE_PLANT.place(var1, var2, var3.add(var10, var12, var11));
+        for (int m = 0; m < 7; m++) {
+            int n = random.nextInt(16) + 8;
+            int o = random.nextInt(16) + 8;
+            int p = random.nextInt(world.getHeight(blockPos.add(n, 0, o)).getY() + 32);
+            DOUBLE_PLANT.place(world, random, blockPos.add(n, p, o));
         }
 
-        super.decorate(var1, var2, var3);
+        super.decorate(world, random, blockPos);
     }
 
     @Override
-    public void prepareAndBuildSurfaces(World var1, Random var2, BlockStateStorage var3, int var4, int var5, double var6) {
+    public void prepareAndBuildSurfaces(World world, Random random, BlockStateStorage blockStateStorage, int i, int j, double d) {
         if (this.variant == 1 || this.variant == 2) {
             this.surfaceBlock = Blocks.GRASS.defaultState();
             this.subsurfaceBlock = Blocks.DIRT.defaultState();
-            if (var6 > 1.75) {
-                this.surfaceBlock = Blocks.DIRT.defaultState().set(DirtBlock.VARIANT, DirtBlock__Variant.COARSE_DIRT);
-            } else if (var6 > -0.95) {
-                this.surfaceBlock = Blocks.DIRT.defaultState().set(DirtBlock.VARIANT, DirtBlock__Variant.PODZOL);
+            if (d > 1.75) {
+                this.surfaceBlock = Blocks.DIRT.defaultState().set(DirtBlock.VARIANT, DirtBlock.Variant.COARSE_DIRT);
+            } else if (d > -0.95) {
+                this.surfaceBlock = Blocks.DIRT.defaultState().set(DirtBlock.VARIANT, DirtBlock.Variant.PODZOL);
             }
         }
 
-        this.buildSurfaces(var1, var2, var3, var4, var5, var6);
+        this.buildSurfaces(world, random, blockStateStorage, i, j, d);
     }
 
     @Override
-    protected Biome mutate(int var1) {
+    protected Biome mutate(int i) {
         return this.id == Biome.MEGA_TAIGA.id
-            ? new TaigaBiome(var1, 2)
+            ? new TaigaBiome(i, 2)
                 .setColor(5858897, true)
                 .setName("Mega Spruce Taiga")
                 .setMutatedColor(5159473)
                 .setTemperatureAndDownfall(0.25F, 0.8F)
-                .setHeight(new Biome__Height(this.baseHeight, this.heightVariation))
-            : super.mutate(var1);
+                .setHeight(new Biome.Height(this.baseHeight, this.heightVariation))
+            : super.mutate(i);
     }
 }
 

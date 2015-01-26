@@ -1,5 +1,6 @@
 package net.minecraft.world.village.trade;
 
+import java.io.IOException;
 import java.util.ArrayList;
 import net.fabricmc.api.EnvType;
 import net.fabricmc.api.Environment;
@@ -9,110 +10,114 @@ import net.minecraft.nbt.NbtList;
 import net.minecraft.nbt.NbtUtils;
 import net.minecraft.network.PacketByteBuf;
 
-public class TradeOffers extends ArrayList {
+public class TradeOffers extends ArrayList<TradeOffer> {
     public TradeOffers() {
     }
 
-    public TradeOffers(NbtCompound var1) {
-        this.readNbt(var1);
+    public TradeOffers(NbtCompound nbtCompound) {
+        this.readNbt(nbtCompound);
     }
 
-    public TradeOffer get(ItemStack var1, ItemStack var2, int var3) {
-        if (var3 > 0 && var3 < this.size()) {
-            TradeOffer var6 = (TradeOffer)this.get(var3);
-            return !this.acceptsPayment(var1, var6.getPrimaryPayment())
-                    || (var2 != null || var6.hasSecondaryPayment()) && (!var6.hasSecondaryPayment() || !this.acceptsPayment(var2, var6.getSecondaryPayment()))
-                    || var1.size < var6.getPrimaryPayment().size
-                    || var6.hasSecondaryPayment() && var2.size < var6.getSecondaryPayment().size
+    public TradeOffer get(ItemStack itemStack, ItemStack itemStack2, int i) {
+        if (i > 0 && i < this.size()) {
+            TradeOffer tradeOffer = this.get(i);
+            return !this.acceptsPayment(itemStack, tradeOffer.getPrimaryPayment())
+                    || (itemStack2 != null || tradeOffer.hasSecondaryPayment())
+                        && (!tradeOffer.hasSecondaryPayment() || !this.acceptsPayment(itemStack2, tradeOffer.getSecondaryPayment()))
+                    || itemStack.size < tradeOffer.getPrimaryPayment().size
+                    || tradeOffer.hasSecondaryPayment() && itemStack2.size < tradeOffer.getSecondaryPayment().size
                 ? null
-                : var6;
+                : tradeOffer;
         }
 
-        for (int var4 = 0; var4 < this.size(); var4++) {
-            TradeOffer var5 = (TradeOffer)this.get(var4);
-            if (this.acceptsPayment(var1, var5.getPrimaryPayment())
-                && var1.size >= var5.getPrimaryPayment().size
+        for (int j = 0; j < this.size(); j++) {
+            TradeOffer tradeOffer2 = this.get(j);
+            if (this.acceptsPayment(itemStack, tradeOffer2.getPrimaryPayment())
+                && itemStack.size >= tradeOffer2.getPrimaryPayment().size
                 && (
-                    !var5.hasSecondaryPayment() && var2 == null
-                        || var5.hasSecondaryPayment() && this.acceptsPayment(var2, var5.getSecondaryPayment()) && var2.size >= var5.getSecondaryPayment().size
+                    !tradeOffer2.hasSecondaryPayment() && itemStack2 == null
+                        || tradeOffer2.hasSecondaryPayment()
+                            && this.acceptsPayment(itemStack2, tradeOffer2.getSecondaryPayment())
+                            && itemStack2.size >= tradeOffer2.getSecondaryPayment().size
                 )) {
-                return var5;
+                return tradeOffer2;
             }
         }
 
         return null;
     }
 
-    private boolean acceptsPayment(ItemStack var1, ItemStack var2) {
-        return ItemStack.matchesItem(var1, var2) && (!var2.hasNbt() || var1.hasNbt() && NbtUtils.matches(var2.getNbt(), var1.getNbt(), false));
+    private boolean acceptsPayment(ItemStack itemStack, ItemStack itemStack2) {
+        return ItemStack.matchesItem(itemStack, itemStack2)
+            && (!itemStack2.hasNbt() || itemStack.hasNbt() && NbtUtils.matches(itemStack2.getNbt(), itemStack.getNbt(), false));
     }
 
-    public void serialize(PacketByteBuf var1) {
-        var1.writeByte((byte)(this.size() & 0xFF));
+    public void serialize(PacketByteBuf packetByteBuf) {
+        packetByteBuf.writeByte((byte)(this.size() & 0xFF));
 
-        for (int var2 = 0; var2 < this.size(); var2++) {
-            TradeOffer var3 = (TradeOffer)this.get(var2);
-            var1.writeItem(var3.getPrimaryPayment());
-            var1.writeItem(var3.getResult());
-            ItemStack var4 = var3.getSecondaryPayment();
-            var1.writeBoolean(var4 != null);
-            if (var4 != null) {
-                var1.writeItem(var4);
+        for (int i = 0; i < this.size(); i++) {
+            TradeOffer tradeOffer = this.get(i);
+            packetByteBuf.writeItem(tradeOffer.getPrimaryPayment());
+            packetByteBuf.writeItem(tradeOffer.getResult());
+            ItemStack itemStack = tradeOffer.getSecondaryPayment();
+            packetByteBuf.writeBoolean(itemStack != null);
+            if (itemStack != null) {
+                packetByteBuf.writeItem(itemStack);
             }
 
-            var1.writeBoolean(var3.isDisabled());
-            var1.writeInt(var3.getUses());
-            var1.writeInt(var3.getMaxUses());
+            packetByteBuf.writeBoolean(tradeOffer.isDisabled());
+            packetByteBuf.writeInt(tradeOffer.getUses());
+            packetByteBuf.writeInt(tradeOffer.getMaxUses());
         }
     }
 
     @Environment(EnvType.CLIENT)
-    public static TradeOffers deserialize(PacketByteBuf var0) {
-        TradeOffers var1 = new TradeOffers();
-        int var2 = var0.readByte() & 255;
+    public static TradeOffers deserialize(PacketByteBuf packetByteBuf) throws IOException {
+        TradeOffers tradeOffers = new TradeOffers();
+        int i = packetByteBuf.readByte() & 255;
 
-        for (int var3 = 0; var3 < var2; var3++) {
-            ItemStack var4 = var0.readItem();
-            ItemStack var5 = var0.readItem();
-            ItemStack var6 = null;
-            if (var0.readBoolean()) {
-                var6 = var0.readItem();
+        for (int j = 0; j < i; j++) {
+            ItemStack itemStack = packetByteBuf.readItem();
+            ItemStack itemStack2 = packetByteBuf.readItem();
+            ItemStack itemStack3 = null;
+            if (packetByteBuf.readBoolean()) {
+                itemStack3 = packetByteBuf.readItem();
             }
 
-            boolean var7 = var0.readBoolean();
-            int var8 = var0.readInt();
-            int var9 = var0.readInt();
-            TradeOffer var10 = new TradeOffer(var4, var6, var5, var8, var9);
-            if (var7) {
-                var10.clearUses();
+            boolean bl = packetByteBuf.readBoolean();
+            int k = packetByteBuf.readInt();
+            int l = packetByteBuf.readInt();
+            TradeOffer tradeOffer = new TradeOffer(itemStack, itemStack3, itemStack2, k, l);
+            if (bl) {
+                tradeOffer.clearUses();
             }
 
-            var1.add(var10);
+            tradeOffers.add(tradeOffer);
         }
 
-        return var1;
+        return tradeOffers;
     }
 
-    public void readNbt(NbtCompound var1) {
-        NbtList var2 = var1.getList("Recipes", 10);
+    public void readNbt(NbtCompound nbtCompound) {
+        NbtList nbtList = nbtCompound.getList("Recipes", 10);
 
-        for (int var3 = 0; var3 < var2.size(); var3++) {
-            NbtCompound var4 = var2.getCompound(var3);
-            this.add(new TradeOffer(var4));
+        for (int i = 0; i < nbtList.size(); i++) {
+            NbtCompound nbtCompound2 = nbtList.getCompound(i);
+            this.add(new TradeOffer(nbtCompound2));
         }
     }
 
     public NbtCompound toNbt() {
-        NbtCompound var1 = new NbtCompound();
-        NbtList var2 = new NbtList();
+        NbtCompound nbtCompound = new NbtCompound();
+        NbtList nbtList = new NbtList();
 
-        for (int var3 = 0; var3 < this.size(); var3++) {
-            TradeOffer var4 = (TradeOffer)this.get(var3);
-            var2.addElement(var4.toNbt());
+        for (int i = 0; i < this.size(); i++) {
+            TradeOffer tradeOffer = this.get(i);
+            nbtList.addElement(tradeOffer.toNbt());
         }
 
-        var1.put("Recipes", var2);
-        return var1;
+        nbtCompound.put("Recipes", nbtList);
+        return nbtCompound;
     }
 }
 

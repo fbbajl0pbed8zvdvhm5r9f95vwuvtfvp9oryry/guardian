@@ -26,27 +26,27 @@ public class MyceliumBlock extends Block {
     }
 
     @Override
-    public BlockState resolveVirtualProperties(BlockState var1, WorldView var2, BlockPos var3) {
-        Block var4 = var2.getBlockState(var3.up()).getBlock();
-        return var1.set(SNOWY, var4 == Blocks.SNOW || var4 == Blocks.SNOW_LAYER);
+    public BlockState resolveVirtualProperties(BlockState blockState, WorldView worldView, BlockPos blockPos) {
+        Block block = worldView.getBlockState(blockPos.up()).getBlock();
+        return blockState.set(SNOWY, block == Blocks.SNOW || block == Blocks.SNOW_LAYER);
     }
 
     @Override
-    public void tick(World var1, BlockPos var2, BlockState var3, Random var4) {
-        if (!var1.isClient) {
-            if (var1.getRawBrightness(var2.up()) < 4 && var1.getBlockState(var2.up()).getBlock().getOpacity() > 2) {
-                var1.setBlockState(var2, Blocks.DIRT.defaultState().set(DirtBlock.VARIANT, DirtBlock__Variant.DIRT));
+    public void tick(World world, BlockPos blockPos, BlockState blockState, Random random) {
+        if (!world.isClient) {
+            if (world.getRawBrightness(blockPos.up()) < 4 && world.getBlockState(blockPos.up()).getBlock().getOpacity() > 2) {
+                world.setBlockState(blockPos, Blocks.DIRT.defaultState().set(DirtBlock.VARIANT, DirtBlock.Variant.DIRT));
             } else {
-                if (var1.getRawBrightness(var2.up()) >= 9) {
-                    for (int var5 = 0; var5 < 4; var5++) {
-                        BlockPos var6 = var2.add(var4.nextInt(3) - 1, var4.nextInt(5) - 3, var4.nextInt(3) - 1);
-                        BlockState var7 = var1.getBlockState(var6);
-                        Block var8 = var1.getBlockState(var6.up()).getBlock();
-                        if (var7.getBlock() == Blocks.DIRT
-                            && var7.get(DirtBlock.VARIANT) == DirtBlock__Variant.DIRT
-                            && var1.getRawBrightness(var6.up()) >= 4
-                            && var8.getOpacity() <= 2) {
-                            var1.setBlockState(var6, this.defaultState());
+                if (world.getRawBrightness(blockPos.up()) >= 9) {
+                    for (int i = 0; i < 4; i++) {
+                        BlockPos blockPos2 = blockPos.add(random.nextInt(3) - 1, random.nextInt(5) - 3, random.nextInt(3) - 1);
+                        BlockState blockState2 = world.getBlockState(blockPos2);
+                        Block block = world.getBlockState(blockPos2.up()).getBlock();
+                        if (blockState2.getBlock() == Blocks.DIRT
+                            && blockState2.get(DirtBlock.VARIANT) == DirtBlock.Variant.DIRT
+                            && world.getRawBrightness(blockPos2.up()) >= 4
+                            && block.getOpacity() <= 2) {
+                            world.setBlockState(blockPos2, this.defaultState());
                         }
                     }
                 }
@@ -56,20 +56,22 @@ public class MyceliumBlock extends Block {
 
     @Environment(EnvType.CLIENT)
     @Override
-    public void randomDisplayTick(World var1, BlockPos var2, BlockState var3, Random var4) {
-        super.randomDisplayTick(var1, var2, var3, var4);
-        if (var4.nextInt(10) == 0) {
-            var1.addParticle(ParticleType.TOWN_AURA, var2.getX() + var4.nextFloat(), var2.getY() + 1.1F, var2.getZ() + var4.nextFloat(), 0.0, 0.0, 0.0);
+    public void randomDisplayTick(World world, BlockPos blockPos, BlockState blockState, Random random) {
+        super.randomDisplayTick(world, blockPos, blockState, random);
+        if (random.nextInt(10) == 0) {
+            world.addParticle(
+                ParticleType.TOWN_AURA, blockPos.getX() + random.nextFloat(), blockPos.getY() + 1.1F, blockPos.getZ() + random.nextFloat(), 0.0, 0.0, 0.0
+            );
         }
     }
 
     @Override
-    public Item getDropItem(BlockState var1, Random var2, int var3) {
-        return Blocks.DIRT.getDropItem(Blocks.DIRT.defaultState().set(DirtBlock.VARIANT, DirtBlock__Variant.DIRT), var2, var3);
+    public Item getDropItem(BlockState blockState, Random random, int i) {
+        return Blocks.DIRT.getDropItem(Blocks.DIRT.defaultState().set(DirtBlock.VARIANT, DirtBlock.Variant.DIRT), random, i);
     }
 
     @Override
-    public int getMetadataFromState(BlockState var1) {
+    public int getMetadataFromState(BlockState blockState) {
         return 0;
     }
 

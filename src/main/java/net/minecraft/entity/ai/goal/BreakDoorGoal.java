@@ -9,8 +9,8 @@ public class BreakDoorGoal extends AbstractDoorInteractGoal {
     private int breakProgress;
     private int previousBreakProgress = -1;
 
-    public BreakDoorGoal(MobEntity var1) {
-        super(var1);
+    public BreakDoorGoal(MobEntity mobEntity) {
+        super(mobEntity);
     }
 
     @Override
@@ -30,8 +30,8 @@ public class BreakDoorGoal extends AbstractDoorInteractGoal {
 
     @Override
     public boolean shouldContinue() {
-        double var1 = this.mob.getSquaredDistanceTo(this.doorPos);
-        return this.breakProgress <= 240 && !DoorBlock.isOpen(this.mob.world, this.doorPos) && var1 < 4.0;
+        double d = this.mob.getSquaredDistanceTo(this.doorPos);
+        return this.breakProgress <= 240 && !DoorBlock.isOpen(this.mob.world, this.doorPos) && d < 4.0;
     }
 
     @Override
@@ -48,10 +48,10 @@ public class BreakDoorGoal extends AbstractDoorInteractGoal {
         }
 
         this.breakProgress++;
-        int var1 = (int)(this.breakProgress / 240.0F * 10.0F);
-        if (var1 != this.previousBreakProgress) {
-            this.mob.world.updateBlockMiningProgress(this.mob.getNetworkId(), this.doorPos, var1);
-            this.previousBreakProgress = var1;
+        int i = (int)(this.breakProgress / 240.0F * 10.0F);
+        if (i != this.previousBreakProgress) {
+            this.mob.world.updateBlockMiningProgress(this.mob.getNetworkId(), this.doorPos, i);
+            this.previousBreakProgress = i;
         }
 
         if (this.breakProgress == 240 && this.mob.world.getDifficulty() == Difficulty.HARD) {

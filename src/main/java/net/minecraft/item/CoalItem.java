@@ -12,15 +12,15 @@ public class CoalItem extends Item {
     }
 
     @Override
-    public String getTranslationKey(ItemStack var1) {
-        return var1.getMetadata() == 1 ? "item.charcoal" : "item.coal";
+    public String getTranslationKey(ItemStack itemStack) {
+        return itemStack.getMetadata() == 1 ? "item.charcoal" : "item.coal";
     }
 
     @Environment(EnvType.CLIENT)
     @Override
-    public void addToCreativeMenu(Item var1, CreativeModeTab var2, List var3) {
-        var3.add(new ItemStack(var1, 1, 0));
-        var3.add(new ItemStack(var1, 1, 1));
+    public void addToCreativeMenu(Item item, CreativeModeTab creativeModeTab, List<ItemStack> list) {
+        list.add(new ItemStack(item, 1, 0));
+        list.add(new ItemStack(item, 1, 1));
     }
 }
 

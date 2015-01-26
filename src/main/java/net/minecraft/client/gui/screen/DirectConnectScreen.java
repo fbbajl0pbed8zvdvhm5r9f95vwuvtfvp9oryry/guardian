@@ -14,9 +14,9 @@ public class DirectConnectScreen extends Screen {
     private final ServerListEntry server;
     private TextFieldWidget serverField;
 
-    public DirectConnectScreen(Screen var1, ServerListEntry var2) {
-        this.parent = var1;
-        this.server = var2;
+    public DirectConnectScreen(Screen screen, ServerListEntry serverListEntry) {
+        this.parent = screen;
+        this.server = serverListEntry;
     }
 
     @Override
@@ -34,7 +34,7 @@ public class DirectConnectScreen extends Screen {
         this.serverField.setMaxLength(128);
         this.serverField.setFocused(true);
         this.serverField.setText(this.minecraft.options.lastServer);
-        ((ButtonWidget)this.buttons.get(0)).active = this.serverField.getText().length() > 0 && this.serverField.getText().split(":").length > 0;
+        this.buttons.get(0).active = this.serverField.getText().length() > 0 && this.serverField.getText().split(":").length > 0;
     }
 
     @Override
@@ -45,11 +45,11 @@ public class DirectConnectScreen extends Screen {
     }
 
     @Override
-    protected void buttonClicked(ButtonWidget var1) {
-        if (var1.active) {
-            if (var1.id == 1) {
+    protected void buttonClicked(ButtonWidget buttonWidget) {
+        if (buttonWidget.active) {
+            if (buttonWidget.id == 1) {
                 this.parent.confirmResult(false, 0);
-            } else if (var1.id == 0) {
+            } else if (buttonWidget.id == 0) {
                 this.server.ip = this.serverField.getText();
                 this.parent.confirmResult(true, 0);
             }
@@ -57,27 +57,27 @@ public class DirectConnectScreen extends Screen {
     }
 
     @Override
-    protected void keyPressed(char var1, int var2) {
-        if (this.serverField.keyPressed(var1, var2)) {
-            ((ButtonWidget)this.buttons.get(0)).active = this.serverField.getText().length() > 0 && this.serverField.getText().split(":").length > 0;
-        } else if (var2 == 28 || var2 == 156) {
-            this.buttonClicked((ButtonWidget)this.buttons.get(0));
+    protected void keyPressed(char c, int i) {
+        if (this.serverField.keyPressed(c, i)) {
+            this.buttons.get(0).active = this.serverField.getText().length() > 0 && this.serverField.getText().split(":").length > 0;
+        } else if (i == 28 || i == 156) {
+            this.buttonClicked(this.buttons.get(0));
         }
     }
 
     @Override
-    protected void mouseClicked(int var1, int var2, int var3) {
-        super.mouseClicked(var1, var2, var3);
-        this.serverField.mouseClicked(var1, var2, var3);
+    protected void mouseClicked(int i, int j, int k) {
+        super.mouseClicked(i, j, k);
+        this.serverField.mouseClicked(i, j, k);
     }
 
     @Override
-    public void render(int var1, int var2, float var3) {
+    public void render(int i, int j, float f) {
         this.renderBackground();
         this.drawCenteredString(this.textRenderer, I18n.translate("selectServer.direct"), this.width / 2, 20, 16777215);
         this.drawString(this.textRenderer, I18n.translate("addServer.enterIp"), this.width / 2 - 100, 100, 10526880);
         this.serverField.render();
-        super.render(var1, var2, var3);
+        super.render(i, j, f);
     }
 }
 

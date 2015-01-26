@@ -14,25 +14,25 @@ public class LeashModel extends Model {
         this(0, 0, 32, 32);
     }
 
-    public LeashModel(int var1, int var2, int var3, int var4) {
-        this.textureWidth = var3;
-        this.textureHeight = var4;
-        this.leash = new ModelPart(this, var1, var2);
+    public LeashModel(int i, int j, int k, int l) {
+        this.textureWidth = k;
+        this.textureHeight = l;
+        this.leash = new ModelPart(this, i, j);
         this.leash.addBox(-3.0F, -6.0F, -3.0F, 6, 8, 6, 0.0F);
         this.leash.setPos(0.0F, 0.0F, 0.0F);
     }
 
     @Override
-    public void render(Entity var1, float var2, float var3, float var4, float var5, float var6, float var7) {
-        this.setupAnimation(var2, var3, var4, var5, var6, var7, var1);
-        this.leash.render(var7);
+    public void render(Entity entity, float f, float g, float h, float i, float j, float k) {
+        this.setupAnimation(f, g, h, i, j, k, entity);
+        this.leash.render(k);
     }
 
     @Override
-    public void setupAnimation(float var1, float var2, float var3, float var4, float var5, float var6, Entity var7) {
-        super.setupAnimation(var1, var2, var3, var4, var5, var6, var7);
-        this.leash.rotationY = var4 / (180.0F / (float)Math.PI);
-        this.leash.rotationX = var5 / (180.0F / (float)Math.PI);
+    public void setupAnimation(float f, float g, float h, float i, float j, float k, Entity entity) {
+        super.setupAnimation(f, g, h, i, j, k, entity);
+        this.leash.rotationY = i / (180.0F / (float)Math.PI);
+        this.leash.rotationX = j / (180.0F / (float)Math.PI);
     }
 }
 

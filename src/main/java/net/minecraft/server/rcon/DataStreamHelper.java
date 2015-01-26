@@ -2,6 +2,7 @@ package net.minecraft.server.rcon;
 
 import java.io.ByteArrayOutputStream;
 import java.io.DataOutputStream;
+import java.io.IOException;
 import net.fabricmc.api.EnvType;
 import net.fabricmc.api.Environment;
 
@@ -10,26 +11,26 @@ public class DataStreamHelper {
     private ByteArrayOutputStream byteArrayOutputStream;
     private DataOutputStream dataOutputStream;
 
-    public DataStreamHelper(int var1) {
-        this.byteArrayOutputStream = new ByteArrayOutputStream(var1);
+    public DataStreamHelper(int i) {
+        this.byteArrayOutputStream = new ByteArrayOutputStream(i);
         this.dataOutputStream = new DataOutputStream(this.byteArrayOutputStream);
     }
 
-    public void write(byte[] var1) {
-        this.dataOutputStream.write(var1, 0, var1.length);
+    public void write(byte[] bs) throws IOException {
+        this.dataOutputStream.write(bs, 0, bs.length);
     }
 
-    public void writeBytes(String var1) {
-        this.dataOutputStream.writeBytes(var1);
+    public void writeBytes(String string) throws IOException {
+        this.dataOutputStream.writeBytes(string);
         this.dataOutputStream.write(0);
     }
 
-    public void write(int var1) {
-        this.dataOutputStream.write(var1);
+    public void write(int i) throws IOException {
+        this.dataOutputStream.write(i);
     }
 
-    public void writeShort(short var1) {
-        this.dataOutputStream.writeShort(Short.reverseBytes(var1));
+    public void writeShort(short s) throws IOException {
+        this.dataOutputStream.writeShort(Short.reverseBytes(s));
     }
 
     public byte[] bytes() {

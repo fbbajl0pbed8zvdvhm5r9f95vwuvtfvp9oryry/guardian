@@ -1,5 +1,6 @@
 package net.minecraft.network.packet.s2c.play;
 
+import java.io.IOException;
 import net.fabricmc.api.EnvType;
 import net.fabricmc.api.Environment;
 import net.minecraft.client.network.handler.ClientPlayPacketHandler;
@@ -7,7 +8,7 @@ import net.minecraft.network.PacketByteBuf;
 import net.minecraft.network.packet.Packet;
 import net.minecraft.text.Text;
 
-public class OpenInventoryMenuS2CPacket implements Packet {
+public class OpenInventoryMenuS2CPacket implements Packet<ClientPlayPacketHandler> {
     private int menuId;
     private String type;
     private Text displayName;
@@ -17,45 +18,45 @@ public class OpenInventoryMenuS2CPacket implements Packet {
     public OpenInventoryMenuS2CPacket() {
     }
 
-    public OpenInventoryMenuS2CPacket(int var1, String var2, Text var3) {
-        this(var1, var2, var3, 0);
+    public OpenInventoryMenuS2CPacket(int i, String string, Text text) {
+        this(i, string, text, 0);
     }
 
-    public OpenInventoryMenuS2CPacket(int var1, String var2, Text var3, int var4) {
-        this.menuId = var1;
-        this.type = var2;
-        this.displayName = var3;
-        this.size = var4;
+    public OpenInventoryMenuS2CPacket(int i, String string, Text text, int j) {
+        this.menuId = i;
+        this.type = string;
+        this.displayName = text;
+        this.size = j;
     }
 
-    public OpenInventoryMenuS2CPacket(int var1, String var2, Text var3, int var4, int var5) {
-        this(var1, var2, var3, var4);
-        this.ownerId = var5;
+    public OpenInventoryMenuS2CPacket(int i, String string, Text text, int j, int k) {
+        this(i, string, text, j);
+        this.ownerId = k;
     }
 
-    public void handle(ClientPlayPacketHandler var1) {
-        var1.handleOpenInventoryMenu(this);
+    public void handle(ClientPlayPacketHandler clientPlayPacketHandler) {
+        clientPlayPacketHandler.handleOpenInventoryMenu(this);
     }
 
     @Override
-    public void read(PacketByteBuf var1) {
-        this.menuId = var1.readUnsignedByte();
-        this.type = var1.readString(32);
-        this.displayName = var1.readText();
-        this.size = var1.readUnsignedByte();
+    public void read(PacketByteBuf packetByteBuf) throws IOException {
+        this.menuId = packetByteBuf.readUnsignedByte();
+        this.type = packetByteBuf.readString(32);
+        this.displayName = packetByteBuf.readText();
+        this.size = packetByteBuf.readUnsignedByte();
         if (this.type.equals("EntityHorse")) {
-            this.ownerId = var1.readInt();
+            this.ownerId = packetByteBuf.readInt();
         }
     }
 
     @Override
-    public void write(PacketByteBuf var1) {
-        var1.writeByte(this.menuId);
-        var1.writeString(this.type);
-        var1.writeText(this.displayName);
-        var1.writeByte(this.size);
+    public void write(PacketByteBuf packetByteBuf) throws IOException {
+        packetByteBuf.writeByte(this.menuId);
+        packetByteBuf.writeString(this.type);
+        packetByteBuf.writeText(this.displayName);
+        packetByteBuf.writeByte(this.size);
         if (this.type.equals("EntityHorse")) {
-            var1.writeInt(this.ownerId);
+            packetByteBuf.writeInt(this.ownerId);
         }
     }
 

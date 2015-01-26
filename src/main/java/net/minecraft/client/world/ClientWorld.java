@@ -3,13 +3,14 @@ package net.minecraft.client.world;
 import com.google.common.collect.Sets;
 import java.util.Random;
 import java.util.Set;
+import java.util.concurrent.Callable;
 import net.fabricmc.api.EnvType;
 import net.fabricmc.api.Environment;
 import net.minecraft.block.Block;
 import net.minecraft.block.Blocks;
 import net.minecraft.block.state.BlockState;
 import net.minecraft.client.Minecraft;
-import net.minecraft.client.entity.particle.FireworksParticles__Starter;
+import net.minecraft.client.entity.particle.FireworksParticles;
 import net.minecraft.client.network.handler.ClientPlayNetworkHandler;
 import net.minecraft.client.sound.instance.EmptyMinecartSoundInstance;
 import net.minecraft.client.sound.instance.SimpleSoundInstance;
@@ -26,14 +27,12 @@ import net.minecraft.text.LiteralText;
 import net.minecraft.util.crash.CrashReport;
 import net.minecraft.util.crash.CrashReportCategory;
 import net.minecraft.util.math.BlockPos;
-import net.minecraft.util.math.BlockPos__Mutable;
 import net.minecraft.util.math.ChunkPos;
 import net.minecraft.util.profiler.Profiler;
 import net.minecraft.world.Difficulty;
 import net.minecraft.world.World;
 import net.minecraft.world.WorldData;
 import net.minecraft.world.WorldSettings;
-import net.minecraft.world.WorldSettings__GameMode;
 import net.minecraft.world.chunk.ChunkSource;
 import net.minecraft.world.chunk.WorldChunk;
 import net.minecraft.world.dimension.Dimension;
@@ -43,15 +42,15 @@ import net.minecraft.world.storage.EmptyWorldStorage;
 public class ClientWorld extends World {
     private ClientPlayNetworkHandler networkHandler;
     private ClientChunkCache chunkCache;
-    private final Set forcedEntities = Sets.newHashSet();
-    private final Set pendingEntities = Sets.newHashSet();
+    private final Set<Entity> forcedEntities = Sets.newHashSet();
+    private final Set<Entity> pendingEntities = Sets.newHashSet();
     private final Minecraft minecraft = Minecraft.getInstance();
-    private final Set lastTickingChunks = Sets.newHashSet();
+    private final Set<ChunkPos> lastTickingChunks = Sets.newHashSet();
 
-    public ClientWorld(ClientPlayNetworkHandler var1, WorldSettings var2, int var3, Difficulty var4, Profiler var5) {
-        super(new EmptyWorldStorage(), new WorldData(var2, "MpServer"), Dimension.fromId(var3), var5, true);
-        this.networkHandler = var1;
-        this.getData().setDifficulty(var4);
+    public ClientWorld(ClientPlayNetworkHandler clientPlayNetworkHandler, WorldSettings worldSettings, int i, Difficulty difficulty, Profiler profiler) {
+        super(new EmptyWorldStorage(), new WorldData(worldSettings, "MpServer"), Dimension.fromId(i), profiler, true);
+        this.networkHandler = clientPlayNetworkHandler;
+        this.getData().setDifficulty(difficulty);
         this.setSpawnPoint(new BlockPos(8, 64, 8));
         this.dimension.init(this);
         this.chunkSource = this.createChunkCache();
@@ -70,11 +69,11 @@ public class ClientWorld extends World {
 
         this.profiler.push("reEntryProcessing");
 
-        for (int var1 = 0; var1 < 10 && !this.pendingEntities.isEmpty(); var1++) {
-            Entity var2 = (Entity)this.pendingEntities.iterator().next();
-            this.pendingEntities.remove(var2);
-            if (!this.entities.contains(var2)) {
-                this.addEntity(var2);
+        for (int i = 0; i < 10 && !this.pendingEntities.isEmpty(); i++) {
+            Entity entity = this.pendingEntities.iterator().next();
+            this.pendingEntities.remove(entity);
+            if (!this.entities.contains(entity)) {
+                this.addEntity(entity);
             }
         }
 
@@ -85,7 +84,7 @@ public class ClientWorld extends World {
         this.profiler.pop();
     }
 
-    public void clearBlockResets(int var1, int var2, int var3, int var4, int var5, int var6) {
+    public void clearBlockResets(int i, int j, int k, int l, int m, int n) {
     }
 
     @Override
@@ -102,113 +101,113 @@ public class ClientWorld extends World {
             this.lastTickingChunks.clear();
         }
 
-        int var1 = 0;
+        int i = 0;
 
-        for (ChunkPos var3 : this.tickingChunks) {
-            if (!this.lastTickingChunks.contains(var3)) {
-                int var4 = var3.x * 16;
-                int var5 = var3.z * 16;
+        for (ChunkPos chunkPos : this.tickingChunks) {
+            if (!this.lastTickingChunks.contains(chunkPos)) {
+                int j = chunkPos.x * 16;
+                int k = chunkPos.z * 16;
                 this.profiler.push("getChunk");
-                WorldChunk var6 = this.getChunkAt(var3.x, var3.z);
-                this.tickAmbienceAndLight(var4, var5, var6);
+                WorldChunk worldChunk = this.getChunkAt(chunkPos.x, chunkPos.z);
+                this.tickAmbienceAndLight(j, k, worldChunk);
                 this.profiler.pop();
-                this.lastTickingChunks.add(var3);
-                if (++var1 >= 10) {
+                this.lastTickingChunks.add(chunkPos);
+                if (++i >= 10) {
                     return;
                 }
             }
         }
     }
 
-    public void updateChunk(int var1, int var2, boolean var3) {
-        if (var3) {
-            this.chunkCache.loadChunk(var1, var2);
+    public void updateChunk(int i, int j, boolean bl) {
+        if (bl) {
+            this.chunkCache.loadChunk(i, j);
         } else {
-            this.chunkCache.unloadChunk(var1, var2);
+            this.chunkCache.unloadChunk(i, j);
         }
 
-        if (!var3) {
-            this.notifyRegionChanged(var1 * 16, 0, var2 * 16, var1 * 16 + 15, 256, var2 * 16 + 15);
-        }
-    }
-
-    @Override
-    public boolean addEntity(Entity var1) {
-        boolean var2 = super.addEntity(var1);
-        this.forcedEntities.add(var1);
-        if (!var2) {
-            this.pendingEntities.add(var1);
-        } else if (var1 instanceof MinecartEntity) {
-            this.minecraft.getSoundManager().play(new EmptyMinecartSoundInstance((MinecartEntity)var1));
-        }
-
-        return var2;
-    }
-
-    @Override
-    public void removeEntity(Entity var1) {
-        super.removeEntity(var1);
-        this.forcedEntities.remove(var1);
-    }
-
-    @Override
-    protected void notifyEntityAdded(Entity var1) {
-        super.notifyEntityAdded(var1);
-        if (this.pendingEntities.contains(var1)) {
-            this.pendingEntities.remove(var1);
+        if (!bl) {
+            this.notifyRegionChanged(i * 16, 0, j * 16, i * 16 + 15, 256, j * 16 + 15);
         }
     }
 
     @Override
-    protected void notifyEntityRemoved(Entity var1) {
-        super.notifyEntityRemoved(var1);
-        boolean var2 = false;
-        if (this.forcedEntities.contains(var1)) {
-            if (var1.isAlive()) {
-                this.pendingEntities.add(var1);
-                var2 = true;
+    public boolean addEntity(Entity entity) {
+        boolean bl = super.addEntity(entity);
+        this.forcedEntities.add(entity);
+        if (!bl) {
+            this.pendingEntities.add(entity);
+        } else if (entity instanceof MinecartEntity) {
+            this.minecraft.getSoundManager().play(new EmptyMinecartSoundInstance((MinecartEntity)entity));
+        }
+
+        return bl;
+    }
+
+    @Override
+    public void removeEntity(Entity entity) {
+        super.removeEntity(entity);
+        this.forcedEntities.remove(entity);
+    }
+
+    @Override
+    protected void notifyEntityAdded(Entity entity) {
+        super.notifyEntityAdded(entity);
+        if (this.pendingEntities.contains(entity)) {
+            this.pendingEntities.remove(entity);
+        }
+    }
+
+    @Override
+    protected void notifyEntityRemoved(Entity entity) {
+        super.notifyEntityRemoved(entity);
+        boolean bl = false;
+        if (this.forcedEntities.contains(entity)) {
+            if (entity.isAlive()) {
+                this.pendingEntities.add(entity);
+                bl = true;
             } else {
-                this.forcedEntities.remove(var1);
+                this.forcedEntities.remove(entity);
             }
         }
     }
 
-    public void forceEntity(int var1, Entity var2) {
-        Entity var3 = this.getEntity(var1);
-        if (var3 != null) {
-            this.removeEntity(var3);
+    public void forceEntity(int i, Entity entity) {
+        Entity entity2 = this.getEntity(i);
+        if (entity2 != null) {
+            this.removeEntity(entity2);
         }
 
-        this.forcedEntities.add(var2);
-        var2.setNetworkId(var1);
-        if (!this.addEntity(var2)) {
-            this.pendingEntities.add(var2);
+        this.forcedEntities.add(entity);
+        entity.setNetworkId(i);
+        if (!this.addEntity(entity)) {
+            this.pendingEntities.add(entity);
         }
 
-        this.entitiesById.put(var1, var2);
+        this.entitiesById.put(i, entity);
     }
 
     @Override
-    public Entity getEntity(int var1) {
-        return var1 == this.minecraft.player.getNetworkId() ? this.minecraft.player : super.getEntity(var1);
+    public Entity getEntity(int i) {
+        return i == this.minecraft.player.getNetworkId() ? this.minecraft.player : super.getEntity(i);
     }
 
-    public Entity removeEntity(int var1) {
-        Entity var2 = (Entity)this.entitiesById.remove(var1);
-        if (var2 != null) {
-            this.forcedEntities.remove(var2);
-            this.removeEntity(var2);
+    public Entity removeEntity(int i) {
+        Entity entity = this.entitiesById.remove(i);
+        if (entity != null) {
+            this.forcedEntities.remove(entity);
+            this.removeEntity(entity);
         }
 
-        return var2;
+        return entity;
     }
 
-    public boolean setBlockStateFromPacket(BlockPos var1, BlockState var2) {
-        int var3 = var1.getX();
-        int var4 = var1.getY();
-        int var5 = var1.getZ();
-        this.clearBlockResets(var3, var4, var5, var3, var4, var5);
-        return super.setBlockState(var1, var2, 3);
+    public boolean setBlockStateFromPacket(BlockPos blockPos, BlockState blockState) {
+        int i = blockPos.getX();
+        int j = blockPos.getY();
+        int k = blockPos.getZ();
+        this.clearBlockResets(i, j, k, i, j, k);
+        return super.setBlockState(blockPos, blockState, 3);
     }
 
     @Override
@@ -225,24 +224,24 @@ public class ClientWorld extends World {
         return this.minecraft.options.viewDistance;
     }
 
-    public void doRandomDisplayTicks(int var1, int var2, int var3) {
-        byte var4 = 16;
-        Random var5 = new Random();
-        ItemStack var6 = this.minecraft.player.getDisplayItemInHand();
-        boolean var7 = this.minecraft.interactionManager.getGameMode() == WorldSettings__GameMode.CREATIVE
-            && var6 != null
-            && Block.byItem(var6.getItem()) == Blocks.BARRIER;
-        BlockPos__Mutable var8 = new BlockPos__Mutable();
+    public void doRandomDisplayTicks(int i, int j, int k) {
+        int l = 16;
+        Random random = new Random();
+        ItemStack itemStack = this.minecraft.player.getDisplayItemInHand();
+        boolean bl = this.minecraft.interactionManager.getGameMode() == WorldSettings.GameMode.CREATIVE
+            && itemStack != null
+            && Block.byItem(itemStack.getItem()) == Blocks.BARRIER;
+        BlockPos.Mutable mutable = new BlockPos.Mutable();
 
-        for (int var9 = 0; var9 < 1000; var9++) {
-            int var10 = var1 + this.random.nextInt(var4) - this.random.nextInt(var4);
-            int var11 = var2 + this.random.nextInt(var4) - this.random.nextInt(var4);
-            int var12 = var3 + this.random.nextInt(var4) - this.random.nextInt(var4);
-            var8.set(var10, var11, var12);
-            BlockState var13 = this.getBlockState(var8);
-            var13.getBlock().randomDisplayTick(this, var8, var13, var5);
-            if (var7 && var13.getBlock() == Blocks.BARRIER) {
-                this.addParticle(ParticleType.BARRIER, var10 + 0.5F, var11 + 0.5F, var12 + 0.5F, 0.0, 0.0, 0.0);
+        for (int m = 0; m < 1000; m++) {
+            int n = i + this.random.nextInt(l) - this.random.nextInt(l);
+            int o = j + this.random.nextInt(l) - this.random.nextInt(l);
+            int p = k + this.random.nextInt(l) - this.random.nextInt(l);
+            mutable.set(n, o, p);
+            BlockState blockState = this.getBlockState(mutable);
+            blockState.getBlock().randomDisplayTick(this, mutable, blockState, random);
+            if (bl && blockState.getBlock() == Blocks.BARRIER) {
+                this.addParticle(ParticleType.BARRIER, n + 0.5F, o + 0.5F, p + 0.5F, 0.0, 0.0, 0.0);
             }
         }
     }
@@ -250,90 +249,106 @@ public class ClientWorld extends World {
     public void unloadEntities() {
         this.entities.removeAll(this.entitiesToRemove);
 
-        for (int var1 = 0; var1 < this.entitiesToRemove.size(); var1++) {
-            Entity var2 = (Entity)this.entitiesToRemove.get(var1);
-            int var3 = var2.chunkX;
-            int var4 = var2.chunkZ;
-            if (var2.inChunk && this.isChunkLoadedAt(var3, var4, true)) {
-                this.getChunkAt(var3, var4).removeEntity(var2);
+        for (int i = 0; i < this.entitiesToRemove.size(); i++) {
+            Entity entity = this.entitiesToRemove.get(i);
+            int j = entity.chunkX;
+            int k = entity.chunkZ;
+            if (entity.inChunk && this.isChunkLoadedAt(j, k, true)) {
+                this.getChunkAt(j, k).removeEntity(entity);
             }
         }
 
-        for (int var5 = 0; var5 < this.entitiesToRemove.size(); var5++) {
-            this.notifyEntityRemoved((Entity)this.entitiesToRemove.get(var5));
+        for (int l = 0; l < this.entitiesToRemove.size(); l++) {
+            this.notifyEntityRemoved(this.entitiesToRemove.get(l));
         }
 
         this.entitiesToRemove.clear();
 
-        for (int var6 = 0; var6 < this.entities.size(); var6++) {
-            Entity var7 = (Entity)this.entities.get(var6);
-            if (var7.vehicle != null) {
-                if (!var7.vehicle.removed && var7.vehicle.rider == var7) {
+        for (int m = 0; m < this.entities.size(); m++) {
+            Entity entity2 = this.entities.get(m);
+            if (entity2.vehicle != null) {
+                if (!entity2.vehicle.removed && entity2.vehicle.rider == entity2) {
                     continue;
                 }
 
-                var7.vehicle.rider = null;
-                var7.vehicle = null;
+                entity2.vehicle.rider = null;
+                entity2.vehicle = null;
             }
 
-            if (var7.removed) {
-                int var8 = var7.chunkX;
-                int var9 = var7.chunkZ;
-                if (var7.inChunk && this.isChunkLoadedAt(var8, var9, true)) {
-                    this.getChunkAt(var8, var9).removeEntity(var7);
+            if (entity2.removed) {
+                int n = entity2.chunkX;
+                int o = entity2.chunkZ;
+                if (entity2.inChunk && this.isChunkLoadedAt(n, o, true)) {
+                    this.getChunkAt(n, o).removeEntity(entity2);
                 }
 
-                this.entities.remove(var6--);
-                this.notifyEntityRemoved(var7);
+                this.entities.remove(m--);
+                this.notifyEntityRemoved(entity2);
             }
         }
     }
 
     @Override
-    public CrashReportCategory populateCrashReport(CrashReport var1) {
-        CrashReportCategory var2 = super.populateCrashReport(var1);
-        var2.add("Forced entities", new ClientWorld__0366929(this));
-        var2.add("Retry entities", new ClientWorld__9901323(this));
-        var2.add("Server brand", new ClientWorld__9578973(this));
-        var2.add("Server type", new ClientWorld__3198674(this));
-        return var2;
+    public CrashReportCategory populateCrashReport(CrashReport crashReport) {
+        CrashReportCategory crashReportCategory = super.populateCrashReport(crashReport);
+        crashReportCategory.add("Forced entities", new Callable<String>() {
+            public String call() {
+                return ClientWorld.this.forcedEntities.size() + " total; " + ClientWorld.this.forcedEntities.toString();
+            }
+        });
+        crashReportCategory.add("Retry entities", new Callable<String>() {
+            public String call() {
+                return ClientWorld.this.pendingEntities.size() + " total; " + ClientWorld.this.pendingEntities.toString();
+            }
+        });
+        crashReportCategory.add("Server brand", new Callable<String>() {
+            public String call() throws Exception {
+                return ClientWorld.this.minecraft.player.getServerBrand();
+            }
+        });
+        crashReportCategory.add("Server type", new Callable<String>() {
+            public String call() throws Exception {
+                return ClientWorld.this.minecraft.getServer() == null ? "Non-integrated multiplayer server" : "Integrated singleplayer server";
+            }
+        });
+        return crashReportCategory;
     }
 
-    public void playSound(BlockPos var1, String var2, float var3, float var4, boolean var5) {
-        this.playSound(var1.getX() + 0.5, var1.getY() + 0.5, var1.getZ() + 0.5, var2, var3, var4, var5);
+    public void playSound(BlockPos blockPos, String string, float f, float g, boolean bl) {
+        this.playSound(blockPos.getX() + 0.5, blockPos.getY() + 0.5, blockPos.getZ() + 0.5, string, f, g, bl);
     }
 
     @Override
-    public void playSound(double var1, double var3, double var5, String var7, float var8, float var9, boolean var10) {
-        double var11 = this.minecraft.getCamera().squaredDistanceTo(var1, var3, var5);
-        SimpleSoundInstance var13 = new SimpleSoundInstance(new Identifier(var7), var8, var9, (float)var1, (float)var3, (float)var5);
-        if (var10 && var11 > 100.0) {
-            double var14 = Math.sqrt(var11) / 40.0;
-            this.minecraft.getSoundManager().play(var13, (int)(var14 * 20.0));
+    public void playSound(double d, double e, double f, String string, float g, float h, boolean bl) {
+        double i = this.minecraft.getCamera().squaredDistanceTo(d, e, f);
+        SimpleSoundInstance simpleSoundInstance = new SimpleSoundInstance(new Identifier(string), g, h, (float)d, (float)e, (float)f);
+        if (bl && i > 100.0) {
+            double j = Math.sqrt(i) / 40.0;
+            this.minecraft.getSoundManager().play(simpleSoundInstance, (int)(j * 20.0));
         } else {
-            this.minecraft.getSoundManager().play(var13);
+            this.minecraft.getSoundManager().play(simpleSoundInstance);
         }
     }
 
     @Override
-    public void addFireworksParticle(double var1, double var3, double var5, double var7, double var9, double var11, NbtCompound var13) {
-        this.minecraft.particleManager.add(new FireworksParticles__Starter(this, var1, var3, var5, var7, var9, var11, this.minecraft.particleManager, var13));
+    public void addFireworksParticle(double d, double e, double f, double g, double h, double i, NbtCompound nbtCompound) {
+        this.minecraft.particleManager.add(new FireworksParticles.Starter(this, d, e, f, g, h, i, this.minecraft.particleManager, nbtCompound));
     }
 
-    public void setScoreboard(Scoreboard var1) {
-        this.scoreboard = var1;
+    public void setScoreboard(Scoreboard scoreboard) {
+        this.scoreboard = scoreboard;
     }
 
     @Override
-    public void setTimeOfDay(long var1) {
-        if (var1 < 0L) {
-            var1 = -var1;
+    public void setTimeOfDay(long l) {
+        if (l < 0L) {
+            l = -l;
             this.getGameRules().set("doDaylightCycle", "false");
         } else {
             this.getGameRules().set("doDaylightCycle", "true");
         }
 
-        super.setTimeOfDay(var1);
+        super.setTimeOfDay(l);
     }
 }
 

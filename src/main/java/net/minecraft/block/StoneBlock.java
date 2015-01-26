@@ -13,57 +13,121 @@ import net.minecraft.item.CreativeModeTab;
 import net.minecraft.item.Item;
 import net.minecraft.item.ItemStack;
 import net.minecraft.locale.I18n;
+import net.minecraft.util.StringSerializable;
 
 public class StoneBlock extends Block {
-    public static final EnumProperty VARIANT = EnumProperty.of("variant", StoneBlock__Variant.class);
+    public static final EnumProperty<StoneBlock.Variant> VARIANT = EnumProperty.of("variant", StoneBlock.Variant.class);
 
     public StoneBlock() {
         super(Material.STONE);
-        this.setDefaultState(this.stateDefinition.any().set(VARIANT, StoneBlock__Variant.STONE));
+        this.setDefaultState(this.stateDefinition.any().set(VARIANT, StoneBlock.Variant.STONE));
         this.setCreativeModeTab(CreativeModeTab.BUILDING_BLOCKS);
     }
 
     @Override
     public String getName() {
-        return I18n.translate(this.getTranslationKey() + "." + StoneBlock__Variant.STONE.getName() + ".name");
+        return I18n.translate(this.getTranslationKey() + "." + StoneBlock.Variant.STONE.getName() + ".name");
     }
 
     @Override
-    public MapColor getMapColor(BlockState var1) {
-        return ((StoneBlock__Variant)var1.get(VARIANT)).getColor();
+    public MapColor getMapColor(BlockState blockState) {
+        return blockState.get(VARIANT).getColor();
     }
 
     @Override
-    public Item getDropItem(BlockState var1, Random var2, int var3) {
-        return var1.get(VARIANT) == StoneBlock__Variant.STONE ? Item.byBlock(Blocks.COBBLESTONE) : Item.byBlock(Blocks.STONE);
+    public Item getDropItem(BlockState blockState, Random random, int i) {
+        return blockState.get(VARIANT) == StoneBlock.Variant.STONE ? Item.byBlock(Blocks.COBBLESTONE) : Item.byBlock(Blocks.STONE);
     }
 
     @Override
-    public int getDropItemMetadata(BlockState var1) {
-        return ((StoneBlock__Variant)var1.get(VARIANT)).getId();
+    public int getDropItemMetadata(BlockState blockState) {
+        return blockState.get(VARIANT).getId();
     }
 
     @Environment(EnvType.CLIENT)
     @Override
-    public void addToCreativeMenu(Item var1, CreativeModeTab var2, List var3) {
-        for (StoneBlock__Variant var7 : StoneBlock__Variant.values()) {
-            var3.add(new ItemStack(var1, 1, var7.getId()));
+    public void addToCreativeMenu(Item item, CreativeModeTab creativeModeTab, List<ItemStack> list) {
+        for (StoneBlock.Variant variant : StoneBlock.Variant.values()) {
+            list.add(new ItemStack(item, 1, variant.getId()));
         }
     }
 
     @Override
-    public BlockState getStateFromMetadata(int var1) {
-        return this.defaultState().set(VARIANT, StoneBlock__Variant.byId(var1));
+    public BlockState getStateFromMetadata(int i) {
+        return this.defaultState().set(VARIANT, StoneBlock.Variant.byId(i));
     }
 
     @Override
-    public int getMetadataFromState(BlockState var1) {
-        return ((StoneBlock__Variant)var1.get(VARIANT)).getId();
+    public int getMetadataFromState(BlockState blockState) {
+        return blockState.get(VARIANT).getId();
     }
 
     @Override
     protected StateDefinition createStateDefinition() {
         return new StateDefinition(this, VARIANT);
+    }
+
+    public enum Variant implements StringSerializable {
+        STONE(0, MapColor.STONE, "stone"),
+        GRANITE(1, MapColor.DIRT, "granite"),
+        GRANITE_SMOOTH(2, MapColor.DIRT, "smooth_granite", "graniteSmooth"),
+        DIORITE(3, MapColor.QUARTZ, "diorite"),
+        DIORITE_SMOOTH(4, MapColor.QUARTZ, "smooth_diorite", "dioriteSmooth"),
+        ANDESITE(5, MapColor.STONE, "andesite"),
+        ANDESITE_SMOOTH(6, MapColor.STONE, "smooth_andesite", "andesiteSmooth");
+
+        private static final StoneBlock.Variant[] BY_ID = new StoneBlock.Variant[values().length];
+        private final int id;
+        private final String key;
+        private final String name;
+        private final MapColor color;
+
+        Variant(int i, MapColor mapColor, String string) {
+            this(i, mapColor, string, string);
+        }
+
+        Variant(int i, MapColor mapColor, String string, String string2) {
+            this.id = i;
+            this.key = string;
+            this.name = string2;
+            this.color = mapColor;
+        }
+
+        public int getId() {
+            return this.id;
+        }
+
+        public MapColor getColor() {
+            return this.color;
+        }
+
+        @Override
+        public String toString() {
+            return this.key;
+        }
+
+        public static StoneBlock.Variant byId(int i) {
+            if (i < 0 || i >= BY_ID.length) {
+                i = 0;
+            }
+
+            return BY_ID[i];
+        }
+
+        @Override
+        public String serializeToString() {
+            return this.key;
+        }
+
+        public String getName() {
+            return this.name;
+        }
+
+        static {
+            for (StoneBlock.Variant variant : values()) {
+                BY_ID[variant.getId()] = variant;
+            }
+        }
     }
 }
 

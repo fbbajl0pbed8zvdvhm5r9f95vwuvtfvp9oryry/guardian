@@ -14,8 +14,8 @@ public class EnderCrystalEntity extends Entity {
     public int renderTicks;
     public int explosionCountdown;
 
-    public EnderCrystalEntity(World var1) {
-        super(var1);
+    public EnderCrystalEntity(World world) {
+        super(world);
         this.blocksBuilding = true;
         this.setSize(2.0F, 2.0F);
         this.explosionCountdown = 5;
@@ -23,9 +23,9 @@ public class EnderCrystalEntity extends Entity {
     }
 
     @Environment(EnvType.CLIENT)
-    public EnderCrystalEntity(World var1, double var2, double var4, double var6) {
-        this(var1);
-        this.setPosition(var2, var4, var6);
+    public EnderCrystalEntity(World world, double d, double e, double f) {
+        this(world);
+        this.setPosition(d, e, f);
     }
 
     @Override
@@ -45,20 +45,20 @@ public class EnderCrystalEntity extends Entity {
         this.lastZ = this.z;
         this.renderTicks++;
         this.syncedData.update(8, this.explosionCountdown);
-        int var1 = MathHelper.floor(this.x);
-        int var2 = MathHelper.floor(this.y);
-        int var3 = MathHelper.floor(this.z);
-        if (this.world.dimension instanceof TheEndDimension && this.world.getBlockState(new BlockPos(var1, var2, var3)).getBlock() != Blocks.FIRE) {
-            this.world.setBlockState(new BlockPos(var1, var2, var3), Blocks.FIRE.defaultState());
+        int i = MathHelper.floor(this.x);
+        int j = MathHelper.floor(this.y);
+        int k = MathHelper.floor(this.z);
+        if (this.world.dimension instanceof TheEndDimension && this.world.getBlockState(new BlockPos(i, j, k)).getBlock() != Blocks.FIRE) {
+            this.world.setBlockState(new BlockPos(i, j, k), Blocks.FIRE.defaultState());
         }
     }
 
     @Override
-    protected void writeCustomNbt(NbtCompound var1) {
+    protected void writeCustomNbt(NbtCompound nbtCompound) {
     }
 
     @Override
-    protected void readCustomNbt(NbtCompound var1) {
+    protected void readCustomNbt(NbtCompound nbtCompound) {
     }
 
     @Override
@@ -67,8 +67,8 @@ public class EnderCrystalEntity extends Entity {
     }
 
     @Override
-    public boolean takeDamage(DamageSource var1, float var2) {
-        if (this.isInvulnerable(var1)) {
+    public boolean takeDamage(DamageSource damageSource, float f) {
+        if (this.isInvulnerable(damageSource)) {
             return false;
         }
 

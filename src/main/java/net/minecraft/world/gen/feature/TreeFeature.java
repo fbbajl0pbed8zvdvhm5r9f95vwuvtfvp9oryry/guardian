@@ -6,161 +6,161 @@ import net.minecraft.block.Blocks;
 import net.minecraft.block.CocoaBlock;
 import net.minecraft.block.LeavesBlock;
 import net.minecraft.block.LogBlock;
-import net.minecraft.block.PlanksBlock__Variant;
+import net.minecraft.block.PlanksBlock;
 import net.minecraft.block.VineBlock;
 import net.minecraft.block.material.Material;
 import net.minecraft.block.state.BlockState;
 import net.minecraft.block.state.property.BooleanProperty;
 import net.minecraft.util.math.BlockPos;
-import net.minecraft.util.math.BlockPos__Mutable;
 import net.minecraft.util.math.Direction;
-import net.minecraft.util.math.Direction__Plane;
 import net.minecraft.world.World;
 
 public class TreeFeature extends AbstractTreeFeature {
-    private static final BlockState DEFAULT_LOG = Blocks.LOG.defaultState().set(LogBlock.VARIANT, PlanksBlock__Variant.OAK);
-    private static final BlockState DEFAULT_LEAVES = Blocks.LEAVES.defaultState().set(LeavesBlock.VARIANT, PlanksBlock__Variant.OAK);
+    private static final BlockState DEFAULT_LOG = Blocks.LOG.defaultState().set(LogBlock.VARIANT, PlanksBlock.Variant.OAK);
+    private static final BlockState DEFAULT_LEAVES = Blocks.LEAVES.defaultState().set(LeavesBlock.VARIANT, PlanksBlock.Variant.OAK);
     private final int baseHeight;
     private final boolean placeVines;
     private final BlockState log;
     private final BlockState leaves;
 
-    public TreeFeature(boolean var1) {
-        this(var1, 4, DEFAULT_LOG, DEFAULT_LEAVES, false);
+    public TreeFeature(boolean bl) {
+        this(bl, 4, DEFAULT_LOG, DEFAULT_LEAVES, false);
     }
 
-    public TreeFeature(boolean var1, int var2, BlockState var3, BlockState var4, boolean var5) {
-        super(var1);
-        this.baseHeight = var2;
-        this.log = var3;
-        this.leaves = var4;
-        this.placeVines = var5;
+    public TreeFeature(boolean bl, int i, BlockState blockState, BlockState blockState2, boolean bl2) {
+        super(bl);
+        this.baseHeight = i;
+        this.log = blockState;
+        this.leaves = blockState2;
+        this.placeVines = bl2;
     }
 
     @Override
-    public boolean place(World var1, Random var2, BlockPos var3) {
-        int var4 = var2.nextInt(3) + this.baseHeight;
-        boolean var5 = true;
-        if (var3.getY() >= 1 && var3.getY() + var4 + 1 <= 256) {
-            for (int var6 = var3.getY(); var6 <= var3.getY() + 1 + var4; var6++) {
-                byte var7 = 1;
-                if (var6 == var3.getY()) {
-                    var7 = 0;
+    public boolean place(World world, Random random, BlockPos blockPos) {
+        int i = random.nextInt(3) + this.baseHeight;
+        boolean bl = true;
+        if (blockPos.getY() >= 1 && blockPos.getY() + i + 1 <= 256) {
+            for (int j = blockPos.getY(); j <= blockPos.getY() + 1 + i; j++) {
+                int k = 1;
+                if (j == blockPos.getY()) {
+                    k = 0;
                 }
 
-                if (var6 >= var3.getY() + 1 + var4 - 2) {
-                    var7 = 2;
+                if (j >= blockPos.getY() + 1 + i - 2) {
+                    k = 2;
                 }
 
-                BlockPos__Mutable var8 = new BlockPos__Mutable();
+                BlockPos.Mutable mutable = new BlockPos.Mutable();
 
-                for (int var9 = var3.getX() - var7; var9 <= var3.getX() + var7 && var5; var9++) {
-                    for (int var10 = var3.getZ() - var7; var10 <= var3.getZ() + var7 && var5; var10++) {
-                        if (var6 < 0 || var6 >= 256) {
-                            var5 = false;
-                        } else if (!this.canReplace(var1.getBlockState(var8.set(var9, var6, var10)).getBlock())) {
-                            var5 = false;
+                for (int l = blockPos.getX() - k; l <= blockPos.getX() + k && bl; l++) {
+                    for (int m = blockPos.getZ() - k; m <= blockPos.getZ() + k && bl; m++) {
+                        if (j < 0 || j >= 256) {
+                            bl = false;
+                        } else if (!this.canReplace(world.getBlockState(mutable.set(l, j, m)).getBlock())) {
+                            bl = false;
                         }
                     }
                 }
             }
 
-            if (!var5) {
+            if (!bl) {
                 return false;
             }
 
-            Block var19 = var1.getBlockState(var3.down()).getBlock();
-            if ((var19 == Blocks.GRASS || var19 == Blocks.DIRT || var19 == Blocks.FARMLAND) && var3.getY() < 256 - var4 - 1) {
-                this.placeDirt(var1, var3.down());
-                byte var20 = 3;
-                byte var21 = 0;
+            Block block = world.getBlockState(blockPos.down()).getBlock();
+            if ((block == Blocks.GRASS || block == Blocks.DIRT || block == Blocks.FARMLAND) && blockPos.getY() < 256 - i - 1) {
+                this.placeDirt(world, blockPos.down());
+                int n = 3;
+                int o = 0;
 
-                for (int var22 = var3.getY() - var20 + var4; var22 <= var3.getY() + var4; var22++) {
-                    int var26 = var22 - (var3.getY() + var4);
-                    int var11 = var21 + 1 - var26 / 2;
+                for (int p = blockPos.getY() - n + i; p <= blockPos.getY() + i; p++) {
+                    int q = p - (blockPos.getY() + i);
+                    int r = o + 1 - q / 2;
 
-                    for (int var12 = var3.getX() - var11; var12 <= var3.getX() + var11; var12++) {
-                        int var13 = var12 - var3.getX();
+                    for (int s = blockPos.getX() - r; s <= blockPos.getX() + r; s++) {
+                        int t = s - blockPos.getX();
 
-                        for (int var14 = var3.getZ() - var11; var14 <= var3.getZ() + var11; var14++) {
-                            int var15 = var14 - var3.getZ();
-                            if (Math.abs(var13) != var11 || Math.abs(var15) != var11 || var2.nextInt(2) != 0 && var26 != 0) {
-                                BlockPos var16 = new BlockPos(var12, var22, var14);
-                                Block var17 = var1.getBlockState(var16).getBlock();
-                                if (var17.getMaterial() == Material.AIR
-                                    || var17.getMaterial() == Material.LEAVES
-                                    || var17.getMaterial() == Material.REPLACEABLE_PLANT) {
-                                    this.setBlockState(var1, var16, this.leaves);
+                        for (int u = blockPos.getZ() - r; u <= blockPos.getZ() + r; u++) {
+                            int v = u - blockPos.getZ();
+                            if (Math.abs(t) != r || Math.abs(v) != r || random.nextInt(2) != 0 && q != 0) {
+                                BlockPos blockPos2 = new BlockPos(s, p, u);
+                                Block block2 = world.getBlockState(blockPos2).getBlock();
+                                if (block2.getMaterial() == Material.AIR
+                                    || block2.getMaterial() == Material.LEAVES
+                                    || block2.getMaterial() == Material.REPLACEABLE_PLANT) {
+                                    this.setBlockState(world, blockPos2, this.leaves);
                                 }
                             }
                         }
                     }
                 }
 
-                for (int var23 = 0; var23 < var4; var23++) {
-                    Block var27 = var1.getBlockState(var3.up(var23)).getBlock();
-                    if (var27.getMaterial() == Material.AIR || var27.getMaterial() == Material.LEAVES || var27.getMaterial() == Material.REPLACEABLE_PLANT) {
-                        this.setBlockState(var1, var3.up(var23), this.log);
-                        if (this.placeVines && var23 > 0) {
-                            if (var2.nextInt(3) > 0 && var1.isAir(var3.add(-1, var23, 0))) {
-                                this.placeVine(var1, var3.add(-1, var23, 0), VineBlock.EAST);
+                for (int w = 0; w < i; w++) {
+                    Block block3 = world.getBlockState(blockPos.up(w)).getBlock();
+                    if (block3.getMaterial() == Material.AIR || block3.getMaterial() == Material.LEAVES || block3.getMaterial() == Material.REPLACEABLE_PLANT) {
+                        this.setBlockState(world, blockPos.up(w), this.log);
+                        if (this.placeVines && w > 0) {
+                            if (random.nextInt(3) > 0 && world.isAir(blockPos.add(-1, w, 0))) {
+                                this.placeVine(world, blockPos.add(-1, w, 0), VineBlock.EAST);
                             }
 
-                            if (var2.nextInt(3) > 0 && var1.isAir(var3.add(1, var23, 0))) {
-                                this.placeVine(var1, var3.add(1, var23, 0), VineBlock.WEST);
+                            if (random.nextInt(3) > 0 && world.isAir(blockPos.add(1, w, 0))) {
+                                this.placeVine(world, blockPos.add(1, w, 0), VineBlock.WEST);
                             }
 
-                            if (var2.nextInt(3) > 0 && var1.isAir(var3.add(0, var23, -1))) {
-                                this.placeVine(var1, var3.add(0, var23, -1), VineBlock.SOUTH);
+                            if (random.nextInt(3) > 0 && world.isAir(blockPos.add(0, w, -1))) {
+                                this.placeVine(world, blockPos.add(0, w, -1), VineBlock.SOUTH);
                             }
 
-                            if (var2.nextInt(3) > 0 && var1.isAir(var3.add(0, var23, 1))) {
-                                this.placeVine(var1, var3.add(0, var23, 1), VineBlock.NORTH);
+                            if (random.nextInt(3) > 0 && world.isAir(blockPos.add(0, w, 1))) {
+                                this.placeVine(world, blockPos.add(0, w, 1), VineBlock.NORTH);
                             }
                         }
                     }
                 }
 
                 if (this.placeVines) {
-                    for (int var24 = var3.getY() - 3 + var4; var24 <= var3.getY() + var4; var24++) {
-                        int var28 = var24 - (var3.getY() + var4);
-                        int var30 = 2 - var28 / 2;
-                        BlockPos__Mutable var32 = new BlockPos__Mutable();
+                    for (int x = blockPos.getY() - 3 + i; x <= blockPos.getY() + i; x++) {
+                        int y = x - (blockPos.getY() + i);
+                        int z = 2 - y / 2;
+                        BlockPos.Mutable mutable2 = new BlockPos.Mutable();
 
-                        for (int var34 = var3.getX() - var30; var34 <= var3.getX() + var30; var34++) {
-                            for (int var35 = var3.getZ() - var30; var35 <= var3.getZ() + var30; var35++) {
-                                var32.set(var34, var24, var35);
-                                if (var1.getBlockState(var32).getBlock().getMaterial() == Material.LEAVES) {
-                                    BlockPos var36 = var32.west();
-                                    BlockPos var37 = var32.east();
-                                    BlockPos var38 = var32.north();
-                                    BlockPos var18 = var32.south();
-                                    if (var2.nextInt(4) == 0 && var1.getBlockState(var36).getBlock().getMaterial() == Material.AIR) {
-                                        this.placeVines(var1, var36, VineBlock.EAST);
+                        for (int ab = blockPos.getX() - z; ab <= blockPos.getX() + z; ab++) {
+                            for (int bb = blockPos.getZ() - z; bb <= blockPos.getZ() + z; bb++) {
+                                mutable2.set(ab, x, bb);
+                                if (world.getBlockState(mutable2).getBlock().getMaterial() == Material.LEAVES) {
+                                    BlockPos blockPos3 = mutable2.west();
+                                    BlockPos blockPos4 = mutable2.east();
+                                    BlockPos blockPos5 = mutable2.north();
+                                    BlockPos blockPos6 = mutable2.south();
+                                    if (random.nextInt(4) == 0 && world.getBlockState(blockPos3).getBlock().getMaterial() == Material.AIR) {
+                                        this.placeVines(world, blockPos3, VineBlock.EAST);
                                     }
 
-                                    if (var2.nextInt(4) == 0 && var1.getBlockState(var37).getBlock().getMaterial() == Material.AIR) {
-                                        this.placeVines(var1, var37, VineBlock.WEST);
+                                    if (random.nextInt(4) == 0 && world.getBlockState(blockPos4).getBlock().getMaterial() == Material.AIR) {
+                                        this.placeVines(world, blockPos4, VineBlock.WEST);
                                     }
 
-                                    if (var2.nextInt(4) == 0 && var1.getBlockState(var38).getBlock().getMaterial() == Material.AIR) {
-                                        this.placeVines(var1, var38, VineBlock.SOUTH);
+                                    if (random.nextInt(4) == 0 && world.getBlockState(blockPos5).getBlock().getMaterial() == Material.AIR) {
+                                        this.placeVines(world, blockPos5, VineBlock.SOUTH);
                                     }
 
-                                    if (var2.nextInt(4) == 0 && var1.getBlockState(var18).getBlock().getMaterial() == Material.AIR) {
-                                        this.placeVines(var1, var18, VineBlock.NORTH);
+                                    if (random.nextInt(4) == 0 && world.getBlockState(blockPos6).getBlock().getMaterial() == Material.AIR) {
+                                        this.placeVines(world, blockPos6, VineBlock.NORTH);
                                     }
                                 }
                             }
                         }
                     }
 
-                    if (var2.nextInt(5) == 0 && var4 > 5) {
-                        for (int var25 = 0; var25 < 2; var25++) {
-                            for (Direction var31 : Direction__Plane.HORIZONTAL) {
-                                if (var2.nextInt(4 - var25) == 0) {
-                                    Direction var33 = var31.getOpposite();
-                                    this.placeCocoa(var1, var2.nextInt(3), var3.add(var33.getOffsetX(), var4 - 5 + var25, var33.getOffsetZ()), var31);
+                    if (random.nextInt(5) == 0 && i > 5) {
+                        for (int cb = 0; cb < 2; cb++) {
+                            for (Direction direction : Direction.Plane.HORIZONTAL) {
+                                if (random.nextInt(4 - cb) == 0) {
+                                    Direction direction2 = direction.getOpposite();
+                                    this.placeCocoa(
+                                        world, random.nextInt(3), blockPos.add(direction2.getOffsetX(), i - 5 + cb, direction2.getOffsetZ()), direction
+                                    );
                                 }
                             }
                         }
@@ -176,20 +176,20 @@ public class TreeFeature extends AbstractTreeFeature {
         }
     }
 
-    private void placeCocoa(World var1, int var2, BlockPos var3, Direction var4) {
-        this.setBlockState(var1, var3, Blocks.COCOA.defaultState().set(CocoaBlock.AGE, var2).set(CocoaBlock.FACING, var4));
+    private void placeCocoa(World world, int i, BlockPos blockPos, Direction direction) {
+        this.setBlockState(world, blockPos, Blocks.COCOA.defaultState().set(CocoaBlock.AGE, i).set(CocoaBlock.FACING, direction));
     }
 
-    private void placeVine(World var1, BlockPos var2, BooleanProperty var3) {
-        this.setBlockState(var1, var2, Blocks.VINE.defaultState().set(var3, true));
+    private void placeVine(World world, BlockPos blockPos, BooleanProperty booleanProperty) {
+        this.setBlockState(world, blockPos, Blocks.VINE.defaultState().set(booleanProperty, true));
     }
 
-    private void placeVines(World var1, BlockPos var2, BooleanProperty var3) {
-        this.placeVine(var1, var2, var3);
-        int var4 = 4;
+    private void placeVines(World world, BlockPos blockPos, BooleanProperty booleanProperty) {
+        this.placeVine(world, blockPos, booleanProperty);
+        int i = 4;
 
-        for (BlockPos var5 = var2.down(); var1.getBlockState(var5).getBlock().getMaterial() == Material.AIR && var4 > 0; var4--) {
-            this.placeVine(var1, var5, var3);
+        for (BlockPos var5 = blockPos.down(); world.getBlockState(var5).getBlock().getMaterial() == Material.AIR && i > 0; i--) {
+            this.placeVine(world, var5, booleanProperty);
             var5 = var5.down();
         }
     }

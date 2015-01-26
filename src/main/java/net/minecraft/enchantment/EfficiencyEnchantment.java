@@ -5,19 +5,19 @@ import net.minecraft.item.Items;
 import net.minecraft.resource.Identifier;
 
 public class EfficiencyEnchantment extends Enchantment {
-    protected EfficiencyEnchantment(int var1, Identifier var2, int var3) {
-        super(var1, var2, var3, EnchantmentCategory.DIGGER);
+    protected EfficiencyEnchantment(int i, Identifier identifier, int j) {
+        super(i, identifier, j, EnchantmentCategory.DIGGER);
         this.setKey("digging");
     }
 
     @Override
-    public int getMinXpRequirement(int var1) {
-        return 1 + 10 * (var1 - 1);
+    public int getMinXpRequirement(int i) {
+        return 1 + 10 * (i - 1);
     }
 
     @Override
-    public int getMaxXpRequirement(int var1) {
-        return super.getMinXpRequirement(var1) + 50;
+    public int getMaxXpRequirement(int i) {
+        return super.getMinXpRequirement(i) + 50;
     }
 
     @Override
@@ -26,8 +26,8 @@ public class EfficiencyEnchantment extends Enchantment {
     }
 
     @Override
-    public boolean canEnchant(ItemStack var1) {
-        return var1.getItem() == Items.SHEARS ? true : super.canEnchant(var1);
+    public boolean canEnchant(ItemStack itemStack) {
+        return itemStack.getItem() == Items.SHEARS ? true : super.canEnchant(itemStack);
     }
 }
 

@@ -9,29 +9,29 @@ import net.minecraft.resource.Identifier;
 import net.minecraft.util.math.MathHelper;
 
 @Environment(EnvType.CLIENT)
-public class BatRenderer extends MobRenderer {
+public class BatRenderer extends MobRenderer<BatEntity> {
     private static final Identifier BAT_LOCATION = new Identifier("textures/entity/bat.png");
 
-    public BatRenderer(EntityRenderDispatcher var1) {
-        super(var1, new BatModel(), 0.25F);
+    public BatRenderer(EntityRenderDispatcher entityRenderDispatcher) {
+        super(entityRenderDispatcher, new BatModel(), 0.25F);
     }
 
-    protected Identifier getTextureLocation(BatEntity var1) {
+    protected Identifier getTextureLocation(BatEntity batEntity) {
         return BAT_LOCATION;
     }
 
-    protected void applyScale(BatEntity var1, float var2) {
+    protected void applyScale(BatEntity batEntity, float f) {
         GlStateManager.scalef(0.35F, 0.35F, 0.35F);
     }
 
-    protected void applyRotation(BatEntity var1, float var2, float var3, float var4) {
-        if (!var1.isRoosting()) {
-            GlStateManager.translatef(0.0F, MathHelper.cos(var2 * 0.3F) * 0.1F, 0.0F);
+    protected void applyRotation(BatEntity batEntity, float f, float g, float h) {
+        if (!batEntity.isRoosting()) {
+            GlStateManager.translatef(0.0F, MathHelper.cos(f * 0.3F) * 0.1F, 0.0F);
         } else {
             GlStateManager.translatef(0.0F, -0.1F, 0.0F);
         }
 
-        super.applyRotation(var1, var2, var3, var4);
+        super.applyRotation(batEntity, f, g, h);
     }
 }
 

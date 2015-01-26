@@ -8,16 +8,20 @@ import net.minecraft.world.World;
 public class PlantFeature extends Feature {
     private PlantBlock plant;
 
-    public PlantFeature(PlantBlock var1) {
-        this.plant = var1;
+    public PlantFeature(PlantBlock plantBlock) {
+        this.plant = plantBlock;
     }
 
     @Override
-    public boolean place(World var1, Random var2, BlockPos var3) {
-        for (int var4 = 0; var4 < 64; var4++) {
-            BlockPos var5 = var3.add(var2.nextInt(8) - var2.nextInt(8), var2.nextInt(4) - var2.nextInt(4), var2.nextInt(8) - var2.nextInt(8));
-            if (var1.isAir(var5) && (!var1.dimension.hasNoSky() || var5.getY() < 255) && this.plant.canSurvive(var1, var5, this.plant.defaultState())) {
-                var1.setBlockState(var5, this.plant.defaultState(), 2);
+    public boolean place(World world, Random random, BlockPos blockPos) {
+        for (int i = 0; i < 64; i++) {
+            BlockPos blockPos2 = blockPos.add(
+                random.nextInt(8) - random.nextInt(8), random.nextInt(4) - random.nextInt(4), random.nextInt(8) - random.nextInt(8)
+            );
+            if (world.isAir(blockPos2)
+                && (!world.dimension.hasNoSky() || blockPos2.getY() < 255)
+                && this.plant.canSurvive(world, blockPos2, this.plant.defaultState())) {
+                world.setBlockState(blockPos2, this.plant.defaultState(), 2);
             }
         }
 

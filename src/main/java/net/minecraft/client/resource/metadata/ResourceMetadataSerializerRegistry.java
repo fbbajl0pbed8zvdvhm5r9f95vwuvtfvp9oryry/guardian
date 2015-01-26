@@ -7,44 +7,42 @@ import net.fabricmc.api.EnvType;
 import net.fabricmc.api.Environment;
 import net.minecraft.client.resource.metadata.serializer.ResourceMetadataSerializer;
 import net.minecraft.text.Style;
-import net.minecraft.text.Style__Serializer;
 import net.minecraft.text.Text;
-import net.minecraft.text.Text__Serializer;
 import net.minecraft.util.LowercaseEnumTypeAdapterFactory;
 import net.minecraft.util.registry.MappedRegistry;
 import net.minecraft.util.registry.Registry;
 
 @Environment(EnvType.CLIENT)
 public class ResourceMetadataSerializerRegistry {
-    private final Registry registry = new MappedRegistry();
+    private final Registry<String, ResourceMetadataSerializerRegistry.Entry<? extends ResourceMetadataSection>> registry = new MappedRegistry<>();
     private final GsonBuilder gsonBuilder = new GsonBuilder();
     private Gson gson;
 
     public ResourceMetadataSerializerRegistry() {
-        this.gsonBuilder.registerTypeHierarchyAdapter(Text.class, new Text__Serializer());
-        this.gsonBuilder.registerTypeHierarchyAdapter(Style.class, new Style__Serializer());
+        this.gsonBuilder.registerTypeHierarchyAdapter(Text.class, new Text.Serializer());
+        this.gsonBuilder.registerTypeHierarchyAdapter(Style.class, new Style.Serializer());
         this.gsonBuilder.registerTypeAdapterFactory(new LowercaseEnumTypeAdapterFactory());
     }
 
-    public void register(ResourceMetadataSerializer var1, Class var2) {
-        this.registry.put(var1.getName(), new ResourceMetadataSerializerRegistry__Entry(this, var1, var2, null));
-        this.gsonBuilder.registerTypeAdapter(var2, var1);
+    public <T extends ResourceMetadataSection> void register(ResourceMetadataSerializer<T> resourceMetadataSerializer, Class<T> class_) {
+        this.registry.put(resourceMetadataSerializer.getName(), new ResourceMetadataSerializerRegistry.Entry<>(resourceMetadataSerializer, class_));
+        this.gsonBuilder.registerTypeAdapter(class_, resourceMetadataSerializer);
         this.gson = null;
     }
 
-    public ResourceMetadataSection readMetadata(String var1, JsonObject var2) {
-        if (var1 == null) {
+    public <T extends ResourceMetadataSection> T readMetadata(String string, JsonObject jsonObject) {
+        if (string == null) {
             throw new IllegalArgumentException("Metadata section name cannot be null");
-        } else if (!var2.has(var1)) {
+        } else if (!jsonObject.has(string)) {
             return null;
-        } else if (!var2.get(var1).isJsonObject()) {
-            throw new IllegalArgumentException("Invalid metadata for '" + var1 + "' - expected object, found " + var2.get(var1));
+        } else if (!jsonObject.get(string).isJsonObject()) {
+            throw new IllegalArgumentException("Invalid metadata for '" + string + "' - expected object, found " + jsonObject.get(string));
         } else {
-            ResourceMetadataSerializerRegistry__Entry var3 = (ResourceMetadataSerializerRegistry__Entry)this.registry.get(var1);
-            if (var3 == null) {
-                throw new IllegalArgumentException("Don't know how to handle metadata section '" + var1 + "'");
+            ResourceMetadataSerializerRegistry.Entry<?> entry = this.registry.get(string);
+            if (entry == null) {
+                throw new IllegalArgumentException("Don't know how to handle metadata section '" + string + "'");
             } else {
-                return this.getGson().fromJson(var2.getAsJsonObject(var1), var3.metadataType);
+                return this.getGson().fromJson(jsonObject.getAsJsonObject(string), entry.metadataType);
             }
         }
     }
@@ -55,6 +53,17 @@ public class ResourceMetadataSerializerRegistry {
         }
 
         return this.gson;
+    }
+
+    @Environment(EnvType.CLIENT)
+    class Entry<T extends ResourceMetadataSection> {
+        final ResourceMetadataSerializer<T> metadataSerializer;
+        final Class<T> metadataType;
+
+        private Entry(ResourceMetadataSerializer<T> resourceMetadataSerializer, Class<T> class_) {
+            this.metadataSerializer = resourceMetadataSerializer;
+            this.metadataType = class_;
+        }
     }
 }
 

@@ -13,58 +13,58 @@ import net.minecraft.world.World;
 public class RedstoneLampBlock extends Block {
     private final boolean lit;
 
-    public RedstoneLampBlock(boolean var1) {
+    public RedstoneLampBlock(boolean bl) {
         super(Material.REDSTONE_LAMP);
-        this.lit = var1;
-        if (var1) {
+        this.lit = bl;
+        if (bl) {
             this.setLight(1.0F);
         }
     }
 
     @Override
-    public void onAdded(World var1, BlockPos var2, BlockState var3) {
-        if (!var1.isClient) {
-            if (this.lit && !var1.hasNeighborSignal(var2)) {
-                var1.setBlockState(var2, Blocks.REDSTONE_LAMP.defaultState(), 2);
-            } else if (!this.lit && var1.hasNeighborSignal(var2)) {
-                var1.setBlockState(var2, Blocks.LIT_REDSTONE_LAMP.defaultState(), 2);
+    public void onAdded(World world, BlockPos blockPos, BlockState blockState) {
+        if (!world.isClient) {
+            if (this.lit && !world.hasNeighborSignal(blockPos)) {
+                world.setBlockState(blockPos, Blocks.REDSTONE_LAMP.defaultState(), 2);
+            } else if (!this.lit && world.hasNeighborSignal(blockPos)) {
+                world.setBlockState(blockPos, Blocks.LIT_REDSTONE_LAMP.defaultState(), 2);
             }
         }
     }
 
     @Override
-    public void neighborChanged(World var1, BlockPos var2, BlockState var3, Block var4) {
-        if (!var1.isClient) {
-            if (this.lit && !var1.hasNeighborSignal(var2)) {
-                var1.scheduleTick(var2, this, 4);
-            } else if (!this.lit && var1.hasNeighborSignal(var2)) {
-                var1.setBlockState(var2, Blocks.LIT_REDSTONE_LAMP.defaultState(), 2);
+    public void neighborChanged(World world, BlockPos blockPos, BlockState blockState, Block block) {
+        if (!world.isClient) {
+            if (this.lit && !world.hasNeighborSignal(blockPos)) {
+                world.scheduleTick(blockPos, this, 4);
+            } else if (!this.lit && world.hasNeighborSignal(blockPos)) {
+                world.setBlockState(blockPos, Blocks.LIT_REDSTONE_LAMP.defaultState(), 2);
             }
         }
     }
 
     @Override
-    public void tick(World var1, BlockPos var2, BlockState var3, Random var4) {
-        if (!var1.isClient) {
-            if (this.lit && !var1.hasNeighborSignal(var2)) {
-                var1.setBlockState(var2, Blocks.REDSTONE_LAMP.defaultState(), 2);
+    public void tick(World world, BlockPos blockPos, BlockState blockState, Random random) {
+        if (!world.isClient) {
+            if (this.lit && !world.hasNeighborSignal(blockPos)) {
+                world.setBlockState(blockPos, Blocks.REDSTONE_LAMP.defaultState(), 2);
             }
         }
     }
 
     @Override
-    public Item getDropItem(BlockState var1, Random var2, int var3) {
+    public Item getDropItem(BlockState blockState, Random random, int i) {
         return Item.byBlock(Blocks.REDSTONE_LAMP);
     }
 
     @Environment(EnvType.CLIENT)
     @Override
-    public Item getPickItem(World var1, BlockPos var2) {
+    public Item getPickItem(World world, BlockPos blockPos) {
         return Item.byBlock(Blocks.REDSTONE_LAMP);
     }
 
     @Override
-    protected ItemStack getSilkTouchDrop(BlockState var1) {
+    protected ItemStack getSilkTouchDrop(BlockState blockState) {
         return new ItemStack(Blocks.REDSTONE_LAMP);
     }
 }

@@ -11,26 +11,26 @@ public class EmptyMapItem extends NetworkSyncedItem {
     }
 
     @Override
-    public ItemStack startUsing(ItemStack var1, World var2, PlayerEntity var3) {
-        ItemStack var4 = new ItemStack(Items.FILLED_MAP, 1, var2.getSavedDataCount("map"));
-        String var5 = "map_" + var4.getMetadata();
-        SavedMapData var6 = new SavedMapData(var5);
-        var2.setSavedData(var5, var6);
-        var6.scale = 0;
-        var6.updateCenter(var3.x, var3.z, var6.scale);
-        var6.dimension = (byte)var2.dimension.getId();
-        var6.markDirty();
-        var1.size--;
-        if (var1.size <= 0) {
-            return var4;
+    public ItemStack startUsing(ItemStack itemStack, World world, PlayerEntity playerEntity) {
+        ItemStack itemStack2 = new ItemStack(Items.FILLED_MAP, 1, world.getSavedDataCount("map"));
+        String string = "map_" + itemStack2.getMetadata();
+        SavedMapData savedMapData = new SavedMapData(string);
+        world.setSavedData(string, savedMapData);
+        savedMapData.scale = 0;
+        savedMapData.updateCenter(playerEntity.x, playerEntity.z, savedMapData.scale);
+        savedMapData.dimension = (byte)world.dimension.getId();
+        savedMapData.markDirty();
+        itemStack.size--;
+        if (itemStack.size <= 0) {
+            return itemStack2;
         }
 
-        if (!var3.inventory.addItem(var4.copy())) {
-            var3.dropItem(var4, false);
+        if (!playerEntity.inventory.addItem(itemStack2.copy())) {
+            playerEntity.dropItem(itemStack2, false);
         }
 
-        var3.incrementStat(Stats.ITEMS_USED[Item.getId(this)]);
-        return var1;
+        playerEntity.incrementStat(Stats.ITEMS_USED[Item.getId(this)]);
+        return itemStack;
     }
 }
 

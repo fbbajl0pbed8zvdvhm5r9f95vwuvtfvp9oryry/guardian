@@ -6,18 +6,18 @@ public class MapDecoration {
     private byte y;
     private byte rotation;
 
-    public MapDecoration(byte var1, byte var2, byte var3, byte var4) {
-        this.type = var1;
-        this.x = var2;
-        this.y = var3;
-        this.rotation = var4;
+    public MapDecoration(byte b, byte c, byte d, byte e) {
+        this.type = b;
+        this.x = c;
+        this.y = d;
+        this.rotation = e;
     }
 
-    public MapDecoration(MapDecoration var1) {
-        this.type = var1.type;
-        this.x = var1.x;
-        this.y = var1.y;
-        this.rotation = var1.rotation;
+    public MapDecoration(MapDecoration mapDecoration) {
+        this.type = mapDecoration.type;
+        this.x = mapDecoration.x;
+        this.y = mapDecoration.y;
+        this.rotation = mapDecoration.rotation;
     }
 
     public byte getType() {
@@ -37,29 +37,29 @@ public class MapDecoration {
     }
 
     @Override
-    public boolean equals(Object var1) {
-        if (this == var1) {
+    public boolean equals(Object object) {
+        if (this == object) {
             return true;
-        } else if (!(var1 instanceof MapDecoration)) {
+        } else if (!(object instanceof MapDecoration)) {
             return false;
         } else {
-            MapDecoration var2 = (MapDecoration)var1;
-            if (this.type != var2.type) {
+            MapDecoration mapDecoration = (MapDecoration)object;
+            if (this.type != mapDecoration.type) {
                 return false;
-            } else if (this.rotation != var2.rotation) {
+            } else if (this.rotation != mapDecoration.rotation) {
                 return false;
             } else {
-                return this.x != var2.x ? false : this.y == var2.y;
+                return this.x != mapDecoration.x ? false : this.y == mapDecoration.y;
             }
         }
     }
 
     @Override
     public int hashCode() {
-        int var1 = this.type;
-        var1 = 31 * var1 + this.x;
-        var1 = 31 * var1 + this.y;
-        return 31 * var1 + this.rotation;
+        int i = this.type;
+        i = 31 * i + this.x;
+        i = 31 * i + this.y;
+        return 31 * i + this.rotation;
     }
 }
 

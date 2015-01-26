@@ -14,12 +14,12 @@ public class ObsidianBlock extends Block {
     }
 
     @Override
-    public Item getDropItem(BlockState var1, Random var2, int var3) {
+    public Item getDropItem(BlockState blockState, Random random, int i) {
         return Item.byBlock(Blocks.OBSIDIAN);
     }
 
     @Override
-    public MapColor getMapColor(BlockState var1) {
+    public MapColor getMapColor(BlockState blockState) {
         return MapColor.BLACK;
     }
 }

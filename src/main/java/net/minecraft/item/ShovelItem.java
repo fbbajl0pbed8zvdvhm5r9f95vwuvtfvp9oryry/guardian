@@ -6,17 +6,17 @@ import net.minecraft.block.Block;
 import net.minecraft.block.Blocks;
 
 public class ShovelItem extends ToolItem {
-    private static final Set EFFECTIVE_BLOCKS = Sets.newHashSet(
+    private static final Set<Block> EFFECTIVE_BLOCKS = Sets.newHashSet(
         Blocks.CLAY, Blocks.DIRT, Blocks.FARMLAND, Blocks.GRASS, Blocks.GRAVEL, Blocks.MYCELIUM, Blocks.SAND, Blocks.SNOW, Blocks.SNOW_LAYER, Blocks.SOUL_SAND
     );
 
-    public ShovelItem(Item__Tier var1) {
-        super(1.0F, var1, EFFECTIVE_BLOCKS);
+    public ShovelItem(Item.Tier tier) {
+        super(1.0F, tier, EFFECTIVE_BLOCKS);
     }
 
     @Override
-    public boolean canMineBlock(Block var1) {
-        return var1 == Blocks.SNOW_LAYER ? true : var1 == Blocks.SNOW;
+    public boolean canMineBlock(Block block) {
+        return block == Blocks.SNOW_LAYER ? true : block == Blocks.SNOW;
     }
 }
 

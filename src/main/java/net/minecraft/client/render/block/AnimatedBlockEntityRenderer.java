@@ -9,10 +9,10 @@ import net.minecraft.item.ItemStack;
 
 @Environment(EnvType.CLIENT)
 public class AnimatedBlockEntityRenderer {
-    public void render(Block var1, float var2) {
-        GlStateManager.color4f(var2, var2, var2, 1.0F);
+    public void render(Block block, float f) {
+        GlStateManager.color4f(f, f, f, 1.0F);
         GlStateManager.rotatef(90.0F, 0.0F, 1.0F, 0.0F);
-        BlockEntityItemRenderer.INSTANCE.render(new ItemStack(var1));
+        BlockEntityItemRenderer.INSTANCE.render(new ItemStack(block));
     }
 }
 

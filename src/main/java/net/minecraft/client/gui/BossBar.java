@@ -11,11 +11,11 @@ public final class BossBar {
     public static String name;
     public static boolean modifiesSkyColor;
 
-    public static void update(Boss var0, boolean var1) {
-        health = var0.getHealth() / var0.getMaxHealth();
+    public static void update(Boss boss, boolean bl) {
+        health = boss.getHealth() / boss.getMaxHealth();
         timer = 100;
-        name = var0.getDisplayName().getFormattedString();
-        modifiesSkyColor = var1;
+        name = boss.getDisplayName().getFormattedString();
+        modifiesSkyColor = bl;
     }
 }
 

@@ -14,10 +14,10 @@ public class GoToEntityTargetGoal extends Goal {
     private double speed;
     private float maxDistance;
 
-    public GoToEntityTargetGoal(PathFinderMobEntity var1, double var2, float var4) {
-        this.entity = var1;
-        this.speed = var2;
-        this.maxDistance = var4;
+    public GoToEntityTargetGoal(PathFinderMobEntity pathFinderMobEntity, double d, float f) {
+        this.entity = pathFinderMobEntity;
+        this.speed = d;
+        this.maxDistance = f;
         this.setControls(1);
     }
 
@@ -32,14 +32,14 @@ public class GoToEntityTargetGoal extends Goal {
             return false;
         }
 
-        Vec3d var1 = TargetFinder.getTargetAwayFromPosition(this.entity, 16, 7, new Vec3d(this.targetEntity.x, this.targetEntity.y, this.targetEntity.z));
-        if (var1 == null) {
+        Vec3d vec3d = TargetFinder.getTargetAwayFromPosition(this.entity, 16, 7, new Vec3d(this.targetEntity.x, this.targetEntity.y, this.targetEntity.z));
+        if (vec3d == null) {
             return false;
         }
 
-        this.targetX = var1.x;
-        this.targetY = var1.y;
-        this.targetZ = var1.z;
+        this.targetX = vec3d.x;
+        this.targetY = vec3d.y;
+        this.targetZ = vec3d.z;
         return true;
     }
 

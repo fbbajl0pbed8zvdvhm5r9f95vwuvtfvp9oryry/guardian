@@ -11,17 +11,17 @@ import net.minecraft.util.math.Direction;
 public class BuiltInModel implements BakedModel {
     private ModelTransformations transformations;
 
-    public BuiltInModel(ModelTransformations var1) {
-        this.transformations = var1;
+    public BuiltInModel(ModelTransformations modelTransformations) {
+        this.transformations = modelTransformations;
     }
 
     @Override
-    public List getQuads(Direction var1) {
+    public List<BakedQuad> getQuads(Direction direction) {
         return null;
     }
 
     @Override
-    public List getQuads() {
+    public List<BakedQuad> getQuads() {
         return null;
     }
 

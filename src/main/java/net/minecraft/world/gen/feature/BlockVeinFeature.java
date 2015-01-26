@@ -10,44 +10,44 @@ public class BlockVeinFeature extends Feature {
     private final Block block;
     private final int size;
 
-    public BlockVeinFeature(Block var1, int var2) {
+    public BlockVeinFeature(Block block, int i) {
         super(false);
-        this.block = var1;
-        this.size = var2;
+        this.block = block;
+        this.size = i;
     }
 
     @Override
-    public boolean place(World var1, Random var2, BlockPos var3) {
-        while (var3.getY() > 3) {
-            if (!var1.isAir(var3.down())) {
-                Block var4 = var1.getBlockState(var3.down()).getBlock();
-                if (var4 == Blocks.GRASS || var4 == Blocks.DIRT || var4 == Blocks.STONE) {
+    public boolean place(World world, Random random, BlockPos blockPos) {
+        while (blockPos.getY() > 3) {
+            if (!world.isAir(blockPos.down())) {
+                Block block = world.getBlockState(blockPos.down()).getBlock();
+                if (block == Blocks.GRASS || block == Blocks.DIRT || block == Blocks.STONE) {
                     break;
                 }
             }
 
-            var3 = var3.down();
+            blockPos = blockPos.down();
         }
 
-        if (var3.getY() <= 3) {
+        if (blockPos.getY() <= 3) {
             return false;
         }
 
-        int var12 = this.size;
+        int i = this.size;
 
-        for (int var5 = 0; var12 >= 0 && var5 < 3; var5++) {
-            int var6 = var12 + var2.nextInt(2);
-            int var7 = var12 + var2.nextInt(2);
-            int var8 = var12 + var2.nextInt(2);
-            float var9 = (var6 + var7 + var8) * 0.333F + 0.5F;
+        for (int j = 0; i >= 0 && j < 3; j++) {
+            int k = i + random.nextInt(2);
+            int l = i + random.nextInt(2);
+            int m = i + random.nextInt(2);
+            float f = (k + l + m) * 0.333F + 0.5F;
 
-            for (BlockPos var11 : BlockPos.iterateRegion(var3.add(-var6, -var7, -var8), var3.add(var6, var7, var8))) {
-                if (var11.squaredDistanceTo(var3) <= var9 * var9) {
-                    var1.setBlockState(var11, this.block.defaultState(), 4);
+            for (BlockPos blockPos2 : BlockPos.iterateRegion(blockPos.add(-k, -l, -m), blockPos.add(k, l, m))) {
+                if (blockPos2.squaredDistanceTo(blockPos) <= f * f) {
+                    world.setBlockState(blockPos2, this.block.defaultState(), 4);
                 }
             }
 
-            var3 = var3.add(-(var12 + 1) + var2.nextInt(2 + var12 * 2), 0 - var2.nextInt(2), -(var12 + 1) + var2.nextInt(2 + var12 * 2));
+            blockPos = blockPos.add(-(i + 1) + random.nextInt(2 + i * 2), 0 - random.nextInt(2), -(i + 1) + random.nextInt(2 + i * 2));
         }
 
         return true;

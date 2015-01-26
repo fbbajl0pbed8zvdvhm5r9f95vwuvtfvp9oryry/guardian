@@ -4,12 +4,12 @@ import net.minecraft.entity.SpawnableEntity;
 import net.minecraft.world.World;
 
 public abstract class GolemEntity extends PathFinderMobEntity implements SpawnableEntity {
-    public GolemEntity(World var1) {
-        super(var1);
+    public GolemEntity(World world) {
+        super(world);
     }
 
     @Override
-    public void takeFallDamage(float var1, float var2) {
+    public void takeFallDamage(float f, float g) {
     }
 
     @Override

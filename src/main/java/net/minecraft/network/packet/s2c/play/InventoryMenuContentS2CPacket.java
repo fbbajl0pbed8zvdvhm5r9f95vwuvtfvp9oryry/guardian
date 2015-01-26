@@ -1,5 +1,6 @@
 package net.minecraft.network.packet.s2c.play;
 
+import java.io.IOException;
 import java.util.List;
 import net.fabricmc.api.EnvType;
 import net.fabricmc.api.Environment;
@@ -8,46 +9,46 @@ import net.minecraft.item.ItemStack;
 import net.minecraft.network.PacketByteBuf;
 import net.minecraft.network.packet.Packet;
 
-public class InventoryMenuContentS2CPacket implements Packet {
+public class InventoryMenuContentS2CPacket implements Packet<ClientPlayPacketHandler> {
     private int menuId;
     private ItemStack[] items;
 
     public InventoryMenuContentS2CPacket() {
     }
 
-    public InventoryMenuContentS2CPacket(int var1, List var2) {
-        this.menuId = var1;
-        this.items = new ItemStack[var2.size()];
+    public InventoryMenuContentS2CPacket(int i, List<ItemStack> list) {
+        this.menuId = i;
+        this.items = new ItemStack[list.size()];
 
-        for (int var3 = 0; var3 < this.items.length; var3++) {
-            ItemStack var4 = (ItemStack)var2.get(var3);
-            this.items[var3] = var4 == null ? null : var4.copy();
+        for (int j = 0; j < this.items.length; j++) {
+            ItemStack itemStack = list.get(j);
+            this.items[j] = itemStack == null ? null : itemStack.copy();
         }
     }
 
     @Override
-    public void read(PacketByteBuf var1) {
-        this.menuId = var1.readUnsignedByte();
-        short var2 = var1.readShort();
-        this.items = new ItemStack[var2];
+    public void read(PacketByteBuf packetByteBuf) throws IOException {
+        this.menuId = packetByteBuf.readUnsignedByte();
+        int i = packetByteBuf.readShort();
+        this.items = new ItemStack[i];
 
-        for (int var3 = 0; var3 < var2; var3++) {
-            this.items[var3] = var1.readItem();
+        for (int j = 0; j < i; j++) {
+            this.items[j] = packetByteBuf.readItem();
         }
     }
 
     @Override
-    public void write(PacketByteBuf var1) {
-        var1.writeByte(this.menuId);
-        var1.writeShort(this.items.length);
+    public void write(PacketByteBuf packetByteBuf) throws IOException {
+        packetByteBuf.writeByte(this.menuId);
+        packetByteBuf.writeShort(this.items.length);
 
-        for (ItemStack var5 : this.items) {
-            var1.writeItem(var5);
+        for (ItemStack itemStack : this.items) {
+            packetByteBuf.writeItem(itemStack);
         }
     }
 
-    public void handle(ClientPlayPacketHandler var1) {
-        var1.handleInventoryMenuContent(this);
+    public void handle(ClientPlayPacketHandler clientPlayPacketHandler) {
+        clientPlayPacketHandler.handleInventoryMenuContent(this);
     }
 
     @Environment(EnvType.CLIENT)

@@ -10,8 +10,8 @@ public class FollowGolemGoal extends Goal {
     private int golemLookingTicks;
     private boolean isFollowingGolem;
 
-    public FollowGolemGoal(VillagerEntity var1) {
-        this.villager = var1;
+    public FollowGolemGoal(VillagerEntity villagerEntity) {
+        this.villager = villagerEntity;
         this.setControls(3);
     }
 
@@ -25,14 +25,14 @@ public class FollowGolemGoal extends Goal {
             return false;
         }
 
-        List var1 = this.villager.world.getEntitiesOfType(IronGolemEntity.class, this.villager.getShape().grown(6.0, 2.0, 6.0));
-        if (var1.isEmpty()) {
+        List<IronGolemEntity> list = this.villager.world.getEntitiesOfType(IronGolemEntity.class, this.villager.getShape().grown(6.0, 2.0, 6.0));
+        if (list.isEmpty()) {
             return false;
         }
 
-        for (IronGolemEntity var3 : var1) {
-            if (var3.getLookingAtVillagerTicks() > 0) {
-                this.golem = var3;
+        for (IronGolemEntity ironGolemEntity : list) {
+            if (ironGolemEntity.getLookingAtVillagerTicks() > 0) {
+                this.golem = ironGolemEntity;
                 break;
             }
         }

@@ -7,22 +7,22 @@ import net.minecraft.client.render.platform.GlStateManager;
 
 @Environment(EnvType.CLIENT)
 public class LanguageButton extends ButtonWidget {
-    public LanguageButton(int var1, int var2, int var3) {
-        super(var1, var2, var3, 20, 20, "");
+    public LanguageButton(int i, int j, int k) {
+        super(i, j, k, 20, 20, "");
     }
 
     @Override
-    public void render(Minecraft var1, int var2, int var3) {
+    public void render(Minecraft minecraft, int i, int j) {
         if (this.visible) {
-            var1.getTextureManager().bind(ButtonWidget.WIDGETS_LOCATION);
+            minecraft.getTextureManager().bind(ButtonWidget.WIDGETS_LOCATION);
             GlStateManager.color4f(1.0F, 1.0F, 1.0F, 1.0F);
-            boolean var4 = var2 >= this.x && var3 >= this.y && var2 < this.x + this.width && var3 < this.y + this.height;
-            int var5 = 106;
-            if (var4) {
-                var5 += this.height;
+            boolean bl = i >= this.x && j >= this.y && i < this.x + this.width && j < this.y + this.height;
+            int k = 106;
+            if (bl) {
+                k += this.height;
             }
 
-            this.drawTexture(this.x, this.y, 0, var5, this.width, this.height);
+            this.drawTexture(this.x, this.y, 0, k, this.width, this.height);
         }
     }
 }

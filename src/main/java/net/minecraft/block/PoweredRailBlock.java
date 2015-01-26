@@ -1,5 +1,6 @@
 package net.minecraft.block;
 
+import com.google.common.base.Predicate;
 import net.minecraft.block.state.BlockState;
 import net.minecraft.block.state.StateDefinition;
 import net.minecraft.block.state.property.BooleanProperty;
@@ -9,108 +10,119 @@ import net.minecraft.util.math.BlockPos;
 import net.minecraft.world.World;
 
 public class PoweredRailBlock extends AbstractRailBlock {
-    public static final EnumProperty SHAPE = EnumProperty.of("shape", AbstractRailBlock__Shape.class, new PoweredRailBlock__0884517());
+    public static final EnumProperty<AbstractRailBlock.Shape> SHAPE = EnumProperty.of(
+        "shape",
+        AbstractRailBlock.Shape.class,
+        new Predicate<AbstractRailBlock.Shape>() {
+            public boolean apply(AbstractRailBlock.Shape shape) {
+                return shape != AbstractRailBlock.Shape.NORTH_EAST
+                    && shape != AbstractRailBlock.Shape.NORTH_WEST
+                    && shape != AbstractRailBlock.Shape.SOUTH_EAST
+                    && shape != AbstractRailBlock.Shape.SOUTH_WEST;
+            }
+        }
+    );
     public static final BooleanProperty POWERED = BooleanProperty.of("powered");
 
     protected PoweredRailBlock() {
         super(true);
-        this.setDefaultState(this.stateDefinition.any().set(SHAPE, AbstractRailBlock__Shape.NORTH_SOUTH).set(POWERED, false));
+        this.setDefaultState(this.stateDefinition.any().set(SHAPE, AbstractRailBlock.Shape.NORTH_SOUTH).set(POWERED, false));
     }
 
-    protected boolean isPoweredByConnectedRails(World var1, BlockPos var2, BlockState var3, boolean var4, int var5) {
-        if (var5 >= 8) {
+    protected boolean isPoweredByConnectedRails(World world, BlockPos blockPos, BlockState blockState, boolean bl, int i) {
+        if (i >= 8) {
             return false;
         }
 
-        int var6 = var2.getX();
-        int var7 = var2.getY();
-        int var8 = var2.getZ();
-        boolean var9 = true;
-        AbstractRailBlock__Shape var10 = (AbstractRailBlock__Shape)var3.get(SHAPE);
-        switch (var10) {
+        int j = blockPos.getX();
+        int k = blockPos.getY();
+        int l = blockPos.getZ();
+        boolean bl2 = true;
+        AbstractRailBlock.Shape shape = blockState.get(SHAPE);
+        switch (shape) {
             case NORTH_SOUTH:
-                if (var4) {
-                    var8++;
+                if (bl) {
+                    l++;
                 } else {
-                    var8--;
+                    l--;
                 }
                 break;
             case EAST_WEST:
-                if (var4) {
-                    var6--;
+                if (bl) {
+                    j--;
                 } else {
-                    var6++;
+                    j++;
                 }
                 break;
             case ASCENDING_EAST:
-                if (var4) {
-                    var6--;
+                if (bl) {
+                    j--;
                 } else {
-                    var6++;
-                    var7++;
-                    var9 = false;
+                    j++;
+                    k++;
+                    bl2 = false;
                 }
 
-                var10 = AbstractRailBlock__Shape.EAST_WEST;
+                shape = AbstractRailBlock.Shape.EAST_WEST;
                 break;
             case ASCENDING_WEST:
-                if (var4) {
-                    var6--;
-                    var7++;
-                    var9 = false;
+                if (bl) {
+                    j--;
+                    k++;
+                    bl2 = false;
                 } else {
-                    var6++;
+                    j++;
                 }
 
-                var10 = AbstractRailBlock__Shape.EAST_WEST;
+                shape = AbstractRailBlock.Shape.EAST_WEST;
                 break;
             case ASCENDING_NORTH:
-                if (var4) {
-                    var8++;
+                if (bl) {
+                    l++;
                 } else {
-                    var8--;
-                    var7++;
-                    var9 = false;
+                    l--;
+                    k++;
+                    bl2 = false;
                 }
 
-                var10 = AbstractRailBlock__Shape.NORTH_SOUTH;
+                shape = AbstractRailBlock.Shape.NORTH_SOUTH;
                 break;
             case ASCENDING_SOUTH:
-                if (var4) {
-                    var8++;
-                    var7++;
-                    var9 = false;
+                if (bl) {
+                    l++;
+                    k++;
+                    bl2 = false;
                 } else {
-                    var8--;
+                    l--;
                 }
 
-                var10 = AbstractRailBlock__Shape.NORTH_SOUTH;
+                shape = AbstractRailBlock.Shape.NORTH_SOUTH;
         }
 
-        return this.isPoweredByRail(var1, new BlockPos(var6, var7, var8), var4, var5, var10)
+        return this.isPoweredByRail(world, new BlockPos(j, k, l), bl, i, shape)
             ? true
-            : var9 && this.isPoweredByRail(var1, new BlockPos(var6, var7 - 1, var8), var4, var5, var10);
+            : bl2 && this.isPoweredByRail(world, new BlockPos(j, k - 1, l), bl, i, shape);
     }
 
-    protected boolean isPoweredByRail(World var1, BlockPos var2, boolean var3, int var4, AbstractRailBlock__Shape var5) {
-        BlockState var6 = var1.getBlockState(var2);
-        if (var6.getBlock() != this) {
+    protected boolean isPoweredByRail(World world, BlockPos blockPos, boolean bl, int i, AbstractRailBlock.Shape shape) {
+        BlockState blockState = world.getBlockState(blockPos);
+        if (blockState.getBlock() != this) {
             return false;
         }
 
-        AbstractRailBlock__Shape var7 = (AbstractRailBlock__Shape)var6.get(SHAPE);
-        if (var5 != AbstractRailBlock__Shape.EAST_WEST
-            || var7 != AbstractRailBlock__Shape.NORTH_SOUTH
-                && var7 != AbstractRailBlock__Shape.ASCENDING_NORTH
-                && var7 != AbstractRailBlock__Shape.ASCENDING_SOUTH) {
-            if (var5 != AbstractRailBlock__Shape.NORTH_SOUTH
-                || var7 != AbstractRailBlock__Shape.EAST_WEST
-                    && var7 != AbstractRailBlock__Shape.ASCENDING_EAST
-                    && var7 != AbstractRailBlock__Shape.ASCENDING_WEST) {
-                if (!(Boolean)var6.get(POWERED)) {
+        AbstractRailBlock.Shape shape2 = blockState.get(SHAPE);
+        if (shape != AbstractRailBlock.Shape.EAST_WEST
+            || shape2 != AbstractRailBlock.Shape.NORTH_SOUTH
+                && shape2 != AbstractRailBlock.Shape.ASCENDING_NORTH
+                && shape2 != AbstractRailBlock.Shape.ASCENDING_SOUTH) {
+            if (shape != AbstractRailBlock.Shape.NORTH_SOUTH
+                || shape2 != AbstractRailBlock.Shape.EAST_WEST
+                    && shape2 != AbstractRailBlock.Shape.ASCENDING_EAST
+                    && shape2 != AbstractRailBlock.Shape.ASCENDING_WEST) {
+                if (!blockState.get(POWERED)) {
                     return false;
                 } else {
-                    return var1.hasNeighborSignal(var2) ? true : this.isPoweredByConnectedRails(var1, var2, var6, var3, var4 + 1);
+                    return world.hasNeighborSignal(blockPos) ? true : this.isPoweredByConnectedRails(world, blockPos, blockState, bl, i + 1);
                 }
             } else {
                 return false;
@@ -121,39 +133,39 @@ public class PoweredRailBlock extends AbstractRailBlock {
     }
 
     @Override
-    protected void updateState(World var1, BlockPos var2, BlockState var3, Block var4) {
-        boolean var5 = (Boolean)var3.get(POWERED);
-        boolean var6 = var1.hasNeighborSignal(var2)
-            || this.isPoweredByConnectedRails(var1, var2, var3, true, 0)
-            || this.isPoweredByConnectedRails(var1, var2, var3, false, 0);
-        if (var6 != var5) {
-            var1.setBlockState(var2, var3.set(POWERED, var6), 3);
-            var1.updateNeighbors(var2.down(), this);
-            if (((AbstractRailBlock__Shape)var3.get(SHAPE)).isAscending()) {
-                var1.updateNeighbors(var2.up(), this);
+    protected void updateState(World world, BlockPos blockPos, BlockState blockState, Block block) {
+        boolean bl = blockState.get(POWERED);
+        boolean bl2 = world.hasNeighborSignal(blockPos)
+            || this.isPoweredByConnectedRails(world, blockPos, blockState, true, 0)
+            || this.isPoweredByConnectedRails(world, blockPos, blockState, false, 0);
+        if (bl2 != bl) {
+            world.setBlockState(blockPos, blockState.set(POWERED, bl2), 3);
+            world.updateNeighbors(blockPos.down(), this);
+            if (blockState.get(SHAPE).isAscending()) {
+                world.updateNeighbors(blockPos.up(), this);
             }
         }
     }
 
     @Override
-    public Property getShapeProperty() {
+    public Property<AbstractRailBlock.Shape> getShapeProperty() {
         return SHAPE;
     }
 
     @Override
-    public BlockState getStateFromMetadata(int var1) {
-        return this.defaultState().set(SHAPE, AbstractRailBlock__Shape.byId(var1 & 7)).set(POWERED, (var1 & 8) > 0);
+    public BlockState getStateFromMetadata(int i) {
+        return this.defaultState().set(SHAPE, AbstractRailBlock.Shape.byId(i & 7)).set(POWERED, (i & 8) > 0);
     }
 
     @Override
-    public int getMetadataFromState(BlockState var1) {
-        int var2 = 0;
-        var2 |= ((AbstractRailBlock__Shape)var1.get(SHAPE)).getId();
-        if ((Boolean)var1.get(POWERED)) {
-            var2 |= 8;
+    public int getMetadataFromState(BlockState blockState) {
+        int i = 0;
+        i |= blockState.get(SHAPE).getId();
+        if (blockState.get(POWERED)) {
+            i |= 8;
         }
 
-        return var2;
+        return i;
     }
 
     @Override

@@ -7,8 +7,8 @@ import net.minecraft.entity.living.player.PlayerEntity;
 import net.minecraft.world.World;
 
 public abstract class WaterMobEntity extends MobEntity implements SpawnableEntity {
-    public WaterMobEntity(World var1) {
-        super(var1);
+    public WaterMobEntity(World world) {
+        super(world);
     }
 
     @Override
@@ -37,16 +37,16 @@ public abstract class WaterMobEntity extends MobEntity implements SpawnableEntit
     }
 
     @Override
-    protected int getXpDrop(PlayerEntity var1) {
+    protected int getXpDrop(PlayerEntity playerEntity) {
         return 1 + this.world.random.nextInt(3);
     }
 
     @Override
     public void baseTick() {
-        int var1 = this.getBreath();
+        int i = this.getBreath();
         super.baseTick();
         if (this.isAlive() && !this.isInWater()) {
-            this.setBreath(--var1);
+            this.setBreath(--i);
             if (this.getBreath() == -20) {
                 this.setBreath(0);
                 this.takeDamage(DamageSource.DROWN, 2.0F);

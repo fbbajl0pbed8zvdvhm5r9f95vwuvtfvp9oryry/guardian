@@ -13,6 +13,7 @@ import net.minecraft.block.state.property.IntegerProperty;
 import net.minecraft.entity.living.player.PlayerEntity;
 import net.minecraft.item.CreativeModeTab;
 import net.minecraft.item.Item;
+import net.minecraft.item.ItemStack;
 import net.minecraft.util.math.BlockPos;
 import net.minecraft.util.math.Direction;
 import net.minecraft.util.math.MathHelper;
@@ -24,9 +25,9 @@ public class DaylightDetectorBlock extends BlockWithBlockEntity {
     public static final IntegerProperty POWER = IntegerProperty.of("power", 0, 15);
     private final boolean inverted;
 
-    public DaylightDetectorBlock(boolean var1) {
+    public DaylightDetectorBlock(boolean bl) {
         super(Material.WOOD);
-        this.inverted = var1;
+        this.inverted = bl;
         this.setDefaultState(this.stateDefinition.any().set(POWER, 0));
         this.setShape(0.0F, 0.0F, 0.0F, 1.0F, 0.375F, 1.0F);
         this.setCreativeModeTab(CreativeModeTab.REDSTONE);
@@ -36,63 +37,63 @@ public class DaylightDetectorBlock extends BlockWithBlockEntity {
     }
 
     @Override
-    public void updateShape(WorldView var1, BlockPos var2) {
+    public void updateShape(WorldView worldView, BlockPos blockPos) {
         this.setShape(0.0F, 0.0F, 0.0F, 1.0F, 0.375F, 1.0F);
     }
 
     @Override
-    public int getSignal(WorldView var1, BlockPos var2, BlockState var3, Direction var4) {
-        return (Integer)var3.get(POWER);
+    public int getSignal(WorldView worldView, BlockPos blockPos, BlockState blockState, Direction direction) {
+        return blockState.get(POWER);
     }
 
-    public void updateOutputState(World var1, BlockPos var2) {
-        if (!var1.dimension.hasNoSky()) {
-            BlockState var3 = var1.getBlockState(var2);
-            int var4 = var1.getLight(LightType.SKY, var2) - var1.getAmbientDarkness();
-            float var5 = var1.getSunAngle(1.0F);
-            float var6 = var5 < (float) Math.PI ? 0.0F : (float) (Math.PI * 2);
-            var5 += (var6 - var5) * 0.2F;
-            var4 = Math.round(var4 * MathHelper.cos(var5));
-            var4 = MathHelper.clamp(var4, 0, 15);
+    public void updateOutputState(World world, BlockPos blockPos) {
+        if (!world.dimension.hasNoSky()) {
+            BlockState blockState = world.getBlockState(blockPos);
+            int i = world.getLight(LightType.SKY, blockPos) - world.getAmbientDarkness();
+            float f = world.getSunAngle(1.0F);
+            float g = f < (float) Math.PI ? 0.0F : (float) (Math.PI * 2);
+            f += (g - f) * 0.2F;
+            i = Math.round(i * MathHelper.cos(f));
+            i = MathHelper.clamp(i, 0, 15);
             if (this.inverted) {
-                var4 = 15 - var4;
+                i = 15 - i;
             }
 
-            if ((Integer)var3.get(POWER) != var4) {
-                var1.setBlockState(var2, var3.set(POWER, var4), 3);
+            if (blockState.get(POWER) != i) {
+                world.setBlockState(blockPos, blockState.set(POWER, i), 3);
             }
         }
     }
 
     @Override
-    public boolean use(World var1, BlockPos var2, BlockState var3, PlayerEntity var4, Direction var5, float var6, float var7, float var8) {
-        if (var4.canModifyWorld()) {
-            if (var1.isClient) {
+    public boolean use(World world, BlockPos blockPos, BlockState blockState, PlayerEntity playerEntity, Direction direction, float f, float g, float h) {
+        if (playerEntity.canModifyWorld()) {
+            if (world.isClient) {
                 return true;
             }
 
             if (this.inverted) {
-                var1.setBlockState(var2, Blocks.DAYLIGHT_DETECTOR.defaultState().set(POWER, var3.get(POWER)), 4);
-                Blocks.DAYLIGHT_DETECTOR.updateOutputState(var1, var2);
+                world.setBlockState(blockPos, Blocks.DAYLIGHT_DETECTOR.defaultState().set(POWER, blockState.get(POWER)), 4);
+                Blocks.DAYLIGHT_DETECTOR.updateOutputState(world, blockPos);
             } else {
-                var1.setBlockState(var2, Blocks.INVERTED_DAYLIGHT_DETECTOR.defaultState().set(POWER, var3.get(POWER)), 4);
-                Blocks.INVERTED_DAYLIGHT_DETECTOR.updateOutputState(var1, var2);
+                world.setBlockState(blockPos, Blocks.INVERTED_DAYLIGHT_DETECTOR.defaultState().set(POWER, blockState.get(POWER)), 4);
+                Blocks.INVERTED_DAYLIGHT_DETECTOR.updateOutputState(world, blockPos);
             }
 
             return true;
         } else {
-            return super.use(var1, var2, var3, var4, var5, var6, var7, var8);
+            return super.use(world, blockPos, blockState, playerEntity, direction, f, g, h);
         }
     }
 
     @Override
-    public Item getDropItem(BlockState var1, Random var2, int var3) {
+    public Item getDropItem(BlockState blockState, Random random, int i) {
         return Item.byBlock(Blocks.DAYLIGHT_DETECTOR);
     }
 
     @Environment(EnvType.CLIENT)
     @Override
-    public Item getPickItem(World var1, BlockPos var2) {
+    public Item getPickItem(World world, BlockPos blockPos) {
         return Item.byBlock(Blocks.DAYLIGHT_DETECTOR);
     }
 
@@ -117,18 +118,18 @@ public class DaylightDetectorBlock extends BlockWithBlockEntity {
     }
 
     @Override
-    public BlockEntity createBlockEntity(World var1, int var2) {
+    public BlockEntity createBlockEntity(World world, int i) {
         return new DaylightDetectorBlockEntity();
     }
 
     @Override
-    public BlockState getStateFromMetadata(int var1) {
-        return this.defaultState().set(POWER, var1);
+    public BlockState getStateFromMetadata(int i) {
+        return this.defaultState().set(POWER, i);
     }
 
     @Override
-    public int getMetadataFromState(BlockState var1) {
-        return (Integer)var1.get(POWER);
+    public int getMetadataFromState(BlockState blockState) {
+        return blockState.get(POWER);
     }
 
     @Override
@@ -138,9 +139,9 @@ public class DaylightDetectorBlock extends BlockWithBlockEntity {
 
     @Environment(EnvType.CLIENT)
     @Override
-    public void addToCreativeMenu(Item var1, CreativeModeTab var2, List var3) {
+    public void addToCreativeMenu(Item item, CreativeModeTab creativeModeTab, List<ItemStack> list) {
         if (!this.inverted) {
-            super.addToCreativeMenu(var1, var2, var3);
+            super.addToCreativeMenu(item, creativeModeTab, list);
         }
     }
 }

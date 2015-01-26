@@ -5,132 +5,126 @@ import net.fabricmc.api.Environment;
 import net.minecraft.client.render.platform.GLX;
 import net.minecraft.client.render.platform.GlStateManager;
 import net.minecraft.client.render.vertex.BufferBuilder;
+import net.minecraft.client.render.vertex.DefaultVertexFormat;
 import net.minecraft.client.render.vertex.Tesselator;
 import net.minecraft.entity.decoration.PaintingEntity;
-import net.minecraft.entity.decoration.PaintingEntity__Motive;
 import net.minecraft.resource.Identifier;
 import net.minecraft.util.math.BlockPos;
 import net.minecraft.util.math.Direction;
 import net.minecraft.util.math.MathHelper;
 
 @Environment(EnvType.CLIENT)
-public class PaintingRenderer extends EntityRenderer {
+public class PaintingRenderer extends EntityRenderer<PaintingEntity> {
     private static final Identifier PAINTINGS_LOCATION = new Identifier("textures/painting/paintings_kristoffer_zetterstrand.png");
 
-    public PaintingRenderer(EntityRenderDispatcher var1) {
-        super(var1);
+    public PaintingRenderer(EntityRenderDispatcher entityRenderDispatcher) {
+        super(entityRenderDispatcher);
     }
 
-    public void render(PaintingEntity var1, double var2, double var4, double var6, float var8, float var9) {
+    public void render(PaintingEntity paintingEntity, double d, double e, double f, float g, float h) {
         GlStateManager.pushMatrix();
-        GlStateManager.translated(var2, var4, var6);
-        GlStateManager.rotatef(180.0F - var8, 0.0F, 1.0F, 0.0F);
+        GlStateManager.translated(d, e, f);
+        GlStateManager.rotatef(180.0F - g, 0.0F, 1.0F, 0.0F);
         GlStateManager.enableRescaleNormal();
-        this.bindTexture(var1);
-        PaintingEntity__Motive var10 = var1.motive;
-        float var11 = 0.0625F;
-        GlStateManager.scalef(var11, var11, var11);
-        this.renderPainting(var1, var10.width, var10.height, var10.u, var10.v);
+        this.bindTexture(paintingEntity);
+        PaintingEntity.Motive motive = paintingEntity.motive;
+        float i = 0.0625F;
+        GlStateManager.scalef(i, i, i);
+        this.renderPainting(paintingEntity, motive.width, motive.height, motive.u, motive.v);
         GlStateManager.disableRescaleNormal();
         GlStateManager.popMatrix();
-        super.render(var1, var2, var4, var6, var8, var9);
+        super.render(paintingEntity, d, e, f, g, h);
     }
 
-    protected Identifier getTextureLocation(PaintingEntity var1) {
+    protected Identifier getTextureLocation(PaintingEntity paintingEntity) {
         return PAINTINGS_LOCATION;
     }
 
-    private void renderPainting(PaintingEntity var1, int var2, int var3, int var4, int var5) {
-        float var6 = -var2 / 2.0F;
-        float var7 = -var3 / 2.0F;
-        float var8 = 0.5F;
-        float var9 = 0.75F;
-        float var10 = 0.8125F;
-        float var11 = 0.0F;
-        float var12 = 0.0625F;
-        float var13 = 0.75F;
-        float var14 = 0.8125F;
-        float var15 = 0.001953125F;
-        float var16 = 0.001953125F;
-        float var17 = 0.7519531F;
-        float var18 = 0.7519531F;
-        float var19 = 0.0F;
-        float var20 = 0.0625F;
+    private void renderPainting(PaintingEntity paintingEntity, int i, int j, int k, int l) {
+        float f = -i / 2.0F;
+        float g = -j / 2.0F;
+        float h = 0.5F;
+        float m = 0.75F;
+        float n = 0.8125F;
+        float o = 0.0F;
+        float p = 0.0625F;
+        float q = 0.75F;
+        float r = 0.8125F;
+        float s = 0.001953125F;
+        float t = 0.001953125F;
+        float u = 0.7519531F;
+        float v = 0.7519531F;
+        float w = 0.0F;
+        float x = 0.0625F;
 
-        for (int var21 = 0; var21 < var2 / 16; var21++) {
-            for (int var22 = 0; var22 < var3 / 16; var22++) {
-                float var23 = var6 + (var21 + 1) * 16;
-                float var24 = var6 + var21 * 16;
-                float var25 = var7 + (var22 + 1) * 16;
-                float var26 = var7 + var22 * 16;
-                this.applyBrightness(var1, (var23 + var24) / 2.0F, (var25 + var26) / 2.0F);
-                float var27 = (var4 + var2 - var21 * 16) / 256.0F;
-                float var28 = (var4 + var2 - (var21 + 1) * 16) / 256.0F;
-                float var29 = (var5 + var3 - var22 * 16) / 256.0F;
-                float var30 = (var5 + var3 - (var22 + 1) * 16) / 256.0F;
-                Tesselator var31 = Tesselator.getInstance();
-                BufferBuilder var32 = var31.getBuffer();
-                var32.begin();
-                var32.normal(0.0F, 0.0F, -1.0F);
-                var32.vertex(var23, var26, -var8, var28, var29);
-                var32.vertex(var24, var26, -var8, var27, var29);
-                var32.vertex(var24, var25, -var8, var27, var30);
-                var32.vertex(var23, var25, -var8, var28, var30);
-                var32.normal(0.0F, 0.0F, 1.0F);
-                var32.vertex(var23, var25, var8, var9, var11);
-                var32.vertex(var24, var25, var8, var10, var11);
-                var32.vertex(var24, var26, var8, var10, var12);
-                var32.vertex(var23, var26, var8, var9, var12);
-                var32.normal(0.0F, 1.0F, 0.0F);
-                var32.vertex(var23, var25, -var8, var13, var15);
-                var32.vertex(var24, var25, -var8, var14, var15);
-                var32.vertex(var24, var25, var8, var14, var16);
-                var32.vertex(var23, var25, var8, var13, var16);
-                var32.normal(0.0F, -1.0F, 0.0F);
-                var32.vertex(var23, var26, var8, var13, var15);
-                var32.vertex(var24, var26, var8, var14, var15);
-                var32.vertex(var24, var26, -var8, var14, var16);
-                var32.vertex(var23, var26, -var8, var13, var16);
-                var32.normal(-1.0F, 0.0F, 0.0F);
-                var32.vertex(var23, var25, var8, var18, var19);
-                var32.vertex(var23, var26, var8, var18, var20);
-                var32.vertex(var23, var26, -var8, var17, var20);
-                var32.vertex(var23, var25, -var8, var17, var19);
-                var32.normal(1.0F, 0.0F, 0.0F);
-                var32.vertex(var24, var25, -var8, var18, var19);
-                var32.vertex(var24, var26, -var8, var18, var20);
-                var32.vertex(var24, var26, var8, var17, var20);
-                var32.vertex(var24, var25, var8, var17, var19);
-                var31.end();
+        for (int y = 0; y < i / 16; y++) {
+            for (int z = 0; z < j / 16; z++) {
+                float ab = f + (y + 1) * 16;
+                float bb = f + y * 16;
+                float cb = g + (z + 1) * 16;
+                float db = g + z * 16;
+                this.applyBrightness(paintingEntity, (ab + bb) / 2.0F, (cb + db) / 2.0F);
+                float eb = (k + i - y * 16) / 256.0F;
+                float fb = (k + i - (y + 1) * 16) / 256.0F;
+                float gb = (l + j - z * 16) / 256.0F;
+                float hb = (l + j - (z + 1) * 16) / 256.0F;
+                Tesselator tesselator = Tesselator.getInstance();
+                BufferBuilder bufferBuilder = tesselator.getBuffer();
+                bufferBuilder.begin(7, DefaultVertexFormat.POSITION_TEX_NORMAL);
+                bufferBuilder.vertex(ab, db, -h).texture(fb, gb).normal(0.0F, 0.0F, -1.0F).nextVertex();
+                bufferBuilder.vertex(bb, db, -h).texture(eb, gb).normal(0.0F, 0.0F, -1.0F).nextVertex();
+                bufferBuilder.vertex(bb, cb, -h).texture(eb, hb).normal(0.0F, 0.0F, -1.0F).nextVertex();
+                bufferBuilder.vertex(ab, cb, -h).texture(fb, hb).normal(0.0F, 0.0F, -1.0F).nextVertex();
+                bufferBuilder.vertex(ab, cb, h).texture(m, o).normal(0.0F, 0.0F, 1.0F).nextVertex();
+                bufferBuilder.vertex(bb, cb, h).texture(n, o).normal(0.0F, 0.0F, 1.0F).nextVertex();
+                bufferBuilder.vertex(bb, db, h).texture(n, p).normal(0.0F, 0.0F, 1.0F).nextVertex();
+                bufferBuilder.vertex(ab, db, h).texture(m, p).normal(0.0F, 0.0F, 1.0F).nextVertex();
+                bufferBuilder.vertex(ab, cb, -h).texture(q, s).normal(0.0F, 1.0F, 0.0F).nextVertex();
+                bufferBuilder.vertex(bb, cb, -h).texture(r, s).normal(0.0F, 1.0F, 0.0F).nextVertex();
+                bufferBuilder.vertex(bb, cb, h).texture(r, t).normal(0.0F, 1.0F, 0.0F).nextVertex();
+                bufferBuilder.vertex(ab, cb, h).texture(q, t).normal(0.0F, 1.0F, 0.0F).nextVertex();
+                bufferBuilder.vertex(ab, db, h).texture(q, s).normal(0.0F, -1.0F, 0.0F).nextVertex();
+                bufferBuilder.vertex(bb, db, h).texture(r, s).normal(0.0F, -1.0F, 0.0F).nextVertex();
+                bufferBuilder.vertex(bb, db, -h).texture(r, t).normal(0.0F, -1.0F, 0.0F).nextVertex();
+                bufferBuilder.vertex(ab, db, -h).texture(q, t).normal(0.0F, -1.0F, 0.0F).nextVertex();
+                bufferBuilder.vertex(ab, cb, h).texture(v, w).normal(-1.0F, 0.0F, 0.0F).nextVertex();
+                bufferBuilder.vertex(ab, db, h).texture(v, x).normal(-1.0F, 0.0F, 0.0F).nextVertex();
+                bufferBuilder.vertex(ab, db, -h).texture(u, x).normal(-1.0F, 0.0F, 0.0F).nextVertex();
+                bufferBuilder.vertex(ab, cb, -h).texture(u, w).normal(-1.0F, 0.0F, 0.0F).nextVertex();
+                bufferBuilder.vertex(bb, cb, -h).texture(v, w).normal(1.0F, 0.0F, 0.0F).nextVertex();
+                bufferBuilder.vertex(bb, db, -h).texture(v, x).normal(1.0F, 0.0F, 0.0F).nextVertex();
+                bufferBuilder.vertex(bb, db, h).texture(u, x).normal(1.0F, 0.0F, 0.0F).nextVertex();
+                bufferBuilder.vertex(bb, cb, h).texture(u, w).normal(1.0F, 0.0F, 0.0F).nextVertex();
+                tesselator.end();
             }
         }
     }
 
-    private void applyBrightness(PaintingEntity var1, float var2, float var3) {
-        int var4 = MathHelper.floor(var1.x);
-        int var5 = MathHelper.floor(var1.y + var3 / 16.0F);
-        int var6 = MathHelper.floor(var1.z);
-        Direction var7 = var1.dir;
-        if (var7 == Direction.NORTH) {
-            var4 = MathHelper.floor(var1.x + var2 / 16.0F);
+    private void applyBrightness(PaintingEntity paintingEntity, float f, float g) {
+        int i = MathHelper.floor(paintingEntity.x);
+        int j = MathHelper.floor(paintingEntity.y + g / 16.0F);
+        int k = MathHelper.floor(paintingEntity.z);
+        Direction direction = paintingEntity.dir;
+        if (direction == Direction.NORTH) {
+            i = MathHelper.floor(paintingEntity.x + f / 16.0F);
         }
 
-        if (var7 == Direction.WEST) {
-            var6 = MathHelper.floor(var1.z - var2 / 16.0F);
+        if (direction == Direction.WEST) {
+            k = MathHelper.floor(paintingEntity.z - f / 16.0F);
         }
 
-        if (var7 == Direction.SOUTH) {
-            var4 = MathHelper.floor(var1.x - var2 / 16.0F);
+        if (direction == Direction.SOUTH) {
+            i = MathHelper.floor(paintingEntity.x - f / 16.0F);
         }
 
-        if (var7 == Direction.EAST) {
-            var6 = MathHelper.floor(var1.z + var2 / 16.0F);
+        if (direction == Direction.EAST) {
+            k = MathHelper.floor(paintingEntity.z + f / 16.0F);
         }
 
-        int var8 = this.dispatcher.world.getLightColor(new BlockPos(var4, var5, var6), 0);
-        int var9 = var8 % 65536;
-        int var10 = var8 / 65536;
-        GLX.multiTexCoord2f(GLX.GL_TEXTURE1, var9, var10);
+        int l = this.dispatcher.world.getLightColor(new BlockPos(i, j, k), 0);
+        int m = l % 65536;
+        int n = l / 65536;
+        GLX.multiTexCoord2f(GLX.GL_TEXTURE1, m, n);
         GlStateManager.color3f(1.0F, 1.0F, 1.0F);
     }
 }

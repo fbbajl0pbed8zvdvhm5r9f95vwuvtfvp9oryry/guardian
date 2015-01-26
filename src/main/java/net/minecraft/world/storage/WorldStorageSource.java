@@ -5,6 +5,7 @@ import net.fabricmc.api.EnvType;
 import net.fabricmc.api.Environment;
 import net.minecraft.util.ProgressListener;
 import net.minecraft.world.WorldData;
+import net.minecraft.world.storage.exception.WorldStorageException;
 
 public interface WorldStorageSource {
     @Environment(EnvType.CLIENT)
@@ -15,7 +16,7 @@ public interface WorldStorageSource {
     void flush();
 
     @Environment(EnvType.CLIENT)
-    List getAll();
+    List<WorldSaveInfo> getAll() throws WorldStorageException;
 
     @Environment(EnvType.CLIENT)
     WorldData getData(String string);

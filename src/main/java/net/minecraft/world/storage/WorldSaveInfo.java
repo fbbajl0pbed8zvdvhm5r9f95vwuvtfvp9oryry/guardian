@@ -2,28 +2,28 @@ package net.minecraft.world.storage;
 
 import net.fabricmc.api.EnvType;
 import net.fabricmc.api.Environment;
-import net.minecraft.world.WorldSettings__GameMode;
+import net.minecraft.world.WorldSettings;
 
 @Environment(EnvType.CLIENT)
-public class WorldSaveInfo implements Comparable {
+public class WorldSaveInfo implements Comparable<WorldSaveInfo> {
     private final String saveName;
     private final String name;
     private final long lastPlayed;
     private final long size;
     private final boolean sameVersion;
-    private final WorldSettings__GameMode gameMode;
+    private final WorldSettings.GameMode gameMode;
     private final boolean hardcore;
     private final boolean cheats;
 
-    public WorldSaveInfo(String var1, String var2, long var3, long var5, WorldSettings__GameMode var7, boolean var8, boolean var9, boolean var10) {
-        this.saveName = var1;
-        this.name = var2;
-        this.lastPlayed = var3;
-        this.size = var5;
-        this.gameMode = var7;
-        this.sameVersion = var8;
-        this.hardcore = var9;
-        this.cheats = var10;
+    public WorldSaveInfo(String string, String string2, long l, long m, WorldSettings.GameMode gameMode, boolean bl, boolean bl2, boolean bl3) {
+        this.saveName = string;
+        this.name = string2;
+        this.lastPlayed = l;
+        this.size = m;
+        this.gameMode = gameMode;
+        this.sameVersion = bl;
+        this.hardcore = bl2;
+        this.cheats = bl3;
     }
 
     public String getSaveName() {
@@ -46,15 +46,15 @@ public class WorldSaveInfo implements Comparable {
         return this.lastPlayed;
     }
 
-    public int compareTo(WorldSaveInfo var1) {
-        if (this.lastPlayed < var1.lastPlayed) {
+    public int compareTo(WorldSaveInfo worldSaveInfo) {
+        if (this.lastPlayed < worldSaveInfo.lastPlayed) {
             return 1;
         } else {
-            return this.lastPlayed > var1.lastPlayed ? -1 : this.saveName.compareTo(var1.saveName);
+            return this.lastPlayed > worldSaveInfo.lastPlayed ? -1 : this.saveName.compareTo(worldSaveInfo.saveName);
         }
     }
 
-    public WorldSettings__GameMode getGameMode() {
+    public WorldSettings.GameMode getGameMode() {
         return this.gameMode;
     }
 

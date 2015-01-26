@@ -10,42 +10,41 @@ import net.minecraft.world.World;
 
 public class IceSpikeFeature extends Feature {
     @Override
-    public boolean place(World var1, Random var2, BlockPos var3) {
-        while (var1.isAir(var3) && var3.getY() > 2) {
-            var3 = var3.down();
+    public boolean place(World world, Random random, BlockPos blockPos) {
+        while (world.isAir(blockPos) && blockPos.getY() > 2) {
+            blockPos = blockPos.down();
         }
 
-        if (var1.getBlockState(var3).getBlock() != Blocks.SNOW) {
+        if (world.getBlockState(blockPos).getBlock() != Blocks.SNOW) {
             return false;
         }
 
-        var3 = var3.up(var2.nextInt(4));
-        int var4 = var2.nextInt(4) + 7;
-        int var5 = var4 / 4 + var2.nextInt(2);
-        if (var5 > 1 && var2.nextInt(60) == 0) {
-            var3 = var3.up(10 + var2.nextInt(30));
+        blockPos = blockPos.up(random.nextInt(4));
+        int i = random.nextInt(4) + 7;
+        int j = i / 4 + random.nextInt(2);
+        if (j > 1 && random.nextInt(60) == 0) {
+            blockPos = blockPos.up(10 + random.nextInt(30));
         }
 
-        for (int var6 = 0; var6 < var4; var6++) {
-            float var7 = (1.0F - (float)var6 / var4) * var5;
-            int var8 = MathHelper.ceil(var7);
+        for (int k = 0; k < i; k++) {
+            float f = (1.0F - (float)k / i) * j;
+            int l = MathHelper.ceil(f);
 
-            for (int var9 = -var8; var9 <= var8; var9++) {
-                float var10 = MathHelper.abs(var9) - 0.25F;
+            for (int m = -l; m <= l; m++) {
+                float g = MathHelper.abs(m) - 0.25F;
 
-                for (int var11 = -var8; var11 <= var8; var11++) {
-                    float var12 = MathHelper.abs(var11) - 0.25F;
-                    if ((var9 == 0 && var11 == 0 || !(var10 * var10 + var12 * var12 > var7 * var7))
-                        && (var9 != -var8 && var9 != var8 && var11 != -var8 && var11 != var8 || !(var2.nextFloat() > 0.75F))) {
-                        Block var13 = var1.getBlockState(var3.add(var9, var6, var11)).getBlock();
-                        if (var13.getMaterial() == Material.AIR || var13 == Blocks.DIRT || var13 == Blocks.SNOW || var13 == Blocks.ICE) {
-                            this.setBlockState(var1, var3.add(var9, var6, var11), Blocks.PACKED_ICE.defaultState());
+                for (int n = -l; n <= l; n++) {
+                    float h = MathHelper.abs(n) - 0.25F;
+                    if ((m == 0 && n == 0 || !(g * g + h * h > f * f)) && (m != -l && m != l && n != -l && n != l || !(random.nextFloat() > 0.75F))) {
+                        Block block = world.getBlockState(blockPos.add(m, k, n)).getBlock();
+                        if (block.getMaterial() == Material.AIR || block == Blocks.DIRT || block == Blocks.SNOW || block == Blocks.ICE) {
+                            this.setBlockState(world, blockPos.add(m, k, n), Blocks.PACKED_ICE.defaultState());
                         }
 
-                        if (var6 != 0 && var8 > 1) {
-                            var13 = var1.getBlockState(var3.add(var9, -var6, var11)).getBlock();
-                            if (var13.getMaterial() == Material.AIR || var13 == Blocks.DIRT || var13 == Blocks.SNOW || var13 == Blocks.ICE) {
-                                this.setBlockState(var1, var3.add(var9, -var6, var11), Blocks.PACKED_ICE.defaultState());
+                        if (k != 0 && l > 1) {
+                            block = world.getBlockState(blockPos.add(m, -k, n)).getBlock();
+                            if (block.getMaterial() == Material.AIR || block == Blocks.DIRT || block == Blocks.SNOW || block == Blocks.ICE) {
+                                this.setBlockState(world, blockPos.add(m, -k, n), Blocks.PACKED_ICE.defaultState());
                             }
                         }
                     }
@@ -53,36 +52,36 @@ public class IceSpikeFeature extends Feature {
             }
         }
 
-        int var15 = var5 - 1;
-        if (var15 < 0) {
-            var15 = 0;
-        } else if (var15 > 1) {
-            var15 = 1;
+        int o = j - 1;
+        if (o < 0) {
+            o = 0;
+        } else if (o > 1) {
+            o = 1;
         }
 
-        for (int var16 = -var15; var16 <= var15; var16++) {
-            for (int var17 = -var15; var17 <= var15; var17++) {
-                BlockPos var18 = var3.add(var16, -1, var17);
-                int var19 = 50;
-                if (Math.abs(var16) == 1 && Math.abs(var17) == 1) {
-                    var19 = var2.nextInt(5);
+        for (int p = -o; p <= o; p++) {
+            for (int q = -o; q <= o; q++) {
+                BlockPos blockPos2 = blockPos.add(p, -1, q);
+                int r = 50;
+                if (Math.abs(p) == 1 && Math.abs(q) == 1) {
+                    r = random.nextInt(5);
                 }
 
-                while (var18.getY() > 50) {
-                    Block var20 = var1.getBlockState(var18).getBlock();
-                    if (var20.getMaterial() != Material.AIR
-                        && var20 != Blocks.DIRT
-                        && var20 != Blocks.SNOW
-                        && var20 != Blocks.ICE
-                        && var20 != Blocks.PACKED_ICE) {
+                while (blockPos2.getY() > 50) {
+                    Block block2 = world.getBlockState(blockPos2).getBlock();
+                    if (block2.getMaterial() != Material.AIR
+                        && block2 != Blocks.DIRT
+                        && block2 != Blocks.SNOW
+                        && block2 != Blocks.ICE
+                        && block2 != Blocks.PACKED_ICE) {
                         break;
                     }
 
-                    this.setBlockState(var1, var18, Blocks.PACKED_ICE.defaultState());
-                    var18 = var18.down();
-                    if (--var19 <= 0) {
-                        var18 = var18.down(var2.nextInt(5) + 1);
-                        var19 = var2.nextInt(5);
+                    this.setBlockState(world, blockPos2, Blocks.PACKED_ICE.defaultState());
+                    blockPos2 = blockPos2.down();
+                    if (--r <= 0) {
+                        blockPos2 = blockPos2.down(random.nextInt(5) + 1);
+                        r = random.nextInt(5);
                     }
                 }
             }

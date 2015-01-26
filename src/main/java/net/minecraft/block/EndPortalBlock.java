@@ -19,30 +19,30 @@ import net.minecraft.world.World;
 import net.minecraft.world.WorldView;
 
 public class EndPortalBlock extends BlockWithBlockEntity {
-    protected EndPortalBlock(Material var1) {
-        super(var1);
+    protected EndPortalBlock(Material material) {
+        super(material);
         this.setLight(1.0F);
     }
 
     @Override
-    public BlockEntity createBlockEntity(World var1, int var2) {
+    public BlockEntity createBlockEntity(World world, int i) {
         return new EndPortalBlockEntity();
     }
 
     @Override
-    public void updateShape(WorldView var1, BlockPos var2) {
-        float var3 = 0.0625F;
-        this.setShape(0.0F, 0.0F, 0.0F, 1.0F, var3, 1.0F);
+    public void updateShape(WorldView worldView, BlockPos blockPos) {
+        float f = 0.0625F;
+        this.setShape(0.0F, 0.0F, 0.0F, 1.0F, f, 1.0F);
     }
 
     @Environment(EnvType.CLIENT)
     @Override
-    public boolean shouldRenderFace(WorldView var1, BlockPos var2, Direction var3) {
-        return var3 == Direction.DOWN ? super.shouldRenderFace(var1, var2, var3) : false;
+    public boolean shouldRenderFace(WorldView worldView, BlockPos blockPos, Direction direction) {
+        return direction == Direction.DOWN ? super.shouldRenderFace(worldView, blockPos, direction) : false;
     }
 
     @Override
-    public void addCollisions(World var1, BlockPos var2, BlockState var3, Box var4, List var5, Entity var6) {
+    public void addCollisions(World world, BlockPos blockPos, BlockState blockState, Box box, List<Box> list, Entity entity) {
     }
 
     @Override
@@ -56,37 +56,37 @@ public class EndPortalBlock extends BlockWithBlockEntity {
     }
 
     @Override
-    public int getBaseDropCount(Random var1) {
+    public int getBaseDropCount(Random random) {
         return 0;
     }
 
     @Override
-    public void onEntityCollision(World var1, BlockPos var2, BlockState var3, Entity var4) {
-        if (var4.vehicle == null && var4.rider == null && !var1.isClient) {
-            var4.changeDimension(1);
+    public void onEntityCollision(World world, BlockPos blockPos, BlockState blockState, Entity entity) {
+        if (entity.vehicle == null && entity.rider == null && !world.isClient) {
+            entity.changeDimension(1);
         }
     }
 
     @Override
-    public MapColor getMapColor(BlockState var1) {
+    public MapColor getMapColor(BlockState blockState) {
         return MapColor.BLACK;
     }
 
     @Environment(EnvType.CLIENT)
     @Override
-    public void randomDisplayTick(World var1, BlockPos var2, BlockState var3, Random var4) {
-        double var5 = var2.getX() + var4.nextFloat();
-        double var7 = var2.getY() + 0.8F;
-        double var9 = var2.getZ() + var4.nextFloat();
-        double var11 = 0.0;
-        double var13 = 0.0;
-        double var15 = 0.0;
-        var1.addParticle(ParticleType.SMOKE_NORMAL, var5, var7, var9, var11, var13, var15);
+    public void randomDisplayTick(World world, BlockPos blockPos, BlockState blockState, Random random) {
+        double d = blockPos.getX() + random.nextFloat();
+        double e = blockPos.getY() + 0.8F;
+        double f = blockPos.getZ() + random.nextFloat();
+        double g = 0.0;
+        double h = 0.0;
+        double i = 0.0;
+        world.addParticle(ParticleType.SMOKE_NORMAL, d, e, f, g, h, i);
     }
 
     @Environment(EnvType.CLIENT)
     @Override
-    public Item getPickItem(World var1, BlockPos var2) {
+    public Item getPickItem(World world, BlockPos blockPos) {
         return null;
     }
 }

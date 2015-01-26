@@ -17,83 +17,83 @@ import net.minecraft.world.saveddata.SavedData;
 
 public class SavedDataStorage {
     private WorldStorage storage;
-    protected Map savedDataById = Maps.newHashMap();
-    private List savedData = Lists.newArrayList();
-    private Map idCounts = Maps.newHashMap();
+    protected Map<String, SavedData> savedDataById = Maps.newHashMap();
+    private List<SavedData> savedData = Lists.newArrayList();
+    private Map<String, Short> idCounts = Maps.newHashMap();
 
-    public SavedDataStorage(WorldStorage var1) {
-        this.storage = var1;
+    public SavedDataStorage(WorldStorage worldStorage) {
+        this.storage = worldStorage;
         this.loadIdCounts();
     }
 
-    public SavedData load(Class var1, String var2) {
-        SavedData var3 = (SavedData)this.savedDataById.get(var2);
-        if (var3 != null) {
-            return var3;
+    public SavedData load(Class<? extends SavedData> class_, String string) {
+        SavedData savedData = this.savedDataById.get(string);
+        if (savedData != null) {
+            return savedData;
         }
 
         if (this.storage != null) {
             try {
-                File var4 = this.storage.getDataFile(var2);
-                if (var4 != null && var4.exists()) {
+                File file = this.storage.getDataFile(string);
+                if (file != null && file.exists()) {
                     try {
-                        var3 = (SavedData)var1.getConstructor(String.class).newInstance(var2);
-                    } catch (Exception var7) {
-                        throw new RuntimeException("Failed to instantiate " + var1.toString(), var7);
+                        savedData = class_.getConstructor(String.class).newInstance(string);
+                    } catch (Exception exception) {
+                        throw new RuntimeException("Failed to instantiate " + class_.toString(), exception);
                     }
 
-                    FileInputStream var5 = new FileInputStream(var4);
-                    NbtCompound var6 = NbtIo.readCompressed(var5);
-                    var5.close();
-                    var3.readNbt(var6.getCompound("data"));
+                    FileInputStream fileInputStream = new FileInputStream(file);
+                    NbtCompound nbtCompound = NbtIo.readCompressed(fileInputStream);
+                    fileInputStream.close();
+                    savedData.readNbt(nbtCompound.getCompound("data"));
                 }
-            } catch (Exception var8) {
-                var8.printStackTrace();
+            } catch (Exception exception2) {
+                exception2.printStackTrace();
             }
         }
 
-        if (var3 != null) {
-            this.savedDataById.put(var2, var3);
-            this.savedData.add(var3);
+        if (savedData != null) {
+            this.savedDataById.put(string, savedData);
+            this.savedData.add(savedData);
         }
 
-        return var3;
+        return savedData;
     }
 
-    public void set(String var1, SavedData var2) {
-        if (this.savedDataById.containsKey(var1)) {
-            this.savedData.remove(this.savedDataById.remove(var1));
+    public void set(String string, SavedData savedData) {
+        if (this.savedDataById.containsKey(string)) {
+            this.savedData.remove(this.savedDataById.remove(string));
         }
 
-        this.savedDataById.put(var1, var2);
-        this.savedData.add(var2);
+        this.savedDataById.put(string, savedData);
+        this.savedData.add(savedData);
     }
 
     public void save() {
-        for (int var1 = 0; var1 < this.savedData.size(); var1++) {
-            SavedData var2 = (SavedData)this.savedData.get(var1);
-            if (var2.isDirty()) {
-                this.save(var2);
-                var2.setDirty(false);
+        for (int i = 0; i < this.savedData.size(); i++) {
+            SavedData savedData = this.savedData.get(i);
+            if (savedData.isDirty()) {
+                this.save(savedData);
+                savedData.setDirty(false);
             }
         }
     }
 
-    private void save(SavedData var1) {
+    private void save(SavedData savedData) {
         if (this.storage != null) {
             try {
-                File var2 = this.storage.getDataFile(var1.id);
-                if (var2 != null) {
-                    NbtCompound var3 = new NbtCompound();
-                    var1.writeNbt(var3);
-                    NbtCompound var4 = new NbtCompound();
-                    var4.put("data", var3);
-                    FileOutputStream var5 = new FileOutputStream(var2);
-                    NbtIo.writeCompressed(var4, var5);
-                    var5.close();
+                File file = this.storage.getDataFile(savedData.id);
+                if (file != null) {
+                    NbtCompound nbtCompound = new NbtCompound();
+                    savedData.writeNbt(nbtCompound);
+                    NbtCompound nbtCompound2 = new NbtCompound();
+                    nbtCompound2.put("data", nbtCompound);
+                    FileOutputStream fileOutputStream = new FileOutputStream(file);
+                    NbtIo.writeCompressed(nbtCompound2, fileOutputStream);
+                    fileOutputStream.close();
                 }
-            } catch (Exception var6) {
-                var6.printStackTrace();
+            } catch (Exception exception) {
+                exception.printStackTrace();
             }
         }
     }
@@ -105,59 +105,59 @@ public class SavedDataStorage {
                 return;
             }
 
-            File var1 = this.storage.getDataFile("idcounts");
-            if (var1 != null && var1.exists()) {
-                DataInputStream var2 = new DataInputStream(new FileInputStream(var1));
-                NbtCompound var3 = NbtIo.read(var2);
-                var2.close();
+            File file = this.storage.getDataFile("idcounts");
+            if (file != null && file.exists()) {
+                DataInputStream dataInputStream = new DataInputStream(new FileInputStream(file));
+                NbtCompound nbtCompound = NbtIo.read(dataInputStream);
+                dataInputStream.close();
 
-                for (String var5 : var3.getKeys()) {
-                    NbtElement var6 = var3.get(var5);
-                    if (var6 instanceof NbtShort) {
-                        NbtShort var7 = (NbtShort)var6;
-                        String var8 = var5;
-                        short var9 = var7.getShort();
-                        this.idCounts.put(var8, var9);
+                for (String string : nbtCompound.getKeys()) {
+                    NbtElement nbtElement = nbtCompound.get(string);
+                    if (nbtElement instanceof NbtShort) {
+                        NbtShort nbtShort = (NbtShort)nbtElement;
+                        String string2 = string;
+                        short s = nbtShort.getShort();
+                        this.idCounts.put(string2, s);
                     }
                 }
             }
-        } catch (Exception var10) {
-            var10.printStackTrace();
+        } catch (Exception exception) {
+            exception.printStackTrace();
         }
     }
 
-    public int getNextCount(String var1) {
-        Short var2 = (Short)this.idCounts.get(var1);
-        if (var2 == null) {
-            var2 = (short)0;
+    public int getNextCount(String string) {
+        Short short_ = this.idCounts.get(string);
+        if (short_ == null) {
+            short_ = (short)0;
         } else {
-            var2 = (short)(var2 + 1);
+            short_ = (short)(short_ + 1);
         }
 
-        this.idCounts.put(var1, var2);
+        this.idCounts.put(string, short_);
         if (this.storage == null) {
-            return var2;
+            return short_;
         }
 
         try {
-            File var3 = this.storage.getDataFile("idcounts");
-            if (var3 != null) {
-                NbtCompound var4 = new NbtCompound();
+            File file = this.storage.getDataFile("idcounts");
+            if (file != null) {
+                NbtCompound nbtCompound = new NbtCompound();
 
-                for (String var6 : this.idCounts.keySet()) {
-                    short var7 = (Short)this.idCounts.get(var6);
-                    var4.putShort(var6, var7);
+                for (String string2 : this.idCounts.keySet()) {
+                    short s = this.idCounts.get(string2);
+                    nbtCompound.putShort(string2, s);
                 }
 
-                DataOutputStream var10 = new DataOutputStream(new FileOutputStream(var3));
-                NbtIo.write(var4, var10);
-                var10.close();
+                DataOutputStream dataOutputStream = new DataOutputStream(new FileOutputStream(file));
+                NbtIo.write(nbtCompound, dataOutputStream);
+                dataOutputStream.close();
             }
-        } catch (Exception var8) {
-            var8.printStackTrace();
+        } catch (Exception exception) {
+            exception.printStackTrace();
         }
 
-        return var2;
+        return short_;
     }
 }
 

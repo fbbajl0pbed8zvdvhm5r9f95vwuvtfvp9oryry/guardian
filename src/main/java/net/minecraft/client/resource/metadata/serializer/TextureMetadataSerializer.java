@@ -7,41 +7,41 @@ import com.google.gson.JsonElement;
 import com.google.gson.JsonObject;
 import com.google.gson.JsonParseException;
 import java.lang.reflect.Type;
-import java.util.ArrayList;
+import java.util.List;
 import net.fabricmc.api.EnvType;
 import net.fabricmc.api.Environment;
 import net.minecraft.client.resource.metadata.TextureMetadata;
 import net.minecraft.util.JsonUtils;
 
 @Environment(EnvType.CLIENT)
-public class TextureMetadataSerializer extends AbstractResourceMetadataSerializer {
-    public TextureMetadata deserialize(JsonElement var1, Type var2, JsonDeserializationContext var3) {
-        JsonObject var4 = var1.getAsJsonObject();
-        boolean var5 = JsonUtils.getBooleanOrDefault(var4, "blur", false);
-        boolean var6 = JsonUtils.getBooleanOrDefault(var4, "clamp", false);
-        ArrayList var7 = Lists.newArrayList();
-        if (var4.has("mipmaps")) {
+public class TextureMetadataSerializer extends AbstractResourceMetadataSerializer<TextureMetadata> {
+    public TextureMetadata deserialize(JsonElement jsonElement, Type type, JsonDeserializationContext jsonDeserializationContext) throws JsonParseException {
+        JsonObject jsonObject = jsonElement.getAsJsonObject();
+        boolean bl = JsonUtils.getBooleanOrDefault(jsonObject, "blur", false);
+        boolean bl2 = JsonUtils.getBooleanOrDefault(jsonObject, "clamp", false);
+        List<Integer> list = Lists.newArrayList();
+        if (jsonObject.has("mipmaps")) {
             try {
-                JsonArray var8 = var4.getAsJsonArray("mipmaps");
+                JsonArray jsonArray = jsonObject.getAsJsonArray("mipmaps");
 
-                for (int var9 = 0; var9 < var8.size(); var9++) {
-                    JsonElement var10 = var8.get(var9);
-                    if (var10.isJsonPrimitive()) {
+                for (int i = 0; i < jsonArray.size(); i++) {
+                    JsonElement jsonElement2 = jsonArray.get(i);
+                    if (jsonElement2.isJsonPrimitive()) {
                         try {
-                            var7.add(var10.getAsInt());
-                        } catch (NumberFormatException var12) {
-                            throw new JsonParseException("Invalid texture->mipmap->" + var9 + ": expected number, was " + var10, var12);
+                            list.add(jsonElement2.getAsInt());
+                        } catch (NumberFormatException numberFormatException) {
+                            throw new JsonParseException("Invalid texture->mipmap->" + i + ": expected number, was " + jsonElement2, numberFormatException);
                         }
-                    } else if (var10.isJsonObject()) {
-                        throw new JsonParseException("Invalid texture->mipmap->" + var9 + ": expected number, was " + var10);
+                    } else if (jsonElement2.isJsonObject()) {
+                        throw new JsonParseException("Invalid texture->mipmap->" + i + ": expected number, was " + jsonElement2);
                     }
                 }
-            } catch (ClassCastException var13) {
-                throw new JsonParseException("Invalid texture->mipmaps: expected array, was " + var4.get("mipmaps"), var13);
+            } catch (ClassCastException classCastException) {
+                throw new JsonParseException("Invalid texture->mipmaps: expected array, was " + jsonObject.get("mipmaps"), classCastException);
             }
         }
 
-        return new TextureMetadata(var5, var6, var7);
+        return new TextureMetadata(bl, bl2, list);
     }
 
     @Override

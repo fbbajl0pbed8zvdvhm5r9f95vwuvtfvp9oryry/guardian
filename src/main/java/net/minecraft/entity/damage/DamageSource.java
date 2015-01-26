@@ -37,39 +37,39 @@ public class DamageSource {
     private boolean explosive;
     public String name;
 
-    public static DamageSource mob(LivingEntity var0) {
-        return new EntityDamageSource("mob", var0);
+    public static DamageSource mob(LivingEntity livingEntity) {
+        return new EntityDamageSource("mob", livingEntity);
     }
 
-    public static DamageSource player(PlayerEntity var0) {
-        return new EntityDamageSource("player", var0);
+    public static DamageSource player(PlayerEntity playerEntity) {
+        return new EntityDamageSource("player", playerEntity);
     }
 
-    public static DamageSource arrow(ArrowEntity var0, Entity var1) {
-        return new ProjectileDamageSource("arrow", var0, var1).setProjectile();
+    public static DamageSource arrow(ArrowEntity arrowEntity, Entity entity) {
+        return new ProjectileDamageSource("arrow", arrowEntity, entity).setProjectile();
     }
 
-    public static DamageSource fireball(ProjectileEntity var0, Entity var1) {
-        return var1 == null
-            ? new ProjectileDamageSource("onFire", var0, var0).setFire().setProjectile()
-            : new ProjectileDamageSource("fireball", var0, var1).setFire().setProjectile();
+    public static DamageSource fireball(ProjectileEntity projectileEntity, Entity entity) {
+        return entity == null
+            ? new ProjectileDamageSource("onFire", projectileEntity, projectileEntity).setFire().setProjectile()
+            : new ProjectileDamageSource("fireball", projectileEntity, entity).setFire().setProjectile();
     }
 
-    public static DamageSource thrown(Entity var0, Entity var1) {
-        return new ProjectileDamageSource("thrown", var0, var1).setProjectile();
+    public static DamageSource thrown(Entity entity, Entity entity2) {
+        return new ProjectileDamageSource("thrown", entity, entity2).setProjectile();
     }
 
-    public static DamageSource magic(Entity var0, Entity var1) {
-        return new ProjectileDamageSource("indirectMagic", var0, var1).setBypassesArmor().isMagic();
+    public static DamageSource magic(Entity entity, Entity entity2) {
+        return new ProjectileDamageSource("indirectMagic", entity, entity2).setBypassesArmor().isMagic();
     }
 
-    public static DamageSource thorns(Entity var0) {
-        return new EntityDamageSource("thorns", var0).setThorns().isMagic();
+    public static DamageSource thorns(Entity entity) {
+        return new EntityDamageSource("thorns", entity).setThorns().isMagic();
     }
 
-    public static DamageSource explosion(Explosion var0) {
-        return var0 != null && var0.getSource() != null
-            ? new EntityDamageSource("explosion.player", var0.getSource()).setScaledWithDifficulty().setExplosive()
+    public static DamageSource explosion(Explosion explosion) {
+        return explosion != null && explosion.getSource() != null
+            ? new EntityDamageSource("explosion.player", explosion.getSource()).setScaledWithDifficulty().setExplosive()
             : new DamageSource("explosion").setScaledWithDifficulty().setExplosive();
     }
 
@@ -107,8 +107,8 @@ public class DamageSource {
         return this.unblockable;
     }
 
-    protected DamageSource(String var1) {
-        this.name = var1;
+    protected DamageSource(String string) {
+        this.name = string;
     }
 
     public Entity getSource() {
@@ -141,13 +141,13 @@ public class DamageSource {
         return this;
     }
 
-    public Text getDeathMessage(LivingEntity var1) {
-        LivingEntity var2 = var1.getLastAttacker();
-        String var3 = "death.attack." + this.name;
-        String var4 = var3 + ".player";
-        return var2 != null && I18n.hasTranslation(var4)
-            ? new TranslatableText(var4, var1.getDisplayName(), var2.getDisplayName())
-            : new TranslatableText(var3, var1.getDisplayName());
+    public Text getDeathMessage(LivingEntity livingEntity) {
+        LivingEntity livingEntity2 = livingEntity.getLastAttacker();
+        String string = "death.attack." + this.name;
+        String string2 = string + ".player";
+        return livingEntity2 != null && I18n.hasTranslation(string2)
+            ? new TranslatableText(string2, livingEntity.getDisplayName(), livingEntity2.getDisplayName())
+            : new TranslatableText(string, livingEntity.getDisplayName());
     }
 
     public boolean isFire() {
@@ -177,8 +177,8 @@ public class DamageSource {
     }
 
     public boolean isCreativePlayer() {
-        Entity var1 = this.getAttacker();
-        return var1 instanceof PlayerEntity && ((PlayerEntity)var1).abilities.creativeMode;
+        Entity entity = this.getAttacker();
+        return entity instanceof PlayerEntity && ((PlayerEntity)entity).abilities.creativeMode;
     }
 }
 

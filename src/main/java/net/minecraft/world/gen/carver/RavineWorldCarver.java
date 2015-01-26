@@ -3,7 +3,7 @@ package net.minecraft.world.gen.carver;
 import java.util.Random;
 import net.minecraft.block.Blocks;
 import net.minecraft.block.state.BlockState;
-import net.minecraft.util.math.BlockPos__Mutable;
+import net.minecraft.util.math.BlockPos;
 import net.minecraft.util.math.MathHelper;
 import net.minecraft.world.World;
 import net.minecraft.world.chunk.BlockStateStorage;
@@ -13,151 +13,138 @@ public class RavineWorldCarver extends Generator {
     private float[] buffer = new float[1024];
 
     protected void carveRavine(
-        long var1,
-        int var3,
-        int var4,
-        BlockStateStorage var5,
-        double var6,
-        double var8,
-        double var10,
-        float var12,
-        float var13,
-        float var14,
-        int var15,
-        int var16,
-        double var17
+        long l, int i, int j, BlockStateStorage blockStateStorage, double d, double e, double f, float g, float h, float k, int m, int n, double o
     ) {
-        Random var19 = new Random(var1);
-        double var20 = var3 * 16 + 8;
-        double var22 = var4 * 16 + 8;
-        float var24 = 0.0F;
-        float var25 = 0.0F;
-        if (var16 <= 0) {
-            int var26 = this.range * 16 - 16;
-            var16 = var26 - var19.nextInt(var26 / 4);
+        Random random = new Random(l);
+        double p = i * 16 + 8;
+        double q = j * 16 + 8;
+        float r = 0.0F;
+        float s = 0.0F;
+        if (n <= 0) {
+            int t = this.range * 16 - 16;
+            n = t - random.nextInt(t / 4);
         }
 
-        boolean var56 = false;
-        if (var15 == -1) {
-            var15 = var16 / 2;
-            var56 = true;
+        boolean bl = false;
+        if (m == -1) {
+            m = n / 2;
+            bl = true;
         }
 
-        float var27 = 1.0F;
+        float u = 1.0F;
 
-        for (int var28 = 0; var28 < 256; var28++) {
-            if (var28 == 0 || var19.nextInt(3) == 0) {
-                var27 = 1.0F + var19.nextFloat() * var19.nextFloat() * 1.0F;
+        for (int v = 0; v < 256; v++) {
+            if (v == 0 || random.nextInt(3) == 0) {
+                u = 1.0F + random.nextFloat() * random.nextFloat() * 1.0F;
             }
 
-            this.buffer[var28] = var27 * var27;
+            this.buffer[v] = u * u;
         }
 
-        for (; var15 < var16; var15++) {
-            double var57 = 1.5 + MathHelper.sin(var15 * (float) Math.PI / var16) * var12 * 1.0F;
-            double var30 = var57 * var17;
-            var57 *= var19.nextFloat() * 0.25 + 0.75;
-            var30 *= var19.nextFloat() * 0.25 + 0.75;
-            float var32 = MathHelper.cos(var14);
-            float var33 = MathHelper.sin(var14);
-            var6 += MathHelper.cos(var13) * var32;
-            var8 += var33;
-            var10 += MathHelper.sin(var13) * var32;
-            var14 *= 0.7F;
-            var14 += var25 * 0.05F;
-            var13 += var24 * 0.05F;
-            var25 *= 0.8F;
-            var24 *= 0.5F;
-            var25 += (var19.nextFloat() - var19.nextFloat()) * var19.nextFloat() * 2.0F;
-            var24 += (var19.nextFloat() - var19.nextFloat()) * var19.nextFloat() * 4.0F;
-            if (var56 || var19.nextInt(4) != 0) {
-                double var34 = var6 - var20;
-                double var36 = var10 - var22;
-                double var38 = var16 - var15;
-                double var40 = var12 + 2.0F + 16.0F;
-                if (var34 * var34 + var36 * var36 - var38 * var38 > var40 * var40) {
+        for (; m < n; m++) {
+            double w = 1.5 + MathHelper.sin(m * (float) Math.PI / n) * g * 1.0F;
+            double x = w * o;
+            w *= random.nextFloat() * 0.25 + 0.75;
+            x *= random.nextFloat() * 0.25 + 0.75;
+            float y = MathHelper.cos(k);
+            float z = MathHelper.sin(k);
+            d += MathHelper.cos(h) * y;
+            e += z;
+            f += MathHelper.sin(h) * y;
+            k *= 0.7F;
+            k += s * 0.05F;
+            h += r * 0.05F;
+            s *= 0.8F;
+            r *= 0.5F;
+            s += (random.nextFloat() - random.nextFloat()) * random.nextFloat() * 2.0F;
+            r += (random.nextFloat() - random.nextFloat()) * random.nextFloat() * 4.0F;
+            if (bl || random.nextInt(4) != 0) {
+                double ab = d - p;
+                double bb = f - q;
+                double cb = n - m;
+                double db = g + 2.0F + 16.0F;
+                if (ab * ab + bb * bb - cb * cb > db * db) {
                     return;
                 }
 
-                if (!(var6 < var20 - 16.0 - var57 * 2.0)
-                    && !(var10 < var22 - 16.0 - var57 * 2.0)
-                    && !(var6 > var20 + 16.0 + var57 * 2.0)
-                    && !(var10 > var22 + 16.0 + var57 * 2.0)) {
-                    int var60 = MathHelper.floor(var6 - var57) - var3 * 16 - 1;
-                    int var35 = MathHelper.floor(var6 + var57) - var3 * 16 + 1;
-                    int var61 = MathHelper.floor(var8 - var30) - 1;
-                    int var37 = MathHelper.floor(var8 + var30) + 1;
-                    int var62 = MathHelper.floor(var10 - var57) - var4 * 16 - 1;
-                    int var39 = MathHelper.floor(var10 + var57) - var4 * 16 + 1;
-                    if (var60 < 0) {
-                        var60 = 0;
+                if (!(d < p - 16.0 - w * 2.0) && !(f < q - 16.0 - w * 2.0) && !(d > p + 16.0 + w * 2.0) && !(f > q + 16.0 + w * 2.0)) {
+                    int eb = MathHelper.floor(d - w) - i * 16 - 1;
+                    int fb = MathHelper.floor(d + w) - i * 16 + 1;
+                    int gb = MathHelper.floor(e - x) - 1;
+                    int hb = MathHelper.floor(e + x) + 1;
+                    int ib = MathHelper.floor(f - w) - j * 16 - 1;
+                    int jb = MathHelper.floor(f + w) - j * 16 + 1;
+                    if (eb < 0) {
+                        eb = 0;
                     }
 
-                    if (var35 > 16) {
-                        var35 = 16;
+                    if (fb > 16) {
+                        fb = 16;
                     }
 
-                    if (var61 < 1) {
-                        var61 = 1;
+                    if (gb < 1) {
+                        gb = 1;
                     }
 
-                    if (var37 > 248) {
-                        var37 = 248;
+                    if (hb > 248) {
+                        hb = 248;
                     }
 
-                    if (var62 < 0) {
-                        var62 = 0;
+                    if (ib < 0) {
+                        ib = 0;
                     }
 
-                    if (var39 > 16) {
-                        var39 = 16;
+                    if (jb > 16) {
+                        jb = 16;
                     }
 
-                    boolean var63 = false;
+                    boolean bl2 = false;
 
-                    for (int var41 = var60; !var63 && var41 < var35; var41++) {
-                        for (int var42 = var62; !var63 && var42 < var39; var42++) {
-                            for (int var43 = var37 + 1; !var63 && var43 >= var61 - 1; var43--) {
-                                if (var43 >= 0 && var43 < 256) {
-                                    BlockState var44 = var5.get(var41, var43, var42);
-                                    if (var44.getBlock() == Blocks.FLOWING_WATER || var44.getBlock() == Blocks.WATER) {
-                                        var63 = true;
+                    for (int kb = eb; !bl2 && kb < fb; kb++) {
+                        for (int lb = ib; !bl2 && lb < jb; lb++) {
+                            for (int mb = hb + 1; !bl2 && mb >= gb - 1; mb--) {
+                                if (mb >= 0 && mb < 256) {
+                                    BlockState blockState = blockStateStorage.get(kb, mb, lb);
+                                    if (blockState.getBlock() == Blocks.FLOWING_WATER || blockState.getBlock() == Blocks.WATER) {
+                                        bl2 = true;
                                     }
 
-                                    if (var43 != var61 - 1 && var41 != var60 && var41 != var35 - 1 && var42 != var62 && var42 != var39 - 1) {
-                                        var43 = var61;
+                                    if (mb != gb - 1 && kb != eb && kb != fb - 1 && lb != ib && lb != jb - 1) {
+                                        mb = gb;
                                     }
                                 }
                             }
                         }
                     }
 
-                    if (!var63) {
-                        BlockPos__Mutable var64 = new BlockPos__Mutable();
+                    if (!bl2) {
+                        BlockPos.Mutable mutable = new BlockPos.Mutable();
 
-                        for (int var65 = var60; var65 < var35; var65++) {
-                            double var66 = (var65 + var3 * 16 + 0.5 - var6) / var57;
+                        for (int nb = eb; nb < fb; nb++) {
+                            double ob = (nb + i * 16 + 0.5 - d) / w;
 
-                            for (int var45 = var62; var45 < var39; var45++) {
-                                double var46 = (var45 + var4 * 16 + 0.5 - var10) / var57;
-                                boolean var48 = false;
-                                if (var66 * var66 + var46 * var46 < 1.0) {
-                                    for (int var49 = var37; var49 > var61; var49--) {
-                                        double var50 = (var49 - 1 + 0.5 - var8) / var30;
-                                        if ((var66 * var66 + var46 * var46) * this.buffer[var49 - 1] + var50 * var50 / 6.0 < 1.0) {
-                                            BlockState var52 = var5.get(var65, var49, var45);
-                                            if (var52.getBlock() == Blocks.GRASS) {
-                                                var48 = true;
+                            for (int pb = ib; pb < jb; pb++) {
+                                double qb = (pb + j * 16 + 0.5 - f) / w;
+                                boolean bl3 = false;
+                                if (ob * ob + qb * qb < 1.0) {
+                                    for (int rb = hb; rb > gb; rb--) {
+                                        double sb = (rb - 1 + 0.5 - e) / x;
+                                        if ((ob * ob + qb * qb) * this.buffer[rb - 1] + sb * sb / 6.0 < 1.0) {
+                                            BlockState blockState2 = blockStateStorage.get(nb, rb, pb);
+                                            if (blockState2.getBlock() == Blocks.GRASS) {
+                                                bl3 = true;
                                             }
 
-                                            if (var52.getBlock() == Blocks.STONE || var52.getBlock() == Blocks.DIRT || var52.getBlock() == Blocks.GRASS) {
-                                                if (var49 - 1 < 10) {
-                                                    var5.set(var65, var49, var45, Blocks.FLOWING_LAVA.defaultState());
+                                            if (blockState2.getBlock() == Blocks.STONE
+                                                || blockState2.getBlock() == Blocks.DIRT
+                                                || blockState2.getBlock() == Blocks.GRASS) {
+                                                if (rb - 1 < 10) {
+                                                    blockStateStorage.set(nb, rb, pb, Blocks.FLOWING_LAVA.defaultState());
                                                 } else {
-                                                    var5.set(var65, var49, var45, Blocks.AIR.defaultState());
-                                                    if (var48 && var5.get(var65, var49 - 1, var45).getBlock() == Blocks.DIRT) {
-                                                        var64.set(var65 + var3 * 16, 0, var45 + var4 * 16);
-                                                        var5.set(var65, var49 - 1, var45, this.world.getBiome(var64).surfaceBlock);
+                                                    blockStateStorage.set(nb, rb, pb, Blocks.AIR.defaultState());
+                                                    if (bl3 && blockStateStorage.get(nb, rb - 1, pb).getBlock() == Blocks.DIRT) {
+                                                        mutable.set(nb + i * 16, 0, pb + j * 16);
+                                                        blockStateStorage.set(nb, rb - 1, pb, this.world.getBiome(mutable).surfaceBlock);
                                                     }
                                                 }
                                             }
@@ -167,7 +154,7 @@ public class RavineWorldCarver extends Generator {
                             }
                         }
 
-                        if (var56) {
+                        if (bl) {
                             break;
                         }
                     }
@@ -177,18 +164,18 @@ public class RavineWorldCarver extends Generator {
     }
 
     @Override
-    protected void place(World var1, int var2, int var3, int var4, int var5, BlockStateStorage var6) {
+    protected void place(World world, int i, int j, int k, int l, BlockStateStorage blockStateStorage) {
         if (this.random.nextInt(50) == 0) {
-            double var7 = var2 * 16 + this.random.nextInt(16);
-            double var9 = this.random.nextInt(this.random.nextInt(40) + 8) + 20;
-            double var11 = var3 * 16 + this.random.nextInt(16);
-            byte var13 = 1;
+            double d = i * 16 + this.random.nextInt(16);
+            double e = this.random.nextInt(this.random.nextInt(40) + 8) + 20;
+            double f = j * 16 + this.random.nextInt(16);
+            int m = 1;
 
-            for (int var14 = 0; var14 < var13; var14++) {
-                float var15 = this.random.nextFloat() * (float) Math.PI * 2.0F;
-                float var16 = (this.random.nextFloat() - 0.5F) * 2.0F / 8.0F;
-                float var17 = (this.random.nextFloat() * 2.0F + this.random.nextFloat()) * 2.0F;
-                this.carveRavine(this.random.nextLong(), var4, var5, var6, var7, var9, var11, var17, var15, var16, 0, 0, 3.0);
+            for (int n = 0; n < m; n++) {
+                float g = this.random.nextFloat() * (float) Math.PI * 2.0F;
+                float h = (this.random.nextFloat() - 0.5F) * 2.0F / 8.0F;
+                float o = (this.random.nextFloat() * 2.0F + this.random.nextFloat()) * 2.0F;
+                this.carveRavine(this.random.nextLong(), k, l, blockStateStorage, d, e, f, o, g, h, 0, 0, 3.0);
             }
         }
     }

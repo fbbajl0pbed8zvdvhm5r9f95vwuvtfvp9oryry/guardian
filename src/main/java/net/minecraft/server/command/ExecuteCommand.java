@@ -8,8 +8,11 @@ import net.minecraft.server.MinecraftServer;
 import net.minecraft.server.command.exception.CommandException;
 import net.minecraft.server.command.exception.IncorrectUsageException;
 import net.minecraft.server.command.handler.CommandHandler;
+import net.minecraft.server.command.source.CommandResults;
 import net.minecraft.server.command.source.CommandSource;
+import net.minecraft.text.Text;
 import net.minecraft.util.math.BlockPos;
+import net.minecraft.util.math.Vec3d;
 import net.minecraft.world.World;
 
 public class ExecuteCommand extends AbstractCommand {
@@ -24,69 +27,120 @@ public class ExecuteCommand extends AbstractCommand {
     }
 
     @Override
-    public String getUsage(CommandSource var1) {
+    public String getUsage(CommandSource commandSource) {
         return "commands.execute.usage";
     }
 
     @Override
-    public void run(CommandSource var1, String[] var2) {
-        if (var2.length < 5) {
+    public void run(CommandSource commandSource, String[] strings) throws CommandException {
+        if (strings.length < 5) {
             throw new IncorrectUsageException("commands.execute.usage");
         }
 
-        Entity var3 = parseEntity(var1, var2[0], Entity.class);
-        double var4 = parseCoordinate(var3.x, var2[1], false);
-        double var6 = parseCoordinate(var3.y, var2[2], false);
-        double var8 = parseCoordinate(var3.z, var2[3], false);
-        BlockPos var10 = new BlockPos(var4, var6, var8);
-        byte var11 = 4;
-        if ("detect".equals(var2[4]) && var2.length > 10) {
-            World var12 = var3.getCommandSourceWorld();
-            double var13 = parseCoordinate(var4, var2[5], false);
-            double var15 = parseCoordinate(var6, var2[6], false);
-            double var17 = parseCoordinate(var8, var2[7], false);
-            Block var19 = parseBlock(var1, var2[8]);
-            int var20 = parseInt(var2[9], -1, 15);
-            BlockPos var21 = new BlockPos(var13, var15, var17);
-            BlockState var22 = var12.getBlockState(var21);
-            if (var22.getBlock() != var19 || var20 >= 0 && var22.getBlock().getMetadataFromState(var22) != var20) {
-                throw new CommandException("commands.execute.failed", "detect", var3.getName());
+        final Entity entity = parseEntity(commandSource, strings[0], Entity.class);
+        final double d = parseCoordinate(entity.x, strings[1], false);
+        final double e = parseCoordinate(entity.y, strings[2], false);
+        final double f = parseCoordinate(entity.z, strings[3], false);
+        final BlockPos blockPos = new BlockPos(d, e, f);
+        int i = 4;
+        if ("detect".equals(strings[4]) && strings.length > 10) {
+            World world = entity.getCommandSourceWorld();
+            double g = parseCoordinate(d, strings[5], false);
+            double h = parseCoordinate(e, strings[6], false);
+            double j = parseCoordinate(f, strings[7], false);
+            Block block = parseBlock(commandSource, strings[8]);
+            int k = parseInt(strings[9], -1, 15);
+            BlockPos blockPos2 = new BlockPos(g, h, j);
+            BlockState blockState = world.getBlockState(blockPos2);
+            if (blockState.getBlock() != block || k >= 0 && blockState.getBlock().getMetadataFromState(blockState) != k) {
+                throw new CommandException("commands.execute.failed", "detect", entity.getName());
             }
 
-            var11 = 10;
+            i = 10;
         }
 
-        String var24 = parseString(var2, var11);
-        CommandSource var25 = var1;
-        ExecuteCommand__9697597 var14 = new ExecuteCommand__9697597(this, var3, var25, var10, var4, var6, var8);
-        CommandHandler var26 = MinecraftServer.getInstance().getCommandHandler();
+        String string = parseString(strings, i);
+        final CommandSource commandSource2 = commandSource;
+        CommandSource commandSource3 = new CommandSource() {
+            @Override
+            public String getName() {
+                return entity.getName();
+            }
+
+            @Override
+            public Text getDisplayName() {
+                return entity.getDisplayName();
+            }
+
+            @Override
+            public void sendMessage(Text text) {
+                commandSource2.sendMessage(text);
+            }
+
+            @Override
+            public boolean canUseCommand(int i, String stringx) {
+                return commandSource2.canUseCommand(i, stringx);
+            }
+
+            @Override
+            public BlockPos getCommandSourceBlockPos() {
+                return blockPos;
+            }
+
+            @Override
+            public Vec3d getCommandSourcePos() {
+                return new Vec3d(d, e, f);
+            }
+
+            @Override
+            public World getCommandSourceWorld() {
+                return entity.world;
+            }
+
+            @Override
+            public Entity asEntity() {
+                return entity;
+            }
+
+            @Override
+            public boolean sendCommandSuccessToOps() {
+                MinecraftServer minecraftServer = MinecraftServer.getInstance();
+                return minecraftServer == null || minecraftServer.worlds[0].getGameRules().getBoolean("commandBlockOutput");
+            }
+
+            @Override
+            public void addResult(CommandResults.Type type, int ix) {
+                entity.addResult(type, ix);
+            }
+        };
+        CommandHandler commandHandler = MinecraftServer.getInstance().getCommandHandler();
 
         try {
-            int var16 = var26.run(var14, var24);
-            if (var16 < 1) {
-                throw new CommandException("commands.execute.allInvocationsFailed", var24);
+            int l = commandHandler.run(commandSource3, string);
+            if (l < 1) {
+                throw new CommandException("commands.execute.allInvocationsFailed", string);
             }
-        } catch (Throwable var23) {
-            throw new CommandException("commands.execute.failed", var24, var3.getName());
+        } catch (Throwable throwable) {
+            throw new CommandException("commands.execute.failed", string, entity.getName());
         }
     }
 
     @Override
-    public List getSuggestions(CommandSource var1, String[] var2, BlockPos var3) {
-        if (var2.length == 1) {
-            return suggestMatching(var2, MinecraftServer.getInstance().getPlayerNames());
-        } else if (var2.length > 1 && var2.length <= 4) {
-            return suggestCoordinate(var2, 1, var3);
-        } else if (var2.length > 5 && var2.length <= 8 && "detect".equals(var2[4])) {
-            return suggestCoordinate(var2, 5, var3);
+    public List<String> getSuggestions(CommandSource commandSource, String[] strings, BlockPos blockPos) {
+        if (strings.length == 1) {
+            return suggestMatching(strings, MinecraftServer.getInstance().getPlayerNames());
+        } else if (strings.length > 1 && strings.length <= 4) {
+            return suggestCoordinate(strings, 1, blockPos);
+        } else if (strings.length > 5 && strings.length <= 8 && "detect".equals(strings[4])) {
+            return suggestCoordinate(strings, 5, blockPos);
         } else {
-            return var2.length == 9 && "detect".equals(var2[4]) ? suggestMatching(var2, Block.REGISTRY.keySet()) : null;
+            return strings.length == 9 && "detect".equals(strings[4]) ? suggestMatching(strings, Block.REGISTRY.keySet()) : null;
         }
     }
 
     @Override
-    public boolean hasTargetSelectorAt(String[] var1, int var2) {
-        return var2 == 0;
+    public boolean hasTargetSelectorAt(String[] strings, int i) {
+        return i == 0;
     }
 }
 

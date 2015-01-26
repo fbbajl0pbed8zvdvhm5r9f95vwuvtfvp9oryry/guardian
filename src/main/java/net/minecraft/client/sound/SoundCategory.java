@@ -17,14 +17,14 @@ public enum SoundCategory {
     PLAYERS("player", 7),
     AMBIENT("ambient", 8);
 
-    private static final Map BY_NAME = Maps.newHashMap();
-    private static final Map BY_ID = Maps.newHashMap();
+    private static final Map<String, SoundCategory> BY_NAME = Maps.newHashMap();
+    private static final Map<Integer, SoundCategory> BY_ID = Maps.newHashMap();
     private final String name;
     private final int id;
 
-    SoundCategory(String var3, int var4) {
-        this.name = var3;
-        this.id = var4;
+    SoundCategory(String string, int i) {
+        this.name = string;
+        this.id = i;
     }
 
     public String getName() {
@@ -35,18 +35,18 @@ public enum SoundCategory {
         return this.id;
     }
 
-    public static SoundCategory byName(String var0) {
-        return (SoundCategory)BY_NAME.get(var0);
+    public static SoundCategory byName(String string) {
+        return BY_NAME.get(string);
     }
 
     static {
-        for (SoundCategory var3 : values()) {
-            if (BY_NAME.containsKey(var3.getName()) || BY_ID.containsKey(var3.getId())) {
-                throw new Error("Clash in Sound Category ID & Name pools! Cannot insert " + var3);
+        for (SoundCategory soundCategory : values()) {
+            if (BY_NAME.containsKey(soundCategory.getName()) || BY_ID.containsKey(soundCategory.getId())) {
+                throw new Error("Clash in Sound Category ID & Name pools! Cannot insert " + soundCategory);
             }
 
-            BY_NAME.put(var3.getName(), var3);
-            BY_ID.put(var3.getId(), var3);
+            BY_NAME.put(soundCategory.getName(), soundCategory);
+            BY_ID.put(soundCategory.getId(), soundCategory);
         }
     }
 }

@@ -24,86 +24,92 @@ public class EffectCommand extends AbstractCommand {
     }
 
     @Override
-    public String getUsage(CommandSource var1) {
+    public String getUsage(CommandSource commandSource) {
         return "commands.effect.usage";
     }
 
     @Override
-    public void run(CommandSource var1, String[] var2) {
-        if (var2.length < 2) {
+    public void run(CommandSource commandSource, String[] strings) throws CommandException {
+        if (strings.length < 2) {
             throw new IncorrectUsageException("commands.effect.usage");
         }
 
-        LivingEntity var3 = (LivingEntity)parseEntity(var1, var2[0], LivingEntity.class);
-        if (var2[1].equals("clear")) {
-            if (var3.getStatusEffects().isEmpty()) {
-                throw new CommandException("commands.effect.failure.notActive.all", var3.getName());
+        LivingEntity livingEntity = parseEntity(commandSource, strings[0], LivingEntity.class);
+        if (strings[1].equals("clear")) {
+            if (livingEntity.getStatusEffects().isEmpty()) {
+                throw new CommandException("commands.effect.failure.notActive.all", livingEntity.getName());
             }
 
-            var3.clearStatusEffects();
-            sendSuccess(var1, this, "commands.effect.success.removed.all", var3.getName());
+            livingEntity.clearStatusEffects();
+            sendSuccess(commandSource, this, "commands.effect.success.removed.all", livingEntity.getName());
         } else {
-            int var4;
+            int i;
             try {
-                var4 = parseInt(var2[1], 1);
-            } catch (InvalidNumberException var11) {
-                StatusEffect var6 = StatusEffect.get(var2[1]);
-                if (var6 == null) {
-                    throw var11;
+                i = parseInt(strings[1], 1);
+            } catch (InvalidNumberException invalidNumberException) {
+                StatusEffect statusEffect = StatusEffect.get(strings[1]);
+                if (statusEffect == null) {
+                    throw invalidNumberException;
                 }
 
-                var4 = var6.id;
+                i = statusEffect.id;
             }
 
-            int var5 = 600;
-            int var12 = 30;
-            int var7 = 0;
-            if (var4 >= 0 && var4 < StatusEffect.BY_ID.length && StatusEffect.BY_ID[var4] != null) {
-                StatusEffect var8 = StatusEffect.BY_ID[var4];
-                if (var2.length >= 3) {
-                    var12 = parseInt(var2[2], 0, 1000000);
-                    if (var8.isInstant()) {
-                        var5 = var12;
+            int j = 600;
+            int k = 30;
+            int l = 0;
+            if (i >= 0 && i < StatusEffect.BY_ID.length && StatusEffect.BY_ID[i] != null) {
+                StatusEffect statusEffect2 = StatusEffect.BY_ID[i];
+                if (strings.length >= 3) {
+                    k = parseInt(strings[2], 0, 1000000);
+                    if (statusEffect2.isInstant()) {
+                        j = k;
                     } else {
-                        var5 = var12 * 20;
+                        j = k * 20;
                     }
-                } else if (var8.isInstant()) {
-                    var5 = 1;
+                } else if (statusEffect2.isInstant()) {
+                    j = 1;
                 }
 
-                if (var2.length >= 4) {
-                    var7 = parseInt(var2[3], 0, 255);
+                if (strings.length >= 4) {
+                    l = parseInt(strings[3], 0, 255);
                 }
 
-                boolean var9 = true;
-                if (var2.length >= 5 && "true".equalsIgnoreCase(var2[4])) {
-                    var9 = false;
+                boolean bl = true;
+                if (strings.length >= 5 && "true".equalsIgnoreCase(strings[4])) {
+                    bl = false;
                 }
 
-                if (var12 > 0) {
-                    StatusEffectInstance var10 = new StatusEffectInstance(var4, var5, var7, false, var9);
-                    var3.addStatusEffect(var10);
-                    sendSuccess(var1, this, "commands.effect.success", new TranslatableText(var10.getName()), var4, var7, var3.getName(), var12);
-                } else if (var3.hasStatusEffect(var4)) {
-                    var3.removeStatusEffect(var4);
-                    sendSuccess(var1, this, "commands.effect.success.removed", new TranslatableText(var8.getTranslationKey()), var3.getName());
+                if (k > 0) {
+                    StatusEffectInstance statusEffectInstance = new StatusEffectInstance(i, j, l, false, bl);
+                    livingEntity.addStatusEffect(statusEffectInstance);
+                    sendSuccess(
+                        commandSource, this, "commands.effect.success", new TranslatableText(statusEffectInstance.getName()), i, l, livingEntity.getName(), k
+                    );
+                } else if (livingEntity.hasStatusEffect(i)) {
+                    livingEntity.removeStatusEffect(i);
+                    sendSuccess(
+                        commandSource, this, "commands.effect.success.removed", new TranslatableText(statusEffect2.getTranslationKey()), livingEntity.getName()
+                    );
                 } else {
-                    throw new CommandException("commands.effect.failure.notActive", new TranslatableText(var8.getTranslationKey()), var3.getName());
+                    throw new CommandException(
+                        "commands.effect.failure.notActive", new TranslatableText(statusEffect2.getTranslationKey()), livingEntity.getName()
+                    );
                 }
             } else {
-                throw new InvalidNumberException("commands.effect.notFound", var4);
+                throw new InvalidNumberException("commands.effect.notFound", i);
             }
         }
     }
 
     @Override
-    public List getSuggestions(CommandSource var1, String[] var2, BlockPos var3) {
-        if (var2.length == 1) {
-            return suggestMatching(var2, this.getPlayerNames());
-        } else if (var2.length == 2) {
-            return suggestMatching(var2, StatusEffect.getKeys());
+    public List<String> getSuggestions(CommandSource commandSource, String[] strings, BlockPos blockPos) {
+        if (strings.length == 1) {
+            return suggestMatching(strings, this.getPlayerNames());
+        } else if (strings.length == 2) {
+            return suggestMatching(strings, StatusEffect.getKeys());
         } else {
-            return var2.length == 5 ? suggestMatching(var2, "true", "false") : null;
+            return strings.length == 5 ? suggestMatching(strings, "true", "false") : null;
         }
     }
 
@@ -112,8 +118,8 @@ public class EffectCommand extends AbstractCommand {
     }
 
     @Override
-    public boolean hasTargetSelectorAt(String[] var1, int var2) {
-        return var2 == 0;
+    public boolean hasTargetSelectorAt(String[] strings, int i) {
+        return i == 0;
     }
 }
 

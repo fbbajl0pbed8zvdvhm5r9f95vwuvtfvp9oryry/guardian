@@ -21,8 +21,8 @@ public abstract class AnimalEntity extends PassiveEntity implements SpawnableEnt
     private int inLoveTimer;
     private PlayerEntity loveCausingPlayer;
 
-    public AnimalEntity(World var1) {
-        super(var1);
+    public AnimalEntity(World world) {
+        super(world);
     }
 
     @Override
@@ -44,57 +44,57 @@ public abstract class AnimalEntity extends PassiveEntity implements SpawnableEnt
         if (this.inLoveTimer > 0) {
             this.inLoveTimer--;
             if (this.inLoveTimer % 10 == 0) {
-                double var1 = this.random.nextGaussian() * 0.02;
-                double var3 = this.random.nextGaussian() * 0.02;
-                double var5 = this.random.nextGaussian() * 0.02;
+                double d = this.random.nextGaussian() * 0.02;
+                double e = this.random.nextGaussian() * 0.02;
+                double f = this.random.nextGaussian() * 0.02;
                 this.world
                     .addParticle(
                         ParticleType.HEART,
                         this.x + this.random.nextFloat() * this.width * 2.0F - this.width,
                         this.y + 0.5 + this.random.nextFloat() * this.height,
                         this.z + this.random.nextFloat() * this.width * 2.0F - this.width,
-                        var1,
-                        var3,
-                        var5
+                        d,
+                        e,
+                        f
                     );
             }
         }
     }
 
     @Override
-    public boolean takeDamage(DamageSource var1, float var2) {
-        if (this.isInvulnerable(var1)) {
+    public boolean takeDamage(DamageSource damageSource, float f) {
+        if (this.isInvulnerable(damageSource)) {
             return false;
         }
 
         this.inLoveTimer = 0;
-        return super.takeDamage(var1, var2);
+        return super.takeDamage(damageSource, f);
     }
 
     @Override
-    public float getPathfindingFavor(BlockPos var1) {
-        return this.world.getBlockState(var1.down()).getBlock() == Blocks.GRASS ? 10.0F : this.world.getBrightness(var1) - 0.5F;
+    public float getPathfindingFavor(BlockPos blockPos) {
+        return this.world.getBlockState(blockPos.down()).getBlock() == Blocks.GRASS ? 10.0F : this.world.getBrightness(blockPos) - 0.5F;
     }
 
     @Override
-    public void writeCustomNbt(NbtCompound var1) {
-        super.writeCustomNbt(var1);
-        var1.putInt("InLove", this.inLoveTimer);
+    public void writeCustomNbt(NbtCompound nbtCompound) {
+        super.writeCustomNbt(nbtCompound);
+        nbtCompound.putInt("InLove", this.inLoveTimer);
     }
 
     @Override
-    public void readCustomNbt(NbtCompound var1) {
-        super.readCustomNbt(var1);
-        this.inLoveTimer = var1.getInt("InLove");
+    public void readCustomNbt(NbtCompound nbtCompound) {
+        super.readCustomNbt(nbtCompound);
+        this.inLoveTimer = nbtCompound.getInt("InLove");
     }
 
     @Override
     public boolean canSpawn() {
-        int var1 = MathHelper.floor(this.x);
-        int var2 = MathHelper.floor(this.getShape().minY);
-        int var3 = MathHelper.floor(this.z);
-        BlockPos var4 = new BlockPos(var1, var2, var3);
-        return this.world.getBlockState(var4.down()).getBlock() == this.spawnableBlock && this.world.getActualLight(var4) > 8 && super.canSpawn();
+        int i = MathHelper.floor(this.x);
+        int j = MathHelper.floor(this.getShape().minY);
+        int k = MathHelper.floor(this.z);
+        BlockPos blockPos = new BlockPos(i, j, k);
+        return this.world.getBlockState(blockPos.down()).getBlock() == this.spawnableBlock && this.world.getActualLight(blockPos) > 8 && super.canSpawn();
     }
 
     @Override
@@ -108,46 +108,46 @@ public abstract class AnimalEntity extends PassiveEntity implements SpawnableEnt
     }
 
     @Override
-    protected int getXpDrop(PlayerEntity var1) {
+    protected int getXpDrop(PlayerEntity playerEntity) {
         return 1 + this.world.random.nextInt(3);
     }
 
-    public boolean isBreedingItem(ItemStack var1) {
-        return var1 == null ? false : var1.getItem() == Items.WHEAT;
+    public boolean isBreedingItem(ItemStack itemStack) {
+        return itemStack == null ? false : itemStack.getItem() == Items.WHEAT;
     }
 
     @Override
-    public boolean interactMob(PlayerEntity var1) {
-        ItemStack var2 = var1.inventory.getSelectedItem();
-        if (var2 != null) {
-            if (this.isBreedingItem(var2) && this.getBreedingAge() == 0 && this.inLoveTimer <= 0) {
-                this.eat(var1, var2);
-                this.lovePlayer(var1);
+    public boolean interactMob(PlayerEntity playerEntity) {
+        ItemStack itemStack = playerEntity.inventory.getSelectedItem();
+        if (itemStack != null) {
+            if (this.isBreedingItem(itemStack) && this.getBreedingAge() == 0 && this.inLoveTimer <= 0) {
+                this.eat(playerEntity, itemStack);
+                this.lovePlayer(playerEntity);
                 return true;
             }
 
-            if (this.isBaby() && this.isBreedingItem(var2)) {
-                this.eat(var1, var2);
+            if (this.isBaby() && this.isBreedingItem(itemStack)) {
+                this.eat(playerEntity, itemStack);
                 this.growUp((int)(-this.getBreedingAge() / 20 * 0.1F), true);
                 return true;
             }
         }
 
-        return super.interactMob(var1);
+        return super.interactMob(playerEntity);
     }
 
-    protected void eat(PlayerEntity var1, ItemStack var2) {
-        if (!var1.abilities.creativeMode) {
-            var2.size--;
-            if (var2.size <= 0) {
-                var1.inventory.setItem(var1.inventory.selectedSlot, null);
+    protected void eat(PlayerEntity playerEntity, ItemStack itemStack) {
+        if (!playerEntity.abilities.creativeMode) {
+            itemStack.size--;
+            if (itemStack.size <= 0) {
+                playerEntity.inventory.setItem(playerEntity.inventory.selectedSlot, null);
             }
         }
     }
 
-    public void lovePlayer(PlayerEntity var1) {
+    public void lovePlayer(PlayerEntity playerEntity) {
         this.inLoveTimer = 600;
-        this.loveCausingPlayer = var1;
+        this.loveCausingPlayer = playerEntity;
         this.world.doEntityEvent(this, (byte)18);
     }
 
@@ -163,35 +163,35 @@ public abstract class AnimalEntity extends PassiveEntity implements SpawnableEnt
         this.inLoveTimer = 0;
     }
 
-    public boolean canBreedWith(AnimalEntity var1) {
-        if (var1 == this) {
+    public boolean canBreedWith(AnimalEntity animalEntity) {
+        if (animalEntity == this) {
             return false;
         } else {
-            return var1.getClass() != this.getClass() ? false : this.isInLove() && var1.isInLove();
+            return animalEntity.getClass() != this.getClass() ? false : this.isInLove() && animalEntity.isInLove();
         }
     }
 
     @Environment(EnvType.CLIENT)
     @Override
-    public void doEvent(byte var1) {
-        if (var1 == 18) {
-            for (int var2 = 0; var2 < 7; var2++) {
-                double var3 = this.random.nextGaussian() * 0.02;
-                double var5 = this.random.nextGaussian() * 0.02;
-                double var7 = this.random.nextGaussian() * 0.02;
+    public void doEvent(byte b) {
+        if (b == 18) {
+            for (int i = 0; i < 7; i++) {
+                double d = this.random.nextGaussian() * 0.02;
+                double e = this.random.nextGaussian() * 0.02;
+                double f = this.random.nextGaussian() * 0.02;
                 this.world
                     .addParticle(
                         ParticleType.HEART,
                         this.x + this.random.nextFloat() * this.width * 2.0F - this.width,
                         this.y + 0.5 + this.random.nextFloat() * this.height,
                         this.z + this.random.nextFloat() * this.width * 2.0F - this.width,
-                        var3,
-                        var5,
-                        var7
+                        d,
+                        e,
+                        f
                     );
             }
         } else {
-            super.doEvent(var1);
+            super.doEvent(b);
         }
     }
 }

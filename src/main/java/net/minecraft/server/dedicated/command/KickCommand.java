@@ -3,6 +3,7 @@ package net.minecraft.server.dedicated.command;
 import java.util.List;
 import net.minecraft.server.MinecraftServer;
 import net.minecraft.server.command.AbstractCommand;
+import net.minecraft.server.command.exception.CommandException;
 import net.minecraft.server.command.exception.IncorrectUsageException;
 import net.minecraft.server.command.exception.PlayerNotFoundException;
 import net.minecraft.server.command.source.CommandSource;
@@ -21,30 +22,30 @@ public class KickCommand extends AbstractCommand {
     }
 
     @Override
-    public String getUsage(CommandSource var1) {
+    public String getUsage(CommandSource commandSource) {
         return "commands.kick.usage";
     }
 
     @Override
-    public void run(CommandSource var1, String[] var2) {
-        if (var2.length > 0 && var2[0].length() > 1) {
-            ServerPlayerEntity var3 = MinecraftServer.getInstance().getPlayerManager().get(var2[0]);
-            String var4 = "Kicked by an operator.";
-            boolean var5 = false;
-            if (var3 == null) {
+    public void run(CommandSource commandSource, String[] strings) throws CommandException {
+        if (strings.length > 0 && strings[0].length() > 1) {
+            ServerPlayerEntity serverPlayerEntity = MinecraftServer.getInstance().getPlayerManager().get(strings[0]);
+            String string = "Kicked by an operator.";
+            boolean bl = false;
+            if (serverPlayerEntity == null) {
                 throw new PlayerNotFoundException();
             }
 
-            if (var2.length >= 2) {
-                var4 = parseText(var1, var2, 1).getString();
-                var5 = true;
+            if (strings.length >= 2) {
+                string = parseText(commandSource, strings, 1).getString();
+                bl = true;
             }
 
-            var3.networkHandler.disconnect(var4);
-            if (var5) {
-                sendSuccess(var1, this, "commands.kick.success.reason", var3.getName(), var4);
+            serverPlayerEntity.networkHandler.disconnect(string);
+            if (bl) {
+                sendSuccess(commandSource, this, "commands.kick.success.reason", serverPlayerEntity.getName(), string);
             } else {
-                sendSuccess(var1, this, "commands.kick.success", var3.getName());
+                sendSuccess(commandSource, this, "commands.kick.success", serverPlayerEntity.getName());
             }
         } else {
             throw new IncorrectUsageException("commands.kick.usage");
@@ -52,8 +53,8 @@ public class KickCommand extends AbstractCommand {
     }
 
     @Override
-    public List getSuggestions(CommandSource var1, String[] var2, BlockPos var3) {
-        return var2.length >= 1 ? suggestMatching(var2, MinecraftServer.getInstance().getPlayerNames()) : null;
+    public List<String> getSuggestions(CommandSource commandSource, String[] strings, BlockPos blockPos) {
+        return strings.length >= 1 ? suggestMatching(strings, MinecraftServer.getInstance().getPlayerNames()) : null;
     }
 }
 

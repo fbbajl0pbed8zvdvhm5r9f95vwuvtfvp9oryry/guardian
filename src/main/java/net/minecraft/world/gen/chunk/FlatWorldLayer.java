@@ -10,19 +10,19 @@ public class FlatWorldLayer {
     private int size = 1;
     private int y;
 
-    public FlatWorldLayer(int var1, Block var2) {
-        this(3, var1, var2);
+    public FlatWorldLayer(int i, Block block) {
+        this(3, i, block);
     }
 
-    public FlatWorldLayer(int var1, int var2, Block var3) {
-        this.biomeId = var1;
-        this.size = var2;
-        this.state = var3.defaultState();
+    public FlatWorldLayer(int i, int j, Block block) {
+        this.biomeId = i;
+        this.size = j;
+        this.state = block.defaultState();
     }
 
-    public FlatWorldLayer(int var1, int var2, Block var3, int var4) {
-        this(var1, var2, var3);
-        this.state = var3.getStateFromMetadata(var4);
+    public FlatWorldLayer(int i, int j, Block block, int k) {
+        this(i, j, block);
+        this.state = block.getStateFromMetadata(k);
     }
 
     public int getSize() {
@@ -45,32 +45,32 @@ public class FlatWorldLayer {
         return this.y;
     }
 
-    public void setY(int var1) {
-        this.y = var1;
+    public void setY(int i) {
+        this.y = i;
     }
 
     @Override
     public String toString() {
-        String var1;
+        String string;
         if (this.biomeId >= 3) {
-            Identifier var2 = (Identifier)Block.REGISTRY.getKey(this.getBlock());
-            var1 = var2 == null ? "null" : var2.toString();
+            Identifier identifier = Block.REGISTRY.getKey(this.getBlock());
+            string = identifier == null ? "null" : identifier.toString();
             if (this.size > 1) {
-                var1 = this.size + "*" + var1;
+                string = this.size + "*" + string;
             }
         } else {
-            var1 = Integer.toString(Block.getId(this.getBlock()));
+            string = Integer.toString(Block.getId(this.getBlock()));
             if (this.size > 1) {
-                var1 = this.size + "x" + var1;
+                string = this.size + "x" + string;
             }
         }
 
-        int var3 = this.getBlockMetadata();
-        if (var3 > 0) {
-            var1 = var1 + ":" + var3;
+        int i = this.getBlockMetadata();
+        if (i > 0) {
+            string = string + ":" + i;
         }
 
-        return var1;
+        return string;
     }
 }
 

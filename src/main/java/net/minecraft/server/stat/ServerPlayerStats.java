@@ -9,8 +9,6 @@ import com.google.gson.JsonParser;
 import java.io.File;
 import java.io.IOException;
 import java.lang.reflect.Constructor;
-import java.util.HashMap;
-import java.util.HashSet;
 import java.util.Map;
 import java.util.Set;
 import java.util.Map.Entry;
@@ -34,13 +32,13 @@ public class ServerPlayerStats extends PlayerStats {
     private static final Logger LOGGER = LogManager.getLogger();
     private final MinecraftServer server;
     private final File file;
-    private final Set dirtyStats = Sets.newHashSet();
+    private final Set<Stat> dirtyStats = Sets.newHashSet();
     private int lastUpdate = -300;
     private boolean dirty = false;
 
-    public ServerPlayerStats(MinecraftServer var1, File var2) {
-        this.server = var1;
-        this.file = var2;
+    public ServerPlayerStats(MinecraftServer minecraftServer, File file) {
+        this.server = minecraftServer;
+        this.file = file;
     }
 
     public void load() {
@@ -48,10 +46,10 @@ public class ServerPlayerStats extends PlayerStats {
             try {
                 this.counters.clear();
                 this.counters.putAll(this.deserialize(FileUtils.readFileToString(this.file)));
-            } catch (IOException var2) {
-                LOGGER.error("Couldn't read statistics file " + this.file, var2);
-            } catch (JsonParseException var3) {
-                LOGGER.error("Couldn't parse statistics file " + this.file, var3);
+            } catch (IOException iOException) {
+                LOGGER.error("Couldn't read statistics file " + this.file, iOException);
+            } catch (JsonParseException jsonParseException) {
+                LOGGER.error("Couldn't parse statistics file " + this.file, jsonParseException);
             }
         }
     }
@@ -59,136 +57,138 @@ public class ServerPlayerStats extends PlayerStats {
     public void save() {
         try {
             FileUtils.writeStringToFile(this.file, serialize(this.counters));
-        } catch (IOException var2) {
-            LOGGER.error("Couldn't save stats", var2);
+        } catch (IOException iOException) {
+            LOGGER.error("Couldn't save stats", iOException);
         }
     }
 
     @Override
-    public void set(PlayerEntity var1, Stat var2, int var3) {
-        int var4 = var2.isAchievement() ? this.get(var2) : 0;
-        super.set(var1, var2, var3);
-        this.dirtyStats.add(var2);
-        if (var2.isAchievement() && var4 == 0 && var3 > 0) {
-            this.dirty = true;
-            if (this.server.shouldAnnouncePlayerAchievements()) {
-                this.server.getPlayerManager().sendSystemMessage(new TranslatableText("chat.type.achievement", var1.getDisplayName(), var2.getNameForChat()));
-            }
-        }
-
-        if (var2.isAchievement() && var4 > 0 && var3 == 0) {
+    public void set(PlayerEntity playerEntity, Stat stat, int i) {
+        int j = stat.isAchievement() ? this.get(stat) : 0;
+        super.set(playerEntity, stat, i);
+        this.dirtyStats.add(stat);
+        if (stat.isAchievement() && j == 0 && i > 0) {
             this.dirty = true;
             if (this.server.shouldAnnouncePlayerAchievements()) {
                 this.server
                     .getPlayerManager()
-                    .sendSystemMessage(new TranslatableText("chat.type.achievement.taken", var1.getDisplayName(), var2.getNameForChat()));
+                    .sendSystemMessage(new TranslatableText("chat.type.achievement", playerEntity.getDisplayName(), stat.getNameForChat()));
+            }
+        }
+
+        if (stat.isAchievement() && j > 0 && i == 0) {
+            this.dirty = true;
+            if (this.server.shouldAnnouncePlayerAchievements()) {
+                this.server
+                    .getPlayerManager()
+                    .sendSystemMessage(new TranslatableText("chat.type.achievement.taken", playerEntity.getDisplayName(), stat.getNameForChat()));
             }
         }
     }
 
-    public Set takeDirty() {
-        HashSet var1 = Sets.newHashSet(this.dirtyStats);
+    public Set<Stat> takeDirty() {
+        Set<Stat> set = Sets.newHashSet(this.dirtyStats);
         this.dirtyStats.clear();
         this.dirty = false;
-        return var1;
+        return set;
     }
 
-    public Map deserialize(String var1) {
-        JsonElement var2 = new JsonParser().parse(var1);
-        if (!var2.isJsonObject()) {
+    public Map<Stat, StatCounter> deserialize(String string) {
+        JsonElement jsonElement = new JsonParser().parse(string);
+        if (!jsonElement.isJsonObject()) {
             return Maps.newHashMap();
         }
 
-        JsonObject var3 = var2.getAsJsonObject();
-        HashMap var4 = Maps.newHashMap();
+        JsonObject jsonObject = jsonElement.getAsJsonObject();
+        Map<Stat, StatCounter> map = Maps.newHashMap();
 
-        for (Entry var6 : var3.entrySet()) {
-            Stat var7 = Stats.byKey((String)var6.getKey());
-            if (var7 != null) {
-                StatCounter var8 = new StatCounter();
-                if (((JsonElement)var6.getValue()).isJsonPrimitive() && ((JsonElement)var6.getValue()).getAsJsonPrimitive().isNumber()) {
-                    var8.setValue(((JsonElement)var6.getValue()).getAsInt());
-                } else if (((JsonElement)var6.getValue()).isJsonObject()) {
-                    JsonObject var9 = ((JsonElement)var6.getValue()).getAsJsonObject();
-                    if (var9.has("value") && var9.get("value").isJsonPrimitive() && var9.get("value").getAsJsonPrimitive().isNumber()) {
-                        var8.setValue(var9.getAsJsonPrimitive("value").getAsInt());
+        for (Entry<String, JsonElement> entry : jsonObject.entrySet()) {
+            Stat stat = Stats.byKey(entry.getKey());
+            if (stat != null) {
+                StatCounter statCounter = new StatCounter();
+                if (entry.getValue().isJsonPrimitive() && entry.getValue().getAsJsonPrimitive().isNumber()) {
+                    statCounter.setValue(entry.getValue().getAsInt());
+                } else if (entry.getValue().isJsonObject()) {
+                    JsonObject jsonObject2 = entry.getValue().getAsJsonObject();
+                    if (jsonObject2.has("value") && jsonObject2.get("value").isJsonPrimitive() && jsonObject2.get("value").getAsJsonPrimitive().isNumber()) {
+                        statCounter.setValue(jsonObject2.getAsJsonPrimitive("value").getAsInt());
                     }
 
-                    if (var9.has("progress") && var7.getProgressType() != null) {
+                    if (jsonObject2.has("progress") && stat.getProgressType() != null) {
                         try {
-                            Constructor var10 = var7.getProgressType().getConstructor();
-                            StatProgress var11 = (StatProgress)var10.newInstance();
-                            var11.update(var9.get("progress"));
-                            var8.setProgress(var11);
-                        } catch (Throwable var12) {
-                            LOGGER.warn("Invalid statistic progress in " + this.file, var12);
+                            Constructor<? extends StatProgress> constructor = stat.getProgressType().getConstructor();
+                            StatProgress statProgress = constructor.newInstance();
+                            statProgress.update(jsonObject2.get("progress"));
+                            statCounter.setProgress(statProgress);
+                        } catch (Throwable throwable) {
+                            LOGGER.warn("Invalid statistic progress in " + this.file, throwable);
                         }
                     }
                 }
 
-                var4.put(var7, var8);
+                map.put(stat, statCounter);
             } else {
-                LOGGER.warn("Invalid statistic in " + this.file + ": Don't know what " + (String)var6.getKey() + " is");
+                LOGGER.warn("Invalid statistic in " + this.file + ": Don't know what " + entry.getKey() + " is");
             }
         }
 
-        return var4;
+        return map;
     }
 
-    public static String serialize(Map var0) {
-        JsonObject var1 = new JsonObject();
+    public static String serialize(Map<Stat, StatCounter> map) {
+        JsonObject jsonObject = new JsonObject();
 
-        for (Entry var3 : var0.entrySet()) {
-            if (((StatCounter)var3.getValue()).getProgress() != null) {
-                JsonObject var4 = new JsonObject();
-                var4.addProperty("value", ((StatCounter)var3.getValue()).getValue());
+        for (Entry<Stat, StatCounter> entry : map.entrySet()) {
+            if (entry.getValue().getProgress() != null) {
+                JsonObject jsonObject2 = new JsonObject();
+                jsonObject2.addProperty("value", entry.getValue().getValue());
 
                 try {
-                    var4.add("progress", ((StatCounter)var3.getValue()).getProgress().toJson());
-                } catch (Throwable var6) {
-                    LOGGER.warn("Couldn't save statistic " + ((Stat)var3.getKey()).getDecoratedName() + ": error serializing progress", var6);
+                    jsonObject2.add("progress", entry.getValue().<StatProgress>getProgress().toJson());
+                } catch (Throwable throwable) {
+                    LOGGER.warn("Couldn't save statistic " + entry.getKey().getDecoratedName() + ": error serializing progress", throwable);
                 }
 
-                var1.add(((Stat)var3.getKey()).key, var4);
+                jsonObject.add(entry.getKey().key, jsonObject2);
             } else {
-                var1.addProperty(((Stat)var3.getKey()).key, ((StatCounter)var3.getValue()).getValue());
+                jsonObject.addProperty(entry.getKey().key, entry.getValue().getValue());
             }
         }
 
-        return var1.toString();
+        return jsonObject.toString();
     }
 
     public void markAllDirty() {
-        for (Stat var2 : this.counters.keySet()) {
-            this.dirtyStats.add(var2);
+        for (Stat stat : this.counters.keySet()) {
+            this.dirtyStats.add(stat);
         }
     }
 
-    public void sendStats(ServerPlayerEntity var1) {
-        int var2 = this.server.getTicks();
-        HashMap var3 = Maps.newHashMap();
-        if (this.dirty || var2 - this.lastUpdate > 300) {
-            this.lastUpdate = var2;
+    public void sendStats(ServerPlayerEntity serverPlayerEntity) {
+        int i = this.server.getTicks();
+        Map<Stat, Integer> map = Maps.newHashMap();
+        if (this.dirty || i - this.lastUpdate > 300) {
+            this.lastUpdate = i;
 
-            for (Stat var5 : this.takeDirty()) {
-                var3.put(var5, this.get(var5));
+            for (Stat stat : this.takeDirty()) {
+                map.put(stat, this.get(stat));
             }
         }
 
-        var1.networkHandler.sendPacket(new StatsS2CPacket(var3));
+        serverPlayerEntity.networkHandler.sendPacket(new StatsS2CPacket(map));
     }
 
-    public void sendAchievements(ServerPlayerEntity var1) {
-        HashMap var2 = Maps.newHashMap();
+    public void sendAchievements(ServerPlayerEntity serverPlayerEntity) {
+        Map<Stat, Integer> map = Maps.newHashMap();
 
-        for (AchievementStat var4 : Achievements.ALL) {
-            if (this.hasAchievement(var4)) {
-                var2.put(var4, this.get((Stat)var4));
-                this.dirtyStats.remove(var4);
+        for (AchievementStat achievementStat : Achievements.ALL) {
+            if (this.hasAchievement(achievementStat)) {
+                map.put(achievementStat, this.get((Stat)achievementStat));
+                this.dirtyStats.remove(achievementStat);
             }
         }
 
-        var1.networkHandler.sendPacket(new StatsS2CPacket(var2));
+        serverPlayerEntity.networkHandler.sendPacket(new StatsS2CPacket(map));
     }
 
     public boolean isDirty() {

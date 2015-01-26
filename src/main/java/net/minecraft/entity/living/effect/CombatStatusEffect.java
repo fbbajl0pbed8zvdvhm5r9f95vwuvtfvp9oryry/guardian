@@ -4,13 +4,13 @@ import net.minecraft.entity.living.attribute.AttributeModifier;
 import net.minecraft.resource.Identifier;
 
 public class CombatStatusEffect extends StatusEffect {
-    protected CombatStatusEffect(int var1, Identifier var2, boolean var3, int var4) {
-        super(var1, var2, var3, var4);
+    protected CombatStatusEffect(int i, Identifier identifier, boolean bl, int j) {
+        super(i, identifier, bl, j);
     }
 
     @Override
-    public double getModifier(int var1, AttributeModifier var2) {
-        return this.id == StatusEffect.WEAKNESS.id ? -0.5F * (var1 + 1) : 1.3 * (var1 + 1);
+    public double getModifier(int i, AttributeModifier attributeModifier) {
+        return this.id == StatusEffect.WEAKNESS.id ? -0.5F * (i + 1) : 1.3 * (i + 1);
     }
 }
 

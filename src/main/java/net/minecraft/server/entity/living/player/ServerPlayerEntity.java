@@ -4,11 +4,10 @@ import com.google.common.collect.Lists;
 import com.google.common.collect.Sets;
 import com.mojang.authlib.GameProfile;
 import io.netty.buffer.Unpooled;
-import java.util.ArrayList;
 import java.util.Arrays;
-import java.util.HashSet;
 import java.util.Iterator;
 import java.util.List;
+import java.util.Set;
 import net.minecraft.block.Block;
 import net.minecraft.block.FenceBlock;
 import net.minecraft.block.FenceGateBlock;
@@ -17,7 +16,6 @@ import net.minecraft.block.entity.BlockEntity;
 import net.minecraft.block.entity.SignBlockEntity;
 import net.minecraft.block.material.Material;
 import net.minecraft.entity.Entities;
-import net.minecraft.entity.Entities__SpawnEggData;
 import net.minecraft.entity.Entity;
 import net.minecraft.entity.damage.DamageSource;
 import net.minecraft.entity.damage.EntityDamageSource;
@@ -25,8 +23,6 @@ import net.minecraft.entity.living.LivingEntity;
 import net.minecraft.entity.living.effect.StatusEffectInstance;
 import net.minecraft.entity.living.mob.passive.animal.HorseBaseEntity;
 import net.minecraft.entity.living.player.PlayerEntity;
-import net.minecraft.entity.living.player.PlayerEntity__ChatVisibility;
-import net.minecraft.entity.living.player.PlayerEntity__SleepAllowedStatus;
 import net.minecraft.entity.projectile.ArrowEntity;
 import net.minecraft.inventory.Inventory;
 import net.minecraft.inventory.menu.ChestMenu;
@@ -63,7 +59,6 @@ import net.minecraft.network.packet.s2c.play.OpenInventoryMenuS2CPacket;
 import net.minecraft.network.packet.s2c.play.OpenSignEditorS2CPacket;
 import net.minecraft.network.packet.s2c.play.PlayerAbilitiesS2CPacket;
 import net.minecraft.network.packet.s2c.play.PlayerCombatS2CPacket;
-import net.minecraft.network.packet.s2c.play.PlayerCombatS2CPacket__Event;
 import net.minecraft.network.packet.s2c.play.PlayerHealthS2CPacket;
 import net.minecraft.network.packet.s2c.play.PlayerSleepS2CPacket;
 import net.minecraft.network.packet.s2c.play.PlayerXpS2CPacket;
@@ -76,7 +71,6 @@ import net.minecraft.scoreboard.ScoreboardObjective;
 import net.minecraft.scoreboard.ScoreboardScore;
 import net.minecraft.scoreboard.criterion.ScoreboardCriterion;
 import net.minecraft.scoreboard.team.AbstractTeam;
-import net.minecraft.scoreboard.team.AbstractTeam__Visibility;
 import net.minecraft.server.MinecraftServer;
 import net.minecraft.server.OpEntry;
 import net.minecraft.server.ServerPlayerInteractionManager;
@@ -95,12 +89,11 @@ import net.minecraft.util.crash.CrashReportCategory;
 import net.minecraft.util.math.BlockPos;
 import net.minecraft.util.math.ChunkPos;
 import net.minecraft.util.math.MathHelper;
-import net.minecraft.world.WorldSettings__GameMode;
+import net.minecraft.world.WorldSettings;
 import net.minecraft.world.biome.Biome;
 import net.minecraft.world.chunk.WorldChunk;
 import net.minecraft.world.village.trade.TradeOffers;
 import net.minecraft.world.village.trade.Trader;
-import net.minecraft.world.village.trade.TraderInventory;
 import org.apache.logging.log4j.LogManager;
 import org.apache.logging.log4j.Logger;
 
@@ -112,8 +105,8 @@ public class ServerPlayerEntity extends PlayerEntity implements InventoryMenuLis
     public final ServerPlayerInteractionManager interactionManager;
     public double trackedX;
     public double trackedZ;
-    public final List pendingChunks = Lists.newLinkedList();
-    private final List removedEntities = Lists.newLinkedList();
+    public final List<ChunkPos> pendingChunks = Lists.newLinkedList();
+    private final List<Integer> removedEntities = Lists.newLinkedList();
     private final ServerPlayerStats stats;
     private float completeHealth = Float.MIN_VALUE;
     private float lastHealth = -1.0E8F;
@@ -121,7 +114,7 @@ public class ServerPlayerEntity extends PlayerEntity implements InventoryMenuLis
     private boolean wasHungry = true;
     private int lastSentXp = -99999999;
     private int spawnProtectionTicks = 60;
-    private PlayerEntity__ChatVisibility chatVisibility;
+    private PlayerEntity.ChatVisibility chatVisibility;
     private boolean chatColors = true;
     private long lastActionTime = System.currentTimeMillis();
     private Entity camera = null;
@@ -130,62 +123,64 @@ public class ServerPlayerEntity extends PlayerEntity implements InventoryMenuLis
     public int ping;
     public boolean leavingTheEnd;
 
-    public ServerPlayerEntity(MinecraftServer var1, ServerWorld var2, GameProfile var3, ServerPlayerInteractionManager var4) {
-        super(var2, var3);
-        var4.player = this;
-        this.interactionManager = var4;
-        BlockPos var5 = var2.getSpawnPoint();
-        if (!var2.dimension.hasNoSky() && var2.getData().getDefaultGamemode() != WorldSettings__GameMode.ADVENTURE) {
-            int var6 = Math.max(5, var1.getSpawnProtectionRadius() - 6);
-            int var7 = MathHelper.floor(var2.getWorldBorder().getDistanceFrom(var5.getX(), var5.getZ()));
-            if (var7 < var6) {
-                var6 = var7;
+    public ServerPlayerEntity(
+        MinecraftServer minecraftServer, ServerWorld serverWorld, GameProfile gameProfile, ServerPlayerInteractionManager serverPlayerInteractionManager
+    ) {
+        super(serverWorld, gameProfile);
+        serverPlayerInteractionManager.player = this;
+        this.interactionManager = serverPlayerInteractionManager;
+        BlockPos blockPos = serverWorld.getSpawnPoint();
+        if (!serverWorld.dimension.hasNoSky() && serverWorld.getData().getDefaultGamemode() != WorldSettings.GameMode.ADVENTURE) {
+            int i = Math.max(5, minecraftServer.getSpawnProtectionRadius() - 6);
+            int j = MathHelper.floor(serverWorld.getWorldBorder().getDistanceFrom(blockPos.getX(), blockPos.getZ()));
+            if (j < i) {
+                i = j;
             }
 
-            if (var7 <= 1) {
-                var6 = 1;
+            if (j <= 1) {
+                i = 1;
             }
 
-            var5 = var2.getSurfaceHeight(var5.add(this.random.nextInt(var6 * 2) - var6, 0, this.random.nextInt(var6 * 2) - var6));
+            blockPos = serverWorld.getSurfaceHeight(blockPos.add(this.random.nextInt(i * 2) - i, 0, this.random.nextInt(i * 2) - i));
         }
 
-        this.server = var1;
-        this.stats = var1.getPlayerManager().getStats(this);
+        this.server = minecraftServer;
+        this.stats = minecraftServer.getPlayerManager().getStats(this);
         this.stepHeight = 0.0F;
-        this.refreshPositionAndAngles(var5, 0.0F, 0.0F);
+        this.refreshPositionAndAngles(blockPos, 0.0F, 0.0F);
 
-        while (!var2.getCollisions(this, this.getShape()).isEmpty() && this.y < 255.0) {
+        while (!serverWorld.getCollisions(this, this.getShape()).isEmpty() && this.y < 255.0) {
             this.setPosition(this.x, this.y + 1.0, this.z);
         }
     }
 
     @Override
-    public void readCustomNbt(NbtCompound var1) {
-        super.readCustomNbt(var1);
-        if (var1.contains("playerGameType", 99)) {
+    public void readCustomNbt(NbtCompound nbtCompound) {
+        super.readCustomNbt(nbtCompound);
+        if (nbtCompound.contains("playerGameType", 99)) {
             if (MinecraftServer.getInstance().shouldForceGameMode()) {
                 this.interactionManager.setGameMode(MinecraftServer.getInstance().getDefaultGameMode());
             } else {
-                this.interactionManager.setGameMode(WorldSettings__GameMode.byId(var1.getInt("playerGameType")));
+                this.interactionManager.setGameMode(WorldSettings.GameMode.byId(nbtCompound.getInt("playerGameType")));
             }
         }
     }
 
     @Override
-    public void writeCustomNbt(NbtCompound var1) {
-        super.writeCustomNbt(var1);
-        var1.putInt("playerGameType", this.interactionManager.getGameMode().getId());
+    public void writeCustomNbt(NbtCompound nbtCompound) {
+        super.writeCustomNbt(nbtCompound);
+        nbtCompound.putInt("playerGameType", this.interactionManager.getGameMode().getId());
     }
 
     @Override
-    public void addXp(int var1) {
-        super.addXp(var1);
+    public void addXp(int i) {
+        super.addXp(i);
         this.lastSentXp = -1;
     }
 
     @Override
-    public void applyEnchantmentCosts(int var1) {
-        super.applyEnchantmentCosts(var1);
+    public void applyEnchantmentCosts(int i) {
+        super.applyEnchantmentCosts(i);
         this.lastSentXp = -1;
     }
 
@@ -196,13 +191,13 @@ public class ServerPlayerEntity extends PlayerEntity implements InventoryMenuLis
     @Override
     public void enterCombat() {
         super.enterCombat();
-        this.networkHandler.sendPacket(new PlayerCombatS2CPacket(this.getDamageTracker(), PlayerCombatS2CPacket__Event.ENTER_COMBAT));
+        this.networkHandler.sendPacket(new PlayerCombatS2CPacket(this.getDamageTracker(), PlayerCombatS2CPacket.Event.ENTER_COMBAT));
     }
 
     @Override
     public void endCombat() {
         super.endCombat();
-        this.networkHandler.sendPacket(new PlayerCombatS2CPacket(this.getDamageTracker(), PlayerCombatS2CPacket__Event.END_COMBAT));
+        this.networkHandler.sendPacket(new PlayerCombatS2CPacket(this.getDamageTracker(), PlayerCombatS2CPacket.Event.END_COMBAT));
     }
 
     @Override
@@ -220,63 +215,66 @@ public class ServerPlayerEntity extends PlayerEntity implements InventoryMenuLis
         }
 
         while (!this.removedEntities.isEmpty()) {
-            int var1 = Math.min(this.removedEntities.size(), Integer.MAX_VALUE);
-            int[] var2 = new int[var1];
-            Iterator var3 = this.removedEntities.iterator();
-            int var4 = 0;
+            int i = Math.min(this.removedEntities.size(), Integer.MAX_VALUE);
+            int[] is = new int[i];
+            Iterator<Integer> iterator = this.removedEntities.iterator();
+            int j = 0;
 
-            while (var3.hasNext() && var4 < var1) {
-                var2[var4++] = (Integer)var3.next();
-                var3.remove();
+            while (iterator.hasNext() && j < i) {
+                is[j++] = iterator.next();
+                iterator.remove();
             }
 
-            this.networkHandler.sendPacket(new RemoveEntitiesS2CPacket(var2));
+            this.networkHandler.sendPacket(new RemoveEntitiesS2CPacket(is));
         }
 
         if (!this.pendingChunks.isEmpty()) {
-            ArrayList var6 = Lists.newArrayList();
-            Iterator var8 = this.pendingChunks.iterator();
-            ArrayList var9 = Lists.newArrayList();
+            List<WorldChunk> list = Lists.newArrayList();
+            Iterator<ChunkPos> iterator2 = this.pendingChunks.iterator();
+            List<BlockEntity> list2 = Lists.newArrayList();
 
-            while (var8.hasNext() && var6.size() < 10) {
-                ChunkPos var10 = (ChunkPos)var8.next();
-                if (var10 != null) {
-                    if (this.world.isChunkLoaded(new BlockPos(var10.x << 4, 0, var10.z << 4))) {
-                        WorldChunk var5 = this.world.getChunkAt(var10.x, var10.z);
-                        if (var5.isPopulated()) {
-                            var6.add(var5);
-                            var9.addAll(((ServerWorld)this.world).getBlockEntities(var10.x * 16, 0, var10.z * 16, var10.x * 16 + 16, 256, var10.z * 16 + 16));
-                            var8.remove();
+            while (iterator2.hasNext() && list.size() < 10) {
+                ChunkPos chunkPos = iterator2.next();
+                if (chunkPos != null) {
+                    if (this.world.isChunkLoaded(new BlockPos(chunkPos.x << 4, 0, chunkPos.z << 4))) {
+                        WorldChunk worldChunk = this.world.getChunkAt(chunkPos.x, chunkPos.z);
+                        if (worldChunk.isPopulated()) {
+                            list.add(worldChunk);
+                            list2.addAll(
+                                ((ServerWorld)this.world)
+                                    .getBlockEntities(chunkPos.x * 16, 0, chunkPos.z * 16, chunkPos.x * 16 + 16, 256, chunkPos.z * 16 + 16)
+                            );
+                            iterator2.remove();
                         }
                     }
                 } else {
-                    var8.remove();
+                    iterator2.remove();
                 }
             }
 
-            if (!var6.isEmpty()) {
-                if (var6.size() == 1) {
-                    this.networkHandler.sendPacket(new WorldChunkS2CPacket((WorldChunk)var6.get(0), true, 65535));
+            if (!list.isEmpty()) {
+                if (list.size() == 1) {
+                    this.networkHandler.sendPacket(new WorldChunkS2CPacket(list.get(0), true, 65535));
                 } else {
-                    this.networkHandler.sendPacket(new WorldChunksS2CPacket(var6));
+                    this.networkHandler.sendPacket(new WorldChunksS2CPacket(list));
                 }
 
-                for (BlockEntity var13 : var9) {
-                    this.updateBlockEntity(var13);
+                for (BlockEntity blockEntity : list2) {
+                    this.updateBlockEntity(blockEntity);
                 }
 
-                for (WorldChunk var14 : var6) {
-                    this.getServerWorld().getEntityMap().addPlayer(this, var14);
+                for (WorldChunk worldChunk2 : list) {
+                    this.getServerWorld().getEntityMap().addPlayer(this, worldChunk2);
                 }
             }
         }
 
-        Entity var7 = this.getCamera();
-        if (var7 != this) {
-            if (!var7.isAlive()) {
+        Entity entity = this.getCamera();
+        if (entity != this) {
+            if (!entity.isAlive()) {
                 this.setCamera(this);
             } else {
-                this.updatePositionAndAngles(var7.x, var7.y, var7.z, var7.yaw, var7.pitch);
+                this.updatePositionAndAngles(entity.x, entity.y, entity.z, entity.yaw, entity.pitch);
                 this.server.getPlayerManager().move(this);
                 if (this.isSneaking()) {
                     this.setCamera(this);
@@ -289,12 +287,12 @@ public class ServerPlayerEntity extends PlayerEntity implements InventoryMenuLis
         try {
             super.tick();
 
-            for (int var1 = 0; var1 < this.inventory.getSize(); var1++) {
-                ItemStack var6 = this.inventory.getItem(var1);
-                if (var6 != null && var6.getItem().isNetworkSynced()) {
-                    Packet var8 = ((NetworkSyncedItem)var6.getItem()).getUpdatePacket(var6, this.world, this);
-                    if (var8 != null) {
-                        this.networkHandler.sendPacket(var8);
+            for (int i = 0; i < this.inventory.getSize(); i++) {
+                ItemStack itemStack = this.inventory.getItem(i);
+                if (itemStack != null && itemStack.getItem().isNetworkSynced()) {
+                    Packet packet = ((NetworkSyncedItem)itemStack.getItem()).getUpdatePacket(itemStack, this.world, this);
+                    if (packet != null) {
+                        this.networkHandler.sendPacket(packet);
                     }
                 }
             }
@@ -312,8 +310,8 @@ public class ServerPlayerEntity extends PlayerEntity implements InventoryMenuLis
             if (this.getHealth() + this.getAbsorption() != this.completeHealth) {
                 this.completeHealth = this.getHealth() + this.getAbsorption();
 
-                for (ScoreboardObjective var9 : this.getScoreboard().getObjectives(ScoreboardCriterion.HEALTH)) {
-                    this.getScoreboard().getScore(this.getName(), var9).setToTotalOf(Arrays.asList(this));
+                for (ScoreboardObjective scoreboardObjective : this.getScoreboard().getObjectives(ScoreboardCriterion.HEALTH)) {
+                    this.getScoreboard().getScore(this.getName(), scoreboardObjective).setToTotalOf(Arrays.asList(this));
                 }
             }
 
@@ -325,56 +323,56 @@ public class ServerPlayerEntity extends PlayerEntity implements InventoryMenuLis
             if (this.ticks % 20 * 5 == 0 && !this.getStats().hasAchievement(Achievements.ENTER_ALL_BIOMES)) {
                 this.updateExploredBiomes();
             }
-        } catch (Throwable var4) {
-            CrashReport var2 = CrashReport.of(var4, "Ticking player");
-            CrashReportCategory var3 = var2.addCategory("Player being ticked");
-            this.populateCrashReport(var3);
-            throw new CrashException(var2);
+        } catch (Throwable throwable) {
+            CrashReport crashReport = CrashReport.of(throwable, "Ticking player");
+            CrashReportCategory crashReportCategory = crashReport.addCategory("Player being ticked");
+            this.populateCrashReport(crashReportCategory);
+            throw new CrashException(crashReport);
         }
     }
 
     protected void updateExploredBiomes() {
-        Biome var1 = this.world.getBiome(new BlockPos(MathHelper.floor(this.x), 0, MathHelper.floor(this.z)));
-        String var2 = var1.name;
-        AchievementProgress var3 = (AchievementProgress)this.getStats().getProgress(Achievements.ENTER_ALL_BIOMES);
-        if (var3 == null) {
-            var3 = (AchievementProgress)this.getStats().setProgress(Achievements.ENTER_ALL_BIOMES, new AchievementProgress());
+        Biome biome = this.world.getBiome(new BlockPos(MathHelper.floor(this.x), 0, MathHelper.floor(this.z)));
+        String string = biome.name;
+        AchievementProgress achievementProgress = this.getStats().getProgress(Achievements.ENTER_ALL_BIOMES);
+        if (achievementProgress == null) {
+            achievementProgress = this.getStats().setProgress(Achievements.ENTER_ALL_BIOMES, new AchievementProgress());
         }
 
-        var3.add(var2);
-        if (this.getStats().hasParentAchievement(Achievements.ENTER_ALL_BIOMES) && var3.size() >= Biome.EXPLORABLE.size()) {
-            HashSet var4 = Sets.newHashSet(Biome.EXPLORABLE);
+        achievementProgress.add(string);
+        if (this.getStats().hasParentAchievement(Achievements.ENTER_ALL_BIOMES) && achievementProgress.size() >= Biome.EXPLORABLE.size()) {
+            Set<Biome> set = Sets.newHashSet(Biome.EXPLORABLE);
 
-            for (String var6 : var3) {
-                Iterator var7 = var4.iterator();
+            for (String string2 : achievementProgress) {
+                Iterator<Biome> iterator2 = set.iterator();
 
-                while (var7.hasNext()) {
-                    Biome var8 = (Biome)var7.next();
-                    if (var8.name.equals(var6)) {
-                        var7.remove();
+                while (iterator2.hasNext()) {
+                    Biome biome2 = iterator2.next();
+                    if (biome2.name.equals(string2)) {
+                        iterator2.remove();
                     }
                 }
 
-                if (var4.isEmpty()) {
+                if (set.isEmpty()) {
                     break;
                 }
             }
 
-            if (var4.isEmpty()) {
+            if (set.isEmpty()) {
                 this.incrementStat(Achievements.ENTER_ALL_BIOMES);
             }
         }
     }
 
     @Override
-    public void die(DamageSource var1) {
+    public void die(DamageSource damageSource) {
         if (this.world.getGameRules().getBoolean("showDeathMessages")) {
-            AbstractTeam var2 = this.getScoreboardTeam();
-            if (var2 == null || var2.getDeathMessageVisibility() == AbstractTeam__Visibility.ALWAYS) {
+            AbstractTeam abstractTeam = this.getScoreboardTeam();
+            if (abstractTeam == null || abstractTeam.getDeathMessageVisibility() == AbstractTeam.Visibility.ALWAYS) {
                 this.server.getPlayerManager().sendSystemMessage(this.getDamageTracker().getDeathMessage());
-            } else if (var2.getDeathMessageVisibility() == AbstractTeam__Visibility.HIDE_FOR_OTHER_TEAMS) {
+            } else if (abstractTeam.getDeathMessageVisibility() == AbstractTeam.Visibility.HIDE_FOR_OTHER_TEAMS) {
                 this.server.getPlayerManager().sendMessageToTeamMembers(this, this.getDamageTracker().getDeathMessage());
-            } else if (var2.getDeathMessageVisibility() == AbstractTeam__Visibility.HIDE_FOR_OWN_TEAM) {
+            } else if (abstractTeam.getDeathMessageVisibility() == AbstractTeam.Visibility.HIDE_FOR_OWN_TEAM) {
                 this.server.getPlayerManager().sendMessageToNonTeamMembers(this, this.getDamageTracker().getDeathMessage());
             }
         }
@@ -383,19 +381,19 @@ public class ServerPlayerEntity extends PlayerEntity implements InventoryMenuLis
             this.inventory.dropAll();
         }
 
-        for (ScoreboardObjective var4 : this.world.getScoreboard().getObjectives(ScoreboardCriterion.DEATH_COUNT)) {
-            ScoreboardScore var5 = this.getScoreboard().getScore(this.getName(), var4);
-            var5.increment();
+        for (ScoreboardObjective scoreboardObjective : this.world.getScoreboard().getObjectives(ScoreboardCriterion.DEATH_COUNT)) {
+            ScoreboardScore scoreboardScore = this.getScoreboard().getScore(this.getName(), scoreboardObjective);
+            scoreboardScore.increment();
         }
 
-        LivingEntity var7 = this.getLastAttacker();
-        if (var7 != null) {
-            Entities__SpawnEggData var8 = (Entities__SpawnEggData)Entities.SPAWN_EGG_DATA.get(Entities.getId(var7));
-            if (var8 != null) {
-                this.incrementStat(var8.entityKilledByStat);
+        LivingEntity livingEntity = this.getLastAttacker();
+        if (livingEntity != null) {
+            Entities.SpawnEggData spawnEggData = Entities.SPAWN_EGG_DATA.get(Entities.getId(livingEntity));
+            if (spawnEggData != null) {
+                this.incrementStat(spawnEggData.entityKilledByStat);
             }
 
-            var7.takeKillScore(this, this.score);
+            livingEntity.takeKillScore(this, this.score);
         }
 
         this.incrementStat(Stats.DEATHS);
@@ -404,36 +402,36 @@ public class ServerPlayerEntity extends PlayerEntity implements InventoryMenuLis
     }
 
     @Override
-    public boolean takeDamage(DamageSource var1, float var2) {
-        if (this.isInvulnerable(var1)) {
+    public boolean takeDamage(DamageSource damageSource, float f) {
+        if (this.isInvulnerable(damageSource)) {
             return false;
         }
 
-        boolean var3 = this.server.isDedicated() && this.canPvp() && "fall".equals(var1.name);
-        if (!var3 && this.spawnProtectionTicks > 0 && var1 != DamageSource.OUT_OF_WORLD) {
+        boolean bl = this.server.isDedicated() && this.canPvp() && "fall".equals(damageSource.name);
+        if (!bl && this.spawnProtectionTicks > 0 && damageSource != DamageSource.OUT_OF_WORLD) {
             return false;
         }
 
-        if (var1 instanceof EntityDamageSource) {
-            Entity var4 = var1.getAttacker();
-            if (var4 instanceof PlayerEntity && !this.canAttack((PlayerEntity)var4)) {
+        if (damageSource instanceof EntityDamageSource) {
+            Entity entity = damageSource.getAttacker();
+            if (entity instanceof PlayerEntity && !this.canAttack((PlayerEntity)entity)) {
                 return false;
             }
 
-            if (var4 instanceof ArrowEntity) {
-                ArrowEntity var5 = (ArrowEntity)var4;
-                if (var5.shooter instanceof PlayerEntity && !this.canAttack((PlayerEntity)var5.shooter)) {
+            if (entity instanceof ArrowEntity) {
+                ArrowEntity arrowEntity = (ArrowEntity)entity;
+                if (arrowEntity.shooter instanceof PlayerEntity && !this.canAttack((PlayerEntity)arrowEntity.shooter)) {
                     return false;
                 }
             }
         }
 
-        return super.takeDamage(var1, var2);
+        return super.takeDamage(damageSource, f);
     }
 
     @Override
-    public boolean canAttack(PlayerEntity var1) {
-        return !this.canPvp() ? false : super.canAttack(var1);
+    public boolean canAttack(PlayerEntity playerEntity) {
+        return !this.canPvp() ? false : super.canAttack(playerEntity);
     }
 
     private boolean canPvp() {
@@ -441,26 +439,26 @@ public class ServerPlayerEntity extends PlayerEntity implements InventoryMenuLis
     }
 
     @Override
-    public void changeDimension(int var1) {
-        if (this.dimension == 1 && var1 == 1) {
+    public void changeDimension(int i) {
+        if (this.dimension == 1 && i == 1) {
             this.incrementStat(Achievements.LEAVE_THE_END);
             this.world.removeEntity(this);
             this.leavingTheEnd = true;
             this.networkHandler.sendPacket(new GameEventS2CPacket(4, 0.0F));
         } else {
-            if (this.dimension == 0 && var1 == 1) {
+            if (this.dimension == 0 && i == 1) {
                 this.incrementStat(Achievements.ENTER_THE_END);
-                BlockPos var2 = this.server.getWorld(var1).getForcedSpawnPoint();
-                if (var2 != null) {
-                    this.networkHandler.teleport(var2.getX(), var2.getY(), var2.getZ(), 0.0F, 0.0F);
+                BlockPos blockPos = this.server.getWorld(i).getForcedSpawnPoint();
+                if (blockPos != null) {
+                    this.networkHandler.teleport(blockPos.getX(), blockPos.getY(), blockPos.getZ(), 0.0F, 0.0F);
                 }
 
-                var1 = 1;
+                i = 1;
             } else {
                 this.incrementStat(Achievements.ENTER_THE_NETHER);
             }
 
-            this.server.getPlayerManager().changeDimension(this, var1);
+            this.server.getPlayerManager().changeDimension(this, i);
             this.lastSentXp = -1;
             this.lastHealth = -1.0F;
             this.lastHungerLevel = -1;
@@ -468,89 +466,89 @@ public class ServerPlayerEntity extends PlayerEntity implements InventoryMenuLis
     }
 
     @Override
-    public boolean broadcastTo(ServerPlayerEntity var1) {
-        if (var1.isSpectator()) {
+    public boolean broadcastTo(ServerPlayerEntity serverPlayerEntity) {
+        if (serverPlayerEntity.isSpectator()) {
             return this.getCamera() == this;
         } else {
-            return this.isSpectator() ? false : super.broadcastTo(var1);
+            return this.isSpectator() ? false : super.broadcastTo(serverPlayerEntity);
         }
     }
 
-    private void updateBlockEntity(BlockEntity var1) {
-        if (var1 != null) {
-            Packet var2 = var1.createUpdatePacket();
-            if (var2 != null) {
-                this.networkHandler.sendPacket(var2);
+    private void updateBlockEntity(BlockEntity blockEntity) {
+        if (blockEntity != null) {
+            Packet packet = blockEntity.createUpdatePacket();
+            if (packet != null) {
+                this.networkHandler.sendPacket(packet);
             }
         }
     }
 
     @Override
-    public void sendPickup(Entity var1, int var2) {
-        super.sendPickup(var1, var2);
+    public void sendPickup(Entity entity, int i) {
+        super.sendPickup(entity, i);
         this.menu.updateListeners();
     }
 
     @Override
-    public PlayerEntity__SleepAllowedStatus trySleep(BlockPos var1) {
-        PlayerEntity__SleepAllowedStatus var2 = super.trySleep(var1);
-        if (var2 == PlayerEntity__SleepAllowedStatus.OK) {
-            PlayerSleepS2CPacket var3 = new PlayerSleepS2CPacket(this, var1);
-            this.getServerWorld().getEntityMap().sendPacket(this, var3);
+    public PlayerEntity.SleepAllowedStatus trySleep(BlockPos blockPos) {
+        PlayerEntity.SleepAllowedStatus sleepAllowedStatus = super.trySleep(blockPos);
+        if (sleepAllowedStatus == PlayerEntity.SleepAllowedStatus.OK) {
+            Packet packet = new PlayerSleepS2CPacket(this, blockPos);
+            this.getServerWorld().getEntityMap().sendPacket(this, packet);
             this.networkHandler.teleport(this.x, this.y, this.z, this.yaw, this.pitch);
-            this.networkHandler.sendPacket(var3);
+            this.networkHandler.sendPacket(packet);
         }
 
-        return var2;
+        return sleepAllowedStatus;
     }
 
     @Override
-    public void wakeUp(boolean var1, boolean var2, boolean var3) {
+    public void wakeUp(boolean bl, boolean bl2, boolean bl3) {
         if (this.isSleeping()) {
             this.getServerWorld().getEntityMap().sendPacketToAll(this, new EntityAnimationS2CPacket(this, 2));
         }
 
-        super.wakeUp(var1, var2, var3);
+        super.wakeUp(bl, bl2, bl3);
         if (this.networkHandler != null) {
             this.networkHandler.teleport(this.x, this.y, this.z, this.yaw, this.pitch);
         }
     }
 
     @Override
-    public void startRiding(Entity var1) {
-        Entity var2 = this.vehicle;
-        super.startRiding(var1);
-        if (var1 != var2) {
+    public void startRiding(Entity entity) {
+        Entity entity2 = this.vehicle;
+        super.startRiding(entity);
+        if (entity != entity2) {
             this.networkHandler.sendPacket(new AttachEntityS2CPacket(0, this, this.vehicle));
             this.networkHandler.teleport(this.x, this.y, this.z, this.yaw, this.pitch);
         }
     }
 
     @Override
-    protected void checkFallDamage(double var1, boolean var3, Block var4, BlockPos var5) {
+    protected void checkFallDamage(double d, boolean bl, Block block, BlockPos blockPos) {
     }
 
-    public void handleFall(double var1, boolean var3) {
-        int var4 = MathHelper.floor(this.x);
-        int var5 = MathHelper.floor(this.y - 0.2F);
-        int var6 = MathHelper.floor(this.z);
-        BlockPos var7 = new BlockPos(var4, var5, var6);
-        Block var8 = this.world.getBlockState(var7).getBlock();
-        if (var8.getMaterial() == Material.AIR) {
-            Block var9 = this.world.getBlockState(var7.down()).getBlock();
-            if (var9 instanceof FenceBlock || var9 instanceof WallBlock || var9 instanceof FenceGateBlock) {
-                var7 = var7.down();
-                var8 = this.world.getBlockState(var7).getBlock();
+    public void handleFall(double d, boolean bl) {
+        int i = MathHelper.floor(this.x);
+        int j = MathHelper.floor(this.y - 0.2F);
+        int k = MathHelper.floor(this.z);
+        BlockPos blockPos = new BlockPos(i, j, k);
+        Block block = this.world.getBlockState(blockPos).getBlock();
+        if (block.getMaterial() == Material.AIR) {
+            Block block2 = this.world.getBlockState(blockPos.down()).getBlock();
+            if (block2 instanceof FenceBlock || block2 instanceof WallBlock || block2 instanceof FenceGateBlock) {
+                blockPos = blockPos.down();
+                block = this.world.getBlockState(blockPos).getBlock();
             }
         }
 
-        super.checkFallDamage(var1, var3, var8, var7);
+        super.checkFallDamage(d, bl, block, blockPos);
     }
 
     @Override
-    public void openSignEditor(SignBlockEntity var1) {
-        var1.setPlayer(this);
-        this.networkHandler.sendPacket(new OpenSignEditorS2CPacket(var1.getPos()));
+    public void openSignEditor(SignBlockEntity signBlockEntity) {
+        signBlockEntity.setPlayer(this);
+        this.networkHandler.sendPacket(new OpenSignEditorS2CPacket(signBlockEntity.getPos()));
     }
 
     private void incrementSyncId() {
@@ -558,37 +556,39 @@ public class ServerPlayerEntity extends PlayerEntity implements InventoryMenuLis
     }
 
     @Override
-    public void openMenu(MenuProvider var1) {
+    public void openMenu(MenuProvider menuProvider) {
         this.incrementSyncId();
-        this.networkHandler.sendPacket(new OpenInventoryMenuS2CPacket(this.menuId, var1.getMenuType(), var1.getDisplayName()));
-        this.menu = var1.createMenu(this.inventory, this);
+        this.networkHandler.sendPacket(new OpenInventoryMenuS2CPacket(this.menuId, menuProvider.getMenuType(), menuProvider.getDisplayName()));
+        this.menu = menuProvider.createMenu(this.inventory, this);
         this.menu.networkId = this.menuId;
         this.menu.addListener(this);
     }
 
     @Override
-    public void openChestMenu(Inventory var1) {
+    public void openChestMenu(Inventory inventory) {
         if (this.menu != this.playerMenu) {
             this.closeMenu();
         }
 
-        if (var1 instanceof LockableMenuProvider) {
-            LockableMenuProvider var2 = (LockableMenuProvider)var1;
-            if (var2.isLocked() && !this.canUnlockInventory(var2.getLock()) && !this.isSpectator()) {
-                this.networkHandler.sendPacket(new ChatMessageS2CPacket(new TranslatableText("container.isLocked", var1.getDisplayName()), (byte)2));
+        if (inventory instanceof LockableMenuProvider) {
+            LockableMenuProvider lockableMenuProvider = (LockableMenuProvider)inventory;
+            if (lockableMenuProvider.isLocked() && !this.canUnlockInventory(lockableMenuProvider.getLock()) && !this.isSpectator()) {
+                this.networkHandler.sendPacket(new ChatMessageS2CPacket(new TranslatableText("container.isLocked", inventory.getDisplayName()), (byte)2));
                 this.networkHandler.sendPacket(new SoundEventS2CPacket("random.door_close", this.x, this.y, this.z, 1.0F, 1.0F));
                 return;
             }
         }
 
         this.incrementSyncId();
-        if (var1 instanceof MenuProvider) {
+        if (inventory instanceof MenuProvider) {
             this.networkHandler
-                .sendPacket(new OpenInventoryMenuS2CPacket(this.menuId, ((MenuProvider)var1).getMenuType(), var1.getDisplayName(), var1.getSize()));
-            this.menu = ((MenuProvider)var1).createMenu(this.inventory, this);
+                .sendPacket(
+                    new OpenInventoryMenuS2CPacket(this.menuId, ((MenuProvider)inventory).getMenuType(), inventory.getDisplayName(), inventory.getSize())
+                );
+            this.menu = ((MenuProvider)inventory).createMenu(this.inventory, this);
         } else {
-            this.networkHandler.sendPacket(new OpenInventoryMenuS2CPacket(this.menuId, "minecraft:container", var1.getDisplayName(), var1.getSize()));
-            this.menu = new ChestMenu(this.inventory, var1, this);
+            this.networkHandler.sendPacket(new OpenInventoryMenuS2CPacket(this.menuId, "minecraft:container", inventory.getDisplayName(), inventory.getSize()));
+            this.menu = new ChestMenu(this.inventory, inventory, this);
         }
 
         this.menu.networkId = this.menuId;
@@ -596,72 +596,75 @@ public class ServerPlayerEntity extends PlayerEntity implements InventoryMenuLis
     }
 
     @Override
-    public void openTraderMenu(Trader var1) {
+    public void openTraderMenu(Trader trader) {
         this.incrementSyncId();
-        this.menu = new TraderMenu(this.inventory, var1, this.world);
+        this.menu = new TraderMenu(this.inventory, trader, this.world);
         this.menu.networkId = this.menuId;
         this.menu.addListener(this);
-        TraderInventory var2 = ((TraderMenu)this.menu).getTraderInventory();
-        Text var3 = var1.getDisplayName();
-        this.networkHandler.sendPacket(new OpenInventoryMenuS2CPacket(this.menuId, "minecraft:villager", var3, var2.getSize()));
-        TradeOffers var4 = var1.getOffers(this);
-        if (var4 != null) {
-            PacketByteBuf var5 = new PacketByteBuf(Unpooled.buffer());
-            var5.writeInt(this.menuId);
-            var4.serialize(var5);
-            this.networkHandler.sendPacket(new CustomPayloadS2CPacket("MC|TrList", var5));
+        Inventory inventory = ((TraderMenu)this.menu).getTraderInventory();
+        Text text = trader.getDisplayName();
+        this.networkHandler.sendPacket(new OpenInventoryMenuS2CPacket(this.menuId, "minecraft:villager", text, inventory.getSize()));
+        TradeOffers tradeOffers = trader.getOffers(this);
+        if (tradeOffers != null) {
+            PacketByteBuf packetByteBuf = new PacketByteBuf(Unpooled.buffer());
+            packetByteBuf.writeInt(this.menuId);
+            tradeOffers.serialize(packetByteBuf);
+            this.networkHandler.sendPacket(new CustomPayloadS2CPacket("MC|TrList", packetByteBuf));
         }
     }
 
     @Override
-    public void openHorseMenu(HorseBaseEntity var1, Inventory var2) {
+    public void openHorseMenu(HorseBaseEntity horseBaseEntity, Inventory inventory) {
         if (this.menu != this.playerMenu) {
             this.closeMenu();
         }
 
         this.incrementSyncId();
-        this.networkHandler.sendPacket(new OpenInventoryMenuS2CPacket(this.menuId, "EntityHorse", var2.getDisplayName(), var2.getSize(), var1.getNetworkId()));
-        this.menu = new HorseMenu(this.inventory, var2, var1, this);
+        this.networkHandler
+            .sendPacket(
+                new OpenInventoryMenuS2CPacket(this.menuId, "EntityHorse", inventory.getDisplayName(), inventory.getSize(), horseBaseEntity.getNetworkId())
+            );
+        this.menu = new HorseMenu(this.inventory, inventory, horseBaseEntity, this);
         this.menu.networkId = this.menuId;
         this.menu.addListener(this);
     }
 
     @Override
-    public void openEditBookScreen(ItemStack var1) {
-        Item var2 = var1.getItem();
-        if (var2 == Items.WRITTEN_BOOK) {
+    public void openEditBookScreen(ItemStack itemStack) {
+        Item item = itemStack.getItem();
+        if (item == Items.WRITTEN_BOOK) {
             this.networkHandler.sendPacket(new CustomPayloadS2CPacket("MC|BOpen", new PacketByteBuf(Unpooled.buffer())));
         }
     }
 
     @Override
-    public void onSlotChanged(InventoryMenu var1, int var2, ItemStack var3) {
-        if (!(var1.getSlot(var2) instanceof CraftingResultSlot)) {
+    public void onSlotChanged(InventoryMenu inventoryMenu, int i, ItemStack itemStack) {
+        if (!(inventoryMenu.getSlot(i) instanceof CraftingResultSlot)) {
             if (!this.useItemCooldown) {
-                this.networkHandler.sendPacket(new InventoryMenuSlotContentS2CPacket(var1.networkId, var2, var3));
+                this.networkHandler.sendPacket(new InventoryMenuSlotContentS2CPacket(inventoryMenu.networkId, i, itemStack));
             }
         }
     }
 
-    public void setMenu(InventoryMenu var1) {
-        this.onMenuChanged(var1, var1.getItems());
+    public void setMenu(InventoryMenu inventoryMenu) {
+        this.onMenuChanged(inventoryMenu, inventoryMenu.getItems());
     }
 
     @Override
-    public void onMenuChanged(InventoryMenu var1, List var2) {
-        this.networkHandler.sendPacket(new InventoryMenuContentS2CPacket(var1.networkId, var2));
+    public void onMenuChanged(InventoryMenu inventoryMenu, List<ItemStack> list) {
+        this.networkHandler.sendPacket(new InventoryMenuContentS2CPacket(inventoryMenu.networkId, list));
         this.networkHandler.sendPacket(new InventoryMenuSlotContentS2CPacket(-1, -1, this.inventory.getCursorItem()));
     }
 
     @Override
-    public void onDataChanged(InventoryMenu var1, int var2, int var3) {
-        this.networkHandler.sendPacket(new InventoryMenuDataS2CPacket(var1.networkId, var2, var3));
+    public void onDataChanged(InventoryMenu inventoryMenu, int i, int j) {
+        this.networkHandler.sendPacket(new InventoryMenuDataS2CPacket(inventoryMenu.networkId, i, j));
     }
 
     @Override
-    public void updateData(InventoryMenu var1, Inventory var2) {
-        for (int var3 = 0; var3 < var2.getDataSize(); var3++) {
-            this.networkHandler.sendPacket(new InventoryMenuDataS2CPacket(var1.networkId, var3, var2.getData(var3)));
+    public void updateData(InventoryMenu inventoryMenu, Inventory inventory) {
+        for (int i = 0; i < inventory.getDataSize(); i++) {
+            this.networkHandler.sendPacket(new InventoryMenuDataS2CPacket(inventoryMenu.networkId, i, inventory.getData(i)));
         }
     }
 
@@ -682,28 +685,28 @@ public class ServerPlayerEntity extends PlayerEntity implements InventoryMenuLis
         this.menu = this.playerMenu;
     }
 
-    public void setPlayerInput(float var1, float var2, boolean var3, boolean var4) {
+    public void setPlayerInput(float f, float g, boolean bl, boolean bl2) {
         if (this.vehicle != null) {
-            if (var1 >= -1.0F && var1 <= 1.0F) {
-                this.sidewaysSpeed = var1;
+            if (f >= -1.0F && f <= 1.0F) {
+                this.sidewaysSpeed = f;
             }
 
-            if (var2 >= -1.0F && var2 <= 1.0F) {
-                this.forwardSpeed = var2;
+            if (g >= -1.0F && g <= 1.0F) {
+                this.forwardSpeed = g;
             }
 
-            this.jumping = var3;
-            this.setSneaking(var4);
+            this.jumping = bl;
+            this.setSneaking(bl2);
         }
     }
 
     @Override
-    public void incrementStat(Stat var1, int var2) {
-        if (var1 != null) {
-            this.stats.increment(this, var1, var2);
+    public void incrementStat(Stat stat, int i) {
+        if (stat != null) {
+            this.stats.increment(this, stat, i);
 
-            for (ScoreboardObjective var4 : this.getScoreboard().getObjectives(var1.getCriterion())) {
-                this.getScoreboard().getScore(this.getName(), var4).increase(var2);
+            for (ScoreboardObjective scoreboardObjective : this.getScoreboard().getObjectives(stat.getCriterion())) {
+                this.getScoreboard().getScore(this.getName(), scoreboardObjective).increase(i);
             }
 
             if (this.stats.isDirty()) {
@@ -713,12 +716,12 @@ public class ServerPlayerEntity extends PlayerEntity implements InventoryMenuLis
     }
 
     @Override
-    public void clearStat(Stat var1) {
-        if (var1 != null) {
-            this.stats.set(this, var1, 0);
+    public void clearStat(Stat stat) {
+        if (stat != null) {
+            this.stats.set(this, stat, 0);
 
-            for (ScoreboardObjective var3 : this.getScoreboard().getObjectives(var1.getCriterion())) {
-                this.getScoreboard().getScore(this.getName(), var3).set(0);
+            for (ScoreboardObjective scoreboardObjective : this.getScoreboard().getObjectives(stat.getCriterion())) {
+                this.getScoreboard().getScore(this.getName(), scoreboardObjective).set(0);
             }
 
             if (this.stats.isDirty()) {
@@ -742,8 +745,8 @@ public class ServerPlayerEntity extends PlayerEntity implements InventoryMenuLis
     }
 
     @Override
-    public void addMessage(Text var1) {
-        this.networkHandler.sendPacket(new ChatMessageS2CPacket(var1));
+    public void addMessage(Text text) {
+        this.networkHandler.sendPacket(new ChatMessageS2CPacket(text));
     }
 
     @Override
@@ -753,53 +756,53 @@ public class ServerPlayerEntity extends PlayerEntity implements InventoryMenuLis
     }
 
     @Override
-    public void setItemInUse(ItemStack var1, int var2) {
-        super.setItemInUse(var1, var2);
-        if (var1 != null && var1.getItem() != null && var1.getItem().getUseAction(var1) == UseAction.EAT) {
+    public void setItemInUse(ItemStack itemStack, int i) {
+        super.setItemInUse(itemStack, i);
+        if (itemStack != null && itemStack.getItem() != null && itemStack.getItem().getUseAction(itemStack) == UseAction.EAT) {
             this.getServerWorld().getEntityMap().sendPacketToAll(this, new EntityAnimationS2CPacket(this, 3));
         }
     }
 
     @Override
-    public void copyFrom(PlayerEntity var1, boolean var2) {
-        super.copyFrom(var1, var2);
+    public void copyFrom(PlayerEntity playerEntity, boolean bl) {
+        super.copyFrom(playerEntity, bl);
         this.lastSentXp = -1;
         this.lastHealth = -1.0F;
         this.lastHungerLevel = -1;
-        this.removedEntities.addAll(((ServerPlayerEntity)var1).removedEntities);
+        this.removedEntities.addAll(((ServerPlayerEntity)playerEntity).removedEntities);
     }
 
     @Override
-    protected void onStatusEffectApplied(StatusEffectInstance var1) {
-        super.onStatusEffectApplied(var1);
-        this.networkHandler.sendPacket(new EntityStatusEffectS2CPacket(this.getNetworkId(), var1));
+    protected void onStatusEffectApplied(StatusEffectInstance statusEffectInstance) {
+        super.onStatusEffectApplied(statusEffectInstance);
+        this.networkHandler.sendPacket(new EntityStatusEffectS2CPacket(this.getNetworkId(), statusEffectInstance));
     }
 
     @Override
-    protected void onStatusEffectUpgraded(StatusEffectInstance var1, boolean var2) {
-        super.onStatusEffectUpgraded(var1, var2);
-        this.networkHandler.sendPacket(new EntityStatusEffectS2CPacket(this.getNetworkId(), var1));
+    protected void onStatusEffectUpgraded(StatusEffectInstance statusEffectInstance, boolean bl) {
+        super.onStatusEffectUpgraded(statusEffectInstance, bl);
+        this.networkHandler.sendPacket(new EntityStatusEffectS2CPacket(this.getNetworkId(), statusEffectInstance));
     }
 
     @Override
-    protected void onStatusEffectRemoved(StatusEffectInstance var1) {
-        super.onStatusEffectRemoved(var1);
-        this.networkHandler.sendPacket(new EntityRemoveStatusEffectS2CPacket(this.getNetworkId(), var1));
+    protected void onStatusEffectRemoved(StatusEffectInstance statusEffectInstance) {
+        super.onStatusEffectRemoved(statusEffectInstance);
+        this.networkHandler.sendPacket(new EntityRemoveStatusEffectS2CPacket(this.getNetworkId(), statusEffectInstance));
     }
 
     @Override
-    public void teleport(double var1, double var3, double var5) {
-        this.networkHandler.teleport(var1, var3, var5, this.yaw, this.pitch);
+    public void teleport(double d, double e, double f) {
+        this.networkHandler.teleport(d, e, f, this.yaw, this.pitch);
     }
 
     @Override
-    public void addCritParticles(Entity var1) {
-        this.getServerWorld().getEntityMap().sendPacketToAll(this, new EntityAnimationS2CPacket(var1, 4));
+    public void addCritParticles(Entity entity) {
+        this.getServerWorld().getEntityMap().sendPacketToAll(this, new EntityAnimationS2CPacket(entity, 4));
     }
 
     @Override
-    public void addEnchantedCritParticles(Entity var1) {
-        this.getServerWorld().getEntityMap().sendPacketToAll(this, new EntityAnimationS2CPacket(var1, 5));
+    public void addEnchantedCritParticles(Entity entity) {
+        this.getServerWorld().getEntityMap().sendPacketToAll(this, new EntityAnimationS2CPacket(entity, 5));
     }
 
     @Override
@@ -815,10 +818,10 @@ public class ServerPlayerEntity extends PlayerEntity implements InventoryMenuLis
     }
 
     @Override
-    public void setGameMode(WorldSettings__GameMode var1) {
-        this.interactionManager.setGameMode(var1);
-        this.networkHandler.sendPacket(new GameEventS2CPacket(3, var1.getId()));
-        if (var1 == WorldSettings__GameMode.SPECTATOR) {
+    public void setGameMode(WorldSettings.GameMode gameMode) {
+        this.interactionManager.setGameMode(gameMode);
+        this.networkHandler.sendPacket(new GameEventS2CPacket(3, gameMode.getId()));
+        if (gameMode == WorldSettings.GameMode.SPECTATOR) {
             this.startRiding(null);
         } else {
             this.setCamera(this);
@@ -830,24 +833,24 @@ public class ServerPlayerEntity extends PlayerEntity implements InventoryMenuLis
 
     @Override
     public boolean isSpectator() {
-        return this.interactionManager.getGameMode() == WorldSettings__GameMode.SPECTATOR;
+        return this.interactionManager.getGameMode() == WorldSettings.GameMode.SPECTATOR;
     }
 
     @Override
-    public void sendMessage(Text var1) {
-        this.networkHandler.sendPacket(new ChatMessageS2CPacket(var1));
+    public void sendMessage(Text text) {
+        this.networkHandler.sendPacket(new ChatMessageS2CPacket(text));
     }
 
     @Override
-    public boolean canUseCommand(int var1, String var2) {
-        if ("seed".equals(var2) && !this.server.isDedicated()) {
+    public boolean canUseCommand(int i, String string) {
+        if ("seed".equals(string) && !this.server.isDedicated()) {
             return true;
         }
 
-        if (!"tell".equals(var2) && !"help".equals(var2) && !"me".equals(var2) && !"trigger".equals(var2)) {
+        if (!"tell".equals(string) && !"help".equals(string) && !"me".equals(string) && !"trigger".equals(string)) {
             if (this.server.getPlayerManager().isOp(this.getGameProfile())) {
-                OpEntry var3 = (OpEntry)this.server.getPlayerManager().getOps().get(this.getGameProfile());
-                return var3 != null ? var3.getPermissionLevel() >= var1 : this.server.getOpPermissionLevel() >= var1;
+                OpEntry opEntry = this.server.getPlayerManager().getOps().get(this.getGameProfile());
+                return opEntry != null ? opEntry.getPermissionLevel() >= i : this.server.getOpPermissionLevel() >= i;
             } else {
                 return false;
             }
@@ -857,24 +860,24 @@ public class ServerPlayerEntity extends PlayerEntity implements InventoryMenuLis
     }
 
     public String getIp() {
-        String var1 = this.networkHandler.connection.getAddress().toString();
-        var1 = var1.substring(var1.indexOf("/") + 1);
-        return var1.substring(0, var1.indexOf(":"));
+        String string = this.networkHandler.connection.getAddress().toString();
+        string = string.substring(string.indexOf("/") + 1);
+        return string.substring(0, string.indexOf(":"));
     }
 
-    public void updateSettings(ClientSettingsC2SPacket var1) {
-        this.language = var1.getLanguage();
-        this.chatVisibility = var1.getChatVisibility();
-        this.chatColors = var1.getChatColors();
-        this.getSyncedData().update(10, (byte)var1.getModelParts());
+    public void updateSettings(ClientSettingsC2SPacket clientSettingsC2SPacket) {
+        this.language = clientSettingsC2SPacket.getLanguage();
+        this.chatVisibility = clientSettingsC2SPacket.getChatVisibility();
+        this.chatColors = clientSettingsC2SPacket.getChatColors();
+        this.getSyncedData().update(10, (byte)clientSettingsC2SPacket.getModelParts());
     }
 
-    public PlayerEntity__ChatVisibility getChatVisibility() {
+    public PlayerEntity.ChatVisibility getChatVisibility() {
         return this.chatVisibility;
     }
 
-    public void sendResourcePack(String var1, String var2) {
-        this.networkHandler.sendPacket(new ResourcePackS2CPacket(var1, var2));
+    public void sendResourcePack(String string, String string2) {
+        this.networkHandler.sendPacket(new ResourcePackS2CPacket(string, string2));
     }
 
     @Override
@@ -890,11 +893,11 @@ public class ServerPlayerEntity extends PlayerEntity implements InventoryMenuLis
         return this.stats;
     }
 
-    public void sendRemoveEntity(Entity var1) {
-        if (var1 instanceof PlayerEntity) {
-            this.networkHandler.sendPacket(new RemoveEntitiesS2CPacket(var1.getNetworkId()));
+    public void sendRemoveEntity(Entity entity) {
+        if (entity instanceof PlayerEntity) {
+            this.networkHandler.sendPacket(new RemoveEntitiesS2CPacket(entity.getNetworkId()));
         } else {
-            this.removedEntities.add(var1.getNetworkId());
+            this.removedEntities.add(entity.getNetworkId());
         }
     }
 
@@ -914,21 +917,21 @@ public class ServerPlayerEntity extends PlayerEntity implements InventoryMenuLis
         return this.camera == null ? this : this.camera;
     }
 
-    public void setCamera(Entity var1) {
-        Entity var2 = this.getCamera();
-        this.camera = var1 == null ? this : var1;
-        if (var2 != this.camera) {
+    public void setCamera(Entity entity) {
+        Entity entity2 = this.getCamera();
+        this.camera = entity == null ? this : entity;
+        if (entity2 != this.camera) {
             this.networkHandler.sendPacket(new CameraS2CPacket(this.camera));
             this.teleport(this.camera.x, this.camera.y, this.camera.z);
         }
     }
 
     @Override
-    public void attack(Entity var1) {
-        if (this.interactionManager.getGameMode() == WorldSettings__GameMode.SPECTATOR) {
-            this.setCamera(var1);
+    public void attack(Entity entity) {
+        if (this.interactionManager.getGameMode() == WorldSettings.GameMode.SPECTATOR) {
+            this.setCamera(entity);
         } else {
-            super.attack(var1);
+            super.attack(entity);
         }
     }
 

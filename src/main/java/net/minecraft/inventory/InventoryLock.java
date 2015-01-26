@@ -6,8 +6,8 @@ public class InventoryLock {
     public static final InventoryLock NONE = new InventoryLock("");
     private final String key;
 
-    public InventoryLock(String var1) {
-        this.key = var1;
+    public InventoryLock(String string) {
+        this.key = string;
     }
 
     public boolean isEmpty() {
@@ -18,14 +18,14 @@ public class InventoryLock {
         return this.key;
     }
 
-    public void writeNbt(NbtCompound var1) {
-        var1.putString("Lock", this.key);
+    public void writeNbt(NbtCompound nbtCompound) {
+        nbtCompound.putString("Lock", this.key);
     }
 
-    public static InventoryLock fromNbt(NbtCompound var0) {
-        if (var0.contains("Lock", 8)) {
-            String var1 = var0.getString("Lock");
-            return new InventoryLock(var1);
+    public static InventoryLock fromNbt(NbtCompound nbtCompound) {
+        if (nbtCompound.contains("Lock", 8)) {
+            String string = nbtCompound.getString("Lock");
+            return new InventoryLock(string);
         } else {
             return NONE;
         }

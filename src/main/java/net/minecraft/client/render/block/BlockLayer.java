@@ -12,8 +12,8 @@ public enum BlockLayer {
 
     private final String name;
 
-    BlockLayer(String var3) {
-        this.name = var3;
+    BlockLayer(String string) {
+        this.name = string;
     }
 
     @Override

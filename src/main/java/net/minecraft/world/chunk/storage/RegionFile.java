@@ -3,6 +3,7 @@ package net.minecraft.world.chunk.storage;
 import com.google.common.collect.Lists;
 import java.io.BufferedInputStream;
 import java.io.ByteArrayInputStream;
+import java.io.ByteArrayOutputStream;
 import java.io.DataInputStream;
 import java.io.DataOutputStream;
 import java.io.File;
@@ -20,26 +21,26 @@ public class RegionFile {
     private RandomAccessFile randomAccessFile;
     private final int[] chunkBlockInfo = new int[1024];
     private final int[] chunkSaveTimes = new int[1024];
-    private List blockEmptyFlags;
+    private List<Boolean> blockEmptyFlags;
     private int bytesWritten;
     private long lastModifiedTime;
 
-    public RegionFile(File var1) {
-        this.file = var1;
+    public RegionFile(File file) {
+        this.file = file;
         this.bytesWritten = 0;
 
         try {
-            if (var1.exists()) {
-                this.lastModifiedTime = var1.lastModified();
+            if (file.exists()) {
+                this.lastModifiedTime = file.lastModified();
             }
 
-            this.randomAccessFile = new RandomAccessFile(var1, "rw");
+            this.randomAccessFile = new RandomAccessFile(file, "rw");
             if (this.randomAccessFile.length() < 4096L) {
-                for (int var2 = 0; var2 < 1024; var2++) {
+                for (int i = 0; i < 1024; i++) {
                     this.randomAccessFile.writeInt(0);
                 }
 
-                for (int var7 = 0; var7 < 1024; var7++) {
+                for (int j = 0; j < 1024; j++) {
                     this.randomAccessFile.writeInt(0);
                 }
 
@@ -47,15 +48,15 @@ public class RegionFile {
             }
 
             if ((this.randomAccessFile.length() & 4095L) != 0L) {
-                for (int var8 = 0; var8 < (this.randomAccessFile.length() & 4095L); var8++) {
+                for (int k = 0; k < (this.randomAccessFile.length() & 4095L); k++) {
                     this.randomAccessFile.write(0);
                 }
             }
 
-            int var9 = (int)this.randomAccessFile.length() / 4096;
-            this.blockEmptyFlags = Lists.newArrayListWithCapacity(var9);
+            int l = (int)this.randomAccessFile.length() / 4096;
+            this.blockEmptyFlags = Lists.newArrayListWithCapacity(l);
 
-            for (int var3 = 0; var3 < var9; var3++) {
+            for (int m = 0; m < l; m++) {
                 this.blockEmptyFlags.add(true);
             }
 
@@ -63,173 +64,189 @@ public class RegionFile {
             this.blockEmptyFlags.set(1, false);
             this.randomAccessFile.seek(0L);
 
-            for (int var10 = 0; var10 < 1024; var10++) {
-                int var4 = this.randomAccessFile.readInt();
-                this.chunkBlockInfo[var10] = var4;
-                if (var4 != 0 && (var4 >> 8) + (var4 & 0xFF) <= this.blockEmptyFlags.size()) {
-                    for (int var5 = 0; var5 < (var4 & 0xFF); var5++) {
-                        this.blockEmptyFlags.set((var4 >> 8) + var5, false);
+            for (int n = 0; n < 1024; n++) {
+                int o = this.randomAccessFile.readInt();
+                this.chunkBlockInfo[n] = o;
+                if (o != 0 && (o >> 8) + (o & 0xFF) <= this.blockEmptyFlags.size()) {
+                    for (int p = 0; p < (o & 0xFF); p++) {
+                        this.blockEmptyFlags.set((o >> 8) + p, false);
                     }
                 }
             }
 
-            for (int var11 = 0; var11 < 1024; var11++) {
-                int var12 = this.randomAccessFile.readInt();
-                this.chunkSaveTimes[var11] = var12;
+            for (int q = 0; q < 1024; q++) {
+                int r = this.randomAccessFile.readInt();
+                this.chunkSaveTimes[q] = r;
             }
-        } catch (IOException var6) {
-            var6.printStackTrace();
+        } catch (IOException iOException) {
+            iOException.printStackTrace();
         }
     }
 
-    public synchronized DataInputStream getChunkInputStream(int var1, int var2) {
-        if (this.isOutsideRegion(var1, var2)) {
+    public synchronized DataInputStream getChunkInputStream(int i, int j) {
+        if (this.isOutsideRegion(i, j)) {
             return null;
         }
 
         try {
-            int var3 = this.getChunkBlockInfo(var1, var2);
-            if (var3 == 0) {
+            int k = this.getChunkBlockInfo(i, j);
+            if (k == 0) {
                 return null;
             } else {
-                int var4 = var3 >> 8;
-                int var5 = var3 & 0xFF;
-                if (var4 + var5 > this.blockEmptyFlags.size()) {
+                int l = k >> 8;
+                int m = k & 0xFF;
+                if (l + m > this.blockEmptyFlags.size()) {
                     return null;
                 } else {
-                    this.randomAccessFile.seek(var4 * 4096);
-                    int var6 = this.randomAccessFile.readInt();
-                    if (var6 > 4096 * var5) {
+                    this.randomAccessFile.seek(l * 4096);
+                    int n = this.randomAccessFile.readInt();
+                    if (n > 4096 * m) {
                         return null;
-                    } else if (var6 <= 0) {
+                    } else if (n <= 0) {
                         return null;
                     } else {
-                        byte var7 = this.randomAccessFile.readByte();
-                        if (var7 == 1) {
-                            byte[] var10 = new byte[var6 - 1];
-                            this.randomAccessFile.read(var10);
-                            return new DataInputStream(new BufferedInputStream(new GZIPInputStream(new ByteArrayInputStream(var10))));
-                        } else if (var7 == 2) {
-                            byte[] var8 = new byte[var6 - 1];
-                            this.randomAccessFile.read(var8);
-                            return new DataInputStream(new BufferedInputStream(new InflaterInputStream(new ByteArrayInputStream(var8))));
+                        byte b = this.randomAccessFile.readByte();
+                        if (b == 1) {
+                            byte[] bs = new byte[n - 1];
+                            this.randomAccessFile.read(bs);
+                            return new DataInputStream(new BufferedInputStream(new GZIPInputStream(new ByteArrayInputStream(bs))));
+                        } else if (b == 2) {
+                            byte[] cs = new byte[n - 1];
+                            this.randomAccessFile.read(cs);
+                            return new DataInputStream(new BufferedInputStream(new InflaterInputStream(new ByteArrayInputStream(cs))));
                         } else {
                             return null;
                         }
                     }
                 }
             }
-        } catch (IOException var9) {
+        } catch (IOException iOException) {
             return null;
         }
     }
 
-    public DataOutputStream getChunkOutputStream(int var1, int var2) {
-        return this.isOutsideRegion(var1, var2) ? null : new DataOutputStream(new DeflaterOutputStream(new RegionFile__ChunkOutputStream(this, var1, var2)));
+    public DataOutputStream getChunkOutputStream(int i, int j) {
+        return this.isOutsideRegion(i, j) ? null : new DataOutputStream(new DeflaterOutputStream(new RegionFile.ChunkOutputStream(i, j)));
     }
 
-    protected synchronized void writeChunkData(int var1, int var2, byte[] var3, int var4) {
+    protected synchronized void writeChunkData(int i, int j, byte[] bs, int k) {
         try {
-            int var5 = this.getChunkBlockInfo(var1, var2);
-            int var6 = var5 >> 8;
-            int var7 = var5 & 0xFF;
-            int var8 = (var4 + 5) / 4096 + 1;
-            if (var8 >= 256) {
+            int l = this.getChunkBlockInfo(i, j);
+            int m = l >> 8;
+            int n = l & 0xFF;
+            int o = (k + 5) / 4096 + 1;
+            if (o >= 256) {
                 return;
             }
 
-            if (var6 != 0 && var7 == var8) {
-                this.writeChunkData(var6, var3, var4);
+            if (m != 0 && n == o) {
+                this.writeChunkData(m, bs, k);
             } else {
-                for (int var9 = 0; var9 < var7; var9++) {
-                    this.blockEmptyFlags.set(var6 + var9, true);
+                for (int p = 0; p < n; p++) {
+                    this.blockEmptyFlags.set(m + p, true);
                 }
 
-                int var15 = this.blockEmptyFlags.indexOf(true);
-                int var10 = 0;
-                if (var15 != -1) {
-                    for (int var11 = var15; var11 < this.blockEmptyFlags.size(); var11++) {
-                        if (var10 != 0) {
-                            if ((Boolean)this.blockEmptyFlags.get(var11)) {
-                                var10++;
+                int q = this.blockEmptyFlags.indexOf(true);
+                int r = 0;
+                if (q != -1) {
+                    for (int s = q; s < this.blockEmptyFlags.size(); s++) {
+                        if (r != 0) {
+                            if (this.blockEmptyFlags.get(s)) {
+                                r++;
                             } else {
-                                var10 = 0;
+                                r = 0;
                             }
-                        } else if ((Boolean)this.blockEmptyFlags.get(var11)) {
-                            var15 = var11;
-                            var10 = 1;
+                        } else if (this.blockEmptyFlags.get(s)) {
+                            q = s;
+                            r = 1;
                         }
 
-                        if (var10 >= var8) {
+                        if (r >= o) {
                             break;
                         }
                     }
                 }
 
-                if (var10 >= var8) {
-                    var6 = var15;
-                    this.writeChunkBlockInfo(var1, var2, var6 << 8 | var8);
+                if (r >= o) {
+                    m = q;
+                    this.writeChunkBlockInfo(i, j, m << 8 | o);
 
-                    for (int var17 = 0; var17 < var8; var17++) {
-                        this.blockEmptyFlags.set(var6 + var17, false);
+                    for (int t = 0; t < o; t++) {
+                        this.blockEmptyFlags.set(m + t, false);
                     }
 
-                    this.writeChunkData(var6, var3, var4);
+                    this.writeChunkData(m, bs, k);
                 } else {
                     this.randomAccessFile.seek(this.randomAccessFile.length());
-                    var6 = this.blockEmptyFlags.size();
+                    m = this.blockEmptyFlags.size();
 
-                    for (int var16 = 0; var16 < var8; var16++) {
+                    for (int u = 0; u < o; u++) {
                         this.randomAccessFile.write(BLOCK_BUFFER);
                         this.blockEmptyFlags.add(false);
                     }
 
-                    this.bytesWritten += 4096 * var8;
-                    this.writeChunkData(var6, var3, var4);
-                    this.writeChunkBlockInfo(var1, var2, var6 << 8 | var8);
+                    this.bytesWritten += 4096 * o;
+                    this.writeChunkData(m, bs, k);
+                    this.writeChunkBlockInfo(i, j, m << 8 | o);
                 }
             }
 
-            this.writeChunkSaveTime(var1, var2, (int)(MinecraftServer.getTimeMillis() / 1000L));
-        } catch (IOException var12) {
-            var12.printStackTrace();
+            this.writeChunkSaveTime(i, j, (int)(MinecraftServer.getTimeMillis() / 1000L));
+        } catch (IOException iOException) {
+            iOException.printStackTrace();
         }
     }
 
-    private void writeChunkData(int var1, byte[] var2, int var3) {
-        this.randomAccessFile.seek(var1 * 4096);
-        this.randomAccessFile.writeInt(var3 + 1);
+    private void writeChunkData(int i, byte[] bs, int j) throws IOException {
+        this.randomAccessFile.seek(i * 4096);
+        this.randomAccessFile.writeInt(j + 1);
         this.randomAccessFile.writeByte(2);
-        this.randomAccessFile.write(var2, 0, var3);
+        this.randomAccessFile.write(bs, 0, j);
     }
 
-    private boolean isOutsideRegion(int var1, int var2) {
-        return var1 < 0 || var1 >= 32 || var2 < 0 || var2 >= 32;
+    private boolean isOutsideRegion(int i, int j) {
+        return i < 0 || i >= 32 || j < 0 || j >= 32;
     }
 
-    private int getChunkBlockInfo(int var1, int var2) {
-        return this.chunkBlockInfo[var1 + var2 * 32];
+    private int getChunkBlockInfo(int i, int j) {
+        return this.chunkBlockInfo[i + j * 32];
     }
 
-    public boolean hasChunkData(int var1, int var2) {
-        return this.getChunkBlockInfo(var1, var2) != 0;
+    public boolean hasChunkData(int i, int j) {
+        return this.getChunkBlockInfo(i, j) != 0;
     }
 
-    private void writeChunkBlockInfo(int var1, int var2, int var3) {
-        this.chunkBlockInfo[var1 + var2 * 32] = var3;
-        this.randomAccessFile.seek((var1 + var2 * 32) * 4);
-        this.randomAccessFile.writeInt(var3);
+    private void writeChunkBlockInfo(int i, int j, int k) throws IOException {
+        this.chunkBlockInfo[i + j * 32] = k;
+        this.randomAccessFile.seek((i + j * 32) * 4);
+        this.randomAccessFile.writeInt(k);
     }
 
-    private void writeChunkSaveTime(int var1, int var2, int var3) {
-        this.chunkSaveTimes[var1 + var2 * 32] = var3;
-        this.randomAccessFile.seek(4096 + (var1 + var2 * 32) * 4);
-        this.randomAccessFile.writeInt(var3);
+    private void writeChunkSaveTime(int i, int j, int k) throws IOException {
+        this.chunkSaveTimes[i + j * 32] = k;
+        this.randomAccessFile.seek(4096 + (i + j * 32) * 4);
+        this.randomAccessFile.writeInt(k);
     }
 
-    public void close() {
+    public void close() throws IOException {
         if (this.randomAccessFile != null) {
             this.randomAccessFile.close();
+        }
+    }
+
+    class ChunkOutputStream extends ByteArrayOutputStream {
+        private int chunkX;
+        private int chunkZ;
+
+        public ChunkOutputStream(int i, int j) {
+            super(8096);
+            this.chunkX = i;
+            this.chunkZ = j;
+        }
+
+        @Override
+        public void close() {
+            RegionFile.this.writeChunkData(this.chunkX, this.chunkZ, this.buf, this.count);
         }
     }
 }

@@ -6,12 +6,14 @@ import com.google.common.collect.Sets;
 import com.google.gson.JsonSyntaxException;
 import java.io.IOException;
 import java.util.Collection;
+import java.util.EnumSet;
 import java.util.Iterator;
-import java.util.LinkedList;
 import java.util.List;
 import java.util.Map;
+import java.util.Queue;
 import java.util.Random;
 import java.util.Set;
+import java.util.concurrent.Callable;
 import net.fabricmc.api.EnvType;
 import net.fabricmc.api.Environment;
 import net.minecraft.block.Block;
@@ -51,8 +53,6 @@ import net.minecraft.client.render.vertex.Tesselator;
 import net.minecraft.client.render.vertex.VertexBuffer;
 import net.minecraft.client.render.vertex.VertexFormat;
 import net.minecraft.client.render.vertex.VertexFormatElement;
-import net.minecraft.client.render.vertex.VertexFormatElement__Type;
-import net.minecraft.client.render.vertex.VertexFormatElement__Usage;
 import net.minecraft.client.resource.manager.ResourceManager;
 import net.minecraft.client.resource.manager.ResourceReloadListener;
 import net.minecraft.client.sound.instance.SimpleSoundInstance;
@@ -73,14 +73,12 @@ import net.minecraft.util.crash.CrashException;
 import net.minecraft.util.crash.CrashReport;
 import net.minecraft.util.crash.CrashReportCategory;
 import net.minecraft.util.math.BlockPos;
-import net.minecraft.util.math.BlockPos__Mutable;
 import net.minecraft.util.math.Box;
 import net.minecraft.util.math.Direction;
 import net.minecraft.util.math.MathHelper;
 import net.minecraft.util.math.Vec3d;
 import net.minecraft.util.math.Vector3d;
 import net.minecraft.world.HitResult;
-import net.minecraft.world.HitResult__Type;
 import net.minecraft.world.WorldEventListener;
 import net.minecraft.world.border.WorldBorder;
 import net.minecraft.world.chunk.WorldChunk;
@@ -102,9 +100,9 @@ public class WorldRenderer implements WorldEventListener, ResourceReloadListener
     private final TextureManager textureManager;
     private final EntityRenderDispatcher entityRenderDispatcher;
     private ClientWorld world;
-    private Set dirtyChunks = Sets.newLinkedHashSet();
-    private List compiledChunks = Lists.newArrayListWithCapacity(69696);
-    private final Set globalBlockEntities = Sets.newHashSet();
+    private Set<RenderChunk> dirtyChunks = Sets.newLinkedHashSet();
+    private List<WorldRenderer.RenderChunkInfo> compiledChunks = Lists.newArrayListWithCapacity(69696);
+    private final Set<BlockEntity> globalBlockEntities = Sets.newHashSet();
     private RenderChunkStorage chunkStorage;
     private int starsGlList = -1;
     private int lightSkyGlList = -1;
@@ -114,8 +112,8 @@ public class WorldRenderer implements WorldEventListener, ResourceReloadListener
     private VertexBuffer lightSkyBuffer;
     private VertexBuffer darkSkyBuffer;
     private int ticks;
-    private final Map miningProgress = Maps.newHashMap();
-    private final Map playingSongs = Maps.newHashMap();
+    private final Map<Integer, BlockMiningProgress> miningProgress = Maps.newHashMap();
+    private final Map<BlockPos, SoundInstance> playingSongs = Maps.newHashMap();
     private final TextureAtlasSprite[] miningProgressSprites = new TextureAtlasSprite[10];
     private RenderTarget entityOutlineRenderTarget;
     private PostChain entityOutline;
@@ -148,10 +146,10 @@ public class WorldRenderer implements WorldEventListener, ResourceReloadListener
     private double lastCameraZ;
     private boolean viewChanged = true;
 
-    public WorldRenderer(Minecraft var1) {
-        this.minecraft = var1;
-        this.entityRenderDispatcher = var1.getEntityRenderDispatcher();
-        this.textureManager = var1.getTextureManager();
+    public WorldRenderer(Minecraft minecraft) {
+        this.minecraft = minecraft;
+        this.entityRenderDispatcher = minecraft.getEntityRenderDispatcher();
+        this.textureManager = minecraft.getTextureManager();
         this.textureManager.bind(WORLD_BORDER_LOCATION);
         GL11.glTexParameteri(3553, 10242, 10497);
         GL11.glTexParameteri(3553, 10243, 10497);
@@ -167,22 +165,22 @@ public class WorldRenderer implements WorldEventListener, ResourceReloadListener
         }
 
         this.skyVertexFormat = new VertexFormat();
-        this.skyVertexFormat.add(new VertexFormatElement(0, VertexFormatElement__Type.FLOAT, VertexFormatElement__Usage.POSITION, 3));
+        this.skyVertexFormat.addElement(new VertexFormatElement(0, VertexFormatElement.Type.FLOAT, VertexFormatElement.Usage.POSITION, 3));
         this.renderStars();
         this.renderLightSky();
         this.renderDarkSky();
     }
 
     @Override
-    public void reload(ResourceManager var1) {
+    public void reload(ResourceManager resourceManager) {
         this.reloadMiningProgressTextures();
     }
 
     private void reloadMiningProgressTextures() {
-        TextureAtlas var1 = this.minecraft.getBlocksAtlas();
+        TextureAtlas textureAtlas = this.minecraft.getBlocksAtlas();
 
-        for (int var2 = 0; var2 < this.miningProgressSprites.length; var2++) {
-            this.miningProgressSprites[var2] = var1.getSprite("minecraft:blocks/destroy_stage_" + var2);
+        for (int i = 0; i < this.miningProgressSprites.length; i++) {
+            this.miningProgressSprites[i] = textureAtlas.getSprite("minecraft:blocks/destroy_stage_" + i);
         }
     }
 
@@ -192,20 +190,20 @@ public class WorldRenderer implements WorldEventListener, ResourceReloadListener
                 ProgramManager.createInstance();
             }
 
-            Identifier var1 = new Identifier("shaders/post/entity_outline.json");
+            Identifier identifier = new Identifier("shaders/post/entity_outline.json");
 
             try {
                 this.entityOutline = new PostChain(
-                    this.minecraft.getTextureManager(), this.minecraft.getResourceManager(), this.minecraft.getRenderTarget(), var1
+                    this.minecraft.getTextureManager(), this.minecraft.getResourceManager(), this.minecraft.getRenderTarget(), identifier
                 );
                 this.entityOutline.resize(this.minecraft.width, this.minecraft.height);
                 this.entityOutlineRenderTarget = this.entityOutline.getTempTarget("final");
-            } catch (IOException var3) {
-                LOGGER.warn("Failed to load shader: " + var1, var3);
+            } catch (IOException iOException) {
+                LOGGER.warn("Failed to load shader: " + identifier, iOException);
                 this.entityOutline = null;
                 this.entityOutlineRenderTarget = null;
-            } catch (JsonSyntaxException var4) {
-                LOGGER.warn("Failed to load shader: " + var1, var4);
+            } catch (JsonSyntaxException jsonSyntaxException) {
+                LOGGER.warn("Failed to load shader: " + identifier, jsonSyntaxException);
                 this.entityOutline = null;
                 this.entityOutlineRenderTarget = null;
             }
@@ -233,8 +231,8 @@ public class WorldRenderer implements WorldEventListener, ResourceReloadListener
     }
 
     private void renderDarkSky() {
-        Tesselator var1 = Tesselator.getInstance();
-        BufferBuilder var2 = var1.getBuffer();
+        Tesselator tesselator = Tesselator.getInstance();
+        BufferBuilder bufferBuilder = tesselator.getBuffer();
         if (this.darkSkyBuffer != null) {
             this.darkSkyBuffer.delete();
         }
@@ -246,22 +244,22 @@ public class WorldRenderer implements WorldEventListener, ResourceReloadListener
 
         if (this.useVbo) {
             this.darkSkyBuffer = new VertexBuffer(this.skyVertexFormat);
-            this.renderSkyHemisphere(var2, -16.0F, true);
-            var2.end();
-            var2.clear();
-            this.darkSkyBuffer.upload(var2.getBuffer());
+            this.renderSkyHemisphere(bufferBuilder, -16.0F, true);
+            bufferBuilder.end();
+            bufferBuilder.clear();
+            this.darkSkyBuffer.upload(bufferBuilder.getBuffer());
         } else {
             this.darkSkyGlList = MemoryTracker.getLists(1);
             GL11.glNewList(this.darkSkyGlList, 4864);
-            this.renderSkyHemisphere(var2, -16.0F, true);
-            var1.end();
+            this.renderSkyHemisphere(bufferBuilder, -16.0F, true);
+            tesselator.end();
             GL11.glEndList();
         }
     }
 
     private void renderLightSky() {
-        Tesselator var1 = Tesselator.getInstance();
-        BufferBuilder var2 = var1.getBuffer();
+        Tesselator tesselator = Tesselator.getInstance();
+        BufferBuilder bufferBuilder = tesselator.getBuffer();
         if (this.lightSkyBuffer != null) {
             this.lightSkyBuffer.delete();
         }
@@ -273,44 +271,44 @@ public class WorldRenderer implements WorldEventListener, ResourceReloadListener
 
         if (this.useVbo) {
             this.lightSkyBuffer = new VertexBuffer(this.skyVertexFormat);
-            this.renderSkyHemisphere(var2, 16.0F, false);
-            var2.end();
-            var2.clear();
-            this.lightSkyBuffer.upload(var2.getBuffer());
+            this.renderSkyHemisphere(bufferBuilder, 16.0F, false);
+            bufferBuilder.end();
+            bufferBuilder.clear();
+            this.lightSkyBuffer.upload(bufferBuilder.getBuffer());
         } else {
             this.lightSkyGlList = MemoryTracker.getLists(1);
             GL11.glNewList(this.lightSkyGlList, 4864);
-            this.renderSkyHemisphere(var2, 16.0F, false);
-            var1.end();
+            this.renderSkyHemisphere(bufferBuilder, 16.0F, false);
+            tesselator.end();
             GL11.glEndList();
         }
     }
 
-    private void renderSkyHemisphere(BufferBuilder var1, float var2, boolean var3) {
-        byte var4 = 64;
-        byte var5 = 6;
-        var1.begin();
+    private void renderSkyHemisphere(BufferBuilder bufferBuilder, float f, boolean bl) {
+        int i = 64;
+        int j = 6;
+        bufferBuilder.begin(7, DefaultVertexFormat.POSITION);
 
-        for (short var6 = -384; var6 <= 384; var6 += 64) {
-            for (short var7 = -384; var7 <= 384; var7 += 64) {
-                float var8 = var6;
-                float var9 = var6 + 64;
-                if (var3) {
-                    var9 = var6;
-                    var8 = var6 + 64;
+        for (int k = -384; k <= 384; k += 64) {
+            for (int l = -384; l <= 384; l += 64) {
+                float g = k;
+                float h = k + 64;
+                if (bl) {
+                    h = k;
+                    g = k + 64;
                 }
 
-                var1.vertex(var8, var2, var7);
-                var1.vertex(var9, var2, var7);
-                var1.vertex(var9, var2, var7 + 64);
-                var1.vertex(var8, var2, var7 + 64);
+                bufferBuilder.vertex(g, f, l).nextVertex();
+                bufferBuilder.vertex(h, f, l).nextVertex();
+                bufferBuilder.vertex(h, f, l + 64).nextVertex();
+                bufferBuilder.vertex(g, f, l + 64).nextVertex();
             }
         }
     }
 
     private void renderStars() {
-        Tesselator var1 = Tesselator.getInstance();
-        BufferBuilder var2 = var1.getBuffer();
+        Tesselator tesselator = Tesselator.getInstance();
+        BufferBuilder bufferBuilder = tesselator.getBuffer();
         if (this.starsBuffer != null) {
             this.starsBuffer.delete();
         }
@@ -322,69 +320,69 @@ public class WorldRenderer implements WorldEventListener, ResourceReloadListener
 
         if (this.useVbo) {
             this.starsBuffer = new VertexBuffer(this.skyVertexFormat);
-            this.renderStars(var2);
-            var2.end();
-            var2.clear();
-            this.starsBuffer.upload(var2.getBuffer());
+            this.renderStars(bufferBuilder);
+            bufferBuilder.end();
+            bufferBuilder.clear();
+            this.starsBuffer.upload(bufferBuilder.getBuffer());
         } else {
             this.starsGlList = MemoryTracker.getLists(1);
             GlStateManager.pushMatrix();
             GL11.glNewList(this.starsGlList, 4864);
-            this.renderStars(var2);
-            var1.end();
+            this.renderStars(bufferBuilder);
+            tesselator.end();
             GL11.glEndList();
             GlStateManager.popMatrix();
         }
     }
 
-    private void renderStars(BufferBuilder var1) {
-        Random var2 = new Random(10842L);
-        var1.begin();
+    private void renderStars(BufferBuilder bufferBuilder) {
+        Random random = new Random(10842L);
+        bufferBuilder.begin(7, DefaultVertexFormat.POSITION);
 
-        for (int var3 = 0; var3 < 1500; var3++) {
-            double var4 = var2.nextFloat() * 2.0F - 1.0F;
-            double var6 = var2.nextFloat() * 2.0F - 1.0F;
-            double var8 = var2.nextFloat() * 2.0F - 1.0F;
-            double var10 = 0.15F + var2.nextFloat() * 0.1F;
-            double var12 = var4 * var4 + var6 * var6 + var8 * var8;
-            if (var12 < 1.0 && var12 > 0.01) {
-                var12 = 1.0 / Math.sqrt(var12);
-                var4 *= var12;
-                var6 *= var12;
-                var8 *= var12;
-                double var14 = var4 * 100.0;
-                double var16 = var6 * 100.0;
-                double var18 = var8 * 100.0;
-                double var20 = Math.atan2(var4, var8);
-                double var22 = Math.sin(var20);
-                double var24 = Math.cos(var20);
-                double var26 = Math.atan2(Math.sqrt(var4 * var4 + var8 * var8), var6);
-                double var28 = Math.sin(var26);
-                double var30 = Math.cos(var26);
-                double var32 = var2.nextDouble() * Math.PI * 2.0;
-                double var34 = Math.sin(var32);
-                double var36 = Math.cos(var32);
+        for (int i = 0; i < 1500; i++) {
+            double d = random.nextFloat() * 2.0F - 1.0F;
+            double e = random.nextFloat() * 2.0F - 1.0F;
+            double f = random.nextFloat() * 2.0F - 1.0F;
+            double g = 0.15F + random.nextFloat() * 0.1F;
+            double h = d * d + e * e + f * f;
+            if (h < 1.0 && h > 0.01) {
+                h = 1.0 / Math.sqrt(h);
+                d *= h;
+                e *= h;
+                f *= h;
+                double j = d * 100.0;
+                double k = e * 100.0;
+                double l = f * 100.0;
+                double m = Math.atan2(d, f);
+                double n = Math.sin(m);
+                double o = Math.cos(m);
+                double p = Math.atan2(Math.sqrt(d * d + f * f), e);
+                double q = Math.sin(p);
+                double r = Math.cos(p);
+                double s = random.nextDouble() * Math.PI * 2.0;
+                double t = Math.sin(s);
+                double u = Math.cos(s);
 
-                for (int var38 = 0; var38 < 4; var38++) {
-                    double var39 = 0.0;
-                    double var41 = ((var38 & 2) - 1) * var10;
-                    double var43 = ((var38 + 1 & 2) - 1) * var10;
-                    double var45 = 0.0;
-                    double var47 = var41 * var36 - var43 * var34;
-                    double var49 = var43 * var36 + var41 * var34;
-                    double var51 = var49;
-                    double var53 = var47 * var28 + 0.0 * var30;
-                    double var55 = 0.0 * var28 - var47 * var30;
-                    double var57 = var55 * var22 - var51 * var24;
-                    double var59 = var53;
-                    double var61 = var51 * var22 + var55 * var24;
-                    var1.vertex(var14 + var57, var16 + var59, var18 + var61);
+                for (int v = 0; v < 4; v++) {
+                    double w = 0.0;
+                    double x = ((v & 2) - 1) * g;
+                    double y = ((v + 1 & 2) - 1) * g;
+                    double z = 0.0;
+                    double ab = x * u - y * t;
+                    double bb = y * u + x * t;
+                    double cb = bb;
+                    double db = ab * q + 0.0 * r;
+                    double eb = 0.0 * q - ab * r;
+                    double fb = eb * n - cb * o;
+                    double gb = db;
+                    double hb = cb * n + eb * o;
+                    bufferBuilder.vertex(j + fb, k + gb, l + hb).nextVertex();
                 }
             }
         }
     }
 
-    public void setWorld(ClientWorld var1) {
+    public void setWorld(ClientWorld clientWorld) {
         if (this.world != null) {
             this.world.removeEventListener(this);
         }
@@ -395,10 +393,10 @@ public class WorldRenderer implements WorldEventListener, ResourceReloadListener
         this.prevCameraChunkX = Integer.MIN_VALUE;
         this.prevCameraChunkY = Integer.MIN_VALUE;
         this.prevCameraChunkZ = Integer.MIN_VALUE;
-        this.entityRenderDispatcher.setWorld(var1);
-        this.world = var1;
-        if (var1 != null) {
-            var1.addEventListener(this);
+        this.entityRenderDispatcher.setWorld(clientWorld);
+        this.world = clientWorld;
+        if (clientWorld != null) {
+            clientWorld.addEventListener(this);
             this.reload();
         }
     }
@@ -409,17 +407,17 @@ public class WorldRenderer implements WorldEventListener, ResourceReloadListener
             Blocks.LEAVES.setCulling(this.minecraft.options.fancyGraphics);
             Blocks.LEAVES2.setCulling(this.minecraft.options.fancyGraphics);
             this.lastViewDistance = this.minecraft.options.viewDistance;
-            boolean var1 = this.useVbo;
+            boolean bl = this.useVbo;
             this.useVbo = GLX.useVbo();
-            if (var1 && !this.useVbo) {
+            if (bl && !this.useVbo) {
                 this.chunkList = new GlListRenderChunkList();
                 this.chunkFactory = new GlListRenderChunkFactory();
-            } else if (!var1 && this.useVbo) {
+            } else if (!bl && this.useVbo) {
                 this.chunkList = new VboRenderChunkList();
                 this.chunkFactory = new VboRenderChunkFactory();
             }
 
-            if (var1 != this.useVbo) {
+            if (bl != this.useVbo) {
                 this.renderStars();
                 this.renderLightSky();
                 this.renderDarkSky();
@@ -436,9 +434,9 @@ public class WorldRenderer implements WorldEventListener, ResourceReloadListener
 
             this.chunkStorage = new RenderChunkStorage(this.world, this.minecraft.options.viewDistance, this, this.chunkFactory);
             if (this.world != null) {
-                Entity var5 = this.minecraft.getCamera();
-                if (var5 != null) {
-                    this.chunkStorage.updateCameraPos(var5.x, var5.z);
+                Entity entity = this.minecraft.getCamera();
+                if (entity != null) {
+                    this.chunkStorage.updateCameraPos(entity.x, entity.z);
                 }
             }
 
@@ -451,47 +449,47 @@ public class WorldRenderer implements WorldEventListener, ResourceReloadListener
         this.chunkRenderDispatcher.runTasks();
     }
 
-    public void onResolutionChanged(int var1, int var2) {
+    public void onResolutionChanged(int i, int j) {
         if (GLX.usePostProcess) {
             if (this.entityOutline != null) {
-                this.entityOutline.resize(var1, var2);
+                this.entityOutline.resize(i, j);
             }
         }
     }
 
-    public void renderEntities(Entity var1, Culler var2, float var3) {
+    public void renderEntities(Entity entity, Culler culler, float f) {
         if (this.entityRenderCooldown > 0) {
             this.entityRenderCooldown--;
         } else {
-            double var4 = var1.lastX + (var1.x - var1.lastX) * var3;
-            double var6 = var1.lastY + (var1.y - var1.lastY) * var3;
-            double var8 = var1.lastZ + (var1.z - var1.lastZ) * var3;
+            double d = entity.lastX + (entity.x - entity.lastX) * f;
+            double e = entity.lastY + (entity.y - entity.lastY) * f;
+            double g = entity.lastZ + (entity.z - entity.lastZ) * f;
             this.world.profiler.push("prepare");
             BlockEntityRenderDispatcher.INSTANCE
-                .prepare(this.world, this.minecraft.getTextureManager(), this.minecraft.textRenderer, this.minecraft.getCamera(), var3);
+                .prepare(this.world, this.minecraft.getTextureManager(), this.minecraft.textRenderer, this.minecraft.getCamera(), f);
             this.entityRenderDispatcher
-                .prepare(this.world, this.minecraft.textRenderer, this.minecraft.getCamera(), this.minecraft.targetEntity, this.minecraft.options, var3);
+                .prepare(this.world, this.minecraft.textRenderer, this.minecraft.getCamera(), this.minecraft.targetEntity, this.minecraft.options, f);
             this.entityCount = 0;
             this.renderedEntityCount = 0;
             this.culledEntityCount = 0;
-            Entity var10 = this.minecraft.getCamera();
-            double var11 = var10.prevX + (var10.x - var10.prevX) * var3;
-            double var13 = var10.prevY + (var10.y - var10.prevY) * var3;
-            double var15 = var10.prevZ + (var10.z - var10.prevZ) * var3;
-            BlockEntityRenderDispatcher.offsetX = var11;
-            BlockEntityRenderDispatcher.offsetY = var13;
-            BlockEntityRenderDispatcher.offsetZ = var15;
-            this.entityRenderDispatcher.setCameraPos(var11, var13, var15);
+            Entity entity2 = this.minecraft.getCamera();
+            double h = entity2.prevX + (entity2.x - entity2.prevX) * f;
+            double i = entity2.prevY + (entity2.y - entity2.prevY) * f;
+            double j = entity2.prevZ + (entity2.z - entity2.prevZ) * f;
+            BlockEntityRenderDispatcher.offsetX = h;
+            BlockEntityRenderDispatcher.offsetY = i;
+            BlockEntityRenderDispatcher.offsetZ = j;
+            this.entityRenderDispatcher.setCameraPos(h, i, j);
             this.minecraft.gameRenderer.enableLightMap();
             this.world.profiler.swap("global");
-            List var17 = this.world.getEntities();
-            this.entityCount = var17.size();
+            List<Entity> list = this.world.getEntities();
+            this.entityCount = list.size();
 
-            for (int var18 = 0; var18 < this.world.globalEntities.size(); var18++) {
-                Entity var19 = (Entity)this.world.globalEntities.get(var18);
+            for (int k = 0; k < this.world.globalEntities.size(); k++) {
+                Entity entity3 = this.world.globalEntities.get(k);
                 this.renderedEntityCount++;
-                if (var19.shouldRender(var4, var6, var8)) {
-                    this.entityRenderDispatcher.render(var19, var3);
+                if (entity3.shouldRender(d, e, g)) {
+                    this.entityRenderDispatcher.render(entity3, f);
                 }
             }
 
@@ -504,21 +502,21 @@ public class WorldRenderer implements WorldEventListener, ResourceReloadListener
                 Lighting.turnOff();
                 this.entityRenderDispatcher.setSolidRender(true);
 
-                for (int var28 = 0; var28 < var17.size(); var28++) {
-                    Entity var33 = (Entity)var17.get(var28);
-                    boolean var20 = this.minecraft.getCamera() instanceof LivingEntity && ((LivingEntity)this.minecraft.getCamera()).isSleeping();
-                    boolean var21 = var33.shouldRender(var4, var6, var8)
-                        && (var33.ignoreCameraFrustum || var2.isVisible(var33.getShape()) || var33.rider == this.minecraft.player)
-                        && var33 instanceof PlayerEntity;
-                    if ((var33 != this.minecraft.getCamera() || this.minecraft.options.perspective != 0 || var20) && var21) {
-                        this.entityRenderDispatcher.render(var33, var3);
+                for (int l = 0; l < list.size(); l++) {
+                    Entity entity4 = list.get(l);
+                    boolean bl = this.minecraft.getCamera() instanceof LivingEntity && ((LivingEntity)this.minecraft.getCamera()).isSleeping();
+                    boolean bl2 = entity4.shouldRender(d, e, g)
+                        && (entity4.ignoreCameraFrustum || culler.isVisible(entity4.getShape()) || entity4.rider == this.minecraft.player)
+                        && entity4 instanceof PlayerEntity;
+                    if ((entity4 != this.minecraft.getCamera() || this.minecraft.options.perspective != 0 || bl) && bl2) {
+                        this.entityRenderDispatcher.render(entity4, f);
                     }
                 }
 
                 this.entityRenderDispatcher.setSolidRender(false);
                 Lighting.turnOn();
                 GlStateManager.depthMask(false);
-                this.entityOutline.process(var3);
+                this.entityOutline.process(f);
                 GlStateManager.enableLighting();
                 GlStateManager.depthMask(true);
                 this.minecraft.getRenderTarget().bindWrite(false);
@@ -532,27 +530,25 @@ public class WorldRenderer implements WorldEventListener, ResourceReloadListener
 
             this.world.profiler.swap("entities");
 
-            for (WorldRenderer__RenderChunkInfo var34 : this.compiledChunks) {
-                WorldChunk var38 = this.world.getChunk(var34.chunk.getOrigin());
-                TypeInstanceMultiMap var42 = var38.getEntities()[var34.chunk.getOrigin().getY() / 16];
-                if (!var42.isEmpty()) {
-                    for (Entity var23 : var42) {
-                        boolean var24 = this.entityRenderDispatcher.shouldRender(var23, var2, var4, var6, var8) || var23.rider == this.minecraft.player;
-                        if (var24) {
-                            boolean var25 = this.minecraft.getCamera() instanceof LivingEntity
-                                ? ((LivingEntity)this.minecraft.getCamera()).isSleeping()
-                                : false;
-                            if (var23 == this.minecraft.getCamera() && this.minecraft.options.perspective == 0 && !var25
-                                || var23.y >= 0.0 && var23.y < 256.0 && !this.world.isChunkLoaded(new BlockPos(var23))) {
+            for (WorldRenderer.RenderChunkInfo renderChunkInfo : this.compiledChunks) {
+                WorldChunk worldChunk = this.world.getChunk(renderChunkInfo.chunk.getOrigin());
+                TypeInstanceMultiMap<Entity> typeInstanceMultiMap = worldChunk.getEntities()[renderChunkInfo.chunk.getOrigin().getY() / 16];
+                if (!typeInstanceMultiMap.isEmpty()) {
+                    for (Entity entity5 : typeInstanceMultiMap) {
+                        boolean bl3 = this.entityRenderDispatcher.shouldRender(entity5, culler, d, e, g) || entity5.rider == this.minecraft.player;
+                        if (bl3) {
+                            boolean bl4 = this.minecraft.getCamera() instanceof LivingEntity ? ((LivingEntity)this.minecraft.getCamera()).isSleeping() : false;
+                            if (entity5 == this.minecraft.getCamera() && this.minecraft.options.perspective == 0 && !bl4
+                                || entity5.y >= 0.0 && entity5.y < 256.0 && !this.world.isChunkLoaded(new BlockPos(entity5))) {
                                 continue;
                             }
 
                             this.renderedEntityCount++;
-                            this.entityRenderDispatcher.render(var23, var3);
+                            this.entityRenderDispatcher.render(entity5, f);
                         }
 
-                        if (!var24 && var23 instanceof WitherSkullEntity) {
-                            this.minecraft.getEntityRenderDispatcher().renderNameTag(var23, var3);
+                        if (!bl3 && entity5 instanceof WitherSkullEntity) {
+                            this.minecraft.getEntityRenderDispatcher().renderNameTag(entity5, f);
                         }
                     }
                 }
@@ -561,41 +557,41 @@ public class WorldRenderer implements WorldEventListener, ResourceReloadListener
             this.world.profiler.swap("blockentities");
             Lighting.turnOn();
 
-            for (WorldRenderer__RenderChunkInfo var35 : this.compiledChunks) {
-                List var39 = var35.chunk.getCompiledChunk().getRenderableBlockEntities();
-                if (!var39.isEmpty()) {
-                    for (BlockEntity var45 : var39) {
-                        BlockEntityRenderDispatcher.INSTANCE.render(var45, var3, -1);
+            for (WorldRenderer.RenderChunkInfo renderChunkInfo2 : this.compiledChunks) {
+                List<BlockEntity> list2 = renderChunkInfo2.chunk.getCompiledChunk().getRenderableBlockEntities();
+                if (!list2.isEmpty()) {
+                    for (BlockEntity blockEntity : list2) {
+                        BlockEntityRenderDispatcher.INSTANCE.render(blockEntity, f, -1);
                     }
                 }
             }
 
             synchronized (this.globalBlockEntities) {
-                for (BlockEntity var40 : this.globalBlockEntities) {
-                    BlockEntityRenderDispatcher.INSTANCE.render(var40, var3, -1);
+                for (BlockEntity blockEntity2 : this.globalBlockEntities) {
+                    BlockEntityRenderDispatcher.INSTANCE.render(blockEntity2, f, -1);
                 }
             }
 
             this.setupMiningProgressState();
 
-            for (BlockMiningProgress var37 : this.miningProgress.values()) {
-                BlockPos var41 = var37.getPos();
-                BlockEntity var44 = this.world.getBlockEntity(var41);
-                if (var44 instanceof ChestBlockEntity) {
-                    ChestBlockEntity var46 = (ChestBlockEntity)var44;
-                    if (var46.westNeighbor != null) {
-                        var41 = var41.offset(Direction.WEST);
-                        var44 = this.world.getBlockEntity(var41);
-                    } else if (var46.northNeighbor != null) {
-                        var41 = var41.offset(Direction.NORTH);
-                        var44 = this.world.getBlockEntity(var41);
+            for (BlockMiningProgress blockMiningProgress : this.miningProgress.values()) {
+                BlockPos blockPos = blockMiningProgress.getPos();
+                BlockEntity blockEntity3 = this.world.getBlockEntity(blockPos);
+                if (blockEntity3 instanceof ChestBlockEntity) {
+                    ChestBlockEntity chestBlockEntity = (ChestBlockEntity)blockEntity3;
+                    if (chestBlockEntity.westNeighbor != null) {
+                        blockPos = blockPos.offset(Direction.WEST);
+                        blockEntity3 = this.world.getBlockEntity(blockPos);
+                    } else if (chestBlockEntity.northNeighbor != null) {
+                        blockPos = blockPos.offset(Direction.NORTH);
+                        blockEntity3 = this.world.getBlockEntity(blockPos);
                     }
                 }
 
-                Block var47 = this.world.getBlockState(var41).getBlock();
-                if (var44 != null
-                    && (var47 instanceof ChestBlock || var47 instanceof EnderChestBlock || var47 instanceof SignBlock || var47 instanceof SkullBlock)) {
-                    BlockEntityRenderDispatcher.INSTANCE.render(var44, var3, var37.getProgress());
+                Block block = this.world.getBlockState(blockPos).getBlock();
+                if (blockEntity3 != null
+                    && (block instanceof ChestBlock || block instanceof EnderChestBlock || block instanceof SignBlock || block instanceof SkullBlock)) {
+                    BlockEntityRenderDispatcher.INSTANCE.render(blockEntity3, f, blockMiningProgress.getProgress());
                 }
             }
 
@@ -606,18 +602,18 @@ public class WorldRenderer implements WorldEventListener, ResourceReloadListener
     }
 
     public String getChunkDebugInfo() {
-        int var1 = this.chunkStorage.chunks.length;
-        int var2 = 0;
+        int i = this.chunkStorage.chunks.length;
+        int j = 0;
 
-        for (WorldRenderer__RenderChunkInfo var4 : this.compiledChunks) {
-            CompiledChunk var5 = var4.chunk.compiled;
-            if (var5 != CompiledChunk.UNCOMPILED && !var5.isEmpty()) {
-                var2++;
+        for (WorldRenderer.RenderChunkInfo renderChunkInfo : this.compiledChunks) {
+            CompiledChunk compiledChunk = renderChunkInfo.chunk.compiled;
+            if (compiledChunk != CompiledChunk.UNCOMPILED && !compiledChunk.isEmpty()) {
+                j++;
             }
         }
 
         return String.format(
-            "C: %d/%d %sD: %d, %s", var2, var1, this.minecraft.smartCull ? "(s) " : "", this.lastViewDistance, this.chunkRenderDispatcher.getChunkDebugInfo()
+            "C: %d/%d %sD: %d, %s", j, i, this.minecraft.smartCull ? "(s) " : "", this.lastViewDistance, this.chunkRenderDispatcher.getChunkDebugInfo()
         );
     }
 
@@ -632,198 +628,198 @@ public class WorldRenderer implements WorldEventListener, ResourceReloadListener
             + (this.entityCount - this.culledEntityCount - this.renderedEntityCount);
     }
 
-    public void setupRender(Entity var1, double var2, Culler var4, int var5, boolean var6) {
+    public void setupRender(Entity entity, double d, Culler culler, int i, boolean bl) {
         if (this.minecraft.options.viewDistance != this.lastViewDistance) {
             this.reload();
         }
 
         this.world.profiler.push("camera");
-        double var7 = var1.x - this.prevCameraX;
-        double var9 = var1.y - this.prevCameraY;
-        double var11 = var1.z - this.prevCameraZ;
-        if (this.prevCameraChunkX != var1.chunkX
-            || this.prevCameraChunkY != var1.chunkY
-            || this.prevCameraChunkZ != var1.chunkZ
-            || var7 * var7 + var9 * var9 + var11 * var11 > 16.0) {
-            this.prevCameraX = var1.x;
-            this.prevCameraY = var1.y;
-            this.prevCameraZ = var1.z;
-            this.prevCameraChunkX = var1.chunkX;
-            this.prevCameraChunkY = var1.chunkY;
-            this.prevCameraChunkZ = var1.chunkZ;
-            this.chunkStorage.updateCameraPos(var1.x, var1.z);
+        double e = entity.x - this.prevCameraX;
+        double f = entity.y - this.prevCameraY;
+        double g = entity.z - this.prevCameraZ;
+        if (this.prevCameraChunkX != entity.chunkX
+            || this.prevCameraChunkY != entity.chunkY
+            || this.prevCameraChunkZ != entity.chunkZ
+            || e * e + f * f + g * g > 16.0) {
+            this.prevCameraX = entity.x;
+            this.prevCameraY = entity.y;
+            this.prevCameraZ = entity.z;
+            this.prevCameraChunkX = entity.chunkX;
+            this.prevCameraChunkY = entity.chunkY;
+            this.prevCameraChunkZ = entity.chunkZ;
+            this.chunkStorage.updateCameraPos(entity.x, entity.z);
         }
 
         this.world.profiler.swap("renderlistcamera");
-        double var13 = var1.prevX + (var1.x - var1.prevX) * var2;
-        double var15 = var1.prevY + (var1.y - var1.prevY) * var2;
-        double var17 = var1.prevZ + (var1.z - var1.prevZ) * var2;
-        this.chunkList.setCameraPos(var13, var15, var17);
+        double h = entity.prevX + (entity.x - entity.prevX) * d;
+        double j = entity.prevY + (entity.y - entity.prevY) * d;
+        double k = entity.prevZ + (entity.z - entity.prevZ) * d;
+        this.chunkList.setCameraPos(h, j, k);
         this.world.profiler.swap("cull");
         if (this.capturedFrustum != null) {
-            FrustumCuller var19 = new FrustumCuller(this.capturedFrustum);
-            var19.prepare(this.frustumPos.x, this.frustumPos.y, this.frustumPos.z);
-            var4 = var19;
+            FrustumCuller frustumCuller = new FrustumCuller(this.capturedFrustum);
+            frustumCuller.prepare(this.frustumPos.x, this.frustumPos.y, this.frustumPos.z);
+            culler = frustumCuller;
         }
 
         this.minecraft.profiler.swap("culling");
-        BlockPos var35 = new BlockPos(var13, var15 + var1.getEyeHeight(), var17);
-        RenderChunk var20 = this.chunkStorage.getChunk(var35);
-        BlockPos var21 = new BlockPos(MathHelper.floor(var13 / 16.0) * 16, MathHelper.floor(var15 / 16.0) * 16, MathHelper.floor(var17 / 16.0) * 16);
+        BlockPos blockPos = new BlockPos(h, j + entity.getEyeHeight(), k);
+        RenderChunk renderChunk = this.chunkStorage.getChunk(blockPos);
+        BlockPos blockPos2 = new BlockPos(MathHelper.floor(h / 16.0) * 16, MathHelper.floor(j / 16.0) * 16, MathHelper.floor(k / 16.0) * 16);
         this.viewChanged = this.viewChanged
             || !this.dirtyChunks.isEmpty()
-            || var1.x != this.cameraX
-            || var1.y != this.cameraY
-            || var1.z != this.cameraZ
-            || var1.pitch != this.cameraPitch
-            || var1.yaw != this.cameraYaw;
-        this.cameraX = var1.x;
-        this.cameraY = var1.y;
-        this.cameraZ = var1.z;
-        this.cameraPitch = var1.pitch;
-        this.cameraYaw = var1.yaw;
-        boolean var22 = this.capturedFrustum != null;
-        if (!var22 && this.viewChanged) {
+            || entity.x != this.cameraX
+            || entity.y != this.cameraY
+            || entity.z != this.cameraZ
+            || entity.pitch != this.cameraPitch
+            || entity.yaw != this.cameraYaw;
+        this.cameraX = entity.x;
+        this.cameraY = entity.y;
+        this.cameraZ = entity.z;
+        this.cameraPitch = entity.pitch;
+        this.cameraYaw = entity.yaw;
+        boolean bl2 = this.capturedFrustum != null;
+        if (!bl2 && this.viewChanged) {
             this.viewChanged = false;
             this.compiledChunks = Lists.newArrayList();
-            LinkedList var23 = Lists.newLinkedList();
-            boolean var24 = this.minecraft.smartCull;
-            if (var20 != null) {
-                boolean var38 = false;
-                WorldRenderer__RenderChunkInfo var41 = new WorldRenderer__RenderChunkInfo(this, var20, null, 0, null);
-                Set var44 = this.getOpenChunkFaces(var35);
-                if (!var44.isEmpty() && var44.size() == 1) {
-                    Vector3f var46 = this.getLookVector(var1, var2);
-                    Direction var29 = Direction.getNearest(var46.x, var46.y, var46.z).getOpposite();
-                    var44.remove(var29);
+            Queue<WorldRenderer.RenderChunkInfo> queue = Lists.newLinkedList();
+            boolean bl3 = this.minecraft.smartCull;
+            if (renderChunk != null) {
+                boolean bl4 = false;
+                WorldRenderer.RenderChunkInfo renderChunkInfo = new WorldRenderer.RenderChunkInfo(renderChunk, null, 0);
+                Set<Direction> set = this.getOpenChunkFaces(blockPos);
+                if (!set.isEmpty() && set.size() == 1) {
+                    Vector3f vector3f = this.getLookVector(entity, d);
+                    Direction direction = Direction.getNearest(vector3f.x, vector3f.y, vector3f.z).getOpposite();
+                    set.remove(direction);
                 }
 
-                if (var44.isEmpty()) {
-                    var38 = true;
+                if (set.isEmpty()) {
+                    bl4 = true;
                 }
 
-                if (var38 && !var6) {
-                    this.compiledChunks.add(var41);
+                if (bl4 && !bl) {
+                    this.compiledChunks.add(renderChunkInfo);
                 } else {
-                    if (var6 && this.world.getBlockState(var35).getBlock().isSolidRender()) {
-                        var24 = false;
+                    if (bl && this.world.getBlockState(blockPos).getBlock().isSolidRender()) {
+                        bl3 = false;
                     }
 
-                    var20.setFrame(var5);
-                    var23.add(var41);
+                    renderChunk.setFrame(i);
+                    queue.add(renderChunkInfo);
                 }
             } else {
-                int var25 = var35.getY() > 0 ? 248 : 8;
+                int l = blockPos.getY() > 0 ? 248 : 8;
 
-                for (int var26 = -this.lastViewDistance; var26 <= this.lastViewDistance; var26++) {
-                    for (int var27 = -this.lastViewDistance; var27 <= this.lastViewDistance; var27++) {
-                        RenderChunk var28 = this.chunkStorage.getChunk(new BlockPos((var26 << 4) + 8, var25, (var27 << 4) + 8));
-                        if (var28 != null && var4.isVisible(var28.bounds)) {
-                            var28.setFrame(var5);
-                            var23.add(new WorldRenderer__RenderChunkInfo(this, var28, null, 0, null));
+                for (int m = -this.lastViewDistance; m <= this.lastViewDistance; m++) {
+                    for (int n = -this.lastViewDistance; n <= this.lastViewDistance; n++) {
+                        RenderChunk renderChunk2 = this.chunkStorage.getChunk(new BlockPos((m << 4) + 8, l, (n << 4) + 8));
+                        if (renderChunk2 != null && culler.isVisible(renderChunk2.bounds)) {
+                            renderChunk2.setFrame(i);
+                            queue.add(new WorldRenderer.RenderChunkInfo(renderChunk2, null, 0));
                         }
                     }
                 }
             }
 
-            while (!var23.isEmpty()) {
-                WorldRenderer__RenderChunkInfo var39 = (WorldRenderer__RenderChunkInfo)var23.poll();
-                RenderChunk var42 = var39.chunk;
-                Direction var45 = var39.sourceDir;
-                BlockPos var47 = var42.getOrigin();
-                this.compiledChunks.add(var39);
+            while (!queue.isEmpty()) {
+                WorldRenderer.RenderChunkInfo renderChunkInfo2 = queue.poll();
+                RenderChunk renderChunk3 = renderChunkInfo2.chunk;
+                Direction direction2 = renderChunkInfo2.sourceDir;
+                BlockPos blockPos3 = renderChunk3.getOrigin();
+                this.compiledChunks.add(renderChunkInfo2);
 
-                for (Direction var32 : Direction.values()) {
-                    RenderChunk var33 = this.getNeighborChunk(var35, var42, var32);
-                    if ((!var24 || !var39.culling.contains(var32.getOpposite()))
-                        && (!var24 || var45 == null || var42.getCompiledChunk().isVisible(var45.getOpposite(), var32))
-                        && var33 != null
-                        && var33.setFrame(var5)
-                        && var4.isVisible(var33.bounds)) {
-                        WorldRenderer__RenderChunkInfo var34 = new WorldRenderer__RenderChunkInfo(this, var33, var32, var39.step + 1, null);
-                        var34.culling.addAll(var39.culling);
-                        var34.culling.add(var32);
-                        var23.add(var34);
+                for (Direction direction3 : Direction.values()) {
+                    RenderChunk renderChunk4 = this.getNeighborChunk(blockPos2, renderChunk3, direction3);
+                    if ((!bl3 || !renderChunkInfo2.culling.contains(direction3.getOpposite()))
+                        && (!bl3 || direction2 == null || renderChunk3.getCompiledChunk().isVisible(direction2.getOpposite(), direction3))
+                        && renderChunk4 != null
+                        && renderChunk4.setFrame(i)
+                        && culler.isVisible(renderChunk4.bounds)) {
+                        WorldRenderer.RenderChunkInfo renderChunkInfo3 = new WorldRenderer.RenderChunkInfo(renderChunk4, direction3, renderChunkInfo2.step + 1);
+                        renderChunkInfo3.culling.addAll(renderChunkInfo2.culling);
+                        renderChunkInfo3.culling.add(direction3);
+                        queue.add(renderChunkInfo3);
                     }
                 }
             }
         }
 
         if (this.captureFrustum) {
-            this.captureFrustum(var13, var15, var17);
+            this.captureFrustum(h, j, k);
             this.captureFrustum = false;
         }
 
         this.chunkRenderDispatcher.clear();
-        Set var36 = this.dirtyChunks;
+        Set<RenderChunk> set2 = this.dirtyChunks;
         this.dirtyChunks = Sets.newLinkedHashSet();
 
-        for (WorldRenderer__RenderChunkInfo var40 : this.compiledChunks) {
-            RenderChunk var43 = var40.chunk;
-            if (var43.isDirty() || var36.contains(var43)) {
+        for (WorldRenderer.RenderChunkInfo renderChunkInfo4 : this.compiledChunks) {
+            RenderChunk renderChunk5 = renderChunkInfo4.chunk;
+            if (renderChunk5.isDirty() || set2.contains(renderChunk5)) {
                 this.viewChanged = true;
-                if (this.isNear(var21, var40.chunk)) {
+                if (this.isNear(blockPos2, renderChunkInfo4.chunk)) {
                     this.minecraft.profiler.push("build near");
-                    this.chunkRenderDispatcher.rebuildSync(var43);
-                    var43.setDirty(false);
+                    this.chunkRenderDispatcher.rebuildSync(renderChunk5);
+                    renderChunk5.setDirty(false);
                     this.minecraft.profiler.pop();
                 } else {
-                    this.dirtyChunks.add(var43);
+                    this.dirtyChunks.add(renderChunk5);
                 }
             }
         }
 
-        this.dirtyChunks.addAll(var36);
+        this.dirtyChunks.addAll(set2);
         this.minecraft.profiler.pop();
     }
 
-    private boolean isNear(BlockPos var1, RenderChunk var2) {
-        BlockPos var3 = var2.getOrigin();
-        if (MathHelper.abs(var1.getX() - var3.getX()) > 16) {
+    private boolean isNear(BlockPos blockPos, RenderChunk renderChunk) {
+        BlockPos blockPos2 = renderChunk.getOrigin();
+        if (MathHelper.abs(blockPos.getX() - blockPos2.getX()) > 16) {
             return false;
         } else {
-            return MathHelper.abs(var1.getY() - var3.getY()) > 16 ? false : MathHelper.abs(var1.getZ() - var3.getZ()) <= 16;
+            return MathHelper.abs(blockPos.getY() - blockPos2.getY()) > 16 ? false : MathHelper.abs(blockPos.getZ() - blockPos2.getZ()) <= 16;
         }
     }
 
-    private Set getOpenChunkFaces(BlockPos var1) {
-        ChunkOcclusionGraph var2 = new ChunkOcclusionGraph();
-        BlockPos var3 = new BlockPos(var1.getX() >> 4 << 4, var1.getY() >> 4 << 4, var1.getZ() >> 4 << 4);
-        WorldChunk var4 = this.world.getChunk(var3);
+    private Set<Direction> getOpenChunkFaces(BlockPos blockPos) {
+        ChunkOcclusionGraph chunkOcclusionGraph = new ChunkOcclusionGraph();
+        BlockPos blockPos2 = new BlockPos(blockPos.getX() >> 4 << 4, blockPos.getY() >> 4 << 4, blockPos.getZ() >> 4 << 4);
+        WorldChunk worldChunk = this.world.getChunk(blockPos2);
 
-        for (BlockPos__Mutable var6 : BlockPos.iterateRegionMutable(var3, var3.add(15, 15, 15))) {
-            if (var4.getBlock(var6).isSolidRender()) {
-                var2.close(var6);
+        for (BlockPos.Mutable mutable : BlockPos.iterateRegionMutable(blockPos2, blockPos2.add(15, 15, 15))) {
+            if (worldChunk.getBlock(mutable).isSolidRender()) {
+                chunkOcclusionGraph.close(mutable);
             }
         }
 
-        return var2.getFaces(var1);
+        return chunkOcclusionGraph.getFaces(blockPos);
     }
 
-    private RenderChunk getNeighborChunk(BlockPos var1, RenderChunk var2, Direction var3) {
-        BlockPos var4 = var2.getRelativeOrigin(var3);
-        if (MathHelper.abs(var1.getX() - var4.getX()) > this.lastViewDistance * 16) {
+    private RenderChunk getNeighborChunk(BlockPos blockPos, RenderChunk renderChunk, Direction direction) {
+        BlockPos blockPos2 = renderChunk.getRelativeOrigin(direction);
+        if (MathHelper.abs(blockPos.getX() - blockPos2.getX()) > this.lastViewDistance * 16) {
             return null;
-        } else if (var4.getY() < 0 || var4.getY() >= 256) {
+        } else if (blockPos2.getY() < 0 || blockPos2.getY() >= 256) {
             return null;
         } else {
-            return MathHelper.abs(var1.getZ() - var4.getZ()) > this.lastViewDistance * 16 ? null : this.chunkStorage.getChunk(var4);
+            return MathHelper.abs(blockPos.getZ() - blockPos2.getZ()) > this.lastViewDistance * 16 ? null : this.chunkStorage.getChunk(blockPos2);
         }
     }
 
-    private void captureFrustum(double var1, double var3, double var5) {
+    private void captureFrustum(double d, double e, double f) {
         this.capturedFrustum = new Frustum();
         ((Frustum)this.capturedFrustum).compute();
-        FrustumMatrix var7 = new FrustumMatrix(this.capturedFrustum.modelMatrix);
-        var7.transpose();
-        FrustumMatrix var8 = new FrustumMatrix(this.capturedFrustum.projectionMatrix);
-        var8.transpose();
-        FrustumMatrix var9 = new FrustumMatrix();
-        FrustumMatrix.mul(var8, var7, var9);
-        var9.invert();
-        this.frustumPos.x = var1;
-        this.frustumPos.y = var3;
-        this.frustumPos.z = var5;
+        FrustumMatrix frustumMatrix = new FrustumMatrix(this.capturedFrustum.modelMatrix);
+        frustumMatrix.transpose();
+        FrustumMatrix frustumMatrix2 = new FrustumMatrix(this.capturedFrustum.projectionMatrix);
+        frustumMatrix2.transpose();
+        FrustumMatrix frustumMatrix3 = new FrustumMatrix();
+        FrustumMatrix.mul(frustumMatrix2, frustumMatrix, frustumMatrix3);
+        frustumMatrix3.invert();
+        this.frustumPos.x = d;
+        this.frustumPos.y = e;
+        this.frustumPos.z = f;
         this.frustumPoints[0] = new Vector4f(-1.0F, -1.0F, -1.0F, 1.0F);
         this.frustumPoints[1] = new Vector4f(1.0F, -1.0F, -1.0F, 1.0F);
         this.frustumPoints[2] = new Vector4f(1.0F, 1.0F, -1.0F, 1.0F);
@@ -833,45 +829,45 @@ public class WorldRenderer implements WorldEventListener, ResourceReloadListener
         this.frustumPoints[6] = new Vector4f(1.0F, 1.0F, 1.0F, 1.0F);
         this.frustumPoints[7] = new Vector4f(-1.0F, 1.0F, 1.0F, 1.0F);
 
-        for (int var10 = 0; var10 < 8; var10++) {
-            FrustumMatrix.transform(var9, this.frustumPoints[var10], this.frustumPoints[var10]);
-            this.frustumPoints[var10].x = this.frustumPoints[var10].x / this.frustumPoints[var10].w;
-            this.frustumPoints[var10].y = this.frustumPoints[var10].y / this.frustumPoints[var10].w;
-            this.frustumPoints[var10].z = this.frustumPoints[var10].z / this.frustumPoints[var10].w;
-            this.frustumPoints[var10].w = 1.0F;
+        for (int i = 0; i < 8; i++) {
+            FrustumMatrix.transform(frustumMatrix3, this.frustumPoints[i], this.frustumPoints[i]);
+            this.frustumPoints[i].x = this.frustumPoints[i].x / this.frustumPoints[i].w;
+            this.frustumPoints[i].y = this.frustumPoints[i].y / this.frustumPoints[i].w;
+            this.frustumPoints[i].z = this.frustumPoints[i].z / this.frustumPoints[i].w;
+            this.frustumPoints[i].w = 1.0F;
         }
     }
 
-    protected Vector3f getLookVector(Entity var1, double var2) {
-        float var4 = (float)(var1.lastPitch + (var1.pitch - var1.lastPitch) * var2);
-        float var5 = (float)(var1.lastYaw + (var1.yaw - var1.lastYaw) * var2);
+    protected Vector3f getLookVector(Entity entity, double d) {
+        float f = (float)(entity.lastPitch + (entity.pitch - entity.lastPitch) * d);
+        float g = (float)(entity.lastYaw + (entity.yaw - entity.lastYaw) * d);
         if (Minecraft.getInstance().options.perspective == 2) {
-            var4 += 180.0F;
+            f += 180.0F;
         }
 
-        float var6 = MathHelper.cos(-var5 * (float) (Math.PI / 180.0) - (float) Math.PI);
-        float var7 = MathHelper.sin(-var5 * (float) (Math.PI / 180.0) - (float) Math.PI);
-        float var8 = -MathHelper.cos(-var4 * (float) (Math.PI / 180.0));
-        float var9 = MathHelper.sin(-var4 * (float) (Math.PI / 180.0));
-        return new Vector3f(var7 * var8, var9, var6 * var8);
+        float h = MathHelper.cos(-g * (float) (Math.PI / 180.0) - (float) Math.PI);
+        float i = MathHelper.sin(-g * (float) (Math.PI / 180.0) - (float) Math.PI);
+        float j = -MathHelper.cos(-f * (float) (Math.PI / 180.0));
+        float k = MathHelper.sin(-f * (float) (Math.PI / 180.0));
+        return new Vector3f(i * j, k, h * j);
     }
 
-    public int render(BlockLayer var1, double var2, int var4, Entity var5) {
+    public int render(BlockLayer blockLayer, double d, int i, Entity entity) {
         Lighting.turnOff();
-        if (var1 == BlockLayer.TRANSLUCENT) {
+        if (blockLayer == BlockLayer.TRANSLUCENT) {
             this.minecraft.profiler.push("translucent_sort");
-            double var6 = var5.x - this.lastCameraX;
-            double var8 = var5.y - this.lastCameraY;
-            double var10 = var5.z - this.lastCameraZ;
-            if (var6 * var6 + var8 * var8 + var10 * var10 > 1.0) {
-                this.lastCameraX = var5.x;
-                this.lastCameraY = var5.y;
-                this.lastCameraZ = var5.z;
-                int var12 = 0;
+            double e = entity.x - this.lastCameraX;
+            double f = entity.y - this.lastCameraY;
+            double g = entity.z - this.lastCameraZ;
+            if (e * e + f * f + g * g > 1.0) {
+                this.lastCameraX = entity.x;
+                this.lastCameraY = entity.y;
+                this.lastCameraZ = entity.z;
+                int j = 0;
 
-                for (WorldRenderer__RenderChunkInfo var14 : this.compiledChunks) {
-                    if (var14.chunk.compiled.hasLayer(var1) && var12++ < 15) {
-                        this.chunkRenderDispatcher.resortTransparency(var14.chunk);
+                for (WorldRenderer.RenderChunkInfo renderChunkInfo : this.compiledChunks) {
+                    if (renderChunkInfo.chunk.compiled.hasLayer(blockLayer) && j++ < 15) {
+                        this.chunkRenderDispatcher.resortTransparency(renderChunkInfo.chunk);
                     }
                 }
             }
@@ -880,27 +876,27 @@ public class WorldRenderer implements WorldEventListener, ResourceReloadListener
         }
 
         this.minecraft.profiler.push("filterempty");
-        int var15 = 0;
-        boolean var7 = var1 == BlockLayer.TRANSLUCENT;
-        int var16 = var7 ? this.compiledChunks.size() - 1 : 0;
-        int var9 = var7 ? -1 : this.compiledChunks.size();
-        int var17 = var7 ? -1 : 1;
+        int k = 0;
+        boolean bl = blockLayer == BlockLayer.TRANSLUCENT;
+        int l = bl ? this.compiledChunks.size() - 1 : 0;
+        int m = bl ? -1 : this.compiledChunks.size();
+        int n = bl ? -1 : 1;
 
-        for (int var11 = var16; var11 != var9; var11 += var17) {
-            RenderChunk var18 = ((WorldRenderer__RenderChunkInfo)this.compiledChunks.get(var11)).chunk;
-            if (!var18.getCompiledChunk().hasBlock(var1)) {
-                var15++;
-                this.chunkList.add(var18, var1);
+        for (int o = l; o != m; o += n) {
+            RenderChunk renderChunk = this.compiledChunks.get(o).chunk;
+            if (!renderChunk.getCompiledChunk().hasBlock(blockLayer)) {
+                k++;
+                this.chunkList.add(renderChunk, blockLayer);
             }
         }
 
-        this.minecraft.profiler.swap("render_" + var1);
-        this.renderLastChunks(var1);
+        this.minecraft.profiler.swap("render_" + blockLayer);
+        this.renderLastChunks(blockLayer);
         this.minecraft.profiler.pop();
-        return var15;
+        return k;
     }
 
-    private void renderLastChunks(BlockLayer var1) {
+    private void renderLastChunks(BlockLayer blockLayer) {
         this.minecraft.gameRenderer.enableLightMap();
         if (GLX.useVbo()) {
             GL11.glEnableClientState(32884);
@@ -912,17 +908,17 @@ public class WorldRenderer implements WorldEventListener, ResourceReloadListener
             GL11.glEnableClientState(32886);
         }
 
-        this.chunkList.render(var1);
+        this.chunkList.render(blockLayer);
         if (GLX.useVbo()) {
-            for (VertexFormatElement var4 : DefaultVertexFormat.BLOCK.getElements()) {
-                VertexFormatElement__Usage var5 = var4.getUsage();
-                int var6 = var4.getIndex();
-                switch (var5) {
+            for (VertexFormatElement vertexFormatElement : DefaultVertexFormat.BLOCK.getElements()) {
+                VertexFormatElement.Usage usage = vertexFormatElement.getUsage();
+                int i = vertexFormatElement.getIndex();
+                switch (usage) {
                     case POSITION:
                         GL11.glDisableClientState(32884);
                         break;
                     case UV:
-                        GLX.clientActiveTexture(GLX.GL_TEXTURE0 + var6);
+                        GLX.clientActiveTexture(GLX.GL_TEXTURE0 + i);
                         GL11.glDisableClientState(32888);
                         GLX.clientActiveTexture(GLX.GL_TEXTURE0);
                         break;
@@ -936,12 +932,12 @@ public class WorldRenderer implements WorldEventListener, ResourceReloadListener
         this.minecraft.gameRenderer.disableLightMap();
     }
 
-    private void updateMiningProgress(Iterator var1) {
-        while (var1.hasNext()) {
-            BlockMiningProgress var2 = (BlockMiningProgress)var1.next();
-            int var3 = var2.getLastUpdateTick();
-            if (this.ticks - var3 > 400) {
-                var1.remove();
+    private void updateMiningProgress(Iterator<BlockMiningProgress> iterator) {
+        while (iterator.hasNext()) {
+            BlockMiningProgress blockMiningProgress = iterator.next();
+            int i = blockMiningProgress.getLastUpdateTick();
+            if (this.ticks - i > 400) {
+                iterator.remove();
             }
         }
     }
@@ -961,38 +957,37 @@ public class WorldRenderer implements WorldEventListener, ResourceReloadListener
         Lighting.turnOff();
         GlStateManager.depthMask(false);
         this.textureManager.bind(END_SKY_LOCATION);
-        Tesselator var1 = Tesselator.getInstance();
-        BufferBuilder var2 = var1.getBuffer();
+        Tesselator tesselator = Tesselator.getInstance();
+        BufferBuilder bufferBuilder = tesselator.getBuffer();
 
-        for (int var3 = 0; var3 < 6; var3++) {
+        for (int i = 0; i < 6; i++) {
             GlStateManager.pushMatrix();
-            if (var3 == 1) {
+            if (i == 1) {
                 GlStateManager.rotatef(90.0F, 1.0F, 0.0F, 0.0F);
             }
 
-            if (var3 == 2) {
+            if (i == 2) {
                 GlStateManager.rotatef(-90.0F, 1.0F, 0.0F, 0.0F);
             }
 
-            if (var3 == 3) {
+            if (i == 3) {
                 GlStateManager.rotatef(180.0F, 1.0F, 0.0F, 0.0F);
             }
 
-            if (var3 == 4) {
+            if (i == 4) {
                 GlStateManager.rotatef(90.0F, 0.0F, 0.0F, 1.0F);
             }
 
-            if (var3 == 5) {
+            if (i == 5) {
                 GlStateManager.rotatef(-90.0F, 0.0F, 0.0F, 1.0F);
             }
 
-            var2.begin();
-            var2.color(2631720);
-            var2.vertex(-100.0, -100.0, -100.0, 0.0, 0.0);
-            var2.vertex(-100.0, -100.0, 100.0, 0.0, 16.0);
-            var2.vertex(100.0, -100.0, 100.0, 16.0, 16.0);
-            var2.vertex(100.0, -100.0, -100.0, 16.0, 0.0);
-            var1.end();
+            bufferBuilder.begin(7, DefaultVertexFormat.POSITION_TEX_COLOR);
+            bufferBuilder.vertex(-100.0, -100.0, -100.0).texture(0.0, 0.0).color(40, 40, 40, 255).nextVertex();
+            bufferBuilder.vertex(-100.0, -100.0, 100.0).texture(0.0, 16.0).color(40, 40, 40, 255).nextVertex();
+            bufferBuilder.vertex(100.0, -100.0, 100.0).texture(16.0, 16.0).color(40, 40, 40, 255).nextVertex();
+            bufferBuilder.vertex(100.0, -100.0, -100.0).texture(16.0, 0.0).color(40, 40, 40, 255).nextVertex();
+            tesselator.end();
             GlStateManager.popMatrix();
         }
 
@@ -1001,30 +996,30 @@ public class WorldRenderer implements WorldEventListener, ResourceReloadListener
         GlStateManager.enableAlphaTest();
     }
 
-    public void renderSky(float var1, int var2) {
+    public void renderSky(float f, int i) {
         if (this.minecraft.world.dimension.getId() == 1) {
             this.renderEndSky();
         } else if (this.minecraft.world.dimension.isNatural()) {
             GlStateManager.disableTexture();
-            Vec3d var3 = this.world.getSkyColor(this.minecraft.getCamera(), var1);
-            float var4 = (float)var3.x;
-            float var5 = (float)var3.y;
-            float var6 = (float)var3.z;
-            if (var2 != 2) {
-                float var7 = (var4 * 30.0F + var5 * 59.0F + var6 * 11.0F) / 100.0F;
-                float var8 = (var4 * 30.0F + var5 * 70.0F) / 100.0F;
-                float var9 = (var4 * 30.0F + var6 * 70.0F) / 100.0F;
-                var4 = var7;
-                var5 = var8;
-                var6 = var9;
+            Vec3d vec3d = this.world.getSkyColor(this.minecraft.getCamera(), f);
+            float g = (float)vec3d.x;
+            float h = (float)vec3d.y;
+            float j = (float)vec3d.z;
+            if (i != 2) {
+                float k = (g * 30.0F + h * 59.0F + j * 11.0F) / 100.0F;
+                float l = (g * 30.0F + h * 70.0F) / 100.0F;
+                float m = (g * 30.0F + j * 70.0F) / 100.0F;
+                g = k;
+                h = l;
+                j = m;
             }
 
-            GlStateManager.color3f(var4, var5, var6);
-            Tesselator var23 = Tesselator.getInstance();
-            BufferBuilder var24 = var23.getBuffer();
+            GlStateManager.color3f(g, h, j);
+            Tesselator tesselator = Tesselator.getInstance();
+            BufferBuilder bufferBuilder = tesselator.getBuffer();
             GlStateManager.depthMask(false);
             GlStateManager.enableFog();
-            GlStateManager.color3f(var4, var5, var6);
+            GlStateManager.color3f(g, h, j);
             if (this.useVbo) {
                 this.lightSkyBuffer.bind();
                 GL11.glEnableClientState(32884);
@@ -1041,40 +1036,38 @@ public class WorldRenderer implements WorldEventListener, ResourceReloadListener
             GlStateManager.enableBlend();
             GlStateManager.blendFuncSeparate(770, 771, 1, 0);
             Lighting.turnOff();
-            float[] var25 = this.world.dimension.getSunriseColor(this.world.getTimeOfDay(var1), var1);
-            if (var25 != null) {
+            float[] fs = this.world.dimension.getSunriseColor(this.world.getTimeOfDay(f), f);
+            if (fs != null) {
                 GlStateManager.disableTexture();
                 GlStateManager.shadeModel(7425);
                 GlStateManager.pushMatrix();
                 GlStateManager.rotatef(90.0F, 1.0F, 0.0F, 0.0F);
-                GlStateManager.rotatef(MathHelper.sin(this.world.getSunAngle(var1)) < 0.0F ? 180.0F : 0.0F, 0.0F, 0.0F, 1.0F);
+                GlStateManager.rotatef(MathHelper.sin(this.world.getSunAngle(f)) < 0.0F ? 180.0F : 0.0F, 0.0F, 0.0F, 1.0F);
                 GlStateManager.rotatef(90.0F, 0.0F, 0.0F, 1.0F);
-                float var10 = var25[0];
-                float var11 = var25[1];
-                float var12 = var25[2];
-                if (var2 != 2) {
-                    float var13 = (var10 * 30.0F + var11 * 59.0F + var12 * 11.0F) / 100.0F;
-                    float var14 = (var10 * 30.0F + var11 * 70.0F) / 100.0F;
-                    float var15 = (var10 * 30.0F + var12 * 70.0F) / 100.0F;
-                    var10 = var13;
-                    var11 = var14;
-                    var12 = var15;
+                float n = fs[0];
+                float o = fs[1];
+                float p = fs[2];
+                if (i != 2) {
+                    float q = (n * 30.0F + o * 59.0F + p * 11.0F) / 100.0F;
+                    float r = (n * 30.0F + o * 70.0F) / 100.0F;
+                    float s = (n * 30.0F + p * 70.0F) / 100.0F;
+                    n = q;
+                    o = r;
+                    p = s;
                 }
 
-                var24.begin(6);
-                var24.color(var10, var11, var12, var25[3]);
-                var24.vertex(0.0, 100.0, 0.0);
-                byte var31 = 16;
-                var24.color(var25[0], var25[1], var25[2], 0.0F);
+                bufferBuilder.begin(6, DefaultVertexFormat.POSITION_COLOR);
+                bufferBuilder.vertex(0.0, 100.0, 0.0).color(n, o, p, fs[3]).nextVertex();
+                int t = 16;
 
-                for (int var34 = 0; var34 <= 16; var34++) {
-                    float var38 = var34 * (float) Math.PI * 2.0F / 16.0F;
-                    float var16 = MathHelper.sin(var38);
-                    float var17 = MathHelper.cos(var38);
-                    var24.vertex(var16 * 120.0F, var17 * 120.0F, -var17 * 40.0F * var25[3]);
+                for (int u = 0; u <= 16; u++) {
+                    float v = u * (float) Math.PI * 2.0F / 16.0F;
+                    float w = MathHelper.sin(v);
+                    float x = MathHelper.cos(v);
+                    bufferBuilder.vertex(w * 120.0F, x * 120.0F, -x * 40.0F * fs[3]).color(fs[0], fs[1], fs[2], 0.0F).nextVertex();
                 }
 
-                var23.end();
+                tesselator.end();
                 GlStateManager.popMatrix();
                 GlStateManager.shadeModel(7424);
             }
@@ -1082,41 +1075,37 @@ public class WorldRenderer implements WorldEventListener, ResourceReloadListener
             GlStateManager.enableTexture();
             GlStateManager.blendFuncSeparate(770, 1, 1, 0);
             GlStateManager.pushMatrix();
-            float var26 = 1.0F - this.world.getRain(var1);
-            float var28 = 0.0F;
-            float var29 = 0.0F;
-            float var32 = 0.0F;
-            GlStateManager.color4f(1.0F, 1.0F, 1.0F, var26);
-            GlStateManager.translatef(0.0F, 0.0F, 0.0F);
+            float y = 1.0F - this.world.getRain(f);
+            GlStateManager.color4f(1.0F, 1.0F, 1.0F, y);
             GlStateManager.rotatef(-90.0F, 0.0F, 1.0F, 0.0F);
-            GlStateManager.rotatef(this.world.getTimeOfDay(var1) * 360.0F, 1.0F, 0.0F, 0.0F);
-            float var35 = 30.0F;
+            GlStateManager.rotatef(this.world.getTimeOfDay(f) * 360.0F, 1.0F, 0.0F, 0.0F);
+            float z = 30.0F;
             this.textureManager.bind(SUN_LOCATION);
-            var24.begin();
-            var24.vertex(-var35, 100.0, -var35, 0.0, 0.0);
-            var24.vertex(var35, 100.0, -var35, 1.0, 0.0);
-            var24.vertex(var35, 100.0, var35, 1.0, 1.0);
-            var24.vertex(-var35, 100.0, var35, 0.0, 1.0);
-            var23.end();
-            var35 = 20.0F;
+            bufferBuilder.begin(7, DefaultVertexFormat.POSITION_TEX);
+            bufferBuilder.vertex(-z, 100.0, -z).texture(0.0, 0.0).nextVertex();
+            bufferBuilder.vertex(z, 100.0, -z).texture(1.0, 0.0).nextVertex();
+            bufferBuilder.vertex(z, 100.0, z).texture(1.0, 1.0).nextVertex();
+            bufferBuilder.vertex(-z, 100.0, z).texture(0.0, 1.0).nextVertex();
+            tesselator.end();
+            z = 20.0F;
             this.textureManager.bind(MOON_PHASES_LOCATION);
-            int var39 = this.world.getMoonPhase();
-            int var41 = var39 % 4;
-            int var42 = var39 / 4 % 2;
-            float var18 = (var41 + 0) / 4.0F;
-            float var19 = (var42 + 0) / 2.0F;
-            float var20 = (var41 + 1) / 4.0F;
-            float var21 = (var42 + 1) / 2.0F;
-            var24.begin();
-            var24.vertex(-var35, -100.0, var35, var20, var21);
-            var24.vertex(var35, -100.0, var35, var18, var21);
-            var24.vertex(var35, -100.0, -var35, var18, var19);
-            var24.vertex(-var35, -100.0, -var35, var20, var19);
-            var23.end();
+            int ab = this.world.getMoonPhase();
+            int bb = ab % 4;
+            int cb = ab / 4 % 2;
+            float db = (bb + 0) / 4.0F;
+            float eb = (cb + 0) / 2.0F;
+            float fb = (bb + 1) / 4.0F;
+            float gb = (cb + 1) / 2.0F;
+            bufferBuilder.begin(7, DefaultVertexFormat.POSITION_TEX);
+            bufferBuilder.vertex(-z, -100.0, z).texture(fb, gb).nextVertex();
+            bufferBuilder.vertex(z, -100.0, z).texture(db, gb).nextVertex();
+            bufferBuilder.vertex(z, -100.0, -z).texture(db, eb).nextVertex();
+            bufferBuilder.vertex(-z, -100.0, -z).texture(fb, eb).nextVertex();
+            tesselator.end();
             GlStateManager.disableTexture();
-            float var22 = this.world.getStarBrightness(var1) * var26;
-            if (var22 > 0.0F) {
-                GlStateManager.color4f(var22, var22, var22, var22);
+            float hb = this.world.getStarBrightness(f) * y;
+            if (hb > 0.0F) {
+                GlStateManager.color4f(hb, hb, hb, hb);
                 if (this.useVbo) {
                     this.starsBuffer.bind();
                     GL11.glEnableClientState(32884);
@@ -1136,8 +1125,8 @@ public class WorldRenderer implements WorldEventListener, ResourceReloadListener
             GlStateManager.popMatrix();
             GlStateManager.disableTexture();
             GlStateManager.color3f(0.0F, 0.0F, 0.0F);
-            double var27 = this.minecraft.player.getEyePosition(var1).y - this.world.getHorizonHeight();
-            if (var27 < 0.0) {
+            double d = this.minecraft.player.getEyePosition(f).y - this.world.getHorizonHeight();
+            if (d < 0.0) {
                 GlStateManager.pushMatrix();
                 GlStateManager.translatef(0.0F, 12.0F, 0.0F);
                 if (this.useVbo) {
@@ -1152,43 +1141,42 @@ public class WorldRenderer implements WorldEventListener, ResourceReloadListener
                 }
 
                 GlStateManager.popMatrix();
-                var29 = 1.0F;
-                var32 = -((float)(var27 + 65.0));
-                var35 = -1.0F;
-                float var40 = var32;
-                var24.begin();
-                var24.color(0, 255);
-                var24.vertex(-1.0, var40, 1.0);
-                var24.vertex(1.0, var40, 1.0);
-                var24.vertex(1.0, -1.0, 1.0);
-                var24.vertex(-1.0, -1.0, 1.0);
-                var24.vertex(-1.0, -1.0, -1.0);
-                var24.vertex(1.0, -1.0, -1.0);
-                var24.vertex(1.0, var40, -1.0);
-                var24.vertex(-1.0, var40, -1.0);
-                var24.vertex(1.0, -1.0, -1.0);
-                var24.vertex(1.0, -1.0, 1.0);
-                var24.vertex(1.0, var40, 1.0);
-                var24.vertex(1.0, var40, -1.0);
-                var24.vertex(-1.0, var40, -1.0);
-                var24.vertex(-1.0, var40, 1.0);
-                var24.vertex(-1.0, -1.0, 1.0);
-                var24.vertex(-1.0, -1.0, -1.0);
-                var24.vertex(-1.0, -1.0, -1.0);
-                var24.vertex(-1.0, -1.0, 1.0);
-                var24.vertex(1.0, -1.0, 1.0);
-                var24.vertex(1.0, -1.0, -1.0);
-                var23.end();
+                float ib = 1.0F;
+                float jb = -((float)(d + 65.0));
+                float kb = -1.0F;
+                db = jb;
+                bufferBuilder.begin(7, DefaultVertexFormat.POSITION_COLOR);
+                bufferBuilder.vertex(-1.0, db, 1.0).color(0, 0, 0, 255).nextVertex();
+                bufferBuilder.vertex(1.0, db, 1.0).color(0, 0, 0, 255).nextVertex();
+                bufferBuilder.vertex(1.0, -1.0, 1.0).color(0, 0, 0, 255).nextVertex();
+                bufferBuilder.vertex(-1.0, -1.0, 1.0).color(0, 0, 0, 255).nextVertex();
+                bufferBuilder.vertex(-1.0, -1.0, -1.0).color(0, 0, 0, 255).nextVertex();
+                bufferBuilder.vertex(1.0, -1.0, -1.0).color(0, 0, 0, 255).nextVertex();
+                bufferBuilder.vertex(1.0, db, -1.0).color(0, 0, 0, 255).nextVertex();
+                bufferBuilder.vertex(-1.0, db, -1.0).color(0, 0, 0, 255).nextVertex();
+                bufferBuilder.vertex(1.0, -1.0, -1.0).color(0, 0, 0, 255).nextVertex();
+                bufferBuilder.vertex(1.0, -1.0, 1.0).color(0, 0, 0, 255).nextVertex();
+                bufferBuilder.vertex(1.0, db, 1.0).color(0, 0, 0, 255).nextVertex();
+                bufferBuilder.vertex(1.0, db, -1.0).color(0, 0, 0, 255).nextVertex();
+                bufferBuilder.vertex(-1.0, db, -1.0).color(0, 0, 0, 255).nextVertex();
+                bufferBuilder.vertex(-1.0, db, 1.0).color(0, 0, 0, 255).nextVertex();
+                bufferBuilder.vertex(-1.0, -1.0, 1.0).color(0, 0, 0, 255).nextVertex();
+                bufferBuilder.vertex(-1.0, -1.0, -1.0).color(0, 0, 0, 255).nextVertex();
+                bufferBuilder.vertex(-1.0, -1.0, -1.0).color(0, 0, 0, 255).nextVertex();
+                bufferBuilder.vertex(-1.0, -1.0, 1.0).color(0, 0, 0, 255).nextVertex();
+                bufferBuilder.vertex(1.0, -1.0, 1.0).color(0, 0, 0, 255).nextVertex();
+                bufferBuilder.vertex(1.0, -1.0, -1.0).color(0, 0, 0, 255).nextVertex();
+                tesselator.end();
             }
 
             if (this.world.dimension.hasGround()) {
-                GlStateManager.color3f(var4 * 0.2F + 0.04F, var5 * 0.2F + 0.04F, var6 * 0.6F + 0.1F);
+                GlStateManager.color3f(g * 0.2F + 0.04F, h * 0.2F + 0.04F, j * 0.6F + 0.1F);
             } else {
-                GlStateManager.color3f(var4, var5, var6);
+                GlStateManager.color3f(g, h, j);
             }
 
             GlStateManager.pushMatrix();
-            GlStateManager.translatef(0.0F, -((float)(var27 - 16.0)), 0.0F);
+            GlStateManager.translatef(0.0F, -((float)(d - 16.0)), 0.0F);
             GlStateManager.callList(this.darkSkyGlList);
             GlStateManager.popMatrix();
             GlStateManager.enableTexture();
@@ -1196,57 +1184,68 @@ public class WorldRenderer implements WorldEventListener, ResourceReloadListener
         }
     }
 
-    public void renderClouds(float var1, int var2) {
+    public void renderClouds(float f, int i) {
         if (this.minecraft.world.dimension.isNatural()) {
             if (this.minecraft.options.getCloudRenderMode() == 2) {
-                this.renderFancyClouds(var1, var2);
+                this.renderFancyClouds(f, i);
             } else {
                 GlStateManager.disableCull();
-                float var3 = (float)(this.minecraft.getCamera().prevY + (this.minecraft.getCamera().y - this.minecraft.getCamera().prevY) * var1);
-                byte var4 = 32;
-                byte var5 = 8;
-                Tesselator var6 = Tesselator.getInstance();
-                BufferBuilder var7 = var6.getBuffer();
+                float g = (float)(this.minecraft.getCamera().prevY + (this.minecraft.getCamera().y - this.minecraft.getCamera().prevY) * f);
+                int j = 32;
+                int k = 8;
+                Tesselator tesselator = Tesselator.getInstance();
+                BufferBuilder bufferBuilder = tesselator.getBuffer();
                 this.textureManager.bind(CLOUDS_LOCATION);
                 GlStateManager.enableBlend();
                 GlStateManager.blendFuncSeparate(770, 771, 1, 0);
-                Vec3d var8 = this.world.getCloudColor(var1);
-                float var9 = (float)var8.x;
-                float var10 = (float)var8.y;
-                float var11 = (float)var8.z;
-                if (var2 != 2) {
-                    float var12 = (var9 * 30.0F + var10 * 59.0F + var11 * 11.0F) / 100.0F;
-                    float var13 = (var9 * 30.0F + var10 * 70.0F) / 100.0F;
-                    float var14 = (var9 * 30.0F + var11 * 70.0F) / 100.0F;
-                    var9 = var12;
-                    var10 = var13;
-                    var11 = var14;
+                Vec3d vec3d = this.world.getCloudColor(f);
+                float h = (float)vec3d.x;
+                float l = (float)vec3d.y;
+                float m = (float)vec3d.z;
+                if (i != 2) {
+                    float n = (h * 30.0F + l * 59.0F + m * 11.0F) / 100.0F;
+                    float o = (h * 30.0F + l * 70.0F) / 100.0F;
+                    float p = (h * 30.0F + m * 70.0F) / 100.0F;
+                    h = n;
+                    l = o;
+                    m = p;
                 }
 
-                float var26 = 4.8828125E-4F;
-                double var27 = this.ticks + var1;
-                double var15 = this.minecraft.getCamera().lastX + (this.minecraft.getCamera().x - this.minecraft.getCamera().lastX) * var1 + var27 * 0.03F;
-                double var17 = this.minecraft.getCamera().lastZ + (this.minecraft.getCamera().z - this.minecraft.getCamera().lastZ) * var1;
-                int var19 = MathHelper.floor(var15 / 2048.0);
-                int var20 = MathHelper.floor(var17 / 2048.0);
-                var15 -= var19 * 2048;
-                var17 -= var20 * 2048;
-                float var21 = this.world.dimension.getCloudHeight() - var3 + 0.33F;
-                float var22 = (float)(var15 * 4.8828125E-4);
-                float var23 = (float)(var17 * 4.8828125E-4);
-                var7.begin();
-                var7.color(var9, var10, var11, 0.8F);
+                float q = 4.8828125E-4F;
+                double d = this.ticks + f;
+                double e = this.minecraft.getCamera().lastX + (this.minecraft.getCamera().x - this.minecraft.getCamera().lastX) * f + d * 0.03F;
+                double r = this.minecraft.getCamera().lastZ + (this.minecraft.getCamera().z - this.minecraft.getCamera().lastZ) * f;
+                int s = MathHelper.floor(e / 2048.0);
+                int t = MathHelper.floor(r / 2048.0);
+                e -= s * 2048;
+                r -= t * 2048;
+                float u = this.world.dimension.getCloudHeight() - g + 0.33F;
+                float v = (float)(e * 4.8828125E-4);
+                float w = (float)(r * 4.8828125E-4);
+                bufferBuilder.begin(7, DefaultVertexFormat.POSITION_TEX_COLOR);
 
-                for (short var24 = -256; var24 < 256; var24 += 32) {
-                    for (short var25 = -256; var25 < 256; var25 += 32) {
-                        var7.vertex(var24 + 0, var21, var25 + 32, (var24 + 0) * 4.8828125E-4F + var22, (var25 + 32) * 4.8828125E-4F + var23);
-                        var7.vertex(var24 + 32, var21, var25 + 32, (var24 + 32) * 4.8828125E-4F + var22, (var25 + 32) * 4.8828125E-4F + var23);
-                        var7.vertex(var24 + 32, var21, var25 + 0, (var24 + 32) * 4.8828125E-4F + var22, (var25 + 0) * 4.8828125E-4F + var23);
-                        var7.vertex(var24 + 0, var21, var25 + 0, (var24 + 0) * 4.8828125E-4F + var22, (var25 + 0) * 4.8828125E-4F + var23);
+                for (int x = -256; x < 256; x += 32) {
+                    for (int y = -256; y < 256; y += 32) {
+                        bufferBuilder.vertex(x + 0, u, y + 32)
+                            .texture((x + 0) * 4.8828125E-4F + v, (y + 32) * 4.8828125E-4F + w)
+                            .color(h, l, m, 0.8F)
+                            .nextVertex();
+                        bufferBuilder.vertex(x + 32, u, y + 32)
+                            .texture((x + 32) * 4.8828125E-4F + v, (y + 32) * 4.8828125E-4F + w)
+                            .color(h, l, m, 0.8F)
+                            .nextVertex();
+                        bufferBuilder.vertex(x + 32, u, y + 0)
+                            .texture((x + 32) * 4.8828125E-4F + v, (y + 0) * 4.8828125E-4F + w)
+                            .color(h, l, m, 0.8F)
+                            .nextVertex();
+                        bufferBuilder.vertex(x + 0, u, y + 0)
+                            .texture((x + 0) * 4.8828125E-4F + v, (y + 0) * 4.8828125E-4F + w)
+                            .color(h, l, m, 0.8F)
+                            .nextVertex();
                     }
                 }
 
-                var6.end();
+                tesselator.end();
                 GlStateManager.color4f(1.0F, 1.0F, 1.0F, 1.0F);
                 GlStateManager.disableBlend();
                 GlStateManager.enableCull();
@@ -1254,56 +1253,65 @@ public class WorldRenderer implements WorldEventListener, ResourceReloadListener
         }
     }
 
-    public boolean hasThiccFog(double var1, double var3, double var5, float var7) {
+    public boolean hasThiccFog(double d, double e, double f, float g) {
         return false;
     }
 
-    private void renderFancyClouds(float var1, int var2) {
+    private void renderFancyClouds(float f, int i) {
         GlStateManager.disableCull();
-        float var3 = (float)(this.minecraft.getCamera().prevY + (this.minecraft.getCamera().y - this.minecraft.getCamera().prevY) * var1);
-        Tesselator var4 = Tesselator.getInstance();
-        BufferBuilder var5 = var4.getBuffer();
-        float var6 = 12.0F;
-        float var7 = 4.0F;
-        double var8 = this.ticks + var1;
-        double var10 = (this.minecraft.getCamera().lastX + (this.minecraft.getCamera().x - this.minecraft.getCamera().lastX) * var1 + var8 * 0.03F) / 12.0;
-        double var12 = (this.minecraft.getCamera().lastZ + (this.minecraft.getCamera().z - this.minecraft.getCamera().lastZ) * var1) / 12.0 + 0.33F;
-        float var14 = this.world.dimension.getCloudHeight() - var3 + 0.33F;
-        int var15 = MathHelper.floor(var10 / 2048.0);
-        int var16 = MathHelper.floor(var12 / 2048.0);
-        var10 -= var15 * 2048;
-        var12 -= var16 * 2048;
+        float g = (float)(this.minecraft.getCamera().prevY + (this.minecraft.getCamera().y - this.minecraft.getCamera().prevY) * f);
+        Tesselator tesselator = Tesselator.getInstance();
+        BufferBuilder bufferBuilder = tesselator.getBuffer();
+        float h = 12.0F;
+        float j = 4.0F;
+        double d = this.ticks + f;
+        double e = (this.minecraft.getCamera().lastX + (this.minecraft.getCamera().x - this.minecraft.getCamera().lastX) * f + d * 0.03F) / 12.0;
+        double k = (this.minecraft.getCamera().lastZ + (this.minecraft.getCamera().z - this.minecraft.getCamera().lastZ) * f) / 12.0 + 0.33F;
+        float l = this.world.dimension.getCloudHeight() - g + 0.33F;
+        int m = MathHelper.floor(e / 2048.0);
+        int n = MathHelper.floor(k / 2048.0);
+        e -= m * 2048;
+        k -= n * 2048;
         this.textureManager.bind(CLOUDS_LOCATION);
         GlStateManager.enableBlend();
         GlStateManager.blendFuncSeparate(770, 771, 1, 0);
-        Vec3d var17 = this.world.getCloudColor(var1);
-        float var18 = (float)var17.x;
-        float var19 = (float)var17.y;
-        float var20 = (float)var17.z;
-        if (var2 != 2) {
-            float var21 = (var18 * 30.0F + var19 * 59.0F + var20 * 11.0F) / 100.0F;
-            float var22 = (var18 * 30.0F + var19 * 70.0F) / 100.0F;
-            float var23 = (var18 * 30.0F + var20 * 70.0F) / 100.0F;
-            var18 = var21;
-            var19 = var22;
-            var20 = var23;
+        Vec3d vec3d = this.world.getCloudColor(f);
+        float o = (float)vec3d.x;
+        float p = (float)vec3d.y;
+        float q = (float)vec3d.z;
+        if (i != 2) {
+            float r = (o * 30.0F + p * 59.0F + q * 11.0F) / 100.0F;
+            float s = (o * 30.0F + p * 70.0F) / 100.0F;
+            float t = (o * 30.0F + q * 70.0F) / 100.0F;
+            o = r;
+            p = s;
+            q = t;
         }
 
-        float var39 = 0.00390625F;
-        float var40 = MathHelper.floor(var10) * 0.00390625F;
-        float var41 = MathHelper.floor(var12) * 0.00390625F;
-        float var24 = (float)(var10 - MathHelper.floor(var10));
-        float var25 = (float)(var12 - MathHelper.floor(var12));
-        byte var26 = 8;
-        byte var27 = 4;
-        float var28 = 9.765625E-4F;
+        float u = o * 0.9F;
+        float v = p * 0.9F;
+        float w = q * 0.9F;
+        float x = o * 0.7F;
+        float y = p * 0.7F;
+        float z = q * 0.7F;
+        float ab = o * 0.8F;
+        float bb = p * 0.8F;
+        float cb = q * 0.8F;
+        float db = 0.00390625F;
+        float eb = MathHelper.floor(e) * 0.00390625F;
+        float fb = MathHelper.floor(k) * 0.00390625F;
+        float gb = (float)(e - MathHelper.floor(e));
+        float hb = (float)(k - MathHelper.floor(k));
+        int ib = 8;
+        int jb = 4;
+        float kb = 9.765625E-4F;
         GlStateManager.scalef(12.0F, 1.0F, 12.0F);
 
-        for (int var29 = 0; var29 < 2; var29++) {
-            if (var29 == 0) {
+        for (int lb = 0; lb < 2; lb++) {
+            if (lb == 0) {
                 GlStateManager.colorMask(false, false, false, false);
             } else {
-                switch (var2) {
+                switch (i) {
                     case 0:
                         GlStateManager.colorMask(false, true, true, true);
                         break;
@@ -1315,182 +1323,160 @@ public class WorldRenderer implements WorldEventListener, ResourceReloadListener
                 }
             }
 
-            for (int var30 = -3; var30 <= 4; var30++) {
-                for (int var31 = -3; var31 <= 4; var31++) {
-                    var5.begin();
-                    float var32 = var30 * 8;
-                    float var33 = var31 * 8;
-                    float var34 = var32 - var24;
-                    float var35 = var33 - var25;
-                    if (var14 > -5.0F) {
-                        var5.color(var18 * 0.7F, var19 * 0.7F, var20 * 0.7F, 0.8F);
-                        var5.normal(0.0F, -1.0F, 0.0F);
-                        var5.vertex(var34 + 0.0F, var14 + 0.0F, var35 + 8.0F, (var32 + 0.0F) * 0.00390625F + var40, (var33 + 8.0F) * 0.00390625F + var41);
-                        var5.vertex(var34 + 8.0F, var14 + 0.0F, var35 + 8.0F, (var32 + 8.0F) * 0.00390625F + var40, (var33 + 8.0F) * 0.00390625F + var41);
-                        var5.vertex(var34 + 8.0F, var14 + 0.0F, var35 + 0.0F, (var32 + 8.0F) * 0.00390625F + var40, (var33 + 0.0F) * 0.00390625F + var41);
-                        var5.vertex(var34 + 0.0F, var14 + 0.0F, var35 + 0.0F, (var32 + 0.0F) * 0.00390625F + var40, (var33 + 0.0F) * 0.00390625F + var41);
+            for (int mb = -3; mb <= 4; mb++) {
+                for (int nb = -3; nb <= 4; nb++) {
+                    bufferBuilder.begin(7, DefaultVertexFormat.POSITION_TEX_COLOR_NORMAL);
+                    float ob = mb * 8;
+                    float pb = nb * 8;
+                    float qb = ob - gb;
+                    float rb = pb - hb;
+                    if (l > -5.0F) {
+                        bufferBuilder.vertex(qb + 0.0F, l + 0.0F, rb + 8.0F)
+                            .texture((ob + 0.0F) * 0.00390625F + eb, (pb + 8.0F) * 0.00390625F + fb)
+                            .color(x, y, z, 0.8F)
+                            .normal(0.0F, -1.0F, 0.0F)
+                            .nextVertex();
+                        bufferBuilder.vertex(qb + 8.0F, l + 0.0F, rb + 8.0F)
+                            .texture((ob + 8.0F) * 0.00390625F + eb, (pb + 8.0F) * 0.00390625F + fb)
+                            .color(x, y, z, 0.8F)
+                            .normal(0.0F, -1.0F, 0.0F)
+                            .nextVertex();
+                        bufferBuilder.vertex(qb + 8.0F, l + 0.0F, rb + 0.0F)
+                            .texture((ob + 8.0F) * 0.00390625F + eb, (pb + 0.0F) * 0.00390625F + fb)
+                            .color(x, y, z, 0.8F)
+                            .normal(0.0F, -1.0F, 0.0F)
+                            .nextVertex();
+                        bufferBuilder.vertex(qb + 0.0F, l + 0.0F, rb + 0.0F)
+                            .texture((ob + 0.0F) * 0.00390625F + eb, (pb + 0.0F) * 0.00390625F + fb)
+                            .color(x, y, z, 0.8F)
+                            .normal(0.0F, -1.0F, 0.0F)
+                            .nextVertex();
                     }
 
-                    if (var14 <= 5.0F) {
-                        var5.color(var18, var19, var20, 0.8F);
-                        var5.normal(0.0F, 1.0F, 0.0F);
-                        var5.vertex(
-                            var34 + 0.0F, var14 + 4.0F - 9.765625E-4F, var35 + 8.0F, (var32 + 0.0F) * 0.00390625F + var40, (var33 + 8.0F) * 0.00390625F + var41
-                        );
-                        var5.vertex(
-                            var34 + 8.0F, var14 + 4.0F - 9.765625E-4F, var35 + 8.0F, (var32 + 8.0F) * 0.00390625F + var40, (var33 + 8.0F) * 0.00390625F + var41
-                        );
-                        var5.vertex(
-                            var34 + 8.0F, var14 + 4.0F - 9.765625E-4F, var35 + 0.0F, (var32 + 8.0F) * 0.00390625F + var40, (var33 + 0.0F) * 0.00390625F + var41
-                        );
-                        var5.vertex(
-                            var34 + 0.0F, var14 + 4.0F - 9.765625E-4F, var35 + 0.0F, (var32 + 0.0F) * 0.00390625F + var40, (var33 + 0.0F) * 0.00390625F + var41
-                        );
+                    if (l <= 5.0F) {
+                        bufferBuilder.vertex(qb + 0.0F, l + 4.0F - 9.765625E-4F, rb + 8.0F)
+                            .texture((ob + 0.0F) * 0.00390625F + eb, (pb + 8.0F) * 0.00390625F + fb)
+                            .color(o, p, q, 0.8F)
+                            .normal(0.0F, 1.0F, 0.0F)
+                            .nextVertex();
+                        bufferBuilder.vertex(qb + 8.0F, l + 4.0F - 9.765625E-4F, rb + 8.0F)
+                            .texture((ob + 8.0F) * 0.00390625F + eb, (pb + 8.0F) * 0.00390625F + fb)
+                            .color(o, p, q, 0.8F)
+                            .normal(0.0F, 1.0F, 0.0F)
+                            .nextVertex();
+                        bufferBuilder.vertex(qb + 8.0F, l + 4.0F - 9.765625E-4F, rb + 0.0F)
+                            .texture((ob + 8.0F) * 0.00390625F + eb, (pb + 0.0F) * 0.00390625F + fb)
+                            .color(o, p, q, 0.8F)
+                            .normal(0.0F, 1.0F, 0.0F)
+                            .nextVertex();
+                        bufferBuilder.vertex(qb + 0.0F, l + 4.0F - 9.765625E-4F, rb + 0.0F)
+                            .texture((ob + 0.0F) * 0.00390625F + eb, (pb + 0.0F) * 0.00390625F + fb)
+                            .color(o, p, q, 0.8F)
+                            .normal(0.0F, 1.0F, 0.0F)
+                            .nextVertex();
                     }
 
-                    var5.color(var18 * 0.9F, var19 * 0.9F, var20 * 0.9F, 0.8F);
-                    if (var30 > -1) {
-                        var5.normal(-1.0F, 0.0F, 0.0F);
-
-                        for (int var36 = 0; var36 < 8; var36++) {
-                            var5.vertex(
-                                var34 + var36 + 0.0F,
-                                var14 + 0.0F,
-                                var35 + 8.0F,
-                                (var32 + var36 + 0.5F) * 0.00390625F + var40,
-                                (var33 + 8.0F) * 0.00390625F + var41
-                            );
-                            var5.vertex(
-                                var34 + var36 + 0.0F,
-                                var14 + 4.0F,
-                                var35 + 8.0F,
-                                (var32 + var36 + 0.5F) * 0.00390625F + var40,
-                                (var33 + 8.0F) * 0.00390625F + var41
-                            );
-                            var5.vertex(
-                                var34 + var36 + 0.0F,
-                                var14 + 4.0F,
-                                var35 + 0.0F,
-                                (var32 + var36 + 0.5F) * 0.00390625F + var40,
-                                (var33 + 0.0F) * 0.00390625F + var41
-                            );
-                            var5.vertex(
-                                var34 + var36 + 0.0F,
-                                var14 + 0.0F,
-                                var35 + 0.0F,
-                                (var32 + var36 + 0.5F) * 0.00390625F + var40,
-                                (var33 + 0.0F) * 0.00390625F + var41
-                            );
+                    if (mb > -1) {
+                        for (int sb = 0; sb < 8; sb++) {
+                            bufferBuilder.vertex(qb + sb + 0.0F, l + 0.0F, rb + 8.0F)
+                                .texture((ob + sb + 0.5F) * 0.00390625F + eb, (pb + 8.0F) * 0.00390625F + fb)
+                                .color(u, v, w, 0.8F)
+                                .normal(-1.0F, 0.0F, 0.0F)
+                                .nextVertex();
+                            bufferBuilder.vertex(qb + sb + 0.0F, l + 4.0F, rb + 8.0F)
+                                .texture((ob + sb + 0.5F) * 0.00390625F + eb, (pb + 8.0F) * 0.00390625F + fb)
+                                .color(u, v, w, 0.8F)
+                                .normal(-1.0F, 0.0F, 0.0F)
+                                .nextVertex();
+                            bufferBuilder.vertex(qb + sb + 0.0F, l + 4.0F, rb + 0.0F)
+                                .texture((ob + sb + 0.5F) * 0.00390625F + eb, (pb + 0.0F) * 0.00390625F + fb)
+                                .color(u, v, w, 0.8F)
+                                .normal(-1.0F, 0.0F, 0.0F)
+                                .nextVertex();
+                            bufferBuilder.vertex(qb + sb + 0.0F, l + 0.0F, rb + 0.0F)
+                                .texture((ob + sb + 0.5F) * 0.00390625F + eb, (pb + 0.0F) * 0.00390625F + fb)
+                                .color(u, v, w, 0.8F)
+                                .normal(-1.0F, 0.0F, 0.0F)
+                                .nextVertex();
                         }
                     }
 
-                    if (var30 <= 1) {
-                        var5.normal(1.0F, 0.0F, 0.0F);
-
-                        for (int var42 = 0; var42 < 8; var42++) {
-                            var5.vertex(
-                                var34 + var42 + 1.0F - 9.765625E-4F,
-                                var14 + 0.0F,
-                                var35 + 8.0F,
-                                (var32 + var42 + 0.5F) * 0.00390625F + var40,
-                                (var33 + 8.0F) * 0.00390625F + var41
-                            );
-                            var5.vertex(
-                                var34 + var42 + 1.0F - 9.765625E-4F,
-                                var14 + 4.0F,
-                                var35 + 8.0F,
-                                (var32 + var42 + 0.5F) * 0.00390625F + var40,
-                                (var33 + 8.0F) * 0.00390625F + var41
-                            );
-                            var5.vertex(
-                                var34 + var42 + 1.0F - 9.765625E-4F,
-                                var14 + 4.0F,
-                                var35 + 0.0F,
-                                (var32 + var42 + 0.5F) * 0.00390625F + var40,
-                                (var33 + 0.0F) * 0.00390625F + var41
-                            );
-                            var5.vertex(
-                                var34 + var42 + 1.0F - 9.765625E-4F,
-                                var14 + 0.0F,
-                                var35 + 0.0F,
-                                (var32 + var42 + 0.5F) * 0.00390625F + var40,
-                                (var33 + 0.0F) * 0.00390625F + var41
-                            );
+                    if (mb <= 1) {
+                        for (int tb = 0; tb < 8; tb++) {
+                            bufferBuilder.vertex(qb + tb + 1.0F - 9.765625E-4F, l + 0.0F, rb + 8.0F)
+                                .texture((ob + tb + 0.5F) * 0.00390625F + eb, (pb + 8.0F) * 0.00390625F + fb)
+                                .color(u, v, w, 0.8F)
+                                .normal(1.0F, 0.0F, 0.0F)
+                                .nextVertex();
+                            bufferBuilder.vertex(qb + tb + 1.0F - 9.765625E-4F, l + 4.0F, rb + 8.0F)
+                                .texture((ob + tb + 0.5F) * 0.00390625F + eb, (pb + 8.0F) * 0.00390625F + fb)
+                                .color(u, v, w, 0.8F)
+                                .normal(1.0F, 0.0F, 0.0F)
+                                .nextVertex();
+                            bufferBuilder.vertex(qb + tb + 1.0F - 9.765625E-4F, l + 4.0F, rb + 0.0F)
+                                .texture((ob + tb + 0.5F) * 0.00390625F + eb, (pb + 0.0F) * 0.00390625F + fb)
+                                .color(u, v, w, 0.8F)
+                                .normal(1.0F, 0.0F, 0.0F)
+                                .nextVertex();
+                            bufferBuilder.vertex(qb + tb + 1.0F - 9.765625E-4F, l + 0.0F, rb + 0.0F)
+                                .texture((ob + tb + 0.5F) * 0.00390625F + eb, (pb + 0.0F) * 0.00390625F + fb)
+                                .color(u, v, w, 0.8F)
+                                .normal(1.0F, 0.0F, 0.0F)
+                                .nextVertex();
                         }
                     }
 
-                    var5.color(var18 * 0.8F, var19 * 0.8F, var20 * 0.8F, 0.8F);
-                    if (var31 > -1) {
-                        var5.normal(0.0F, 0.0F, -1.0F);
-
-                        for (int var43 = 0; var43 < 8; var43++) {
-                            var5.vertex(
-                                var34 + 0.0F,
-                                var14 + 4.0F,
-                                var35 + var43 + 0.0F,
-                                (var32 + 0.0F) * 0.00390625F + var40,
-                                (var33 + var43 + 0.5F) * 0.00390625F + var41
-                            );
-                            var5.vertex(
-                                var34 + 8.0F,
-                                var14 + 4.0F,
-                                var35 + var43 + 0.0F,
-                                (var32 + 8.0F) * 0.00390625F + var40,
-                                (var33 + var43 + 0.5F) * 0.00390625F + var41
-                            );
-                            var5.vertex(
-                                var34 + 8.0F,
-                                var14 + 0.0F,
-                                var35 + var43 + 0.0F,
-                                (var32 + 8.0F) * 0.00390625F + var40,
-                                (var33 + var43 + 0.5F) * 0.00390625F + var41
-                            );
-                            var5.vertex(
-                                var34 + 0.0F,
-                                var14 + 0.0F,
-                                var35 + var43 + 0.0F,
-                                (var32 + 0.0F) * 0.00390625F + var40,
-                                (var33 + var43 + 0.5F) * 0.00390625F + var41
-                            );
+                    if (nb > -1) {
+                        for (int ub = 0; ub < 8; ub++) {
+                            bufferBuilder.vertex(qb + 0.0F, l + 4.0F, rb + ub + 0.0F)
+                                .texture((ob + 0.0F) * 0.00390625F + eb, (pb + ub + 0.5F) * 0.00390625F + fb)
+                                .color(ab, bb, cb, 0.8F)
+                                .normal(0.0F, 0.0F, -1.0F)
+                                .nextVertex();
+                            bufferBuilder.vertex(qb + 8.0F, l + 4.0F, rb + ub + 0.0F)
+                                .texture((ob + 8.0F) * 0.00390625F + eb, (pb + ub + 0.5F) * 0.00390625F + fb)
+                                .color(ab, bb, cb, 0.8F)
+                                .normal(0.0F, 0.0F, -1.0F)
+                                .nextVertex();
+                            bufferBuilder.vertex(qb + 8.0F, l + 0.0F, rb + ub + 0.0F)
+                                .texture((ob + 8.0F) * 0.00390625F + eb, (pb + ub + 0.5F) * 0.00390625F + fb)
+                                .color(ab, bb, cb, 0.8F)
+                                .normal(0.0F, 0.0F, -1.0F)
+                                .nextVertex();
+                            bufferBuilder.vertex(qb + 0.0F, l + 0.0F, rb + ub + 0.0F)
+                                .texture((ob + 0.0F) * 0.00390625F + eb, (pb + ub + 0.5F) * 0.00390625F + fb)
+                                .color(ab, bb, cb, 0.8F)
+                                .normal(0.0F, 0.0F, -1.0F)
+                                .nextVertex();
                         }
                     }
 
-                    if (var31 <= 1) {
-                        var5.normal(0.0F, 0.0F, 1.0F);
-
-                        for (int var44 = 0; var44 < 8; var44++) {
-                            var5.vertex(
-                                var34 + 0.0F,
-                                var14 + 4.0F,
-                                var35 + var44 + 1.0F - 9.765625E-4F,
-                                (var32 + 0.0F) * 0.00390625F + var40,
-                                (var33 + var44 + 0.5F) * 0.00390625F + var41
-                            );
-                            var5.vertex(
-                                var34 + 8.0F,
-                                var14 + 4.0F,
-                                var35 + var44 + 1.0F - 9.765625E-4F,
-                                (var32 + 8.0F) * 0.00390625F + var40,
-                                (var33 + var44 + 0.5F) * 0.00390625F + var41
-                            );
-                            var5.vertex(
-                                var34 + 8.0F,
-                                var14 + 0.0F,
-                                var35 + var44 + 1.0F - 9.765625E-4F,
-                                (var32 + 8.0F) * 0.00390625F + var40,
-                                (var33 + var44 + 0.5F) * 0.00390625F + var41
-                            );
-                            var5.vertex(
-                                var34 + 0.0F,
-                                var14 + 0.0F,
-                                var35 + var44 + 1.0F - 9.765625E-4F,
-                                (var32 + 0.0F) * 0.00390625F + var40,
-                                (var33 + var44 + 0.5F) * 0.00390625F + var41
-                            );
+                    if (nb <= 1) {
+                        for (int vb = 0; vb < 8; vb++) {
+                            bufferBuilder.vertex(qb + 0.0F, l + 4.0F, rb + vb + 1.0F - 9.765625E-4F)
+                                .texture((ob + 0.0F) * 0.00390625F + eb, (pb + vb + 0.5F) * 0.00390625F + fb)
+                                .color(ab, bb, cb, 0.8F)
+                                .normal(0.0F, 0.0F, 1.0F)
+                                .nextVertex();
+                            bufferBuilder.vertex(qb + 8.0F, l + 4.0F, rb + vb + 1.0F - 9.765625E-4F)
+                                .texture((ob + 8.0F) * 0.00390625F + eb, (pb + vb + 0.5F) * 0.00390625F + fb)
+                                .color(ab, bb, cb, 0.8F)
+                                .normal(0.0F, 0.0F, 1.0F)
+                                .nextVertex();
+                            bufferBuilder.vertex(qb + 8.0F, l + 0.0F, rb + vb + 1.0F - 9.765625E-4F)
+                                .texture((ob + 8.0F) * 0.00390625F + eb, (pb + vb + 0.5F) * 0.00390625F + fb)
+                                .color(ab, bb, cb, 0.8F)
+                                .normal(0.0F, 0.0F, 1.0F)
+                                .nextVertex();
+                            bufferBuilder.vertex(qb + 0.0F, l + 0.0F, rb + vb + 1.0F - 9.765625E-4F)
+                                .texture((ob + 0.0F) * 0.00390625F + eb, (pb + vb + 0.5F) * 0.00390625F + fb)
+                                .color(ab, bb, cb, 0.8F)
+                                .normal(0.0F, 0.0F, 1.0F)
+                                .nextVertex();
                         }
                     }
 
-                    var4.end();
+                    tesselator.end();
                 }
             }
         }
@@ -1500,122 +1486,124 @@ public class WorldRenderer implements WorldEventListener, ResourceReloadListener
         GlStateManager.enableCull();
     }
 
-    public void compileChunksUntil(long var1) {
-        this.viewChanged = this.viewChanged | this.chunkRenderDispatcher.runTasksUntil(var1);
+    public void compileChunksUntil(long l) {
+        this.viewChanged = this.viewChanged | this.chunkRenderDispatcher.runTasksUntil(l);
         if (!this.dirtyChunks.isEmpty()) {
-            Iterator var3 = this.dirtyChunks.iterator();
+            Iterator<RenderChunk> iterator = this.dirtyChunks.iterator();
 
-            for (int var4 = Math.max(this.minecraft.options.chunksPerFrame, 1); var3.hasNext() && var4 > 0; var4--) {
-                RenderChunk var5 = (RenderChunk)var3.next();
-                if (!this.chunkRenderDispatcher.rebuildAsync(var5)) {
+            while (iterator.hasNext()) {
+                RenderChunk renderChunk = iterator.next();
+                if (!this.chunkRenderDispatcher.rebuildAsync(renderChunk)) {
                     break;
                 }
 
-                var5.setDirty(false);
-                var3.remove();
-                long var6 = var1 - System.nanoTime();
-                if (var6 < 0L) {
+                renderChunk.setDirty(false);
+                iterator.remove();
+                long m = l - System.nanoTime();
+                if (m < 0L) {
                     break;
                 }
             }
         }
     }
 
-    public void renderWorldBorder(Entity var1, float var2) {
-        Tesselator var3 = Tesselator.getInstance();
-        BufferBuilder var4 = var3.getBuffer();
-        WorldBorder var5 = this.world.getWorldBorder();
-        double var6 = this.minecraft.options.viewDistance * 16;
-        if (!(var1.x < var5.getMaxX() - var6) || !(var1.x > var5.getMinX() + var6) || !(var1.z < var5.getMaxZ() - var6) || !(var1.z > var5.getMinZ() + var6)) {
-            double var8 = 1.0 - var5.getDistanceFrom(var1) / var6;
-            var8 = Math.pow(var8, 4.0);
-            double var10 = var1.prevX + (var1.x - var1.prevX) * var2;
-            double var12 = var1.prevY + (var1.y - var1.prevY) * var2;
-            double var14 = var1.prevZ + (var1.z - var1.prevZ) * var2;
+    public void renderWorldBorder(Entity entity, float f) {
+        Tesselator tesselator = Tesselator.getInstance();
+        BufferBuilder bufferBuilder = tesselator.getBuffer();
+        WorldBorder worldBorder = this.world.getWorldBorder();
+        double d = this.minecraft.options.viewDistance * 16;
+        if (!(entity.x < worldBorder.getMaxX() - d)
+            || !(entity.x > worldBorder.getMinX() + d)
+            || !(entity.z < worldBorder.getMaxZ() - d)
+            || !(entity.z > worldBorder.getMinZ() + d)) {
+            double e = 1.0 - worldBorder.getDistanceFrom(entity) / d;
+            e = Math.pow(e, 4.0);
+            double g = entity.prevX + (entity.x - entity.prevX) * f;
+            double h = entity.prevY + (entity.y - entity.prevY) * f;
+            double i = entity.prevZ + (entity.z - entity.prevZ) * f;
             GlStateManager.enableBlend();
             GlStateManager.blendFuncSeparate(770, 1, 1, 0);
             this.textureManager.bind(WORLD_BORDER_LOCATION);
             GlStateManager.depthMask(false);
             GlStateManager.pushMatrix();
-            int var16 = var5.getStatus().getColor();
-            float var17 = (var16 >> 16 & 0xFF) / 255.0F;
-            float var18 = (var16 >> 8 & 0xFF) / 255.0F;
-            float var19 = (var16 & 0xFF) / 255.0F;
-            GlStateManager.color4f(var17, var18, var19, (float)var8);
+            int j = worldBorder.getStatus().getColor();
+            float k = (j >> 16 & 0xFF) / 255.0F;
+            float l = (j >> 8 & 0xFF) / 255.0F;
+            float m = (j & 0xFF) / 255.0F;
+            GlStateManager.color4f(k, l, m, (float)e);
             GlStateManager.polygonOffset(-3.0F, -3.0F);
             GlStateManager.enablePolygonOffset();
             GlStateManager.alphaFunc(516, 0.1F);
             GlStateManager.enableAlphaTest();
             GlStateManager.disableCull();
-            float var20 = (float)(Minecraft.getTime() % 3000L) / 3000.0F;
-            float var21 = 0.0F;
-            float var22 = 0.0F;
-            float var23 = 128.0F;
-            var4.begin();
-            var4.offset(-var10, -var12, -var14);
-            var4.uncolored();
-            double var24 = Math.max(MathHelper.floor(var14 - var6), var5.getMinZ());
-            double var26 = Math.min(MathHelper.ceil(var14 + var6), var5.getMaxZ());
-            if (var10 > var5.getMaxX() - var6) {
-                float var28 = 0.0F;
+            float n = (float)(Minecraft.getTime() % 3000L) / 3000.0F;
+            float o = 0.0F;
+            float p = 0.0F;
+            float q = 128.0F;
+            bufferBuilder.begin(7, DefaultVertexFormat.POSITION_TEX);
+            bufferBuilder.offset(-g, -h, -i);
+            double r = Math.max(MathHelper.floor(i - d), worldBorder.getMinZ());
+            double s = Math.min(MathHelper.ceil(i + d), worldBorder.getMaxZ());
+            if (g > worldBorder.getMaxX() - d) {
+                float t = 0.0F;
 
-                for (double var29 = var24; var29 < var26; var28 += 0.5F) {
-                    double var31 = Math.min(1.0, var26 - var29);
-                    float var33 = (float)var31 * 0.5F;
-                    var4.vertex(var5.getMaxX(), 256.0, var29, var20 + var28, var20 + 0.0F);
-                    var4.vertex(var5.getMaxX(), 256.0, var29 + var31, var20 + var33 + var28, var20 + 0.0F);
-                    var4.vertex(var5.getMaxX(), 0.0, var29 + var31, var20 + var33 + var28, var20 + 128.0F);
-                    var4.vertex(var5.getMaxX(), 0.0, var29, var20 + var28, var20 + 128.0F);
-                    var29++;
+                for (double u = r; u < s; t += 0.5F) {
+                    double v = Math.min(1.0, s - u);
+                    float w = (float)v * 0.5F;
+                    bufferBuilder.vertex(worldBorder.getMaxX(), 256.0, u).texture(n + t, n + 0.0F).nextVertex();
+                    bufferBuilder.vertex(worldBorder.getMaxX(), 256.0, u + v).texture(n + w + t, n + 0.0F).nextVertex();
+                    bufferBuilder.vertex(worldBorder.getMaxX(), 0.0, u + v).texture(n + w + t, n + 128.0F).nextVertex();
+                    bufferBuilder.vertex(worldBorder.getMaxX(), 0.0, u).texture(n + t, n + 128.0F).nextVertex();
+                    u++;
                 }
             }
 
-            if (var10 < var5.getMinX() + var6) {
-                float var37 = 0.0F;
+            if (g < worldBorder.getMinX() + d) {
+                float x = 0.0F;
 
-                for (double var40 = var24; var40 < var26; var37 += 0.5F) {
-                    double var43 = Math.min(1.0, var26 - var40);
-                    float var46 = (float)var43 * 0.5F;
-                    var4.vertex(var5.getMinX(), 256.0, var40, var20 + var37, var20 + 0.0F);
-                    var4.vertex(var5.getMinX(), 256.0, var40 + var43, var20 + var46 + var37, var20 + 0.0F);
-                    var4.vertex(var5.getMinX(), 0.0, var40 + var43, var20 + var46 + var37, var20 + 128.0F);
-                    var4.vertex(var5.getMinX(), 0.0, var40, var20 + var37, var20 + 128.0F);
-                    var40++;
+                for (double y = r; y < s; x += 0.5F) {
+                    double z = Math.min(1.0, s - y);
+                    float ab = (float)z * 0.5F;
+                    bufferBuilder.vertex(worldBorder.getMinX(), 256.0, y).texture(n + x, n + 0.0F).nextVertex();
+                    bufferBuilder.vertex(worldBorder.getMinX(), 256.0, y + z).texture(n + ab + x, n + 0.0F).nextVertex();
+                    bufferBuilder.vertex(worldBorder.getMinX(), 0.0, y + z).texture(n + ab + x, n + 128.0F).nextVertex();
+                    bufferBuilder.vertex(worldBorder.getMinX(), 0.0, y).texture(n + x, n + 128.0F).nextVertex();
+                    y++;
                 }
             }
 
-            var24 = Math.max(MathHelper.floor(var10 - var6), var5.getMinX());
-            var26 = Math.min(MathHelper.ceil(var10 + var6), var5.getMaxX());
-            if (var14 > var5.getMaxZ() - var6) {
-                float var38 = 0.0F;
+            r = Math.max(MathHelper.floor(g - d), worldBorder.getMinX());
+            s = Math.min(MathHelper.ceil(g + d), worldBorder.getMaxX());
+            if (i > worldBorder.getMaxZ() - d) {
+                float bb = 0.0F;
 
-                for (double var41 = var24; var41 < var26; var38 += 0.5F) {
-                    double var44 = Math.min(1.0, var26 - var41);
-                    float var47 = (float)var44 * 0.5F;
-                    var4.vertex(var41, 256.0, var5.getMaxZ(), var20 + var38, var20 + 0.0F);
-                    var4.vertex(var41 + var44, 256.0, var5.getMaxZ(), var20 + var47 + var38, var20 + 0.0F);
-                    var4.vertex(var41 + var44, 0.0, var5.getMaxZ(), var20 + var47 + var38, var20 + 128.0F);
-                    var4.vertex(var41, 0.0, var5.getMaxZ(), var20 + var38, var20 + 128.0F);
-                    var41++;
+                for (double cb = r; cb < s; bb += 0.5F) {
+                    double db = Math.min(1.0, s - cb);
+                    float eb = (float)db * 0.5F;
+                    bufferBuilder.vertex(cb, 256.0, worldBorder.getMaxZ()).texture(n + bb, n + 0.0F).nextVertex();
+                    bufferBuilder.vertex(cb + db, 256.0, worldBorder.getMaxZ()).texture(n + eb + bb, n + 0.0F).nextVertex();
+                    bufferBuilder.vertex(cb + db, 0.0, worldBorder.getMaxZ()).texture(n + eb + bb, n + 128.0F).nextVertex();
+                    bufferBuilder.vertex(cb, 0.0, worldBorder.getMaxZ()).texture(n + bb, n + 128.0F).nextVertex();
+                    cb++;
                 }
             }
 
-            if (var14 < var5.getMinZ() + var6) {
-                float var39 = 0.0F;
+            if (i < worldBorder.getMinZ() + d) {
+                float fb = 0.0F;
 
-                for (double var42 = var24; var42 < var26; var39 += 0.5F) {
-                    double var45 = Math.min(1.0, var26 - var42);
-                    float var48 = (float)var45 * 0.5F;
-                    var4.vertex(var42, 256.0, var5.getMinZ(), var20 + var39, var20 + 0.0F);
-                    var4.vertex(var42 + var45, 256.0, var5.getMinZ(), var20 + var48 + var39, var20 + 0.0F);
-                    var4.vertex(var42 + var45, 0.0, var5.getMinZ(), var20 + var48 + var39, var20 + 128.0F);
-                    var4.vertex(var42, 0.0, var5.getMinZ(), var20 + var39, var20 + 128.0F);
-                    var42++;
+                for (double gb = r; gb < s; fb += 0.5F) {
+                    double hb = Math.min(1.0, s - gb);
+                    float ib = (float)hb * 0.5F;
+                    bufferBuilder.vertex(gb, 256.0, worldBorder.getMinZ()).texture(n + fb, n + 0.0F).nextVertex();
+                    bufferBuilder.vertex(gb + hb, 256.0, worldBorder.getMinZ()).texture(n + ib + fb, n + 0.0F).nextVertex();
+                    bufferBuilder.vertex(gb + hb, 0.0, worldBorder.getMinZ()).texture(n + ib + fb, n + 128.0F).nextVertex();
+                    bufferBuilder.vertex(gb, 0.0, worldBorder.getMinZ()).texture(n + fb, n + 128.0F).nextVertex();
+                    gb++;
                 }
             }
 
-            var3.end();
-            var4.offset(0.0, 0.0, 0.0);
+            tesselator.end();
+            bufferBuilder.offset(0.0, 0.0, 0.0);
             GlStateManager.enableCull();
             GlStateManager.disableAlphaTest();
             GlStateManager.polygonOffset(0.0F, 0.0F);
@@ -1647,64 +1635,63 @@ public class WorldRenderer implements WorldEventListener, ResourceReloadListener
         GlStateManager.popMatrix();
     }
 
-    public void renderMiningProgress(Tesselator var1, BufferBuilder var2, Entity var3, float var4) {
-        double var5 = var3.prevX + (var3.x - var3.prevX) * var4;
-        double var7 = var3.prevY + (var3.y - var3.prevY) * var4;
-        double var9 = var3.prevZ + (var3.z - var3.prevZ) * var4;
+    public void renderMiningProgress(Tesselator tesselator, BufferBuilder bufferBuilder, Entity entity, float f) {
+        double d = entity.prevX + (entity.x - entity.prevX) * f;
+        double e = entity.prevY + (entity.y - entity.prevY) * f;
+        double g = entity.prevZ + (entity.z - entity.prevZ) * f;
         if (!this.miningProgress.isEmpty()) {
             this.textureManager.bind(TextureAtlas.BLOCKS_LOCATION);
             this.setupMiningProgressState();
-            var2.begin();
-            var2.format(DefaultVertexFormat.BLOCK);
-            var2.offset(-var5, -var7, -var9);
-            var2.uncolored();
-            Iterator var11 = this.miningProgress.values().iterator();
+            bufferBuilder.begin(7, DefaultVertexFormat.BLOCK);
+            bufferBuilder.offset(-d, -e, -g);
+            bufferBuilder.uncolored();
+            Iterator<BlockMiningProgress> iterator = this.miningProgress.values().iterator();
 
-            while (var11.hasNext()) {
-                BlockMiningProgress var12 = (BlockMiningProgress)var11.next();
-                BlockPos var13 = var12.getPos();
-                double var14 = var13.getX() - var5;
-                double var16 = var13.getY() - var7;
-                double var18 = var13.getZ() - var9;
-                Block var20 = this.world.getBlockState(var13).getBlock();
-                if (!(var20 instanceof ChestBlock) && !(var20 instanceof EnderChestBlock) && !(var20 instanceof SignBlock) && !(var20 instanceof SkullBlock)) {
-                    if (var14 * var14 + var16 * var16 + var18 * var18 > 1024.0) {
-                        var11.remove();
+            while (iterator.hasNext()) {
+                BlockMiningProgress blockMiningProgress = iterator.next();
+                BlockPos blockPos = blockMiningProgress.getPos();
+                double h = blockPos.getX() - d;
+                double i = blockPos.getY() - e;
+                double j = blockPos.getZ() - g;
+                Block block = this.world.getBlockState(blockPos).getBlock();
+                if (!(block instanceof ChestBlock) && !(block instanceof EnderChestBlock) && !(block instanceof SignBlock) && !(block instanceof SkullBlock)) {
+                    if (h * h + i * i + j * j > 1024.0) {
+                        iterator.remove();
                     } else {
-                        BlockState var21 = this.world.getBlockState(var13);
-                        if (var21.getBlock().getMaterial() != Material.AIR) {
-                            int var22 = var12.getProgress();
-                            TextureAtlasSprite var23 = this.miningProgressSprites[var22];
-                            BlockRenderDispatcher var24 = this.minecraft.getBlockRenderDispatcher();
-                            var24.renderMiningProgress(var21, var13, var23, this.world);
+                        BlockState blockState = this.world.getBlockState(blockPos);
+                        if (blockState.getBlock().getMaterial() != Material.AIR) {
+                            int k = blockMiningProgress.getProgress();
+                            TextureAtlasSprite textureAtlasSprite = this.miningProgressSprites[k];
+                            BlockRenderDispatcher blockRenderDispatcher = this.minecraft.getBlockRenderDispatcher();
+                            blockRenderDispatcher.renderMiningProgress(blockState, blockPos, textureAtlasSprite, this.world);
                         }
                     }
                 }
             }
 
-            var1.end();
-            var2.offset(0.0, 0.0, 0.0);
+            tesselator.end();
+            bufferBuilder.offset(0.0, 0.0, 0.0);
             this.restoreMiningProgressState();
         }
     }
 
-    public void renderBlockOutline(PlayerEntity var1, HitResult var2, int var3, float var4) {
-        if (var3 == 0 && var2.type == HitResult__Type.BLOCK) {
+    public void renderBlockOutline(PlayerEntity playerEntity, HitResult hitResult, int i, float f) {
+        if (i == 0 && hitResult.type == HitResult.Type.BLOCK) {
             GlStateManager.enableBlend();
             GlStateManager.blendFuncSeparate(770, 771, 1, 0);
             GlStateManager.color4f(0.0F, 0.0F, 0.0F, 0.4F);
             GL11.glLineWidth(2.0F);
             GlStateManager.disableTexture();
             GlStateManager.depthMask(false);
-            float var5 = 0.002F;
-            BlockPos var6 = var2.getPos();
-            Block var7 = this.world.getBlockState(var6).getBlock();
-            if (var7.getMaterial() != Material.AIR && this.world.getWorldBorder().contains(var6)) {
-                var7.updateShape(this.world, var6);
-                double var8 = var1.prevX + (var1.x - var1.prevX) * var4;
-                double var10 = var1.prevY + (var1.y - var1.prevY) * var4;
-                double var12 = var1.prevZ + (var1.z - var1.prevZ) * var4;
-                renderOutline(var7.getOutlineShape(this.world, var6).grown(0.002F, 0.002F, 0.002F).moved(-var8, -var10, -var12), -1);
+            float g = 0.002F;
+            BlockPos blockPos = hitResult.getPos();
+            Block block = this.world.getBlockState(blockPos).getBlock();
+            if (block.getMaterial() != Material.AIR && this.world.getWorldBorder().contains(blockPos)) {
+                block.updateShape(this.world, blockPos);
+                double d = playerEntity.prevX + (playerEntity.x - playerEntity.prevX) * f;
+                double e = playerEntity.prevY + (playerEntity.y - playerEntity.prevY) * f;
+                double h = playerEntity.prevZ + (playerEntity.z - playerEntity.prevZ) * f;
+                renderOutlineShape(block.getOutlineShape(this.world, blockPos).grown(0.002F, 0.002F, 0.002F).moved(-d, -e, -h));
             }
 
             GlStateManager.depthMask(true);
@@ -1713,139 +1700,160 @@ public class WorldRenderer implements WorldEventListener, ResourceReloadListener
         }
     }
 
-    public static void renderOutline(Box var0, int var1) {
-        Tesselator var2 = Tesselator.getInstance();
-        BufferBuilder var3 = var2.getBuffer();
-        var3.begin(3);
-        if (var1 != -1) {
-            var3.color(var1);
-        }
-
-        var3.vertex(var0.minX, var0.minY, var0.minZ);
-        var3.vertex(var0.maxX, var0.minY, var0.minZ);
-        var3.vertex(var0.maxX, var0.minY, var0.maxZ);
-        var3.vertex(var0.minX, var0.minY, var0.maxZ);
-        var3.vertex(var0.minX, var0.minY, var0.minZ);
-        var2.end();
-        var3.begin(3);
-        if (var1 != -1) {
-            var3.color(var1);
-        }
-
-        var3.vertex(var0.minX, var0.maxY, var0.minZ);
-        var3.vertex(var0.maxX, var0.maxY, var0.minZ);
-        var3.vertex(var0.maxX, var0.maxY, var0.maxZ);
-        var3.vertex(var0.minX, var0.maxY, var0.maxZ);
-        var3.vertex(var0.minX, var0.maxY, var0.minZ);
-        var2.end();
-        var3.begin(1);
-        if (var1 != -1) {
-            var3.color(var1);
-        }
-
-        var3.vertex(var0.minX, var0.minY, var0.minZ);
-        var3.vertex(var0.minX, var0.maxY, var0.minZ);
-        var3.vertex(var0.maxX, var0.minY, var0.minZ);
-        var3.vertex(var0.maxX, var0.maxY, var0.minZ);
-        var3.vertex(var0.maxX, var0.minY, var0.maxZ);
-        var3.vertex(var0.maxX, var0.maxY, var0.maxZ);
-        var3.vertex(var0.minX, var0.minY, var0.maxZ);
-        var3.vertex(var0.minX, var0.maxY, var0.maxZ);
-        var2.end();
+    public static void renderOutlineShape(Box box) {
+        Tesselator tesselator = Tesselator.getInstance();
+        BufferBuilder bufferBuilder = tesselator.getBuffer();
+        bufferBuilder.begin(3, DefaultVertexFormat.POSITION);
+        bufferBuilder.vertex(box.minX, box.minY, box.minZ).nextVertex();
+        bufferBuilder.vertex(box.maxX, box.minY, box.minZ).nextVertex();
+        bufferBuilder.vertex(box.maxX, box.minY, box.maxZ).nextVertex();
+        bufferBuilder.vertex(box.minX, box.minY, box.maxZ).nextVertex();
+        bufferBuilder.vertex(box.minX, box.minY, box.minZ).nextVertex();
+        tesselator.end();
+        bufferBuilder.begin(3, DefaultVertexFormat.POSITION);
+        bufferBuilder.vertex(box.minX, box.maxY, box.minZ).nextVertex();
+        bufferBuilder.vertex(box.maxX, box.maxY, box.minZ).nextVertex();
+        bufferBuilder.vertex(box.maxX, box.maxY, box.maxZ).nextVertex();
+        bufferBuilder.vertex(box.minX, box.maxY, box.maxZ).nextVertex();
+        bufferBuilder.vertex(box.minX, box.maxY, box.minZ).nextVertex();
+        tesselator.end();
+        bufferBuilder.begin(1, DefaultVertexFormat.POSITION);
+        bufferBuilder.vertex(box.minX, box.minY, box.minZ).nextVertex();
+        bufferBuilder.vertex(box.minX, box.maxY, box.minZ).nextVertex();
+        bufferBuilder.vertex(box.maxX, box.minY, box.minZ).nextVertex();
+        bufferBuilder.vertex(box.maxX, box.maxY, box.minZ).nextVertex();
+        bufferBuilder.vertex(box.maxX, box.minY, box.maxZ).nextVertex();
+        bufferBuilder.vertex(box.maxX, box.maxY, box.maxZ).nextVertex();
+        bufferBuilder.vertex(box.minX, box.minY, box.maxZ).nextVertex();
+        bufferBuilder.vertex(box.minX, box.maxY, box.maxZ).nextVertex();
+        tesselator.end();
     }
 
-    private void markDirty(int var1, int var2, int var3, int var4, int var5, int var6) {
-        this.chunkStorage.markDirty(var1, var2, var3, var4, var5, var6);
+    public static void renderOutlineShape(Box box, int i, int j, int k, int l) {
+        Tesselator tesselator = Tesselator.getInstance();
+        BufferBuilder bufferBuilder = tesselator.getBuffer();
+        bufferBuilder.begin(3, DefaultVertexFormat.POSITION_COLOR);
+        bufferBuilder.vertex(box.minX, box.minY, box.minZ).color(i, j, k, l).nextVertex();
+        bufferBuilder.vertex(box.maxX, box.minY, box.minZ).color(i, j, k, l).nextVertex();
+        bufferBuilder.vertex(box.maxX, box.minY, box.maxZ).color(i, j, k, l).nextVertex();
+        bufferBuilder.vertex(box.minX, box.minY, box.maxZ).color(i, j, k, l).nextVertex();
+        bufferBuilder.vertex(box.minX, box.minY, box.minZ).color(i, j, k, l).nextVertex();
+        tesselator.end();
+        bufferBuilder.begin(3, DefaultVertexFormat.POSITION_COLOR);
+        bufferBuilder.vertex(box.minX, box.maxY, box.minZ).color(i, j, k, l).nextVertex();
+        bufferBuilder.vertex(box.maxX, box.maxY, box.minZ).color(i, j, k, l).nextVertex();
+        bufferBuilder.vertex(box.maxX, box.maxY, box.maxZ).color(i, j, k, l).nextVertex();
+        bufferBuilder.vertex(box.minX, box.maxY, box.maxZ).color(i, j, k, l).nextVertex();
+        bufferBuilder.vertex(box.minX, box.maxY, box.minZ).color(i, j, k, l).nextVertex();
+        tesselator.end();
+        bufferBuilder.begin(1, DefaultVertexFormat.POSITION_COLOR);
+        bufferBuilder.vertex(box.minX, box.minY, box.minZ).color(i, j, k, l).nextVertex();
+        bufferBuilder.vertex(box.minX, box.maxY, box.minZ).color(i, j, k, l).nextVertex();
+        bufferBuilder.vertex(box.maxX, box.minY, box.minZ).color(i, j, k, l).nextVertex();
+        bufferBuilder.vertex(box.maxX, box.maxY, box.minZ).color(i, j, k, l).nextVertex();
+        bufferBuilder.vertex(box.maxX, box.minY, box.maxZ).color(i, j, k, l).nextVertex();
+        bufferBuilder.vertex(box.maxX, box.maxY, box.maxZ).color(i, j, k, l).nextVertex();
+        bufferBuilder.vertex(box.minX, box.minY, box.maxZ).color(i, j, k, l).nextVertex();
+        bufferBuilder.vertex(box.minX, box.maxY, box.maxZ).color(i, j, k, l).nextVertex();
+        tesselator.end();
     }
 
-    @Override
-    public void notifyBlockChanged(BlockPos var1) {
-        int var2 = var1.getX();
-        int var3 = var1.getY();
-        int var4 = var1.getZ();
-        this.markDirty(var2 - 1, var3 - 1, var4 - 1, var2 + 1, var3 + 1, var4 + 1);
-    }
-
-    @Override
-    public void notifyLightChanged(BlockPos var1) {
-        int var2 = var1.getX();
-        int var3 = var1.getY();
-        int var4 = var1.getZ();
-        this.markDirty(var2 - 1, var3 - 1, var4 - 1, var2 + 1, var3 + 1, var4 + 1);
-    }
-
-    @Override
-    public void notifyRegionChanged(int var1, int var2, int var3, int var4, int var5, int var6) {
-        this.markDirty(var1 - 1, var2 - 1, var3 - 1, var4 + 1, var5 + 1, var6 + 1);
+    private void markDirty(int i, int j, int k, int l, int m, int n) {
+        this.chunkStorage.markDirty(i, j, k, l, m, n);
     }
 
     @Override
-    public void playRecordMusic(String var1, BlockPos var2) {
-        SoundInstance var3 = (SoundInstance)this.playingSongs.get(var2);
-        if (var3 != null) {
-            this.minecraft.getSoundManager().stop(var3);
-            this.playingSongs.remove(var2);
+    public void notifyBlockChanged(BlockPos blockPos) {
+        int i = blockPos.getX();
+        int j = blockPos.getY();
+        int k = blockPos.getZ();
+        this.markDirty(i - 1, j - 1, k - 1, i + 1, j + 1, k + 1);
+    }
+
+    @Override
+    public void notifyLightChanged(BlockPos blockPos) {
+        int i = blockPos.getX();
+        int j = blockPos.getY();
+        int k = blockPos.getZ();
+        this.markDirty(i - 1, j - 1, k - 1, i + 1, j + 1, k + 1);
+    }
+
+    @Override
+    public void notifyRegionChanged(int i, int j, int k, int l, int m, int n) {
+        this.markDirty(i - 1, j - 1, k - 1, l + 1, m + 1, n + 1);
+    }
+
+    @Override
+    public void playRecordMusic(String string, BlockPos blockPos) {
+        SoundInstance soundInstance = this.playingSongs.get(blockPos);
+        if (soundInstance != null) {
+            this.minecraft.getSoundManager().stop(soundInstance);
+            this.playingSongs.remove(blockPos);
         }
 
-        if (var1 != null) {
-            MusicDiscItem var4 = MusicDiscItem.getByName(var1);
-            if (var4 != null) {
-                this.minecraft.gui.setRecordPlayingOverlay(var4.getDescription());
+        if (string != null) {
+            MusicDiscItem musicDiscItem = MusicDiscItem.getByName(string);
+            if (musicDiscItem != null) {
+                this.minecraft.gui.setRecordPlayingOverlay(musicDiscItem.getDescription());
             }
 
-            var3 = SimpleSoundInstance.of(new Identifier(var1), var2.getX(), var2.getY(), var2.getZ());
-            this.playingSongs.put(var2, var3);
-            this.minecraft.getSoundManager().play(var3);
+            soundInstance = SimpleSoundInstance.of(new Identifier(string), blockPos.getX(), blockPos.getY(), blockPos.getZ());
+            this.playingSongs.put(blockPos, soundInstance);
+            this.minecraft.getSoundManager().play(soundInstance);
         }
     }
 
     @Override
-    public void playSound(String var1, double var2, double var4, double var6, float var8, float var9) {
+    public void playSound(String string, double d, double e, double f, float g, float h) {
     }
 
     @Override
-    public void playSound(PlayerEntity var1, String var2, double var3, double var5, double var7, float var9, float var10) {
+    public void playSound(PlayerEntity playerEntity, String string, double d, double e, double f, float g, float h) {
     }
 
     @Override
-    public void addParticle(int var1, boolean var2, double var3, double var5, double var7, double var9, double var11, double var13, int... var15) {
+    public void addParticle(int i, boolean bl, final double d, final double e, final double f, double g, double h, double j, int... is) {
         try {
-            this.tryAddParticle(var1, var2, var3, var5, var7, var9, var11, var13, var15);
-        } catch (Throwable var19) {
-            CrashReport var17 = CrashReport.of(var19, "Exception while adding particle");
-            CrashReportCategory var18 = var17.addCategory("Particle being added");
-            var18.add("ID", var1);
-            if (var15 != null) {
-                var18.add("Parameters", var15);
+            this.tryAddParticle(i, bl, d, e, f, g, h, j, is);
+        } catch (Throwable throwable) {
+            CrashReport crashReport = CrashReport.of(throwable, "Exception while adding particle");
+            CrashReportCategory crashReportCategory = crashReport.addCategory("Particle being added");
+            crashReportCategory.add("ID", i);
+            if (is != null) {
+                crashReportCategory.add("Parameters", is);
             }
 
-            var18.add("Position", new WorldRenderer__3906237(this, var3, var5, var7));
-            throw new CrashException(var17);
+            crashReportCategory.add("Position", new Callable<String>() {
+                public String call() throws Exception {
+                    return CrashReportCategory.formatPosition(d, e, f);
+                }
+            });
+            throw new CrashException(crashReport);
         }
     }
 
-    private void addParticle(ParticleType var1, double var2, double var4, double var6, double var8, double var10, double var12, int... var14) {
-        this.addParticle(var1.getId(), var1.ignoreDistance(), var2, var4, var6, var8, var10, var12, var14);
+    private void addParticle(ParticleType particleType, double d, double e, double f, double g, double h, double i, int... is) {
+        this.addParticle(particleType.getId(), particleType.ignoreDistance(), d, e, f, g, h, i, is);
     }
 
-    private Particle tryAddParticle(int var1, boolean var2, double var3, double var5, double var7, double var9, double var11, double var13, int... var15) {
+    private Particle tryAddParticle(int i, boolean bl, double d, double e, double f, double g, double h, double j, int... is) {
         if (this.minecraft != null && this.minecraft.getCamera() != null && this.minecraft.particleManager != null) {
-            int var16 = this.minecraft.options.particles;
-            if (var16 == 1 && this.world.random.nextInt(3) == 0) {
-                var16 = 2;
+            int k = this.minecraft.options.particles;
+            if (k == 1 && this.world.random.nextInt(3) == 0) {
+                k = 2;
             }
 
-            double var17 = this.minecraft.getCamera().x - var3;
-            double var19 = this.minecraft.getCamera().y - var5;
-            double var21 = this.minecraft.getCamera().z - var7;
-            if (var2) {
-                return this.minecraft.particleManager.addParticle(var1, var3, var5, var7, var9, var11, var13, var15);
+            double l = this.minecraft.getCamera().x - d;
+            double m = this.minecraft.getCamera().y - e;
+            double n = this.minecraft.getCamera().z - f;
+            if (bl) {
+                return this.minecraft.particleManager.addParticle(i, d, e, f, g, h, j, is);
             } else {
-                double var23 = 16.0;
-                if (var17 * var17 + var19 * var19 + var21 * var21 > 256.0) {
+                double o = 16.0;
+                if (l * l + m * m + n * n > 256.0) {
                     return null;
                 } else {
-                    return var16 > 1 ? null : this.minecraft.particleManager.addParticle(var1, var3, var5, var7, var9, var11, var13, var15);
+                    return k > 1 ? null : this.minecraft.particleManager.addParticle(i, d, e, f, g, h, j, is);
                 }
             }
         } else {
@@ -1854,261 +1862,248 @@ public class WorldRenderer implements WorldEventListener, ResourceReloadListener
     }
 
     @Override
-    public void notifyEntityAdded(Entity var1) {
+    public void notifyEntityAdded(Entity entity) {
     }
 
     @Override
-    public void notifyEntityRemoved(Entity var1) {
+    public void notifyEntityRemoved(Entity entity) {
     }
 
     public void releaseGlLists() {
     }
 
     @Override
-    public void doGlobalEvent(int var1, BlockPos var2, int var3) {
-        switch (var1) {
+    public void doGlobalEvent(int i, BlockPos blockPos, int j) {
+        switch (i) {
             case 1013:
             case 1018:
                 if (this.minecraft.getCamera() != null) {
-                    double var4 = var2.getX() - this.minecraft.getCamera().x;
-                    double var6 = var2.getY() - this.minecraft.getCamera().y;
-                    double var8 = var2.getZ() - this.minecraft.getCamera().z;
-                    double var10 = Math.sqrt(var4 * var4 + var6 * var6 + var8 * var8);
-                    double var12 = this.minecraft.getCamera().x;
-                    double var14 = this.minecraft.getCamera().y;
-                    double var16 = this.minecraft.getCamera().z;
-                    if (var10 > 0.0) {
-                        var12 += var4 / var10 * 2.0;
-                        var14 += var6 / var10 * 2.0;
-                        var16 += var8 / var10 * 2.0;
+                    double d = blockPos.getX() - this.minecraft.getCamera().x;
+                    double e = blockPos.getY() - this.minecraft.getCamera().y;
+                    double f = blockPos.getZ() - this.minecraft.getCamera().z;
+                    double g = Math.sqrt(d * d + e * e + f * f);
+                    double h = this.minecraft.getCamera().x;
+                    double k = this.minecraft.getCamera().y;
+                    double l = this.minecraft.getCamera().z;
+                    if (g > 0.0) {
+                        h += d / g * 2.0;
+                        k += e / g * 2.0;
+                        l += f / g * 2.0;
                     }
 
-                    if (var1 == 1013) {
-                        this.world.playSound(var12, var14, var16, "mob.wither.spawn", 1.0F, 1.0F, false);
+                    if (i == 1013) {
+                        this.world.playSound(h, k, l, "mob.wither.spawn", 1.0F, 1.0F, false);
                     } else {
-                        this.world.playSound(var12, var14, var16, "mob.enderdragon.end", 5.0F, 1.0F, false);
+                        this.world.playSound(h, k, l, "mob.enderdragon.end", 5.0F, 1.0F, false);
                     }
                 }
         }
     }
 
     @Override
-    public void doEvent(PlayerEntity var1, int var2, BlockPos var3, int var4) {
-        Random var5 = this.world.random;
-        switch (var2) {
+    public void doEvent(PlayerEntity playerEntity, int i, BlockPos blockPos, int j) {
+        Random random = this.world.random;
+        switch (i) {
             case 1000:
-                this.world.playSound(var3, "random.click", 1.0F, 1.0F, false);
+                this.world.playSound(blockPos, "random.click", 1.0F, 1.0F, false);
                 break;
             case 1001:
-                this.world.playSound(var3, "random.click", 1.0F, 1.2F, false);
+                this.world.playSound(blockPos, "random.click", 1.0F, 1.2F, false);
                 break;
             case 1002:
-                this.world.playSound(var3, "random.bow", 1.0F, 1.2F, false);
+                this.world.playSound(blockPos, "random.bow", 1.0F, 1.2F, false);
                 break;
             case 1003:
-                this.world.playSound(var3, "random.door_open", 1.0F, this.world.random.nextFloat() * 0.1F + 0.9F, false);
+                this.world.playSound(blockPos, "random.door_open", 1.0F, this.world.random.nextFloat() * 0.1F + 0.9F, false);
                 break;
             case 1004:
-                this.world.playSound(var3, "random.fizz", 0.5F, 2.6F + (var5.nextFloat() - var5.nextFloat()) * 0.8F, false);
+                this.world.playSound(blockPos, "random.fizz", 0.5F, 2.6F + (random.nextFloat() - random.nextFloat()) * 0.8F, false);
                 break;
             case 1005:
-                if (Item.byId(var4) instanceof MusicDiscItem) {
-                    this.world.playRecordMusic(var3, "records." + ((MusicDiscItem)Item.byId(var4)).record);
+                if (Item.byId(j) instanceof MusicDiscItem) {
+                    this.world.playRecordMusic(blockPos, "records." + ((MusicDiscItem)Item.byId(j)).record);
                 } else {
-                    this.world.playRecordMusic(var3, null);
+                    this.world.playRecordMusic(blockPos, null);
                 }
                 break;
             case 1006:
-                this.world.playSound(var3, "random.door_close", 1.0F, this.world.random.nextFloat() * 0.1F + 0.9F, false);
+                this.world.playSound(blockPos, "random.door_close", 1.0F, this.world.random.nextFloat() * 0.1F + 0.9F, false);
                 break;
             case 1007:
-                this.world.playSound(var3, "mob.ghast.charge", 10.0F, (var5.nextFloat() - var5.nextFloat()) * 0.2F + 1.0F, false);
+                this.world.playSound(blockPos, "mob.ghast.charge", 10.0F, (random.nextFloat() - random.nextFloat()) * 0.2F + 1.0F, false);
                 break;
             case 1008:
-                this.world.playSound(var3, "mob.ghast.fireball", 10.0F, (var5.nextFloat() - var5.nextFloat()) * 0.2F + 1.0F, false);
+                this.world.playSound(blockPos, "mob.ghast.fireball", 10.0F, (random.nextFloat() - random.nextFloat()) * 0.2F + 1.0F, false);
                 break;
             case 1009:
-                this.world.playSound(var3, "mob.ghast.fireball", 2.0F, (var5.nextFloat() - var5.nextFloat()) * 0.2F + 1.0F, false);
+                this.world.playSound(blockPos, "mob.ghast.fireball", 2.0F, (random.nextFloat() - random.nextFloat()) * 0.2F + 1.0F, false);
                 break;
             case 1010:
-                this.world.playSound(var3, "mob.zombie.wood", 2.0F, (var5.nextFloat() - var5.nextFloat()) * 0.2F + 1.0F, false);
+                this.world.playSound(blockPos, "mob.zombie.wood", 2.0F, (random.nextFloat() - random.nextFloat()) * 0.2F + 1.0F, false);
                 break;
             case 1011:
-                this.world.playSound(var3, "mob.zombie.metal", 2.0F, (var5.nextFloat() - var5.nextFloat()) * 0.2F + 1.0F, false);
+                this.world.playSound(blockPos, "mob.zombie.metal", 2.0F, (random.nextFloat() - random.nextFloat()) * 0.2F + 1.0F, false);
                 break;
             case 1012:
-                this.world.playSound(var3, "mob.zombie.woodbreak", 2.0F, (var5.nextFloat() - var5.nextFloat()) * 0.2F + 1.0F, false);
+                this.world.playSound(blockPos, "mob.zombie.woodbreak", 2.0F, (random.nextFloat() - random.nextFloat()) * 0.2F + 1.0F, false);
                 break;
             case 1014:
-                this.world.playSound(var3, "mob.wither.shoot", 2.0F, (var5.nextFloat() - var5.nextFloat()) * 0.2F + 1.0F, false);
+                this.world.playSound(blockPos, "mob.wither.shoot", 2.0F, (random.nextFloat() - random.nextFloat()) * 0.2F + 1.0F, false);
                 break;
             case 1015:
-                this.world.playSound(var3, "mob.bat.takeoff", 0.05F, (var5.nextFloat() - var5.nextFloat()) * 0.2F + 1.0F, false);
+                this.world.playSound(blockPos, "mob.bat.takeoff", 0.05F, (random.nextFloat() - random.nextFloat()) * 0.2F + 1.0F, false);
                 break;
             case 1016:
-                this.world.playSound(var3, "mob.zombie.infect", 2.0F, (var5.nextFloat() - var5.nextFloat()) * 0.2F + 1.0F, false);
+                this.world.playSound(blockPos, "mob.zombie.infect", 2.0F, (random.nextFloat() - random.nextFloat()) * 0.2F + 1.0F, false);
                 break;
             case 1017:
-                this.world.playSound(var3, "mob.zombie.unfect", 2.0F, (var5.nextFloat() - var5.nextFloat()) * 0.2F + 1.0F, false);
+                this.world.playSound(blockPos, "mob.zombie.unfect", 2.0F, (random.nextFloat() - random.nextFloat()) * 0.2F + 1.0F, false);
                 break;
             case 1020:
-                this.world.playSound(var3, "random.anvil_break", 1.0F, this.world.random.nextFloat() * 0.1F + 0.9F, false);
+                this.world.playSound(blockPos, "random.anvil_break", 1.0F, this.world.random.nextFloat() * 0.1F + 0.9F, false);
                 break;
             case 1021:
-                this.world.playSound(var3, "random.anvil_use", 1.0F, this.world.random.nextFloat() * 0.1F + 0.9F, false);
+                this.world.playSound(blockPos, "random.anvil_use", 1.0F, this.world.random.nextFloat() * 0.1F + 0.9F, false);
                 break;
             case 1022:
-                this.world.playSound(var3, "random.anvil_land", 0.3F, this.world.random.nextFloat() * 0.1F + 0.9F, false);
+                this.world.playSound(blockPos, "random.anvil_land", 0.3F, this.world.random.nextFloat() * 0.1F + 0.9F, false);
                 break;
             case 2000:
-                int var32 = var4 % 3 - 1;
-                int var8 = var4 / 3 % 3 - 1;
-                double var34 = var3.getX() + var32 * 0.6 + 0.5;
-                double var36 = var3.getY() + 0.5;
-                double var40 = var3.getZ() + var8 * 0.6 + 0.5;
+                int k = j % 3 - 1;
+                int l = j / 3 % 3 - 1;
+                double d = blockPos.getX() + k * 0.6 + 0.5;
+                double e = blockPos.getY() + 0.5;
+                double f = blockPos.getZ() + l * 0.6 + 0.5;
 
-                for (int var41 = 0; var41 < 10; var41++) {
-                    double var42 = var5.nextDouble() * 0.2 + 0.01;
-                    double var44 = var34 + var32 * 0.01 + (var5.nextDouble() - 0.5) * var8 * 0.5;
-                    double var20 = var36 + (var5.nextDouble() - 0.5) * 0.5;
-                    double var22 = var40 + var8 * 0.01 + (var5.nextDouble() - 0.5) * var32 * 0.5;
-                    double var24 = var32 * var42 + var5.nextGaussian() * 0.01;
-                    double var26 = -0.03 + var5.nextGaussian() * 0.01;
-                    double var28 = var8 * var42 + var5.nextGaussian() * 0.01;
-                    this.addParticle(ParticleType.SMOKE_NORMAL, var44, var20, var22, var24, var26, var28);
+                for (int m = 0; m < 10; m++) {
+                    double g = random.nextDouble() * 0.2 + 0.01;
+                    double h = d + k * 0.01 + (random.nextDouble() - 0.5) * l * 0.5;
+                    double n = e + (random.nextDouble() - 0.5) * 0.5;
+                    double o = f + l * 0.01 + (random.nextDouble() - 0.5) * k * 0.5;
+                    double p = k * g + random.nextGaussian() * 0.01;
+                    double q = -0.03 + random.nextGaussian() * 0.01;
+                    double r = l * g + random.nextGaussian() * 0.01;
+                    this.addParticle(ParticleType.SMOKE_NORMAL, h, n, o, p, q, r);
                 }
                 break;
             case 2001:
-                Block var6 = Block.byId(var4 & 4095);
-                if (var6.getMaterial() != Material.AIR) {
+                Block block = Block.byId(j & 4095);
+                if (block.getMaterial() != Material.AIR) {
                     this.minecraft
                         .getSoundManager()
                         .play(
                             new SimpleSoundInstance(
-                                new Identifier(var6.sounds.getBreaking()),
-                                (var6.sounds.getVolume() + 1.0F) / 2.0F,
-                                var6.sounds.getPitch() * 0.8F,
-                                var3.getX() + 0.5F,
-                                var3.getY() + 0.5F,
-                                var3.getZ() + 0.5F
+                                new Identifier(block.sounds.getBreaking()),
+                                (block.sounds.getVolume() + 1.0F) / 2.0F,
+                                block.sounds.getPitch() * 0.8F,
+                                blockPos.getX() + 0.5F,
+                                blockPos.getY() + 0.5F,
+                                blockPos.getZ() + 0.5F
                             )
                         );
                 }
 
-                this.minecraft.particleManager.addBlockMiningParticles(var3, var6.getStateFromMetadata(var4 >> 12 & 0xFF));
+                this.minecraft.particleManager.addBlockMiningParticles(blockPos, block.getStateFromMetadata(j >> 12 & 0xFF));
                 break;
             case 2002:
-                double var31 = var3.getX();
-                double var33 = var3.getY();
-                double var35 = var3.getZ();
+                double x = blockPos.getX();
+                double y = blockPos.getY();
+                double z = blockPos.getZ();
 
-                for (int var38 = 0; var38 < 8; var38++) {
+                for (int ab = 0; ab < 8; ab++) {
                     this.addParticle(
                         ParticleType.ITEM_CRACK,
-                        var31,
-                        var33,
-                        var35,
-                        var5.nextGaussian() * 0.15,
-                        var5.nextDouble() * 0.2,
-                        var5.nextGaussian() * 0.15,
+                        x,
+                        y,
+                        z,
+                        random.nextGaussian() * 0.15,
+                        random.nextDouble() * 0.2,
+                        random.nextGaussian() * 0.15,
                         Item.getId(Items.POTION),
-                        var4
+                        j
                     );
                 }
 
-                int var39 = Items.POTION.getPotionColor(var4);
-                float var14 = (var39 >> 16 & 0xFF) / 255.0F;
-                float var15 = (var39 >> 8 & 0xFF) / 255.0F;
-                float var16 = (var39 >> 0 & 0xFF) / 255.0F;
-                ParticleType var17 = ParticleType.SPELL;
-                if (Items.POTION.hasInstantPotionEffect(var4)) {
-                    var17 = ParticleType.SPELL_INSTANT;
+                int bb = Items.POTION.getPotionColor(j);
+                float cb = (bb >> 16 & 0xFF) / 255.0F;
+                float db = (bb >> 8 & 0xFF) / 255.0F;
+                float eb = (bb >> 0 & 0xFF) / 255.0F;
+                ParticleType particleType = ParticleType.SPELL;
+                if (Items.POTION.hasInstantPotionEffect(j)) {
+                    particleType = ParticleType.SPELL_INSTANT;
                 }
 
-                for (int var43 = 0; var43 < 100; var43++) {
-                    double var45 = var5.nextDouble() * 4.0;
-                    double var46 = var5.nextDouble() * Math.PI * 2.0;
-                    double var47 = Math.cos(var46) * var45;
-                    double var25 = 0.01 + var5.nextDouble() * 0.5;
-                    double var27 = Math.sin(var46) * var45;
-                    Particle var29 = this.tryAddParticle(
-                        var17.getId(), var17.ignoreDistance(), var31 + var47 * 0.1, var33 + 0.3, var35 + var27 * 0.1, var47, var25, var27
+                for (int fb = 0; fb < 100; fb++) {
+                    double gb = random.nextDouble() * 4.0;
+                    double hb = random.nextDouble() * Math.PI * 2.0;
+                    double ib = Math.cos(hb) * gb;
+                    double jb = 0.01 + random.nextDouble() * 0.5;
+                    double kb = Math.sin(hb) * gb;
+                    Particle particle = this.tryAddParticle(
+                        particleType.getId(), particleType.ignoreDistance(), x + ib * 0.1, y + 0.3, z + kb * 0.1, ib, jb, kb
                     );
-                    if (var29 != null) {
-                        float var30 = 0.75F + var5.nextFloat() * 0.25F;
-                        var29.setColor(var14 * var30, var15 * var30, var16 * var30);
-                        var29.multiplyVelocity((float)var45);
+                    if (particle != null) {
+                        float lb = 0.75F + random.nextFloat() * 0.25F;
+                        particle.setColor(cb * lb, db * lb, eb * lb);
+                        particle.multiplyVelocity((float)gb);
                     }
                 }
 
-                this.world.playSound(var3, "game.potion.smash", 1.0F, this.world.random.nextFloat() * 0.1F + 0.9F, false);
+                this.world.playSound(blockPos, "game.potion.smash", 1.0F, this.world.random.nextFloat() * 0.1F + 0.9F, false);
                 break;
             case 2003:
-                double var7 = var3.getX() + 0.5;
-                double var9 = var3.getY();
-                double var11 = var3.getZ() + 0.5;
+                double s = blockPos.getX() + 0.5;
+                double t = blockPos.getY();
+                double u = blockPos.getZ() + 0.5;
 
-                for (int var13 = 0; var13 < 8; var13++) {
+                for (int v = 0; v < 8; v++) {
                     this.addParticle(
                         ParticleType.ITEM_CRACK,
-                        var7,
-                        var9,
-                        var11,
-                        var5.nextGaussian() * 0.15,
-                        var5.nextDouble() * 0.2,
-                        var5.nextGaussian() * 0.15,
+                        s,
+                        t,
+                        u,
+                        random.nextGaussian() * 0.15,
+                        random.nextDouble() * 0.2,
+                        random.nextGaussian() * 0.15,
                         Item.getId(Items.ENDER_EYE)
                     );
                 }
 
-                for (double var37 = 0.0; var37 < Math.PI * 2; var37 += Math.PI / 20) {
-                    this.addParticle(
-                        ParticleType.PORTAL,
-                        var7 + Math.cos(var37) * 5.0,
-                        var9 - 0.4,
-                        var11 + Math.sin(var37) * 5.0,
-                        Math.cos(var37) * -5.0,
-                        0.0,
-                        Math.sin(var37) * -5.0
-                    );
-                    this.addParticle(
-                        ParticleType.PORTAL,
-                        var7 + Math.cos(var37) * 5.0,
-                        var9 - 0.4,
-                        var11 + Math.sin(var37) * 5.0,
-                        Math.cos(var37) * -7.0,
-                        0.0,
-                        Math.sin(var37) * -7.0
-                    );
+                for (double w = 0.0; w < Math.PI * 2; w += Math.PI / 20) {
+                    this.addParticle(ParticleType.PORTAL, s + Math.cos(w) * 5.0, t - 0.4, u + Math.sin(w) * 5.0, Math.cos(w) * -5.0, 0.0, Math.sin(w) * -5.0);
+                    this.addParticle(ParticleType.PORTAL, s + Math.cos(w) * 5.0, t - 0.4, u + Math.sin(w) * 5.0, Math.cos(w) * -7.0, 0.0, Math.sin(w) * -7.0);
                 }
                 break;
             case 2004:
-                for (int var18 = 0; var18 < 20; var18++) {
-                    double var19 = var3.getX() + 0.5 + (this.world.random.nextFloat() - 0.5) * 2.0;
-                    double var21 = var3.getY() + 0.5 + (this.world.random.nextFloat() - 0.5) * 2.0;
-                    double var23 = var3.getZ() + 0.5 + (this.world.random.nextFloat() - 0.5) * 2.0;
-                    this.world.addParticle(ParticleType.SMOKE_NORMAL, var19, var21, var23, 0.0, 0.0, 0.0);
-                    this.world.addParticle(ParticleType.FLAME, var19, var21, var23, 0.0, 0.0, 0.0);
+                for (int mb = 0; mb < 20; mb++) {
+                    double nb = blockPos.getX() + 0.5 + (this.world.random.nextFloat() - 0.5) * 2.0;
+                    double ob = blockPos.getY() + 0.5 + (this.world.random.nextFloat() - 0.5) * 2.0;
+                    double pb = blockPos.getZ() + 0.5 + (this.world.random.nextFloat() - 0.5) * 2.0;
+                    this.world.addParticle(ParticleType.SMOKE_NORMAL, nb, ob, pb, 0.0, 0.0, 0.0);
+                    this.world.addParticle(ParticleType.FLAME, nb, ob, pb, 0.0, 0.0, 0.0);
                 }
                 break;
             case 2005:
-                DyeItem.spawnParticles(this.world, var3, var4);
+                DyeItem.spawnParticles(this.world, blockPos, j);
         }
     }
 
     @Override
-    public void updateBlockMiningProgress(int var1, BlockPos var2, int var3) {
-        if (var3 >= 0 && var3 < 10) {
-            BlockMiningProgress var4 = (BlockMiningProgress)this.miningProgress.get(var1);
-            if (var4 == null || var4.getPos().getX() != var2.getX() || var4.getPos().getY() != var2.getY() || var4.getPos().getZ() != var2.getZ()) {
-                var4 = new BlockMiningProgress(var1, var2);
-                this.miningProgress.put(var1, var4);
+    public void updateBlockMiningProgress(int i, BlockPos blockPos, int j) {
+        if (j >= 0 && j < 10) {
+            BlockMiningProgress blockMiningProgress = this.miningProgress.get(i);
+            if (blockMiningProgress == null
+                || blockMiningProgress.getPos().getX() != blockPos.getX()
+                || blockMiningProgress.getPos().getY() != blockPos.getY()
+                || blockMiningProgress.getPos().getZ() != blockPos.getZ()) {
+                blockMiningProgress = new BlockMiningProgress(i, blockPos);
+                this.miningProgress.put(i, blockMiningProgress);
             }
 
-            var4.setProgress(var3);
-            var4.setLastUpdateTick(this.ticks);
+            blockMiningProgress.setProgress(j);
+            blockMiningProgress.setLastUpdateTick(this.ticks);
         } else {
-            this.miningProgress.remove(var1);
+            this.miningProgress.remove(i);
         }
     }
 
@@ -2116,10 +2111,24 @@ public class WorldRenderer implements WorldEventListener, ResourceReloadListener
         this.viewChanged = true;
     }
 
-    public void updateGlobalBlockEntities(Collection var1, Collection var2) {
+    public void updateGlobalBlockEntities(Collection<BlockEntity> collection, Collection<BlockEntity> collection2) {
         synchronized (this.globalBlockEntities) {
-            this.globalBlockEntities.removeAll(var1);
-            this.globalBlockEntities.addAll(var2);
+            this.globalBlockEntities.removeAll(collection);
+            this.globalBlockEntities.addAll(collection2);
+        }
+    }
+
+    @Environment(EnvType.CLIENT)
+    class RenderChunkInfo {
+        final RenderChunk chunk;
+        final Direction sourceDir;
+        final Set<Direction> culling = EnumSet.noneOf(Direction.class);
+        final int step;
+
+        private RenderChunkInfo(RenderChunk renderChunk, Direction direction, int i) {
+            this.chunk = renderChunk;
+            this.sourceDir = direction;
+            this.step = i;
         }
     }
 }

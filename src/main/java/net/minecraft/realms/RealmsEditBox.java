@@ -9,8 +9,8 @@ import net.minecraft.client.gui.widget.TextFieldWidget;
 public class RealmsEditBox {
     private final TextFieldWidget editBox;
 
-    public RealmsEditBox(int var1, int var2, int var3, int var4, int var5) {
-        this.editBox = new TextFieldWidget(var1, Minecraft.getInstance().textRenderer, var2, var3, var4, var5);
+    public RealmsEditBox(int i, int j, int k, int l, int m) {
+        this.editBox = new TextFieldWidget(i, Minecraft.getInstance().textRenderer, j, k, l, m);
     }
 
     public String getValue() {
@@ -21,36 +21,36 @@ public class RealmsEditBox {
         this.editBox.tick();
     }
 
-    public void setFocus(boolean var1) {
-        this.editBox.setFocused(var1);
+    public void setFocus(boolean bl) {
+        this.editBox.setFocused(bl);
     }
 
-    public void setValue(String var1) {
-        this.editBox.setText(var1);
+    public void setValue(String string) {
+        this.editBox.setText(string);
     }
 
-    public void keyPressed(char var1, int var2) {
-        this.editBox.keyPressed(var1, var2);
+    public void keyPressed(char c, int i) {
+        this.editBox.keyPressed(c, i);
     }
 
     public boolean isFocused() {
         return this.editBox.isFocused();
     }
 
-    public void mouseClicked(int var1, int var2, int var3) {
-        this.editBox.mouseClicked(var1, var2, var3);
+    public void mouseClicked(int i, int j, int k) {
+        this.editBox.mouseClicked(i, j, k);
     }
 
     public void render() {
         this.editBox.render();
     }
 
-    public void setMaxLength(int var1) {
-        this.editBox.setMaxLength(var1);
+    public void setMaxLength(int i) {
+        this.editBox.setMaxLength(i);
     }
 
-    public void setIsEditable(boolean var1) {
-        this.editBox.setEditable(var1);
+    public void setIsEditable(boolean bl) {
+        this.editBox.setEditable(bl);
     }
 }
 

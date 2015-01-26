@@ -17,8 +17,8 @@ import net.minecraft.world.World;
 public class MobAppearanceParticle extends Particle {
     private LivingEntity mob;
 
-    protected MobAppearanceParticle(World var1, double var2, double var4, double var6) {
-        super(var1, var2, var4, var6, 0.0, 0.0, 0.0);
+    protected MobAppearanceParticle(World world, double d, double e, double f) {
+        super(world, d, e, f, 0.0, 0.0, 0.0);
         this.red = this.green = this.blue = 1.0F;
         this.velocityX = this.velocityY = this.velocityZ = 0.0;
         this.gravity = 0.0F;
@@ -34,38 +34,46 @@ public class MobAppearanceParticle extends Particle {
     public void tick() {
         super.tick();
         if (this.mob == null) {
-            GuardianEntity var1 = new GuardianEntity(this.world);
-            var1.setGhost();
-            this.mob = var1;
+            GuardianEntity guardianEntity = new GuardianEntity(this.world);
+            guardianEntity.setGhost();
+            this.mob = guardianEntity;
         }
     }
 
     @Override
-    public void render(BufferBuilder var1, Entity var2, float var3, float var4, float var5, float var6, float var7, float var8) {
+    public void render(BufferBuilder bufferBuilder, Entity entity, float f, float g, float h, float i, float j, float k) {
         if (this.mob != null) {
-            EntityRenderDispatcher var9 = Minecraft.getInstance().getEntityRenderDispatcher();
-            var9.setCameraPos(Particle.lerpCameraX, Particle.lerpCameraY, Particle.lerpCameraZ);
-            float var10 = 0.42553192F;
-            float var11 = (this.age + var3) / this.lifetime;
+            EntityRenderDispatcher entityRenderDispatcher = Minecraft.getInstance().getEntityRenderDispatcher();
+            entityRenderDispatcher.setCameraPos(Particle.lerpCameraX, Particle.lerpCameraY, Particle.lerpCameraZ);
+            float l = 0.42553192F;
+            float m = (this.age + f) / this.lifetime;
             GlStateManager.depthMask(true);
             GlStateManager.enableBlend();
             GlStateManager.enableDepthTest();
             GlStateManager.blendFunc(770, 771);
-            float var12 = 240.0F;
-            GLX.multiTexCoord2f(GLX.GL_TEXTURE1, var12, var12);
+            float n = 240.0F;
+            GLX.multiTexCoord2f(GLX.GL_TEXTURE1, n, n);
             GlStateManager.pushMatrix();
-            float var13 = 0.05F + 0.5F * MathHelper.sin(var11 * (float) Math.PI);
-            GlStateManager.color4f(1.0F, 1.0F, 1.0F, var13);
+            float o = 0.05F + 0.5F * MathHelper.sin(m * (float) Math.PI);
+            GlStateManager.color4f(1.0F, 1.0F, 1.0F, o);
             GlStateManager.translatef(0.0F, 1.8F, 0.0F);
-            GlStateManager.rotatef(180.0F - var2.yaw, 0.0F, 1.0F, 0.0F);
-            GlStateManager.rotatef(60.0F - 150.0F * var11 - var2.pitch, 1.0F, 0.0F, 0.0F);
+            GlStateManager.rotatef(180.0F - entity.yaw, 0.0F, 1.0F, 0.0F);
+            GlStateManager.rotatef(60.0F - 150.0F * m - entity.pitch, 1.0F, 0.0F, 0.0F);
             GlStateManager.translatef(0.0F, -0.4F, -1.5F);
-            GlStateManager.scalef(var10, var10, var10);
+            GlStateManager.scalef(l, l, l);
             this.mob.yaw = this.mob.lastYaw = 0.0F;
             this.mob.headYaw = this.mob.lastHeadYaw = 0.0F;
-            var9.render(this.mob, 0.0, 0.0, 0.0, 0.0F, var3);
+            entityRenderDispatcher.render(this.mob, 0.0, 0.0, 0.0, 0.0F, f);
             GlStateManager.popMatrix();
             GlStateManager.enableDepthTest();
+        }
+    }
+
+    @Environment(EnvType.CLIENT)
+    public static class Factory implements ParticleFactory {
+        @Override
+        public Particle create(int i, World world, double d, double e, double f, double g, double h, double j, int... is) {
+            return new MobAppearanceParticle(world, d, e, f);
         }
     }
 }

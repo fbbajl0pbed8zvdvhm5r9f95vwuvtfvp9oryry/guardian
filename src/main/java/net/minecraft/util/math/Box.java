@@ -12,267 +12,267 @@ public class Box {
     public final double maxY;
     public final double maxZ;
 
-    public Box(double var1, double var3, double var5, double var7, double var9, double var11) {
-        this.minX = Math.min(var1, var7);
-        this.minY = Math.min(var3, var9);
-        this.minZ = Math.min(var5, var11);
-        this.maxX = Math.max(var1, var7);
-        this.maxY = Math.max(var3, var9);
-        this.maxZ = Math.max(var5, var11);
+    public Box(double d, double e, double f, double g, double h, double i) {
+        this.minX = Math.min(d, g);
+        this.minY = Math.min(e, h);
+        this.minZ = Math.min(f, i);
+        this.maxX = Math.max(d, g);
+        this.maxY = Math.max(e, h);
+        this.maxZ = Math.max(f, i);
     }
 
-    public Box(BlockPos var1, BlockPos var2) {
-        this.minX = var1.getX();
-        this.minY = var1.getY();
-        this.minZ = var1.getZ();
-        this.maxX = var2.getX();
-        this.maxY = var2.getY();
-        this.maxZ = var2.getZ();
+    public Box(BlockPos blockPos, BlockPos blockPos2) {
+        this.minX = blockPos.getX();
+        this.minY = blockPos.getY();
+        this.minZ = blockPos.getZ();
+        this.maxX = blockPos2.getX();
+        this.maxY = blockPos2.getY();
+        this.maxZ = blockPos2.getZ();
     }
 
-    public Box expanded(double var1, double var3, double var5) {
-        double var7 = this.minX;
-        double var9 = this.minY;
-        double var11 = this.minZ;
-        double var13 = this.maxX;
-        double var15 = this.maxY;
-        double var17 = this.maxZ;
-        if (var1 < 0.0) {
-            var7 += var1;
-        } else if (var1 > 0.0) {
-            var13 += var1;
+    public Box expanded(double d, double e, double f) {
+        double g = this.minX;
+        double h = this.minY;
+        double i = this.minZ;
+        double j = this.maxX;
+        double k = this.maxY;
+        double l = this.maxZ;
+        if (d < 0.0) {
+            g += d;
+        } else if (d > 0.0) {
+            j += d;
         }
 
-        if (var3 < 0.0) {
-            var9 += var3;
-        } else if (var3 > 0.0) {
-            var15 += var3;
+        if (e < 0.0) {
+            h += e;
+        } else if (e > 0.0) {
+            k += e;
         }
 
-        if (var5 < 0.0) {
-            var11 += var5;
-        } else if (var5 > 0.0) {
-            var17 += var5;
+        if (f < 0.0) {
+            i += f;
+        } else if (f > 0.0) {
+            l += f;
         }
 
-        return new Box(var7, var9, var11, var13, var15, var17);
+        return new Box(g, h, i, j, k, l);
     }
 
-    public Box grown(double var1, double var3, double var5) {
-        double var7 = this.minX - var1;
-        double var9 = this.minY - var3;
-        double var11 = this.minZ - var5;
-        double var13 = this.maxX + var1;
-        double var15 = this.maxY + var3;
-        double var17 = this.maxZ + var5;
-        return new Box(var7, var9, var11, var13, var15, var17);
+    public Box grown(double d, double e, double f) {
+        double g = this.minX - d;
+        double h = this.minY - e;
+        double i = this.minZ - f;
+        double j = this.maxX + d;
+        double k = this.maxY + e;
+        double l = this.maxZ + f;
+        return new Box(g, h, i, j, k, l);
     }
 
-    public Box union(Box var1) {
-        double var2 = Math.min(this.minX, var1.minX);
-        double var4 = Math.min(this.minY, var1.minY);
-        double var6 = Math.min(this.minZ, var1.minZ);
-        double var8 = Math.max(this.maxX, var1.maxX);
-        double var10 = Math.max(this.maxY, var1.maxY);
-        double var12 = Math.max(this.maxZ, var1.maxZ);
-        return new Box(var2, var4, var6, var8, var10, var12);
+    public Box union(Box box) {
+        double d = Math.min(this.minX, box.minX);
+        double e = Math.min(this.minY, box.minY);
+        double f = Math.min(this.minZ, box.minZ);
+        double g = Math.max(this.maxX, box.maxX);
+        double h = Math.max(this.maxY, box.maxY);
+        double i = Math.max(this.maxZ, box.maxZ);
+        return new Box(d, e, f, g, h, i);
     }
 
-    public static Box of(double var0, double var2, double var4, double var6, double var8, double var10) {
-        double var12 = Math.min(var0, var6);
-        double var14 = Math.min(var2, var8);
-        double var16 = Math.min(var4, var10);
-        double var18 = Math.max(var0, var6);
-        double var20 = Math.max(var2, var8);
-        double var22 = Math.max(var4, var10);
-        return new Box(var12, var14, var16, var18, var20, var22);
+    public static Box of(double d, double e, double f, double g, double h, double i) {
+        double j = Math.min(d, g);
+        double k = Math.min(e, h);
+        double l = Math.min(f, i);
+        double m = Math.max(d, g);
+        double n = Math.max(e, h);
+        double o = Math.max(f, i);
+        return new Box(j, k, l, m, n, o);
     }
 
-    public Box moved(double var1, double var3, double var5) {
-        return new Box(this.minX + var1, this.minY + var3, this.minZ + var5, this.maxX + var1, this.maxY + var3, this.maxZ + var5);
+    public Box moved(double d, double e, double f) {
+        return new Box(this.minX + d, this.minY + e, this.minZ + f, this.maxX + d, this.maxY + e, this.maxZ + f);
     }
 
-    public double intersectX(Box var1, double var2) {
-        if (!(var1.maxY <= this.minY) && !(var1.minY >= this.maxY) && !(var1.maxZ <= this.minZ) && !(var1.minZ >= this.maxZ)) {
-            if (var2 > 0.0 && var1.maxX <= this.minX) {
-                double var6 = this.minX - var1.maxX;
-                if (var6 < var2) {
-                    var2 = var6;
+    public double intersectX(Box box, double d) {
+        if (!(box.maxY <= this.minY) && !(box.minY >= this.maxY) && !(box.maxZ <= this.minZ) && !(box.minZ >= this.maxZ)) {
+            if (d > 0.0 && box.maxX <= this.minX) {
+                double e = this.minX - box.maxX;
+                if (e < d) {
+                    d = e;
                 }
-            } else if (var2 < 0.0 && var1.minX >= this.maxX) {
-                double var4 = this.maxX - var1.minX;
-                if (var4 > var2) {
-                    var2 = var4;
-                }
-            }
-
-            return var2;
-        } else {
-            return var2;
-        }
-    }
-
-    public double intersectY(Box var1, double var2) {
-        if (!(var1.maxX <= this.minX) && !(var1.minX >= this.maxX) && !(var1.maxZ <= this.minZ) && !(var1.minZ >= this.maxZ)) {
-            if (var2 > 0.0 && var1.maxY <= this.minY) {
-                double var6 = this.minY - var1.maxY;
-                if (var6 < var2) {
-                    var2 = var6;
-                }
-            } else if (var2 < 0.0 && var1.minY >= this.maxY) {
-                double var4 = this.maxY - var1.minY;
-                if (var4 > var2) {
-                    var2 = var4;
+            } else if (d < 0.0 && box.minX >= this.maxX) {
+                double f = this.maxX - box.minX;
+                if (f > d) {
+                    d = f;
                 }
             }
 
-            return var2;
+            return d;
         } else {
-            return var2;
+            return d;
         }
     }
 
-    public double intersectZ(Box var1, double var2) {
-        if (!(var1.maxX <= this.minX) && !(var1.minX >= this.maxX) && !(var1.maxY <= this.minY) && !(var1.minY >= this.maxY)) {
-            if (var2 > 0.0 && var1.maxZ <= this.minZ) {
-                double var6 = this.minZ - var1.maxZ;
-                if (var6 < var2) {
-                    var2 = var6;
+    public double intersectY(Box box, double d) {
+        if (!(box.maxX <= this.minX) && !(box.minX >= this.maxX) && !(box.maxZ <= this.minZ) && !(box.minZ >= this.maxZ)) {
+            if (d > 0.0 && box.maxY <= this.minY) {
+                double e = this.minY - box.maxY;
+                if (e < d) {
+                    d = e;
                 }
-            } else if (var2 < 0.0 && var1.minZ >= this.maxZ) {
-                double var4 = this.maxZ - var1.minZ;
-                if (var4 > var2) {
-                    var2 = var4;
+            } else if (d < 0.0 && box.minY >= this.maxY) {
+                double f = this.maxY - box.minY;
+                if (f > d) {
+                    d = f;
                 }
             }
 
-            return var2;
+            return d;
         } else {
-            return var2;
+            return d;
         }
     }
 
-    public boolean intersects(Box var1) {
-        if (var1.maxX <= this.minX || var1.minX >= this.maxX) {
+    public double intersectZ(Box box, double d) {
+        if (!(box.maxX <= this.minX) && !(box.minX >= this.maxX) && !(box.maxY <= this.minY) && !(box.minY >= this.maxY)) {
+            if (d > 0.0 && box.maxZ <= this.minZ) {
+                double e = this.minZ - box.maxZ;
+                if (e < d) {
+                    d = e;
+                }
+            } else if (d < 0.0 && box.minZ >= this.maxZ) {
+                double f = this.maxZ - box.minZ;
+                if (f > d) {
+                    d = f;
+                }
+            }
+
+            return d;
+        } else {
+            return d;
+        }
+    }
+
+    public boolean intersects(Box box) {
+        if (box.maxX <= this.minX || box.minX >= this.maxX) {
             return false;
         } else {
-            return var1.maxY <= this.minY || var1.minY >= this.maxY ? false : !(var1.maxZ <= this.minZ) && !(var1.minZ >= this.maxZ);
+            return box.maxY <= this.minY || box.minY >= this.maxY ? false : !(box.maxZ <= this.minZ) && !(box.minZ >= this.maxZ);
         }
     }
 
-    public boolean contains(Vec3d var1) {
-        if (var1.x <= this.minX || var1.x >= this.maxX) {
+    public boolean contains(Vec3d vec3d) {
+        if (vec3d.x <= this.minX || vec3d.x >= this.maxX) {
             return false;
         } else {
-            return var1.y <= this.minY || var1.y >= this.maxY ? false : !(var1.z <= this.minZ) && !(var1.z >= this.maxZ);
+            return vec3d.y <= this.minY || vec3d.y >= this.maxY ? false : !(vec3d.z <= this.minZ) && !(vec3d.z >= this.maxZ);
         }
     }
 
     public double getAverageSideLength() {
-        double var1 = this.maxX - this.minX;
-        double var3 = this.maxY - this.minY;
-        double var5 = this.maxZ - this.minZ;
-        return (var1 + var3 + var5) / 3.0;
+        double d = this.maxX - this.minX;
+        double e = this.maxY - this.minY;
+        double f = this.maxZ - this.minZ;
+        return (d + e + f) / 3.0;
     }
 
-    public Box contract(double var1, double var3, double var5) {
-        double var7 = this.minX + var1;
-        double var9 = this.minY + var3;
-        double var11 = this.minZ + var5;
-        double var13 = this.maxX - var1;
-        double var15 = this.maxY - var3;
-        double var17 = this.maxZ - var5;
-        return new Box(var7, var9, var11, var13, var15, var17);
+    public Box contract(double d, double e, double f) {
+        double g = this.minX + d;
+        double h = this.minY + e;
+        double i = this.minZ + f;
+        double j = this.maxX - d;
+        double k = this.maxY - e;
+        double l = this.maxZ - f;
+        return new Box(g, h, i, j, k, l);
     }
 
-    public HitResult clip(Vec3d var1, Vec3d var2) {
-        Vec3d var3 = var1.intermediateWithX(var2, this.minX);
-        Vec3d var4 = var1.intermediateWithX(var2, this.maxX);
-        Vec3d var5 = var1.intermediateWithY(var2, this.minY);
-        Vec3d var6 = var1.intermediateWithY(var2, this.maxY);
-        Vec3d var7 = var1.intermediateWithZ(var2, this.minZ);
-        Vec3d var8 = var1.intermediateWithZ(var2, this.maxZ);
-        if (!this.containsYZ(var3)) {
-            var3 = null;
+    public HitResult clip(Vec3d vec3d, Vec3d vec3d2) {
+        Vec3d vec3d3 = vec3d.intermediateWithX(vec3d2, this.minX);
+        Vec3d vec3d4 = vec3d.intermediateWithX(vec3d2, this.maxX);
+        Vec3d vec3d5 = vec3d.intermediateWithY(vec3d2, this.minY);
+        Vec3d vec3d6 = vec3d.intermediateWithY(vec3d2, this.maxY);
+        Vec3d vec3d7 = vec3d.intermediateWithZ(vec3d2, this.minZ);
+        Vec3d vec3d8 = vec3d.intermediateWithZ(vec3d2, this.maxZ);
+        if (!this.containsYZ(vec3d3)) {
+            vec3d3 = null;
         }
 
-        if (!this.containsYZ(var4)) {
-            var4 = null;
+        if (!this.containsYZ(vec3d4)) {
+            vec3d4 = null;
         }
 
-        if (!this.containsXZ(var5)) {
-            var5 = null;
+        if (!this.containsXZ(vec3d5)) {
+            vec3d5 = null;
         }
 
-        if (!this.containsXZ(var6)) {
-            var6 = null;
+        if (!this.containsXZ(vec3d6)) {
+            vec3d6 = null;
         }
 
-        if (!this.containsXY(var7)) {
-            var7 = null;
+        if (!this.containsXY(vec3d7)) {
+            vec3d7 = null;
         }
 
-        if (!this.containsXY(var8)) {
-            var8 = null;
+        if (!this.containsXY(vec3d8)) {
+            vec3d8 = null;
         }
 
-        Vec3d var9 = null;
-        if (var3 != null) {
-            var9 = var3;
+        Vec3d vec3d9 = null;
+        if (vec3d3 != null) {
+            vec3d9 = vec3d3;
         }
 
-        if (var4 != null && (var9 == null || var1.squaredDistanceTo(var4) < var1.squaredDistanceTo(var9))) {
-            var9 = var4;
+        if (vec3d4 != null && (vec3d9 == null || vec3d.squaredDistanceTo(vec3d4) < vec3d.squaredDistanceTo(vec3d9))) {
+            vec3d9 = vec3d4;
         }
 
-        if (var5 != null && (var9 == null || var1.squaredDistanceTo(var5) < var1.squaredDistanceTo(var9))) {
-            var9 = var5;
+        if (vec3d5 != null && (vec3d9 == null || vec3d.squaredDistanceTo(vec3d5) < vec3d.squaredDistanceTo(vec3d9))) {
+            vec3d9 = vec3d5;
         }
 
-        if (var6 != null && (var9 == null || var1.squaredDistanceTo(var6) < var1.squaredDistanceTo(var9))) {
-            var9 = var6;
+        if (vec3d6 != null && (vec3d9 == null || vec3d.squaredDistanceTo(vec3d6) < vec3d.squaredDistanceTo(vec3d9))) {
+            vec3d9 = vec3d6;
         }
 
-        if (var7 != null && (var9 == null || var1.squaredDistanceTo(var7) < var1.squaredDistanceTo(var9))) {
-            var9 = var7;
+        if (vec3d7 != null && (vec3d9 == null || vec3d.squaredDistanceTo(vec3d7) < vec3d.squaredDistanceTo(vec3d9))) {
+            vec3d9 = vec3d7;
         }
 
-        if (var8 != null && (var9 == null || var1.squaredDistanceTo(var8) < var1.squaredDistanceTo(var9))) {
-            var9 = var8;
+        if (vec3d8 != null && (vec3d9 == null || vec3d.squaredDistanceTo(vec3d8) < vec3d.squaredDistanceTo(vec3d9))) {
+            vec3d9 = vec3d8;
         }
 
-        if (var9 == null) {
+        if (vec3d9 == null) {
             return null;
         }
 
-        Direction var10 = null;
-        if (var9 == var3) {
-            var10 = Direction.WEST;
-        } else if (var9 == var4) {
-            var10 = Direction.EAST;
-        } else if (var9 == var5) {
-            var10 = Direction.DOWN;
-        } else if (var9 == var6) {
-            var10 = Direction.UP;
-        } else if (var9 == var7) {
-            var10 = Direction.NORTH;
+        Direction direction = null;
+        if (vec3d9 == vec3d3) {
+            direction = Direction.WEST;
+        } else if (vec3d9 == vec3d4) {
+            direction = Direction.EAST;
+        } else if (vec3d9 == vec3d5) {
+            direction = Direction.DOWN;
+        } else if (vec3d9 == vec3d6) {
+            direction = Direction.UP;
+        } else if (vec3d9 == vec3d7) {
+            direction = Direction.NORTH;
         } else {
-            var10 = Direction.SOUTH;
+            direction = Direction.SOUTH;
         }
 
-        return new HitResult(var9, var10);
+        return new HitResult(vec3d9, direction);
     }
 
-    private boolean containsYZ(Vec3d var1) {
-        return var1 == null ? false : var1.y >= this.minY && var1.y <= this.maxY && var1.z >= this.minZ && var1.z <= this.maxZ;
+    private boolean containsYZ(Vec3d vec3d) {
+        return vec3d == null ? false : vec3d.y >= this.minY && vec3d.y <= this.maxY && vec3d.z >= this.minZ && vec3d.z <= this.maxZ;
     }
 
-    private boolean containsXZ(Vec3d var1) {
-        return var1 == null ? false : var1.x >= this.minX && var1.x <= this.maxX && var1.z >= this.minZ && var1.z <= this.maxZ;
+    private boolean containsXZ(Vec3d vec3d) {
+        return vec3d == null ? false : vec3d.x >= this.minX && vec3d.x <= this.maxX && vec3d.z >= this.minZ && vec3d.z <= this.maxZ;
     }
 
-    private boolean containsXY(Vec3d var1) {
-        return var1 == null ? false : var1.x >= this.minX && var1.x <= this.maxX && var1.y >= this.minY && var1.y <= this.maxY;
+    private boolean containsXY(Vec3d vec3d) {
+        return vec3d == null ? false : vec3d.x >= this.minX && vec3d.x <= this.maxX && vec3d.y >= this.minY && vec3d.y <= this.maxY;
     }
 
     @Override

@@ -10,9 +10,9 @@ public class FatalErrorScreen extends Screen {
     private String title;
     private String description;
 
-    public FatalErrorScreen(String var1, String var2) {
-        this.title = var1;
-        this.description = var2;
+    public FatalErrorScreen(String string, String string2) {
+        this.title = string;
+        this.description = string2;
     }
 
     @Override
@@ -22,19 +22,19 @@ public class FatalErrorScreen extends Screen {
     }
 
     @Override
-    public void render(int var1, int var2, float var3) {
+    public void render(int i, int j, float f) {
         this.fillGradient(0, 0, this.width, this.height, -12574688, -11530224);
         this.drawCenteredString(this.textRenderer, this.title, this.width / 2, 90, 16777215);
         this.drawCenteredString(this.textRenderer, this.description, this.width / 2, 110, 16777215);
-        super.render(var1, var2, var3);
+        super.render(i, j, f);
     }
 
     @Override
-    protected void keyPressed(char var1, int var2) {
+    protected void keyPressed(char c, int i) {
     }
 
     @Override
-    protected void buttonClicked(ButtonWidget var1) {
+    protected void buttonClicked(ButtonWidget buttonWidget) {
         this.minecraft.openScreen(null);
     }
 }

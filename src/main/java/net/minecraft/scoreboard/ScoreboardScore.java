@@ -2,9 +2,18 @@ package net.minecraft.scoreboard;
 
 import java.util.Comparator;
 import java.util.List;
+import net.minecraft.entity.living.player.PlayerEntity;
 
 public class ScoreboardScore {
-    public static final Comparator COMPARATOR = new ScoreboardScore__0934552();
+    public static final Comparator<ScoreboardScore> COMPARATOR = new Comparator<ScoreboardScore>() {
+        public int compare(ScoreboardScore scoreboardScore, ScoreboardScore scoreboardScore2) {
+            if (scoreboardScore.get() > scoreboardScore2.get()) {
+                return 1;
+            } else {
+                return scoreboardScore.get() < scoreboardScore2.get() ? -1 : scoreboardScore2.getOwner().compareToIgnoreCase(scoreboardScore.getOwner());
+            }
+        }
+    };
     private final Scoreboard scoreboard;
     private final ScoreboardObjective objective;
     private final String owner;
@@ -12,27 +21,27 @@ public class ScoreboardScore {
     private boolean locked;
     private boolean forceUpdate;
 
-    public ScoreboardScore(Scoreboard var1, ScoreboardObjective var2, String var3) {
-        this.scoreboard = var1;
-        this.objective = var2;
-        this.owner = var3;
+    public ScoreboardScore(Scoreboard scoreboard, ScoreboardObjective scoreboardObjective, String string) {
+        this.scoreboard = scoreboard;
+        this.objective = scoreboardObjective;
+        this.owner = string;
         this.forceUpdate = true;
     }
 
-    public void increase(int var1) {
+    public void increase(int i) {
         if (this.objective.getCriterion().isReadOnly()) {
             throw new IllegalStateException("Cannot modify read-only score");
         }
 
-        this.set(this.get() + var1);
+        this.set(this.get() + i);
     }
 
-    public void decrease(int var1) {
+    public void decrease(int i) {
         if (this.objective.getCriterion().isReadOnly()) {
             throw new IllegalStateException("Cannot modify read-only score");
         }
 
-        this.set(this.get() - var1);
+        this.set(this.get() - i);
     }
 
     public void increment() {
@@ -47,10 +56,10 @@ public class ScoreboardScore {
         return this.score;
     }
 
-    public void set(int var1) {
-        int var2 = this.score;
-        this.score = var1;
-        if (var2 != var1 || this.forceUpdate) {
+    public void set(int i) {
+        int j = this.score;
+        this.score = i;
+        if (j != i || this.forceUpdate) {
             this.forceUpdate = false;
             this.getScoreboard().onScoreUpdated(this);
         }
@@ -72,12 +81,12 @@ public class ScoreboardScore {
         return this.locked;
     }
 
-    public void setLocked(boolean var1) {
-        this.locked = var1;
+    public void setLocked(boolean bl) {
+        this.locked = bl;
     }
 
-    public void setToTotalOf(List var1) {
-        this.set(this.objective.getCriterion().countScore(var1));
+    public void setToTotalOf(List<PlayerEntity> list) {
+        this.set(this.objective.getCriterion().countScore(list));
     }
 }
 

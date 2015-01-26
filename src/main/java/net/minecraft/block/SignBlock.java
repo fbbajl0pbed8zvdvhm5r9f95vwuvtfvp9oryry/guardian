@@ -19,21 +19,21 @@ import net.minecraft.world.WorldView;
 public class SignBlock extends BlockWithBlockEntity {
     protected SignBlock() {
         super(Material.WOOD);
-        float var1 = 0.25F;
-        float var2 = 1.0F;
-        this.setShape(0.5F - var1, 0.0F, 0.5F - var1, 0.5F + var1, var2, 0.5F + var1);
+        float f = 0.25F;
+        float g = 1.0F;
+        this.setShape(0.5F - f, 0.0F, 0.5F - f, 0.5F + f, g, 0.5F + f);
     }
 
     @Override
-    public Box getCollisionShape(World var1, BlockPos var2, BlockState var3) {
+    public Box getCollisionShape(World world, BlockPos blockPos, BlockState blockState) {
         return null;
     }
 
     @Environment(EnvType.CLIENT)
     @Override
-    public Box getOutlineShape(World var1, BlockPos var2) {
-        this.updateShape(var1, var2);
-        return super.getOutlineShape(var1, var2);
+    public Box getOutlineShape(World world, BlockPos blockPos) {
+        this.updateShape(world, blockPos);
+        return super.getOutlineShape(world, blockPos);
     }
 
     @Override
@@ -42,7 +42,7 @@ public class SignBlock extends BlockWithBlockEntity {
     }
 
     @Override
-    public boolean canWalkThrough(WorldView var1, BlockPos var2) {
+    public boolean canWalkThrough(WorldView worldView, BlockPos blockPos) {
         return true;
     }
 
@@ -52,34 +52,34 @@ public class SignBlock extends BlockWithBlockEntity {
     }
 
     @Override
-    public BlockEntity createBlockEntity(World var1, int var2) {
+    public BlockEntity createBlockEntity(World world, int i) {
         return new SignBlockEntity();
     }
 
     @Override
-    public Item getDropItem(BlockState var1, Random var2, int var3) {
+    public Item getDropItem(BlockState blockState, Random random, int i) {
         return Items.SIGN;
     }
 
     @Override
-    public boolean use(World var1, BlockPos var2, BlockState var3, PlayerEntity var4, Direction var5, float var6, float var7, float var8) {
-        if (var1.isClient) {
+    public boolean use(World world, BlockPos blockPos, BlockState blockState, PlayerEntity playerEntity, Direction direction, float f, float g, float h) {
+        if (world.isClient) {
             return true;
         }
 
-        BlockEntity var9 = var1.getBlockEntity(var2);
-        return var9 instanceof SignBlockEntity ? ((SignBlockEntity)var9).onUse(var4) : false;
+        BlockEntity blockEntity = world.getBlockEntity(blockPos);
+        return blockEntity instanceof SignBlockEntity ? ((SignBlockEntity)blockEntity).onUse(playerEntity) : false;
     }
 
     @Environment(EnvType.CLIENT)
     @Override
-    public Item getPickItem(World var1, BlockPos var2) {
+    public Item getPickItem(World world, BlockPos blockPos) {
         return Items.SIGN;
     }
 
     @Override
-    public boolean canBePlaced(World var1, BlockPos var2) {
-        return !this.isNeighboringCactus(var1, var2) && super.canBePlaced(var1, var2);
+    public boolean canBePlaced(World world, BlockPos blockPos) {
+        return !this.isNeighboringCactus(world, blockPos) && super.canBePlaced(world, blockPos);
     }
 }
 

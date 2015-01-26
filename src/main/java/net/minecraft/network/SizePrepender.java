@@ -4,18 +4,18 @@ import io.netty.buffer.ByteBuf;
 import io.netty.channel.ChannelHandlerContext;
 import io.netty.handler.codec.MessageToByteEncoder;
 
-public class SizePrepender extends MessageToByteEncoder {
-    protected void encode(ChannelHandlerContext var1, ByteBuf var2, ByteBuf var3) {
-        int var4 = var2.readableBytes();
-        int var5 = PacketByteBuf.getVarIntSizeBytes(var4);
-        if (var5 > 3) {
-            throw new IllegalArgumentException("unable to fit " + var4 + " into " + 3);
+public class SizePrepender extends MessageToByteEncoder<ByteBuf> {
+    protected void encode(ChannelHandlerContext channelHandlerContext, ByteBuf byteBuf, ByteBuf byteBuf2) throws Exception {
+        int i = byteBuf.readableBytes();
+        int j = PacketByteBuf.getVarIntSizeBytes(i);
+        if (j > 3) {
+            throw new IllegalArgumentException("unable to fit " + i + " into " + 3);
         }
 
-        PacketByteBuf var6 = new PacketByteBuf(var3);
-        var6.ensureWritable(var5 + var4);
-        var6.writeVarInt(var4);
-        var6.writeBytes(var2, var2.readerIndex(), var4);
+        PacketByteBuf packetByteBuf = new PacketByteBuf(byteBuf2);
+        packetByteBuf.ensureWritable(j + i);
+        packetByteBuf.writeVarInt(i);
+        packetByteBuf.writeBytes(byteBuf, byteBuf.readerIndex(), i);
     }
 }
 

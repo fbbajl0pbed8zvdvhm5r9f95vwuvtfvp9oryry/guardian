@@ -1,5 +1,6 @@
 package net.minecraft.network.packet.s2c.play;
 
+import java.io.IOException;
 import net.fabricmc.api.EnvType;
 import net.fabricmc.api.Environment;
 import net.minecraft.client.network.handler.ClientPlayPacketHandler;
@@ -7,7 +8,7 @@ import net.minecraft.item.ItemStack;
 import net.minecraft.network.PacketByteBuf;
 import net.minecraft.network.packet.Packet;
 
-public class EntityEquipmentS2CPacket implements Packet {
+public class EntityEquipmentS2CPacket implements Packet<ClientPlayPacketHandler> {
     private int id;
     private int slot;
     private ItemStack item;
@@ -15,28 +16,28 @@ public class EntityEquipmentS2CPacket implements Packet {
     public EntityEquipmentS2CPacket() {
     }
 
-    public EntityEquipmentS2CPacket(int var1, int var2, ItemStack var3) {
-        this.id = var1;
-        this.slot = var2;
-        this.item = var3 == null ? null : var3.copy();
+    public EntityEquipmentS2CPacket(int i, int j, ItemStack itemStack) {
+        this.id = i;
+        this.slot = j;
+        this.item = itemStack == null ? null : itemStack.copy();
     }
 
     @Override
-    public void read(PacketByteBuf var1) {
-        this.id = var1.readVarInt();
-        this.slot = var1.readShort();
-        this.item = var1.readItem();
+    public void read(PacketByteBuf packetByteBuf) throws IOException {
+        this.id = packetByteBuf.readVarInt();
+        this.slot = packetByteBuf.readShort();
+        this.item = packetByteBuf.readItem();
     }
 
     @Override
-    public void write(PacketByteBuf var1) {
-        var1.writeVarInt(this.id);
-        var1.writeShort(this.slot);
-        var1.writeItem(this.item);
+    public void write(PacketByteBuf packetByteBuf) throws IOException {
+        packetByteBuf.writeVarInt(this.id);
+        packetByteBuf.writeShort(this.slot);
+        packetByteBuf.writeItem(this.item);
     }
 
-    public void handle(ClientPlayPacketHandler var1) {
-        var1.handleEntityEquipment(this);
+    public void handle(ClientPlayPacketHandler clientPlayPacketHandler) {
+        clientPlayPacketHandler.handleEntityEquipment(this);
     }
 
     @Environment(EnvType.CLIENT)

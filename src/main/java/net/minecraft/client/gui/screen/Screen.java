@@ -10,7 +10,6 @@ import java.awt.datatransfer.Transferable;
 import java.io.File;
 import java.net.URI;
 import java.net.URISyntaxException;
-import java.util.ArrayList;
 import java.util.Arrays;
 import java.util.List;
 import java.util.Set;
@@ -25,20 +24,20 @@ import net.minecraft.client.render.entity.ItemRenderer;
 import net.minecraft.client.render.platform.GlStateManager;
 import net.minecraft.client.render.platform.Lighting;
 import net.minecraft.client.render.vertex.BufferBuilder;
+import net.minecraft.client.render.vertex.DefaultVertexFormat;
 import net.minecraft.client.render.vertex.Tesselator;
 import net.minecraft.entity.Entities;
 import net.minecraft.item.ItemStack;
 import net.minecraft.nbt.NbtCompound;
+import net.minecraft.nbt.NbtElement;
 import net.minecraft.nbt.NbtException;
 import net.minecraft.nbt.SnbtParser;
 import net.minecraft.stat.Stat;
 import net.minecraft.stat.Stats;
 import net.minecraft.stat.achievement.AchievementStat;
 import net.minecraft.text.ClickEvent;
-import net.minecraft.text.ClickEvent__Action;
 import net.minecraft.text.Formatting;
 import net.minecraft.text.HoverEvent;
-import net.minecraft.text.HoverEvent__Action;
 import net.minecraft.text.Text;
 import net.minecraft.text.TranslatableText;
 import org.apache.commons.lang3.StringUtils;
@@ -51,14 +50,14 @@ import tv.twitch.chat.ChatUserInfo;
 @Environment(EnvType.CLIENT)
 public abstract class Screen extends GuiElement implements ConfirmationListener {
     private static final Logger LOGGER = LogManager.getLogger();
-    private static final Set HYPERTEXT_TRANSFER_PROTOCOLS = Sets.newHashSet("http", "https");
+    private static final Set<String> HYPERTEXT_TRANSFER_PROTOCOLS = Sets.newHashSet("http", "https");
     private static final Splitter LINE_SPLITTER = Splitter.on('\n');
     protected Minecraft minecraft;
     protected ItemRenderer itemRenderer;
     public int width;
     public int height;
-    protected List buttons = Lists.newArrayList();
-    protected List labels = Lists.newArrayList();
+    protected List<ButtonWidget> buttons = Lists.newArrayList();
+    protected List<LabelWidget> labels = Lists.newArrayList();
     public boolean passEvents;
     protected TextRenderer textRenderer;
     private ButtonWidget lastClickedButton;
@@ -67,18 +66,18 @@ public abstract class Screen extends GuiElement implements ConfirmationListener 
     private int multiTouch;
     private URI link;
 
-    public void render(int var1, int var2, float var3) {
-        for (int var4 = 0; var4 < this.buttons.size(); var4++) {
-            ((ButtonWidget)this.buttons.get(var4)).render(this.minecraft, var1, var2);
+    public void render(int i, int j, float f) {
+        for (int k = 0; k < this.buttons.size(); k++) {
+            this.buttons.get(k).render(this.minecraft, i, j);
         }
 
-        for (int var5 = 0; var5 < this.labels.size(); var5++) {
-            ((LabelWidget)this.labels.get(var5)).render(this.minecraft, var1, var2);
+        for (int l = 0; l < this.labels.size(); l++) {
+            this.labels.get(l).render(this.minecraft, i, j);
         }
     }
 
-    protected void keyPressed(char var1, int var2) {
-        if (var2 == 1) {
+    protected void keyPressed(char c, int i) {
+        if (i == 1) {
             this.minecraft.openScreen(null);
             if (this.minecraft.screen == null) {
                 this.minecraft.lockMouse();
@@ -88,9 +87,9 @@ public abstract class Screen extends GuiElement implements ConfirmationListener 
 
     public static String getClipboard() {
         try {
-            Transferable var0 = Toolkit.getDefaultToolkit().getSystemClipboard().getContents(null);
-            if (var0 != null && var0.isDataFlavorSupported(DataFlavor.stringFlavor)) {
-                return (String)var0.getTransferData(DataFlavor.stringFlavor);
+            Transferable transferable = Toolkit.getDefaultToolkit().getSystemClipboard().getContents(null);
+            if (transferable != null && transferable.isDataFlavorSupported(DataFlavor.stringFlavor)) {
+                return (String)transferable.getTransferData(DataFlavor.stringFlavor);
             }
         } catch (Exception var1) {
         }
@@ -98,88 +97,88 @@ public abstract class Screen extends GuiElement implements ConfirmationListener 
         return "";
     }
 
-    public static void setClipboard(String var0) {
-        if (!StringUtils.isEmpty(var0)) {
+    public static void setClipboard(String string) {
+        if (!StringUtils.isEmpty(string)) {
             try {
-                StringSelection var1 = new StringSelection(var0);
-                Toolkit.getDefaultToolkit().getSystemClipboard().setContents(var1, null);
+                StringSelection stringSelection = new StringSelection(string);
+                Toolkit.getDefaultToolkit().getSystemClipboard().setContents(stringSelection, null);
             } catch (Exception var2) {
             }
         }
     }
 
-    protected void renderTooltip(ItemStack var1, int var2, int var3) {
-        List var4 = var1.getTooltip(this.minecraft.player, this.minecraft.options.advancedItemTooltips);
+    protected void renderTooltip(ItemStack itemStack, int i, int j) {
+        List<String> list = itemStack.getTooltip(this.minecraft.player, this.minecraft.options.advancedItemTooltips);
 
-        for (int var5 = 0; var5 < var4.size(); var5++) {
-            if (var5 == 0) {
-                var4.set(var5, var1.getRarity().formatting + (String)var4.get(var5));
+        for (int k = 0; k < list.size(); k++) {
+            if (k == 0) {
+                list.set(k, itemStack.getRarity().formatting + list.get(k));
             } else {
-                var4.set(var5, Formatting.GRAY + (String)var4.get(var5));
+                list.set(k, Formatting.GRAY + list.get(k));
             }
         }
 
-        this.renderTooltip(var4, var2, var3);
+        this.renderTooltip(list, i, j);
     }
 
-    protected void renderTooltip(String var1, int var2, int var3) {
-        this.renderTooltip(Arrays.asList(var1), var2, var3);
+    protected void renderTooltip(String string, int i, int j) {
+        this.renderTooltip(Arrays.asList(string), i, j);
     }
 
-    protected void renderTooltip(List var1, int var2, int var3) {
-        if (!var1.isEmpty()) {
+    protected void renderTooltip(List<String> list, int i, int j) {
+        if (!list.isEmpty()) {
             GlStateManager.disableRescaleNormal();
             Lighting.turnOff();
             GlStateManager.disableLighting();
             GlStateManager.disableDepthTest();
-            int var4 = 0;
+            int k = 0;
 
-            for (String var6 : var1) {
-                int var7 = this.textRenderer.getWidth(var6);
-                if (var7 > var4) {
-                    var4 = var7;
+            for (String string : list) {
+                int l = this.textRenderer.getWidth(string);
+                if (l > k) {
+                    k = l;
                 }
             }
 
-            int var14 = var2 + 12;
-            int var15 = var3 - 12;
-            int var16 = var4;
-            int var8 = 8;
-            if (var1.size() > 1) {
-                var8 += 2 + (var1.size() - 1) * 10;
+            int m = i + 12;
+            int n = j - 12;
+            int o = k;
+            int p = 8;
+            if (list.size() > 1) {
+                p += 2 + (list.size() - 1) * 10;
             }
 
-            if (var14 + var4 > this.width) {
-                var14 -= 28 + var4;
+            if (m + k > this.width) {
+                m -= 28 + k;
             }
 
-            if (var15 + var8 + 6 > this.height) {
-                var15 = this.height - var8 - 6;
+            if (n + p + 6 > this.height) {
+                n = this.height - p - 6;
             }
 
             this.drawOffset = 300.0F;
             this.itemRenderer.zOffset = 300.0F;
-            int var9 = -267386864;
-            this.fillGradient(var14 - 3, var15 - 4, var14 + var16 + 3, var15 - 3, var9, var9);
-            this.fillGradient(var14 - 3, var15 + var8 + 3, var14 + var16 + 3, var15 + var8 + 4, var9, var9);
-            this.fillGradient(var14 - 3, var15 - 3, var14 + var16 + 3, var15 + var8 + 3, var9, var9);
-            this.fillGradient(var14 - 4, var15 - 3, var14 - 3, var15 + var8 + 3, var9, var9);
-            this.fillGradient(var14 + var16 + 3, var15 - 3, var14 + var16 + 4, var15 + var8 + 3, var9, var9);
-            int var10 = 1347420415;
-            int var11 = (var10 & 16711422) >> 1 | var10 & 0xFF000000;
-            this.fillGradient(var14 - 3, var15 - 3 + 1, var14 - 3 + 1, var15 + var8 + 3 - 1, var10, var11);
-            this.fillGradient(var14 + var16 + 2, var15 - 3 + 1, var14 + var16 + 3, var15 + var8 + 3 - 1, var10, var11);
-            this.fillGradient(var14 - 3, var15 - 3, var14 + var16 + 3, var15 - 3 + 1, var10, var10);
-            this.fillGradient(var14 - 3, var15 + var8 + 2, var14 + var16 + 3, var15 + var8 + 3, var11, var11);
+            int q = -267386864;
+            this.fillGradient(m - 3, n - 4, m + o + 3, n - 3, q, q);
+            this.fillGradient(m - 3, n + p + 3, m + o + 3, n + p + 4, q, q);
+            this.fillGradient(m - 3, n - 3, m + o + 3, n + p + 3, q, q);
+            this.fillGradient(m - 4, n - 3, m - 3, n + p + 3, q, q);
+            this.fillGradient(m + o + 3, n - 3, m + o + 4, n + p + 3, q, q);
+            int r = 1347420415;
+            int s = (r & 16711422) >> 1 | r & 0xFF000000;
+            this.fillGradient(m - 3, n - 3 + 1, m - 3 + 1, n + p + 3 - 1, r, s);
+            this.fillGradient(m + o + 2, n - 3 + 1, m + o + 3, n + p + 3 - 1, r, s);
+            this.fillGradient(m - 3, n - 3, m + o + 3, n - 3 + 1, r, r);
+            this.fillGradient(m - 3, n + p + 2, m + o + 3, n + p + 3, s, s);
 
-            for (int var12 = 0; var12 < var1.size(); var12++) {
-                String var13 = (String)var1.get(var12);
-                this.textRenderer.drawWithShadow(var13, var14, var15, -1);
-                if (var12 == 0) {
-                    var15 += 2;
+            for (int t = 0; t < list.size(); t++) {
+                String string2 = list.get(t);
+                this.textRenderer.drawWithShadow(string2, m, n, -1);
+                if (t == 0) {
+                    n += 2;
                 }
 
-                var15 += 10;
+                n += 10;
             }
 
             this.drawOffset = 0.0F;
@@ -191,64 +190,64 @@ public abstract class Screen extends GuiElement implements ConfirmationListener 
         }
     }
 
-    protected void renderTextHoverEffect(Text var1, int var2, int var3) {
-        if (var1 != null && var1.getStyle().getHoverEvent() != null) {
-            HoverEvent var4 = var1.getStyle().getHoverEvent();
-            if (var4.getAction() == HoverEvent__Action.SHOW_ITEM) {
-                ItemStack var5 = null;
+    protected void renderTextHoverEffect(Text text, int i, int j) {
+        if (text != null && text.getStyle().getHoverEvent() != null) {
+            HoverEvent hoverEvent = text.getStyle().getHoverEvent();
+            if (hoverEvent.getAction() == HoverEvent.Action.SHOW_ITEM) {
+                ItemStack itemStack = null;
 
                 try {
-                    NbtCompound var6 = SnbtParser.parse(var4.getValue().getString());
-                    if (var6 instanceof NbtCompound) {
-                        var5 = ItemStack.fromNbt(var6);
+                    NbtElement nbtElement = SnbtParser.parse(hoverEvent.getValue().getString());
+                    if (nbtElement instanceof NbtCompound) {
+                        itemStack = ItemStack.fromNbt((NbtCompound)nbtElement);
                     }
                 } catch (NbtException var11) {
                 }
 
-                if (var5 != null) {
-                    this.renderTooltip(var5, var2, var3);
+                if (itemStack != null) {
+                    this.renderTooltip(itemStack, i, j);
                 } else {
-                    this.renderTooltip(Formatting.RED + "Invalid Item!", var2, var3);
+                    this.renderTooltip(Formatting.RED + "Invalid Item!", i, j);
                 }
-            } else if (var4.getAction() == HoverEvent__Action.SHOW_ENTITY) {
+            } else if (hoverEvent.getAction() == HoverEvent.Action.SHOW_ENTITY) {
                 if (this.minecraft.options.advancedItemTooltips) {
                     try {
-                        NbtCompound var12 = SnbtParser.parse(var4.getValue().getString());
-                        if (var12 instanceof NbtCompound) {
-                            ArrayList var14 = Lists.newArrayList();
-                            NbtCompound var7 = var12;
-                            var14.add(var7.getString("name"));
-                            if (var7.contains("type", 8)) {
-                                String var8 = var7.getString("type");
-                                var14.add("Type: " + var8 + " (" + Entities.getId(var8) + ")");
+                        NbtElement nbtElement2 = SnbtParser.parse(hoverEvent.getValue().getString());
+                        if (nbtElement2 instanceof NbtCompound) {
+                            List<String> list = Lists.newArrayList();
+                            NbtCompound nbtCompound = (NbtCompound)nbtElement2;
+                            list.add(nbtCompound.getString("name"));
+                            if (nbtCompound.contains("type", 8)) {
+                                String string = nbtCompound.getString("type");
+                                list.add("Type: " + string + " (" + Entities.getId(string) + ")");
                             }
 
-                            var14.add(var7.getString("id"));
-                            this.renderTooltip(var14, var2, var3);
+                            list.add(nbtCompound.getString("id"));
+                            this.renderTooltip(list, i, j);
                         } else {
-                            this.renderTooltip(Formatting.RED + "Invalid Entity!", var2, var3);
+                            this.renderTooltip(Formatting.RED + "Invalid Entity!", i, j);
                         }
-                    } catch (NbtException var10) {
-                        this.renderTooltip(Formatting.RED + "Invalid Entity!", var2, var3);
+                    } catch (NbtException nbtException) {
+                        this.renderTooltip(Formatting.RED + "Invalid Entity!", i, j);
                     }
                 }
-            } else if (var4.getAction() == HoverEvent__Action.SHOW_TEXT) {
-                this.renderTooltip(LINE_SPLITTER.splitToList(var4.getValue().getFormattedString()), var2, var3);
-            } else if (var4.getAction() == HoverEvent__Action.SHOW_ACHIEVEMENT) {
-                Stat var13 = Stats.byKey(var4.getValue().getString());
-                if (var13 != null) {
-                    Text var15 = var13.getDecoratedName();
-                    TranslatableText var16 = new TranslatableText("stats.tooltip.type." + (var13.isAchievement() ? "achievement" : "statistic"));
-                    var16.getStyle().setItalic(true);
-                    String var17 = var13 instanceof AchievementStat ? ((AchievementStat)var13).getDescription() : null;
-                    ArrayList var9 = Lists.newArrayList(var15.getFormattedString(), var16.getFormattedString());
-                    if (var17 != null) {
-                        var9.addAll(this.textRenderer.split(var17, 150));
+            } else if (hoverEvent.getAction() == HoverEvent.Action.SHOW_TEXT) {
+                this.renderTooltip(LINE_SPLITTER.splitToList(hoverEvent.getValue().getFormattedString()), i, j);
+            } else if (hoverEvent.getAction() == HoverEvent.Action.SHOW_ACHIEVEMENT) {
+                Stat stat = Stats.byKey(hoverEvent.getValue().getString());
+                if (stat != null) {
+                    Text text2 = stat.getDecoratedName();
+                    Text text3 = new TranslatableText("stats.tooltip.type." + (stat.isAchievement() ? "achievement" : "statistic"));
+                    text3.getStyle().setItalic(true);
+                    String string2 = stat instanceof AchievementStat ? ((AchievementStat)stat).getDescription() : null;
+                    List<String> list2 = Lists.newArrayList(text2.getFormattedString(), text3.getFormattedString());
+                    if (string2 != null) {
+                        list2.addAll(this.textRenderer.split(string2, 150));
                     }
 
-                    this.renderTooltip(var9, var2, var3);
+                    this.renderTooltip(list2, i, j);
                 } else {
-                    this.renderTooltip(Formatting.RED + "Invalid statistic/achievement!", var2, var3);
+                    this.renderTooltip(Formatting.RED + "Invalid statistic/achievement!", i, j);
                 }
             }
 
@@ -256,56 +255,61 @@ public abstract class Screen extends GuiElement implements ConfirmationListener 
         }
     }
 
-    protected void insertText(String var1, boolean var2) {
+    protected void insertText(String string, boolean bl) {
     }
 
-    protected boolean handleClickEvent(Text var1) {
-        if (var1 == null) {
+    protected boolean handleClickEvent(Text text) {
+        if (text == null) {
             return false;
         }
 
-        ClickEvent var2 = var1.getStyle().getClickEvent();
+        ClickEvent clickEvent = text.getStyle().getClickEvent();
         if (isShiftDown()) {
-            if (var1.getStyle().getInsertion() != null) {
-                this.insertText(var1.getStyle().getInsertion(), false);
+            if (text.getStyle().getInsertion() != null) {
+                this.insertText(text.getStyle().getInsertion(), false);
             }
-        } else if (var2 != null) {
-            if (var2.getAction() == ClickEvent__Action.OPEN_URL) {
+        } else if (clickEvent != null) {
+            if (clickEvent.getAction() == ClickEvent.Action.OPEN_URL) {
                 if (!this.minecraft.options.chatLinks) {
                     return false;
                 }
 
                 try {
-                    URI var3 = new URI(var2.getValue());
-                    if (!HYPERTEXT_TRANSFER_PROTOCOLS.contains(var3.getScheme().toLowerCase())) {
-                        throw new URISyntaxException(var2.getValue(), "Unsupported protocol: " + var3.getScheme().toLowerCase());
+                    URI uRI = new URI(clickEvent.getValue());
+                    String string = uRI.getScheme();
+                    if (string == null) {
+                        throw new URISyntaxException(clickEvent.getValue(), "Missing protocol");
+                    }
+
+                    if (!HYPERTEXT_TRANSFER_PROTOCOLS.contains(string.toLowerCase())) {
+                        throw new URISyntaxException(clickEvent.getValue(), "Unsupported protocol: " + string.toLowerCase());
                     }
 
                     if (this.minecraft.options.chatLinksPrompt) {
-                        this.link = var3;
-                        this.minecraft.openScreen(new ConfirmChatLinkScreen(this, var2.getValue(), 31102009, false));
+                        this.link = uRI;
+                        this.minecraft.openScreen(new ConfirmChatLinkScreen(this, clickEvent.getValue(), 31102009, false));
                     } else {
-                        this.openLink(var3);
+                        this.openLink(uRI);
                     }
-                } catch (URISyntaxException var4) {
-                    LOGGER.error("Can't open url for " + var2, var4);
+                } catch (URISyntaxException uRISyntaxException) {
+                    LOGGER.error("Can't open url for " + clickEvent, uRISyntaxException);
                 }
-            } else if (var2.getAction() == ClickEvent__Action.OPEN_FILE) {
-                URI var5 = new File(var2.getValue()).toURI();
-                this.openLink(var5);
-            } else if (var2.getAction() == ClickEvent__Action.SUGGEST_COMMAND) {
-                this.insertText(var2.getValue(), true);
-            } else if (var2.getAction() == ClickEvent__Action.RUN_COMMAND) {
-                this.sendChatMessage(var2.getValue(), false);
-            } else if (var2.getAction() == ClickEvent__Action.TWITCH_USER_INFO) {
-                ChatUserInfo var6 = this.minecraft.getTwitchStream().m_8560465(var2.getValue());
-                if (var6 != null) {
-                    this.minecraft.openScreen(new TwitchUserInfoScreen(this.minecraft.getTwitchStream(), var6));
+            } else if (clickEvent.getAction() == ClickEvent.Action.OPEN_FILE) {
+                URI uRI2 = new File(clickEvent.getValue()).toURI();
+                this.openLink(uRI2);
+            } else if (clickEvent.getAction() == ClickEvent.Action.SUGGEST_COMMAND) {
+                this.insertText(clickEvent.getValue(), true);
+            } else if (clickEvent.getAction() == ClickEvent.Action.RUN_COMMAND) {
+                this.sendChatMessage(clickEvent.getValue(), false);
+            } else if (clickEvent.getAction() == ClickEvent.Action.TWITCH_USER_INFO) {
+                ChatUserInfo chatUserInfo = this.minecraft.getTwitchStream().m_8560465(clickEvent.getValue());
+                if (chatUserInfo != null) {
+                    this.minecraft.openScreen(new TwitchUserInfoScreen(this.minecraft.getTwitchStream(), chatUserInfo));
                 } else {
                     LOGGER.error("Tried to handle twitch user but couldn't find them!");
                 }
             } else {
-                LOGGER.error("Don't know how to handle " + var2);
+                LOGGER.error("Don't know how to handle " + clickEvent);
             }
 
             return true;
@@ -314,50 +318,50 @@ public abstract class Screen extends GuiElement implements ConfirmationListener 
         return false;
     }
 
-    public void sendChatMessage(String var1) {
-        this.sendChatMessage(var1, true);
+    public void sendChatMessage(String string) {
+        this.sendChatMessage(string, true);
     }
 
-    public void sendChatMessage(String var1, boolean var2) {
-        if (var2) {
-            this.minecraft.gui.getChat().addRecentMessage(var1);
+    public void sendChatMessage(String string, boolean bl) {
+        if (bl) {
+            this.minecraft.gui.getChat().addRecentMessage(string);
         }
 
-        this.minecraft.player.sendChat(var1);
+        this.minecraft.player.sendChat(string);
     }
 
-    protected void mouseClicked(int var1, int var2, int var3) {
-        if (var3 == 0) {
-            for (int var4 = 0; var4 < this.buttons.size(); var4++) {
-                ButtonWidget var5 = (ButtonWidget)this.buttons.get(var4);
-                if (var5.mouseClicked(this.minecraft, var1, var2)) {
-                    this.lastClickedButton = var5;
-                    var5.playClickSound(this.minecraft.getSoundManager());
-                    this.buttonClicked(var5);
+    protected void mouseClicked(int i, int j, int k) {
+        if (k == 0) {
+            for (int l = 0; l < this.buttons.size(); l++) {
+                ButtonWidget buttonWidget = this.buttons.get(l);
+                if (buttonWidget.mouseClicked(this.minecraft, i, j)) {
+                    this.lastClickedButton = buttonWidget;
+                    buttonWidget.playClickSound(this.minecraft.getSoundManager());
+                    this.buttonClicked(buttonWidget);
                 }
             }
         }
     }
 
-    protected void mouseReleased(int var1, int var2, int var3) {
-        if (this.lastClickedButton != null && var3 == 0) {
-            this.lastClickedButton.mouseReleased(var1, var2);
+    protected void mouseReleased(int i, int j, int k) {
+        if (this.lastClickedButton != null && k == 0) {
+            this.lastClickedButton.mouseReleased(i, j);
             this.lastClickedButton = null;
         }
     }
 
-    protected void mouseDragged(int var1, int var2, int var3, long var4) {
+    protected void mouseDragged(int i, int j, int k, long l) {
     }
 
-    protected void buttonClicked(ButtonWidget var1) {
+    protected void buttonClicked(ButtonWidget buttonWidget) {
     }
 
-    public void init(Minecraft var1, int var2, int var3) {
-        this.minecraft = var1;
-        this.itemRenderer = var1.getItemRenderer();
-        this.textRenderer = var1.textRenderer;
-        this.width = var2;
-        this.height = var3;
+    public void init(Minecraft minecraft, int i, int j) {
+        this.minecraft = minecraft;
+        this.itemRenderer = minecraft.getItemRenderer();
+        this.textRenderer = minecraft.textRenderer;
+        this.width = i;
+        this.height = j;
         this.buttons.clear();
         this.init();
     }
@@ -380,27 +384,27 @@ public abstract class Screen extends GuiElement implements ConfirmationListener 
     }
 
     public void handleMouse() {
-        int var1 = Mouse.getEventX() * this.width / this.minecraft.width;
-        int var2 = this.height - Mouse.getEventY() * this.height / this.minecraft.height - 1;
-        int var3 = Mouse.getEventButton();
+        int i = Mouse.getEventX() * this.width / this.minecraft.width;
+        int j = this.height - Mouse.getEventY() * this.height / this.minecraft.height - 1;
+        int k = Mouse.getEventButton();
         if (Mouse.getEventButtonState()) {
             if (this.minecraft.options.touchscreen && this.multiTouch++ > 0) {
                 return;
             }
 
-            this.lastButton = var3;
+            this.lastButton = k;
             this.lastUpdateTime = Minecraft.getTime();
-            this.mouseClicked(var1, var2, this.lastButton);
-        } else if (var3 != -1) {
+            this.mouseClicked(i, j, this.lastButton);
+        } else if (k != -1) {
             if (this.minecraft.options.touchscreen && --this.multiTouch > 0) {
                 return;
             }
 
             this.lastButton = -1;
-            this.mouseReleased(var1, var2, var3);
+            this.mouseReleased(i, j, k);
         } else if (this.lastButton != -1 && this.lastUpdateTime > 0L) {
-            long var4 = Minecraft.getTime() - this.lastUpdateTime;
-            this.mouseDragged(var1, var2, this.lastButton, var4);
+            long l = Minecraft.getTime() - this.lastUpdateTime;
+            this.mouseDragged(i, j, this.lastButton, l);
         }
     }
 
@@ -422,29 +426,28 @@ public abstract class Screen extends GuiElement implements ConfirmationListener 
         this.renderBackground(0);
     }
 
-    public void renderBackground(int var1) {
+    public void renderBackground(int i) {
         if (this.minecraft.world != null) {
             this.fillGradient(0, 0, this.width, this.height, -1072689136, -804253680);
         } else {
-            this.drawBackgroundTexture(var1);
+            this.drawBackgroundTexture(i);
         }
     }
 
-    public void drawBackgroundTexture(int var1) {
+    public void drawBackgroundTexture(int i) {
         GlStateManager.disableLighting();
         GlStateManager.disableFog();
-        Tesselator var2 = Tesselator.getInstance();
-        BufferBuilder var3 = var2.getBuffer();
+        Tesselator tesselator = Tesselator.getInstance();
+        BufferBuilder bufferBuilder = tesselator.getBuffer();
         this.minecraft.getTextureManager().bind(BACKGROUND_LOCATION);
         GlStateManager.color4f(1.0F, 1.0F, 1.0F, 1.0F);
-        float var4 = 32.0F;
-        var3.begin();
-        var3.color(4210752);
-        var3.vertex(0.0, this.height, 0.0, 0.0, this.height / var4 + var1);
-        var3.vertex(this.width, this.height, 0.0, this.width / var4, this.height / var4 + var1);
-        var3.vertex(this.width, 0.0, 0.0, this.width / var4, var1);
-        var3.vertex(0.0, 0.0, 0.0, 0.0, var1);
-        var2.end();
+        float f = 32.0F;
+        bufferBuilder.begin(7, DefaultVertexFormat.POSITION_TEX_COLOR);
+        bufferBuilder.vertex(0.0, this.height, 0.0).texture(0.0, this.height / 32.0F + i).color(64, 64, 64, 255).nextVertex();
+        bufferBuilder.vertex(this.width, this.height, 0.0).texture(this.width / 32.0F, this.height / 32.0F + i).color(64, 64, 64, 255).nextVertex();
+        bufferBuilder.vertex(this.width, 0.0, 0.0).texture(this.width / 32.0F, i).color(64, 64, 64, 255).nextVertex();
+        bufferBuilder.vertex(0.0, 0.0, 0.0).texture(0.0, i).color(64, 64, 64, 255).nextVertex();
+        tesselator.end();
     }
 
     public boolean shouldPauseGame() {
@@ -452,9 +455,9 @@ public abstract class Screen extends GuiElement implements ConfirmationListener 
     }
 
     @Override
-    public void confirmResult(boolean var1, int var2) {
-        if (var2 == 31102009) {
-            if (var1) {
+    public void confirmResult(boolean bl, int i) {
+        if (i == 31102009) {
+            if (bl) {
                 this.openLink(this.link);
             }
 
@@ -463,13 +466,13 @@ public abstract class Screen extends GuiElement implements ConfirmationListener 
         }
     }
 
-    private void openLink(URI var1) {
+    private void openLink(URI uRI) {
         try {
-            Class var2 = Class.forName("java.awt.Desktop");
-            Object var3 = var2.getMethod("getDesktop").invoke(null);
-            var2.getMethod("browse", URI.class).invoke(var3, var1);
-        } catch (Throwable var4) {
-            LOGGER.error("Couldn't open link", var4);
+            Class<?> class_ = Class.forName("java.awt.Desktop");
+            Object object = class_.getMethod("getDesktop").invoke(null);
+            class_.getMethod("browse", URI.class).invoke(object, uRI);
+        } catch (Throwable throwable) {
+            LOGGER.error("Couldn't open link", throwable);
         }
     }
 
@@ -485,24 +488,24 @@ public abstract class Screen extends GuiElement implements ConfirmationListener 
         return Keyboard.isKeyDown(56) || Keyboard.isKeyDown(184);
     }
 
-    public static boolean isCut(int var0) {
-        return var0 == 45 && isControlDown();
+    public static boolean isCut(int i) {
+        return i == 45 && isControlDown();
     }
 
-    public static boolean isPaste(int var0) {
-        return var0 == 47 && isControlDown();
+    public static boolean isPaste(int i) {
+        return i == 47 && isControlDown();
     }
 
-    public static boolean isCopy(int var0) {
-        return var0 == 46 && isControlDown();
+    public static boolean isCopy(int i) {
+        return i == 46 && isControlDown();
     }
 
-    public static boolean isSelectAll(int var0) {
-        return var0 == 30 && isControlDown();
+    public static boolean isSelectAll(int i) {
+        return i == 30 && isControlDown();
     }
 
-    public void resize(Minecraft var1, int var2, int var3) {
-        this.init(var1, var2, var3);
+    public void resize(Minecraft minecraft, int i, int j) {
+        this.init(minecraft, i, j);
     }
 }
 

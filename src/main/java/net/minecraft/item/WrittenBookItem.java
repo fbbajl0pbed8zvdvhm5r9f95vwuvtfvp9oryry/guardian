@@ -17,7 +17,6 @@ import net.minecraft.text.LiteralText;
 import net.minecraft.text.StringUtils;
 import net.minecraft.text.Text;
 import net.minecraft.text.TextUtils;
-import net.minecraft.text.Text__Serializer;
 import net.minecraft.world.World;
 
 public class WrittenBookItem extends Item {
@@ -25,87 +24,87 @@ public class WrittenBookItem extends Item {
         this.setMaxStackSize(1);
     }
 
-    public static boolean isValid(NbtCompound var0) {
-        if (!BookAndQuillItem.isValid(var0)) {
+    public static boolean isValid(NbtCompound nbtCompound) {
+        if (!BookAndQuillItem.isValid(nbtCompound)) {
             return false;
         }
 
-        if (!var0.contains("title", 8)) {
+        if (!nbtCompound.contains("title", 8)) {
             return false;
         }
 
-        String var1 = var0.getString("title");
-        return var1 == null || var1.length() > 32 ? false : var0.contains("author", 8);
+        String string = nbtCompound.getString("title");
+        return string == null || string.length() > 32 ? false : nbtCompound.contains("author", 8);
     }
 
-    public static int getGeneration(ItemStack var0) {
-        return var0.getNbt().getInt("generation");
+    public static int getGeneration(ItemStack itemStack) {
+        return itemStack.getNbt().getInt("generation");
     }
 
     @Override
-    public String getName(ItemStack var1) {
-        if (var1.hasNbt()) {
-            NbtCompound var2 = var1.getNbt();
-            String var3 = var2.getString("title");
-            if (!StringUtils.isStringEmpty(var3)) {
-                return var3;
+    public String getName(ItemStack itemStack) {
+        if (itemStack.hasNbt()) {
+            NbtCompound nbtCompound = itemStack.getNbt();
+            String string = nbtCompound.getString("title");
+            if (!StringUtils.isStringEmpty(string)) {
+                return string;
             }
         }
 
-        return super.getName(var1);
+        return super.getName(itemStack);
     }
 
     @Environment(EnvType.CLIENT)
     @Override
-    public void addHoverText(ItemStack var1, PlayerEntity var2, List var3, boolean var4) {
-        if (var1.hasNbt()) {
-            NbtCompound var5 = var1.getNbt();
-            String var6 = var5.getString("author");
-            if (!StringUtils.isStringEmpty(var6)) {
-                var3.add(Formatting.GRAY + I18n.translate("book.byAuthor", var6));
+    public void addHoverText(ItemStack itemStack, PlayerEntity playerEntity, List<String> list, boolean bl) {
+        if (itemStack.hasNbt()) {
+            NbtCompound nbtCompound = itemStack.getNbt();
+            String string = nbtCompound.getString("author");
+            if (!StringUtils.isStringEmpty(string)) {
+                list.add(Formatting.GRAY + I18n.translate("book.byAuthor", string));
             }
 
-            var3.add(Formatting.GRAY + I18n.translate("book.generation." + var5.getInt("generation")));
+            list.add(Formatting.GRAY + I18n.translate("book.generation." + nbtCompound.getInt("generation")));
         }
     }
 
     @Override
-    public ItemStack startUsing(ItemStack var1, World var2, PlayerEntity var3) {
-        if (!var2.isClient) {
-            this.resolvePages(var1, var3);
+    public ItemStack startUsing(ItemStack itemStack, World world, PlayerEntity playerEntity) {
+        if (!world.isClient) {
+            this.resolvePages(itemStack, playerEntity);
         }
 
-        var3.openEditBookScreen(var1);
-        var3.incrementStat(Stats.ITEMS_USED[Item.getId(this)]);
-        return var1;
+        playerEntity.openEditBookScreen(itemStack);
+        playerEntity.incrementStat(Stats.ITEMS_USED[Item.getId(this)]);
+        return itemStack;
     }
 
-    private void resolvePages(ItemStack var1, PlayerEntity var2) {
-        if (var1 != null && var1.getNbt() != null) {
-            NbtCompound var3 = var1.getNbt();
-            if (!var3.getBoolean("resolved")) {
-                var3.putBoolean("resolved", true);
-                if (isValid(var3)) {
-                    NbtList var4 = var3.getList("pages", 8);
+    private void resolvePages(ItemStack itemStack, PlayerEntity playerEntity) {
+        if (itemStack != null && itemStack.getNbt() != null) {
+            NbtCompound nbtCompound = itemStack.getNbt();
+            if (!nbtCompound.getBoolean("resolved")) {
+                nbtCompound.putBoolean("resolved", true);
+                if (isValid(nbtCompound)) {
+                    NbtList nbtList = nbtCompound.getList("pages", 8);
 
-                    for (int var5 = 0; var5 < var4.size(); var5++) {
-                        String var6 = var4.getString(var5);
+                    for (int i = 0; i < nbtList.size(); i++) {
+                        String string = nbtList.getString(i);
 
-                        Text var7;
+                        Text text;
                         try {
-                            var7 = Text__Serializer.fromJson(var6);
-                            var7 = TextUtils.updateForEntity(var2, var7, var2);
-                        } catch (Exception var9) {
-                            var7 = new LiteralText(var6);
+                            text = Text.Serializer.fromJson(string);
+                            text = TextUtils.updateForEntity(playerEntity, text, playerEntity);
+                        } catch (Exception exception) {
+                            text = new LiteralText(string);
                         }
 
-                        var4.setElement(var5, new NbtString(Text__Serializer.toJson(var7)));
+                        nbtList.setElement(i, new NbtString(Text.Serializer.toJson(text)));
                     }
 
-                    var3.put("pages", var4);
-                    if (var2 instanceof ServerPlayerEntity && var2.getItemInHand() == var1) {
-                        InventorySlot var10 = var2.menu.getSlot(var2.inventory, var2.inventory.selectedSlot);
-                        ((ServerPlayerEntity)var2).networkHandler.sendPacket(new InventoryMenuSlotContentS2CPacket(0, var10.index, var1));
+                    nbtCompound.put("pages", nbtList);
+                    if (playerEntity instanceof ServerPlayerEntity && playerEntity.getItemInHand() == itemStack) {
+                        InventorySlot inventorySlot = playerEntity.menu.getSlot(playerEntity.inventory, playerEntity.inventory.selectedSlot);
+                        ((ServerPlayerEntity)playerEntity).networkHandler.sendPacket(new InventoryMenuSlotContentS2CPacket(0, inventorySlot.index, itemStack));
                     }
                 }
             }
@@ -114,7 +113,7 @@ public class WrittenBookItem extends Item {
 
     @Environment(EnvType.CLIENT)
     @Override
-    public boolean hasEnchantmentGlint(ItemStack var1) {
+    public boolean hasEnchantmentGlint(ItemStack itemStack) {
         return true;
     }
 }

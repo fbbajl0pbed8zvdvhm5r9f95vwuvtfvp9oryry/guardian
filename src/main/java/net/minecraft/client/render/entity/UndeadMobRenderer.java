@@ -10,24 +10,24 @@ import net.minecraft.entity.living.mob.MobEntity;
 import net.minecraft.resource.Identifier;
 
 @Environment(EnvType.CLIENT)
-public class UndeadMobRenderer extends MobRenderer {
+public class UndeadMobRenderer<T extends MobEntity> extends MobRenderer<T> {
     private static final Identifier STEVE_LOCATION = new Identifier("textures/entity/steve.png");
     protected HumanoidModel model;
     protected float size;
 
-    public UndeadMobRenderer(EntityRenderDispatcher var1, HumanoidModel var2, float var3) {
-        this(var1, var2, var3, 1.0F);
+    public UndeadMobRenderer(EntityRenderDispatcher entityRenderDispatcher, HumanoidModel humanoidModel, float f) {
+        this(entityRenderDispatcher, humanoidModel, f, 1.0F);
         this.addLayer(new ItemInHandLayer(this));
     }
 
-    public UndeadMobRenderer(EntityRenderDispatcher var1, HumanoidModel var2, float var3, float var4) {
-        super(var1, var2, var3);
-        this.model = var2;
-        this.size = var4;
-        this.addLayer(new WornSkullLayer(var2.head));
+    public UndeadMobRenderer(EntityRenderDispatcher entityRenderDispatcher, HumanoidModel humanoidModel, float f, float g) {
+        super(entityRenderDispatcher, humanoidModel, f);
+        this.model = humanoidModel;
+        this.size = g;
+        this.addLayer(new WornSkullLayer(humanoidModel.head));
     }
 
-    protected Identifier getTextureLocation(MobEntity var1) {
+    protected Identifier getTextureLocation(T mobEntity) {
         return STEVE_LOCATION;
     }
 

@@ -2,8 +2,8 @@ package net.minecraft.item;
 
 public class BookItem extends Item {
     @Override
-    public boolean isEnchantable(ItemStack var1) {
-        return var1.size == 1;
+    public boolean isEnchantable(ItemStack itemStack) {
+        return itemStack.size == 1;
     }
 
     @Override

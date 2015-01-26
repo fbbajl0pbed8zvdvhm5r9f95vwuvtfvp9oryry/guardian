@@ -6,22 +6,38 @@ import net.minecraft.block.Blocks;
 import net.minecraft.block.spawner.MobSpawner;
 import net.minecraft.block.state.BlockState;
 import net.minecraft.nbt.NbtCompound;
+import net.minecraft.util.math.BlockPos;
 import net.minecraft.world.World;
 
 public class SpawnerMinecartEntity extends MinecartEntity {
-    private final MobSpawner spawner = new SpawnerMinecartEntity__5588361(this);
+    private final MobSpawner spawner = new MobSpawner() {
+        @Override
+        public void broacastEvent(int i) {
+            SpawnerMinecartEntity.this.world.doEntityEvent(SpawnerMinecartEntity.this, (byte)i);
+        }
 
-    public SpawnerMinecartEntity(World var1) {
-        super(var1);
+        @Override
+        public World getWorld() {
+            return SpawnerMinecartEntity.this.world;
+        }
+
+        @Override
+        public BlockPos getPos() {
+            return new BlockPos(SpawnerMinecartEntity.this);
+        }
+    };
+
+    public SpawnerMinecartEntity(World world) {
+        super(world);
     }
 
-    public SpawnerMinecartEntity(World var1, double var2, double var4, double var6) {
-        super(var1, var2, var4, var6);
+    public SpawnerMinecartEntity(World world, double d, double e, double f) {
+        super(world, d, e, f);
     }
 
     @Override
-    public MinecartEntity__Type getMinecartType() {
-        return MinecartEntity__Type.SPAWNER;
+    public MinecartEntity.Type getMinecartType() {
+        return MinecartEntity.Type.SPAWNER;
     }
 
     @Override
@@ -30,21 +46,21 @@ public class SpawnerMinecartEntity extends MinecartEntity {
     }
 
     @Override
-    protected void readCustomNbt(NbtCompound var1) {
-        super.readCustomNbt(var1);
-        this.spawner.readNbt(var1);
+    protected void readCustomNbt(NbtCompound nbtCompound) {
+        super.readCustomNbt(nbtCompound);
+        this.spawner.readNbt(nbtCompound);
     }
 
     @Override
-    protected void writeCustomNbt(NbtCompound var1) {
-        super.writeCustomNbt(var1);
-        this.spawner.writeNbt(var1);
+    protected void writeCustomNbt(NbtCompound nbtCompound) {
+        super.writeCustomNbt(nbtCompound);
+        this.spawner.writeNbt(nbtCompound);
     }
 
     @Environment(EnvType.CLIENT)
     @Override
-    public void doEvent(byte var1) {
-        this.spawner.doEvent(var1);
+    public void doEvent(byte b) {
+        this.spawner.doEvent(b);
     }
 
     @Override

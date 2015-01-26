@@ -17,20 +17,20 @@ import net.minecraft.item.Items;
 import net.minecraft.resource.Identifier;
 import net.minecraft.text.StringUtils;
 import net.minecraft.world.World;
-import net.minecraft.world.WorldSettings__GameMode;
+import net.minecraft.world.WorldSettings;
 
 @Environment(EnvType.CLIENT)
 public abstract class ClientPlayerEntity extends PlayerEntity {
     private PlayerInfo player;
 
-    public ClientPlayerEntity(World var1, GameProfile var2) {
-        super(var1, var2);
+    public ClientPlayerEntity(World world, GameProfile gameProfile) {
+        super(world, gameProfile);
     }
 
     @Override
     public boolean isSpectator() {
-        PlayerInfo var1 = Minecraft.getInstance().getNetworkHandler().getOnlinePlayer(this.getGameProfile().getId());
-        return var1 != null && var1.getGameMode() == WorldSettings__GameMode.SPECTATOR;
+        PlayerInfo playerInfo = Minecraft.getInstance().getNetworkHandler().getOnlinePlayer(this.getGameProfile().getId());
+        return playerInfo != null && playerInfo.getGameMode() == WorldSettings.GameMode.SPECTATOR;
     }
 
     public boolean hasInfo() {
@@ -46,70 +46,70 @@ public abstract class ClientPlayerEntity extends PlayerEntity {
     }
 
     public boolean hasSkinTexture() {
-        PlayerInfo var1 = this.getInfo();
-        return var1 != null && var1.hasSkinTexture();
+        PlayerInfo playerInfo = this.getInfo();
+        return playerInfo != null && playerInfo.hasSkinTexture();
     }
 
     public Identifier getSkinTextureLocation() {
-        PlayerInfo var1 = this.getInfo();
-        return var1 == null ? DefaultSkinUtils.getDefaultSkin(this.getUuid()) : var1.getSkinTexture();
+        PlayerInfo playerInfo = this.getInfo();
+        return playerInfo == null ? DefaultSkinUtils.getDefaultSkin(this.getUuid()) : playerInfo.getSkinTexture();
     }
 
     public Identifier getCapeTextureLocation() {
-        PlayerInfo var1 = this.getInfo();
-        return var1 == null ? null : var1.getCapeTexture();
+        PlayerInfo playerInfo = this.getInfo();
+        return playerInfo == null ? null : playerInfo.getCapeTexture();
     }
 
-    public static HttpTexture loadSkinTexture(Identifier var0, String var1) {
-        TextureManager var2 = Minecraft.getInstance().getTextureManager();
-        Texture var3 = var2.get(var0);
-        if (var3 == null) {
-            var3 = new HttpTexture(
+    public static HttpTexture loadSkinTexture(Identifier identifier, String string) {
+        TextureManager textureManager = Minecraft.getInstance().getTextureManager();
+        Texture texture = textureManager.get(identifier);
+        if (texture == null) {
+            texture = new HttpTexture(
                 null,
-                String.format("http://skins.minecraft.net/MinecraftSkins/%s.png", StringUtils.stripFormatting(var1)),
-                DefaultSkinUtils.getDefaultSkin(getUuidForOffline(var1)),
+                String.format("http://skins.minecraft.net/MinecraftSkins/%s.png", StringUtils.stripFormatting(string)),
+                DefaultSkinUtils.getDefaultSkin(getUuidForOffline(string)),
                 new SkinImageProcessor()
             );
-            var2.register(var0, var3);
+            textureManager.register(identifier, texture);
         }
 
-        return (HttpTexture)var3;
+        return (HttpTexture)texture;
     }
 
-    public static Identifier getSkinTextureLocation(String var0) {
-        return new Identifier("skins/" + StringUtils.stripFormatting(var0));
+    public static Identifier getSkinTextureLocation(String string) {
+        return new Identifier("skins/" + StringUtils.stripFormatting(string));
     }
 
     public String getModelType() {
-        PlayerInfo var1 = this.getInfo();
-        return var1 == null ? DefaultSkinUtils.getDefaultModelType(this.getUuid()) : var1.getModelType();
+        PlayerInfo playerInfo = this.getInfo();
+        return playerInfo == null ? DefaultSkinUtils.getDefaultModelType(this.getUuid()) : playerInfo.getModelType();
     }
 
     public float getFovModifier() {
-        float var1 = 1.0F;
+        float f = 1.0F;
         if (this.abilities.flying) {
-            var1 *= 1.1F;
+            f *= 1.1F;
         }
 
-        EntityAttributeInstance var2 = this.getAttribute(EntityAttributes.MOVEMENT_SPEED);
-        var1 = (float)(var1 * ((var2.get() / this.abilities.getWalkSpeed() + 1.0) / 2.0));
-        if (this.abilities.getWalkSpeed() == 0.0F || Float.isNaN(var1) || Float.isInfinite(var1)) {
-            var1 = 1.0F;
+        EntityAttributeInstance entityAttributeInstance = this.getAttribute(EntityAttributes.MOVEMENT_SPEED);
+        f = (float)(f * ((entityAttributeInstance.get() / this.abilities.getWalkSpeed() + 1.0) / 2.0));
+        if (this.abilities.getWalkSpeed() == 0.0F || Float.isNaN(f) || Float.isInfinite(f)) {
+            f = 1.0F;
         }
 
         if (this.hasItemInUse() && this.getItemInUse().getItem() == Items.BOW) {
-            int var3 = this.getRemainingItemUseDuration();
-            float var4 = var3 / 20.0F;
-            if (var4 > 1.0F) {
-                var4 = 1.0F;
+            int i = this.getRemainingItemUseDuration();
+            float g = i / 20.0F;
+            if (g > 1.0F) {
+                g = 1.0F;
             } else {
-                var4 *= var4;
+                g *= g;
             }
 
-            var1 *= 1.0F - var4 * 0.15F;
+            f *= 1.0F - g * 0.15F;
         }
 
-        return var1;
+        return f;
     }
 }
 

@@ -12,13 +12,13 @@ import net.minecraft.world.WorldView;
 public class TransparentBlock extends Block {
     private boolean culling;
 
-    protected TransparentBlock(Material var1, boolean var2) {
-        this(var1, var2, var1.getColor());
+    protected TransparentBlock(Material material, boolean bl) {
+        this(material, bl, material.getColor());
     }
 
-    protected TransparentBlock(Material var1, boolean var2, MapColor var3) {
-        super(var1, var3);
-        this.culling = var2;
+    protected TransparentBlock(Material material, boolean bl, MapColor mapColor) {
+        super(material, mapColor);
+        this.culling = bl;
     }
 
     @Override
@@ -28,20 +28,20 @@ public class TransparentBlock extends Block {
 
     @Environment(EnvType.CLIENT)
     @Override
-    public boolean shouldRenderFace(WorldView var1, BlockPos var2, Direction var3) {
-        BlockState var4 = var1.getBlockState(var2);
-        Block var5 = var4.getBlock();
+    public boolean shouldRenderFace(WorldView worldView, BlockPos blockPos, Direction direction) {
+        BlockState blockState = worldView.getBlockState(blockPos);
+        Block block = blockState.getBlock();
         if (this == Blocks.GLASS || this == Blocks.STAINED_GLASS) {
-            if (var1.getBlockState(var2.offset(var3.getOpposite())) != var4) {
+            if (worldView.getBlockState(blockPos.offset(direction.getOpposite())) != blockState) {
                 return true;
             }
 
-            if (var5 == this) {
+            if (block == this) {
                 return false;
             }
         }
 
-        return !this.culling && var5 == this ? false : super.shouldRenderFace(var1, var2, var3);
+        return !this.culling && block == this ? false : super.shouldRenderFace(worldView, blockPos, direction);
     }
 }
 

@@ -2,20 +2,21 @@ package net.minecraft.util.profiler;
 
 import com.google.common.collect.Lists;
 import com.google.common.collect.Maps;
-import java.util.ArrayList;
 import java.util.Collections;
 import java.util.List;
 import java.util.Map;
+import net.fabricmc.api.EnvType;
+import net.fabricmc.api.Environment;
 import org.apache.logging.log4j.LogManager;
 import org.apache.logging.log4j.Logger;
 
 public class Profiler {
     private static final Logger LOGGER = LogManager.getLogger();
-    private final List locations = Lists.newArrayList();
-    private final List times = Lists.newArrayList();
+    private final List<String> locations = Lists.newArrayList();
+    private final List<Long> times = Lists.newArrayList();
     public boolean profiling;
     private String currentLocation = "";
-    private final Map timesByLocation = Maps.newHashMap();
+    private final Map<String, Long> timesByLocation = Maps.newHashMap();
 
     public void reset() {
         this.timesByLocation.clear();
@@ -23,13 +24,13 @@ public class Profiler {
         this.locations.clear();
     }
 
-    public void push(String var1) {
+    public void push(String string) {
         if (this.profiling) {
             if (this.currentLocation.length() > 0) {
                 this.currentLocation = this.currentLocation + ".";
             }
 
-            this.currentLocation = this.currentLocation + var1;
+            this.currentLocation = this.currentLocation + string;
             this.locations.add(this.currentLocation);
             this.times.add(System.nanoTime());
         }
@@ -37,84 +38,109 @@ public class Profiler {
 
     public void pop() {
         if (this.profiling) {
-            long var1 = System.nanoTime();
-            long var3 = (Long)this.times.remove(this.times.size() - 1);
+            long l = System.nanoTime();
+            long m = this.times.remove(this.times.size() - 1);
             this.locations.remove(this.locations.size() - 1);
-            long var5 = var1 - var3;
+            long n = l - m;
             if (this.timesByLocation.containsKey(this.currentLocation)) {
-                this.timesByLocation.put(this.currentLocation, (Long)this.timesByLocation.get(this.currentLocation) + var5);
+                this.timesByLocation.put(this.currentLocation, this.timesByLocation.get(this.currentLocation) + n);
             } else {
-                this.timesByLocation.put(this.currentLocation, var5);
+                this.timesByLocation.put(this.currentLocation, n);
             }
 
-            if (var5 > 100000000L) {
-                LOGGER.warn("Something's taking too long! '" + this.currentLocation + "' took aprox " + var5 / 1000000.0 + " ms");
+            if (n > 100000000L) {
+                LOGGER.warn("Something's taking too long! '" + this.currentLocation + "' took aprox " + n / 1000000.0 + " ms");
             }
 
-            this.currentLocation = !this.locations.isEmpty() ? (String)this.locations.get(this.locations.size() - 1) : "";
+            this.currentLocation = !this.locations.isEmpty() ? this.locations.get(this.locations.size() - 1) : "";
         }
     }
 
-    public List getResults(String var1) {
+    public List<Profiler.Result> getResults(String string) {
         if (!this.profiling) {
             return null;
         }
 
-        String var2 = var1;
-        long var3 = this.timesByLocation.containsKey("root") ? (Long)this.timesByLocation.get("root") : 0L;
-        long var5 = this.timesByLocation.containsKey(var1) ? (Long)this.timesByLocation.get(var1) : -1L;
-        ArrayList var7 = Lists.newArrayList();
-        if (var1.length() > 0) {
-            var1 = var1 + ".";
+        String string2 = string;
+        long l = this.timesByLocation.containsKey("root") ? this.timesByLocation.get("root") : 0L;
+        long m = this.timesByLocation.containsKey(string) ? this.timesByLocation.get(string) : -1L;
+        List<Profiler.Result> list = Lists.newArrayList();
+        if (string.length() > 0) {
+            string = string + ".";
         }
 
-        long var8 = 0L;
+        long n = 0L;
 
-        for (String var11 : this.timesByLocation.keySet()) {
-            if (var11.length() > var1.length() && var11.startsWith(var1) && var11.indexOf(".", var1.length() + 1) < 0) {
-                var8 += this.timesByLocation.get(var11);
+        for (String string3 : this.timesByLocation.keySet()) {
+            if (string3.length() > string.length() && string3.startsWith(string) && string3.indexOf(".", string.length() + 1) < 0) {
+                n += this.timesByLocation.get(string3);
             }
         }
 
-        float var20 = (float)var8;
-        if (var8 < var5) {
-            var8 = var5;
+        float f = (float)n;
+        if (n < m) {
+            n = m;
         }
 
-        if (var3 < var8) {
-            var3 = var8;
+        if (l < n) {
+            l = n;
         }
 
-        for (String var12 : this.timesByLocation.keySet()) {
-            if (var12.length() > var1.length() && var12.startsWith(var1) && var12.indexOf(".", var1.length() + 1) < 0) {
-                long var13 = (Long)this.timesByLocation.get(var12);
-                double var15 = var13 * 100.0 / var8;
-                double var17 = var13 * 100.0 / var3;
-                String var19 = var12.substring(var1.length());
-                var7.add(new Profiler__Result(var19, var15, var17));
+        for (String string4 : this.timesByLocation.keySet()) {
+            if (string4.length() > string.length() && string4.startsWith(string) && string4.indexOf(".", string.length() + 1) < 0) {
+                long o = this.timesByLocation.get(string4);
+                double d = o * 100.0 / n;
+                double e = o * 100.0 / l;
+                String string5 = string4.substring(string.length());
+                list.add(new Profiler.Result(string5, d, e));
             }
         }
 
-        for (String var23 : this.timesByLocation.keySet()) {
-            this.timesByLocation.put(var23, (Long)this.timesByLocation.get(var23) * 999L / 1000L);
+        for (String string6 : this.timesByLocation.keySet()) {
+            this.timesByLocation.put(string6, this.timesByLocation.get(string6) * 999L / 1000L);
         }
 
-        if ((float)var8 > var20) {
-            var7.add(new Profiler__Result("unspecified", ((float)var8 - var20) * 100.0 / var8, ((float)var8 - var20) * 100.0 / var3));
+        if ((float)n > f) {
+            list.add(new Profiler.Result("unspecified", ((float)n - f) * 100.0 / n, ((float)n - f) * 100.0 / l));
         }
 
-        Collections.sort(var7);
-        var7.add(0, new Profiler__Result(var2, 100.0, var8 * 100.0 / var3));
-        return var7;
+        Collections.sort(list);
+        list.add(0, new Profiler.Result(string2, 100.0, n * 100.0 / l));
+        return list;
     }
 
-    public void swap(String var1) {
+    public void swap(String string) {
         this.pop();
-        this.push(var1);
+        this.push(string);
     }
 
     public String getCurrentLocation() {
-        return this.locations.size() == 0 ? "[UNKNOWN]" : (String)this.locations.get(this.locations.size() - 1);
+        return this.locations.size() == 0 ? "[UNKNOWN]" : this.locations.get(this.locations.size() - 1);
+    }
+
+    public static final class Result implements Comparable<Profiler.Result> {
+        public double percentageOfParent;
+        public double percentageOfTotal;
+        public String location;
+
+        public Result(String string, double d, double e) {
+            this.location = string;
+            this.percentageOfParent = d;
+            this.percentageOfTotal = e;
+        }
+
+        public int compareTo(Profiler.Result result) {
+            if (result.percentageOfParent < this.percentageOfParent) {
+                return -1;
+            } else {
+                return result.percentageOfParent > this.percentageOfParent ? 1 : result.location.compareTo(this.location);
+            }
+        }
+
+        @Environment(EnvType.CLIENT)
+        public int getColor() {
+            return (this.location.hashCode() & 11184810) + 4473924;
+        }
     }
 }
 

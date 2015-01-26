@@ -8,66 +8,66 @@ import net.minecraft.entity.living.player.PlayerEntity;
 import net.minecraft.stat.achievement.AchievementStat;
 
 public class PlayerStats {
-    protected final Map counters = Maps.newConcurrentMap();
+    protected final Map<Stat, StatCounter> counters = Maps.newConcurrentMap();
 
-    public boolean hasAchievement(AchievementStat var1) {
-        return this.get((Stat)var1) > 0;
+    public boolean hasAchievement(AchievementStat achievementStat) {
+        return this.get((Stat)achievementStat) > 0;
     }
 
-    public boolean hasParentAchievement(AchievementStat var1) {
-        return var1.parent == null || this.hasAchievement(var1.parent);
+    public boolean hasParentAchievement(AchievementStat achievementStat) {
+        return achievementStat.parent == null || this.hasAchievement(achievementStat.parent);
     }
 
     @Environment(EnvType.CLIENT)
-    public int get(AchievementStat var1) {
-        if (this.hasAchievement(var1)) {
+    public int get(AchievementStat achievementStat) {
+        if (this.hasAchievement(achievementStat)) {
             return 0;
         }
 
-        int var2 = 0;
+        int i = 0;
 
-        for (AchievementStat var3 = var1.parent; var3 != null && !this.hasAchievement(var3); var2++) {
-            var3 = var3.parent;
+        for (AchievementStat achievementStat2 = achievementStat.parent; achievementStat2 != null && !this.hasAchievement(achievementStat2); i++) {
+            achievementStat2 = achievementStat2.parent;
         }
 
-        return var2;
+        return i;
     }
 
-    public void increment(PlayerEntity var1, Stat var2, int var3) {
-        if (!var2.isAchievement() || this.hasParentAchievement((AchievementStat)var2)) {
-            this.set(var1, var2, this.get(var2) + var3);
+    public void increment(PlayerEntity playerEntity, Stat stat, int i) {
+        if (!stat.isAchievement() || this.hasParentAchievement((AchievementStat)stat)) {
+            this.set(playerEntity, stat, this.get(stat) + i);
         }
     }
 
-    public void set(PlayerEntity var1, Stat var2, int var3) {
-        StatCounter var4 = (StatCounter)this.counters.get(var2);
-        if (var4 == null) {
-            var4 = new StatCounter();
-            this.counters.put(var2, var4);
+    public void set(PlayerEntity playerEntity, Stat stat, int i) {
+        StatCounter statCounter = this.counters.get(stat);
+        if (statCounter == null) {
+            statCounter = new StatCounter();
+            this.counters.put(stat, statCounter);
         }
 
-        var4.setValue(var3);
+        statCounter.setValue(i);
     }
 
-    public int get(Stat var1) {
-        StatCounter var2 = (StatCounter)this.counters.get(var1);
-        return var2 == null ? 0 : var2.getValue();
+    public int get(Stat stat) {
+        StatCounter statCounter = this.counters.get(stat);
+        return statCounter == null ? 0 : statCounter.getValue();
     }
 
-    public StatProgress getProgress(Stat var1) {
-        StatCounter var2 = (StatCounter)this.counters.get(var1);
-        return var2 != null ? var2.getProgress() : null;
+    public <T extends StatProgress> T getProgress(Stat stat) {
+        StatCounter statCounter = this.counters.get(stat);
+        return statCounter != null ? statCounter.getProgress() : null;
     }
 
-    public StatProgress setProgress(Stat var1, StatProgress var2) {
-        StatCounter var3 = (StatCounter)this.counters.get(var1);
-        if (var3 == null) {
-            var3 = new StatCounter();
-            this.counters.put(var1, var3);
+    public <T extends StatProgress> T setProgress(Stat stat, T statProgress) {
+        StatCounter statCounter = this.counters.get(stat);
+        if (statCounter == null) {
+            statCounter = new StatCounter();
+            this.counters.put(stat, statCounter);
         }
 
-        var3.setProgress(var2);
-        return var2;
+        statCounter.setProgress(statProgress);
+        return statProgress;
     }
 }
 

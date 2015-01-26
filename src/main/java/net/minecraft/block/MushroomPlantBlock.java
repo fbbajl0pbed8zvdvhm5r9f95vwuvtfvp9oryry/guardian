@@ -4,99 +4,100 @@ import java.util.Random;
 import net.minecraft.block.state.BlockState;
 import net.minecraft.util.math.BlockPos;
 import net.minecraft.world.World;
+import net.minecraft.world.gen.feature.Feature;
 import net.minecraft.world.gen.feature.HugeMushroomFeature;
 
 public class MushroomPlantBlock extends PlantBlock implements Fertilizable {
     protected MushroomPlantBlock() {
-        float var1 = 0.2F;
-        this.setShape(0.5F - var1, 0.0F, 0.5F - var1, 0.5F + var1, var1 * 2.0F, 0.5F + var1);
+        float f = 0.2F;
+        this.setShape(0.5F - f, 0.0F, 0.5F - f, 0.5F + f, f * 2.0F, 0.5F + f);
         this.setTicksRandomly(true);
     }
 
     @Override
-    public void tick(World var1, BlockPos var2, BlockState var3, Random var4) {
-        if (var4.nextInt(25) == 0) {
-            int var5 = 5;
-            byte var6 = 4;
+    public void tick(World world, BlockPos blockPos, BlockState blockState, Random random) {
+        if (random.nextInt(25) == 0) {
+            int i = 5;
+            int j = 4;
 
-            for (BlockPos var8 : BlockPos.iterateRegionMutable(var2.add(-4, -1, -4), var2.add(4, 1, 4))) {
-                if (var1.getBlockState(var8).getBlock() == this && --var5 <= 0) {
+            for (BlockPos blockPos2 : BlockPos.iterateRegionMutable(blockPos.add(-4, -1, -4), blockPos.add(4, 1, 4))) {
+                if (world.getBlockState(blockPos2).getBlock() == this && --i <= 0) {
                     return;
                 }
             }
 
-            BlockPos var9 = var2.add(var4.nextInt(3) - 1, var4.nextInt(2) - var4.nextInt(2), var4.nextInt(3) - 1);
+            BlockPos blockPos3 = blockPos.add(random.nextInt(3) - 1, random.nextInt(2) - random.nextInt(2), random.nextInt(3) - 1);
 
-            for (int var10 = 0; var10 < 4; var10++) {
-                if (var1.isAir(var9) && this.canSurvive(var1, var9, this.defaultState())) {
-                    var2 = var9;
+            for (int k = 0; k < 4; k++) {
+                if (world.isAir(blockPos3) && this.canSurvive(world, blockPos3, this.defaultState())) {
+                    blockPos = blockPos3;
                 }
 
-                var9 = var2.add(var4.nextInt(3) - 1, var4.nextInt(2) - var4.nextInt(2), var4.nextInt(3) - 1);
+                blockPos3 = blockPos.add(random.nextInt(3) - 1, random.nextInt(2) - random.nextInt(2), random.nextInt(3) - 1);
             }
 
-            if (var1.isAir(var9) && this.canSurvive(var1, var9, this.defaultState())) {
-                var1.setBlockState(var9, this.defaultState(), 2);
+            if (world.isAir(blockPos3) && this.canSurvive(world, blockPos3, this.defaultState())) {
+                world.setBlockState(blockPos3, this.defaultState(), 2);
             }
         }
     }
 
     @Override
-    public boolean canBePlaced(World var1, BlockPos var2) {
-        return super.canBePlaced(var1, var2) && this.canSurvive(var1, var2, this.defaultState());
+    public boolean canBePlaced(World world, BlockPos blockPos) {
+        return super.canBePlaced(world, blockPos) && this.canSurvive(world, blockPos, this.defaultState());
     }
 
     @Override
-    protected boolean canBePlacedOn(Block var1) {
-        return var1.isOpaque();
+    protected boolean canBePlacedOn(Block block) {
+        return block.isOpaque();
     }
 
     @Override
-    public boolean canSurvive(World var1, BlockPos var2, BlockState var3) {
-        if (var2.getY() >= 0 && var2.getY() < 256) {
-            BlockState var4 = var1.getBlockState(var2.down());
-            if (var4.getBlock() == Blocks.MYCELIUM) {
+    public boolean canSurvive(World world, BlockPos blockPos, BlockState blockState) {
+        if (blockPos.getY() >= 0 && blockPos.getY() < 256) {
+            BlockState blockState2 = world.getBlockState(blockPos.down());
+            if (blockState2.getBlock() == Blocks.MYCELIUM) {
                 return true;
             } else {
-                return var4.getBlock() == Blocks.DIRT && var4.get(DirtBlock.VARIANT) == DirtBlock__Variant.PODZOL
+                return blockState2.getBlock() == Blocks.DIRT && blockState2.get(DirtBlock.VARIANT) == DirtBlock.Variant.PODZOL
                     ? true
-                    : var1.getActualLight(var2) < 13 && this.canBePlacedOn(var4.getBlock());
+                    : world.getActualLight(blockPos) < 13 && this.canBePlacedOn(blockState2.getBlock());
             }
         } else {
             return false;
         }
     }
 
-    public boolean grow(World var1, BlockPos var2, BlockState var3, Random var4) {
-        var1.removeBlock(var2);
-        HugeMushroomFeature var5 = null;
+    public boolean grow(World world, BlockPos blockPos, BlockState blockState, Random random) {
+        world.removeBlock(blockPos);
+        Feature feature = null;
         if (this == Blocks.BROWN_MUSHROOM) {
-            var5 = new HugeMushroomFeature(Blocks.BROWN_MUSHROOM_BLOCK);
+            feature = new HugeMushroomFeature(Blocks.BROWN_MUSHROOM_BLOCK);
         } else if (this == Blocks.RED_MUSHROOM) {
-            var5 = new HugeMushroomFeature(Blocks.RED_MUSHROOM_BLOCK);
+            feature = new HugeMushroomFeature(Blocks.RED_MUSHROOM_BLOCK);
         }
 
-        if (var5 != null && var5.place(var1, var4, var2)) {
+        if (feature != null && feature.place(world, random, blockPos)) {
             return true;
         }
 
-        var1.setBlockState(var2, var3, 3);
+        world.setBlockState(blockPos, blockState, 3);
         return false;
     }
 
     @Override
-    public boolean canGrow(World var1, BlockPos var2, BlockState var3, boolean var4) {
+    public boolean canGrow(World world, BlockPos blockPos, BlockState blockState, boolean bl) {
         return true;
     }
 
     @Override
-    public boolean canBeFertilized(World var1, Random var2, BlockPos var3, BlockState var4) {
-        return var2.nextFloat() < 0.4;
+    public boolean canBeFertilized(World world, Random random, BlockPos blockPos, BlockState blockState) {
+        return random.nextFloat() < 0.4;
     }
 
     @Override
-    public void grow(World var1, Random var2, BlockPos var3, BlockState var4) {
-        this.grow(var1, var3, var4, var2);
+    public void grow(World world, Random random, BlockPos blockPos, BlockState blockState) {
+        this.grow(world, blockPos, blockState, random);
     }
 }
 

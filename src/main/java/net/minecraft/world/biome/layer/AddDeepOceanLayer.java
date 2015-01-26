@@ -4,53 +4,53 @@ import net.minecraft.world.biome.Biome;
 import net.minecraft.world.biome.IntCache;
 
 public class AddDeepOceanLayer extends Layer {
-    public AddDeepOceanLayer(long var1, Layer var3) {
-        super(var1);
-        this.parent = var3;
+    public AddDeepOceanLayer(long l, Layer layer) {
+        super(l);
+        this.parent = layer;
     }
 
     @Override
-    public int[] getArea(int var1, int var2, int var3, int var4) {
-        int var5 = var1 - 1;
-        int var6 = var2 - 1;
-        int var7 = var3 + 2;
-        int var8 = var4 + 2;
-        int[] var9 = this.parent.getArea(var5, var6, var7, var8);
-        int[] var10 = IntCache.push(var3 * var4);
+    public int[] getArea(int i, int j, int k, int l) {
+        int m = i - 1;
+        int n = j - 1;
+        int o = k + 2;
+        int p = l + 2;
+        int[] is = this.parent.getArea(m, n, o, p);
+        int[] js = IntCache.push(k * l);
 
-        for (int var11 = 0; var11 < var4; var11++) {
-            for (int var12 = 0; var12 < var3; var12++) {
-                int var13 = var9[var12 + 1 + (var11 + 1 - 1) * (var3 + 2)];
-                int var14 = var9[var12 + 1 + 1 + (var11 + 1) * (var3 + 2)];
-                int var15 = var9[var12 + 1 - 1 + (var11 + 1) * (var3 + 2)];
-                int var16 = var9[var12 + 1 + (var11 + 1 + 1) * (var3 + 2)];
-                int var17 = var9[var12 + 1 + (var11 + 1) * var7];
-                int var18 = 0;
-                if (var13 == 0) {
-                    var18++;
+        for (int q = 0; q < l; q++) {
+            for (int r = 0; r < k; r++) {
+                int s = is[r + 1 + (q + 1 - 1) * (k + 2)];
+                int t = is[r + 1 + 1 + (q + 1) * (k + 2)];
+                int u = is[r + 1 - 1 + (q + 1) * (k + 2)];
+                int v = is[r + 1 + (q + 1 + 1) * (k + 2)];
+                int w = is[r + 1 + (q + 1) * o];
+                int x = 0;
+                if (s == 0) {
+                    x++;
                 }
 
-                if (var14 == 0) {
-                    var18++;
+                if (t == 0) {
+                    x++;
                 }
 
-                if (var15 == 0) {
-                    var18++;
+                if (u == 0) {
+                    x++;
                 }
 
-                if (var16 == 0) {
-                    var18++;
+                if (v == 0) {
+                    x++;
                 }
 
-                if (var17 == 0 && var18 > 3) {
-                    var10[var12 + var11 * var3] = Biome.DEEP_OCEAN.id;
+                if (w == 0 && x > 3) {
+                    js[r + q * k] = Biome.DEEP_OCEAN.id;
                 } else {
-                    var10[var12 + var11 * var3] = var17;
+                    js[r + q * k] = w;
                 }
             }
         }
 
-        return var10;
+        return js;
     }
 }
 

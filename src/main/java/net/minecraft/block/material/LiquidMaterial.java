@@ -1,8 +1,8 @@
 package net.minecraft.block.material;
 
 public class LiquidMaterial extends Material {
-    public LiquidMaterial(MapColor var1) {
-        super(var1);
+    public LiquidMaterial(MapColor mapColor) {
+        super(mapColor);
         this.setReplaceable();
         this.setDestroyOnPistonMove();
     }

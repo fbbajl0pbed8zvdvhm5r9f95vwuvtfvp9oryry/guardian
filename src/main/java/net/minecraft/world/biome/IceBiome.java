@@ -14,10 +14,10 @@ public class IceBiome extends Biome {
     private IceSpikeFeature iceSpike = new IceSpikeFeature();
     private IcePatchFeature icePatch = new IcePatchFeature(4);
 
-    public IceBiome(int var1, boolean var2) {
-        super(var1);
-        this.spikes = var2;
-        if (var2) {
+    public IceBiome(int i, boolean bl) {
+        super(i);
+        this.spikes = bl;
+        if (bl) {
             this.surfaceBlock = Blocks.SNOW.defaultState();
         }
 
@@ -25,40 +25,40 @@ public class IceBiome extends Biome {
     }
 
     @Override
-    public void decorate(World var1, Random var2, BlockPos var3) {
+    public void decorate(World world, Random random, BlockPos blockPos) {
         if (this.spikes) {
-            for (int var4 = 0; var4 < 3; var4++) {
-                int var5 = var2.nextInt(16) + 8;
-                int var6 = var2.nextInt(16) + 8;
-                this.iceSpike.place(var1, var2, var1.getHeight(var3.add(var5, 0, var6)));
+            for (int i = 0; i < 3; i++) {
+                int j = random.nextInt(16) + 8;
+                int k = random.nextInt(16) + 8;
+                this.iceSpike.place(world, random, world.getHeight(blockPos.add(j, 0, k)));
             }
 
-            for (int var7 = 0; var7 < 2; var7++) {
-                int var8 = var2.nextInt(16) + 8;
-                int var9 = var2.nextInt(16) + 8;
-                this.icePatch.place(var1, var2, var1.getHeight(var3.add(var8, 0, var9)));
+            for (int l = 0; l < 2; l++) {
+                int m = random.nextInt(16) + 8;
+                int n = random.nextInt(16) + 8;
+                this.icePatch.place(world, random, world.getHeight(blockPos.add(m, 0, n)));
             }
         }
 
-        super.decorate(var1, var2, var3);
+        super.decorate(world, random, blockPos);
     }
 
     @Override
-    public AbstractTreeFeature pickTree(Random var1) {
+    public AbstractTreeFeature pickTree(Random random) {
         return new SpruceTreeFeature(false);
     }
 
     @Override
-    protected Biome mutate(int var1) {
-        Biome var2 = new IceBiome(var1, true)
+    protected Biome mutate(int i) {
+        Biome biome = new IceBiome(i, true)
             .setColor(13828095, true)
             .setName(this.name + " Spikes")
             .setSnowy()
             .setTemperatureAndDownfall(0.0F, 0.5F)
-            .setHeight(new Biome__Height(this.baseHeight + 0.1F, this.heightVariation + 0.1F));
-        var2.baseHeight = this.baseHeight + 0.3F;
-        var2.heightVariation = this.heightVariation + 0.4F;
-        return var2;
+            .setHeight(new Biome.Height(this.baseHeight + 0.1F, this.heightVariation + 0.1F));
+        biome.baseHeight = this.baseHeight + 0.3F;
+        biome.heightVariation = this.heightVariation + 0.4F;
+        return biome;
     }
 }
 

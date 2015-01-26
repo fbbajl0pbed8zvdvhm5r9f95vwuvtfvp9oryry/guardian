@@ -8,8 +8,8 @@ import net.minecraft.resource.Identifier;
 public abstract class AbstractTickableSoundInstance extends AbstractSoundInstance implements TickableSoundInstance {
     protected boolean done = false;
 
-    protected AbstractTickableSoundInstance(Identifier var1) {
-        super(var1);
+    protected AbstractTickableSoundInstance(Identifier identifier) {
+        super(identifier);
     }
 
     @Override

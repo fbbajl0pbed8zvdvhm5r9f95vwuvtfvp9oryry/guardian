@@ -24,6 +24,7 @@ import net.minecraft.entity.living.attribute.EntityAttributes;
 import net.minecraft.entity.living.mob.passive.PassiveEntity;
 import net.minecraft.entity.living.player.PlayerEntity;
 import net.minecraft.inventory.CraftingInventory;
+import net.minecraft.inventory.menu.InventoryMenu;
 import net.minecraft.item.DyeColor;
 import net.minecraft.item.Item;
 import net.minecraft.item.ItemStack;
@@ -35,17 +36,22 @@ import net.minecraft.world.LocalDifficulty;
 import net.minecraft.world.World;
 
 public class SheepEntity extends AnimalEntity {
-    private final CraftingInventory inventory = new CraftingInventory(new SheepEntity__8171201(this), 2, 1);
-    private static final Map DYE_COLOR_TO_RGB = Maps.newEnumMap(DyeColor.class);
+    private final CraftingInventory inventory = new CraftingInventory(new InventoryMenu() {
+        @Override
+        public boolean isValid(PlayerEntity playerEntity) {
+            return false;
+        }
+    }, 2, 1);
+    private static final Map<DyeColor, float[]> DYE_COLOR_TO_RGB = Maps.newEnumMap(DyeColor.class);
     private int eatGrassTimer;
     private EatGrassGoal eatGrassGoal = new EatGrassGoal(this);
 
-    public static float[] getColorRgb(DyeColor var0) {
-        return (float[])DYE_COLOR_TO_RGB.get(var0);
+    public static float[] getColorRgb(DyeColor dyeColor) {
+        return DYE_COLOR_TO_RGB.get(dyeColor);
     }
 
-    public SheepEntity(World var1) {
-        super(var1);
+    public SheepEntity(World world) {
+        super(world);
         this.setSize(0.9F, 1.3F);
         ((GroundPathNavigation)this.getNavigation()).setCanSwim(true);
         this.goalSelector.addGoal(0, new SwimGoal(this));
@@ -90,14 +96,14 @@ public class SheepEntity extends AnimalEntity {
     }
 
     @Override
-    protected void dropItems(boolean var1, int var2) {
+    protected void dropItems(boolean bl, int i) {
         if (!this.isSheared()) {
             this.dropItem(new ItemStack(Item.byBlock(Blocks.WOOL), 1, this.getColor().getId()), 0.0F);
         }
 
-        int var3 = this.random.nextInt(2) + 1 + this.random.nextInt(1 + var2);
+        int j = this.random.nextInt(2) + 1 + this.random.nextInt(1 + i);
 
-        for (int var4 = 0; var4 < var3; var4++) {
+        for (int k = 0; k < j; k++) {
             if (this.isOnFire()) {
                 this.dropItem(Items.COOKED_MUTTON, 1);
             } else {
@@ -113,70 +119,70 @@ public class SheepEntity extends AnimalEntity {
 
     @Environment(EnvType.CLIENT)
     @Override
-    public void doEvent(byte var1) {
-        if (var1 == 10) {
+    public void doEvent(byte b) {
+        if (b == 10) {
             this.eatGrassTimer = 40;
         } else {
-            super.doEvent(var1);
+            super.doEvent(b);
         }
     }
 
     @Environment(EnvType.CLIENT)
-    public float getNeckAngle(float var1) {
+    public float getNeckAngle(float f) {
         if (this.eatGrassTimer <= 0) {
             return 0.0F;
         } else if (this.eatGrassTimer >= 4 && this.eatGrassTimer <= 36) {
             return 1.0F;
         } else {
-            return this.eatGrassTimer < 4 ? (this.eatGrassTimer - var1) / 4.0F : -(this.eatGrassTimer - 40 - var1) / 4.0F;
+            return this.eatGrassTimer < 4 ? (this.eatGrassTimer - f) / 4.0F : -(this.eatGrassTimer - 40 - f) / 4.0F;
         }
     }
 
     @Environment(EnvType.CLIENT)
-    public float getHeadAngle(float var1) {
+    public float getHeadAngle(float f) {
         if (this.eatGrassTimer > 4 && this.eatGrassTimer <= 36) {
-            float var2 = (this.eatGrassTimer - 4 - var1) / 32.0F;
-            return (float) (Math.PI / 5) + 0.21991149F * MathHelper.sin(var2 * 28.7F);
+            float g = (this.eatGrassTimer - 4 - f) / 32.0F;
+            return (float) (Math.PI / 5) + 0.21991149F * MathHelper.sin(g * 28.7F);
         } else {
             return this.eatGrassTimer > 0 ? (float) (Math.PI / 5) : this.pitch / (180.0F / (float)Math.PI);
         }
     }
 
     @Override
-    public boolean interactMob(PlayerEntity var1) {
-        ItemStack var2 = var1.inventory.getSelectedItem();
-        if (var2 != null && var2.getItem() == Items.SHEARS && !this.isSheared() && !this.isBaby()) {
+    public boolean interactMob(PlayerEntity playerEntity) {
+        ItemStack itemStack = playerEntity.inventory.getSelectedItem();
+        if (itemStack != null && itemStack.getItem() == Items.SHEARS && !this.isSheared() && !this.isBaby()) {
             if (!this.world.isClient) {
                 this.setSheared(true);
-                int var3 = 1 + this.random.nextInt(3);
+                int i = 1 + this.random.nextInt(3);
 
-                for (int var4 = 0; var4 < var3; var4++) {
-                    ItemEntity var5 = this.dropItem(new ItemStack(Item.byBlock(Blocks.WOOL), 1, this.getColor().getId()), 1.0F);
-                    var5.velocityY = var5.velocityY + this.random.nextFloat() * 0.05F;
-                    var5.velocityX = var5.velocityX + (this.random.nextFloat() - this.random.nextFloat()) * 0.1F;
-                    var5.velocityZ = var5.velocityZ + (this.random.nextFloat() - this.random.nextFloat()) * 0.1F;
+                for (int j = 0; j < i; j++) {
+                    ItemEntity itemEntity = this.dropItem(new ItemStack(Item.byBlock(Blocks.WOOL), 1, this.getColor().getId()), 1.0F);
+                    itemEntity.velocityY = itemEntity.velocityY + this.random.nextFloat() * 0.05F;
+                    itemEntity.velocityX = itemEntity.velocityX + (this.random.nextFloat() - this.random.nextFloat()) * 0.1F;
+                    itemEntity.velocityZ = itemEntity.velocityZ + (this.random.nextFloat() - this.random.nextFloat()) * 0.1F;
                 }
             }
 
-            var2.takeDamageAndBreak(1, var1);
+            itemStack.takeDamageAndBreak(1, playerEntity);
             this.playSound("mob.sheep.shear", 1.0F, 1.0F);
         }
 
-        return super.interactMob(var1);
+        return super.interactMob(playerEntity);
     }
 
     @Override
-    public void writeCustomNbt(NbtCompound var1) {
-        super.writeCustomNbt(var1);
-        var1.putBoolean("Sheared", this.isSheared());
-        var1.putByte("Color", (byte)this.getColor().getId());
+    public void writeCustomNbt(NbtCompound nbtCompound) {
+        super.writeCustomNbt(nbtCompound);
+        nbtCompound.putBoolean("Sheared", this.isSheared());
+        nbtCompound.putByte("Color", (byte)this.getColor().getId());
     }
 
     @Override
-    public void readCustomNbt(NbtCompound var1) {
-        super.readCustomNbt(var1);
-        this.setSheared(var1.getBoolean("Sheared"));
-        this.setColor(DyeColor.byId(var1.getByte("Color")));
+    public void readCustomNbt(NbtCompound nbtCompound) {
+        super.readCustomNbt(nbtCompound);
+        this.setSheared(nbtCompound.getBoolean("Sheared"));
+        this.setColor(DyeColor.byId(nbtCompound.getByte("Color")));
     }
 
     @Override
@@ -195,7 +201,7 @@ public class SheepEntity extends AnimalEntity {
     }
 
     @Override
-    protected void playStepSound(BlockPos var1, Block var2) {
+    protected void playStepSound(BlockPos blockPos, Block block) {
         this.playSound("mob.sheep.step", 0.15F, 1.0F);
     }
 
@@ -203,44 +209,44 @@ public class SheepEntity extends AnimalEntity {
         return DyeColor.byId(this.syncedData.getByte(16) & 15);
     }
 
-    public void setColor(DyeColor var1) {
-        byte var2 = this.syncedData.getByte(16);
-        this.syncedData.update(16, (byte)(var2 & 240 | var1.getId() & 15));
+    public void setColor(DyeColor dyeColor) {
+        byte b = this.syncedData.getByte(16);
+        this.syncedData.update(16, (byte)(b & 240 | dyeColor.getId() & 15));
     }
 
     public boolean isSheared() {
         return (this.syncedData.getByte(16) & 16) != 0;
     }
 
-    public void setSheared(boolean var1) {
-        byte var2 = this.syncedData.getByte(16);
-        if (var1) {
-            this.syncedData.update(16, (byte)(var2 | 16));
+    public void setSheared(boolean bl) {
+        byte b = this.syncedData.getByte(16);
+        if (bl) {
+            this.syncedData.update(16, (byte)(b | 16));
         } else {
-            this.syncedData.update(16, (byte)(var2 & -17));
+            this.syncedData.update(16, (byte)(b & -17));
         }
     }
 
-    public static DyeColor pickColor(Random var0) {
-        int var1 = var0.nextInt(100);
-        if (var1 < 5) {
+    public static DyeColor pickColor(Random random) {
+        int i = random.nextInt(100);
+        if (i < 5) {
             return DyeColor.BLACK;
-        } else if (var1 < 10) {
+        } else if (i < 10) {
             return DyeColor.GRAY;
-        } else if (var1 < 15) {
+        } else if (i < 15) {
             return DyeColor.SILVER;
-        } else if (var1 < 18) {
+        } else if (i < 18) {
             return DyeColor.BROWN;
         } else {
-            return var0.nextInt(500) == 0 ? DyeColor.PINK : DyeColor.WHITE;
+            return random.nextInt(500) == 0 ? DyeColor.PINK : DyeColor.WHITE;
         }
     }
 
-    public SheepEntity makeChild(PassiveEntity var1) {
-        SheepEntity var2 = (SheepEntity)var1;
-        SheepEntity var3 = new SheepEntity(this.world);
-        var3.setColor(this.getColorForOffspring(this, var2));
-        return var3;
+    public SheepEntity makeChild(PassiveEntity passiveEntity) {
+        SheepEntity sheepEntity = (SheepEntity)passiveEntity;
+        SheepEntity sheepEntity2 = new SheepEntity(this.world);
+        sheepEntity2.setColor(this.getColorForOffspring(this, sheepEntity));
+        return sheepEntity2;
     }
 
     @Override
@@ -252,26 +258,26 @@ public class SheepEntity extends AnimalEntity {
     }
 
     @Override
-    public EntityData initialize(LocalDifficulty var1, EntityData var2) {
-        var2 = super.initialize(var1, var2);
+    public EntityData initialize(LocalDifficulty localDifficulty, EntityData entityData) {
+        entityData = super.initialize(localDifficulty, entityData);
         this.setColor(pickColor(this.world.random));
-        return var2;
+        return entityData;
     }
 
-    private DyeColor getColorForOffspring(AnimalEntity var1, AnimalEntity var2) {
-        int var3 = ((SheepEntity)var1).getColor().getMetadata();
-        int var4 = ((SheepEntity)var2).getColor().getMetadata();
-        this.inventory.getItem(0).setDamage(var3);
-        this.inventory.getItem(1).setDamage(var4);
-        ItemStack var5 = CraftingManager.getInstance().getResult(this.inventory, ((SheepEntity)var1).world);
-        int var6;
-        if (var5 != null && var5.getItem() == Items.DYE) {
-            var6 = var5.getMetadata();
+    private DyeColor getColorForOffspring(AnimalEntity animalEntity, AnimalEntity animalEntity2) {
+        int i = ((SheepEntity)animalEntity).getColor().getMetadata();
+        int j = ((SheepEntity)animalEntity2).getColor().getMetadata();
+        this.inventory.getItem(0).setDamage(i);
+        this.inventory.getItem(1).setDamage(j);
+        ItemStack itemStack = CraftingManager.getInstance().getResult(this.inventory, ((SheepEntity)animalEntity).world);
+        int k;
+        if (itemStack != null && itemStack.getItem() == Items.DYE) {
+            k = itemStack.getMetadata();
         } else {
-            var6 = this.world.random.nextBoolean() ? var3 : var4;
+            k = this.world.random.nextBoolean() ? i : j;
         }
 
-        return DyeColor.byMetadata(var6);
+        return DyeColor.byMetadata(k);
     }
 
     @Override

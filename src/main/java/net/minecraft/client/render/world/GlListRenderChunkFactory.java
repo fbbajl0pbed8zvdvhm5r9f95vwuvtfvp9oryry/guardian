@@ -8,8 +8,8 @@ import net.minecraft.world.World;
 @Environment(EnvType.CLIENT)
 public class GlListRenderChunkFactory implements RenderChunkFactory {
     @Override
-    public RenderChunk createChunk(World var1, WorldRenderer var2, BlockPos var3, int var4) {
-        return new GlListRenderChunk(var1, var2, var3, var4);
+    public RenderChunk createChunk(World world, WorldRenderer worldRenderer, BlockPos blockPos, int i) {
+        return new GlListRenderChunk(world, worldRenderer, blockPos, i);
     }
 }
 

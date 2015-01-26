@@ -9,7 +9,7 @@ import net.minecraft.entity.living.mob.passive.VillagerEntity;
 import net.minecraft.resource.Identifier;
 
 @Environment(EnvType.CLIENT)
-public class VillagerRenderer extends MobRenderer {
+public class VillagerRenderer extends MobRenderer<VillagerEntity> {
     private static final Identifier VILLAGER_LOCATION = new Identifier("textures/entity/villager/villager.png");
     private static final Identifier FARMER_LOCATION = new Identifier("textures/entity/villager/farmer.png");
     private static final Identifier LIBRARIAN_LOCATION = new Identifier("textures/entity/villager/librarian.png");
@@ -17,8 +17,8 @@ public class VillagerRenderer extends MobRenderer {
     private static final Identifier BLACKSMITH_LOCATION = new Identifier("textures/entity/villager/smith.png");
     private static final Identifier BUTCHER_LOCATION = new Identifier("textures/entity/villager/butcher.png");
 
-    public VillagerRenderer(EntityRenderDispatcher var1) {
-        super(var1, new VillagerModel(0.0F), 0.5F);
+    public VillagerRenderer(EntityRenderDispatcher entityRenderDispatcher) {
+        super(entityRenderDispatcher, new VillagerModel(0.0F), 0.5F);
         this.addLayer(new WornSkullLayer(this.getModel().head));
     }
 
@@ -26,8 +26,8 @@ public class VillagerRenderer extends MobRenderer {
         return (VillagerModel)super.getModel();
     }
 
-    protected Identifier getTextureLocation(VillagerEntity var1) {
-        switch (var1.getProfession()) {
+    protected Identifier getTextureLocation(VillagerEntity villagerEntity) {
+        switch (villagerEntity.getProfession()) {
             case 0:
                 return FARMER_LOCATION;
             case 1:
@@ -43,16 +43,16 @@ public class VillagerRenderer extends MobRenderer {
         }
     }
 
-    protected void applyScale(VillagerEntity var1, float var2) {
-        float var3 = 0.9375F;
-        if (var1.getBreedingAge() < 0) {
-            var3 = (float)(var3 * 0.5);
+    protected void applyScale(VillagerEntity villagerEntity, float f) {
+        float g = 0.9375F;
+        if (villagerEntity.getBreedingAge() < 0) {
+            g = (float)(g * 0.5);
             this.shadowSize = 0.25F;
         } else {
             this.shadowSize = 0.5F;
         }
 
-        GlStateManager.scalef(var3, var3, var3);
+        GlStateManager.scalef(g, g, g);
     }
 }
 

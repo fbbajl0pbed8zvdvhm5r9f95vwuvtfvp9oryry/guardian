@@ -7,13 +7,13 @@ import com.mojang.authlib.properties.PropertyMap.Serializer;
 import java.io.File;
 import java.net.Authenticator;
 import java.net.InetSocketAddress;
+import java.net.PasswordAuthentication;
 import java.net.Proxy;
 import java.net.Proxy.Type;
 import java.util.List;
-import joptsimple.ArgumentAcceptingOptionSpec;
-import joptsimple.NonOptionArgumentSpec;
 import joptsimple.OptionParser;
 import joptsimple.OptionSet;
+import joptsimple.OptionSpec;
 import net.fabricmc.api.EnvType;
 import net.fabricmc.api.Environment;
 import net.minecraft.client.Minecraft;
@@ -21,85 +21,95 @@ import net.minecraft.client.Session;
 
 @Environment(EnvType.CLIENT)
 public class Main {
-    public static void main(String[] var0) {
+    public static void main(String[] strings) {
         System.setProperty("java.net.preferIPv4Stack", "true");
-        OptionParser var1 = new OptionParser();
-        var1.allowsUnrecognizedOptions();
-        var1.accepts("demo");
-        var1.accepts("fullscreen");
-        var1.accepts("checkGlErrors");
-        ArgumentAcceptingOptionSpec var2 = var1.accepts("server").withRequiredArg();
-        ArgumentAcceptingOptionSpec var3 = var1.accepts("port").withRequiredArg().ofType(Integer.class).defaultsTo(25565);
-        ArgumentAcceptingOptionSpec var4 = var1.accepts("gameDir").withRequiredArg().ofType(File.class).defaultsTo(new File("."));
-        ArgumentAcceptingOptionSpec var5 = var1.accepts("assetsDir").withRequiredArg().ofType(File.class);
-        ArgumentAcceptingOptionSpec var6 = var1.accepts("resourcePackDir").withRequiredArg().ofType(File.class);
-        ArgumentAcceptingOptionSpec var7 = var1.accepts("proxyHost").withRequiredArg();
-        ArgumentAcceptingOptionSpec var8 = var1.accepts("proxyPort").withRequiredArg().defaultsTo("8080").ofType(Integer.class);
-        ArgumentAcceptingOptionSpec var9 = var1.accepts("proxyUser").withRequiredArg();
-        ArgumentAcceptingOptionSpec var10 = var1.accepts("proxyPass").withRequiredArg();
-        ArgumentAcceptingOptionSpec var11 = var1.accepts("username").withRequiredArg().defaultsTo("Player" + Minecraft.getTime() % 1000L);
-        ArgumentAcceptingOptionSpec var12 = var1.accepts("uuid").withRequiredArg();
-        ArgumentAcceptingOptionSpec var13 = var1.accepts("accessToken").withRequiredArg().required();
-        ArgumentAcceptingOptionSpec var14 = var1.accepts("version").withRequiredArg().required();
-        ArgumentAcceptingOptionSpec var15 = var1.accepts("width").withRequiredArg().ofType(Integer.class).defaultsTo(854);
-        ArgumentAcceptingOptionSpec var16 = var1.accepts("height").withRequiredArg().ofType(Integer.class).defaultsTo(480);
-        ArgumentAcceptingOptionSpec var17 = var1.accepts("userProperties").withRequiredArg().defaultsTo("{}");
-        ArgumentAcceptingOptionSpec var18 = var1.accepts("profileProperties").withRequiredArg().defaultsTo("{}");
-        ArgumentAcceptingOptionSpec var19 = var1.accepts("assetIndex").withRequiredArg();
-        ArgumentAcceptingOptionSpec var20 = var1.accepts("userType").withRequiredArg().defaultsTo("legacy");
-        NonOptionArgumentSpec var21 = var1.nonOptions();
-        OptionSet var22 = var1.parse(var0);
-        List var23 = var22.valuesOf(var21);
-        if (!var23.isEmpty()) {
-            System.out.println("Completely ignored arguments: " + var23);
+        OptionParser optionParser = new OptionParser();
+        optionParser.allowsUnrecognizedOptions();
+        optionParser.accepts("demo");
+        optionParser.accepts("fullscreen");
+        optionParser.accepts("checkGlErrors");
+        OptionSpec<String> optionSpec = optionParser.accepts("server").withRequiredArg();
+        OptionSpec<Integer> optionSpec2 = optionParser.accepts("port").withRequiredArg().ofType(Integer.class).defaultsTo(25565);
+        OptionSpec<File> optionSpec3 = optionParser.accepts("gameDir").withRequiredArg().ofType(File.class).defaultsTo(new File("."));
+        OptionSpec<File> optionSpec4 = optionParser.accepts("assetsDir").withRequiredArg().ofType(File.class);
+        OptionSpec<File> optionSpec5 = optionParser.accepts("resourcePackDir").withRequiredArg().ofType(File.class);
+        OptionSpec<String> optionSpec6 = optionParser.accepts("proxyHost").withRequiredArg();
+        OptionSpec<Integer> optionSpec7 = optionParser.accepts("proxyPort").withRequiredArg().defaultsTo("8080").ofType(Integer.class);
+        OptionSpec<String> optionSpec8 = optionParser.accepts("proxyUser").withRequiredArg();
+        OptionSpec<String> optionSpec9 = optionParser.accepts("proxyPass").withRequiredArg();
+        OptionSpec<String> optionSpec10 = optionParser.accepts("username").withRequiredArg().defaultsTo("Player" + Minecraft.getTime() % 1000L);
+        OptionSpec<String> optionSpec11 = optionParser.accepts("uuid").withRequiredArg();
+        OptionSpec<String> optionSpec12 = optionParser.accepts("accessToken").withRequiredArg().required();
+        OptionSpec<String> optionSpec13 = optionParser.accepts("version").withRequiredArg().required();
+        OptionSpec<Integer> optionSpec14 = optionParser.accepts("width").withRequiredArg().ofType(Integer.class).defaultsTo(854);
+        OptionSpec<Integer> optionSpec15 = optionParser.accepts("height").withRequiredArg().ofType(Integer.class).defaultsTo(480);
+        OptionSpec<String> optionSpec16 = optionParser.accepts("userProperties").withRequiredArg().defaultsTo("{}");
+        OptionSpec<String> optionSpec17 = optionParser.accepts("profileProperties").withRequiredArg().defaultsTo("{}");
+        OptionSpec<String> optionSpec18 = optionParser.accepts("assetIndex").withRequiredArg();
+        OptionSpec<String> optionSpec19 = optionParser.accepts("userType").withRequiredArg().defaultsTo("legacy");
+        OptionSpec<String> optionSpec20 = optionParser.nonOptions();
+        OptionSet optionSet = optionParser.parse(strings);
+        List<String> list = optionSet.valuesOf(optionSpec20);
+        if (!list.isEmpty()) {
+            System.out.println("Completely ignored arguments: " + list);
         }
 
-        String var24 = var22.valueOf(var7);
-        Proxy var25 = Proxy.NO_PROXY;
-        if (var24 != null) {
+        String string = optionSet.valueOf(optionSpec6);
+        Proxy proxy = Proxy.NO_PROXY;
+        if (string != null) {
             try {
-                var25 = new Proxy(Type.SOCKS, new InetSocketAddress(var24, var22.valueOf(var8)));
+                proxy = new Proxy(Type.SOCKS, new InetSocketAddress(string, optionSet.valueOf(optionSpec7)));
             } catch (Exception var46) {
             }
         }
 
-        String var26 = var22.valueOf(var9);
-        String var27 = var22.valueOf(var10);
-        if (!var25.equals(Proxy.NO_PROXY) && isNotNullOrEmpty(var26) && isNotNullOrEmpty(var27)) {
-            Authenticator.setDefault(new Main__6394874(var26, var27));
+        final String string2 = optionSet.valueOf(optionSpec8);
+        final String string3 = optionSet.valueOf(optionSpec9);
+        if (!proxy.equals(Proxy.NO_PROXY) && isNotNullOrEmpty(string2) && isNotNullOrEmpty(string3)) {
+            Authenticator.setDefault(new Authenticator() {
+                @Override
+                protected PasswordAuthentication getPasswordAuthentication() {
+                    return new PasswordAuthentication(string2, string3.toCharArray());
+                }
+            });
         }
 
-        int var28 = var22.valueOf(var15);
-        int var29 = var22.valueOf(var16);
-        boolean var30 = var22.has("fullscreen");
-        boolean var31 = var22.has("checkGlErrors");
-        boolean var32 = var22.has("demo");
-        String var33 = var22.valueOf(var14);
-        Gson var34 = new GsonBuilder().registerTypeAdapter(PropertyMap.class, new Serializer()).create();
-        PropertyMap var35 = var34.fromJson(var22.valueOf(var17), PropertyMap.class);
-        PropertyMap var36 = var34.fromJson(var22.valueOf(var18), PropertyMap.class);
-        File var37 = var22.valueOf(var4);
-        File var38 = var22.has(var5) ? var22.valueOf(var5) : new File(var37, "assets/");
-        File var39 = var22.has(var6) ? var22.valueOf(var6) : new File(var37, "resourcepacks/");
-        String var40 = var22.has(var12) ? (String)var12.value(var22) : (String)var11.value(var22);
-        String var41 = var22.has(var19) ? (String)var19.value(var22) : null;
-        String var42 = var22.valueOf(var2);
-        Integer var43 = var22.valueOf(var3);
-        Session var44 = new Session((String)var11.value(var22), var40, (String)var13.value(var22), (String)var20.value(var22));
-        RunArgs var45 = new RunArgs(
-            new RunArgs__User(var44, var35, var36, var25),
-            new RunArgs__Display(var28, var29, var30, var31),
-            new RunArgs__Directories(var37, var39, var38, var41),
-            new RunArgs__Game(var32, var33),
-            new RunArgs__Server(var42, var43)
+        int i = optionSet.valueOf(optionSpec14);
+        int j = optionSet.valueOf(optionSpec15);
+        boolean bl = optionSet.has("fullscreen");
+        boolean bl2 = optionSet.has("checkGlErrors");
+        boolean bl3 = optionSet.has("demo");
+        String string4 = optionSet.valueOf(optionSpec13);
+        Gson gson = new GsonBuilder().registerTypeAdapter(PropertyMap.class, new Serializer()).create();
+        PropertyMap propertyMap = gson.fromJson(optionSet.valueOf(optionSpec16), PropertyMap.class);
+        PropertyMap propertyMap2 = gson.fromJson(optionSet.valueOf(optionSpec17), PropertyMap.class);
+        File file = optionSet.valueOf(optionSpec3);
+        File file2 = optionSet.has(optionSpec4) ? optionSet.valueOf(optionSpec4) : new File(file, "assets/");
+        File file3 = optionSet.has(optionSpec5) ? optionSet.valueOf(optionSpec5) : new File(file, "resourcepacks/");
+        String string5 = optionSet.has(optionSpec11) ? optionSpec11.value(optionSet) : optionSpec10.value(optionSet);
+        String string6 = optionSet.has(optionSpec18) ? optionSpec18.value(optionSet) : null;
+        String string7 = optionSet.valueOf(optionSpec);
+        Integer integer = optionSet.valueOf(optionSpec2);
+        Session session = new Session(optionSpec10.value(optionSet), string5, optionSpec12.value(optionSet), optionSpec19.value(optionSet));
+        RunArgs runArgs = new RunArgs(
+            new RunArgs.User(session, propertyMap, propertyMap2, proxy),
+            new RunArgs.Display(i, j, bl, bl2),
+            new RunArgs.Directories(file, file3, file2, string6),
+            new RunArgs.Game(bl3, string4),
+            new RunArgs.Server(string7, integer)
         );
-        Runtime.getRuntime().addShutdownHook(new Main__7711981("Client Shutdown Thread"));
+        Runtime.getRuntime().addShutdownHook(new Thread("Client Shutdown Thread") {
+            @Override
+            public void run() {
+                Minecraft.stopServer();
+            }
+        });
         Thread.currentThread().setName("Client thread");
-        new Minecraft(var45).run();
+        new Minecraft(runArgs).run();
     }
 
-    private static boolean isNotNullOrEmpty(String var0) {
-        return var0 != null && !var0.isEmpty();
+    private static boolean isNotNullOrEmpty(String string) {
+        return string != null && !string.isEmpty();
     }
 }
 

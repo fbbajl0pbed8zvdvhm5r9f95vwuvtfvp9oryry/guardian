@@ -2,7 +2,6 @@ package net.minecraft.entity;
 
 import com.google.common.collect.Lists;
 import com.google.common.collect.Maps;
-import java.util.ArrayList;
 import java.util.List;
 import java.util.Map;
 import java.util.Set;
@@ -61,166 +60,168 @@ import net.minecraft.entity.vehicle.ChestMinecartEntity;
 import net.minecraft.entity.vehicle.CommandBlockMinecartEntity;
 import net.minecraft.entity.vehicle.FurnaceMinecartEntity;
 import net.minecraft.entity.vehicle.HopperMinecartEntity;
-import net.minecraft.entity.vehicle.MinecartEntity__Type;
+import net.minecraft.entity.vehicle.MinecartEntity;
 import net.minecraft.entity.vehicle.RideableMinecartEntity;
 import net.minecraft.entity.vehicle.SpawnerMinecartEntity;
 import net.minecraft.entity.vehicle.TntMinecartEntity;
 import net.minecraft.nbt.NbtCompound;
+import net.minecraft.stat.Stat;
+import net.minecraft.stat.Stats;
 import net.minecraft.world.World;
 import org.apache.logging.log4j.LogManager;
 import org.apache.logging.log4j.Logger;
 
 public class Entities {
     private static final Logger LOGGER = LogManager.getLogger();
-    private static final Map KEY_TO_TYPE = Maps.newHashMap();
-    private static final Map TYPE_TO_KEY = Maps.newHashMap();
-    private static final Map ID_TO_TYPE = Maps.newHashMap();
-    private static final Map TYPE_TO_ID = Maps.newHashMap();
-    private static final Map KEY_TO_ID = Maps.newHashMap();
-    public static final Map SPAWN_EGG_DATA = Maps.newLinkedHashMap();
+    private static final Map<String, Class<? extends Entity>> KEY_TO_TYPE = Maps.newHashMap();
+    private static final Map<Class<? extends Entity>, String> TYPE_TO_KEY = Maps.newHashMap();
+    private static final Map<Integer, Class<? extends Entity>> ID_TO_TYPE = Maps.newHashMap();
+    private static final Map<Class<? extends Entity>, Integer> TYPE_TO_ID = Maps.newHashMap();
+    private static final Map<String, Integer> KEY_TO_ID = Maps.newHashMap();
+    public static final Map<Integer, Entities.SpawnEggData> SPAWN_EGG_DATA = Maps.newLinkedHashMap();
 
-    private static void register(Class var0, String var1, int var2) {
-        if (KEY_TO_TYPE.containsKey(var1)) {
-            throw new IllegalArgumentException("ID is already registered: " + var1);
+    private static void register(Class<? extends Entity> class_, String string, int i) {
+        if (KEY_TO_TYPE.containsKey(string)) {
+            throw new IllegalArgumentException("ID is already registered: " + string);
         }
 
-        if (ID_TO_TYPE.containsKey(var2)) {
-            throw new IllegalArgumentException("ID is already registered: " + var2);
+        if (ID_TO_TYPE.containsKey(i)) {
+            throw new IllegalArgumentException("ID is already registered: " + i);
         }
 
-        if (var2 == 0) {
-            throw new IllegalArgumentException("Cannot register to reserved id: " + var2);
+        if (i == 0) {
+            throw new IllegalArgumentException("Cannot register to reserved id: " + i);
         }
 
-        if (var0 == null) {
-            throw new IllegalArgumentException("Cannot register null clazz for id: " + var2);
+        if (class_ == null) {
+            throw new IllegalArgumentException("Cannot register null clazz for id: " + i);
         }
 
-        KEY_TO_TYPE.put(var1, var0);
-        TYPE_TO_KEY.put(var0, var1);
-        ID_TO_TYPE.put(var2, var0);
-        TYPE_TO_ID.put(var0, var2);
-        KEY_TO_ID.put(var1, var2);
+        KEY_TO_TYPE.put(string, class_);
+        TYPE_TO_KEY.put(class_, string);
+        ID_TO_TYPE.put(i, class_);
+        TYPE_TO_ID.put(class_, i);
+        KEY_TO_ID.put(string, i);
     }
 
-    private static void registerWithSpawnEgg(Class var0, String var1, int var2, int var3, int var4) {
-        register(var0, var1, var2);
-        SPAWN_EGG_DATA.put(var2, new Entities__SpawnEggData(var2, var3, var4));
+    private static void registerWithSpawnEgg(Class<? extends Entity> class_, String string, int i, int j, int k) {
+        register(class_, string, i);
+        SPAWN_EGG_DATA.put(i, new Entities.SpawnEggData(i, j, k));
     }
 
-    public static Entity createSilently(String var0, World var1) {
-        Entity var2 = null;
+    public static Entity createSilently(String string, World world) {
+        Entity entity = null;
 
         try {
-            Class var3 = (Class)KEY_TO_TYPE.get(var0);
-            if (var3 != null) {
-                var2 = (Entity)var3.getConstructor(World.class).newInstance(var1);
+            Class<? extends Entity> class_ = KEY_TO_TYPE.get(string);
+            if (class_ != null) {
+                entity = class_.getConstructor(World.class).newInstance(world);
             }
-        } catch (Exception var4) {
-            var4.printStackTrace();
+        } catch (Exception exception) {
+            exception.printStackTrace();
         }
 
-        return var2;
+        return entity;
     }
 
-    public static Entity create(NbtCompound var0, World var1) {
-        Entity var2 = null;
-        if ("Minecart".equals(var0.getString("id"))) {
-            var0.putString("id", MinecartEntity__Type.byIndex(var0.getInt("Type")).getName());
-            var0.remove("Type");
+    public static Entity create(NbtCompound nbtCompound, World world) {
+        Entity entity = null;
+        if ("Minecart".equals(nbtCompound.getString("id"))) {
+            nbtCompound.putString("id", MinecartEntity.Type.byIndex(nbtCompound.getInt("Type")).getName());
+            nbtCompound.remove("Type");
         }
 
         try {
-            Class var3 = (Class)KEY_TO_TYPE.get(var0.getString("id"));
-            if (var3 != null) {
-                var2 = (Entity)var3.getConstructor(World.class).newInstance(var1);
+            Class<? extends Entity> class_ = KEY_TO_TYPE.get(nbtCompound.getString("id"));
+            if (class_ != null) {
+                entity = class_.getConstructor(World.class).newInstance(world);
             }
-        } catch (Exception var4) {
-            var4.printStackTrace();
+        } catch (Exception exception) {
+            exception.printStackTrace();
         }
 
-        if (var2 != null) {
-            var2.readNbt(var0);
+        if (entity != null) {
+            entity.readNbt(nbtCompound);
         } else {
-            LOGGER.warn("Skipping Entity with id " + var0.getString("id"));
+            LOGGER.warn("Skipping Entity with id " + nbtCompound.getString("id"));
         }
 
-        return var2;
+        return entity;
     }
 
-    public static Entity create(int var0, World var1) {
-        Entity var2 = null;
+    public static Entity create(int i, World world) {
+        Entity entity = null;
 
         try {
-            Class var3 = getType(var0);
-            if (var3 != null) {
-                var2 = (Entity)var3.getConstructor(World.class).newInstance(var1);
+            Class<? extends Entity> class_ = getType(i);
+            if (class_ != null) {
+                entity = class_.getConstructor(World.class).newInstance(world);
             }
-        } catch (Exception var4) {
-            var4.printStackTrace();
+        } catch (Exception exception) {
+            exception.printStackTrace();
         }
 
-        if (var2 == null) {
-            LOGGER.warn("Skipping Entity with id " + var0);
+        if (entity == null) {
+            LOGGER.warn("Skipping Entity with id " + i);
         }
 
-        return var2;
+        return entity;
     }
 
-    public static int getId(Entity var0) {
-        Integer var1 = (Integer)TYPE_TO_ID.get(var0.getClass());
-        return var1 == null ? 0 : var1;
+    public static int getId(Entity entity) {
+        Integer integer = TYPE_TO_ID.get(entity.getClass());
+        return integer == null ? 0 : integer;
     }
 
-    public static Class getType(int var0) {
-        return (Class)ID_TO_TYPE.get(var0);
+    public static Class<? extends Entity> getType(int i) {
+        return ID_TO_TYPE.get(i);
     }
 
-    public static String getKey(Entity var0) {
-        return (String)TYPE_TO_KEY.get(var0.getClass());
+    public static String getKey(Entity entity) {
+        return TYPE_TO_KEY.get(entity.getClass());
     }
 
     @Environment(EnvType.CLIENT)
-    public static int getId(String var0) {
-        Integer var1 = (Integer)KEY_TO_ID.get(var0);
-        return var1 == null ? 90 : var1;
+    public static int getId(String string) {
+        Integer integer = KEY_TO_ID.get(string);
+        return integer == null ? 90 : integer;
     }
 
-    public static String getKey(int var0) {
-        return (String)TYPE_TO_KEY.get(getType(var0));
+    public static String getKey(int i) {
+        return TYPE_TO_KEY.get(getType(i));
     }
 
     public static void init() {
     }
 
-    public static List getKeys() {
-        Set var0 = KEY_TO_TYPE.keySet();
-        ArrayList var1 = Lists.newArrayList();
+    public static List<String> getKeys() {
+        Set<String> set = KEY_TO_TYPE.keySet();
+        List<String> list = Lists.newArrayList();
 
-        for (String var3 : var0) {
-            Class var4 = (Class)KEY_TO_TYPE.get(var3);
-            if ((var4.getModifiers() & 1024) != 1024) {
-                var1.add(var3);
+        for (String string : set) {
+            Class<? extends Entity> class_ = KEY_TO_TYPE.get(string);
+            if ((class_.getModifiers() & 1024) != 1024) {
+                list.add(string);
             }
         }
 
-        var1.add("LightningBolt");
-        return var1;
+        list.add("LightningBolt");
+        return list;
     }
 
-    public static boolean is(Entity var0, String var1) {
-        String var2 = getKey(var0);
-        if (var2 == null && var0 instanceof PlayerEntity) {
-            var2 = "Player";
-        } else if (var2 == null && var0 instanceof LightningBoltEntity) {
-            var2 = "LightningBolt";
+    public static boolean is(Entity entity, String string) {
+        String string2 = getKey(entity);
+        if (string2 == null && entity instanceof PlayerEntity) {
+            string2 = "Player";
+        } else if (string2 == null && entity instanceof LightningBoltEntity) {
+            string2 = "LightningBolt";
         }
 
-        return var1.equals(var2);
+        return string.equals(string2);
     }
 
-    public static boolean isKey(String var0) {
-        return "Player".equals(var0) || getKeys().contains(var0);
+    public static boolean isKey(String string) {
+        return "Player".equals(string) || getKeys().contains(string);
     }
 
     static {
@@ -243,13 +244,13 @@ public class Entities {
         register(FireworksEntity.class, "FireworksRocketEntity", 22);
         register(ArmorStandEntity.class, "ArmorStand", 30);
         register(BoatEntity.class, "Boat", 41);
-        register(RideableMinecartEntity.class, MinecartEntity__Type.RIDEABLE.getName(), 42);
-        register(ChestMinecartEntity.class, MinecartEntity__Type.CHEST.getName(), 43);
-        register(FurnaceMinecartEntity.class, MinecartEntity__Type.FURNACE.getName(), 44);
-        register(TntMinecartEntity.class, MinecartEntity__Type.TNT.getName(), 45);
-        register(HopperMinecartEntity.class, MinecartEntity__Type.HOPPER.getName(), 46);
-        register(SpawnerMinecartEntity.class, MinecartEntity__Type.SPAWNER.getName(), 47);
-        register(CommandBlockMinecartEntity.class, MinecartEntity__Type.COMMAND_BLOCK.getName(), 40);
+        register(RideableMinecartEntity.class, MinecartEntity.Type.RIDEABLE.getName(), 42);
+        register(ChestMinecartEntity.class, MinecartEntity.Type.CHEST.getName(), 43);
+        register(FurnaceMinecartEntity.class, MinecartEntity.Type.FURNACE.getName(), 44);
+        register(TntMinecartEntity.class, MinecartEntity.Type.TNT.getName(), 45);
+        register(HopperMinecartEntity.class, MinecartEntity.Type.HOPPER.getName(), 46);
+        register(SpawnerMinecartEntity.class, MinecartEntity.Type.SPAWNER.getName(), 47);
+        register(CommandBlockMinecartEntity.class, MinecartEntity.Type.COMMAND_BLOCK.getName(), 40);
         register(MobEntity.class, "Mob", 48);
         register(MonsterEntity.class, "Monster", 49);
         registerWithSpawnEgg(CreeperEntity.class, "Creeper", 50, 894731, 0);
@@ -285,6 +286,22 @@ public class Entities {
         registerWithSpawnEgg(RabbitEntity.class, "Rabbit", 101, 10051392, 7555121);
         registerWithSpawnEgg(VillagerEntity.class, "Villager", 120, 5651507, 12422002);
         register(EnderCrystalEntity.class, "EnderCrystal", 200);
+    }
+
+    public static class SpawnEggData {
+        public final int id;
+        public final int baseColor;
+        public final int spotsColor;
+        public final Stat killEntityStat;
+        public final Stat entityKilledByStat;
+
+        public SpawnEggData(int i, int j, int k) {
+            this.id = i;
+            this.baseColor = j;
+            this.spotsColor = k;
+            this.killEntityStat = Stats.createEntityKillStat(this);
+            this.entityKilledByStat = Stats.createKilledByEntityStat(this);
+        }
     }
 }
 

@@ -13,25 +13,25 @@ import net.minecraft.item.ItemStack;
 public class CreativeInventoryListener implements InventoryMenuListener {
     private final Minecraft minecraft;
 
-    public CreativeInventoryListener(Minecraft var1) {
-        this.minecraft = var1;
+    public CreativeInventoryListener(Minecraft minecraft) {
+        this.minecraft = minecraft;
     }
 
     @Override
-    public void onMenuChanged(InventoryMenu var1, List var2) {
+    public void onMenuChanged(InventoryMenu inventoryMenu, List<ItemStack> list) {
     }
 
     @Override
-    public void onSlotChanged(InventoryMenu var1, int var2, ItemStack var3) {
-        this.minecraft.interactionManager.addItemToCreativeMenu(var3, var2);
+    public void onSlotChanged(InventoryMenu inventoryMenu, int i, ItemStack itemStack) {
+        this.minecraft.interactionManager.addItemToCreativeMenu(itemStack, i);
     }
 
     @Override
-    public void onDataChanged(InventoryMenu var1, int var2, int var3) {
+    public void onDataChanged(InventoryMenu inventoryMenu, int i, int j) {
     }
 
     @Override
-    public void updateData(InventoryMenu var1, Inventory var2) {
+    public void updateData(InventoryMenu inventoryMenu, Inventory inventory) {
     }
 }
 

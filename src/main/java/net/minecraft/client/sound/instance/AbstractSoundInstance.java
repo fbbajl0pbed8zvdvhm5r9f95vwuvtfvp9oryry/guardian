@@ -14,10 +14,10 @@ public abstract class AbstractSoundInstance implements SoundInstance {
     protected float z;
     protected boolean looping = false;
     protected int period = 0;
-    protected SoundInstance__Attenuation attenuation = SoundInstance__Attenuation.LINEAR;
+    protected SoundInstance.Attenuation attenuation = SoundInstance.Attenuation.LINEAR;
 
-    protected AbstractSoundInstance(Identifier var1) {
-        this.location = var1;
+    protected AbstractSoundInstance(Identifier identifier) {
+        this.location = identifier;
     }
 
     @Override
@@ -61,7 +61,7 @@ public abstract class AbstractSoundInstance implements SoundInstance {
     }
 
     @Override
-    public SoundInstance__Attenuation getAttenuationType() {
+    public SoundInstance.Attenuation getAttenuationType() {
         return this.attenuation;
     }
 }

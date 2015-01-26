@@ -3,12 +3,16 @@ package net.minecraft.client.render.texture;
 import java.awt.image.BufferedImage;
 import java.io.File;
 import java.io.IOException;
+import java.net.HttpURLConnection;
+import java.net.URL;
 import java.util.concurrent.atomic.AtomicInteger;
 import javax.imageio.ImageIO;
 import net.fabricmc.api.EnvType;
 import net.fabricmc.api.Environment;
+import net.minecraft.client.Minecraft;
 import net.minecraft.client.resource.manager.ResourceManager;
 import net.minecraft.resource.Identifier;
+import org.apache.commons.io.FileUtils;
 import org.apache.logging.log4j.LogManager;
 import org.apache.logging.log4j.Logger;
 
@@ -23,11 +27,11 @@ public class HttpTexture extends SimpleTexture {
     private Thread downloader;
     private boolean uploaded;
 
-    public HttpTexture(File var1, String var2, Identifier var3, HttpImageProcessor var4) {
-        super(var3);
-        this.fle = var1;
-        this.url = var2;
-        this.processor = var4;
+    public HttpTexture(File file, String string, Identifier identifier, HttpImageProcessor httpImageProcessor) {
+        super(identifier);
+        this.fle = file;
+        this.url = string;
+        this.processor = httpImageProcessor;
     }
 
     private void upload() {
@@ -49,17 +53,17 @@ public class HttpTexture extends SimpleTexture {
         return super.getGlId();
     }
 
-    public void setImage(BufferedImage var1) {
-        this.image = var1;
+    public void setImage(BufferedImage bufferedImage) {
+        this.image = bufferedImage;
         if (this.processor != null) {
             this.processor.onTextureDownloaded();
         }
     }
 
     @Override
-    public void load(ResourceManager var1) {
+    public void load(ResourceManager resourceManager) throws IOException {
         if (this.image == null && this.location != null) {
-            super.load(var1);
+            super.load(resourceManager);
         }
 
         if (this.downloader == null) {
@@ -71,8 +75,8 @@ public class HttpTexture extends SimpleTexture {
                     if (this.processor != null) {
                         this.setImage(this.processor.process(this.image));
                     }
-                } catch (IOException var3) {
-                    LOGGER.error("Couldn't load skin " + this.fle, var3);
+                } catch (IOException iOException) {
+                    LOGGER.error("Couldn't load skin " + this.fle, iOException);
                     this.download();
                 }
             } else {
@@ -82,7 +86,43 @@ public class HttpTexture extends SimpleTexture {
     }
 
     protected void download() {
-        this.downloader = new HttpTexture__5628108(this, "Texture Downloader #" + threadIdCounter.incrementAndGet());
+        this.downloader = new Thread("Texture Downloader #" + threadIdCounter.incrementAndGet()) {
+            @Override
+            public void run() {
+                HttpURLConnection httpURLConnection = null;
+                HttpTexture.LOGGER.debug("Downloading http texture from {} to {}", HttpTexture.this.url, HttpTexture.this.fle);
+
+                try {
+                    httpURLConnection = (HttpURLConnection)new URL(HttpTexture.this.url).openConnection(Minecraft.getInstance().getNetworkProxy());
+                    httpURLConnection.setDoInput(true);
+                    httpURLConnection.setDoOutput(false);
+                    httpURLConnection.connect();
+                    if (httpURLConnection.getResponseCode() / 100 == 2) {
+                        BufferedImage bufferedImage;
+                        if (HttpTexture.this.fle != null) {
+                            FileUtils.copyInputStreamToFile(httpURLConnection.getInputStream(), HttpTexture.this.fle);
+                            bufferedImage = ImageIO.read(HttpTexture.this.fle);
+                        } else {
+                            bufferedImage = TextureUtil.readImage(httpURLConnection.getInputStream());
+                        }
+
+                        if (HttpTexture.this.processor != null) {
+                            bufferedImage = HttpTexture.this.processor.process(bufferedImage);
+                        }
+
+                        HttpTexture.this.setImage(bufferedImage);
+                        return;
+                    }
+                } catch (Exception exception) {
+                    HttpTexture.LOGGER.error("Couldn't download http texture", exception);
+                    return;
+                } finally {
+                    if (httpURLConnection != null) {
+                        httpURLConnection.disconnect();
+                    }
+                }
+            }
+        };
         this.downloader.setDaemon(true);
         this.downloader.start();
     }

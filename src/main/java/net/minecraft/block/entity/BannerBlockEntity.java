@@ -4,8 +4,11 @@ import com.google.common.collect.Lists;
 import java.util.List;
 import net.fabricmc.api.EnvType;
 import net.fabricmc.api.Environment;
+import net.minecraft.block.Blocks;
+import net.minecraft.block.FlowerBlock;
 import net.minecraft.item.DyeColor;
 import net.minecraft.item.ItemStack;
+import net.minecraft.item.Items;
 import net.minecraft.nbt.NbtCompound;
 import net.minecraft.nbt.NbtList;
 import net.minecraft.network.packet.Packet;
@@ -15,25 +18,25 @@ public class BannerBlockEntity extends BlockEntity {
     private int baseColor;
     private NbtList patternsNbt;
     private boolean hasPatternData;
-    private List patterns;
-    private List colors;
+    private List<BannerBlockEntity.Pattern> patterns;
+    private List<DyeColor> colors;
     private String texture;
 
-    public void set(ItemStack var1) {
+    public void set(ItemStack itemStack) {
         this.patternsNbt = null;
-        if (var1.hasNbt() && var1.getNbt().contains("BlockEntityTag", 10)) {
-            NbtCompound var2 = var1.getNbt().getCompound("BlockEntityTag");
-            if (var2.contains("Patterns")) {
-                this.patternsNbt = (NbtList)var2.getList("Patterns", 10).copy();
+        if (itemStack.hasNbt() && itemStack.getNbt().contains("BlockEntityTag", 10)) {
+            NbtCompound nbtCompound = itemStack.getNbt().getCompound("BlockEntityTag");
+            if (nbtCompound.contains("Patterns")) {
+                this.patternsNbt = (NbtList)nbtCompound.getList("Patterns", 10).copy();
             }
 
-            if (var2.contains("Base", 99)) {
-                this.baseColor = var2.getInt("Base");
+            if (nbtCompound.contains("Base", 99)) {
+                this.baseColor = nbtCompound.getInt("Base");
             } else {
-                this.baseColor = var1.getMetadata() & 15;
+                this.baseColor = itemStack.getMetadata() & 15;
             }
         } else {
-            this.baseColor = var1.getMetadata() & 15;
+            this.baseColor = itemStack.getMetadata() & 15;
         }
 
         this.patterns = null;
@@ -43,23 +46,23 @@ public class BannerBlockEntity extends BlockEntity {
     }
 
     @Override
-    public void writeNbt(NbtCompound var1) {
-        super.writeNbt(var1);
-        writeNbt(var1, this.baseColor, this.patternsNbt);
+    public void writeNbt(NbtCompound nbtCompound) {
+        super.writeNbt(nbtCompound);
+        writeNbt(nbtCompound, this.baseColor, this.patternsNbt);
     }
 
-    public static void writeNbt(NbtCompound var0, int var1, NbtList var2) {
-        var0.putInt("Base", var1);
-        if (var2 != null) {
-            var0.put("Patterns", var2);
+    public static void writeNbt(NbtCompound nbtCompound, int i, NbtList nbtList) {
+        nbtCompound.putInt("Base", i);
+        if (nbtList != null) {
+            nbtCompound.put("Patterns", nbtList);
         }
     }
 
     @Override
-    public void readNbt(NbtCompound var1) {
-        super.readNbt(var1);
-        this.baseColor = var1.getInt("Base");
-        this.patternsNbt = var1.getList("Patterns", 10);
+    public void readNbt(NbtCompound nbtCompound) {
+        super.readNbt(nbtCompound);
+        this.baseColor = nbtCompound.getInt("Base");
+        this.patternsNbt = nbtCompound.getList("Patterns", 10);
         this.patterns = null;
         this.colors = null;
         this.texture = null;
@@ -68,27 +71,27 @@ public class BannerBlockEntity extends BlockEntity {
 
     @Override
     public Packet createUpdatePacket() {
-        NbtCompound var1 = new NbtCompound();
-        this.writeNbt(var1);
-        return new BlockEntityUpdateS2CPacket(this.pos, 6, var1);
+        NbtCompound nbtCompound = new NbtCompound();
+        this.writeNbt(nbtCompound);
+        return new BlockEntityUpdateS2CPacket(this.pos, 6, nbtCompound);
     }
 
     public int getBase() {
         return this.baseColor;
     }
 
-    public static int getBaseColor(ItemStack var0) {
-        NbtCompound var1 = var0.getNbt("BlockEntityTag", false);
-        return var1 != null && var1.contains("Base") ? var1.getInt("Base") : var0.getMetadata();
+    public static int getBaseColor(ItemStack itemStack) {
+        NbtCompound nbtCompound = itemStack.getNbt("BlockEntityTag", false);
+        return nbtCompound != null && nbtCompound.contains("Base") ? nbtCompound.getInt("Base") : itemStack.getMetadata();
     }
 
-    public static int getPatternCount(ItemStack var0) {
-        NbtCompound var1 = var0.getNbt("BlockEntityTag", false);
-        return var1 != null && var1.contains("Patterns") ? var1.getList("Patterns", 10).size() : 0;
+    public static int getPatternCount(ItemStack itemStack) {
+        NbtCompound nbtCompound = itemStack.getNbt("BlockEntityTag", false);
+        return nbtCompound != null && nbtCompound.contains("Patterns") ? nbtCompound.getList("Patterns", 10).size() : 0;
     }
 
     @Environment(EnvType.CLIENT)
-    public List getPatterns() {
+    public List<BannerBlockEntity.Pattern> getPatterns() {
         this.setPatterns();
         return this.patterns;
     }
@@ -97,16 +100,16 @@ public class BannerBlockEntity extends BlockEntity {
         return this.patternsNbt;
     }
 
-    public static void removeLastPattern(ItemStack var0) {
-        NbtCompound var1 = var0.getNbt("BlockEntityTag", false);
-        if (var1 != null && var1.contains("Patterns", 9)) {
-            NbtList var2 = var1.getList("Patterns", 10);
-            if (var2.size() > 0) {
-                var2.removeElement(var2.size() - 1);
-                if (var2.isEmpty()) {
-                    var0.getNbt().remove("BlockEntityTag");
-                    if (var0.getNbt().isEmpty()) {
-                        var0.setNbt(null);
+    public static void removeLastPattern(ItemStack itemStack) {
+        NbtCompound nbtCompound = itemStack.getNbt("BlockEntityTag", false);
+        if (nbtCompound != null && nbtCompound.contains("Patterns", 9)) {
+            NbtList nbtList = nbtCompound.getList("Patterns", 10);
+            if (nbtList.size() > 0) {
+                nbtList.removeElement(nbtList.size() - 1);
+                if (nbtList.isEmpty()) {
+                    itemStack.getNbt().remove("BlockEntityTag");
+                    if (itemStack.getNbt().isEmpty()) {
+                        itemStack.setNbt(null);
                     }
                 }
             }
@@ -114,7 +117,7 @@ public class BannerBlockEntity extends BlockEntity {
     }
 
     @Environment(EnvType.CLIENT)
-    public List getColors() {
+    public List<DyeColor> getColors() {
         this.setPatterns();
         return this.colors;
     }
@@ -133,22 +136,122 @@ public class BannerBlockEntity extends BlockEntity {
             } else {
                 this.patterns = Lists.newArrayList();
                 this.colors = Lists.newArrayList();
-                this.patterns.add(BannerBlockEntity__Pattern.BASE);
+                this.patterns.add(BannerBlockEntity.Pattern.BASE);
                 this.colors.add(DyeColor.byMetadata(this.baseColor));
                 this.texture = "b" + this.baseColor;
                 if (this.patternsNbt != null) {
-                    for (int var1 = 0; var1 < this.patternsNbt.size(); var1++) {
-                        NbtCompound var2 = this.patternsNbt.getCompound(var1);
-                        BannerBlockEntity__Pattern var3 = BannerBlockEntity__Pattern.byHash(var2.getString("Pattern"));
-                        if (var3 != null) {
-                            this.patterns.add(var3);
-                            int var4 = var2.getInt("Color");
-                            this.colors.add(DyeColor.byMetadata(var4));
-                            this.texture = this.texture + var3.getHash() + var4;
+                    for (int i = 0; i < this.patternsNbt.size(); i++) {
+                        NbtCompound nbtCompound = this.patternsNbt.getCompound(i);
+                        BannerBlockEntity.Pattern pattern = BannerBlockEntity.Pattern.byHash(nbtCompound.getString("Pattern"));
+                        if (pattern != null) {
+                            this.patterns.add(pattern);
+                            int j = nbtCompound.getInt("Color");
+                            this.colors.add(DyeColor.byMetadata(j));
+                            this.texture = this.texture + pattern.getHash() + j;
                         }
                     }
                 }
             }
+        }
+    }
+
+    public enum Pattern {
+        BASE("base", "b"),
+        SQUARE_BOTTOM_LEFT("square_bottom_left", "bl", "   ", "   ", "#  "),
+        SQUARE_BOTTOM_RIGHT("square_bottom_right", "br", "   ", "   ", "  #"),
+        SQUARE_TOP_LEFT("square_top_left", "tl", "#  ", "   ", "   "),
+        SQUARE_TOP_RIGHT("square_top_right", "tr", "  #", "   ", "   "),
+        STRIPE_BOTTOM("stripe_bottom", "bs", "   ", "   ", "###"),
+        STRIPE_TOP("stripe_top", "ts", "###", "   ", "   "),
+        STRIPE_LEFT("stripe_left", "ls", "#  ", "#  ", "#  "),
+        STRIPE_RIGHT("stripe_right", "rs", "  #", "  #", "  #"),
+        STRIPE_CENTER("stripe_center", "cs", " # ", " # ", " # "),
+        STRIPE_MIDDLE("stripe_middle", "ms", "   ", "###", "   "),
+        STRIPE_DOWNRIGHT("stripe_downright", "drs", "#  ", " # ", "  #"),
+        STRIPE_DOWNLEFT("stripe_downleft", "dls", "  #", " # ", "#  "),
+        STRIPE_SMALL("small_stripes", "ss", "# #", "# #", "   "),
+        CROSS("cross", "cr", "# #", " # ", "# #"),
+        STRAIGHT_CROSS("straight_cross", "sc", " # ", "###", " # "),
+        TRIANGLE_BOTTOM("triangle_bottom", "bt", "   ", " # ", "# #"),
+        TRIANGLE_TOP("triangle_top", "tt", "# #", " # ", "   "),
+        TRIANGLES_BOTTOM("triangles_bottom", "bts", "   ", "# #", " # "),
+        TRIANGLES_TOP("triangles_top", "tts", " # ", "# #", "   "),
+        DIAGONAL_LEFT("diagonal_left", "ld", "## ", "#  ", "   "),
+        DIAGONAL_RIGHT("diagonal_up_right", "rd", "   ", "  #", " ##"),
+        DIAGONAL_LEFT_MIRROR("diagonal_up_left", "lud", "   ", "#  ", "## "),
+        DIAGONAL_RIGHT_MIRROR("diagonal_right", "rud", " ##", "  #", "   "),
+        CIRCLE_MIDDLE("circle", "mc", "   ", " # ", "   "),
+        RHOMBUS_MIDDLE("rhombus", "mr", " # ", "# #", " # "),
+        HALF_VERTICAL("half_vertical", "vh", "## ", "## ", "## "),
+        HALF_HORIZONTAL("half_horizontal", "hh", "###", "###", "   "),
+        HALF_VERTICAL_MIRROR("half_vertical_right", "vhr", " ##", " ##", " ##"),
+        HALF_HORIZONTAL_MIRROR("half_horizontal_bottom", "hhb", "   ", "###", "###"),
+        BORDER("border", "bo", "###", "# #", "###"),
+        CURLY_BORDER("curly_border", "cbo", new ItemStack(Blocks.VINE)),
+        CREEPER("creeper", "cre", new ItemStack(Items.SKULL, 1, 4)),
+        GRADIENT("gradient", "gra", "# #", " # ", " # "),
+        GRADIENT_UP("gradient_up", "gru", " # ", " # ", "# #"),
+        BRICKS("bricks", "bri", new ItemStack(Blocks.BRICKS)),
+        SKULL("skull", "sku", new ItemStack(Items.SKULL, 1, 1)),
+        FLOWER("flower", "flo", new ItemStack(Blocks.RED_FLOWER, 1, FlowerBlock.Type.OXEY_DAISY.getId())),
+        MOJANG("mojang", "moj", new ItemStack(Items.GOLDEN_APPLE, 1, 1));
+
+        private String key;
+        private String hash;
+        private String[] patterns = new String[3];
+        private ItemStack item;
+
+        Pattern(String string, String string2) {
+            this.key = string;
+            this.hash = string2;
+        }
+
+        Pattern(String string, String string2, ItemStack itemStack) {
+            this(string, string2);
+            this.item = itemStack;
+        }
+
+        Pattern(String string, String string2, String string3, String string4, String string5) {
+            this(string, string2);
+            this.patterns[0] = string3;
+            this.patterns[1] = string4;
+            this.patterns[2] = string5;
+        }
+
+        @Environment(EnvType.CLIENT)
+        public String getKey() {
+            return this.key;
+        }
+
+        public String getHash() {
+            return this.hash;
+        }
+
+        public String[] getPatterns() {
+            return this.patterns;
+        }
+
+        public boolean hasPattern() {
+            return this.item != null || this.patterns[0] != null;
+        }
+
+        public boolean hasItem() {
+            return this.item != null;
+        }
+
+        public ItemStack getItem() {
+            return this.item;
+        }
+
+        @Environment(EnvType.CLIENT)
+        public static BannerBlockEntity.Pattern byHash(String string) {
+            for (BannerBlockEntity.Pattern pattern : values()) {
+                if (pattern.hash.equals(string)) {
+                    return pattern;
+                }
+            }
+
+            return null;
         }
     }
 }

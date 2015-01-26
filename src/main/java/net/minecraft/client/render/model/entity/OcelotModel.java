@@ -58,67 +58,67 @@ public class OcelotModel extends Model {
     }
 
     @Override
-    public void render(Entity var1, float var2, float var3, float var4, float var5, float var6, float var7) {
-        this.setupAnimation(var2, var3, var4, var5, var6, var7, var1);
+    public void render(Entity entity, float f, float g, float h, float i, float j, float k) {
+        this.setupAnimation(f, g, h, i, j, k, entity);
         if (this.isBaby) {
-            float var8 = 2.0F;
+            float l = 2.0F;
             GlStateManager.pushMatrix();
-            GlStateManager.scalef(1.5F / var8, 1.5F / var8, 1.5F / var8);
-            GlStateManager.translatef(0.0F, 10.0F * var7, 4.0F * var7);
-            this.head.render(var7);
+            GlStateManager.scalef(1.5F / l, 1.5F / l, 1.5F / l);
+            GlStateManager.translatef(0.0F, 10.0F * k, 4.0F * k);
+            this.head.render(k);
             GlStateManager.popMatrix();
             GlStateManager.pushMatrix();
-            GlStateManager.scalef(1.0F / var8, 1.0F / var8, 1.0F / var8);
-            GlStateManager.translatef(0.0F, 24.0F * var7, 0.0F);
-            this.body.render(var7);
-            this.backLeftLeg.render(var7);
-            this.backRightLeg.render(var7);
-            this.frontLeftLeg.render(var7);
-            this.frontrightLeg.render(var7);
-            this.upperTail.render(var7);
-            this.lowerTail.render(var7);
+            GlStateManager.scalef(1.0F / l, 1.0F / l, 1.0F / l);
+            GlStateManager.translatef(0.0F, 24.0F * k, 0.0F);
+            this.body.render(k);
+            this.backLeftLeg.render(k);
+            this.backRightLeg.render(k);
+            this.frontLeftLeg.render(k);
+            this.frontrightLeg.render(k);
+            this.upperTail.render(k);
+            this.lowerTail.render(k);
             GlStateManager.popMatrix();
         } else {
-            this.head.render(var7);
-            this.body.render(var7);
-            this.upperTail.render(var7);
-            this.lowerTail.render(var7);
-            this.backLeftLeg.render(var7);
-            this.backRightLeg.render(var7);
-            this.frontLeftLeg.render(var7);
-            this.frontrightLeg.render(var7);
+            this.head.render(k);
+            this.body.render(k);
+            this.upperTail.render(k);
+            this.lowerTail.render(k);
+            this.backLeftLeg.render(k);
+            this.backRightLeg.render(k);
+            this.frontLeftLeg.render(k);
+            this.frontrightLeg.render(k);
         }
     }
 
     @Override
-    public void setupAnimation(float var1, float var2, float var3, float var4, float var5, float var6, Entity var7) {
-        this.head.rotationX = var5 / (180.0F / (float)Math.PI);
-        this.head.rotationY = var4 / (180.0F / (float)Math.PI);
+    public void setupAnimation(float f, float g, float h, float i, float j, float k, Entity entity) {
+        this.head.rotationX = j / (180.0F / (float)Math.PI);
+        this.head.rotationY = i / (180.0F / (float)Math.PI);
         if (this.state != 3) {
             this.body.rotationX = (float) (Math.PI / 2);
             if (this.state == 2) {
-                this.backLeftLeg.rotationX = MathHelper.cos(var1 * 0.6662F) * 1.0F * var2;
-                this.backRightLeg.rotationX = MathHelper.cos(var1 * 0.6662F + 0.3F) * 1.0F * var2;
-                this.frontLeftLeg.rotationX = MathHelper.cos(var1 * 0.6662F + (float) Math.PI + 0.3F) * 1.0F * var2;
-                this.frontrightLeg.rotationX = MathHelper.cos(var1 * 0.6662F + (float) Math.PI) * 1.0F * var2;
-                this.lowerTail.rotationX = 1.7278761F + (float) (Math.PI / 10) * MathHelper.cos(var1) * var2;
+                this.backLeftLeg.rotationX = MathHelper.cos(f * 0.6662F) * 1.0F * g;
+                this.backRightLeg.rotationX = MathHelper.cos(f * 0.6662F + 0.3F) * 1.0F * g;
+                this.frontLeftLeg.rotationX = MathHelper.cos(f * 0.6662F + (float) Math.PI + 0.3F) * 1.0F * g;
+                this.frontrightLeg.rotationX = MathHelper.cos(f * 0.6662F + (float) Math.PI) * 1.0F * g;
+                this.lowerTail.rotationX = 1.7278761F + (float) (Math.PI / 10) * MathHelper.cos(f) * g;
             } else {
-                this.backLeftLeg.rotationX = MathHelper.cos(var1 * 0.6662F) * 1.0F * var2;
-                this.backRightLeg.rotationX = MathHelper.cos(var1 * 0.6662F + (float) Math.PI) * 1.0F * var2;
-                this.frontLeftLeg.rotationX = MathHelper.cos(var1 * 0.6662F + (float) Math.PI) * 1.0F * var2;
-                this.frontrightLeg.rotationX = MathHelper.cos(var1 * 0.6662F) * 1.0F * var2;
+                this.backLeftLeg.rotationX = MathHelper.cos(f * 0.6662F) * 1.0F * g;
+                this.backRightLeg.rotationX = MathHelper.cos(f * 0.6662F + (float) Math.PI) * 1.0F * g;
+                this.frontLeftLeg.rotationX = MathHelper.cos(f * 0.6662F + (float) Math.PI) * 1.0F * g;
+                this.frontrightLeg.rotationX = MathHelper.cos(f * 0.6662F) * 1.0F * g;
                 if (this.state == 1) {
-                    this.lowerTail.rotationX = 1.7278761F + (float) (Math.PI / 4) * MathHelper.cos(var1) * var2;
+                    this.lowerTail.rotationX = 1.7278761F + (float) (Math.PI / 4) * MathHelper.cos(f) * g;
                 } else {
-                    this.lowerTail.rotationX = 1.7278761F + 0.47123894F * MathHelper.cos(var1) * var2;
+                    this.lowerTail.rotationX = 1.7278761F + 0.47123894F * MathHelper.cos(f) * g;
                 }
             }
         }
     }
 
     @Override
-    public void prepare(LivingEntity var1, float var2, float var3, float var4) {
-        OcelotEntity var5 = (OcelotEntity)var1;
+    public void prepare(LivingEntity livingEntity, float f, float g, float h) {
+        OcelotEntity ocelotEntity = (OcelotEntity)livingEntity;
         this.body.y = 12.0F;
         this.body.z = -10.0F;
         this.head.y = 15.0F;
@@ -132,7 +132,7 @@ public class OcelotModel extends Model {
         this.backLeftLeg.y = this.backRightLeg.y = 18.0F;
         this.backLeftLeg.z = this.backRightLeg.z = 5.0F;
         this.upperTail.rotationX = 0.9F;
-        if (var5.isSneaking()) {
+        if (ocelotEntity.isSneaking()) {
             this.body.y++;
             this.head.y += 2.0F;
             this.upperTail.y++;
@@ -141,13 +141,13 @@ public class OcelotModel extends Model {
             this.upperTail.rotationX = (float) (Math.PI / 2);
             this.lowerTail.rotationX = (float) (Math.PI / 2);
             this.state = 0;
-        } else if (var5.isSprinting()) {
+        } else if (ocelotEntity.isSprinting()) {
             this.lowerTail.y = this.upperTail.y;
             this.lowerTail.z += 2.0F;
             this.upperTail.rotationX = (float) (Math.PI / 2);
             this.lowerTail.rotationX = (float) (Math.PI / 2);
             this.state = 2;
-        } else if (var5.isSitting()) {
+        } else if (ocelotEntity.isSitting()) {
             this.body.rotationX = (float) (Math.PI / 4);
             this.body.y += -4.0F;
             this.body.z += 5.0F;

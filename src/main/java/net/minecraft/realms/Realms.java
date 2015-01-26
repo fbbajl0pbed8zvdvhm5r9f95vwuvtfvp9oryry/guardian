@@ -7,7 +7,7 @@ import net.fabricmc.api.EnvType;
 import net.fabricmc.api.Environment;
 import net.minecraft.client.Minecraft;
 import net.minecraft.client.Session;
-import net.minecraft.world.WorldSettings__GameMode;
+import net.minecraft.world.WorldSettings;
 
 @Environment(EnvType.CLIENT)
 public class Realms {
@@ -20,13 +20,13 @@ public class Realms {
     }
 
     public static String sessionId() {
-        Session var0 = Minecraft.getInstance().getSession();
-        return var0 == null ? null : var0.getSessionId();
+        Session session = Minecraft.getInstance().getSession();
+        return session == null ? null : session.getSessionId();
     }
 
     public static String userName() {
-        Session var0 = Minecraft.getInstance().getSession();
-        return var0 == null ? null : var0.getUsername();
+        Session session = Minecraft.getInstance().getSession();
+        return session == null ? null : session.getUsername();
     }
 
     public static long currentTimeMillis() {
@@ -45,12 +45,12 @@ public class Realms {
         return Minecraft.getInstance().getSession().getUsername();
     }
 
-    public static String uuidToName(String var0) {
-        return Minecraft.getInstance().getSessionService().fillProfileProperties(new GameProfile(UUIDTypeAdapter.fromString(var0), null), false).getName();
+    public static String uuidToName(String string) {
+        return Minecraft.getInstance().getSessionService().fillProfileProperties(new GameProfile(UUIDTypeAdapter.fromString(string), null), false).getName();
     }
 
-    public static void setScreen(RealmsScreen var0) {
-        Minecraft.getInstance().openScreen(var0.getProxy());
+    public static void setScreen(RealmsScreen realmsScreen) {
+        Minecraft.getInstance().openScreen(realmsScreen.getProxy());
     }
 
     public static String getGameDirectoryPath() {
@@ -58,19 +58,19 @@ public class Realms {
     }
 
     public static int survivalId() {
-        return WorldSettings__GameMode.SURVIVAL.getId();
+        return WorldSettings.GameMode.SURVIVAL.getId();
     }
 
     public static int creativeId() {
-        return WorldSettings__GameMode.CREATIVE.getId();
+        return WorldSettings.GameMode.CREATIVE.getId();
     }
 
     public static int adventureId() {
-        return WorldSettings__GameMode.ADVENTURE.getId();
+        return WorldSettings.GameMode.ADVENTURE.getId();
     }
 
     public static int spectatorId() {
-        return WorldSettings__GameMode.SPECTATOR.getId();
+        return WorldSettings.GameMode.SPECTATOR.getId();
     }
 }
 

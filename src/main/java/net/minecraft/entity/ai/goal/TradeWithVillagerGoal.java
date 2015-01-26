@@ -12,9 +12,9 @@ public class TradeWithVillagerGoal extends GoToEntityGoal {
     private int cooldown;
     private VillagerEntity target;
 
-    public TradeWithVillagerGoal(VillagerEntity var1) {
-        super(var1, VillagerEntity.class, 3.0F, 0.02F);
-        this.target = var1;
+    public TradeWithVillagerGoal(VillagerEntity villagerEntity) {
+        super(villagerEntity, VillagerEntity.class, 3.0F, 0.02F);
+        this.target = villagerEntity;
     }
 
     @Override
@@ -33,40 +33,40 @@ public class TradeWithVillagerGoal extends GoToEntityGoal {
         if (this.cooldown > 0) {
             this.cooldown--;
             if (this.cooldown == 0) {
-                SimpleInventory var1 = this.target.getVillagerInventory();
+                SimpleInventory simpleInventory = this.target.getVillagerInventory();
 
-                for (int var2 = 0; var2 < var1.getSize(); var2++) {
-                    ItemStack var3 = var1.getItem(var2);
-                    ItemStack var4 = null;
-                    if (var3 != null) {
-                        Item var5 = var3.getItem();
-                        if ((var5 == Items.BREAD || var5 == Items.POTATO || var5 == Items.CARROT) && var3.size > 3) {
-                            int var12 = var3.size / 2;
-                            var3.size -= var12;
-                            var4 = new ItemStack(var5, var12, var3.getMetadata());
-                        } else if (var5 == Items.WHEAT && var3.size > 5) {
-                            int var6 = var3.size / 2 / 3 * 3;
-                            int var7 = var6 / 3;
-                            var3.size -= var6;
-                            var4 = new ItemStack(Items.BREAD, var7, 0);
+                for (int i = 0; i < simpleInventory.getSize(); i++) {
+                    ItemStack itemStack = simpleInventory.getItem(i);
+                    ItemStack itemStack2 = null;
+                    if (itemStack != null) {
+                        Item item = itemStack.getItem();
+                        if ((item == Items.BREAD || item == Items.POTATO || item == Items.CARROT) && itemStack.size > 3) {
+                            int j = itemStack.size / 2;
+                            itemStack.size -= j;
+                            itemStack2 = new ItemStack(item, j, itemStack.getMetadata());
+                        } else if (item == Items.WHEAT && itemStack.size > 5) {
+                            int k = itemStack.size / 2 / 3 * 3;
+                            int l = k / 3;
+                            itemStack.size -= k;
+                            itemStack2 = new ItemStack(Items.BREAD, l, 0);
                         }
 
-                        if (var3.size <= 0) {
-                            var1.setItem(var2, null);
+                        if (itemStack.size <= 0) {
+                            simpleInventory.setItem(i, null);
                         }
                     }
 
-                    if (var4 != null) {
-                        double var11 = this.target.y - 0.3F + this.target.getEyeHeight();
-                        ItemEntity var13 = new ItemEntity(this.target.world, this.target.x, var11, this.target.z, var4);
-                        float var8 = 0.3F;
-                        float var9 = this.target.headYaw;
-                        float var10 = this.target.pitch;
-                        var13.velocityX = -MathHelper.sin(var9 / 180.0F * (float) Math.PI) * MathHelper.cos(var10 / 180.0F * (float) Math.PI) * var8;
-                        var13.velocityZ = MathHelper.cos(var9 / 180.0F * (float) Math.PI) * MathHelper.cos(var10 / 180.0F * (float) Math.PI) * var8;
-                        var13.velocityY = -MathHelper.sin(var10 / 180.0F * (float) Math.PI) * var8 + 0.1F;
-                        var13.setDefaultPickUpDelay();
-                        this.target.world.addEntity(var13);
+                    if (itemStack2 != null) {
+                        double d = this.target.y - 0.3F + this.target.getEyeHeight();
+                        ItemEntity itemEntity = new ItemEntity(this.target.world, this.target.x, d, this.target.z, itemStack2);
+                        float f = 0.3F;
+                        float g = this.target.headYaw;
+                        float h = this.target.pitch;
+                        itemEntity.velocityX = -MathHelper.sin(g / 180.0F * (float) Math.PI) * MathHelper.cos(h / 180.0F * (float) Math.PI) * f;
+                        itemEntity.velocityZ = MathHelper.cos(g / 180.0F * (float) Math.PI) * MathHelper.cos(h / 180.0F * (float) Math.PI) * f;
+                        itemEntity.velocityY = -MathHelper.sin(h / 180.0F * (float) Math.PI) * f + 0.1F;
+                        itemEntity.setDefaultPickUpDelay();
+                        this.target.world.addEntity(itemEntity);
                         break;
                     }
                 }

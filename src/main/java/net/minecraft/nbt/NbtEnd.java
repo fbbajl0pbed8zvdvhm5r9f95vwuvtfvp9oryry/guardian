@@ -2,17 +2,18 @@ package net.minecraft.nbt;
 
 import java.io.DataInput;
 import java.io.DataOutput;
+import java.io.IOException;
 
 public class NbtEnd extends NbtElement {
     NbtEnd() {
     }
 
     @Override
-    void read(DataInput var1, int var2, NbtReadLimiter var3) {
+    void read(DataInput dataInput, int i, NbtReadLimiter nbtReadLimiter) throws IOException {
     }
 
     @Override
-    void write(DataOutput var1) {
+    void write(DataOutput dataOutput) throws IOException {
     }
 
     @Override

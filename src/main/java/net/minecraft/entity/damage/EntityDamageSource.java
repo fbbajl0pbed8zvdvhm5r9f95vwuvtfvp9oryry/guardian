@@ -12,9 +12,9 @@ public class EntityDamageSource extends DamageSource {
     protected Entity source;
     private boolean thorns = false;
 
-    public EntityDamageSource(String var1, Entity var2) {
-        super(var1);
-        this.source = var2;
+    public EntityDamageSource(String string, Entity entity) {
+        super(string);
+        this.source = entity;
     }
 
     public EntityDamageSource setThorns() {
@@ -32,13 +32,13 @@ public class EntityDamageSource extends DamageSource {
     }
 
     @Override
-    public Text getDeathMessage(LivingEntity var1) {
-        ItemStack var2 = this.source instanceof LivingEntity ? ((LivingEntity)this.source).getDisplayItemInHand() : null;
-        String var3 = "death.attack." + this.name;
-        String var4 = var3 + ".item";
-        return var2 != null && var2.hasCustomHoverName() && I18n.hasTranslation(var4)
-            ? new TranslatableText(var4, var1.getDisplayName(), this.source.getDisplayName(), var2.getDisplayName())
-            : new TranslatableText(var3, var1.getDisplayName(), this.source.getDisplayName());
+    public Text getDeathMessage(LivingEntity livingEntity) {
+        ItemStack itemStack = this.source instanceof LivingEntity ? ((LivingEntity)this.source).getDisplayItemInHand() : null;
+        String string = "death.attack." + this.name;
+        String string2 = string + ".item";
+        return itemStack != null && itemStack.hasCustomHoverName() && I18n.hasTranslation(string2)
+            ? new TranslatableText(string2, livingEntity.getDisplayName(), this.source.getDisplayName(), itemStack.getDisplayName())
+            : new TranslatableText(string, livingEntity.getDisplayName(), this.source.getDisplayName());
     }
 
     @Override

@@ -10,38 +10,36 @@ import net.minecraft.item.DyeColor;
 import net.minecraft.resource.Identifier;
 
 @Environment(EnvType.CLIENT)
-public class SheepFurLayer implements EntityRenderLayer {
+public class SheepFurLayer implements EntityRenderLayer<SheepEntity> {
     private static final Identifier SHEEP_FUR_LOCATION = new Identifier("textures/entity/sheep/sheep_fur.png");
     private final SheepRenderer parent;
     private final SheepFurModel model = new SheepFurModel();
 
-    public SheepFurLayer(SheepRenderer var1) {
-        this.parent = var1;
+    public SheepFurLayer(SheepRenderer sheepRenderer) {
+        this.parent = sheepRenderer;
     }
 
-    public void render(SheepEntity var1, float var2, float var3, float var4, float var5, float var6, float var7, float var8) {
-        if (!var1.isSheared() && !var1.isInvisible()) {
+    public void render(SheepEntity sheepEntity, float f, float g, float h, float i, float j, float k, float l) {
+        if (!sheepEntity.isSheared() && !sheepEntity.isInvisible()) {
             this.parent.bindTexture(SHEEP_FUR_LOCATION);
-            if (var1.hasCustomName() && "jeb_".equals(var1.getCustomName())) {
-                byte var17 = 25;
-                int var10 = var1.ticks / 25 + var1.getNetworkId();
-                int var11 = DyeColor.values().length;
-                int var12 = var10 % var11;
-                int var13 = (var10 + 1) % var11;
-                float var14 = (var1.ticks % 25 + var4) / 25.0F;
-                float[] var15 = SheepEntity.getColorRgb(DyeColor.byId(var12));
-                float[] var16 = SheepEntity.getColorRgb(DyeColor.byId(var13));
-                GlStateManager.color3f(
-                    var15[0] * (1.0F - var14) + var16[0] * var14, var15[1] * (1.0F - var14) + var16[1] * var14, var15[2] * (1.0F - var14) + var16[2] * var14
-                );
+            if (sheepEntity.hasCustomName() && "jeb_".equals(sheepEntity.getCustomName())) {
+                int m = 25;
+                int n = sheepEntity.ticks / 25 + sheepEntity.getNetworkId();
+                int o = DyeColor.values().length;
+                int p = n % o;
+                int q = (n + 1) % o;
+                float r = (sheepEntity.ticks % 25 + h) / 25.0F;
+                float[] fs = SheepEntity.getColorRgb(DyeColor.byId(p));
+                float[] gs = SheepEntity.getColorRgb(DyeColor.byId(q));
+                GlStateManager.color3f(fs[0] * (1.0F - r) + gs[0] * r, fs[1] * (1.0F - r) + gs[1] * r, fs[2] * (1.0F - r) + gs[2] * r);
             } else {
-                float[] var9 = SheepEntity.getColorRgb(var1.getColor());
-                GlStateManager.color3f(var9[0], var9[1], var9[2]);
+                float[] hs = SheepEntity.getColorRgb(sheepEntity.getColor());
+                GlStateManager.color3f(hs[0], hs[1], hs[2]);
             }
 
             this.model.copyPropertiesFrom(this.parent.getModel());
-            this.model.prepare(var1, var2, var3, var4);
-            this.model.render(var1, var2, var3, var5, var6, var7, var8);
+            this.model.prepare(sheepEntity, f, g, h);
+            this.model.render(sheepEntity, f, g, i, j, k, l);
         }
     }
 

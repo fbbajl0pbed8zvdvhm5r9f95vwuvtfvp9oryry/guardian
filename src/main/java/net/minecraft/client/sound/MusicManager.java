@@ -6,6 +6,7 @@ import net.fabricmc.api.Environment;
 import net.minecraft.client.Minecraft;
 import net.minecraft.client.sound.instance.SimpleSoundInstance;
 import net.minecraft.client.sound.instance.SoundInstance;
+import net.minecraft.resource.Identifier;
 import net.minecraft.util.Tickable;
 import net.minecraft.util.math.MathHelper;
 
@@ -16,32 +17,32 @@ public class MusicManager implements Tickable {
     private SoundInstance currentMusic;
     private int timeUntilNextSong = 100;
 
-    public MusicManager(Minecraft var1) {
-        this.minecraft = var1;
+    public MusicManager(Minecraft minecraft) {
+        this.minecraft = minecraft;
     }
 
     @Override
     public void tick() {
-        MusicManager__Music var1 = this.minecraft.getMusicEnvironment();
+        MusicManager.Music music = this.minecraft.getMusicEnvironment();
         if (this.currentMusic != null) {
-            if (!var1.getLocation().equals(this.currentMusic.getLocation())) {
+            if (!music.getLocation().equals(this.currentMusic.getLocation())) {
                 this.minecraft.getSoundManager().stop(this.currentMusic);
-                this.timeUntilNextSong = MathHelper.nextInt(this.random, 0, var1.getMinWaitTime() / 2);
+                this.timeUntilNextSong = MathHelper.nextInt(this.random, 0, music.getMinWaitTime() / 2);
             }
 
             if (!this.minecraft.getSoundManager().isPlaying(this.currentMusic)) {
                 this.currentMusic = null;
-                this.timeUntilNextSong = Math.min(MathHelper.nextInt(this.random, var1.getMinWaitTime(), var1.getMaxWaitTime()), this.timeUntilNextSong);
+                this.timeUntilNextSong = Math.min(MathHelper.nextInt(this.random, music.getMinWaitTime(), music.getMaxWaitTime()), this.timeUntilNextSong);
             }
         }
 
         if (this.currentMusic == null && this.timeUntilNextSong-- <= 0) {
-            this.startPlaying(var1);
+            this.startPlaying(music);
         }
     }
 
-    public void startPlaying(MusicManager__Music var1) {
-        this.currentMusic = SimpleSoundInstance.of(var1.getLocation());
+    public void startPlaying(MusicManager.Music music) {
+        this.currentMusic = SimpleSoundInstance.of(music.getLocation());
         this.minecraft.getSoundManager().play(this.currentMusic);
         this.timeUntilNextSong = Integer.MAX_VALUE;
     }
@@ -51,6 +52,39 @@ public class MusicManager implements Tickable {
             this.minecraft.getSoundManager().stop(this.currentMusic);
             this.currentMusic = null;
             this.timeUntilNextSong = 0;
+        }
+    }
+
+    @Environment(EnvType.CLIENT)
+    public enum Music {
+        MENU(new Identifier("minecraft:music.menu"), 20, 600),
+        GAME(new Identifier("minecraft:music.game"), 12000, 24000),
+        CREATIVE(new Identifier("minecraft:music.game.creative"), 1200, 3600),
+        CREDITS(new Identifier("minecraft:music.game.end.credits"), Integer.MAX_VALUE, Integer.MAX_VALUE),
+        NETHER(new Identifier("minecraft:music.game.nether"), 1200, 3600),
+        END_BOSS(new Identifier("minecraft:music.game.end.dragon"), 0, 0),
+        END(new Identifier("minecraft:music.game.end"), 6000, 24000);
+
+        private final Identifier location;
+        private final int minWaitTime;
+        private final int maxWaitTime;
+
+        Music(Identifier identifier, int i, int j) {
+            this.location = identifier;
+            this.minWaitTime = i;
+            this.maxWaitTime = j;
+        }
+
+        public Identifier getLocation() {
+            return this.location;
+        }
+
+        public int getMinWaitTime() {
+            return this.minWaitTime;
+        }
+
+        public int getMaxWaitTime() {
+            return this.maxWaitTime;
         }
     }
 }

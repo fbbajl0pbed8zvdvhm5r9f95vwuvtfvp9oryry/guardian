@@ -13,9 +13,9 @@ public class GrassColorReloader implements ResourceReloadListener {
     private static final Identifier GRASS_LOCATION = new Identifier("textures/colormap/grass.png");
 
     @Override
-    public void reload(ResourceManager var1) {
+    public void reload(ResourceManager resourceManager) {
         try {
-            GrassColors.set(TextureUtil.getPixels(var1, GRASS_LOCATION));
+            GrassColors.set(TextureUtil.getPixels(resourceManager, GRASS_LOCATION));
         } catch (IOException var3) {
         }
     }

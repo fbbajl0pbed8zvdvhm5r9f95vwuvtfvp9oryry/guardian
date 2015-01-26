@@ -66,6 +66,12 @@ public interface TwitchStream {
 
     boolean m_1283038();
 
-    TwitchStream__ErrorReason getErrorReason();
+    TwitchStream.ErrorReason getErrorReason();
+
+    @Environment(EnvType.CLIENT)
+    enum ErrorReason {
+        ERROR,
+        INVALID_TOKEN;
+    }
 }
 

@@ -6,11 +6,11 @@ import net.minecraft.entity.Entity;
 
 public class MobVisibilityCache {
     MobEntity mob;
-    List visibleEntities = Lists.newArrayList();
-    List invisibleEntities = Lists.newArrayList();
+    List<Entity> visibleEntities = Lists.newArrayList();
+    List<Entity> invisibleEntities = Lists.newArrayList();
 
-    public MobVisibilityCache(MobEntity var1) {
-        this.mob = var1;
+    public MobVisibilityCache(MobEntity mobEntity) {
+        this.mob = mobEntity;
     }
 
     public void clear() {
@@ -18,25 +18,25 @@ public class MobVisibilityCache {
         this.invisibleEntities.clear();
     }
 
-    public boolean canSee(Entity var1) {
-        if (this.visibleEntities.contains(var1)) {
+    public boolean canSee(Entity entity) {
+        if (this.visibleEntities.contains(entity)) {
             return true;
         }
 
-        if (this.invisibleEntities.contains(var1)) {
+        if (this.invisibleEntities.contains(entity)) {
             return false;
         }
 
         this.mob.world.profiler.push("canSee");
-        boolean var2 = this.mob.canSee(var1);
+        boolean bl = this.mob.canSee(entity);
         this.mob.world.profiler.pop();
-        if (var2) {
-            this.visibleEntities.add(var1);
+        if (bl) {
+            this.visibleEntities.add(entity);
         } else {
-            this.invisibleEntities.add(var1);
+            this.invisibleEntities.add(entity);
         }
 
-        return var2;
+        return bl;
     }
 }
 

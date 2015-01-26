@@ -8,8 +8,8 @@ public class IronGolemLookGoal extends Goal {
     private VillagerEntity villager;
     private int lookCountdown;
 
-    public IronGolemLookGoal(IronGolemEntity var1) {
-        this.golem = var1;
+    public IronGolemLookGoal(IronGolemEntity ironGolemEntity) {
+        this.golem = ironGolemEntity;
         this.setControls(3);
     }
 
@@ -23,7 +23,7 @@ public class IronGolemLookGoal extends Goal {
             return false;
         }
 
-        this.villager = (VillagerEntity)this.golem.world.getNearestEntity(VillagerEntity.class, this.golem.getShape().grown(6.0, 2.0, 6.0), this.golem);
+        this.villager = this.golem.world.getNearestEntity(VillagerEntity.class, this.golem.getShape().grown(6.0, 2.0, 6.0), this.golem);
         return this.villager != null;
     }
 

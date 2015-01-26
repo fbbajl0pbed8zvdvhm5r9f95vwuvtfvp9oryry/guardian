@@ -25,42 +25,42 @@ public class CommandBlock extends BlockWithBlockEntity {
     }
 
     @Override
-    public BlockEntity createBlockEntity(World var1, int var2) {
+    public BlockEntity createBlockEntity(World world, int i) {
         return new CommandBlockBlockEntity();
     }
 
     @Override
-    public void neighborChanged(World var1, BlockPos var2, BlockState var3, Block var4) {
-        if (!var1.isClient) {
-            boolean var5 = var1.hasNeighborSignal(var2);
-            boolean var6 = (Boolean)var3.get(TRIGGERED);
-            if (var5 && !var6) {
-                var1.setBlockState(var2, var3.set(TRIGGERED, true), 4);
-                var1.scheduleTick(var2, this, this.getTickRate(var1));
-            } else if (!var5 && var6) {
-                var1.setBlockState(var2, var3.set(TRIGGERED, false), 4);
+    public void neighborChanged(World world, BlockPos blockPos, BlockState blockState, Block block) {
+        if (!world.isClient) {
+            boolean bl = world.hasNeighborSignal(blockPos);
+            boolean bl2 = blockState.get(TRIGGERED);
+            if (bl && !bl2) {
+                world.setBlockState(blockPos, blockState.set(TRIGGERED, true), 4);
+                world.scheduleTick(blockPos, this, this.getTickRate(world));
+            } else if (!bl && bl2) {
+                world.setBlockState(blockPos, blockState.set(TRIGGERED, false), 4);
             }
         }
     }
 
     @Override
-    public void tick(World var1, BlockPos var2, BlockState var3, Random var4) {
-        BlockEntity var5 = var1.getBlockEntity(var2);
-        if (var5 instanceof CommandBlockBlockEntity) {
-            ((CommandBlockBlockEntity)var5).getCommandExecutor().run(var1);
-            var1.updateNeighborComparators(var2, this);
+    public void tick(World world, BlockPos blockPos, BlockState blockState, Random random) {
+        BlockEntity blockEntity = world.getBlockEntity(blockPos);
+        if (blockEntity instanceof CommandBlockBlockEntity) {
+            ((CommandBlockBlockEntity)blockEntity).getCommandExecutor().run(world);
+            world.updateNeighborComparators(blockPos, this);
         }
     }
 
     @Override
-    public int getTickRate(World var1) {
+    public int getTickRate(World world) {
         return 1;
     }
 
     @Override
-    public boolean use(World var1, BlockPos var2, BlockState var3, PlayerEntity var4, Direction var5, float var6, float var7, float var8) {
-        BlockEntity var9 = var1.getBlockEntity(var2);
-        return var9 instanceof CommandBlockBlockEntity ? ((CommandBlockBlockEntity)var9).getCommandExecutor().openScreen(var4) : false;
+    public boolean use(World world, BlockPos blockPos, BlockState blockState, PlayerEntity playerEntity, Direction direction, float f, float g, float h) {
+        BlockEntity blockEntity = world.getBlockEntity(blockPos);
+        return blockEntity instanceof CommandBlockBlockEntity ? ((CommandBlockBlockEntity)blockEntity).getCommandExecutor().openScreen(playerEntity) : false;
     }
 
     @Override
@@ -69,28 +69,28 @@ public class CommandBlock extends BlockWithBlockEntity {
     }
 
     @Override
-    public int getAnalogSignal(World var1, BlockPos var2) {
-        BlockEntity var3 = var1.getBlockEntity(var2);
-        return var3 instanceof CommandBlockBlockEntity ? ((CommandBlockBlockEntity)var3).getCommandExecutor().getSuccessCount() : 0;
+    public int getAnalogSignal(World world, BlockPos blockPos) {
+        BlockEntity blockEntity = world.getBlockEntity(blockPos);
+        return blockEntity instanceof CommandBlockBlockEntity ? ((CommandBlockBlockEntity)blockEntity).getCommandExecutor().getSuccessCount() : 0;
     }
 
     @Override
-    public void onPlaced(World var1, BlockPos var2, BlockState var3, LivingEntity var4, ItemStack var5) {
-        BlockEntity var6 = var1.getBlockEntity(var2);
-        if (var6 instanceof CommandBlockBlockEntity) {
-            CommandExecutor var7 = ((CommandBlockBlockEntity)var6).getCommandExecutor();
-            if (var5.hasCustomHoverName()) {
-                var7.setName(var5.getHoverName());
+    public void onPlaced(World world, BlockPos blockPos, BlockState blockState, LivingEntity livingEntity, ItemStack itemStack) {
+        BlockEntity blockEntity = world.getBlockEntity(blockPos);
+        if (blockEntity instanceof CommandBlockBlockEntity) {
+            CommandExecutor commandExecutor = ((CommandBlockBlockEntity)blockEntity).getCommandExecutor();
+            if (itemStack.hasCustomHoverName()) {
+                commandExecutor.setName(itemStack.getHoverName());
             }
 
-            if (!var1.isClient) {
-                var7.setTrackOutput(var1.getGameRules().getBoolean("sendCommandFeedback"));
+            if (!world.isClient) {
+                commandExecutor.setTrackOutput(world.getGameRules().getBoolean("sendCommandFeedback"));
             }
         }
     }
 
     @Override
-    public int getBaseDropCount(Random var1) {
+    public int getBaseDropCount(Random random) {
         return 0;
     }
 
@@ -100,18 +100,18 @@ public class CommandBlock extends BlockWithBlockEntity {
     }
 
     @Override
-    public BlockState getStateFromMetadata(int var1) {
-        return this.defaultState().set(TRIGGERED, (var1 & 1) > 0);
+    public BlockState getStateFromMetadata(int i) {
+        return this.defaultState().set(TRIGGERED, (i & 1) > 0);
     }
 
     @Override
-    public int getMetadataFromState(BlockState var1) {
-        byte var2 = 0;
-        if ((Boolean)var1.get(TRIGGERED)) {
-            var2 |= 1;
+    public int getMetadataFromState(BlockState blockState) {
+        int i = 0;
+        if (blockState.get(TRIGGERED)) {
+            i |= 1;
         }
 
-        return var2;
+        return i;
     }
 
     @Override
@@ -120,7 +120,7 @@ public class CommandBlock extends BlockWithBlockEntity {
     }
 
     @Override
-    public BlockState getPlacementState(World var1, BlockPos var2, Direction var3, float var4, float var5, float var6, int var7, LivingEntity var8) {
+    public BlockState getPlacementState(World world, BlockPos blockPos, Direction direction, float f, float g, float h, int i, LivingEntity livingEntity) {
         return this.defaultState().set(TRIGGERED, false);
     }
 }

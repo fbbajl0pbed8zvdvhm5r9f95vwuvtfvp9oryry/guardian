@@ -4,7 +4,6 @@ import com.google.common.collect.HashMultimap;
 import com.google.common.collect.Lists;
 import com.google.common.collect.Multimap;
 import java.text.DecimalFormat;
-import java.util.ArrayList;
 import java.util.List;
 import java.util.Random;
 import java.util.Map.Entry;
@@ -29,7 +28,6 @@ import net.minecraft.resource.Identifier;
 import net.minecraft.stat.Stats;
 import net.minecraft.text.Formatting;
 import net.minecraft.text.HoverEvent;
-import net.minecraft.text.HoverEvent__Action;
 import net.minecraft.text.LiteralText;
 import net.minecraft.text.Text;
 import net.minecraft.util.math.BlockPos;
@@ -49,106 +47,106 @@ public final class ItemStack {
     private Block cachedPlaceOnBlockOverride = null;
     private boolean cachedPlaceOnBlockOverrideResult = false;
 
-    public ItemStack(Block var1) {
-        this(var1, 1);
+    public ItemStack(Block block) {
+        this(block, 1);
     }
 
-    public ItemStack(Block var1, int var2) {
-        this(var1, var2, 0);
+    public ItemStack(Block block, int i) {
+        this(block, i, 0);
     }
 
-    public ItemStack(Block var1, int var2, int var3) {
-        this(Item.byBlock(var1), var2, var3);
+    public ItemStack(Block block, int i, int j) {
+        this(Item.byBlock(block), i, j);
     }
 
-    public ItemStack(Item var1) {
-        this(var1, 1);
+    public ItemStack(Item item) {
+        this(item, 1);
     }
 
-    public ItemStack(Item var1, int var2) {
-        this(var1, var2, 0);
+    public ItemStack(Item item, int i) {
+        this(item, i, 0);
     }
 
-    public ItemStack(Item var1, int var2, int var3) {
-        this.item = var1;
-        this.size = var2;
-        this.metadata = var3;
+    public ItemStack(Item item, int i, int j) {
+        this.item = item;
+        this.size = i;
+        this.metadata = j;
         if (this.metadata < 0) {
             this.metadata = 0;
         }
     }
 
-    public static ItemStack fromNbt(NbtCompound var0) {
-        ItemStack var1 = new ItemStack();
-        var1.readNbt(var0);
-        return var1.getItem() != null ? var1 : null;
+    public static ItemStack fromNbt(NbtCompound nbtCompound) {
+        ItemStack itemStack = new ItemStack();
+        itemStack.readNbt(nbtCompound);
+        return itemStack.getItem() != null ? itemStack : null;
     }
 
     private ItemStack() {
     }
 
-    public ItemStack split(int var1) {
-        ItemStack var2 = new ItemStack(this.item, var1, this.metadata);
+    public ItemStack split(int i) {
+        ItemStack itemStack = new ItemStack(this.item, i, this.metadata);
         if (this.nbt != null) {
-            var2.nbt = (NbtCompound)this.nbt.copy();
+            itemStack.nbt = (NbtCompound)this.nbt.copy();
         }
 
-        this.size -= var1;
-        return var2;
+        this.size -= i;
+        return itemStack;
     }
 
     public Item getItem() {
         return this.item;
     }
 
-    public boolean useOn(PlayerEntity var1, World var2, BlockPos var3, Direction var4, float var5, float var6, float var7) {
-        boolean var8 = this.getItem().useOn(this, var1, var2, var3, var4, var5, var6, var7);
-        if (var8) {
-            var1.incrementStat(Stats.ITEMS_USED[Item.getId(this.item)]);
+    public boolean useOn(PlayerEntity playerEntity, World world, BlockPos blockPos, Direction direction, float f, float g, float h) {
+        boolean bl = this.getItem().useOn(this, playerEntity, world, blockPos, direction, f, g, h);
+        if (bl) {
+            playerEntity.incrementStat(Stats.ITEMS_USED[Item.getId(this.item)]);
         }
 
-        return var8;
+        return bl;
     }
 
-    public float getMiningSpeed(Block var1) {
-        return this.getItem().getMiningSpeed(this, var1);
+    public float getMiningSpeed(Block block) {
+        return this.getItem().getMiningSpeed(this, block);
     }
 
-    public ItemStack startUsing(World var1, PlayerEntity var2) {
-        return this.getItem().startUsing(this, var1, var2);
+    public ItemStack startUsing(World world, PlayerEntity playerEntity) {
+        return this.getItem().startUsing(this, world, playerEntity);
     }
 
-    public ItemStack finishUsing(World var1, PlayerEntity var2) {
-        return this.getItem().finishUsing(this, var1, var2);
+    public ItemStack finishUsing(World world, PlayerEntity playerEntity) {
+        return this.getItem().finishUsing(this, world, playerEntity);
     }
 
-    public NbtCompound writeNbt(NbtCompound var1) {
-        Identifier var2 = (Identifier)Item.REGISTRY.getKey(this.item);
-        var1.putString("id", var2 == null ? "minecraft:air" : var2.toString());
-        var1.putByte("Count", (byte)this.size);
-        var1.putShort("Damage", (short)this.metadata);
+    public NbtCompound writeNbt(NbtCompound nbtCompound) {
+        Identifier identifier = Item.REGISTRY.getKey(this.item);
+        nbtCompound.putString("id", identifier == null ? "minecraft:air" : identifier.toString());
+        nbtCompound.putByte("Count", (byte)this.size);
+        nbtCompound.putShort("Damage", (short)this.metadata);
         if (this.nbt != null) {
-            var1.put("tag", this.nbt);
+            nbtCompound.put("tag", this.nbt);
         }
 
-        return var1;
+        return nbtCompound;
     }
 
-    public void readNbt(NbtCompound var1) {
-        if (var1.contains("id", 8)) {
-            this.item = Item.byKey(var1.getString("id"));
+    public void readNbt(NbtCompound nbtCompound) {
+        if (nbtCompound.contains("id", 8)) {
+            this.item = Item.byKey(nbtCompound.getString("id"));
         } else {
-            this.item = Item.byId(var1.getShort("id"));
+            this.item = Item.byId(nbtCompound.getShort("id"));
         }
 
-        this.size = var1.getByte("Count");
-        this.metadata = var1.getShort("Damage");
+        this.size = nbtCompound.getByte("Count");
+        this.metadata = nbtCompound.getShort("Damage");
         if (this.metadata < 0) {
             this.metadata = 0;
         }
 
-        if (var1.contains("tag", 10)) {
-            this.nbt = var1.getCompound("tag");
+        if (nbtCompound.contains("tag", 10)) {
+            this.nbt = nbtCompound.getCompound("tag");
             if (this.item != null) {
                 this.item.validateNbt(this.nbt);
             }
@@ -187,8 +185,8 @@ public final class ItemStack {
         return this.metadata;
     }
 
-    public void setDamage(int var1) {
-        this.metadata = var1;
+    public void setDamage(int i) {
+        this.metadata = i;
         if (this.metadata < 0) {
             this.metadata = 0;
         }
@@ -198,42 +196,42 @@ public final class ItemStack {
         return this.item.getMaxDamage();
     }
 
-    public boolean takeDamage(int var1, Random var2) {
+    public boolean takeDamage(int i, Random random) {
         if (!this.isDamageable()) {
             return false;
         }
 
-        if (var1 > 0) {
-            int var3 = EnchantmentHelper.getLevel(Enchantment.UNBREAKING.id, this);
-            int var4 = 0;
+        if (i > 0) {
+            int j = EnchantmentHelper.getLevel(Enchantment.UNBREAKING.id, this);
+            int k = 0;
 
-            for (int var5 = 0; var3 > 0 && var5 < var1; var5++) {
-                if (UnbreakingEnchantment.shouldReduceDamage(this, var3, var2)) {
-                    var4++;
+            for (int l = 0; j > 0 && l < i; l++) {
+                if (UnbreakingEnchantment.shouldReduceDamage(this, j, random)) {
+                    k++;
                 }
             }
 
-            var1 -= var4;
-            if (var1 <= 0) {
+            i -= k;
+            if (i <= 0) {
                 return false;
             }
         }
 
-        this.metadata += var1;
+        this.metadata += i;
         return this.metadata > this.getMaxDamage();
     }
 
-    public void takeDamageAndBreak(int var1, LivingEntity var2) {
-        if (!(var2 instanceof PlayerEntity) || !((PlayerEntity)var2).abilities.creativeMode) {
+    public void takeDamageAndBreak(int i, LivingEntity livingEntity) {
+        if (!(livingEntity instanceof PlayerEntity) || !((PlayerEntity)livingEntity).abilities.creativeMode) {
             if (this.isDamageable()) {
-                if (this.takeDamage(var1, var2.getRandom())) {
-                    var2.onBrokenItem(this);
+                if (this.takeDamage(i, livingEntity.getRandom())) {
+                    livingEntity.onBrokenItem(this);
                     this.size--;
-                    if (var2 instanceof PlayerEntity) {
-                        PlayerEntity var3 = (PlayerEntity)var2;
-                        var3.incrementStat(Stats.ITEMS_BROKEN[Item.getId(this.item)]);
+                    if (livingEntity instanceof PlayerEntity) {
+                        PlayerEntity playerEntity = (PlayerEntity)livingEntity;
+                        playerEntity.incrementStat(Stats.ITEMS_BROKEN[Item.getId(this.item)]);
                         if (this.size == 0 && this.getItem() instanceof BowItem) {
-                            var3.clearItemInHand();
+                            playerEntity.clearItemInHand();
                         }
                     }
 
@@ -247,85 +245,85 @@ public final class ItemStack {
         }
     }
 
-    public void attack(LivingEntity var1, PlayerEntity var2) {
-        boolean var3 = this.item.attack(this, var1, var2);
-        if (var3) {
-            var2.incrementStat(Stats.ITEMS_USED[Item.getId(this.item)]);
+    public void attack(LivingEntity livingEntity, PlayerEntity playerEntity) {
+        boolean bl = this.item.attack(this, livingEntity, playerEntity);
+        if (bl) {
+            playerEntity.incrementStat(Stats.ITEMS_USED[Item.getId(this.item)]);
         }
     }
 
-    public void mineBlock(World var1, Block var2, BlockPos var3, PlayerEntity var4) {
-        boolean var5 = this.item.mineBlock(this, var1, var2, var3, var4);
-        if (var5) {
-            var4.incrementStat(Stats.ITEMS_USED[Item.getId(this.item)]);
+    public void mineBlock(World world, Block block, BlockPos blockPos, PlayerEntity playerEntity) {
+        boolean bl = this.item.mineBlock(this, world, block, blockPos, playerEntity);
+        if (bl) {
+            playerEntity.incrementStat(Stats.ITEMS_USED[Item.getId(this.item)]);
         }
     }
 
-    public boolean canMineBlock(Block var1) {
-        return this.item.canMineBlock(var1);
+    public boolean canMineBlock(Block block) {
+        return this.item.canMineBlock(block);
     }
 
-    public boolean interact(PlayerEntity var1, LivingEntity var2) {
-        return this.item.interact(this, var1, var2);
+    public boolean interact(PlayerEntity playerEntity, LivingEntity livingEntity) {
+        return this.item.interact(this, playerEntity, livingEntity);
     }
 
     public ItemStack copy() {
-        ItemStack var1 = new ItemStack(this.item, this.size, this.metadata);
+        ItemStack itemStack = new ItemStack(this.item, this.size, this.metadata);
         if (this.nbt != null) {
-            var1.nbt = (NbtCompound)this.nbt.copy();
+            itemStack.nbt = (NbtCompound)this.nbt.copy();
         }
 
-        return var1;
+        return itemStack;
     }
 
-    public static boolean matchesNbt(ItemStack var0, ItemStack var1) {
-        if (var0 == null && var1 == null) {
+    public static boolean matchesNbt(ItemStack itemStack, ItemStack itemStack2) {
+        if (itemStack == null && itemStack2 == null) {
             return true;
-        } else if (var0 == null || var1 == null) {
+        } else if (itemStack == null || itemStack2 == null) {
             return false;
         } else {
-            return var0.nbt == null && var1.nbt != null ? false : var0.nbt == null || var0.nbt.equals(var1.nbt);
+            return itemStack.nbt == null && itemStack2.nbt != null ? false : itemStack.nbt == null || itemStack.nbt.equals(itemStack2.nbt);
         }
     }
 
-    public static boolean matches(ItemStack var0, ItemStack var1) {
-        if (var0 == null && var1 == null) {
-            return true;
-        } else {
-            return var0 != null && var1 != null ? var0.matches(var1) : false;
-        }
-    }
-
-    private boolean matches(ItemStack var1) {
-        if (this.size != var1.size) {
-            return false;
-        } else if (this.item != var1.item) {
-            return false;
-        } else if (this.metadata != var1.metadata) {
-            return false;
-        } else {
-            return this.nbt == null && var1.nbt != null ? false : this.nbt == null || this.nbt.equals(var1.nbt);
-        }
-    }
-
-    public static boolean matchesItem(ItemStack var0, ItemStack var1) {
-        if (var0 == null && var1 == null) {
+    public static boolean matches(ItemStack itemStack, ItemStack itemStack2) {
+        if (itemStack == null && itemStack2 == null) {
             return true;
         } else {
-            return var0 != null && var1 != null ? var0.matchesItem(var1) : false;
+            return itemStack != null && itemStack2 != null ? itemStack.matches(itemStack2) : false;
         }
     }
 
-    public boolean matchesItem(ItemStack var1) {
-        return var1 != null && this.item == var1.item && this.metadata == var1.metadata;
+    private boolean matches(ItemStack itemStack) {
+        if (this.size != itemStack.size) {
+            return false;
+        } else if (this.item != itemStack.item) {
+            return false;
+        } else if (this.metadata != itemStack.metadata) {
+            return false;
+        } else {
+            return this.nbt == null && itemStack.nbt != null ? false : this.nbt == null || this.nbt.equals(itemStack.nbt);
+        }
+    }
+
+    public static boolean matchesItem(ItemStack itemStack, ItemStack itemStack2) {
+        if (itemStack == null && itemStack2 == null) {
+            return true;
+        } else {
+            return itemStack != null && itemStack2 != null ? itemStack.matchesItem(itemStack2) : false;
+        }
+    }
+
+    public boolean matchesItem(ItemStack itemStack) {
+        return itemStack != null && this.item == itemStack.item && this.metadata == itemStack.metadata;
     }
 
     public String getTranslationKey() {
         return this.item.getTranslationKey(this);
     }
 
-    public static ItemStack copyOf(ItemStack var0) {
-        return var0 == null ? null : var0.copy();
+    public static ItemStack copyOf(ItemStack itemStack) {
+        return itemStack == null ? null : itemStack.copy();
     }
 
     @Override
@@ -333,22 +331,22 @@ public final class ItemStack {
         return this.size + "x" + this.item.getTranslationKey() + "@" + this.metadata;
     }
 
-    public void tick(World var1, Entity var2, int var3, boolean var4) {
+    public void tick(World world, Entity entity, int i, boolean bl) {
         if (this.popAnimationTime > 0) {
             this.popAnimationTime--;
         }
 
-        this.item.tick(this, var1, var2, var3, var4);
+        this.item.tick(this, world, entity, i, bl);
     }
 
-    public void onResult(World var1, PlayerEntity var2, int var3) {
-        var2.incrementStat(Stats.ITEMS_CRAFTED[Item.getId(this.item)], var3);
-        this.item.onResult(this, var1, var2);
+    public void onResult(World world, PlayerEntity playerEntity, int i) {
+        playerEntity.incrementStat(Stats.ITEMS_CRAFTED[Item.getId(this.item)], i);
+        this.item.onResult(this, world, playerEntity);
     }
 
     @Environment(EnvType.CLIENT)
-    public boolean isEqualForHoldAnimation(ItemStack var1) {
-        return this.matches(var1);
+    public boolean isEqualForHoldAnimation(ItemStack itemStack) {
+        return this.matches(itemStack);
     }
 
     public int getUseDuration() {
@@ -359,8 +357,8 @@ public final class ItemStack {
         return this.getItem().getUseAction(this);
     }
 
-    public void stopUsing(World var1, PlayerEntity var2, int var3) {
-        this.getItem().stopUsing(this, var1, var2, var3);
+    public void stopUsing(World world, PlayerEntity playerEntity, int i) {
+        this.getItem().stopUsing(this, world, playerEntity, i);
     }
 
     public boolean hasNbt() {
@@ -371,13 +369,13 @@ public final class ItemStack {
         return this.nbt;
     }
 
-    public NbtCompound getNbt(String var1, boolean var2) {
-        if (this.nbt != null && this.nbt.contains(var1, 10)) {
-            return this.nbt.getCompound(var1);
-        } else if (var2) {
-            NbtCompound var3 = new NbtCompound();
-            this.addToNbt(var1, var3);
-            return var3;
+    public NbtCompound getNbt(String string, boolean bl) {
+        if (this.nbt != null && this.nbt.contains(string, 10)) {
+            return this.nbt.getCompound(string);
+        } else if (bl) {
+            NbtCompound nbtCompound = new NbtCompound();
+            this.addToNbt(string, nbtCompound);
+            return nbtCompound;
         } else {
             return null;
         }
@@ -387,23 +385,23 @@ public final class ItemStack {
         return this.nbt == null ? null : this.nbt.getList("ench", 10);
     }
 
-    public void setNbt(NbtCompound var1) {
-        this.nbt = var1;
+    public void setNbt(NbtCompound nbtCompound) {
+        this.nbt = nbtCompound;
     }
 
     public String getHoverName() {
-        String var1 = this.getItem().getName(this);
+        String string = this.getItem().getName(this);
         if (this.nbt != null && this.nbt.contains("display", 10)) {
-            NbtCompound var2 = this.nbt.getCompound("display");
-            if (var2.contains("Name", 8)) {
-                var1 = var2.getString("Name");
+            NbtCompound nbtCompound = this.nbt.getCompound("display");
+            if (nbtCompound.contains("Name", 8)) {
+                string = nbtCompound.getString("Name");
             }
         }
 
-        return var1;
+        return string;
     }
 
-    public ItemStack setHoverName(String var1) {
+    public ItemStack setHoverName(String string) {
         if (this.nbt == null) {
             this.nbt = new NbtCompound();
         }
@@ -412,16 +410,16 @@ public final class ItemStack {
             this.nbt.put("display", new NbtCompound());
         }
 
-        this.nbt.getCompound("display").putString("Name", var1);
+        this.nbt.getCompound("display").putString("Name", string);
         return this;
     }
 
     public void resetHoverName() {
         if (this.nbt != null) {
             if (this.nbt.contains("display", 10)) {
-                NbtCompound var1 = this.nbt.getCompound("display");
-                var1.remove("Name");
-                if (var1.isEmpty()) {
+                NbtCompound nbtCompound = this.nbt.getCompound("display");
+                nbtCompound.remove("Name");
+                if (nbtCompound.isEmpty()) {
                     this.nbt.remove("display");
                     if (this.nbt.isEmpty()) {
                         this.setNbt(null);
@@ -440,167 +438,167 @@ public final class ItemStack {
     }
 
     @Environment(EnvType.CLIENT)
-    public List getTooltip(PlayerEntity var1, boolean var2) {
-        ArrayList var3 = Lists.newArrayList();
-        String var4 = this.getHoverName();
+    public List<String> getTooltip(PlayerEntity playerEntity, boolean bl) {
+        List<String> list = Lists.newArrayList();
+        String string = this.getHoverName();
         if (this.hasCustomHoverName()) {
-            var4 = Formatting.ITALIC + var4;
+            string = Formatting.ITALIC + string;
         }
 
-        var4 = var4 + Formatting.RESET;
-        if (var2) {
-            String var5 = "";
-            if (var4.length() > 0) {
-                var4 = var4 + " (";
-                var5 = ")";
+        string = string + Formatting.RESET;
+        if (bl) {
+            String string2 = "";
+            if (string.length() > 0) {
+                string = string + " (";
+                string2 = ")";
             }
 
-            int var6 = Item.getId(this.item);
+            int i = Item.getId(this.item);
             if (this.hasCustomData()) {
-                var4 = var4 + String.format("#%04d/%d%s", var6, this.metadata, var5);
+                string = string + String.format("#%04d/%d%s", i, this.metadata, string2);
             } else {
-                var4 = var4 + String.format("#%04d%s", var6, var5);
+                string = string + String.format("#%04d%s", i, string2);
             }
         } else if (!this.hasCustomHoverName() && this.item == Items.FILLED_MAP) {
-            var4 = var4 + " #" + this.metadata;
+            string = string + " #" + this.metadata;
         }
 
-        var3.add(var4);
-        int var15 = 0;
+        list.add(string);
+        int j = 0;
         if (this.hasNbt() && this.nbt.contains("HideFlags", 99)) {
-            var15 = this.nbt.getInt("HideFlags");
+            j = this.nbt.getInt("HideFlags");
         }
 
-        if ((var15 & 32) == 0) {
-            this.item.addHoverText(this, var1, var3, var2);
+        if ((j & 32) == 0) {
+            this.item.addHoverText(this, playerEntity, list, bl);
         }
 
         if (this.hasNbt()) {
-            if ((var15 & 1) == 0) {
-                NbtList var16 = this.getEnchantments();
-                if (var16 != null) {
-                    for (int var7 = 0; var7 < var16.size(); var7++) {
-                        short var8 = var16.getCompound(var7).getShort("id");
-                        short var9 = var16.getCompound(var7).getShort("lvl");
-                        if (Enchantment.byId(var8) != null) {
-                            var3.add(Enchantment.byId(var8).getName(var9));
+            if ((j & 1) == 0) {
+                NbtList nbtList = this.getEnchantments();
+                if (nbtList != null) {
+                    for (int k = 0; k < nbtList.size(); k++) {
+                        int l = nbtList.getCompound(k).getShort("id");
+                        int m = nbtList.getCompound(k).getShort("lvl");
+                        if (Enchantment.byId(l) != null) {
+                            list.add(Enchantment.byId(l).getName(m));
                         }
                     }
                 }
             }
 
             if (this.nbt.contains("display", 10)) {
-                NbtCompound var17 = this.nbt.getCompound("display");
-                if (var17.contains("color", 3)) {
-                    if (var2) {
-                        var3.add("Color: #" + Integer.toHexString(var17.getInt("color")).toUpperCase());
+                NbtCompound nbtCompound = this.nbt.getCompound("display");
+                if (nbtCompound.contains("color", 3)) {
+                    if (bl) {
+                        list.add("Color: #" + Integer.toHexString(nbtCompound.getInt("color")).toUpperCase());
                     } else {
-                        var3.add(Formatting.ITALIC + I18n.translate("item.dyed"));
+                        list.add(Formatting.ITALIC + I18n.translate("item.dyed"));
                     }
                 }
 
-                if (var17.getType("Lore") == 9) {
-                    NbtList var19 = var17.getList("Lore", 8);
-                    if (var19.size() > 0) {
-                        for (int var23 = 0; var23 < var19.size(); var23++) {
-                            var3.add(Formatting.DARK_PURPLE + "" + Formatting.ITALIC + var19.getString(var23));
+                if (nbtCompound.getType("Lore") == 9) {
+                    NbtList nbtList2 = nbtCompound.getList("Lore", 8);
+                    if (nbtList2.size() > 0) {
+                        for (int n = 0; n < nbtList2.size(); n++) {
+                            list.add(Formatting.DARK_PURPLE + "" + Formatting.ITALIC + nbtList2.getString(n));
                         }
                     }
                 }
             }
         }
 
-        Multimap var18 = this.getAttributeModifiers();
-        if (!var18.isEmpty() && (var15 & 2) == 0) {
-            var3.add("");
+        Multimap<String, AttributeModifier> multimap = this.getAttributeModifiers();
+        if (!multimap.isEmpty() && (j & 2) == 0) {
+            list.add("");
 
-            for (Entry var24 : var18.entries()) {
-                AttributeModifier var27 = (AttributeModifier)var24.getValue();
-                double var10 = var27.get();
-                if (var27.getId() == Item.ATTACK_DAMAGE_MODIFIER_UUID) {
-                    var10 += EnchantmentHelper.modifyDamage(this, MobType.UNDEFINED);
+            for (Entry<String, AttributeModifier> entry : multimap.entries()) {
+                AttributeModifier attributeModifier = entry.getValue();
+                double d = attributeModifier.get();
+                if (attributeModifier.getId() == Item.ATTACK_DAMAGE_MODIFIER_UUID) {
+                    d += EnchantmentHelper.modifyDamage(this, MobType.UNDEFINED);
                 }
 
-                double var12;
-                if (var27.getOperation() != 1 && var27.getOperation() != 2) {
-                    var12 = var10;
+                double f;
+                if (attributeModifier.getOperation() != 1 && attributeModifier.getOperation() != 2) {
+                    f = d;
                 } else {
-                    var12 = var10 * 100.0;
+                    f = d * 100.0;
                 }
 
-                if (var10 > 0.0) {
-                    var3.add(
+                if (d > 0.0) {
+                    list.add(
                         Formatting.BLUE
                             + I18n.translate(
-                                "attribute.modifier.plus." + var27.getOperation(),
-                                MODIFIER_FORMAT.format(var12),
-                                I18n.translate("attribute.name." + (String)var24.getKey())
+                                "attribute.modifier.plus." + attributeModifier.getOperation(),
+                                MODIFIER_FORMAT.format(f),
+                                I18n.translate("attribute.name." + entry.getKey())
                             )
                     );
-                } else if (var10 < 0.0) {
-                    var12 *= -1.0;
-                    var3.add(
+                } else if (d < 0.0) {
+                    f *= -1.0;
+                    list.add(
                         Formatting.RED
                             + I18n.translate(
-                                "attribute.modifier.take." + var27.getOperation(),
-                                MODIFIER_FORMAT.format(var12),
-                                I18n.translate("attribute.name." + (String)var24.getKey())
+                                "attribute.modifier.take." + attributeModifier.getOperation(),
+                                MODIFIER_FORMAT.format(f),
+                                I18n.translate("attribute.name." + entry.getKey())
                             )
                     );
                 }
             }
         }
 
-        if (this.hasNbt() && this.getNbt().getBoolean("Unbreakable") && (var15 & 4) == 0) {
-            var3.add(Formatting.BLUE + I18n.translate("item.unbreakable"));
+        if (this.hasNbt() && this.getNbt().getBoolean("Unbreakable") && (j & 4) == 0) {
+            list.add(Formatting.BLUE + I18n.translate("item.unbreakable"));
         }
 
-        if (this.hasNbt() && this.nbt.contains("CanDestroy", 9) && (var15 & 8) == 0) {
-            NbtList var21 = this.nbt.getList("CanDestroy", 8);
-            if (var21.size() > 0) {
-                var3.add("");
-                var3.add(Formatting.GRAY + I18n.translate("item.canBreak"));
+        if (this.hasNbt() && this.nbt.contains("CanDestroy", 9) && (j & 8) == 0) {
+            NbtList nbtList3 = this.nbt.getList("CanDestroy", 8);
+            if (nbtList3.size() > 0) {
+                list.add("");
+                list.add(Formatting.GRAY + I18n.translate("item.canBreak"));
 
-                for (int var25 = 0; var25 < var21.size(); var25++) {
-                    Block var28 = Block.byKey(var21.getString(var25));
-                    if (var28 != null) {
-                        var3.add(Formatting.DARK_GRAY + var28.getName());
+                for (int o = 0; o < nbtList3.size(); o++) {
+                    Block block = Block.byKey(nbtList3.getString(o));
+                    if (block != null) {
+                        list.add(Formatting.DARK_GRAY + block.getName());
                     } else {
-                        var3.add(Formatting.DARK_GRAY + "missingno");
+                        list.add(Formatting.DARK_GRAY + "missingno");
                     }
                 }
             }
         }
 
-        if (this.hasNbt() && this.nbt.contains("CanPlaceOn", 9) && (var15 & 16) == 0) {
-            NbtList var22 = this.nbt.getList("CanPlaceOn", 8);
-            if (var22.size() > 0) {
-                var3.add("");
-                var3.add(Formatting.GRAY + I18n.translate("item.canPlace"));
+        if (this.hasNbt() && this.nbt.contains("CanPlaceOn", 9) && (j & 16) == 0) {
+            NbtList nbtList4 = this.nbt.getList("CanPlaceOn", 8);
+            if (nbtList4.size() > 0) {
+                list.add("");
+                list.add(Formatting.GRAY + I18n.translate("item.canPlace"));
 
-                for (int var26 = 0; var26 < var22.size(); var26++) {
-                    Block var29 = Block.byKey(var22.getString(var26));
-                    if (var29 != null) {
-                        var3.add(Formatting.DARK_GRAY + var29.getName());
+                for (int p = 0; p < nbtList4.size(); p++) {
+                    Block block2 = Block.byKey(nbtList4.getString(p));
+                    if (block2 != null) {
+                        list.add(Formatting.DARK_GRAY + block2.getName());
                     } else {
-                        var3.add(Formatting.DARK_GRAY + "missingno");
+                        list.add(Formatting.DARK_GRAY + "missingno");
                     }
                 }
             }
         }
 
-        if (var2) {
+        if (bl) {
             if (this.isDamaged()) {
-                var3.add("Durability: " + (this.getMaxDamage() - this.getDamage()) + " / " + this.getMaxDamage());
+                list.add("Durability: " + (this.getMaxDamage() - this.getDamage()) + " / " + this.getMaxDamage());
             }
 
-            var3.add(Formatting.DARK_GRAY + ((Identifier)Item.REGISTRY.getKey(this.item)).toString());
+            list.add(Formatting.DARK_GRAY + Item.REGISTRY.getKey(this.item).toString());
             if (this.hasNbt()) {
-                var3.add(Formatting.DARK_GRAY + "NBT: " + this.getNbt().getKeys().size() + " tag(s)");
+                list.add(Formatting.DARK_GRAY + "NBT: " + this.getNbt().getKeys().size() + " tag(s)");
             }
         }
 
-        return var3;
+        return list;
     }
 
     @Environment(EnvType.CLIENT)
@@ -616,7 +614,7 @@ public final class ItemStack {
         return !this.getItem().isEnchantable(this) ? false : !this.hasEnchantments();
     }
 
-    public void addEnchantment(Enchantment var1, int var2) {
+    public void addEnchantment(Enchantment enchantment, int i) {
         if (this.nbt == null) {
             this.setNbt(new NbtCompound());
         }
@@ -625,23 +623,23 @@ public final class ItemStack {
             this.nbt.put("ench", new NbtList());
         }
 
-        NbtList var3 = this.nbt.getList("ench", 10);
-        NbtCompound var4 = new NbtCompound();
-        var4.putShort("id", (short)var1.id);
-        var4.putShort("lvl", (byte)var2);
-        var3.addElement(var4);
+        NbtList nbtList = this.nbt.getList("ench", 10);
+        NbtCompound nbtCompound = new NbtCompound();
+        nbtCompound.putShort("id", (short)enchantment.id);
+        nbtCompound.putShort("lvl", (byte)i);
+        nbtList.addElement(nbtCompound);
     }
 
     public boolean hasEnchantments() {
         return this.nbt != null && this.nbt.contains("ench", 9);
     }
 
-    public void addToNbt(String var1, NbtElement var2) {
+    public void addToNbt(String string, NbtElement nbtElement) {
         if (this.nbt == null) {
             this.setNbt(new NbtCompound());
         }
 
-        this.nbt.put(var1, var2);
+        this.nbt.put(string, nbtElement);
     }
 
     public boolean canUseOnBlockInAdventureMode() {
@@ -652,8 +650,8 @@ public final class ItemStack {
         return this.itemFrame != null;
     }
 
-    public void setItemFrame(ItemFrameEntity var1) {
-        this.itemFrame = var1;
+    public void setItemFrame(ItemFrameEntity itemFrameEntity) {
+        this.itemFrame = itemFrameEntity;
     }
 
     public ItemFrameEntity getItemFrame() {
@@ -664,67 +662,69 @@ public final class ItemStack {
         return this.hasNbt() && this.nbt.contains("RepairCost", 3) ? this.nbt.getInt("RepairCost") : 0;
     }
 
-    public void setRepairCost(int var1) {
+    public void setRepairCost(int i) {
         if (!this.hasNbt()) {
             this.nbt = new NbtCompound();
         }
 
-        this.nbt.putInt("RepairCost", var1);
+        this.nbt.putInt("RepairCost", i);
     }
 
-    public Multimap getAttributeModifiers() {
-        Multimap var1;
+    public Multimap<String, AttributeModifier> getAttributeModifiers() {
+        Multimap<String, AttributeModifier> multimap;
         if (this.hasNbt() && this.nbt.contains("AttributeModifiers", 9)) {
-            var1 = HashMultimap.create();
-            NbtList var2 = this.nbt.getList("AttributeModifiers", 10);
+            multimap = HashMultimap.create();
+            NbtList nbtList = this.nbt.getList("AttributeModifiers", 10);
 
-            for (int var3 = 0; var3 < var2.size(); var3++) {
-                NbtCompound var4 = var2.getCompound(var3);
-                AttributeModifier var5 = EntityAttributes.fromNbt(var4);
-                if (var5 != null && var5.getId().getLeastSignificantBits() != 0L && var5.getId().getMostSignificantBits() != 0L) {
-                    var1.put(var4.getString("AttributeName"), var5);
+            for (int i = 0; i < nbtList.size(); i++) {
+                NbtCompound nbtCompound = nbtList.getCompound(i);
+                AttributeModifier attributeModifier = EntityAttributes.fromNbt(nbtCompound);
+                if (attributeModifier != null
+                    && attributeModifier.getId().getLeastSignificantBits() != 0L
+                    && attributeModifier.getId().getMostSignificantBits() != 0L) {
+                    multimap.put(nbtCompound.getString("AttributeName"), attributeModifier);
                 }
             }
         } else {
-            var1 = this.getItem().getDefaultAttributeModifiers();
+            multimap = this.getItem().getDefaultAttributeModifiers();
         }
 
-        return var1;
+        return multimap;
     }
 
-    public void setItem(Item var1) {
-        this.item = var1;
+    public void setItem(Item item) {
+        this.item = item;
     }
 
     public Text getDisplayName() {
-        LiteralText var1 = new LiteralText(this.getHoverName());
+        LiteralText literalText = new LiteralText(this.getHoverName());
         if (this.hasCustomHoverName()) {
-            var1.getStyle().setItalic(true);
+            literalText.getStyle().setItalic(true);
         }
 
-        Text var2 = new LiteralText("[").append(var1).append("]");
+        Text text = new LiteralText("[").append(literalText).append("]");
         if (this.item != null) {
-            NbtCompound var3 = new NbtCompound();
-            this.writeNbt(var3);
-            var2.getStyle().setHoverEvent(new HoverEvent(HoverEvent__Action.SHOW_ITEM, new LiteralText(var3.toString())));
-            var2.getStyle().setColor(this.getRarity().formatting);
+            NbtCompound nbtCompound = new NbtCompound();
+            this.writeNbt(nbtCompound);
+            text.getStyle().setHoverEvent(new HoverEvent(HoverEvent.Action.SHOW_ITEM, new LiteralText(nbtCompound.toString())));
+            text.getStyle().setColor(this.getRarity().formatting);
         }
 
-        return var2;
+        return text;
     }
 
-    public boolean hasMineBlockOverride(Block var1) {
-        if (var1 == this.cachedMineBlockOverride) {
+    public boolean hasMineBlockOverride(Block block) {
+        if (block == this.cachedMineBlockOverride) {
             return this.cachedMineBlockOverrideResult;
         }
 
-        this.cachedMineBlockOverride = var1;
+        this.cachedMineBlockOverride = block;
         if (this.hasNbt() && this.nbt.contains("CanDestroy", 9)) {
-            NbtList var2 = this.nbt.getList("CanDestroy", 8);
+            NbtList nbtList = this.nbt.getList("CanDestroy", 8);
 
-            for (int var3 = 0; var3 < var2.size(); var3++) {
-                Block var4 = Block.byKey(var2.getString(var3));
-                if (var4 == var1) {
+            for (int i = 0; i < nbtList.size(); i++) {
+                Block block2 = Block.byKey(nbtList.getString(i));
+                if (block2 == block) {
                     this.cachedMineBlockOverrideResult = true;
                     return true;
                 }
@@ -735,18 +735,18 @@ public final class ItemStack {
         return false;
     }
 
-    public boolean hasPlaceOnBlockOverride(Block var1) {
-        if (var1 == this.cachedPlaceOnBlockOverride) {
+    public boolean hasPlaceOnBlockOverride(Block block) {
+        if (block == this.cachedPlaceOnBlockOverride) {
             return this.cachedPlaceOnBlockOverrideResult;
         }
 
-        this.cachedPlaceOnBlockOverride = var1;
+        this.cachedPlaceOnBlockOverride = block;
         if (this.hasNbt() && this.nbt.contains("CanPlaceOn", 9)) {
-            NbtList var2 = this.nbt.getList("CanPlaceOn", 8);
+            NbtList nbtList = this.nbt.getList("CanPlaceOn", 8);
 
-            for (int var3 = 0; var3 < var2.size(); var3++) {
-                Block var4 = Block.byKey(var2.getString(var3));
-                if (var4 == var1) {
+            for (int i = 0; i < nbtList.size(); i++) {
+                Block block2 = Block.byKey(nbtList.getString(i));
+                if (block2 == block) {
                     this.cachedPlaceOnBlockOverrideResult = true;
                     return true;
                 }

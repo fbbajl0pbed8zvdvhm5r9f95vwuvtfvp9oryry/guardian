@@ -1,5 +1,6 @@
 package net.minecraft.network.packet.s2c.play;
 
+import java.io.IOException;
 import net.fabricmc.api.EnvType;
 import net.fabricmc.api.Environment;
 import net.minecraft.client.network.handler.ClientPlayPacketHandler;
@@ -7,7 +8,7 @@ import net.minecraft.entity.living.player.PlayerAbilities;
 import net.minecraft.network.PacketByteBuf;
 import net.minecraft.network.packet.Packet;
 
-public class PlayerAbilitiesS2CPacket implements Packet {
+public class PlayerAbilitiesS2CPacket implements Packet<ClientPlayPacketHandler> {
     private boolean invulnerable;
     private boolean flying;
     private boolean allowFlying;
@@ -18,84 +19,84 @@ public class PlayerAbilitiesS2CPacket implements Packet {
     public PlayerAbilitiesS2CPacket() {
     }
 
-    public PlayerAbilitiesS2CPacket(PlayerAbilities var1) {
-        this.setInvulnerable(var1.invulnerable);
-        this.setFlying(var1.flying);
-        this.setAllowFlying(var1.canFly);
-        this.setCreativeMode(var1.creativeMode);
-        this.setFlySpeed(var1.getFlySpeed());
-        this.setWalkSpeed(var1.getWalkSpeed());
+    public PlayerAbilitiesS2CPacket(PlayerAbilities playerAbilities) {
+        this.setInvulnerable(playerAbilities.invulnerable);
+        this.setFlying(playerAbilities.flying);
+        this.setAllowFlying(playerAbilities.canFly);
+        this.setCreativeMode(playerAbilities.creativeMode);
+        this.setFlySpeed(playerAbilities.getFlySpeed());
+        this.setWalkSpeed(playerAbilities.getWalkSpeed());
     }
 
     @Override
-    public void read(PacketByteBuf var1) {
-        byte var2 = var1.readByte();
-        this.setInvulnerable((var2 & 1) > 0);
-        this.setFlying((var2 & 2) > 0);
-        this.setAllowFlying((var2 & 4) > 0);
-        this.setCreativeMode((var2 & 8) > 0);
-        this.setFlySpeed(var1.readFloat());
-        this.setWalkSpeed(var1.readFloat());
+    public void read(PacketByteBuf packetByteBuf) throws IOException {
+        byte b = packetByteBuf.readByte();
+        this.setInvulnerable((b & 1) > 0);
+        this.setFlying((b & 2) > 0);
+        this.setAllowFlying((b & 4) > 0);
+        this.setCreativeMode((b & 8) > 0);
+        this.setFlySpeed(packetByteBuf.readFloat());
+        this.setWalkSpeed(packetByteBuf.readFloat());
     }
 
     @Override
-    public void write(PacketByteBuf var1) {
-        byte var2 = 0;
+    public void write(PacketByteBuf packetByteBuf) throws IOException {
+        byte b = 0;
         if (this.isInvulnerable()) {
-            var2 = (byte)(var2 | 1);
+            b = (byte)(b | 1);
         }
 
         if (this.isFlying()) {
-            var2 = (byte)(var2 | 2);
+            b = (byte)(b | 2);
         }
 
         if (this.allowsFlying()) {
-            var2 = (byte)(var2 | 4);
+            b = (byte)(b | 4);
         }
 
         if (this.isCreativeMode()) {
-            var2 = (byte)(var2 | 8);
+            b = (byte)(b | 8);
         }
 
-        var1.writeByte(var2);
-        var1.writeFloat(this.flySpeed);
-        var1.writeFloat(this.walkSpeed);
+        packetByteBuf.writeByte(b);
+        packetByteBuf.writeFloat(this.flySpeed);
+        packetByteBuf.writeFloat(this.walkSpeed);
     }
 
-    public void handle(ClientPlayPacketHandler var1) {
-        var1.handlePlayerAbilities(this);
+    public void handle(ClientPlayPacketHandler clientPlayPacketHandler) {
+        clientPlayPacketHandler.handlePlayerAbilities(this);
     }
 
     public boolean isInvulnerable() {
         return this.invulnerable;
     }
 
-    public void setInvulnerable(boolean var1) {
-        this.invulnerable = var1;
+    public void setInvulnerable(boolean bl) {
+        this.invulnerable = bl;
     }
 
     public boolean isFlying() {
         return this.flying;
     }
 
-    public void setFlying(boolean var1) {
-        this.flying = var1;
+    public void setFlying(boolean bl) {
+        this.flying = bl;
     }
 
     public boolean allowsFlying() {
         return this.allowFlying;
     }
 
-    public void setAllowFlying(boolean var1) {
-        this.allowFlying = var1;
+    public void setAllowFlying(boolean bl) {
+        this.allowFlying = bl;
     }
 
     public boolean isCreativeMode() {
         return this.creativeMode;
     }
 
-    public void setCreativeMode(boolean var1) {
-        this.creativeMode = var1;
+    public void setCreativeMode(boolean bl) {
+        this.creativeMode = bl;
     }
 
     @Environment(EnvType.CLIENT)
@@ -103,12 +104,12 @@ public class PlayerAbilitiesS2CPacket implements Packet {
         return this.flySpeed;
     }
 
-    public void setFlySpeed(float var1) {
-        this.flySpeed = var1;
+    public void setFlySpeed(float f) {
+        this.flySpeed = f;
     }
 
-    public void setWalkSpeed(float var1) {
-        this.walkSpeed = var1;
+    public void setWalkSpeed(float f) {
+        this.walkSpeed = f;
     }
 
     @Environment(EnvType.CLIENT)

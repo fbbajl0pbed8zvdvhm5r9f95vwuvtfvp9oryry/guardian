@@ -9,44 +9,44 @@ import net.minecraft.entity.living.player.PlayerEntity;
 import net.minecraft.world.World;
 
 public class GoldenAppleItem extends FoodItem {
-    public GoldenAppleItem(int var1, float var2, boolean var3) {
-        super(var1, var2, var3);
+    public GoldenAppleItem(int i, float f, boolean bl) {
+        super(i, f, bl);
         this.setHasCustomData(true);
     }
 
     @Environment(EnvType.CLIENT)
     @Override
-    public boolean hasEnchantmentGlint(ItemStack var1) {
-        return var1.getMetadata() > 0;
+    public boolean hasEnchantmentGlint(ItemStack itemStack) {
+        return itemStack.getMetadata() > 0;
     }
 
     @Override
-    public Rarity getRarity(ItemStack var1) {
-        return var1.getMetadata() == 0 ? Rarity.RARE : Rarity.EPIC;
+    public Rarity getRarity(ItemStack itemStack) {
+        return itemStack.getMetadata() == 0 ? Rarity.RARE : Rarity.EPIC;
     }
 
     @Override
-    protected void addEatEffects(ItemStack var1, World var2, PlayerEntity var3) {
-        if (!var2.isClient) {
-            var3.addStatusEffect(new StatusEffectInstance(StatusEffect.ABSORPTION.id, 2400, 0));
+    protected void addEatEffects(ItemStack itemStack, World world, PlayerEntity playerEntity) {
+        if (!world.isClient) {
+            playerEntity.addStatusEffect(new StatusEffectInstance(StatusEffect.ABSORPTION.id, 2400, 0));
         }
 
-        if (var1.getMetadata() > 0) {
-            if (!var2.isClient) {
-                var3.addStatusEffect(new StatusEffectInstance(StatusEffect.REGENERATION.id, 600, 4));
-                var3.addStatusEffect(new StatusEffectInstance(StatusEffect.RESISTANCE.id, 6000, 0));
-                var3.addStatusEffect(new StatusEffectInstance(StatusEffect.FIRE_RESISTANCE.id, 6000, 0));
+        if (itemStack.getMetadata() > 0) {
+            if (!world.isClient) {
+                playerEntity.addStatusEffect(new StatusEffectInstance(StatusEffect.REGENERATION.id, 600, 4));
+                playerEntity.addStatusEffect(new StatusEffectInstance(StatusEffect.RESISTANCE.id, 6000, 0));
+                playerEntity.addStatusEffect(new StatusEffectInstance(StatusEffect.FIRE_RESISTANCE.id, 6000, 0));
             }
         } else {
-            super.addEatEffects(var1, var2, var3);
+            super.addEatEffects(itemStack, world, playerEntity);
         }
     }
 
     @Environment(EnvType.CLIENT)
     @Override
-    public void addToCreativeMenu(Item var1, CreativeModeTab var2, List var3) {
-        var3.add(new ItemStack(var1, 1, 0));
-        var3.add(new ItemStack(var1, 1, 1));
+    public void addToCreativeMenu(Item item, CreativeModeTab creativeModeTab, List<ItemStack> list) {
+        list.add(new ItemStack(item, 1, 0));
+        list.add(new ItemStack(item, 1, 1));
     }
 }
 

@@ -1,5 +1,6 @@
 package net.minecraft.block;
 
+import com.google.common.base.Predicate;
 import java.util.List;
 import net.fabricmc.api.EnvType;
 import net.fabricmc.api.Environment;
@@ -12,81 +13,87 @@ import net.minecraft.item.Item;
 import net.minecraft.item.ItemStack;
 
 public class LogBlock extends AbstractLogBlock {
-    public static final EnumProperty VARIANT = EnumProperty.of("variant", PlanksBlock__Variant.class, new LogBlock__5155891());
+    public static final EnumProperty<PlanksBlock.Variant> VARIANT = EnumProperty.of(
+        "variant", PlanksBlock.Variant.class, new Predicate<PlanksBlock.Variant>() {
+            public boolean apply(PlanksBlock.Variant variant) {
+                return variant.getId() < 4;
+            }
+        }
+    );
 
     public LogBlock() {
-        this.setDefaultState(this.stateDefinition.any().set(VARIANT, PlanksBlock__Variant.OAK).set(LOG_AXIS, AbstractLogBlock__LogAxis.Y));
+        this.setDefaultState(this.stateDefinition.any().set(VARIANT, PlanksBlock.Variant.OAK).set(LOG_AXIS, AbstractLogBlock.LogAxis.Y));
     }
 
     @Override
-    public MapColor getMapColor(BlockState var1) {
-        PlanksBlock__Variant var2 = (PlanksBlock__Variant)var1.get(VARIANT);
-        switch ((AbstractLogBlock__LogAxis)var1.get(LOG_AXIS)) {
+    public MapColor getMapColor(BlockState blockState) {
+        PlanksBlock.Variant variant = blockState.get(VARIANT);
+        switch ((AbstractLogBlock.LogAxis)blockState.get(LOG_AXIS)) {
             case X:
             case Z:
             case NONE:
             default:
-                switch (var2) {
+                switch (variant) {
                     case OAK:
                     default:
-                        return PlanksBlock__Variant.SPRUCE.getColor();
+                        return PlanksBlock.Variant.SPRUCE.getColor();
                     case SPRUCE:
-                        return PlanksBlock__Variant.DARK_OAK.getColor();
+                        return PlanksBlock.Variant.DARK_OAK.getColor();
                     case BIRCH:
                         return MapColor.QUARTZ;
                     case JUNGLE:
-                        return PlanksBlock__Variant.SPRUCE.getColor();
+                        return PlanksBlock.Variant.SPRUCE.getColor();
                 }
             case Y:
-                return var2.getColor();
+                return variant.getColor();
         }
     }
 
     @Environment(EnvType.CLIENT)
     @Override
-    public void addToCreativeMenu(Item var1, CreativeModeTab var2, List var3) {
-        var3.add(new ItemStack(var1, 1, PlanksBlock__Variant.OAK.getId()));
-        var3.add(new ItemStack(var1, 1, PlanksBlock__Variant.SPRUCE.getId()));
-        var3.add(new ItemStack(var1, 1, PlanksBlock__Variant.BIRCH.getId()));
-        var3.add(new ItemStack(var1, 1, PlanksBlock__Variant.JUNGLE.getId()));
+    public void addToCreativeMenu(Item item, CreativeModeTab creativeModeTab, List<ItemStack> list) {
+        list.add(new ItemStack(item, 1, PlanksBlock.Variant.OAK.getId()));
+        list.add(new ItemStack(item, 1, PlanksBlock.Variant.SPRUCE.getId()));
+        list.add(new ItemStack(item, 1, PlanksBlock.Variant.BIRCH.getId()));
+        list.add(new ItemStack(item, 1, PlanksBlock.Variant.JUNGLE.getId()));
     }
 
     @Override
-    public BlockState getStateFromMetadata(int var1) {
-        BlockState var2 = this.defaultState().set(VARIANT, PlanksBlock__Variant.byId((var1 & 3) % 4));
-        switch (var1 & 12) {
+    public BlockState getStateFromMetadata(int i) {
+        BlockState blockState = this.defaultState().set(VARIANT, PlanksBlock.Variant.byId((i & 3) % 4));
+        switch (i & 12) {
             case 0:
-                var2 = var2.set(LOG_AXIS, AbstractLogBlock__LogAxis.Y);
+                blockState = blockState.set(LOG_AXIS, AbstractLogBlock.LogAxis.Y);
                 break;
             case 4:
-                var2 = var2.set(LOG_AXIS, AbstractLogBlock__LogAxis.X);
+                blockState = blockState.set(LOG_AXIS, AbstractLogBlock.LogAxis.X);
                 break;
             case 8:
-                var2 = var2.set(LOG_AXIS, AbstractLogBlock__LogAxis.Z);
+                blockState = blockState.set(LOG_AXIS, AbstractLogBlock.LogAxis.Z);
                 break;
             default:
-                var2 = var2.set(LOG_AXIS, AbstractLogBlock__LogAxis.NONE);
+                blockState = blockState.set(LOG_AXIS, AbstractLogBlock.LogAxis.NONE);
         }
 
-        return var2;
+        return blockState;
     }
 
     @Override
-    public int getMetadataFromState(BlockState var1) {
-        int var2 = 0;
-        var2 |= ((PlanksBlock__Variant)var1.get(VARIANT)).getId();
-        switch ((AbstractLogBlock__LogAxis)var1.get(LOG_AXIS)) {
+    public int getMetadataFromState(BlockState blockState) {
+        int i = 0;
+        i |= blockState.get(VARIANT).getId();
+        switch ((AbstractLogBlock.LogAxis)blockState.get(LOG_AXIS)) {
             case X:
-                var2 |= 4;
+                i |= 4;
                 break;
             case Z:
-                var2 |= 8;
+                i |= 8;
                 break;
             case NONE:
-                var2 |= 12;
+                i |= 12;
         }
 
-        return var2;
+        return i;
     }
 
     @Override
@@ -95,13 +102,13 @@ public class LogBlock extends AbstractLogBlock {
     }
 
     @Override
-    protected ItemStack getSilkTouchDrop(BlockState var1) {
-        return new ItemStack(Item.byBlock(this), 1, ((PlanksBlock__Variant)var1.get(VARIANT)).getId());
+    protected ItemStack getSilkTouchDrop(BlockState blockState) {
+        return new ItemStack(Item.byBlock(this), 1, blockState.get(VARIANT).getId());
     }
 
     @Override
-    public int getDropItemMetadata(BlockState var1) {
-        return ((PlanksBlock__Variant)var1.get(VARIANT)).getId();
+    public int getDropItemMetadata(BlockState blockState) {
+        return blockState.get(VARIANT).getId();
     }
 }
 

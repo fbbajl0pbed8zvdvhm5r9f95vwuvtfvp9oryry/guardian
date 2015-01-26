@@ -5,85 +5,136 @@ import java.util.TreeMap;
 import net.minecraft.nbt.NbtCompound;
 
 public class GameRules {
-    private TreeMap values = new TreeMap();
+    private TreeMap<String, GameRules.Value> values = new TreeMap<>();
 
     public GameRules() {
-        this.add("doFireTick", "true", GameRules__Type.BOOLEAN_VALUE);
-        this.add("mobGriefing", "true", GameRules__Type.BOOLEAN_VALUE);
-        this.add("keepInventory", "false", GameRules__Type.BOOLEAN_VALUE);
-        this.add("doMobSpawning", "true", GameRules__Type.BOOLEAN_VALUE);
-        this.add("doMobLoot", "true", GameRules__Type.BOOLEAN_VALUE);
-        this.add("doTileDrops", "true", GameRules__Type.BOOLEAN_VALUE);
-        this.add("doEntityDrops", "true", GameRules__Type.BOOLEAN_VALUE);
-        this.add("commandBlockOutput", "true", GameRules__Type.BOOLEAN_VALUE);
-        this.add("naturalRegeneration", "true", GameRules__Type.BOOLEAN_VALUE);
-        this.add("doDaylightCycle", "true", GameRules__Type.BOOLEAN_VALUE);
-        this.add("logAdminCommands", "true", GameRules__Type.BOOLEAN_VALUE);
-        this.add("showDeathMessages", "true", GameRules__Type.BOOLEAN_VALUE);
-        this.add("randomTickSpeed", "3", GameRules__Type.NUMERICAL_VALUE);
-        this.add("sendCommandFeedback", "true", GameRules__Type.BOOLEAN_VALUE);
-        this.add("reducedDebugInfo", "false", GameRules__Type.BOOLEAN_VALUE);
+        this.add("doFireTick", "true", GameRules.Type.BOOLEAN_VALUE);
+        this.add("mobGriefing", "true", GameRules.Type.BOOLEAN_VALUE);
+        this.add("keepInventory", "false", GameRules.Type.BOOLEAN_VALUE);
+        this.add("doMobSpawning", "true", GameRules.Type.BOOLEAN_VALUE);
+        this.add("doMobLoot", "true", GameRules.Type.BOOLEAN_VALUE);
+        this.add("doTileDrops", "true", GameRules.Type.BOOLEAN_VALUE);
+        this.add("doEntityDrops", "true", GameRules.Type.BOOLEAN_VALUE);
+        this.add("commandBlockOutput", "true", GameRules.Type.BOOLEAN_VALUE);
+        this.add("naturalRegeneration", "true", GameRules.Type.BOOLEAN_VALUE);
+        this.add("doDaylightCycle", "true", GameRules.Type.BOOLEAN_VALUE);
+        this.add("logAdminCommands", "true", GameRules.Type.BOOLEAN_VALUE);
+        this.add("showDeathMessages", "true", GameRules.Type.BOOLEAN_VALUE);
+        this.add("randomTickSpeed", "3", GameRules.Type.NUMERICAL_VALUE);
+        this.add("sendCommandFeedback", "true", GameRules.Type.BOOLEAN_VALUE);
+        this.add("reducedDebugInfo", "false", GameRules.Type.BOOLEAN_VALUE);
     }
 
-    public void add(String var1, String var2, GameRules__Type var3) {
-        this.values.put(var1, new GameRules__Value(var2, var3));
+    public void add(String string, String string2, GameRules.Type type) {
+        this.values.put(string, new GameRules.Value(string2, type));
     }
 
-    public void set(String var1, String var2) {
-        GameRules__Value var3 = (GameRules__Value)this.values.get(var1);
-        if (var3 != null) {
-            var3.set(var2);
+    public void set(String string, String string2) {
+        GameRules.Value value = this.values.get(string);
+        if (value != null) {
+            value.set(string2);
         } else {
-            this.add(var1, var2, GameRules__Type.ANY_VALUE);
+            this.add(string, string2, GameRules.Type.ANY_VALUE);
         }
     }
 
-    public String get(String var1) {
-        GameRules__Value var2 = (GameRules__Value)this.values.get(var1);
-        return var2 != null ? var2.get() : "";
+    public String get(String string) {
+        GameRules.Value value = this.values.get(string);
+        return value != null ? value.get() : "";
     }
 
-    public boolean getBoolean(String var1) {
-        GameRules__Value var2 = (GameRules__Value)this.values.get(var1);
-        return var2 != null ? var2.getBoolean() : false;
+    public boolean getBoolean(String string) {
+        GameRules.Value value = this.values.get(string);
+        return value != null ? value.getBoolean() : false;
     }
 
-    public int getInt(String var1) {
-        GameRules__Value var2 = (GameRules__Value)this.values.get(var1);
-        return var2 != null ? var2.getInt() : 0;
+    public int getInt(String string) {
+        GameRules.Value value = this.values.get(string);
+        return value != null ? value.getInt() : 0;
     }
 
     public NbtCompound toNbt() {
-        NbtCompound var1 = new NbtCompound();
+        NbtCompound nbtCompound = new NbtCompound();
 
-        for (String var3 : this.values.keySet()) {
-            GameRules__Value var4 = (GameRules__Value)this.values.get(var3);
-            var1.putString(var3, var4.get());
+        for (String string : this.values.keySet()) {
+            GameRules.Value value = this.values.get(string);
+            nbtCompound.putString(string, value.get());
         }
 
-        return var1;
+        return nbtCompound;
     }
 
-    public void readNbt(NbtCompound var1) {
-        for (String var4 : var1.getKeys()) {
-            String var5 = var4;
-            String var6 = var1.getString(var4);
-            this.set(var5, var6);
+    public void readNbt(NbtCompound nbtCompound) {
+        for (String string : nbtCompound.getKeys()) {
+            String string2 = string;
+            String string3 = nbtCompound.getString(string);
+            this.set(string2, string3);
         }
     }
 
     public String[] getAll() {
-        Set var1 = this.values.keySet();
-        return var1.toArray(new String[var1.size()]);
+        Set<String> set = this.values.keySet();
+        return set.toArray(new String[set.size()]);
     }
 
-    public boolean contains(String var1) {
-        return this.values.containsKey(var1);
+    public boolean contains(String string) {
+        return this.values.containsKey(string);
     }
 
-    public boolean isType(String var1, GameRules__Type var2) {
-        GameRules__Value var3 = (GameRules__Value)this.values.get(var1);
-        return var3 != null && (var3.getType() == var2 || var2 == GameRules__Type.ANY_VALUE);
+    public boolean isType(String string, GameRules.Type type) {
+        GameRules.Value value = this.values.get(string);
+        return value != null && (value.getType() == type || type == GameRules.Type.ANY_VALUE);
+    }
+
+    public enum Type {
+        ANY_VALUE,
+        BOOLEAN_VALUE,
+        NUMERICAL_VALUE;
+    }
+
+    static class Value {
+        private String value;
+        private boolean booleanValue;
+        private int intValue;
+        private double doubleValue;
+        private final GameRules.Type type;
+
+        public Value(String string, GameRules.Type type) {
+            this.type = type;
+            this.set(string);
+        }
+
+        public void set(String string) {
+            this.value = string;
+            this.booleanValue = Boolean.parseBoolean(string);
+            this.intValue = this.booleanValue ? 1 : 0;
+
+            try {
+                this.intValue = Integer.parseInt(string);
+            } catch (NumberFormatException var4) {
+            }
+
+            try {
+                this.doubleValue = Double.parseDouble(string);
+            } catch (NumberFormatException var3) {
+            }
+        }
+
+        public String get() {
+            return this.value;
+        }
+
+        public boolean getBoolean() {
+            return this.booleanValue;
+        }
+
+        public int getInt() {
+            return this.intValue;
+        }
+
+        public GameRules.Type getType() {
+            return this.type;
+        }
     }
 }
 

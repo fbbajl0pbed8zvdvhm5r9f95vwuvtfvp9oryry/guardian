@@ -2,26 +2,27 @@ package net.minecraft.nbt;
 
 import java.io.DataInput;
 import java.io.DataOutput;
+import java.io.IOException;
 
-public class NbtLong extends NbtElement__Number {
+public class NbtLong extends NbtElement.Number {
     private long value;
 
     NbtLong() {
     }
 
-    public NbtLong(long var1) {
-        this.value = var1;
+    public NbtLong(long l) {
+        this.value = l;
     }
 
     @Override
-    void write(DataOutput var1) {
-        var1.writeLong(this.value);
+    void write(DataOutput dataOutput) throws IOException {
+        dataOutput.writeLong(this.value);
     }
 
     @Override
-    void read(DataInput var1, int var2, NbtReadLimiter var3) {
-        var3.read(64L);
-        this.value = var1.readLong();
+    void read(DataInput dataInput, int i, NbtReadLimiter nbtReadLimiter) throws IOException {
+        nbtReadLimiter.read(64L);
+        this.value = dataInput.readLong();
     }
 
     @Override
@@ -40,10 +41,10 @@ public class NbtLong extends NbtElement__Number {
     }
 
     @Override
-    public boolean equals(Object var1) {
-        if (super.equals(var1)) {
-            NbtLong var2 = (NbtLong)var1;
-            return this.value == var2.value;
+    public boolean equals(Object object) {
+        if (super.equals(object)) {
+            NbtLong nbtLong = (NbtLong)object;
+            return this.value == nbtLong.value;
         } else {
             return false;
         }

@@ -9,80 +9,80 @@ import org.apache.logging.log4j.Logger;
 
 public class StructureRegistry {
     private static final Logger LOGGER = LogManager.getLogger();
-    private static Map ID_TO_START = Maps.newHashMap();
-    private static Map START_TO_ID = Maps.newHashMap();
-    private static Map ID_TO_PIECE = Maps.newHashMap();
-    private static Map PIECE_TO_ID = Maps.newHashMap();
+    private static Map<String, Class<? extends StructureStart>> ID_TO_START = Maps.newHashMap();
+    private static Map<Class<? extends StructureStart>, String> START_TO_ID = Maps.newHashMap();
+    private static Map<String, Class<? extends StructurePiece>> ID_TO_PIECE = Maps.newHashMap();
+    private static Map<Class<? extends StructurePiece>, String> PIECE_TO_ID = Maps.newHashMap();
 
-    private static void registerStart(Class var0, String var1) {
-        ID_TO_START.put(var1, var0);
-        START_TO_ID.put(var0, var1);
+    private static void registerStart(Class<? extends StructureStart> class_, String string) {
+        ID_TO_START.put(string, class_);
+        START_TO_ID.put(class_, string);
     }
 
-    static void registerPiece(Class var0, String var1) {
-        ID_TO_PIECE.put(var1, var0);
-        PIECE_TO_ID.put(var0, var1);
+    static void registerPiece(Class<? extends StructurePiece> class_, String string) {
+        ID_TO_PIECE.put(string, class_);
+        PIECE_TO_ID.put(class_, string);
     }
 
-    public static String getId(StructureStart var0) {
-        return (String)START_TO_ID.get(var0.getClass());
+    public static String getId(StructureStart structureStart) {
+        return START_TO_ID.get(structureStart.getClass());
     }
 
-    public static String getId(StructurePiece var0) {
-        return (String)PIECE_TO_ID.get(var0.getClass());
+    public static String getId(StructurePiece structurePiece) {
+        return PIECE_TO_ID.get(structurePiece.getClass());
     }
 
-    public static StructureStart getStartFromNbt(NbtCompound var0, World var1) {
-        StructureStart var2 = null;
+    public static StructureStart getStartFromNbt(NbtCompound nbtCompound, World world) {
+        StructureStart structureStart = null;
 
         try {
-            Class var3 = (Class)ID_TO_START.get(var0.getString("id"));
-            if (var3 != null) {
-                var2 = (StructureStart)var3.newInstance();
+            Class<? extends StructureStart> class_ = ID_TO_START.get(nbtCompound.getString("id"));
+            if (class_ != null) {
+                structureStart = class_.newInstance();
             }
-        } catch (Exception var4) {
-            LOGGER.warn("Failed Start with id " + var0.getString("id"));
-            var4.printStackTrace();
+        } catch (Exception exception) {
+            LOGGER.warn("Failed Start with id " + nbtCompound.getString("id"));
+            exception.printStackTrace();
         }
 
-        if (var2 != null) {
-            var2.readNbt(var1, var0);
+        if (structureStart != null) {
+            structureStart.readNbt(world, nbtCompound);
         } else {
-            LOGGER.warn("Skipping Structure with id " + var0.getString("id"));
+            LOGGER.warn("Skipping Structure with id " + nbtCompound.getString("id"));
         }
 
-        return var2;
+        return structureStart;
     }
 
-    public static StructurePiece getPieceFromNbt(NbtCompound var0, World var1) {
-        StructurePiece var2 = null;
+    public static StructurePiece getPieceFromNbt(NbtCompound nbtCompound, World world) {
+        StructurePiece structurePiece = null;
 
         try {
-            Class var3 = (Class)ID_TO_PIECE.get(var0.getString("id"));
-            if (var3 != null) {
-                var2 = (StructurePiece)var3.newInstance();
+            Class<? extends StructurePiece> class_ = ID_TO_PIECE.get(nbtCompound.getString("id"));
+            if (class_ != null) {
+                structurePiece = class_.newInstance();
             }
-        } catch (Exception var4) {
-            LOGGER.warn("Failed Piece with id " + var0.getString("id"));
-            var4.printStackTrace();
+        } catch (Exception exception) {
+            LOGGER.warn("Failed Piece with id " + nbtCompound.getString("id"));
+            exception.printStackTrace();
         }
 
-        if (var2 != null) {
-            var2.readNbt(var1, var0);
+        if (structurePiece != null) {
+            structurePiece.readNbt(world, nbtCompound);
         } else {
-            LOGGER.warn("Skipping Piece with id " + var0.getString("id"));
+            LOGGER.warn("Skipping Piece with id " + nbtCompound.getString("id"));
         }
 
-        return var2;
+        return structurePiece;
     }
 
     static {
         registerStart(MineshaftStart.class, "Mineshaft");
-        registerStart(VillageStructure__Start.class, "Village");
-        registerStart(FortressStructure__Start.class, "Fortress");
-        registerStart(StrongholdStructure__Start.class, "Stronghold");
-        registerStart(TempleStructure__Start.class, "Temple");
-        registerStart(OceanMonumentStructure__Start.class, "Monument");
+        registerStart(VillageStructure.Start.class, "Village");
+        registerStart(FortressStructure.Start.class, "Fortress");
+        registerStart(StrongholdStructure.Start.class, "Stronghold");
+        registerStart(TempleStructure.Start.class, "Temple");
+        registerStart(OceanMonumentStructure.Start.class, "Monument");
         MineshaftPieces.register();
         VillagePieces.register();
         FortressPieces.register();

@@ -6,8 +6,8 @@ import net.minecraft.entity.living.mob.PathFinderMobEntity;
 public class AvoidSunlightGoal extends Goal {
     private PathFinderMobEntity entity;
 
-    public AvoidSunlightGoal(PathFinderMobEntity var1) {
-        this.entity = var1;
+    public AvoidSunlightGoal(PathFinderMobEntity pathFinderMobEntity) {
+        this.entity = pathFinderMobEntity;
     }
 
     @Override

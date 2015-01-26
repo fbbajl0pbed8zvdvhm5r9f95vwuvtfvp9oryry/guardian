@@ -1,5 +1,5 @@
 package net.minecraft.util;
 
-public interface IdObjectIterable extends Iterable {
+public interface IdObjectIterable<T> extends Iterable<T> {
 }
 

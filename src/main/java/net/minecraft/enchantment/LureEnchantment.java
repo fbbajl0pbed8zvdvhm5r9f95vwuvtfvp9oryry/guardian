@@ -3,19 +3,19 @@ package net.minecraft.enchantment;
 import net.minecraft.resource.Identifier;
 
 public class LureEnchantment extends Enchantment {
-    protected LureEnchantment(int var1, Identifier var2, int var3, EnchantmentCategory var4) {
-        super(var1, var2, var3, var4);
+    protected LureEnchantment(int i, Identifier identifier, int j, EnchantmentCategory enchantmentCategory) {
+        super(i, identifier, j, enchantmentCategory);
         this.setKey("fishingSpeed");
     }
 
     @Override
-    public int getMinXpRequirement(int var1) {
-        return 15 + (var1 - 1) * 9;
+    public int getMinXpRequirement(int i) {
+        return 15 + (i - 1) * 9;
     }
 
     @Override
-    public int getMaxXpRequirement(int var1) {
-        return super.getMinXpRequirement(var1) + 50;
+    public int getMaxXpRequirement(int i) {
+        return super.getMinXpRequirement(i) + 50;
     }
 
     @Override

@@ -3,15 +3,15 @@ package net.minecraft.client.gui.screen.resourcepack;
 import net.fabricmc.api.EnvType;
 import net.fabricmc.api.Environment;
 import net.minecraft.client.gui.screen.ResourcePacksScreen;
-import net.minecraft.client.resource.pack.ResourcePacks__Entry;
+import net.minecraft.client.resource.pack.ResourcePacks;
 
 @Environment(EnvType.CLIENT)
 public class CustomResourcePackEntry extends ResourcePackEntry {
-    private final ResourcePacks__Entry pack;
+    private final ResourcePacks.Entry pack;
 
-    public CustomResourcePackEntry(ResourcePacksScreen var1, ResourcePacks__Entry var2) {
-        super(var1);
-        this.pack = var2;
+    public CustomResourcePackEntry(ResourcePacksScreen resourcePacksScreen, ResourcePacks.Entry entry) {
+        super(resourcePacksScreen);
+        this.pack = entry;
     }
 
     @Override
@@ -29,7 +29,7 @@ public class CustomResourcePackEntry extends ResourcePackEntry {
         return this.pack.getName();
     }
 
-    public ResourcePacks__Entry getPack() {
+    public ResourcePacks.Entry getPack() {
         return this.pack;
     }
 }

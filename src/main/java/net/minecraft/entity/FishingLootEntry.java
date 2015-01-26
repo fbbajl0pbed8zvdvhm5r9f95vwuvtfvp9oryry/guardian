@@ -3,43 +3,43 @@ package net.minecraft.entity;
 import java.util.Random;
 import net.minecraft.enchantment.EnchantmentHelper;
 import net.minecraft.item.ItemStack;
-import net.minecraft.util.WeightedPicker__Entry;
+import net.minecraft.util.WeightedPicker;
 
-public class FishingLootEntry extends WeightedPicker__Entry {
+public class FishingLootEntry extends WeightedPicker.Entry {
     private final ItemStack item;
     private float damage;
     private boolean enchantable;
 
-    public FishingLootEntry(ItemStack var1, int var2) {
-        super(var2);
-        this.item = var1;
+    public FishingLootEntry(ItemStack itemStack, int i) {
+        super(i);
+        this.item = itemStack;
     }
 
-    public ItemStack getItem(Random var1) {
-        ItemStack var2 = this.item.copy();
+    public ItemStack getItem(Random random) {
+        ItemStack itemStack = this.item.copy();
         if (this.damage > 0.0F) {
-            int var3 = (int)(this.damage * this.item.getMaxDamage());
-            int var4 = var2.getMaxDamage() - var1.nextInt(var1.nextInt(var3) + 1);
-            if (var4 > var3) {
-                var4 = var3;
+            int i = (int)(this.damage * this.item.getMaxDamage());
+            int j = itemStack.getMaxDamage() - random.nextInt(random.nextInt(i) + 1);
+            if (j > i) {
+                j = i;
             }
 
-            if (var4 < 1) {
-                var4 = 1;
+            if (j < 1) {
+                j = 1;
             }
 
-            var2.setDamage(var4);
+            itemStack.setDamage(j);
         }
 
         if (this.enchantable) {
-            EnchantmentHelper.addRandomEnchantment(var1, var2, 30);
+            EnchantmentHelper.addRandomEnchantment(random, itemStack, 30);
         }
 
-        return var2;
+        return itemStack;
     }
 
-    public FishingLootEntry setDamage(float var1) {
-        this.damage = var1;
+    public FishingLootEntry setDamage(float f) {
+        this.damage = f;
         return this;
     }
 

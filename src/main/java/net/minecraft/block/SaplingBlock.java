@@ -14,10 +14,10 @@ import net.minecraft.item.ItemStack;
 import net.minecraft.locale.I18n;
 import net.minecraft.util.math.BlockPos;
 import net.minecraft.world.World;
-import net.minecraft.world.gen.feature.AbstractTreeFeature;
 import net.minecraft.world.gen.feature.AcaciaTreeFeature;
 import net.minecraft.world.gen.feature.BirchTreeFeature;
 import net.minecraft.world.gen.feature.DarkOakTreeFeature;
+import net.minecraft.world.gen.feature.Feature;
 import net.minecraft.world.gen.feature.GiantJungleTreeFeature;
 import net.minecraft.world.gen.feature.GiantSpruceTreeFeature;
 import net.minecraft.world.gen.feature.LargeOakTreeFeature;
@@ -25,189 +25,189 @@ import net.minecraft.world.gen.feature.SpruceTreeFeature;
 import net.minecraft.world.gen.feature.TreeFeature;
 
 public class SaplingBlock extends PlantBlock implements Fertilizable {
-    public static final EnumProperty TYPE = EnumProperty.of("type", PlanksBlock__Variant.class);
+    public static final EnumProperty<PlanksBlock.Variant> TYPE = EnumProperty.of("type", PlanksBlock.Variant.class);
     public static final IntegerProperty STAGE = IntegerProperty.of("stage", 0, 1);
 
     protected SaplingBlock() {
-        this.setDefaultState(this.stateDefinition.any().set(TYPE, PlanksBlock__Variant.OAK).set(STAGE, 0));
-        float var1 = 0.4F;
-        this.setShape(0.5F - var1, 0.0F, 0.5F - var1, 0.5F + var1, var1 * 2.0F, 0.5F + var1);
+        this.setDefaultState(this.stateDefinition.any().set(TYPE, PlanksBlock.Variant.OAK).set(STAGE, 0));
+        float f = 0.4F;
+        this.setShape(0.5F - f, 0.0F, 0.5F - f, 0.5F + f, f * 2.0F, 0.5F + f);
         this.setCreativeModeTab(CreativeModeTab.DECORATIONS);
     }
 
     @Override
     public String getName() {
-        return I18n.translate(this.getTranslationKey() + "." + PlanksBlock__Variant.OAK.getName() + ".name");
+        return I18n.translate(this.getTranslationKey() + "." + PlanksBlock.Variant.OAK.getName() + ".name");
     }
 
     @Override
-    public void tick(World var1, BlockPos var2, BlockState var3, Random var4) {
-        if (!var1.isClient) {
-            super.tick(var1, var2, var3, var4);
-            if (var1.getRawBrightness(var2.up()) >= 9 && var4.nextInt(7) == 0) {
-                this.tryGrow(var1, var2, var3, var4);
+    public void tick(World world, BlockPos blockPos, BlockState blockState, Random random) {
+        if (!world.isClient) {
+            super.tick(world, blockPos, blockState, random);
+            if (world.getRawBrightness(blockPos.up()) >= 9 && random.nextInt(7) == 0) {
+                this.tryGrow(world, blockPos, blockState, random);
             }
         }
     }
 
-    public void tryGrow(World var1, BlockPos var2, BlockState var3, Random var4) {
-        if ((Integer)var3.get(STAGE) == 0) {
-            var1.setBlockState(var2, var3.next(STAGE), 4);
+    public void tryGrow(World world, BlockPos blockPos, BlockState blockState, Random random) {
+        if (blockState.get(STAGE) == 0) {
+            world.setBlockState(blockPos, blockState.next(STAGE), 4);
         } else {
-            this.grow(var1, var2, var3, var4);
+            this.grow(world, blockPos, blockState, random);
         }
     }
 
-    public void grow(World var1, BlockPos var2, BlockState var3, Random var4) {
-        AbstractTreeFeature var5 = var4.nextInt(10) == 0 ? new LargeOakTreeFeature(true) : new TreeFeature(true);
-        int var6 = 0;
-        int var7 = 0;
-        boolean var8 = false;
-        switch ((PlanksBlock__Variant)var3.get(TYPE)) {
+    public void grow(World world, BlockPos blockPos, BlockState blockState, Random random) {
+        Feature feature = random.nextInt(10) == 0 ? new LargeOakTreeFeature(true) : new TreeFeature(true);
+        int i = 0;
+        int j = 0;
+        boolean bl = false;
+        switch ((PlanksBlock.Variant)blockState.get(TYPE)) {
             case SPRUCE:
                 label68:
-                for (var6 = 0; var6 >= -1; var6--) {
-                    for (var7 = 0; var7 >= -1; var7--) {
-                        if (this.isSapling(var1, var2, var6, var7, PlanksBlock__Variant.SPRUCE)) {
-                            var5 = new GiantSpruceTreeFeature(false, var4.nextBoolean());
-                            var8 = true;
+                for (i = 0; i >= -1; i--) {
+                    for (j = 0; j >= -1; j--) {
+                        if (this.isSapling(world, blockPos, i, j, PlanksBlock.Variant.SPRUCE)) {
+                            feature = new GiantSpruceTreeFeature(false, random.nextBoolean());
+                            bl = true;
                             break label68;
                         }
                     }
                 }
 
-                if (!var8) {
-                    var7 = 0;
-                    var6 = 0;
-                    var5 = new SpruceTreeFeature(true);
+                if (!bl) {
+                    j = 0;
+                    i = 0;
+                    feature = new SpruceTreeFeature(true);
                 }
                 break;
             case BIRCH:
-                var5 = new BirchTreeFeature(true, false);
+                feature = new BirchTreeFeature(true, false);
                 break;
             case JUNGLE:
                 label82:
-                for (var6 = 0; var6 >= -1; var6--) {
-                    for (var7 = 0; var7 >= -1; var7--) {
-                        if (this.isSapling(var1, var2, var6, var7, PlanksBlock__Variant.JUNGLE)) {
-                            var5 = new GiantJungleTreeFeature(
+                for (i = 0; i >= -1; i--) {
+                    for (j = 0; j >= -1; j--) {
+                        if (this.isSapling(world, blockPos, i, j, PlanksBlock.Variant.JUNGLE)) {
+                            feature = new GiantJungleTreeFeature(
                                 true,
                                 10,
                                 20,
-                                Blocks.LOG.defaultState().set(LogBlock.VARIANT, PlanksBlock__Variant.JUNGLE),
-                                Blocks.LEAVES.defaultState().set(LeavesBlock.VARIANT, PlanksBlock__Variant.JUNGLE)
+                                Blocks.LOG.defaultState().set(LogBlock.VARIANT, PlanksBlock.Variant.JUNGLE),
+                                Blocks.LEAVES.defaultState().set(LeavesBlock.VARIANT, PlanksBlock.Variant.JUNGLE)
                             );
-                            var8 = true;
+                            bl = true;
                             break label82;
                         }
                     }
                 }
 
-                if (!var8) {
-                    var7 = 0;
-                    var6 = 0;
-                    var5 = new TreeFeature(
+                if (!bl) {
+                    j = 0;
+                    i = 0;
+                    feature = new TreeFeature(
                         true,
-                        4 + var4.nextInt(7),
-                        Blocks.LOG.defaultState().set(LogBlock.VARIANT, PlanksBlock__Variant.JUNGLE),
-                        Blocks.LEAVES.defaultState().set(LeavesBlock.VARIANT, PlanksBlock__Variant.JUNGLE),
+                        4 + random.nextInt(7),
+                        Blocks.LOG.defaultState().set(LogBlock.VARIANT, PlanksBlock.Variant.JUNGLE),
+                        Blocks.LEAVES.defaultState().set(LeavesBlock.VARIANT, PlanksBlock.Variant.JUNGLE),
                         false
                     );
                 }
                 break;
             case ACACIA:
-                var5 = new AcaciaTreeFeature(true);
+                feature = new AcaciaTreeFeature(true);
                 break;
             case DARK_OAK:
                 label96:
-                for (var6 = 0; var6 >= -1; var6--) {
-                    for (var7 = 0; var7 >= -1; var7--) {
-                        if (this.isSapling(var1, var2, var6, var7, PlanksBlock__Variant.DARK_OAK)) {
-                            var5 = new DarkOakTreeFeature(true);
-                            var8 = true;
+                for (i = 0; i >= -1; i--) {
+                    for (j = 0; j >= -1; j--) {
+                        if (this.isSapling(world, blockPos, i, j, PlanksBlock.Variant.DARK_OAK)) {
+                            feature = new DarkOakTreeFeature(true);
+                            bl = true;
                             break label96;
                         }
                     }
                 }
 
-                if (!var8) {
+                if (!bl) {
                     return;
                 }
             case OAK:
         }
 
-        BlockState var9 = Blocks.AIR.defaultState();
-        if (var8) {
-            var1.setBlockState(var2.add(var6, 0, var7), var9, 4);
-            var1.setBlockState(var2.add(var6 + 1, 0, var7), var9, 4);
-            var1.setBlockState(var2.add(var6, 0, var7 + 1), var9, 4);
-            var1.setBlockState(var2.add(var6 + 1, 0, var7 + 1), var9, 4);
+        BlockState blockState2 = Blocks.AIR.defaultState();
+        if (bl) {
+            world.setBlockState(blockPos.add(i, 0, j), blockState2, 4);
+            world.setBlockState(blockPos.add(i + 1, 0, j), blockState2, 4);
+            world.setBlockState(blockPos.add(i, 0, j + 1), blockState2, 4);
+            world.setBlockState(blockPos.add(i + 1, 0, j + 1), blockState2, 4);
         } else {
-            var1.setBlockState(var2, var9, 4);
+            world.setBlockState(blockPos, blockState2, 4);
         }
 
-        if (!var5.place(var1, var4, var2.add(var6, 0, var7))) {
-            if (var8) {
-                var1.setBlockState(var2.add(var6, 0, var7), var3, 4);
-                var1.setBlockState(var2.add(var6 + 1, 0, var7), var3, 4);
-                var1.setBlockState(var2.add(var6, 0, var7 + 1), var3, 4);
-                var1.setBlockState(var2.add(var6 + 1, 0, var7 + 1), var3, 4);
+        if (!feature.place(world, random, blockPos.add(i, 0, j))) {
+            if (bl) {
+                world.setBlockState(blockPos.add(i, 0, j), blockState, 4);
+                world.setBlockState(blockPos.add(i + 1, 0, j), blockState, 4);
+                world.setBlockState(blockPos.add(i, 0, j + 1), blockState, 4);
+                world.setBlockState(blockPos.add(i + 1, 0, j + 1), blockState, 4);
             } else {
-                var1.setBlockState(var2, var3, 4);
+                world.setBlockState(blockPos, blockState, 4);
             }
         }
     }
 
-    private boolean isSapling(World var1, BlockPos var2, int var3, int var4, PlanksBlock__Variant var5) {
-        return this.isSapling(var1, var2.add(var3, 0, var4), var5)
-            && this.isSapling(var1, var2.add(var3 + 1, 0, var4), var5)
-            && this.isSapling(var1, var2.add(var3, 0, var4 + 1), var5)
-            && this.isSapling(var1, var2.add(var3 + 1, 0, var4 + 1), var5);
+    private boolean isSapling(World world, BlockPos blockPos, int i, int j, PlanksBlock.Variant variant) {
+        return this.isSapling(world, blockPos.add(i, 0, j), variant)
+            && this.isSapling(world, blockPos.add(i + 1, 0, j), variant)
+            && this.isSapling(world, blockPos.add(i, 0, j + 1), variant)
+            && this.isSapling(world, blockPos.add(i + 1, 0, j + 1), variant);
     }
 
-    public boolean isSapling(World var1, BlockPos var2, PlanksBlock__Variant var3) {
-        BlockState var4 = var1.getBlockState(var2);
-        return var4.getBlock() == this && var4.get(TYPE) == var3;
+    public boolean isSapling(World world, BlockPos blockPos, PlanksBlock.Variant variant) {
+        BlockState blockState = world.getBlockState(blockPos);
+        return blockState.getBlock() == this && blockState.get(TYPE) == variant;
     }
 
     @Override
-    public int getDropItemMetadata(BlockState var1) {
-        return ((PlanksBlock__Variant)var1.get(TYPE)).getId();
+    public int getDropItemMetadata(BlockState blockState) {
+        return blockState.get(TYPE).getId();
     }
 
     @Environment(EnvType.CLIENT)
     @Override
-    public void addToCreativeMenu(Item var1, CreativeModeTab var2, List var3) {
-        for (PlanksBlock__Variant var7 : PlanksBlock__Variant.values()) {
-            var3.add(new ItemStack(var1, 1, var7.getId()));
+    public void addToCreativeMenu(Item item, CreativeModeTab creativeModeTab, List<ItemStack> list) {
+        for (PlanksBlock.Variant variant : PlanksBlock.Variant.values()) {
+            list.add(new ItemStack(item, 1, variant.getId()));
         }
     }
 
     @Override
-    public boolean canGrow(World var1, BlockPos var2, BlockState var3, boolean var4) {
+    public boolean canGrow(World world, BlockPos blockPos, BlockState blockState, boolean bl) {
         return true;
     }
 
     @Override
-    public boolean canBeFertilized(World var1, Random var2, BlockPos var3, BlockState var4) {
-        return var1.random.nextFloat() < 0.45;
+    public boolean canBeFertilized(World world, Random random, BlockPos blockPos, BlockState blockState) {
+        return world.random.nextFloat() < 0.45;
     }
 
     @Override
-    public void grow(World var1, Random var2, BlockPos var3, BlockState var4) {
-        this.tryGrow(var1, var3, var4, var2);
+    public void grow(World world, Random random, BlockPos blockPos, BlockState blockState) {
+        this.tryGrow(world, blockPos, blockState, random);
     }
 
     @Override
-    public BlockState getStateFromMetadata(int var1) {
-        return this.defaultState().set(TYPE, PlanksBlock__Variant.byId(var1 & 7)).set(STAGE, (var1 & 8) >> 3);
+    public BlockState getStateFromMetadata(int i) {
+        return this.defaultState().set(TYPE, PlanksBlock.Variant.byId(i & 7)).set(STAGE, (i & 8) >> 3);
     }
 
     @Override
-    public int getMetadataFromState(BlockState var1) {
-        int var2 = 0;
-        var2 |= ((PlanksBlock__Variant)var1.get(TYPE)).getId();
-        return var2 | (Integer)var1.get(STAGE) << 3;
+    public int getMetadataFromState(BlockState blockState) {
+        int i = 0;
+        i |= blockState.get(TYPE).getId();
+        return i | blockState.get(STAGE) << 3;
     }
 
     @Override

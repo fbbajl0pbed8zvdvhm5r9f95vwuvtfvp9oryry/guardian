@@ -2,7 +2,7 @@ package net.minecraft.enchantment;
 
 import com.google.common.collect.Lists;
 import com.google.common.collect.Maps;
-import java.util.ArrayList;
+import java.util.List;
 import java.util.Map;
 import java.util.Set;
 import net.minecraft.entity.Entity;
@@ -16,7 +16,7 @@ import net.minecraft.resource.Identifier;
 public abstract class Enchantment {
     private static final Enchantment[] BY_ID = new Enchantment[256];
     public static final Enchantment[] ALL;
-    private static final Map BY_KEY = Maps.newHashMap();
+    private static final Map<Identifier, Enchantment> BY_KEY = Maps.newHashMap();
     public static final Enchantment PROTECTION = new ProtectionEnchantment(0, new Identifier("protection"), 10, 0);
     public static final Enchantment FIRE_PROTECTION = new ProtectionEnchantment(1, new Identifier("fire_protection"), 5, 1);
     public static final Enchantment FEATHER_FALLING = new ProtectionEnchantment(2, new Identifier("feather_falling"), 5, 2);
@@ -47,27 +47,27 @@ public abstract class Enchantment {
     public EnchantmentCategory category;
     protected String key;
 
-    public static Enchantment byId(int var0) {
-        return var0 >= 0 && var0 < BY_ID.length ? BY_ID[var0] : null;
+    public static Enchantment byId(int i) {
+        return i >= 0 && i < BY_ID.length ? BY_ID[i] : null;
     }
 
-    protected Enchantment(int var1, Identifier var2, int var3, EnchantmentCategory var4) {
-        this.id = var1;
-        this.type = var3;
-        this.category = var4;
-        if (BY_ID[var1] != null) {
+    protected Enchantment(int i, Identifier identifier, int j, EnchantmentCategory enchantmentCategory) {
+        this.id = i;
+        this.type = j;
+        this.category = enchantmentCategory;
+        if (BY_ID[i] != null) {
             throw new IllegalArgumentException("Duplicate enchantment id!");
         }
 
-        BY_ID[var1] = this;
-        BY_KEY.put(var2, this);
+        BY_ID[i] = this;
+        BY_KEY.put(identifier, this);
     }
 
-    public static Enchantment byKey(String var0) {
-        return (Enchantment)BY_KEY.get(new Identifier(var0));
+    public static Enchantment byKey(String string) {
+        return BY_KEY.get(new Identifier(string));
     }
 
-    public static Set getKeys() {
+    public static Set<Identifier> getKeys() {
         return BY_KEY.keySet();
     }
 
@@ -83,28 +83,28 @@ public abstract class Enchantment {
         return 1;
     }
 
-    public int getMinXpRequirement(int var1) {
-        return 1 + var1 * 10;
+    public int getMinXpRequirement(int i) {
+        return 1 + i * 10;
     }
 
-    public int getMaxXpRequirement(int var1) {
-        return this.getMinXpRequirement(var1) + 5;
+    public int getMaxXpRequirement(int i) {
+        return this.getMinXpRequirement(i) + 5;
     }
 
-    public int getExtraProtection(int var1, DamageSource var2) {
+    public int getExtraProtection(int i, DamageSource damageSource) {
         return 0;
     }
 
-    public float getExtraDamage(int var1, MobType var2) {
+    public float getExtraDamage(int i, MobType mobType) {
         return 0.0F;
     }
 
-    public boolean isCompatible(Enchantment var1) {
-        return this != var1;
+    public boolean isCompatible(Enchantment enchantment) {
+        return this != enchantment;
     }
 
-    public Enchantment setKey(String var1) {
-        this.key = var1;
+    public Enchantment setKey(String string) {
+        this.key = string;
         return this;
     }
 
@@ -112,31 +112,31 @@ public abstract class Enchantment {
         return "enchantment." + this.key;
     }
 
-    public String getName(int var1) {
-        String var2 = I18n.translate(this.getTranslationKey());
-        return var2 + " " + I18n.translate("enchantment.level." + var1);
+    public String getName(int i) {
+        String string = I18n.translate(this.getTranslationKey());
+        return string + " " + I18n.translate("enchantment.level." + i);
     }
 
-    public boolean canEnchant(ItemStack var1) {
-        return this.category.canEnchant(var1.getItem());
+    public boolean canEnchant(ItemStack itemStack) {
+        return this.category.canEnchant(itemStack.getItem());
     }
 
-    public void applyDamageWildcard(LivingEntity var1, Entity var2, int var3) {
+    public void applyDamageWildcard(LivingEntity livingEntity, Entity entity, int i) {
     }
 
-    public void applyProtectionWildcard(LivingEntity var1, Entity var2, int var3) {
+    public void applyProtectionWildcard(LivingEntity livingEntity, Entity entity, int i) {
     }
 
     static {
-        ArrayList var0 = Lists.newArrayList();
+        List<Enchantment> list = Lists.newArrayList();
 
-        for (Enchantment var4 : BY_ID) {
-            if (var4 != null) {
-                var0.add(var4);
+        for (Enchantment enchantment : BY_ID) {
+            if (enchantment != null) {
+                list.add(enchantment);
             }
         }
 
-        ALL = var0.toArray(new Enchantment[var0.size()]);
+        ALL = list.toArray(new Enchantment[list.size()]);
     }
 }
 

@@ -9,36 +9,36 @@ import org.apache.commons.lang3.StringUtils;
 public class ModelIdentifier extends Identifier {
     private final String variant;
 
-    protected ModelIdentifier(int var1, String... var2) {
-        super(0, var2[0], var2[1]);
-        this.variant = StringUtils.isEmpty(var2[2]) ? "normal" : var2[2].toLowerCase();
+    protected ModelIdentifier(int i, String... strings) {
+        super(0, strings[0], strings[1]);
+        this.variant = StringUtils.isEmpty(strings[2]) ? "normal" : strings[2].toLowerCase();
     }
 
-    public ModelIdentifier(String var1) {
-        this(0, splitModelIdentifier(var1));
+    public ModelIdentifier(String string) {
+        this(0, splitModelIdentifier(string));
     }
 
-    public ModelIdentifier(Identifier var1, String var2) {
-        this(var1.toString(), var2);
+    public ModelIdentifier(Identifier identifier, String string) {
+        this(identifier.toString(), string);
     }
 
-    public ModelIdentifier(String var1, String var2) {
-        this(0, splitModelIdentifier(var1 + '#' + (var2 == null ? "normal" : var2)));
+    public ModelIdentifier(String string, String string2) {
+        this(0, splitModelIdentifier(string + '#' + (string2 == null ? "normal" : string2)));
     }
 
-    protected static String[] splitModelIdentifier(String var0) {
-        String[] var1 = new String[]{null, var0, null};
-        int var2 = var0.indexOf(35);
-        String var3 = var0;
-        if (var2 >= 0) {
-            var1[2] = var0.substring(var2 + 1, var0.length());
-            if (var2 > 1) {
-                var3 = var0.substring(0, var2);
+    protected static String[] splitModelIdentifier(String string) {
+        String[] strings = new String[]{null, string, null};
+        int i = string.indexOf(35);
+        String string2 = string;
+        if (i >= 0) {
+            strings[2] = string.substring(i + 1, string.length());
+            if (i > 1) {
+                string2 = string.substring(0, i);
             }
         }
 
-        System.arraycopy(Identifier.splitIdentifier(var3), 0, var1, 0, 2);
-        return var1;
+        System.arraycopy(Identifier.splitIdentifier(string2), 0, strings, 0, 2);
+        return strings;
     }
 
     public String getVariant() {
@@ -46,12 +46,12 @@ public class ModelIdentifier extends Identifier {
     }
 
     @Override
-    public boolean equals(Object var1) {
-        if (this == var1) {
+    public boolean equals(Object object) {
+        if (this == object) {
             return true;
-        } else if (var1 instanceof ModelIdentifier && super.equals(var1)) {
-            ModelIdentifier var2 = (ModelIdentifier)var1;
-            return this.variant.equals(var2.variant);
+        } else if (object instanceof ModelIdentifier && super.equals(object)) {
+            ModelIdentifier modelIdentifier = (ModelIdentifier)object;
+            return this.variant.equals(modelIdentifier.variant);
         } else {
             return false;
         }

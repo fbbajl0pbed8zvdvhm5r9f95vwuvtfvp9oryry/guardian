@@ -16,33 +16,33 @@ import net.minecraft.world.saveddata.SavedData;
 
 public class SavedVillageData extends SavedData {
     private World world;
-    private final List pendingUpdates = Lists.newArrayList();
-    private final List pendingDoors = Lists.newArrayList();
-    private final List villages = Lists.newArrayList();
+    private final List<BlockPos> pendingUpdates = Lists.newArrayList();
+    private final List<VillageDoor> pendingDoors = Lists.newArrayList();
+    private final List<Village> villages = Lists.newArrayList();
     private int ticks;
 
-    public SavedVillageData(String var1) {
-        super(var1);
+    public SavedVillageData(String string) {
+        super(string);
     }
 
-    public SavedVillageData(World var1) {
-        super(getId(var1.dimension));
-        this.world = var1;
+    public SavedVillageData(World world) {
+        super(getId(world.dimension));
+        this.world = world;
         this.markDirty();
     }
 
-    public void setWorld(World var1) {
-        this.world = var1;
+    public void setWorld(World world) {
+        this.world = world;
 
-        for (Village var3 : this.villages) {
-            var3.setWorld(var1);
+        for (Village village : this.villages) {
+            village.setWorld(world);
         }
     }
 
-    public void markForUpdate(BlockPos var1) {
+    public void markForUpdate(BlockPos blockPos) {
         if (this.pendingUpdates.size() <= 64) {
-            if (!this.isMarkedForUpdate(var1)) {
-                this.pendingUpdates.add(var1);
+            if (!this.isMarkedForUpdate(blockPos)) {
+                this.pendingUpdates.add(blockPos);
             }
         }
     }
@@ -50,8 +50,8 @@ public class SavedVillageData extends SavedData {
     public void tick() {
         this.ticks++;
 
-        for (Village var2 : this.villages) {
-            var2.tick(this.ticks);
+        for (Village village : this.villages) {
+            village.tick(this.ticks);
         }
 
         this.removeEmptyVillages();
@@ -63,76 +63,76 @@ public class SavedVillageData extends SavedData {
     }
 
     private void removeEmptyVillages() {
-        Iterator var1 = this.villages.iterator();
+        Iterator<Village> iterator = this.villages.iterator();
 
-        while (var1.hasNext()) {
-            Village var2 = (Village)var1.next();
-            if (var2.isEmpty()) {
-                var1.remove();
+        while (iterator.hasNext()) {
+            Village village = iterator.next();
+            if (village.isEmpty()) {
+                iterator.remove();
                 this.markDirty();
             }
         }
     }
 
-    public List getVillages() {
+    public List<Village> getVillages() {
         return this.villages;
     }
 
-    public Village getNearestVillage(BlockPos var1, int var2) {
-        Village var3 = null;
-        double var4 = Float.MAX_VALUE;
+    public Village getNearestVillage(BlockPos blockPos, int i) {
+        Village village = null;
+        double d = Float.MAX_VALUE;
 
-        for (Village var7 : this.villages) {
-            double var8 = var7.getCenter().squaredDistanceTo(var1);
-            if (!(var8 >= var4)) {
-                float var10 = var2 + var7.getRadius();
-                if (!(var8 > var10 * var10)) {
-                    var3 = var7;
-                    var4 = var8;
+        for (Village village2 : this.villages) {
+            double e = village2.getCenter().squaredDistanceTo(blockPos);
+            if (!(e >= d)) {
+                float f = i + village2.getRadius();
+                if (!(e > f * f)) {
+                    village = village2;
+                    d = e;
                 }
             }
         }
 
-        return var3;
+        return village;
     }
 
     private void runPendingUpdate() {
         if (!this.pendingUpdates.isEmpty()) {
-            this.addOrUpdateDoorsAround((BlockPos)this.pendingUpdates.remove(0));
+            this.addOrUpdateDoorsAround(this.pendingUpdates.remove(0));
         }
     }
 
     private void addPendingDoors() {
-        for (int var1 = 0; var1 < this.pendingDoors.size(); var1++) {
-            VillageDoor var2 = (VillageDoor)this.pendingDoors.get(var1);
-            Village var3 = this.getNearestVillage(var2.getPos(), 32);
-            if (var3 == null) {
-                var3 = new Village(this.world);
-                this.villages.add(var3);
+        for (int i = 0; i < this.pendingDoors.size(); i++) {
+            VillageDoor villageDoor = this.pendingDoors.get(i);
+            Village village = this.getNearestVillage(villageDoor.getPos(), 32);
+            if (village == null) {
+                village = new Village(this.world);
+                this.villages.add(village);
                 this.markDirty();
             }
 
-            var3.addDoor(var2);
+            village.addDoor(villageDoor);
         }
 
         this.pendingDoors.clear();
     }
 
-    private void addOrUpdateDoorsAround(BlockPos var1) {
-        byte var2 = 16;
-        byte var3 = 4;
-        byte var4 = 16;
+    private void addOrUpdateDoorsAround(BlockPos blockPos) {
+        int i = 16;
+        int j = 4;
+        int k = 16;
 
-        for (int var5 = -var2; var5 < var2; var5++) {
-            for (int var6 = -var3; var6 < var3; var6++) {
-                for (int var7 = -var4; var7 < var4; var7++) {
-                    BlockPos var8 = var1.add(var5, var6, var7);
-                    if (this.isWoodenDoor(var8)) {
-                        VillageDoor var9 = this.getDoor(var8);
-                        if (var9 == null) {
-                            this.addDoor(var8);
+        for (int l = -i; l < i; l++) {
+            for (int m = -j; m < j; m++) {
+                for (int n = -k; n < k; n++) {
+                    BlockPos blockPos2 = blockPos.add(l, m, n);
+                    if (this.isWoodenDoor(blockPos2)) {
+                        VillageDoor villageDoor = this.getDoor(blockPos2);
+                        if (villageDoor == null) {
+                            this.addDoor(blockPos2);
                         } else {
-                            var9.setLastUpdateTick(this.ticks);
+                            villageDoor.setLastUpdateTick(this.ticks);
                         }
                     }
                 }
@@ -140,48 +140,50 @@ public class SavedVillageData extends SavedData {
         }
     }
 
-    private VillageDoor getDoor(BlockPos var1) {
-        for (VillageDoor var3 : this.pendingDoors) {
-            if (var3.getPos().getX() == var1.getX() && var3.getPos().getZ() == var1.getZ() && Math.abs(var3.getPos().getY() - var1.getY()) <= 1) {
-                return var3;
+    private VillageDoor getDoor(BlockPos blockPos) {
+        for (VillageDoor villageDoor : this.pendingDoors) {
+            if (villageDoor.getPos().getX() == blockPos.getX()
+                && villageDoor.getPos().getZ() == blockPos.getZ()
+                && Math.abs(villageDoor.getPos().getY() - blockPos.getY()) <= 1) {
+                return villageDoor;
             }
         }
 
-        for (Village var6 : this.villages) {
-            VillageDoor var4 = var6.getDoor(var1);
-            if (var4 != null) {
-                return var4;
+        for (Village village : this.villages) {
+            VillageDoor villageDoor2 = village.getDoor(blockPos);
+            if (villageDoor2 != null) {
+                return villageDoor2;
             }
         }
 
         return null;
     }
 
-    private void addDoor(BlockPos var1) {
-        Direction var2 = DoorBlock.getFacing(this.world, var1);
-        Direction var3 = var2.getOpposite();
-        int var4 = this.getDistanceToSkyAccess(var1, var2, 5);
-        int var5 = this.getDistanceToSkyAccess(var1, var3, var4 + 1);
-        if (var4 != var5) {
-            this.pendingDoors.add(new VillageDoor(var1, var4 < var5 ? var2 : var3, this.ticks));
+    private void addDoor(BlockPos blockPos) {
+        Direction direction = DoorBlock.getFacing(this.world, blockPos);
+        Direction direction2 = direction.getOpposite();
+        int i = this.getDistanceToSkyAccess(blockPos, direction, 5);
+        int j = this.getDistanceToSkyAccess(blockPos, direction2, i + 1);
+        if (i != j) {
+            this.pendingDoors.add(new VillageDoor(blockPos, i < j ? direction : direction2, this.ticks));
         }
     }
 
-    private int getDistanceToSkyAccess(BlockPos var1, Direction var2, int var3) {
-        int var4 = 0;
+    private int getDistanceToSkyAccess(BlockPos blockPos, Direction direction, int i) {
+        int j = 0;
 
-        for (int var5 = 1; var5 <= 5; var5++) {
-            if (this.world.hasSkyAccess(var1.offset(var2, var5)) && ++var4 >= var3) {
-                return var4;
+        for (int k = 1; k <= 5; k++) {
+            if (this.world.hasSkyAccess(blockPos.offset(direction, k)) && ++j >= i) {
+                return j;
             }
         }
 
-        return var4;
+        return j;
     }
 
-    private boolean isMarkedForUpdate(BlockPos var1) {
-        for (BlockPos var3 : this.pendingUpdates) {
-            if (var3.equals(var1)) {
+    private boolean isMarkedForUpdate(BlockPos blockPos) {
+        for (BlockPos blockPos2 : this.pendingUpdates) {
+            if (blockPos2.equals(blockPos)) {
                 return true;
             }
         }
@@ -189,40 +191,40 @@ public class SavedVillageData extends SavedData {
         return false;
     }
 
-    private boolean isWoodenDoor(BlockPos var1) {
-        Block var2 = this.world.getBlockState(var1).getBlock();
-        return var2 instanceof DoorBlock ? var2.getMaterial() == Material.WOOD : false;
+    private boolean isWoodenDoor(BlockPos blockPos) {
+        Block block = this.world.getBlockState(blockPos).getBlock();
+        return block instanceof DoorBlock ? block.getMaterial() == Material.WOOD : false;
     }
 
     @Override
-    public void readNbt(NbtCompound var1) {
-        this.ticks = var1.getInt("Tick");
-        NbtList var2 = var1.getList("Villages", 10);
+    public void readNbt(NbtCompound nbtCompound) {
+        this.ticks = nbtCompound.getInt("Tick");
+        NbtList nbtList = nbtCompound.getList("Villages", 10);
 
-        for (int var3 = 0; var3 < var2.size(); var3++) {
-            NbtCompound var4 = var2.getCompound(var3);
-            Village var5 = new Village();
-            var5.readNbt(var4);
-            this.villages.add(var5);
+        for (int i = 0; i < nbtList.size(); i++) {
+            NbtCompound nbtCompound2 = nbtList.getCompound(i);
+            Village village = new Village();
+            village.readNbt(nbtCompound2);
+            this.villages.add(village);
         }
     }
 
     @Override
-    public void writeNbt(NbtCompound var1) {
-        var1.putInt("Tick", this.ticks);
-        NbtList var2 = new NbtList();
+    public void writeNbt(NbtCompound nbtCompound) {
+        nbtCompound.putInt("Tick", this.ticks);
+        NbtList nbtList = new NbtList();
 
-        for (Village var4 : this.villages) {
-            NbtCompound var5 = new NbtCompound();
-            var4.writeNbt(var5);
-            var2.addElement(var5);
+        for (Village village : this.villages) {
+            NbtCompound nbtCompound2 = new NbtCompound();
+            village.writeNbt(nbtCompound2);
+            nbtList.addElement(nbtCompound2);
         }
 
-        var1.put("Villages", var2);
+        nbtCompound.put("Villages", nbtList);
     }
 
-    public static String getId(Dimension var0) {
-        return "villages" + var0.getDataSuffix();
+    public static String getId(Dimension dimension) {
+        return "villages" + dimension.getDataSuffix();
     }
 }
 

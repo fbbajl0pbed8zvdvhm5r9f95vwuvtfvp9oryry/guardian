@@ -1,5 +1,6 @@
 package net.minecraft.network.packet.s2c.play;
 
+import java.io.IOException;
 import net.fabricmc.api.EnvType;
 import net.fabricmc.api.Environment;
 import net.minecraft.client.network.handler.ClientPlayPacketHandler;
@@ -8,37 +9,37 @@ import net.minecraft.network.PacketByteBuf;
 import net.minecraft.network.packet.Packet;
 import net.minecraft.world.World;
 
-public class EntityHeadAnglesS2CPacket implements Packet {
+public class EntityHeadAnglesS2CPacket implements Packet<ClientPlayPacketHandler> {
     private int id;
     private byte headYaw;
 
     public EntityHeadAnglesS2CPacket() {
     }
 
-    public EntityHeadAnglesS2CPacket(Entity var1, byte var2) {
-        this.id = var1.getNetworkId();
-        this.headYaw = var2;
+    public EntityHeadAnglesS2CPacket(Entity entity, byte b) {
+        this.id = entity.getNetworkId();
+        this.headYaw = b;
     }
 
     @Override
-    public void read(PacketByteBuf var1) {
-        this.id = var1.readVarInt();
-        this.headYaw = var1.readByte();
+    public void read(PacketByteBuf packetByteBuf) throws IOException {
+        this.id = packetByteBuf.readVarInt();
+        this.headYaw = packetByteBuf.readByte();
     }
 
     @Override
-    public void write(PacketByteBuf var1) {
-        var1.writeVarInt(this.id);
-        var1.writeByte(this.headYaw);
+    public void write(PacketByteBuf packetByteBuf) throws IOException {
+        packetByteBuf.writeVarInt(this.id);
+        packetByteBuf.writeByte(this.headYaw);
     }
 
-    public void handle(ClientPlayPacketHandler var1) {
-        var1.handleEntityHeadAngles(this);
+    public void handle(ClientPlayPacketHandler clientPlayPacketHandler) {
+        clientPlayPacketHandler.handleEntityHeadAngles(this);
     }
 
     @Environment(EnvType.CLIENT)
-    public Entity getEntity(World var1) {
-        return var1.getEntity(this.id);
+    public Entity getEntity(World world) {
+        return world.getEntity(this.id);
     }
 
     @Environment(EnvType.CLIENT)

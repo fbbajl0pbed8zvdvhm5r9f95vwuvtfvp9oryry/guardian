@@ -13,43 +13,43 @@ public class FlowerPotBlockEntity extends BlockEntity {
     public FlowerPotBlockEntity() {
     }
 
-    public FlowerPotBlockEntity(Item var1, int var2) {
-        this.plant = var1;
-        this.metadata = var2;
+    public FlowerPotBlockEntity(Item item, int i) {
+        this.plant = item;
+        this.metadata = i;
     }
 
     @Override
-    public void writeNbt(NbtCompound var1) {
-        super.writeNbt(var1);
-        Identifier var2 = (Identifier)Item.REGISTRY.getKey(this.plant);
-        var1.putString("Item", var2 == null ? "" : var2.toString());
-        var1.putInt("Data", this.metadata);
+    public void writeNbt(NbtCompound nbtCompound) {
+        super.writeNbt(nbtCompound);
+        Identifier identifier = Item.REGISTRY.getKey(this.plant);
+        nbtCompound.putString("Item", identifier == null ? "" : identifier.toString());
+        nbtCompound.putInt("Data", this.metadata);
     }
 
     @Override
-    public void readNbt(NbtCompound var1) {
-        super.readNbt(var1);
-        if (var1.contains("Item", 8)) {
-            this.plant = Item.byKey(var1.getString("Item"));
+    public void readNbt(NbtCompound nbtCompound) {
+        super.readNbt(nbtCompound);
+        if (nbtCompound.contains("Item", 8)) {
+            this.plant = Item.byKey(nbtCompound.getString("Item"));
         } else {
-            this.plant = Item.byId(var1.getInt("Item"));
+            this.plant = Item.byId(nbtCompound.getInt("Item"));
         }
 
-        this.metadata = var1.getInt("Data");
+        this.metadata = nbtCompound.getInt("Data");
     }
 
     @Override
     public Packet createUpdatePacket() {
-        NbtCompound var1 = new NbtCompound();
-        this.writeNbt(var1);
-        var1.remove("Item");
-        var1.putInt("Item", Item.getId(this.plant));
-        return new BlockEntityUpdateS2CPacket(this.pos, 5, var1);
+        NbtCompound nbtCompound = new NbtCompound();
+        this.writeNbt(nbtCompound);
+        nbtCompound.remove("Item");
+        nbtCompound.putInt("Item", Item.getId(this.plant));
+        return new BlockEntityUpdateS2CPacket(this.pos, 5, nbtCompound);
     }
 
-    public void setPlant(Item var1, int var2) {
-        this.plant = var1;
-        this.metadata = var2;
+    public void setPlant(Item item, int i) {
+        this.plant = item;
+        this.metadata = i;
     }
 
     public Item getPlant() {

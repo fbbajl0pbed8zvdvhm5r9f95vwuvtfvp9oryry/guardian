@@ -14,30 +14,30 @@ public class LookControl {
     private double lookY;
     private double lookZ;
 
-    public LookControl(MobEntity var1) {
-        this.mob = var1;
+    public LookControl(MobEntity mobEntity) {
+        this.mob = mobEntity;
     }
 
-    public void setLookatValues(Entity var1, float var2, float var3) {
-        this.lookX = var1.x;
-        if (var1 instanceof LivingEntity) {
-            this.lookY = var1.y + var1.getEyeHeight();
+    public void setLookatValues(Entity entity, float f, float g) {
+        this.lookX = entity.x;
+        if (entity instanceof LivingEntity) {
+            this.lookY = entity.y + entity.getEyeHeight();
         } else {
-            this.lookY = (var1.getShape().minY + var1.getShape().maxY) / 2.0;
+            this.lookY = (entity.getShape().minY + entity.getShape().maxY) / 2.0;
         }
 
-        this.lookZ = var1.z;
-        this.yaw = var2;
-        this.pitch = var3;
+        this.lookZ = entity.z;
+        this.yaw = f;
+        this.pitch = g;
         this.active = true;
     }
 
-    public void lookAt(double var1, double var3, double var5, float var7, float var8) {
-        this.lookX = var1;
-        this.lookY = var3;
-        this.lookZ = var5;
-        this.yaw = var7;
-        this.pitch = var8;
+    public void lookAt(double d, double e, double f, float g, float h) {
+        this.lookX = d;
+        this.lookY = e;
+        this.lookZ = f;
+        this.yaw = g;
+        this.pitch = h;
         this.active = true;
     }
 
@@ -45,41 +45,41 @@ public class LookControl {
         this.mob.pitch = 0.0F;
         if (this.active) {
             this.active = false;
-            double var1 = this.lookX - this.mob.x;
-            double var3 = this.lookY - (this.mob.y + this.mob.getEyeHeight());
-            double var5 = this.lookZ - this.mob.z;
-            double var7 = MathHelper.sqrt(var1 * var1 + var5 * var5);
-            float var9 = (float)(MathHelper.fastAtan2(var5, var1) * 180.0 / (float) Math.PI) - 90.0F;
-            float var10 = (float)(-(MathHelper.fastAtan2(var3, var7) * 180.0 / (float) Math.PI));
-            this.mob.pitch = this.clampAndWrapAngle(this.mob.pitch, var10, this.pitch);
-            this.mob.headYaw = this.clampAndWrapAngle(this.mob.headYaw, var9, this.yaw);
+            double d = this.lookX - this.mob.x;
+            double e = this.lookY - (this.mob.y + this.mob.getEyeHeight());
+            double f = this.lookZ - this.mob.z;
+            double g = MathHelper.sqrt(d * d + f * f);
+            float h = (float)(MathHelper.fastAtan2(f, d) * 180.0 / (float) Math.PI) - 90.0F;
+            float i = (float)(-(MathHelper.fastAtan2(e, g) * 180.0 / (float) Math.PI));
+            this.mob.pitch = this.clampAndWrapAngle(this.mob.pitch, i, this.pitch);
+            this.mob.headYaw = this.clampAndWrapAngle(this.mob.headYaw, h, this.yaw);
         } else {
             this.mob.headYaw = this.clampAndWrapAngle(this.mob.headYaw, this.mob.bodyYaw, 10.0F);
         }
 
-        float var11 = MathHelper.wrapDegrees(this.mob.headYaw - this.mob.bodyYaw);
+        float j = MathHelper.wrapDegrees(this.mob.headYaw - this.mob.bodyYaw);
         if (!this.mob.getNavigation().isDone()) {
-            if (var11 < -75.0F) {
+            if (j < -75.0F) {
                 this.mob.headYaw = this.mob.bodyYaw - 75.0F;
             }
 
-            if (var11 > 75.0F) {
+            if (j > 75.0F) {
                 this.mob.headYaw = this.mob.bodyYaw + 75.0F;
             }
         }
     }
 
-    private float clampAndWrapAngle(float var1, float var2, float var3) {
-        float var4 = MathHelper.wrapDegrees(var2 - var1);
-        if (var4 > var3) {
-            var4 = var3;
+    private float clampAndWrapAngle(float f, float g, float h) {
+        float i = MathHelper.wrapDegrees(g - f);
+        if (i > h) {
+            i = h;
         }
 
-        if (var4 < -var3) {
-            var4 = -var3;
+        if (i < -h) {
+            i = -h;
         }
 
-        return var1 + var4;
+        return f + i;
     }
 
     public boolean isLookingAtSpecificPosition() {

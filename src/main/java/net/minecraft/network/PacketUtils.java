@@ -5,9 +5,14 @@ import net.minecraft.network.packet.Packet;
 import net.minecraft.util.BlockableEventLoop;
 
 public class PacketUtils {
-    public static void ensureOnSameThread(Packet var0, PacketHandler var1, BlockableEventLoop var2) {
-        if (!var2.isOnSameThread()) {
-            var2.execute(new PacketUtils__6886754(var0, var1));
+    public static <T extends PacketHandler> void ensureOnSameThread(final Packet<T> packet, final T packetHandler, BlockableEventLoop blockableEventLoop) throws DifferentThreadException {
+        if (!blockableEventLoop.isOnSameThread()) {
+            blockableEventLoop.execute(new Runnable() {
+                @Override
+                public void run() {
+                    packet.handle(packetHandler);
+                }
+            });
             throw DifferentThreadException.INSTANCE;
         }
     }

@@ -8,21 +8,21 @@ import net.minecraft.resource.Identifier;
 import net.minecraft.util.math.MathHelper;
 
 @Environment(EnvType.CLIENT)
-public class ChickenRenderer extends MobRenderer {
+public class ChickenRenderer extends MobRenderer<ChickenEntity> {
     private static final Identifier CHICKEN_LOCATION = new Identifier("textures/entity/chicken.png");
 
-    public ChickenRenderer(EntityRenderDispatcher var1, Model var2, float var3) {
-        super(var1, var2, var3);
+    public ChickenRenderer(EntityRenderDispatcher entityRenderDispatcher, Model model, float f) {
+        super(entityRenderDispatcher, model, f);
     }
 
-    protected Identifier getTextureLocation(ChickenEntity var1) {
+    protected Identifier getTextureLocation(ChickenEntity chickenEntity) {
         return CHICKEN_LOCATION;
     }
 
-    protected float getBob(ChickenEntity var1, float var2) {
-        float var3 = var1.lastFlapProgress + (var1.flapProgress - var1.lastFlapProgress) * var2;
-        float var4 = var1.lastFlapSpeed + (var1.flapSpeed - var1.lastFlapSpeed) * var2;
-        return (MathHelper.sin(var3) + 1.0F) * var4;
+    protected float getBob(ChickenEntity chickenEntity, float f) {
+        float g = chickenEntity.lastFlapProgress + (chickenEntity.flapProgress - chickenEntity.lastFlapProgress) * f;
+        float h = chickenEntity.lastFlapSpeed + (chickenEntity.flapSpeed - chickenEntity.lastFlapSpeed) * f;
+        return (MathHelper.sin(g) + 1.0F) * h;
     }
 }
 

@@ -9,9 +9,9 @@ public class ResourcePackMetadata implements ResourceMetadataSection {
     private final Text description;
     private final int format;
 
-    public ResourcePackMetadata(Text var1, int var2) {
-        this.description = var1;
-        this.format = var2;
+    public ResourcePackMetadata(Text text, int i) {
+        this.description = text;
+        this.format = i;
     }
 
     public Text getDescription() {

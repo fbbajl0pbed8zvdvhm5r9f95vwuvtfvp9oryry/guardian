@@ -1,96 +1,96 @@
 package net.minecraft.util;
 
-public class Int2ObjectHashMap {
-    private transient Int2ObjectHashMap__Node[] nodes;
+public class Int2ObjectHashMap<V> {
+    private transient Int2ObjectHashMap.Node<V>[] nodes;
     private transient int size;
     private int threshold;
     private final float loadFactor = 0.75F;
 
     public Int2ObjectHashMap() {
         this.threshold = 12;
-        this.nodes = new Int2ObjectHashMap__Node[16];
+        this.nodes = new Int2ObjectHashMap.Node[16];
     }
 
-    private static int hash(int var0) {
-        var0 ^= var0 >>> 20 ^ var0 >>> 12;
-        return var0 ^ var0 >>> 7 ^ var0 >>> 4;
+    private static int hash(int i) {
+        i ^= i >>> 20 ^ i >>> 12;
+        return i ^ i >>> 7 ^ i >>> 4;
     }
 
-    private static int index(int var0, int var1) {
-        return var0 & var1 - 1;
+    private static int index(int i, int j) {
+        return i & j - 1;
     }
 
-    public Object get(int var1) {
-        int var2 = hash(var1);
+    public V get(int i) {
+        int j = hash(i);
 
-        for (Int2ObjectHashMap__Node var3 = this.nodes[index(var2, this.nodes.length)]; var3 != null; var3 = var3.next) {
-            if (var3.key == var1) {
-                return var3.value;
+        for (Int2ObjectHashMap.Node<V> node = this.nodes[index(j, this.nodes.length)]; node != null; node = node.next) {
+            if (node.key == i) {
+                return node.value;
             }
         }
 
         return null;
     }
 
-    public boolean containsKey(int var1) {
-        return this.getNode(var1) != null;
+    public boolean containsKey(int i) {
+        return this.getNode(i) != null;
     }
 
-    final Int2ObjectHashMap__Node getNode(int var1) {
-        int var2 = hash(var1);
+    final Int2ObjectHashMap.Node<V> getNode(int i) {
+        int j = hash(i);
 
-        for (Int2ObjectHashMap__Node var3 = this.nodes[index(var2, this.nodes.length)]; var3 != null; var3 = var3.next) {
-            if (var3.key == var1) {
-                return var3;
+        for (Int2ObjectHashMap.Node<V> node = this.nodes[index(j, this.nodes.length)]; node != null; node = node.next) {
+            if (node.key == i) {
+                return node;
             }
         }
 
         return null;
     }
 
-    public void put(int var1, Object var2) {
-        int var3 = hash(var1);
-        int var4 = index(var3, this.nodes.length);
+    public void put(int i, V object) {
+        int j = hash(i);
+        int k = index(j, this.nodes.length);
 
-        for (Int2ObjectHashMap__Node var5 = this.nodes[var4]; var5 != null; var5 = var5.next) {
-            if (var5.key == var1) {
-                var5.value = var2;
+        for (Int2ObjectHashMap.Node<V> node = this.nodes[k]; node != null; node = node.next) {
+            if (node.key == i) {
+                node.value = object;
                 return;
             }
         }
 
-        this.insertNode(var3, var1, var2, var4);
+        this.insertNode(j, i, object, k);
     }
 
-    private void resize(int var1) {
-        Int2ObjectHashMap__Node[] var2 = this.nodes;
-        int var3 = var2.length;
-        if (var3 == 1073741824) {
+    private void resize(int i) {
+        Int2ObjectHashMap.Node<V>[] nodes = this.nodes;
+        int j = nodes.length;
+        if (j == 1073741824) {
             this.threshold = Integer.MAX_VALUE;
         } else {
-            Int2ObjectHashMap__Node[] var4 = new Int2ObjectHashMap__Node[var1];
-            this.addAll(var4);
-            this.nodes = var4;
-            this.threshold = (int)(var1 * this.loadFactor);
+            Int2ObjectHashMap.Node<V>[] nodes2 = new Int2ObjectHashMap.Node[i];
+            this.addAll(nodes2);
+            this.nodes = nodes2;
+            this.threshold = (int)(i * this.loadFactor);
         }
     }
 
-    private void addAll(Int2ObjectHashMap__Node[] var1) {
-        Int2ObjectHashMap__Node[] var2 = this.nodes;
-        int var3 = var1.length;
+    private void addAll(Int2ObjectHashMap.Node<V>[] nodes) {
+        Int2ObjectHashMap.Node<V>[] nodes2 = this.nodes;
+        int i = nodes.length;
 
-        for (int var4 = 0; var4 < var2.length; var4++) {
-            Int2ObjectHashMap__Node var5 = var2[var4];
-            if (var5 != null) {
-                var2[var4] = null;
+        for (int j = 0; j < nodes2.length; j++) {
+            Int2ObjectHashMap.Node<V> node = nodes2[j];
+            if (node != null) {
+                nodes2[j] = null;
 
                 while (true) {
-                    Int2ObjectHashMap__Node var6 = var5.next;
-                    int var7 = index(var5.hash, var3);
-                    var5.next = var1[var7];
-                    var1[var7] = var5;
-                    var5 = var6;
-                    if (var5 == null) {
+                    Int2ObjectHashMap.Node<V> node2 = node.next;
+                    int k = index(node.hash, i);
+                    node.next = nodes[k];
+                    nodes[k] = node;
+                    node = node2;
+                    if (node == null) {
                         break;
                     }
                 }
@@ -98,52 +98,104 @@ public class Int2ObjectHashMap {
         }
     }
 
-    public Object remove(int var1) {
-        Int2ObjectHashMap__Node var2 = this.removeNode(var1);
-        return var2 == null ? null : var2.value;
+    public V remove(int i) {
+        Int2ObjectHashMap.Node<V> node = this.removeNode(i);
+        return node == null ? null : node.value;
     }
 
-    final Int2ObjectHashMap__Node removeNode(int var1) {
-        int var2 = hash(var1);
-        int var3 = index(var2, this.nodes.length);
-        Int2ObjectHashMap__Node var4 = this.nodes[var3];
-        Int2ObjectHashMap__Node var5 = var4;
+    final Int2ObjectHashMap.Node<V> removeNode(int i) {
+        int j = hash(i);
+        int k = index(j, this.nodes.length);
+        Int2ObjectHashMap.Node<V> node = this.nodes[k];
+        Int2ObjectHashMap.Node<V> node2 = node;
 
-        while (var5 != null) {
-            Int2ObjectHashMap__Node var6 = var5.next;
-            if (var5.key == var1) {
+        while (node2 != null) {
+            Int2ObjectHashMap.Node<V> node3 = node2.next;
+            if (node2.key == i) {
                 this.size--;
-                if (var4 == var5) {
-                    this.nodes[var3] = var6;
+                if (node == node2) {
+                    this.nodes[k] = node3;
                 } else {
-                    var4.next = var6;
+                    node.next = node3;
                 }
 
-                return var5;
+                return node2;
             }
 
-            var4 = var5;
-            var5 = var6;
+            node = node2;
+            node2 = node3;
         }
 
-        return var5;
+        return node2;
     }
 
     public void clear() {
-        Int2ObjectHashMap__Node[] var1 = this.nodes;
+        Int2ObjectHashMap.Node<V>[] nodes = this.nodes;
 
-        for (int var2 = 0; var2 < var1.length; var2++) {
-            var1[var2] = null;
+        for (int i = 0; i < nodes.length; i++) {
+            nodes[i] = null;
         }
 
         this.size = 0;
     }
 
-    private void insertNode(int var1, int var2, Object var3, int var4) {
-        Int2ObjectHashMap__Node var5 = this.nodes[var4];
-        this.nodes[var4] = new Int2ObjectHashMap__Node(var1, var2, var3, var5);
+    private void insertNode(int i, int j, V object, int k) {
+        Int2ObjectHashMap.Node<V> node = this.nodes[k];
+        this.nodes[k] = new Int2ObjectHashMap.Node<>(i, j, object, node);
         if (this.size++ >= this.threshold) {
             this.resize(2 * this.nodes.length);
+        }
+    }
+
+    static class Node<V> {
+        final int key;
+        V value;
+        Int2ObjectHashMap.Node<V> next;
+        final int hash;
+
+        Node(int i, int j, V object, Int2ObjectHashMap.Node<V> node) {
+            this.value = object;
+            this.next = node;
+            this.key = j;
+            this.hash = i;
+        }
+
+        public final int getKey() {
+            return this.key;
+        }
+
+        public final V getValue() {
+            return this.value;
+        }
+
+        @Override
+        public final boolean equals(Object object) {
+            if (!(object instanceof Int2ObjectHashMap.Node)) {
+                return false;
+            }
+
+            Int2ObjectHashMap.Node<V> node = (Int2ObjectHashMap.Node<V>)object;
+            Object object2 = this.getKey();
+            Object object3 = node.getKey();
+            if (object2 == object3 || object2 != null && object2.equals(object3)) {
+                Object object4 = this.getValue();
+                Object object5 = node.getValue();
+                if (object4 == object5 || object4 != null && object4.equals(object5)) {
+                    return true;
+                }
+            }
+
+            return false;
+        }
+
+        @Override
+        public final int hashCode() {
+            return Int2ObjectHashMap.hash(this.key);
+        }
+
+        @Override
+        public final String toString() {
+            return this.getKey() + "=" + this.getValue();
         }
     }
 }

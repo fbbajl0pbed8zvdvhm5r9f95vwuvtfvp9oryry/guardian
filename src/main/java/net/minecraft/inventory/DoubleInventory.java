@@ -15,22 +15,22 @@ public class DoubleInventory implements LockableMenuProvider {
     private LockableMenuProvider inventory1;
     private LockableMenuProvider inventory2;
 
-    public DoubleInventory(String var1, LockableMenuProvider var2, LockableMenuProvider var3) {
-        this.name = var1;
-        if (var2 == null) {
-            var2 = var3;
+    public DoubleInventory(String string, LockableMenuProvider lockableMenuProvider, LockableMenuProvider lockableMenuProvider2) {
+        this.name = string;
+        if (lockableMenuProvider == null) {
+            lockableMenuProvider = lockableMenuProvider2;
         }
 
-        if (var3 == null) {
-            var3 = var2;
+        if (lockableMenuProvider2 == null) {
+            lockableMenuProvider2 = lockableMenuProvider;
         }
 
-        this.inventory1 = var2;
-        this.inventory2 = var3;
-        if (var2.isLocked()) {
-            var3.setLock(var2.getLock());
-        } else if (var3.isLocked()) {
-            var2.setLock(var3.getLock());
+        this.inventory1 = lockableMenuProvider;
+        this.inventory2 = lockableMenuProvider2;
+        if (lockableMenuProvider.isLocked()) {
+            lockableMenuProvider2.setLock(lockableMenuProvider.getLock());
+        } else if (lockableMenuProvider2.isLocked()) {
+            lockableMenuProvider.setLock(lockableMenuProvider2.getLock());
         }
     }
 
@@ -39,8 +39,8 @@ public class DoubleInventory implements LockableMenuProvider {
         return this.inventory1.getSize() + this.inventory2.getSize();
     }
 
-    public boolean contains(Inventory var1) {
-        return this.inventory1 == var1 || this.inventory2 == var1;
+    public boolean contains(Inventory inventory) {
+        return this.inventory1 == inventory || this.inventory2 == inventory;
     }
 
     @Override
@@ -63,28 +63,26 @@ public class DoubleInventory implements LockableMenuProvider {
     }
 
     @Override
-    public ItemStack getItem(int var1) {
-        return var1 >= this.inventory1.getSize() ? this.inventory2.getItem(var1 - this.inventory1.getSize()) : this.inventory1.getItem(var1);
+    public ItemStack getItem(int i) {
+        return i >= this.inventory1.getSize() ? this.inventory2.getItem(i - this.inventory1.getSize()) : this.inventory1.getItem(i);
     }
 
     @Override
-    public ItemStack removeItem(int var1, int var2) {
-        return var1 >= this.inventory1.getSize() ? this.inventory2.removeItem(var1 - this.inventory1.getSize(), var2) : this.inventory1.removeItem(var1, var2);
+    public ItemStack removeItem(int i, int j) {
+        return i >= this.inventory1.getSize() ? this.inventory2.removeItem(i - this.inventory1.getSize(), j) : this.inventory1.removeItem(i, j);
     }
 
     @Override
-    public ItemStack removeItemQuietly(int var1) {
-        return var1 >= this.inventory1.getSize()
-            ? this.inventory2.removeItemQuietly(var1 - this.inventory1.getSize())
-            : this.inventory1.removeItemQuietly(var1);
+    public ItemStack removeItemQuietly(int i) {
+        return i >= this.inventory1.getSize() ? this.inventory2.removeItemQuietly(i - this.inventory1.getSize()) : this.inventory1.removeItemQuietly(i);
     }
 
     @Override
-    public void setItem(int var1, ItemStack var2) {
-        if (var1 >= this.inventory1.getSize()) {
-            this.inventory2.setItem(var1 - this.inventory1.getSize(), var2);
+    public void setItem(int i, ItemStack itemStack) {
+        if (i >= this.inventory1.getSize()) {
+            this.inventory2.setItem(i - this.inventory1.getSize(), itemStack);
         } else {
-            this.inventory1.setItem(var1, var2);
+            this.inventory1.setItem(i, itemStack);
         }
     }
 
@@ -100,34 +98,34 @@ public class DoubleInventory implements LockableMenuProvider {
     }
 
     @Override
-    public boolean isValid(PlayerEntity var1) {
-        return this.inventory1.isValid(var1) && this.inventory2.isValid(var1);
+    public boolean isValid(PlayerEntity playerEntity) {
+        return this.inventory1.isValid(playerEntity) && this.inventory2.isValid(playerEntity);
     }
 
     @Override
-    public void onOpen(PlayerEntity var1) {
-        this.inventory1.onOpen(var1);
-        this.inventory2.onOpen(var1);
+    public void onOpen(PlayerEntity playerEntity) {
+        this.inventory1.onOpen(playerEntity);
+        this.inventory2.onOpen(playerEntity);
     }
 
     @Override
-    public void onClose(PlayerEntity var1) {
-        this.inventory1.onClose(var1);
-        this.inventory2.onClose(var1);
+    public void onClose(PlayerEntity playerEntity) {
+        this.inventory1.onClose(playerEntity);
+        this.inventory2.onClose(playerEntity);
     }
 
     @Override
-    public boolean isItemAllowed(int var1, ItemStack var2) {
+    public boolean isItemAllowed(int i, ItemStack itemStack) {
         return true;
     }
 
     @Override
-    public int getData(int var1) {
+    public int getData(int i) {
         return 0;
     }
 
     @Override
-    public void setData(int var1, int var2) {
+    public void setData(int i, int j) {
     }
 
     @Override
@@ -141,9 +139,9 @@ public class DoubleInventory implements LockableMenuProvider {
     }
 
     @Override
-    public void setLock(InventoryLock var1) {
-        this.inventory1.setLock(var1);
-        this.inventory2.setLock(var1);
+    public void setLock(InventoryLock inventoryLock) {
+        this.inventory1.setLock(inventoryLock);
+        this.inventory2.setLock(inventoryLock);
     }
 
     @Override
@@ -157,8 +155,8 @@ public class DoubleInventory implements LockableMenuProvider {
     }
 
     @Override
-    public InventoryMenu createMenu(PlayerInventory var1, PlayerEntity var2) {
-        return new ChestMenu(var1, this, var2);
+    public InventoryMenu createMenu(PlayerInventory playerInventory, PlayerEntity playerEntity) {
+        return new ChestMenu(playerInventory, this, playerEntity);
     }
 
     @Override

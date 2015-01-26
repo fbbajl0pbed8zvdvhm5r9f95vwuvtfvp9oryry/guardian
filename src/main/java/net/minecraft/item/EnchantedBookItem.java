@@ -15,92 +15,92 @@ import net.minecraft.world.gen.structure.LootEntry;
 public class EnchantedBookItem extends Item {
     @Environment(EnvType.CLIENT)
     @Override
-    public boolean hasEnchantmentGlint(ItemStack var1) {
+    public boolean hasEnchantmentGlint(ItemStack itemStack) {
         return true;
     }
 
     @Override
-    public boolean isEnchantable(ItemStack var1) {
+    public boolean isEnchantable(ItemStack itemStack) {
         return false;
     }
 
     @Override
-    public Rarity getRarity(ItemStack var1) {
-        return this.getStoredEnchantments(var1).size() > 0 ? Rarity.UNCOMMON : super.getRarity(var1);
+    public Rarity getRarity(ItemStack itemStack) {
+        return this.getStoredEnchantments(itemStack).size() > 0 ? Rarity.UNCOMMON : super.getRarity(itemStack);
     }
 
-    public NbtList getStoredEnchantments(ItemStack var1) {
-        NbtCompound var2 = var1.getNbt();
-        return var2 != null && var2.contains("StoredEnchantments", 9) ? (NbtList)var2.get("StoredEnchantments") : new NbtList();
+    public NbtList getStoredEnchantments(ItemStack itemStack) {
+        NbtCompound nbtCompound = itemStack.getNbt();
+        return nbtCompound != null && nbtCompound.contains("StoredEnchantments", 9) ? (NbtList)nbtCompound.get("StoredEnchantments") : new NbtList();
     }
 
-    public void addEnchantment(ItemStack var1, EnchantmentEntry var2) {
-        NbtList var3 = this.getStoredEnchantments(var1);
-        boolean var4 = true;
+    public void addEnchantment(ItemStack itemStack, EnchantmentEntry enchantmentEntry) {
+        NbtList nbtList = this.getStoredEnchantments(itemStack);
+        boolean bl = true;
 
-        for (int var5 = 0; var5 < var3.size(); var5++) {
-            NbtCompound var6 = var3.getCompound(var5);
-            if (var6.getShort("id") == var2.enchantment.id) {
-                if (var6.getShort("lvl") < var2.level) {
-                    var6.putShort("lvl", (short)var2.level);
+        for (int i = 0; i < nbtList.size(); i++) {
+            NbtCompound nbtCompound = nbtList.getCompound(i);
+            if (nbtCompound.getShort("id") == enchantmentEntry.enchantment.id) {
+                if (nbtCompound.getShort("lvl") < enchantmentEntry.level) {
+                    nbtCompound.putShort("lvl", (short)enchantmentEntry.level);
                 }
 
-                var4 = false;
+                bl = false;
                 break;
             }
         }
 
-        if (var4) {
-            NbtCompound var7 = new NbtCompound();
-            var7.putShort("id", (short)var2.enchantment.id);
-            var7.putShort("lvl", (short)var2.level);
-            var3.addElement(var7);
+        if (bl) {
+            NbtCompound nbtCompound2 = new NbtCompound();
+            nbtCompound2.putShort("id", (short)enchantmentEntry.enchantment.id);
+            nbtCompound2.putShort("lvl", (short)enchantmentEntry.level);
+            nbtList.addElement(nbtCompound2);
         }
 
-        if (!var1.hasNbt()) {
-            var1.setNbt(new NbtCompound());
+        if (!itemStack.hasNbt()) {
+            itemStack.setNbt(new NbtCompound());
         }
 
-        var1.getNbt().put("StoredEnchantments", var3);
+        itemStack.getNbt().put("StoredEnchantments", nbtList);
     }
 
     @Environment(EnvType.CLIENT)
     @Override
-    public void addHoverText(ItemStack var1, PlayerEntity var2, List var3, boolean var4) {
-        super.addHoverText(var1, var2, var3, var4);
-        NbtList var5 = this.getStoredEnchantments(var1);
-        if (var5 != null) {
-            for (int var6 = 0; var6 < var5.size(); var6++) {
-                short var7 = var5.getCompound(var6).getShort("id");
-                short var8 = var5.getCompound(var6).getShort("lvl");
-                if (Enchantment.byId(var7) != null) {
-                    var3.add(Enchantment.byId(var7).getName(var8));
+    public void addHoverText(ItemStack itemStack, PlayerEntity playerEntity, List<String> list, boolean bl) {
+        super.addHoverText(itemStack, playerEntity, list, bl);
+        NbtList nbtList = this.getStoredEnchantments(itemStack);
+        if (nbtList != null) {
+            for (int i = 0; i < nbtList.size(); i++) {
+                int j = nbtList.getCompound(i).getShort("id");
+                int k = nbtList.getCompound(i).getShort("lvl");
+                if (Enchantment.byId(j) != null) {
+                    list.add(Enchantment.byId(j).getName(k));
                 }
             }
         }
     }
 
-    public ItemStack withEnchantment(EnchantmentEntry var1) {
-        ItemStack var2 = new ItemStack(this);
-        this.addEnchantment(var2, var1);
-        return var2;
+    public ItemStack withEnchantment(EnchantmentEntry enchantmentEntry) {
+        ItemStack itemStack = new ItemStack(this);
+        this.addEnchantment(itemStack, enchantmentEntry);
+        return itemStack;
     }
 
-    public LootEntry createLoot(Random var1) {
-        return this.createLoot(var1, 1, 1, 1);
+    public LootEntry createLoot(Random random) {
+        return this.createLoot(random, 1, 1, 1);
     }
 
     @Environment(EnvType.CLIENT)
-    public void addToCreativeMenu(Enchantment var1, List var2) {
-        for (int var3 = var1.getMinLevel(); var3 <= var1.getMaxLevel(); var3++) {
-            var2.add(this.withEnchantment(new EnchantmentEntry(var1, var3)));
+    public void addToCreativeMenu(Enchantment enchantment, List<ItemStack> list) {
+        for (int i = enchantment.getMinLevel(); i <= enchantment.getMaxLevel(); i++) {
+            list.add(this.withEnchantment(new EnchantmentEntry(enchantment, i)));
         }
     }
 
-    public LootEntry createLoot(Random var1, int var2, int var3, int var4) {
-        ItemStack var5 = new ItemStack(Items.BOOK, 1, 0);
-        EnchantmentHelper.addRandomEnchantment(var1, var5, 30);
-        return new LootEntry(var5, var2, var3, var4);
+    public LootEntry createLoot(Random random, int i, int j, int k) {
+        ItemStack itemStack = new ItemStack(Items.BOOK, 1, 0);
+        EnchantmentHelper.addRandomEnchantment(random, itemStack, 30);
+        return new LootEntry(itemStack, i, j, k);
     }
 }
 

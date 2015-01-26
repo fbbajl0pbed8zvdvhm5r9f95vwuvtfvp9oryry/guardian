@@ -7,214 +7,215 @@ import net.minecraft.block.material.Material;
 import net.minecraft.block.state.BlockState;
 import net.minecraft.util.math.BlockPos;
 import net.minecraft.util.math.Direction;
-import net.minecraft.util.math.Direction__Plane;
 import net.minecraft.world.World;
 
 public class FlowingLiquidBlock extends LiquidBlock {
     int adjacentSources;
 
-    protected FlowingLiquidBlock(Material var1) {
-        super(var1);
+    protected FlowingLiquidBlock(Material material) {
+        super(material);
     }
 
-    private void convertToSource(World var1, BlockPos var2, BlockState var3) {
-        var1.setBlockState(var2, getSource(this.material).defaultState().set(LEVEL, var3.get(LEVEL)), 2);
+    private void convertToSource(World world, BlockPos blockPos, BlockState blockState) {
+        world.setBlockState(blockPos, getSource(this.material).defaultState().set(LEVEL, blockState.get(LEVEL)), 2);
     }
 
     @Override
-    public void tick(World var1, BlockPos var2, BlockState var3, Random var4) {
-        int var5 = (Integer)var3.get(LEVEL);
-        byte var6 = 1;
-        if (this.material == Material.LAVA && !var1.dimension.yeetsWater()) {
-            var6 = 2;
+    public void tick(World world, BlockPos blockPos, BlockState blockState, Random random) {
+        int i = blockState.get(LEVEL);
+        int j = 1;
+        if (this.material == Material.LAVA && !world.dimension.yeetsWater()) {
+            j = 2;
         }
 
-        int var7 = this.getTickRate(var1);
-        if (var5 > 0) {
-            int var8 = -100;
+        int k = this.getTickRate(world);
+        if (i > 0) {
+            int l = -100;
             this.adjacentSources = 0;
 
-            for (Direction var10 : Direction__Plane.HORIZONTAL) {
-                var8 = this.getLowestDepth(var1, var2.offset(var10), var8);
+            for (Direction direction : Direction.Plane.HORIZONTAL) {
+                l = this.getLowestDepth(world, blockPos.offset(direction), l);
             }
 
-            int var15 = var8 + var6;
-            if (var15 >= 8 || var8 < 0) {
-                var15 = -1;
+            int m = l + j;
+            if (m >= 8 || l < 0) {
+                m = -1;
             }
 
-            if (this.getLiquidState(var1, var2.up()) >= 0) {
-                int var17 = this.getLiquidState(var1, var2.up());
-                if (var17 >= 8) {
-                    var15 = var17;
+            if (this.getLiquidState(world, blockPos.up()) >= 0) {
+                int n = this.getLiquidState(world, blockPos.up());
+                if (n >= 8) {
+                    m = n;
                 } else {
-                    var15 = var17 + 8;
+                    m = n + 8;
                 }
             }
 
             if (this.adjacentSources >= 2 && this.material == Material.WATER) {
-                BlockState var18 = var1.getBlockState(var2.down());
-                if (var18.getBlock().getMaterial().isSolid()) {
-                    var15 = 0;
-                } else if (var18.getBlock().getMaterial() == this.material && (Integer)var18.get(LEVEL) == 0) {
-                    var15 = 0;
+                BlockState blockState2 = world.getBlockState(blockPos.down());
+                if (blockState2.getBlock().getMaterial().isSolid()) {
+                    m = 0;
+                } else if (blockState2.getBlock().getMaterial() == this.material && blockState2.get(LEVEL) == 0) {
+                    m = 0;
                 }
             }
 
-            if (this.material == Material.LAVA && var5 < 8 && var15 < 8 && var15 > var5 && var4.nextInt(4) != 0) {
-                var7 *= 4;
+            if (this.material == Material.LAVA && i < 8 && m < 8 && m > i && random.nextInt(4) != 0) {
+                k *= 4;
             }
 
-            if (var15 == var5) {
-                this.convertToSource(var1, var2, var3);
+            if (m == i) {
+                this.convertToSource(world, blockPos, blockState);
             } else {
-                var5 = var15;
-                if (var5 < 0) {
-                    var1.removeBlock(var2);
+                i = m;
+                if (i < 0) {
+                    world.removeBlock(blockPos);
                 } else {
-                    var3 = var3.set(LEVEL, var5);
-                    var1.setBlockState(var2, var3, 2);
-                    var1.scheduleTick(var2, this, var7);
-                    var1.updateNeighbors(var2, this);
+                    blockState = blockState.set(LEVEL, i);
+                    world.setBlockState(blockPos, blockState, 2);
+                    world.scheduleTick(blockPos, this, k);
+                    world.updateNeighbors(blockPos, this);
                 }
             }
         } else {
-            this.convertToSource(var1, var2, var3);
+            this.convertToSource(world, blockPos, blockState);
         }
 
-        BlockState var14 = var1.getBlockState(var2.down());
-        if (this.canSpreadTo(var1, var2.down(), var14)) {
-            if (this.material == Material.LAVA && var1.getBlockState(var2.down()).getBlock().getMaterial() == Material.WATER) {
-                var1.setBlockState(var2.down(), Blocks.STONE.defaultState());
-                this.fizz(var1, var2.down());
+        BlockState blockState3 = world.getBlockState(blockPos.down());
+        if (this.canSpreadTo(world, blockPos.down(), blockState3)) {
+            if (this.material == Material.LAVA && world.getBlockState(blockPos.down()).getBlock().getMaterial() == Material.WATER) {
+                world.setBlockState(blockPos.down(), Blocks.STONE.defaultState());
+                this.fizz(world, blockPos.down());
                 return;
             }
 
-            if (var5 >= 8) {
-                this.spreadTo(var1, var2.down(), var14, var5);
+            if (i >= 8) {
+                this.spreadTo(world, blockPos.down(), blockState3, i);
             } else {
-                this.spreadTo(var1, var2.down(), var14, var5 + 8);
+                this.spreadTo(world, blockPos.down(), blockState3, i + 8);
             }
-        } else if (var5 >= 0 && (var5 == 0 || this.isLiquidBlocking(var1, var2.down(), var14))) {
-            Set var16 = this.getSpread(var1, var2);
-            int var19 = var5 + var6;
-            if (var5 >= 8) {
-                var19 = 1;
+        } else if (i >= 0 && (i == 0 || this.isLiquidBlocking(world, blockPos.down(), blockState3))) {
+            Set<Direction> set = this.getSpread(world, blockPos);
+            int o = i + j;
+            if (i >= 8) {
+                o = 1;
             }
 
-            if (var19 >= 8) {
+            if (o >= 8) {
                 return;
             }
 
-            for (Direction var12 : var16) {
-                this.spreadTo(var1, var2.offset(var12), var1.getBlockState(var2.offset(var12)), var19);
+            for (Direction direction2 : set) {
+                this.spreadTo(world, blockPos.offset(direction2), world.getBlockState(blockPos.offset(direction2)), o);
             }
         }
     }
 
-    private void spreadTo(World var1, BlockPos var2, BlockState var3, int var4) {
-        if (this.canSpreadTo(var1, var2, var3)) {
-            if (var3.getBlock() != Blocks.AIR) {
+    private void spreadTo(World world, BlockPos blockPos, BlockState blockState, int i) {
+        if (this.canSpreadTo(world, blockPos, blockState)) {
+            if (blockState.getBlock() != Blocks.AIR) {
                 if (this.material == Material.LAVA) {
-                    this.fizz(var1, var2);
+                    this.fizz(world, blockPos);
                 } else {
-                    var3.getBlock().dropItems(var1, var2, var3, 0);
+                    blockState.getBlock().dropItems(world, blockPos, blockState, 0);
                 }
             }
 
-            var1.setBlockState(var2, this.defaultState().set(LEVEL, var4), 3);
+            world.setBlockState(blockPos, this.defaultState().set(LEVEL, i), 3);
         }
     }
 
-    private int getDistanceToGap(World var1, BlockPos var2, int var3, Direction var4) {
-        int var5 = 1000;
+    private int getDistanceToGap(World world, BlockPos blockPos, int i, Direction direction) {
+        int j = 1000;
 
-        for (Direction var7 : Direction__Plane.HORIZONTAL) {
-            if (var7 != var4) {
-                BlockPos var8 = var2.offset(var7);
-                BlockState var9 = var1.getBlockState(var8);
-                if (!this.isLiquidBlocking(var1, var8, var9) && (var9.getBlock().getMaterial() != this.material || (Integer)var9.get(LEVEL) > 0)) {
-                    if (!this.isLiquidBlocking(var1, var8.down(), var9)) {
-                        return var3;
+        for (Direction direction2 : Direction.Plane.HORIZONTAL) {
+            if (direction2 != direction) {
+                BlockPos blockPos2 = blockPos.offset(direction2);
+                BlockState blockState = world.getBlockState(blockPos2);
+                if (!this.isLiquidBlocking(world, blockPos2, blockState) && (blockState.getBlock().getMaterial() != this.material || blockState.get(LEVEL) > 0)
+                    )
+                 {
+                    if (!this.isLiquidBlocking(world, blockPos2.down(), blockState)) {
+                        return i;
                     }
 
-                    if (var3 < 4) {
-                        int var10 = this.getDistanceToGap(var1, var8, var3 + 1, var7.getOpposite());
-                        if (var10 < var5) {
-                            var5 = var10;
+                    if (i < 4) {
+                        int k = this.getDistanceToGap(world, blockPos2, i + 1, direction2.getOpposite());
+                        if (k < j) {
+                            j = k;
                         }
                     }
                 }
             }
         }
 
-        return var5;
+        return j;
     }
 
-    private Set getSpread(World var1, BlockPos var2) {
-        int var3 = 1000;
-        EnumSet var4 = EnumSet.noneOf(Direction.class);
+    private Set<Direction> getSpread(World world, BlockPos blockPos) {
+        int i = 1000;
+        Set<Direction> set = EnumSet.noneOf(Direction.class);
 
-        for (Direction var6 : Direction__Plane.HORIZONTAL) {
-            BlockPos var7 = var2.offset(var6);
-            BlockState var8 = var1.getBlockState(var7);
-            if (!this.isLiquidBlocking(var1, var7, var8) && (var8.getBlock().getMaterial() != this.material || (Integer)var8.get(LEVEL) > 0)) {
-                int var9;
-                if (this.isLiquidBlocking(var1, var7.down(), var1.getBlockState(var7.down()))) {
-                    var9 = this.getDistanceToGap(var1, var7, 1, var6.getOpposite());
+        for (Direction direction : Direction.Plane.HORIZONTAL) {
+            BlockPos blockPos2 = blockPos.offset(direction);
+            BlockState blockState = world.getBlockState(blockPos2);
+            if (!this.isLiquidBlocking(world, blockPos2, blockState) && (blockState.getBlock().getMaterial() != this.material || blockState.get(LEVEL) > 0)) {
+                int j;
+                if (this.isLiquidBlocking(world, blockPos2.down(), world.getBlockState(blockPos2.down()))) {
+                    j = this.getDistanceToGap(world, blockPos2, 1, direction.getOpposite());
                 } else {
-                    var9 = 0;
+                    j = 0;
                 }
 
-                if (var9 < var3) {
-                    var4.clear();
+                if (j < i) {
+                    set.clear();
                 }
 
-                if (var9 <= var3) {
-                    var4.add(var6);
-                    var3 = var9;
+                if (j <= i) {
+                    set.add(direction);
+                    i = j;
                 }
             }
         }
 
-        return var4;
+        return set;
     }
 
-    private boolean isLiquidBlocking(World var1, BlockPos var2, BlockState var3) {
-        Block var4 = var1.getBlockState(var2).getBlock();
-        if (var4 instanceof DoorBlock || var4 == Blocks.STANDING_SIGN || var4 == Blocks.LADDER || var4 == Blocks.REEDS) {
+    private boolean isLiquidBlocking(World world, BlockPos blockPos, BlockState blockState) {
+        Block block = world.getBlockState(blockPos).getBlock();
+        if (block instanceof DoorBlock || block == Blocks.STANDING_SIGN || block == Blocks.LADDER || block == Blocks.REEDS) {
             return true;
         } else {
-            return var4.material == Material.PORTAL ? true : var4.material.blocksMovement();
+            return block.material == Material.PORTAL ? true : block.material.blocksMovement();
         }
     }
 
-    protected int getLowestDepth(World var1, BlockPos var2, int var3) {
-        int var4 = this.getLiquidState(var1, var2);
-        if (var4 < 0) {
-            return var3;
+    protected int getLowestDepth(World world, BlockPos blockPos, int i) {
+        int j = this.getLiquidState(world, blockPos);
+        if (j < 0) {
+            return i;
         }
 
-        if (var4 == 0) {
+        if (j == 0) {
             this.adjacentSources++;
         }
 
-        if (var4 >= 8) {
-            var4 = 0;
+        if (j >= 8) {
+            j = 0;
         }
 
-        return var3 >= 0 && var4 >= var3 ? var3 : var4;
+        return i >= 0 && j >= i ? i : j;
     }
 
-    private boolean canSpreadTo(World var1, BlockPos var2, BlockState var3) {
-        Material var4 = var3.getBlock().getMaterial();
-        return var4 != this.material && var4 != Material.LAVA && !this.isLiquidBlocking(var1, var2, var3);
+    private boolean canSpreadTo(World world, BlockPos blockPos, BlockState blockState) {
+        Material material = blockState.getBlock().getMaterial();
+        return material != this.material && material != Material.LAVA && !this.isLiquidBlocking(world, blockPos, blockState);
     }
 
     @Override
-    public void onAdded(World var1, BlockPos var2, BlockState var3) {
-        if (!this.checkSpreadCollisions(var1, var2, var3)) {
-            var1.scheduleTick(var2, this, this.getTickRate(var1));
+    public void onAdded(World world, BlockPos blockPos, BlockState blockState) {
+        if (!this.checkSpreadCollisions(world, blockPos, blockState)) {
+            world.scheduleTick(blockPos, this, this.getTickRate(world));
         }
     }
 }

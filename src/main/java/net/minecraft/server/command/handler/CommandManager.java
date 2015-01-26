@@ -67,6 +67,7 @@ import net.minecraft.server.dedicated.command.StopCommand;
 import net.minecraft.server.dedicated.command.WhitelistCommand;
 import net.minecraft.server.integrated.command.PublishCommand;
 import net.minecraft.text.Formatting;
+import net.minecraft.text.Text;
 import net.minecraft.text.TranslatableText;
 
 public class CommandManager extends CommandRegistry implements CommandListener {
@@ -138,38 +139,38 @@ public class CommandManager extends CommandRegistry implements CommandListener {
     }
 
     @Override
-    public void sendSuccess(CommandSource var1, Command var2, int var3, String var4, Object... var5) {
-        boolean var6 = true;
-        MinecraftServer var7 = MinecraftServer.getInstance();
-        if (!var1.sendCommandSuccessToOps()) {
-            var6 = false;
+    public void sendSuccess(CommandSource commandSource, Command command, int i, String string, Object... objects) {
+        boolean bl = true;
+        MinecraftServer minecraftServer = MinecraftServer.getInstance();
+        if (!commandSource.sendCommandSuccessToOps()) {
+            bl = false;
         }
 
-        TranslatableText var8 = new TranslatableText("chat.type.admin", var1.getName(), new TranslatableText(var4, var5));
-        var8.getStyle().setColor(Formatting.GRAY);
-        var8.getStyle().setItalic(true);
-        if (var6) {
-            for (PlayerEntity var10 : var7.getPlayerManager().getAll()) {
-                if (var10 != var1
-                    && var7.getPlayerManager().isOp(var10.getGameProfile())
-                    && var2.canUse(var1)
-                    && (!(var1 instanceof Console) || MinecraftServer.getInstance().broadcastRconToOps())) {
-                    var10.sendMessage(var8);
+        Text text = new TranslatableText("chat.type.admin", commandSource.getName(), new TranslatableText(string, objects));
+        text.getStyle().setColor(Formatting.GRAY);
+        text.getStyle().setItalic(true);
+        if (bl) {
+            for (PlayerEntity playerEntity : minecraftServer.getPlayerManager().getAll()) {
+                if (playerEntity != commandSource
+                    && minecraftServer.getPlayerManager().isOp(playerEntity.getGameProfile())
+                    && command.canUse(commandSource)
+                    && (!(commandSource instanceof Console) || MinecraftServer.getInstance().broadcastRconToOps())) {
+                    playerEntity.sendMessage(text);
                 }
             }
         }
 
-        if (var1 != var7 && var7.worlds[0].getGameRules().getBoolean("logAdminCommands")) {
-            var7.sendMessage(var8);
+        if (commandSource != minecraftServer && minecraftServer.worlds[0].getGameRules().getBoolean("logAdminCommands")) {
+            minecraftServer.sendMessage(text);
         }
 
-        boolean var11 = var7.worlds[0].getGameRules().getBoolean("sendCommandFeedback");
-        if (var1 instanceof CommandExecutor) {
-            var11 = ((CommandExecutor)var1).trackOutput();
+        boolean bl2 = minecraftServer.worlds[0].getGameRules().getBoolean("sendCommandFeedback");
+        if (commandSource instanceof CommandExecutor) {
+            bl2 = ((CommandExecutor)commandSource).trackOutput();
         }
 
-        if ((var3 & 1) != 1 && var11) {
-            var1.sendMessage(new TranslatableText(var4, var5));
+        if ((i & 1) != 1 && bl2) {
+            commandSource.sendMessage(new TranslatableText(string, objects));
         }
     }
 }

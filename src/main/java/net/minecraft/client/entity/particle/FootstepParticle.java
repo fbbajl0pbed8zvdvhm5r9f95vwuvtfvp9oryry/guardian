@@ -2,9 +2,11 @@ package net.minecraft.client.entity.particle;
 
 import net.fabricmc.api.EnvType;
 import net.fabricmc.api.Environment;
+import net.minecraft.client.Minecraft;
 import net.minecraft.client.render.platform.GlStateManager;
 import net.minecraft.client.render.texture.TextureManager;
 import net.minecraft.client.render.vertex.BufferBuilder;
+import net.minecraft.client.render.vertex.DefaultVertexFormat;
 import net.minecraft.client.render.vertex.Tesselator;
 import net.minecraft.entity.Entity;
 import net.minecraft.resource.Identifier;
@@ -18,38 +20,37 @@ public class FootstepParticle extends Particle {
     private int maxAge;
     private TextureManager textureManager;
 
-    protected FootstepParticle(TextureManager var1, World var2, double var3, double var5, double var7) {
-        super(var2, var3, var5, var7, 0.0, 0.0, 0.0);
-        this.textureManager = var1;
+    protected FootstepParticle(TextureManager textureManager, World world, double d, double e, double f) {
+        super(world, d, e, f, 0.0, 0.0, 0.0);
+        this.textureManager = textureManager;
         this.velocityX = this.velocityY = this.velocityZ = 0.0;
         this.maxAge = 200;
     }
 
     @Override
-    public void render(BufferBuilder var1, Entity var2, float var3, float var4, float var5, float var6, float var7, float var8) {
-        float var9 = (this.age + var3) / this.maxAge;
-        var9 *= var9;
-        float var10 = 2.0F - var9 * 2.0F;
-        if (var10 > 1.0F) {
-            var10 = 1.0F;
+    public void render(BufferBuilder bufferBuilder, Entity entity, float f, float g, float h, float i, float j, float k) {
+        float l = (this.age + f) / this.maxAge;
+        l *= l;
+        float m = 2.0F - l * 2.0F;
+        if (m > 1.0F) {
+            m = 1.0F;
         }
 
-        var10 *= 0.2F;
+        m *= 0.2F;
         GlStateManager.disableLighting();
-        float var11 = 0.125F;
-        float var12 = (float)(this.x - lerpCameraX);
-        float var13 = (float)(this.y - lerpCameraY);
-        float var14 = (float)(this.z - lerpCameraZ);
-        float var15 = this.world.getBrightness(new BlockPos(this));
+        float n = 0.125F;
+        float o = (float)(this.x - lerpCameraX);
+        float p = (float)(this.y - lerpCameraY);
+        float q = (float)(this.z - lerpCameraZ);
+        float r = this.world.getBrightness(new BlockPos(this));
         this.textureManager.bind(FOOTPRINT_LOCATION);
         GlStateManager.enableBlend();
         GlStateManager.blendFunc(770, 771);
-        var1.begin();
-        var1.color(var15, var15, var15, var10);
-        var1.vertex(var12 - var11, var13, var14 + var11, 0.0, 1.0);
-        var1.vertex(var12 + var11, var13, var14 + var11, 1.0, 1.0);
-        var1.vertex(var12 + var11, var13, var14 - var11, 1.0, 0.0);
-        var1.vertex(var12 - var11, var13, var14 - var11, 0.0, 0.0);
+        bufferBuilder.begin(7, DefaultVertexFormat.POSITION_TEX_COLOR);
+        bufferBuilder.vertex(o - 0.125F, p, q + 0.125F).texture(0.0, 1.0).color(r, r, r, m).nextVertex();
+        bufferBuilder.vertex(o + 0.125F, p, q + 0.125F).texture(1.0, 1.0).color(r, r, r, m).nextVertex();
+        bufferBuilder.vertex(o + 0.125F, p, q - 0.125F).texture(1.0, 0.0).color(r, r, r, m).nextVertex();
+        bufferBuilder.vertex(o - 0.125F, p, q - 0.125F).texture(0.0, 0.0).color(r, r, r, m).nextVertex();
         Tesselator.getInstance().end();
         GlStateManager.disableBlend();
         GlStateManager.enableLighting();
@@ -66,6 +67,14 @@ public class FootstepParticle extends Particle {
     @Override
     public int getAtlasType() {
         return 3;
+    }
+
+    @Environment(EnvType.CLIENT)
+    public static class Factory implements ParticleFactory {
+        @Override
+        public Particle create(int i, World world, double d, double e, double f, double g, double h, double j, int... is) {
+            return new FootstepParticle(Minecraft.getInstance().getTextureManager(), world, d, e, f);
+        }
     }
 }
 

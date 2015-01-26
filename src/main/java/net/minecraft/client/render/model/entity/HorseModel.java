@@ -194,146 +194,146 @@ public class HorseModel extends Model {
     }
 
     @Override
-    public void render(Entity var1, float var2, float var3, float var4, float var5, float var6, float var7) {
-        HorseBaseEntity var8 = (HorseBaseEntity)var1;
-        int var9 = var8.getType();
-        float var10 = var8.getGrassAnimationProgress(0.0F);
-        boolean var11 = var8.isOldEnoughForBreeding();
-        boolean var12 = var11 && var8.isSaddled();
-        boolean var13 = var11 && var8.hasChest();
-        boolean var14 = var9 == 1 || var9 == 2;
-        float var15 = var8.getSize();
-        boolean var16 = var8.rider != null;
-        if (var12) {
-            this.halster.render(var7);
-            this.saddleSeat.render(var7);
-            this.gullet.render(var7);
-            this.cantle.render(var7);
-            this.leftFender.render(var7);
-            this.leftStirrup.render(var7);
-            this.rightFender.render(var7);
-            this.rightStirrup.render(var7);
-            this.leftSnaffleBit.render(var7);
-            this.rightSnaffleBit.render(var7);
-            if (var16) {
-                this.leftReign.render(var7);
-                this.rightReign.render(var7);
+    public void render(Entity entity, float f, float g, float h, float i, float j, float k) {
+        HorseBaseEntity horseBaseEntity = (HorseBaseEntity)entity;
+        int l = horseBaseEntity.getType();
+        float m = horseBaseEntity.getGrassAnimationProgress(0.0F);
+        boolean bl = horseBaseEntity.isOldEnoughForBreeding();
+        boolean bl2 = bl && horseBaseEntity.isSaddled();
+        boolean bl3 = bl && horseBaseEntity.hasChest();
+        boolean bl4 = l == 1 || l == 2;
+        float n = horseBaseEntity.getSize();
+        boolean bl5 = horseBaseEntity.rider != null;
+        if (bl2) {
+            this.halster.render(k);
+            this.saddleSeat.render(k);
+            this.gullet.render(k);
+            this.cantle.render(k);
+            this.leftFender.render(k);
+            this.leftStirrup.render(k);
+            this.rightFender.render(k);
+            this.rightStirrup.render(k);
+            this.leftSnaffleBit.render(k);
+            this.rightSnaffleBit.render(k);
+            if (bl5) {
+                this.leftReign.render(k);
+                this.rightReign.render(k);
             }
         }
 
-        if (!var11) {
+        if (!bl) {
             GlStateManager.pushMatrix();
-            GlStateManager.scalef(var15, 0.5F + var15 * 0.5F, var15);
-            GlStateManager.translatef(0.0F, 0.95F * (1.0F - var15), 0.0F);
+            GlStateManager.scalef(n, 0.5F + n * 0.5F, n);
+            GlStateManager.translatef(0.0F, 0.95F * (1.0F - n), 0.0F);
         }
 
-        this.leftThigh.render(var7);
-        this.backLeftCannon.render(var7);
-        this.backLeftHoof.render(var7);
-        this.rightThigh.render(var7);
-        this.backRightCannon.render(var7);
-        this.backRightHoof.render(var7);
-        this.leftForearm.render(var7);
-        this.frontLeftCannon.render(var7);
-        this.frontLeftHoof.render(var7);
-        this.rightForearm.render(var7);
-        this.frontRightCannon.render(var7);
-        this.frontRightHoof.render(var7);
-        if (!var11) {
+        this.leftThigh.render(k);
+        this.backLeftCannon.render(k);
+        this.backLeftHoof.render(k);
+        this.rightThigh.render(k);
+        this.backRightCannon.render(k);
+        this.backRightHoof.render(k);
+        this.leftForearm.render(k);
+        this.frontLeftCannon.render(k);
+        this.frontLeftHoof.render(k);
+        this.rightForearm.render(k);
+        this.frontRightCannon.render(k);
+        this.frontRightHoof.render(k);
+        if (!bl) {
             GlStateManager.popMatrix();
             GlStateManager.pushMatrix();
-            GlStateManager.scalef(var15, var15, var15);
-            GlStateManager.translatef(0.0F, 1.35F * (1.0F - var15), 0.0F);
+            GlStateManager.scalef(n, n, n);
+            GlStateManager.translatef(0.0F, 1.35F * (1.0F - n), 0.0F);
         }
 
-        this.mainBody.render(var7);
-        this.dock.render(var7);
-        this.tail.render(var7);
-        this.skirt.render(var7);
-        this.neck.render(var7);
-        this.mane.render(var7);
-        if (!var11) {
+        this.mainBody.render(k);
+        this.dock.render(k);
+        this.tail.render(k);
+        this.skirt.render(k);
+        this.neck.render(k);
+        this.mane.render(k);
+        if (!bl) {
             GlStateManager.popMatrix();
             GlStateManager.pushMatrix();
-            float var17 = 0.5F + var15 * var15 * 0.5F;
-            GlStateManager.scalef(var17, var17, var17);
-            if (var10 <= 0.0F) {
-                GlStateManager.translatef(0.0F, 1.35F * (1.0F - var15), 0.0F);
+            float o = 0.5F + n * n * 0.5F;
+            GlStateManager.scalef(o, o, o);
+            if (m <= 0.0F) {
+                GlStateManager.translatef(0.0F, 1.35F * (1.0F - n), 0.0F);
             } else {
-                GlStateManager.translatef(0.0F, 0.9F * (1.0F - var15) * var10 + 1.35F * (1.0F - var15) * (1.0F - var10), 0.15F * (1.0F - var15) * var10);
+                GlStateManager.translatef(0.0F, 0.9F * (1.0F - n) * m + 1.35F * (1.0F - n) * (1.0F - m), 0.15F * (1.0F - n) * m);
             }
         }
 
-        if (var14) {
-            this.muleEarLeft.render(var7);
-            this.muleEarRight.render(var7);
+        if (bl4) {
+            this.muleEarLeft.render(k);
+            this.muleEarRight.render(k);
         } else {
-            this.donkeyLeftEar.render(var7);
-            this.donkeyRightEar.render(var7);
+            this.donkeyLeftEar.render(k);
+            this.donkeyRightEar.render(k);
         }
 
-        this.head.render(var7);
-        if (!var11) {
+        this.head.render(k);
+        if (!bl) {
             GlStateManager.popMatrix();
         }
 
-        if (var13) {
-            this.leftDonkeyChest.render(var7);
-            this.rightDonkeyChest.render(var7);
+        if (bl3) {
+            this.leftDonkeyChest.render(k);
+            this.rightDonkeyChest.render(k);
         }
     }
 
-    private void setModelRotation(ModelPart var1, float var2, float var3, float var4) {
-        var1.rotationX = var2;
-        var1.rotationY = var3;
-        var1.rotationZ = var4;
+    private void setModelRotation(ModelPart modelPart, float f, float g, float h) {
+        modelPart.rotationX = f;
+        modelPart.rotationY = g;
+        modelPart.rotationZ = h;
     }
 
-    private float tickRotation(float var1, float var2, float var3) {
-        float var4 = var2 - var1;
+    private float tickRotation(float f, float g, float h) {
+        float i = g - f;
 
-        while (var4 < -180.0F) {
-            var4 += 360.0F;
+        while (i < -180.0F) {
+            i += 360.0F;
         }
 
-        while (var4 >= 180.0F) {
-            var4 -= 360.0F;
+        while (i >= 180.0F) {
+            i -= 360.0F;
         }
 
-        return var1 + var3 * var4;
+        return f + h * i;
     }
 
     @Override
-    public void prepare(LivingEntity var1, float var2, float var3, float var4) {
-        super.prepare(var1, var2, var3, var4);
-        float var5 = this.tickRotation(var1.lastBodyYaw, var1.bodyYaw, var4);
-        float var6 = this.tickRotation(var1.lastHeadYaw, var1.headYaw, var4);
-        float var7 = var1.lastPitch + (var1.pitch - var1.lastPitch) * var4;
-        float var8 = var6 - var5;
-        float var9 = var7 / (180.0F / (float)Math.PI);
-        if (var8 > 20.0F) {
-            var8 = 20.0F;
+    public void prepare(LivingEntity livingEntity, float f, float g, float h) {
+        super.prepare(livingEntity, f, g, h);
+        float i = this.tickRotation(livingEntity.lastBodyYaw, livingEntity.bodyYaw, h);
+        float j = this.tickRotation(livingEntity.lastHeadYaw, livingEntity.headYaw, h);
+        float k = livingEntity.lastPitch + (livingEntity.pitch - livingEntity.lastPitch) * h;
+        float l = j - i;
+        float m = k / (180.0F / (float)Math.PI);
+        if (l > 20.0F) {
+            l = 20.0F;
         }
 
-        if (var8 < -20.0F) {
-            var8 = -20.0F;
+        if (l < -20.0F) {
+            l = -20.0F;
         }
 
-        if (var3 > 0.2F) {
-            var9 += MathHelper.cos(var2 * 0.4F) * 0.15F * var3;
+        if (g > 0.2F) {
+            m += MathHelper.cos(f * 0.4F) * 0.15F * g;
         }
 
-        HorseBaseEntity var10 = (HorseBaseEntity)var1;
-        float var11 = var10.getGrassAnimationProgress(var4);
-        float var12 = var10.getAngryAnimationProgress(var4);
-        float var13 = 1.0F - var12;
-        float var14 = var10.getEatingAnimationProgress(var4);
-        boolean var15 = var10.type != 0;
-        boolean var16 = var10.isSaddled();
-        boolean var17 = var10.rider != null;
-        float var18 = var1.ticks + var4;
-        float var19 = MathHelper.cos(var2 * 0.6662F + (float) Math.PI);
-        float var20 = var19 * 0.8F * var3;
+        HorseBaseEntity horseBaseEntity = (HorseBaseEntity)livingEntity;
+        float n = horseBaseEntity.getGrassAnimationProgress(h);
+        float o = horseBaseEntity.getAngryAnimationProgress(h);
+        float p = 1.0F - o;
+        float q = horseBaseEntity.getEatingAnimationProgress(h);
+        boolean bl = horseBaseEntity.type != 0;
+        boolean bl2 = horseBaseEntity.isSaddled();
+        boolean bl3 = horseBaseEntity.rider != null;
+        float r = livingEntity.ticks + h;
+        float s = MathHelper.cos(f * 0.6662F + (float) Math.PI);
+        float t = s * 0.8F * g;
         this.head.y = 4.0F;
         this.head.z = -10.0F;
         this.dock.y = 3.0F;
@@ -341,17 +341,17 @@ public class HorseModel extends Model {
         this.rightDonkeyChest.y = 3.0F;
         this.rightDonkeyChest.z = 10.0F;
         this.mainBody.rotationX = 0.0F;
-        this.head.rotationX = (float) (Math.PI / 6) + var9;
-        this.head.rotationY = var8 / (180.0F / (float)Math.PI);
-        this.head.rotationX = var12 * ((float) (Math.PI / 12) + var9) + var11 * 2.18166F + (1.0F - Math.max(var12, var11)) * this.head.rotationX;
-        this.head.rotationY = var12 * var8 / (180.0F / (float)Math.PI) + (1.0F - Math.max(var12, var11)) * this.head.rotationY;
-        this.head.y = var12 * -6.0F + var11 * 11.0F + (1.0F - Math.max(var12, var11)) * this.head.y;
-        this.head.z = var12 * -1.0F + var11 * -10.0F + (1.0F - Math.max(var12, var11)) * this.head.z;
-        this.dock.y = var12 * 9.0F + var13 * this.dock.y;
-        this.tail.z = var12 * 18.0F + var13 * this.tail.z;
-        this.rightDonkeyChest.y = var12 * 5.5F + var13 * this.rightDonkeyChest.y;
-        this.rightDonkeyChest.z = var12 * 15.0F + var13 * this.rightDonkeyChest.z;
-        this.mainBody.rotationX = var12 * -45.0F / (180.0F / (float)Math.PI) + var13 * this.mainBody.rotationX;
+        this.head.rotationX = (float) (Math.PI / 6) + m;
+        this.head.rotationY = l / (180.0F / (float)Math.PI);
+        this.head.rotationX = o * ((float) (Math.PI / 12) + m) + n * 2.18166F + (1.0F - Math.max(o, n)) * this.head.rotationX;
+        this.head.rotationY = o * l / (180.0F / (float)Math.PI) + (1.0F - Math.max(o, n)) * this.head.rotationY;
+        this.head.y = o * -6.0F + n * 11.0F + (1.0F - Math.max(o, n)) * this.head.y;
+        this.head.z = o * -1.0F + n * -10.0F + (1.0F - Math.max(o, n)) * this.head.z;
+        this.dock.y = o * 9.0F + p * this.dock.y;
+        this.tail.z = o * 18.0F + p * this.tail.z;
+        this.rightDonkeyChest.y = o * 5.5F + p * this.rightDonkeyChest.y;
+        this.rightDonkeyChest.z = o * 15.0F + p * this.rightDonkeyChest.z;
+        this.mainBody.rotationX = o * -45.0F / (180.0F / (float)Math.PI) + p * this.mainBody.rotationX;
         this.donkeyLeftEar.y = this.head.y;
         this.donkeyRightEar.y = this.head.y;
         this.muleEarLeft.y = this.head.y;
@@ -365,16 +365,16 @@ public class HorseModel extends Model {
         this.muleEarLeft.z = this.head.z;
         this.muleEarRight.z = this.head.z;
         this.neck.z = this.head.z;
-        this.topJaw.z = 0.02F - var14 * 1.0F;
-        this.bottomJaw.z = 0.0F + var14 * 1.0F;
+        this.topJaw.z = 0.02F - q * 1.0F;
+        this.bottomJaw.z = 0.0F + q * 1.0F;
         this.mane.z = this.head.z;
         this.donkeyLeftEar.rotationX = this.head.rotationX;
         this.donkeyRightEar.rotationX = this.head.rotationX;
         this.muleEarLeft.rotationX = this.head.rotationX;
         this.muleEarRight.rotationX = this.head.rotationX;
         this.neck.rotationX = this.head.rotationX;
-        this.topJaw.rotationX = 0.0F - 0.09424778F * var14;
-        this.bottomJaw.rotationX = 0.0F + (float) (Math.PI / 20) * var14;
+        this.topJaw.rotationX = 0.0F - 0.09424778F * q;
+        this.bottomJaw.rotationX = 0.0F + (float) (Math.PI / 20) * q;
         this.mane.rotationX = this.head.rotationX;
         this.donkeyLeftEar.rotationY = this.head.rotationY;
         this.donkeyRightEar.rotationY = this.head.rotationY;
@@ -384,40 +384,40 @@ public class HorseModel extends Model {
         this.topJaw.rotationY = 0.0F;
         this.bottomJaw.rotationY = 0.0F;
         this.mane.rotationY = this.head.rotationY;
-        this.leftDonkeyChest.rotationX = var20 / 5.0F;
-        this.rightDonkeyChest.rotationX = -var20 / 5.0F;
-        float var21 = (float) (Math.PI / 2);
-        float var22 = (float) (Math.PI * 3.0 / 2.0);
-        float var23 = (float) (-Math.PI / 3);
-        float var24 = (float) (Math.PI / 12) * var12;
-        float var25 = MathHelper.cos(var18 * 0.6F + (float) Math.PI);
-        this.leftForearm.y = -2.0F * var12 + 9.0F * var13;
-        this.leftForearm.z = -2.0F * var12 + -8.0F * var13;
+        this.leftDonkeyChest.rotationX = t / 5.0F;
+        this.rightDonkeyChest.rotationX = -t / 5.0F;
+        float u = (float) (Math.PI / 2);
+        float v = (float) (Math.PI * 3.0 / 2.0);
+        float w = (float) (-Math.PI / 3);
+        float x = (float) (Math.PI / 12) * o;
+        float y = MathHelper.cos(r * 0.6F + (float) Math.PI);
+        this.leftForearm.y = -2.0F * o + 9.0F * p;
+        this.leftForearm.z = -2.0F * o + -8.0F * p;
         this.rightForearm.y = this.leftForearm.y;
         this.rightForearm.z = this.leftForearm.z;
-        this.backLeftCannon.y = this.leftThigh.y + MathHelper.sin((float) (Math.PI / 2) + var24 + var13 * -var19 * 0.5F * var3) * 7.0F;
-        this.backLeftCannon.z = this.leftThigh.z + MathHelper.cos((float) (Math.PI * 3.0 / 2.0) + var24 + var13 * -var19 * 0.5F * var3) * 7.0F;
-        this.backRightCannon.y = this.rightThigh.y + MathHelper.sin((float) (Math.PI / 2) + var24 + var13 * var19 * 0.5F * var3) * 7.0F;
-        this.backRightCannon.z = this.rightThigh.z + MathHelper.cos((float) (Math.PI * 3.0 / 2.0) + var24 + var13 * var19 * 0.5F * var3) * 7.0F;
-        float var26 = ((float) (-Math.PI / 3) + var25) * var12 + var20 * var13;
-        float var27 = ((float) (-Math.PI / 3) + -var25) * var12 + -var20 * var13;
-        this.frontLeftCannon.y = this.leftForearm.y + MathHelper.sin((float) (Math.PI / 2) + var26) * 7.0F;
-        this.frontLeftCannon.z = this.leftForearm.z + MathHelper.cos((float) (Math.PI * 3.0 / 2.0) + var26) * 7.0F;
-        this.frontRightCannon.y = this.rightForearm.y + MathHelper.sin((float) (Math.PI / 2) + var27) * 7.0F;
-        this.frontRightCannon.z = this.rightForearm.z + MathHelper.cos((float) (Math.PI * 3.0 / 2.0) + var27) * 7.0F;
-        this.leftThigh.rotationX = var24 + -var19 * 0.5F * var3 * var13;
-        this.backLeftCannon.rotationX = -0.08726646F * var12 + (-var19 * 0.5F * var3 - Math.max(0.0F, var19 * 0.5F * var3)) * var13;
+        this.backLeftCannon.y = this.leftThigh.y + MathHelper.sin((float) (Math.PI / 2) + x + p * -s * 0.5F * g) * 7.0F;
+        this.backLeftCannon.z = this.leftThigh.z + MathHelper.cos((float) (Math.PI * 3.0 / 2.0) + x + p * -s * 0.5F * g) * 7.0F;
+        this.backRightCannon.y = this.rightThigh.y + MathHelper.sin((float) (Math.PI / 2) + x + p * s * 0.5F * g) * 7.0F;
+        this.backRightCannon.z = this.rightThigh.z + MathHelper.cos((float) (Math.PI * 3.0 / 2.0) + x + p * s * 0.5F * g) * 7.0F;
+        float z = ((float) (-Math.PI / 3) + y) * o + t * p;
+        float ab = ((float) (-Math.PI / 3) + -y) * o + -t * p;
+        this.frontLeftCannon.y = this.leftForearm.y + MathHelper.sin((float) (Math.PI / 2) + z) * 7.0F;
+        this.frontLeftCannon.z = this.leftForearm.z + MathHelper.cos((float) (Math.PI * 3.0 / 2.0) + z) * 7.0F;
+        this.frontRightCannon.y = this.rightForearm.y + MathHelper.sin((float) (Math.PI / 2) + ab) * 7.0F;
+        this.frontRightCannon.z = this.rightForearm.z + MathHelper.cos((float) (Math.PI * 3.0 / 2.0) + ab) * 7.0F;
+        this.leftThigh.rotationX = x + -s * 0.5F * g * p;
+        this.backLeftCannon.rotationX = -0.08726646F * o + (-s * 0.5F * g - Math.max(0.0F, s * 0.5F * g)) * p;
         this.backLeftHoof.rotationX = this.backLeftCannon.rotationX;
-        this.rightThigh.rotationX = var24 + var19 * 0.5F * var3 * var13;
-        this.backRightCannon.rotationX = -0.08726646F * var12 + (var19 * 0.5F * var3 - Math.max(0.0F, -var19 * 0.5F * var3)) * var13;
+        this.rightThigh.rotationX = x + s * 0.5F * g * p;
+        this.backRightCannon.rotationX = -0.08726646F * o + (s * 0.5F * g - Math.max(0.0F, -s * 0.5F * g)) * p;
         this.backRightHoof.rotationX = this.backRightCannon.rotationX;
-        this.leftForearm.rotationX = var26;
-        this.frontLeftCannon.rotationX = (this.leftForearm.rotationX + (float) Math.PI * Math.max(0.0F, 0.2F + var25 * 0.2F)) * var12
-            + (var20 + Math.max(0.0F, var19 * 0.5F * var3)) * var13;
+        this.leftForearm.rotationX = z;
+        this.frontLeftCannon.rotationX = (this.leftForearm.rotationX + (float) Math.PI * Math.max(0.0F, 0.2F + y * 0.2F)) * o
+            + (t + Math.max(0.0F, s * 0.5F * g)) * p;
         this.frontLeftHoof.rotationX = this.frontLeftCannon.rotationX;
-        this.rightForearm.rotationX = var27;
-        this.frontRightCannon.rotationX = (this.rightForearm.rotationX + (float) Math.PI * Math.max(0.0F, 0.2F - var25 * 0.2F)) * var12
-            + (-var20 + Math.max(0.0F, -var19 * 0.5F * var3)) * var13;
+        this.rightForearm.rotationX = ab;
+        this.frontRightCannon.rotationX = (this.rightForearm.rotationX + (float) Math.PI * Math.max(0.0F, 0.2F - y * 0.2F)) * o
+            + (-t + Math.max(0.0F, -s * 0.5F * g)) * p;
         this.frontRightHoof.rotationX = this.frontRightCannon.rotationX;
         this.backLeftHoof.y = this.backLeftCannon.y;
         this.backLeftHoof.z = this.backLeftCannon.z;
@@ -427,9 +427,9 @@ public class HorseModel extends Model {
         this.frontLeftHoof.z = this.frontLeftCannon.z;
         this.frontRightHoof.y = this.frontRightCannon.y;
         this.frontRightHoof.z = this.frontRightCannon.z;
-        if (var16) {
-            this.saddleSeat.y = var12 * 0.5F + var13 * 2.0F;
-            this.saddleSeat.z = var12 * 11.0F + var13 * 2.0F;
+        if (bl2) {
+            this.saddleSeat.y = o * 0.5F + p * 2.0F;
+            this.saddleSeat.z = o * 11.0F + p * 2.0F;
             this.gullet.y = this.saddleSeat.y;
             this.cantle.y = this.saddleSeat.y;
             this.leftFender.y = this.saddleSeat.y;
@@ -457,8 +457,8 @@ public class HorseModel extends Model {
             this.halster.z = this.head.z;
             this.leftSnaffleBit.z = this.head.z;
             this.rightSnaffleBit.z = this.head.z;
-            this.leftReign.rotationX = var9;
-            this.rightReign.rotationX = var9;
+            this.leftReign.rotationX = m;
+            this.rightReign.rotationX = m;
             this.halster.rotationX = this.head.rotationX;
             this.leftSnaffleBit.rotationX = this.head.rotationX;
             this.rightSnaffleBit.rotationX = this.head.rotationX;
@@ -467,7 +467,7 @@ public class HorseModel extends Model {
             this.leftReign.rotationY = this.head.rotationY;
             this.rightSnaffleBit.rotationY = this.head.rotationY;
             this.rightReign.rotationY = this.head.rotationY;
-            if (var17) {
+            if (bl3) {
                 this.leftFender.rotationX = (float) (-Math.PI / 3);
                 this.leftStirrup.rotationX = (float) (-Math.PI / 3);
                 this.rightFender.rotationX = (float) (-Math.PI / 3);
@@ -477,25 +477,25 @@ public class HorseModel extends Model {
                 this.rightFender.rotationZ = 0.0F;
                 this.rightStirrup.rotationZ = 0.0F;
             } else {
-                this.leftFender.rotationX = var20 / 3.0F;
-                this.leftStirrup.rotationX = var20 / 3.0F;
-                this.rightFender.rotationX = var20 / 3.0F;
-                this.rightStirrup.rotationX = var20 / 3.0F;
-                this.leftFender.rotationZ = var20 / 5.0F;
-                this.leftStirrup.rotationZ = var20 / 5.0F;
-                this.rightFender.rotationZ = -var20 / 5.0F;
-                this.rightStirrup.rotationZ = -var20 / 5.0F;
+                this.leftFender.rotationX = t / 3.0F;
+                this.leftStirrup.rotationX = t / 3.0F;
+                this.rightFender.rotationX = t / 3.0F;
+                this.rightStirrup.rotationX = t / 3.0F;
+                this.leftFender.rotationZ = t / 5.0F;
+                this.leftStirrup.rotationZ = t / 5.0F;
+                this.rightFender.rotationZ = -t / 5.0F;
+                this.rightStirrup.rotationZ = -t / 5.0F;
             }
         }
 
-        var21 = -1.3089F + var3 * 1.5F;
-        if (var21 > 0.0F) {
-            var21 = 0.0F;
+        u = -1.3089F + g * 1.5F;
+        if (u > 0.0F) {
+            u = 0.0F;
         }
 
-        if (var15) {
-            this.dock.rotationY = MathHelper.cos(var18 * 0.7F);
-            var21 = 0.0F;
+        if (bl) {
+            this.dock.rotationY = MathHelper.cos(r * 0.7F);
+            u = 0.0F;
         } else {
             this.dock.rotationY = 0.0F;
         }
@@ -506,9 +506,9 @@ public class HorseModel extends Model {
         this.skirt.y = this.dock.y;
         this.tail.z = this.dock.z;
         this.skirt.z = this.dock.z;
-        this.dock.rotationX = var21;
-        this.tail.rotationX = var21;
-        this.skirt.rotationX = -0.2618F + var21;
+        this.dock.rotationX = u;
+        this.tail.rotationX = u;
+        this.skirt.rotationX = -0.2618F + u;
     }
 }
 

@@ -10,10 +10,10 @@ import net.minecraft.block.state.property.BooleanProperty;
 import net.minecraft.block.state.property.EnumProperty;
 import net.minecraft.client.render.block.BlockLayer;
 import net.minecraft.entity.living.player.PlayerEntity;
-import net.minecraft.entity.living.player.PlayerEntity__SleepAllowedStatus;
 import net.minecraft.item.Item;
 import net.minecraft.item.Items;
 import net.minecraft.text.TranslatableText;
+import net.minecraft.util.StringSerializable;
 import net.minecraft.util.math.BlockPos;
 import net.minecraft.util.math.Direction;
 import net.minecraft.world.World;
@@ -21,71 +21,71 @@ import net.minecraft.world.WorldView;
 import net.minecraft.world.biome.Biome;
 
 public class BedBlock extends HorizontalFacingBlock {
-    public static final EnumProperty PART = EnumProperty.of("part", BedBlock__Part.class);
+    public static final EnumProperty<BedBlock.Part> PART = EnumProperty.of("part", BedBlock.Part.class);
     public static final BooleanProperty OCCUPIED = BooleanProperty.of("occupied");
 
     public BedBlock() {
         super(Material.WOOL);
-        this.setDefaultState(this.stateDefinition.any().set(PART, BedBlock__Part.FOOT).set(OCCUPIED, false));
+        this.setDefaultState(this.stateDefinition.any().set(PART, BedBlock.Part.FOOT).set(OCCUPIED, false));
         this.setDefaultShape();
     }
 
     @Override
-    public boolean use(World var1, BlockPos var2, BlockState var3, PlayerEntity var4, Direction var5, float var6, float var7, float var8) {
-        if (var1.isClient) {
+    public boolean use(World world, BlockPos blockPos, BlockState blockState, PlayerEntity playerEntity, Direction direction, float f, float g, float h) {
+        if (world.isClient) {
             return true;
         }
 
-        if (var3.get(PART) != BedBlock__Part.HEAD) {
-            var2 = var2.offset((Direction)var3.get(FACING));
-            var3 = var1.getBlockState(var2);
-            if (var3.getBlock() != this) {
+        if (blockState.get(PART) != BedBlock.Part.HEAD) {
+            blockPos = blockPos.offset(blockState.get(FACING));
+            blockState = world.getBlockState(blockPos);
+            if (blockState.getBlock() != this) {
                 return true;
             }
         }
 
-        if (var1.dimension.hasSpawnPoint() && var1.getBiome(var2) != Biome.HELL) {
-            if ((Boolean)var3.get(OCCUPIED)) {
-                PlayerEntity var11 = this.getOccupant(var1, var2);
-                if (var11 != null) {
-                    var4.addMessage(new TranslatableText("tile.bed.occupied"));
+        if (world.dimension.hasSpawnPoint() && world.getBiome(blockPos) != Biome.HELL) {
+            if (blockState.get(OCCUPIED)) {
+                PlayerEntity playerEntity2 = this.getOccupant(world, blockPos);
+                if (playerEntity2 != null) {
+                    playerEntity.addMessage(new TranslatableText("tile.bed.occupied"));
                     return true;
                 }
 
-                var3 = var3.set(OCCUPIED, false);
-                var1.setBlockState(var2, var3, 4);
+                blockState = blockState.set(OCCUPIED, false);
+                world.setBlockState(blockPos, blockState, 4);
             }
 
-            PlayerEntity__SleepAllowedStatus var12 = var4.trySleep(var2);
-            if (var12 == PlayerEntity__SleepAllowedStatus.OK) {
-                var3 = var3.set(OCCUPIED, true);
-                var1.setBlockState(var2, var3, 4);
+            PlayerEntity.SleepAllowedStatus sleepAllowedStatus = playerEntity.trySleep(blockPos);
+            if (sleepAllowedStatus == PlayerEntity.SleepAllowedStatus.OK) {
+                blockState = blockState.set(OCCUPIED, true);
+                world.setBlockState(blockPos, blockState, 4);
                 return true;
             }
 
-            if (var12 == PlayerEntity__SleepAllowedStatus.NOT_POSSIBLE_NOW) {
-                var4.addMessage(new TranslatableText("tile.bed.noSleep"));
-            } else if (var12 == PlayerEntity__SleepAllowedStatus.NOT_SAFE) {
-                var4.addMessage(new TranslatableText("tile.bed.notSafe"));
+            if (sleepAllowedStatus == PlayerEntity.SleepAllowedStatus.NOT_POSSIBLE_NOW) {
+                playerEntity.addMessage(new TranslatableText("tile.bed.noSleep"));
+            } else if (sleepAllowedStatus == PlayerEntity.SleepAllowedStatus.NOT_SAFE) {
+                playerEntity.addMessage(new TranslatableText("tile.bed.notSafe"));
             }
 
             return true;
         } else {
-            var1.removeBlock(var2);
-            BlockPos var9 = var2.offset(((Direction)var3.get(FACING)).getOpposite());
-            if (var1.getBlockState(var9).getBlock() == this) {
-                var1.removeBlock(var9);
+            world.removeBlock(blockPos);
+            BlockPos blockPos2 = blockPos.offset(blockState.get(FACING).getOpposite());
+            if (world.getBlockState(blockPos2).getBlock() == this) {
+                world.removeBlock(blockPos2);
             }
 
-            var1.explode(null, var2.getX() + 0.5, var2.getY() + 0.5, var2.getZ() + 0.5, 5.0F, true, true);
+            world.explode(null, blockPos.getX() + 0.5, blockPos.getY() + 0.5, blockPos.getZ() + 0.5, 5.0F, true, true);
             return true;
         }
     }
 
-    private PlayerEntity getOccupant(World var1, BlockPos var2) {
-        for (PlayerEntity var4 : var1.players) {
-            if (var4.isSleeping() && var4.sleepingPos.equals(var2)) {
-                return var4;
+    private PlayerEntity getOccupant(World world, BlockPos blockPos) {
+        for (PlayerEntity playerEntity : world.players) {
+            if (playerEntity.isSleeping() && playerEntity.sleepingPos.equals(blockPos)) {
+                return playerEntity;
             }
         }
 
@@ -103,55 +103,55 @@ public class BedBlock extends HorizontalFacingBlock {
     }
 
     @Override
-    public void updateShape(WorldView var1, BlockPos var2) {
+    public void updateShape(WorldView worldView, BlockPos blockPos) {
         this.setDefaultShape();
     }
 
     @Override
-    public void neighborChanged(World var1, BlockPos var2, BlockState var3, Block var4) {
-        Direction var5 = (Direction)var3.get(FACING);
-        if (var3.get(PART) == BedBlock__Part.HEAD) {
-            if (var1.getBlockState(var2.offset(var5.getOpposite())).getBlock() != this) {
-                var1.removeBlock(var2);
+    public void neighborChanged(World world, BlockPos blockPos, BlockState blockState, Block block) {
+        Direction direction = blockState.get(FACING);
+        if (blockState.get(PART) == BedBlock.Part.HEAD) {
+            if (world.getBlockState(blockPos.offset(direction.getOpposite())).getBlock() != this) {
+                world.removeBlock(blockPos);
             }
-        } else if (var1.getBlockState(var2.offset(var5)).getBlock() != this) {
-            var1.removeBlock(var2);
-            if (!var1.isClient) {
-                this.dropItems(var1, var2, var3, 0);
+        } else if (world.getBlockState(blockPos.offset(direction)).getBlock() != this) {
+            world.removeBlock(blockPos);
+            if (!world.isClient) {
+                this.dropItems(world, blockPos, blockState, 0);
             }
         }
     }
 
     @Override
-    public Item getDropItem(BlockState var1, Random var2, int var3) {
-        return var1.get(PART) == BedBlock__Part.HEAD ? null : Items.BED;
+    public Item getDropItem(BlockState blockState, Random random, int i) {
+        return blockState.get(PART) == BedBlock.Part.HEAD ? null : Items.BED;
     }
 
     private void setDefaultShape() {
         this.setShape(0.0F, 0.0F, 0.0F, 1.0F, 0.5625F, 1.0F);
     }
 
-    public static BlockPos getSpawnPoint(World var0, BlockPos var1, int var2) {
-        Direction var3 = (Direction)var0.getBlockState(var1).get(FACING);
-        int var4 = var1.getX();
-        int var5 = var1.getY();
-        int var6 = var1.getZ();
+    public static BlockPos getSpawnPoint(World world, BlockPos blockPos, int i) {
+        Direction direction = world.getBlockState(blockPos).get(FACING);
+        int j = blockPos.getX();
+        int k = blockPos.getY();
+        int l = blockPos.getZ();
 
-        for (int var7 = 0; var7 <= 1; var7++) {
-            int var8 = var4 - var3.getOffsetX() * var7 - 1;
-            int var9 = var6 - var3.getOffsetZ() * var7 - 1;
-            int var10 = var8 + 2;
-            int var11 = var9 + 2;
+        for (int m = 0; m <= 1; m++) {
+            int n = j - direction.getOffsetX() * m - 1;
+            int o = l - direction.getOffsetZ() * m - 1;
+            int p = n + 2;
+            int q = o + 2;
 
-            for (int var12 = var8; var12 <= var10; var12++) {
-                for (int var13 = var9; var13 <= var11; var13++) {
-                    BlockPos var14 = new BlockPos(var12, var5, var13);
-                    if (isValidSpawnPos(var0, var14)) {
-                        if (var2 <= 0) {
-                            return var14;
+            for (int r = n; r <= p; r++) {
+                for (int s = o; s <= q; s++) {
+                    BlockPos blockPos2 = new BlockPos(r, k, s);
+                    if (isValidSpawnPos(world, blockPos2)) {
+                        if (i <= 0) {
+                            return blockPos2;
                         }
 
-                        var2--;
+                        i--;
                     }
                 }
             }
@@ -160,16 +160,16 @@ public class BedBlock extends HorizontalFacingBlock {
         return null;
     }
 
-    protected static boolean isValidSpawnPos(World var0, BlockPos var1) {
-        return World.hasSolidTop(var0, var1.down())
-            && !var0.getBlockState(var1).getBlock().getMaterial().isSolid()
-            && !var0.getBlockState(var1.up()).getBlock().getMaterial().isSolid();
+    protected static boolean isValidSpawnPos(World world, BlockPos blockPos) {
+        return World.hasSolidTop(world, blockPos.down())
+            && !world.getBlockState(blockPos).getBlock().getMaterial().isSolid()
+            && !world.getBlockState(blockPos.up()).getBlock().getMaterial().isSolid();
     }
 
     @Override
-    public void dropItems(World var1, BlockPos var2, BlockState var3, float var4, int var5) {
-        if (var3.get(PART) == BedBlock__Part.FOOT) {
-            super.dropItems(var1, var2, var3, var4, 0);
+    public void dropItems(World world, BlockPos blockPos, BlockState blockState, float f, int i) {
+        if (blockState.get(PART) == BedBlock.Part.FOOT) {
+            super.dropItems(world, blockPos, blockState, f, 0);
         }
     }
 
@@ -186,57 +186,78 @@ public class BedBlock extends HorizontalFacingBlock {
 
     @Environment(EnvType.CLIENT)
     @Override
-    public Item getPickItem(World var1, BlockPos var2) {
+    public Item getPickItem(World world, BlockPos blockPos) {
         return Items.BED;
     }
 
     @Override
-    public void beforeMinedByPlayer(World var1, BlockPos var2, BlockState var3, PlayerEntity var4) {
-        if (var4.abilities.creativeMode && var3.get(PART) == BedBlock__Part.HEAD) {
-            BlockPos var5 = var2.offset(((Direction)var3.get(FACING)).getOpposite());
-            if (var1.getBlockState(var5).getBlock() == this) {
-                var1.removeBlock(var5);
+    public void beforeMinedByPlayer(World world, BlockPos blockPos, BlockState blockState, PlayerEntity playerEntity) {
+        if (playerEntity.abilities.creativeMode && blockState.get(PART) == BedBlock.Part.HEAD) {
+            BlockPos blockPos2 = blockPos.offset(blockState.get(FACING).getOpposite());
+            if (world.getBlockState(blockPos2).getBlock() == this) {
+                world.removeBlock(blockPos2);
             }
         }
     }
 
     @Override
-    public BlockState getStateFromMetadata(int var1) {
-        Direction var2 = Direction.byIdHorizontal(var1);
-        return (var1 & 8) > 0
-            ? this.defaultState().set(PART, BedBlock__Part.HEAD).set(FACING, var2).set(OCCUPIED, (var1 & 4) > 0)
-            : this.defaultState().set(PART, BedBlock__Part.FOOT).set(FACING, var2);
+    public BlockState getStateFromMetadata(int i) {
+        Direction direction = Direction.byIdHorizontal(i);
+        return (i & 8) > 0
+            ? this.defaultState().set(PART, BedBlock.Part.HEAD).set(FACING, direction).set(OCCUPIED, (i & 4) > 0)
+            : this.defaultState().set(PART, BedBlock.Part.FOOT).set(FACING, direction);
     }
 
     @Override
-    public BlockState resolveVirtualProperties(BlockState var1, WorldView var2, BlockPos var3) {
-        if (var1.get(PART) == BedBlock__Part.FOOT) {
-            BlockState var4 = var2.getBlockState(var3.offset((Direction)var1.get(FACING)));
-            if (var4.getBlock() == this) {
-                var1 = var1.set(OCCUPIED, var4.get(OCCUPIED));
+    public BlockState resolveVirtualProperties(BlockState blockState, WorldView worldView, BlockPos blockPos) {
+        if (blockState.get(PART) == BedBlock.Part.FOOT) {
+            BlockState blockState2 = worldView.getBlockState(blockPos.offset(blockState.get(FACING)));
+            if (blockState2.getBlock() == this) {
+                blockState = blockState.set(OCCUPIED, blockState2.get(OCCUPIED));
             }
         }
 
-        return var1;
+        return blockState;
     }
 
     @Override
-    public int getMetadataFromState(BlockState var1) {
-        int var2 = 0;
-        var2 |= ((Direction)var1.get(FACING)).getIdHorizontal();
-        if (var1.get(PART) == BedBlock__Part.HEAD) {
-            var2 |= 8;
-            if ((Boolean)var1.get(OCCUPIED)) {
-                var2 |= 4;
+    public int getMetadataFromState(BlockState blockState) {
+        int i = 0;
+        i |= blockState.get(FACING).getIdHorizontal();
+        if (blockState.get(PART) == BedBlock.Part.HEAD) {
+            i |= 8;
+            if (blockState.get(OCCUPIED)) {
+                i |= 4;
             }
         }
 
-        return var2;
+        return i;
     }
 
     @Override
     protected StateDefinition createStateDefinition() {
         return new StateDefinition(this, FACING, PART, OCCUPIED);
+    }
+
+    public enum Part implements StringSerializable {
+        HEAD("head"),
+        FOOT("foot");
+
+        private final String key;
+
+        Part(String string) {
+            this.key = string;
+        }
+
+        @Override
+        public String toString() {
+            return this.key;
+        }
+
+        @Override
+        public String serializeToString() {
+            return this.key;
+        }
     }
 }
 

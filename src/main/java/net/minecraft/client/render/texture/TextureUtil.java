@@ -1,6 +1,7 @@
 package net.minecraft.client.render.texture;
 
 import java.awt.image.BufferedImage;
+import java.io.IOException;
 import java.io.InputStream;
 import java.nio.Buffer;
 import java.nio.IntBuffer;
@@ -29,181 +30,181 @@ public class TextureUtil {
         return GlStateManager.genTextures();
     }
 
-    public static void deleteTextures(int var0) {
-        GlStateManager.deleteTextures(var0);
+    public static void deleteTextures(int i) {
+        GlStateManager.deleteTextures(i);
     }
 
-    public static int uploadTexture(int var0, BufferedImage var1) {
-        return upload(var0, var1, false, false);
+    public static int uploadTexture(int i, BufferedImage bufferedImage) {
+        return upload(i, bufferedImage, false, false);
     }
 
-    public static void uploadTexture(int var0, int[] var1, int var2, int var3) {
-        bind(var0);
-        upload(0, var1, var2, var3, 0, 0, false, false, false);
+    public static void uploadTexture(int i, int[] is, int j, int k) {
+        bind(i);
+        upload(0, is, j, k, 0, 0, false, false, false);
     }
 
-    public static int[][] generateMipmaps(int var0, int var1, int[][] var2) {
-        int[][] var3 = new int[var0 + 1][];
-        var3[0] = var2[0];
-        if (var0 > 0) {
-            boolean var4 = false;
+    public static int[][] generateMipmaps(int i, int j, int[][] is) {
+        int[][] js = new int[i + 1][];
+        js[0] = is[0];
+        if (i > 0) {
+            boolean bl = false;
 
-            for (int var5 = 0; var5 < var2.length; var5++) {
-                if (var2[0][var5] >> 24 == 0) {
-                    var4 = true;
+            for (int k = 0; k < is.length; k++) {
+                if (is[0][k] >> 24 == 0) {
+                    bl = true;
                     break;
                 }
             }
 
-            for (int var14 = 1; var14 <= var0; var14++) {
-                if (var2[var14] != null) {
-                    var3[var14] = var2[var14];
+            for (int l = 1; l <= i; l++) {
+                if (is[l] != null) {
+                    js[l] = is[l];
                 } else {
-                    int[] var6 = var3[var14 - 1];
-                    int[] var7 = new int[var6.length >> 2];
-                    int var8 = var1 >> var14;
-                    int var9 = var7.length / var8;
-                    int var10 = var8 << 1;
+                    int[] ks = js[l - 1];
+                    int[] ls = new int[ks.length >> 2];
+                    int m = j >> l;
+                    int n = ls.length / m;
+                    int o = m << 1;
 
-                    for (int var11 = 0; var11 < var8; var11++) {
-                        for (int var12 = 0; var12 < var9; var12++) {
-                            int var13 = 2 * (var11 + var12 * var10);
-                            var7[var11 + var12 * var8] = blendPixels(var6[var13 + 0], var6[var13 + 1], var6[var13 + 0 + var10], var6[var13 + 1 + var10], var4);
+                    for (int p = 0; p < m; p++) {
+                        for (int q = 0; q < n; q++) {
+                            int r = 2 * (p + q * o);
+                            ls[p + q * m] = blendPixels(ks[r + 0], ks[r + 1], ks[r + 0 + o], ks[r + 1 + o], bl);
                         }
                     }
 
-                    var3[var14] = var7;
+                    js[l] = ls;
                 }
             }
         }
 
-        return var3;
+        return js;
     }
 
-    private static int blendPixels(int var0, int var1, int var2, int var3, boolean var4) {
-        if (!var4) {
-            int var14 = blendPixelComponents(var0, var1, var2, var3, 24);
-            int var16 = blendPixelComponents(var0, var1, var2, var3, 16);
-            int var18 = blendPixelComponents(var0, var1, var2, var3, 8);
-            int var20 = blendPixelComponents(var0, var1, var2, var3, 0);
-            return var14 << 24 | var16 << 16 | var18 << 8 | var20;
+    private static int blendPixels(int i, int j, int k, int l, boolean bl) {
+        if (!bl) {
+            int m = blendPixelComponents(i, j, k, l, 24);
+            int n = blendPixelComponents(i, j, k, l, 16);
+            int o = blendPixelComponents(i, j, k, l, 8);
+            int p = blendPixelComponents(i, j, k, l, 0);
+            return m << 24 | n << 16 | o << 8 | p;
         }
 
-        MIPMAP_BUFFER[0] = var0;
-        MIPMAP_BUFFER[1] = var1;
-        MIPMAP_BUFFER[2] = var2;
-        MIPMAP_BUFFER[3] = var3;
-        float var5 = 0.0F;
-        float var6 = 0.0F;
-        float var7 = 0.0F;
-        float var8 = 0.0F;
+        MIPMAP_BUFFER[0] = i;
+        MIPMAP_BUFFER[1] = j;
+        MIPMAP_BUFFER[2] = k;
+        MIPMAP_BUFFER[3] = l;
+        float f = 0.0F;
+        float g = 0.0F;
+        float h = 0.0F;
+        float q = 0.0F;
 
-        for (int var9 = 0; var9 < 4; var9++) {
-            if (MIPMAP_BUFFER[var9] >> 24 != 0) {
-                var5 += (float)Math.pow((MIPMAP_BUFFER[var9] >> 24 & 0xFF) / 255.0F, 2.2);
-                var6 += (float)Math.pow((MIPMAP_BUFFER[var9] >> 16 & 0xFF) / 255.0F, 2.2);
-                var7 += (float)Math.pow((MIPMAP_BUFFER[var9] >> 8 & 0xFF) / 255.0F, 2.2);
-                var8 += (float)Math.pow((MIPMAP_BUFFER[var9] >> 0 & 0xFF) / 255.0F, 2.2);
+        for (int r = 0; r < 4; r++) {
+            if (MIPMAP_BUFFER[r] >> 24 != 0) {
+                f += (float)Math.pow((MIPMAP_BUFFER[r] >> 24 & 0xFF) / 255.0F, 2.2);
+                g += (float)Math.pow((MIPMAP_BUFFER[r] >> 16 & 0xFF) / 255.0F, 2.2);
+                h += (float)Math.pow((MIPMAP_BUFFER[r] >> 8 & 0xFF) / 255.0F, 2.2);
+                q += (float)Math.pow((MIPMAP_BUFFER[r] >> 0 & 0xFF) / 255.0F, 2.2);
             }
         }
 
-        var5 /= 4.0F;
-        var6 /= 4.0F;
-        var7 /= 4.0F;
-        var8 /= 4.0F;
-        int var21 = (int)(Math.pow(var5, 0.45454545454545453) * 255.0);
-        int var10 = (int)(Math.pow(var6, 0.45454545454545453) * 255.0);
-        int var11 = (int)(Math.pow(var7, 0.45454545454545453) * 255.0);
-        int var12 = (int)(Math.pow(var8, 0.45454545454545453) * 255.0);
-        if (var21 < 96) {
-            var21 = 0;
+        f /= 4.0F;
+        g /= 4.0F;
+        h /= 4.0F;
+        q /= 4.0F;
+        int s = (int)(Math.pow(f, 0.45454545454545453) * 255.0);
+        int t = (int)(Math.pow(g, 0.45454545454545453) * 255.0);
+        int u = (int)(Math.pow(h, 0.45454545454545453) * 255.0);
+        int v = (int)(Math.pow(q, 0.45454545454545453) * 255.0);
+        if (s < 96) {
+            s = 0;
         }
 
-        return var21 << 24 | var10 << 16 | var11 << 8 | var12;
+        return s << 24 | t << 16 | u << 8 | v;
     }
 
-    private static int blendPixelComponents(int var0, int var1, int var2, int var3, int var4) {
-        float var5 = (float)Math.pow((var0 >> var4 & 0xFF) / 255.0F, 2.2);
-        float var6 = (float)Math.pow((var1 >> var4 & 0xFF) / 255.0F, 2.2);
-        float var7 = (float)Math.pow((var2 >> var4 & 0xFF) / 255.0F, 2.2);
-        float var8 = (float)Math.pow((var3 >> var4 & 0xFF) / 255.0F, 2.2);
-        float var9 = (float)Math.pow((var5 + var6 + var7 + var8) * 0.25, 0.45454545454545453);
-        return (int)(var9 * 255.0);
+    private static int blendPixelComponents(int i, int j, int k, int l, int m) {
+        float f = (float)Math.pow((i >> m & 0xFF) / 255.0F, 2.2);
+        float g = (float)Math.pow((j >> m & 0xFF) / 255.0F, 2.2);
+        float h = (float)Math.pow((k >> m & 0xFF) / 255.0F, 2.2);
+        float n = (float)Math.pow((l >> m & 0xFF) / 255.0F, 2.2);
+        float o = (float)Math.pow((f + g + h + n) * 0.25, 0.45454545454545453);
+        return (int)(o * 255.0);
     }
 
-    public static void upload(int[][] var0, int var1, int var2, int var3, int var4, boolean var5, boolean var6) {
-        for (int var7 = 0; var7 < var0.length; var7++) {
-            int[] var8 = var0[var7];
-            upload(var7, var8, var1 >> var7, var2 >> var7, var3 >> var7, var4 >> var7, var5, var6, var0.length > 1);
-        }
-    }
-
-    private static void upload(int var0, int[] var1, int var2, int var3, int var4, int var5, boolean var6, boolean var7, boolean var8) {
-        int var9 = 4194304 / var2;
-        setTextureFilter(var6, var8);
-        setTextureClamp(var7);
-        int var10 = 0;
-
-        while (var10 < var2 * var3) {
-            int var11 = var10 / var2;
-            int var12 = Math.min(var9, var3 - var11);
-            int var13 = var2 * var12;
-            putInBufferAt(var1, var10, var13);
-            GL11.glTexSubImage2D(3553, var0, var4, var5 + var11, var2, var12, 32993, 33639, BUFFER);
-            var10 += var2 * var12;
+    public static void upload(int[][] is, int i, int j, int k, int l, boolean bl, boolean bl2) {
+        for (int m = 0; m < is.length; m++) {
+            int[] js = is[m];
+            upload(m, js, i >> m, j >> m, k >> m, l >> m, bl, bl2, is.length > 1);
         }
     }
 
-    public static int upload(int var0, BufferedImage var1, boolean var2, boolean var3) {
-        prepare(var0, var1.getWidth(), var1.getHeight());
-        return upload(var0, var1, 0, 0, var2, var3);
+    private static void upload(int i, int[] is, int j, int k, int l, int m, boolean bl, boolean bl2, boolean bl3) {
+        int n = 4194304 / j;
+        setTextureFilter(bl, bl3);
+        setTextureClamp(bl2);
+        int o = 0;
+
+        while (o < j * k) {
+            int p = o / j;
+            int q = Math.min(n, k - p);
+            int r = j * q;
+            putInBufferAt(is, o, r);
+            GL11.glTexSubImage2D(3553, i, l, m + p, j, q, 32993, 33639, BUFFER);
+            o += j * q;
+        }
     }
 
-    public static void prepare(int var0, int var1, int var2) {
-        prepare(var0, 0, var1, var2);
+    public static int upload(int i, BufferedImage bufferedImage, boolean bl, boolean bl2) {
+        prepare(i, bufferedImage.getWidth(), bufferedImage.getHeight());
+        return upload(i, bufferedImage, 0, 0, bl, bl2);
     }
 
-    public static void prepare(int var0, int var1, int var2, int var3) {
-        deleteTextures(var0);
-        bind(var0);
-        if (var1 >= 0) {
-            GL11.glTexParameteri(3553, 33085, var1);
+    public static void prepare(int i, int j, int k) {
+        prepare(i, 0, j, k);
+    }
+
+    public static void prepare(int i, int j, int k, int l) {
+        deleteTextures(i);
+        bind(i);
+        if (j >= 0) {
+            GL11.glTexParameteri(3553, 33085, j);
             GL11.glTexParameterf(3553, 33082, 0.0F);
-            GL11.glTexParameterf(3553, 33083, var1);
+            GL11.glTexParameterf(3553, 33083, j);
             GL11.glTexParameterf(3553, 34049, 0.0F);
         }
 
-        for (int var4 = 0; var4 <= var1; var4++) {
-            GL11.glTexImage2D(3553, var4, 6408, var2 >> var4, var3 >> var4, 0, 32993, 33639, (IntBuffer)null);
+        for (int m = 0; m <= j; m++) {
+            GL11.glTexImage2D(3553, m, 6408, k >> m, l >> m, 0, 32993, 33639, (IntBuffer)null);
         }
     }
 
-    public static int upload(int var0, BufferedImage var1, int var2, int var3, boolean var4, boolean var5) {
-        bind(var0);
-        upload(var1, var2, var3, var4, var5);
-        return var0;
+    public static int upload(int i, BufferedImage bufferedImage, int j, int k, boolean bl, boolean bl2) {
+        bind(i);
+        upload(bufferedImage, j, k, bl, bl2);
+        return i;
     }
 
-    private static void upload(BufferedImage var0, int var1, int var2, boolean var3, boolean var4) {
-        int var5 = var0.getWidth();
-        int var6 = var0.getHeight();
-        int var7 = 4194304 / var5;
-        int[] var8 = new int[var7 * var5];
-        setFilterWithBlur(var3);
-        setTextureClamp(var4);
+    private static void upload(BufferedImage bufferedImage, int i, int j, boolean bl, boolean bl2) {
+        int k = bufferedImage.getWidth();
+        int l = bufferedImage.getHeight();
+        int m = 4194304 / k;
+        int[] is = new int[m * k];
+        setFilterWithBlur(bl);
+        setTextureClamp(bl2);
 
-        for (int var9 = 0; var9 < var5 * var6; var9 += var5 * var7) {
-            int var10 = var9 / var5;
-            int var11 = Math.min(var7, var6 - var10);
-            int var12 = var5 * var11;
-            var0.getRGB(0, var10, var5, var11, var8, 0, var5);
-            putInBuffer(var8, var12);
-            GL11.glTexSubImage2D(3553, 0, var1, var2 + var10, var5, var11, 32993, 33639, BUFFER);
+        for (int n = 0; n < k * l; n += k * m) {
+            int o = n / k;
+            int p = Math.min(m, l - o);
+            int q = k * p;
+            bufferedImage.getRGB(0, o, k, p, is, 0, k);
+            putInBuffer(is, q);
+            GL11.glTexSubImage2D(3553, 0, i, j + o, k, p, 32993, 33639, BUFFER);
         }
     }
 
-    private static void setTextureClamp(boolean var0) {
-        if (var0) {
+    private static void setTextureClamp(boolean bl) {
+        if (bl) {
             GL11.glTexParameteri(3553, 10242, 10496);
             GL11.glTexParameteri(3553, 10243, 10496);
         } else {
@@ -212,98 +213,98 @@ public class TextureUtil {
         }
     }
 
-    private static void setFilterWithBlur(boolean var0) {
-        setTextureFilter(var0, false);
+    private static void setFilterWithBlur(boolean bl) {
+        setTextureFilter(bl, false);
     }
 
-    private static void setTextureFilter(boolean var0, boolean var1) {
-        if (var0) {
-            GL11.glTexParameteri(3553, 10241, var1 ? 9987 : 9729);
+    private static void setTextureFilter(boolean bl, boolean bl2) {
+        if (bl) {
+            GL11.glTexParameteri(3553, 10241, bl2 ? 9987 : 9729);
             GL11.glTexParameteri(3553, 10240, 9729);
         } else {
-            GL11.glTexParameteri(3553, 10241, var1 ? 9986 : 9728);
+            GL11.glTexParameteri(3553, 10241, bl2 ? 9986 : 9728);
             GL11.glTexParameteri(3553, 10240, 9728);
         }
     }
 
-    private static void putInBuffer(int[] var0, int var1) {
-        putInBufferAt(var0, 0, var1);
+    private static void putInBuffer(int[] is, int i) {
+        putInBufferAt(is, 0, i);
     }
 
-    private static void putInBufferAt(int[] var0, int var1, int var2) {
-        int[] var3 = var0;
+    private static void putInBufferAt(int[] is, int i, int j) {
+        int[] js = is;
         if (Minecraft.getInstance().options.anaglyph) {
-            var3 = getAnaglyphColors(var0);
+            js = getAnaglyphColors(is);
         }
 
         ((Buffer)BUFFER).clear();
-        BUFFER.put(var3, var1, var2);
-        ((Buffer)BUFFER).position(0).limit(var2);
+        BUFFER.put(js, i, j);
+        ((Buffer)BUFFER).position(0).limit(j);
     }
 
-    static void bind(int var0) {
-        GlStateManager.bindTexture(var0);
+    static void bind(int i) {
+        GlStateManager.bindTexture(i);
     }
 
-    public static int[] getPixels(ResourceManager var0, Identifier var1) {
-        BufferedImage var2 = readImage(var0.getResource(var1).asStream());
-        int var3 = var2.getWidth();
-        int var4 = var2.getHeight();
-        int[] var5 = new int[var3 * var4];
-        var2.getRGB(0, 0, var3, var4, var5, 0, var3);
-        return var5;
+    public static int[] getPixels(ResourceManager resourceManager, Identifier identifier) throws IOException {
+        BufferedImage bufferedImage = readImage(resourceManager.getResource(identifier).asStream());
+        int i = bufferedImage.getWidth();
+        int j = bufferedImage.getHeight();
+        int[] is = new int[i * j];
+        bufferedImage.getRGB(0, 0, i, j, is, 0, i);
+        return is;
     }
 
-    public static BufferedImage readImage(InputStream var0) {
+    public static BufferedImage readImage(InputStream inputStream) throws IOException {
         try {
-            return ImageIO.read(var0);
+            return ImageIO.read(inputStream);
         } finally {
-            IOUtils.closeQuietly(var0);
+            IOUtils.closeQuietly(inputStream);
         }
     }
 
-    public static int[] getAnaglyphColors(int[] var0) {
-        int[] var1 = new int[var0.length];
+    public static int[] getAnaglyphColors(int[] is) {
+        int[] js = new int[is.length];
 
-        for (int var2 = 0; var2 < var0.length; var2++) {
-            var1[var2] = getAnaglyphColor(var0[var2]);
+        for (int i = 0; i < is.length; i++) {
+            js[i] = getAnaglyphColor(is[i]);
         }
 
-        return var1;
+        return js;
     }
 
-    public static int getAnaglyphColor(int var0) {
-        int var1 = var0 >> 24 & 0xFF;
-        int var2 = var0 >> 16 & 0xFF;
-        int var3 = var0 >> 8 & 0xFF;
-        int var4 = var0 & 0xFF;
-        int var5 = (var2 * 30 + var3 * 59 + var4 * 11) / 100;
-        int var6 = (var2 * 30 + var3 * 70) / 100;
-        int var7 = (var2 * 30 + var4 * 70) / 100;
-        return var1 << 24 | var5 << 16 | var6 << 8 | var7;
+    public static int getAnaglyphColor(int i) {
+        int j = i >> 24 & 0xFF;
+        int k = i >> 16 & 0xFF;
+        int l = i >> 8 & 0xFF;
+        int m = i & 0xFF;
+        int n = (k * 30 + l * 59 + m * 11) / 100;
+        int o = (k * 30 + l * 70) / 100;
+        int p = (k * 30 + m * 70) / 100;
+        return j << 24 | n << 16 | o << 8 | p;
     }
 
-    public static void copyTextureValues(int[] var0, int var1, int var2) {
-        int[] var3 = new int[var1];
-        int var4 = var2 / 2;
+    public static void copyTextureValues(int[] is, int i, int j) {
+        int[] js = new int[i];
+        int k = j / 2;
 
-        for (int var5 = 0; var5 < var4; var5++) {
-            System.arraycopy(var0, var5 * var1, var3, 0, var1);
-            System.arraycopy(var0, (var2 - 1 - var5) * var1, var0, var5 * var1, var1);
-            System.arraycopy(var3, 0, var0, (var2 - 1 - var5) * var1, var1);
+        for (int l = 0; l < k; l++) {
+            System.arraycopy(is, l * i, js, 0, i);
+            System.arraycopy(is, (j - 1 - l) * i, is, l * i, i);
+            System.arraycopy(js, 0, is, (j - 1 - l) * i, i);
         }
     }
 
     static {
-        int var0 = -16777216;
-        int var1 = -524040;
-        int[] var2 = new int[]{-524040, -524040, -524040, -524040, -524040, -524040, -524040, -524040};
-        int[] var3 = new int[]{-16777216, -16777216, -16777216, -16777216, -16777216, -16777216, -16777216, -16777216};
-        int var4 = var2.length;
+        int i = -16777216;
+        int j = -524040;
+        int[] is = new int[]{-524040, -524040, -524040, -524040, -524040, -524040, -524040, -524040};
+        int[] js = new int[]{-16777216, -16777216, -16777216, -16777216, -16777216, -16777216, -16777216, -16777216};
+        int k = is.length;
 
-        for (int var5 = 0; var5 < 16; var5++) {
-            System.arraycopy(var5 < var4 ? var2 : var3, 0, MISSING_DATA, 16 * var5, var4);
-            System.arraycopy(var5 < var4 ? var3 : var2, 0, MISSING_DATA, 16 * var5 + var4, var4);
+        for (int l = 0; l < 16; l++) {
+            System.arraycopy(l < k ? is : js, 0, MISSING_DATA, 16 * l, k);
+            System.arraycopy(l < k ? js : is, 0, MISSING_DATA, 16 * l + k, k);
         }
 
         MISSING_TEXTURE.upload();

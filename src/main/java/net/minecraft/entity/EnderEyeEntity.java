@@ -17,8 +17,8 @@ public class EnderEyeEntity extends Entity {
     private int lifespan;
     private boolean dropsItem;
 
-    public EnderEyeEntity(World var1) {
-        super(var1);
+    public EnderEyeEntity(World world) {
+        super(world);
         this.setSize(0.25F, 0.25F);
     }
 
@@ -28,38 +28,38 @@ public class EnderEyeEntity extends Entity {
 
     @Environment(EnvType.CLIENT)
     @Override
-    public boolean shouldRender(double var1) {
-        double var3 = this.getShape().getAverageSideLength() * 4.0;
-        if (Double.isNaN(var3)) {
-            var3 = 4.0;
+    public boolean shouldRender(double d) {
+        double e = this.getShape().getAverageSideLength() * 4.0;
+        if (Double.isNaN(e)) {
+            e = 4.0;
         }
 
-        var3 *= 64.0;
-        return var1 < var3 * var3;
+        e *= 64.0;
+        return d < e * e;
     }
 
-    public EnderEyeEntity(World var1, double var2, double var4, double var6) {
-        super(var1);
+    public EnderEyeEntity(World world, double d, double e, double f) {
+        super(world);
         this.lifespan = 0;
         this.setSize(0.25F, 0.25F);
-        this.setPosition(var2, var4, var6);
+        this.setPosition(d, e, f);
     }
 
-    public void setTarget(BlockPos var1) {
-        double var2 = var1.getX();
-        int var4 = var1.getY();
-        double var5 = var1.getZ();
-        double var7 = var2 - this.x;
-        double var9 = var5 - this.z;
-        float var11 = MathHelper.sqrt(var7 * var7 + var9 * var9);
-        if (var11 > 12.0F) {
-            this.targetX = this.x + var7 / var11 * 12.0;
-            this.targetZ = this.z + var9 / var11 * 12.0;
+    public void setTarget(BlockPos blockPos) {
+        double d = blockPos.getX();
+        int i = blockPos.getY();
+        double e = blockPos.getZ();
+        double f = d - this.x;
+        double g = e - this.z;
+        float h = MathHelper.sqrt(f * f + g * g);
+        if (h > 12.0F) {
+            this.targetX = this.x + f / h * 12.0;
+            this.targetZ = this.z + g / h * 12.0;
             this.targetY = this.y + 8.0;
         } else {
-            this.targetX = var2;
-            this.targetY = var4;
-            this.targetZ = var5;
+            this.targetX = d;
+            this.targetY = i;
+            this.targetZ = e;
         }
 
         this.lifespan = 0;
@@ -68,14 +68,14 @@ public class EnderEyeEntity extends Entity {
 
     @Environment(EnvType.CLIENT)
     @Override
-    public void lerpVelocity(double var1, double var3, double var5) {
-        this.velocityX = var1;
-        this.velocityY = var3;
-        this.velocityZ = var5;
+    public void lerpVelocity(double d, double e, double f) {
+        this.velocityX = d;
+        this.velocityY = e;
+        this.velocityZ = f;
         if (this.lastPitch == 0.0F && this.lastYaw == 0.0F) {
-            float var7 = MathHelper.sqrt(var1 * var1 + var5 * var5);
-            this.lastYaw = this.yaw = (float)(MathHelper.fastAtan2(var1, var5) * 180.0 / (float) Math.PI);
-            this.lastPitch = this.pitch = (float)(MathHelper.fastAtan2(var3, var7) * 180.0 / (float) Math.PI);
+            float g = MathHelper.sqrt(d * d + f * f);
+            this.lastYaw = this.yaw = (float)(MathHelper.fastAtan2(d, f) * 180.0 / (float) Math.PI);
+            this.lastPitch = this.pitch = (float)(MathHelper.fastAtan2(e, g) * 180.0 / (float) Math.PI);
         }
     }
 
@@ -88,9 +88,9 @@ public class EnderEyeEntity extends Entity {
         this.x = this.x + this.velocityX;
         this.y = this.y + this.velocityY;
         this.z = this.z + this.velocityZ;
-        float var1 = MathHelper.sqrt(this.velocityX * this.velocityX + this.velocityZ * this.velocityZ);
+        float f = MathHelper.sqrt(this.velocityX * this.velocityX + this.velocityZ * this.velocityZ);
         this.yaw = (float)(MathHelper.fastAtan2(this.velocityX, this.velocityZ) * 180.0 / (float) Math.PI);
-        this.pitch = (float)(MathHelper.fastAtan2(this.velocityY, var1) * 180.0 / (float) Math.PI);
+        this.pitch = (float)(MathHelper.fastAtan2(this.velocityY, f) * 180.0 / (float) Math.PI);
 
         while (this.pitch - this.lastPitch < -180.0F) {
             this.lastPitch -= 360.0F;
@@ -111,18 +111,18 @@ public class EnderEyeEntity extends Entity {
         this.pitch = this.lastPitch + (this.pitch - this.lastPitch) * 0.2F;
         this.yaw = this.lastYaw + (this.yaw - this.lastYaw) * 0.2F;
         if (!this.world.isClient) {
-            double var2 = this.targetX - this.x;
-            double var4 = this.targetZ - this.z;
-            float var6 = (float)Math.sqrt(var2 * var2 + var4 * var4);
-            float var7 = (float)MathHelper.fastAtan2(var4, var2);
-            double var8 = var1 + (var6 - var1) * 0.0025;
-            if (var6 < 1.0F) {
-                var8 *= 0.8;
+            double d = this.targetX - this.x;
+            double e = this.targetZ - this.z;
+            float g = (float)Math.sqrt(d * d + e * e);
+            float h = (float)MathHelper.fastAtan2(e, d);
+            double i = f + (g - f) * 0.0025;
+            if (g < 1.0F) {
+                i *= 0.8;
                 this.velocityY *= 0.8;
             }
 
-            this.velocityX = Math.cos(var7) * var8;
-            this.velocityZ = Math.sin(var7) * var8;
+            this.velocityX = Math.cos(h) * i;
+            this.velocityZ = Math.sin(h) * i;
             if (this.y < this.targetY) {
                 this.velocityY = this.velocityY + (1.0 - this.velocityY) * 0.015F;
             } else {
@@ -130,15 +130,15 @@ public class EnderEyeEntity extends Entity {
             }
         }
 
-        float var10 = 0.25F;
+        float j = 0.25F;
         if (this.isInWater()) {
-            for (int var3 = 0; var3 < 4; var3++) {
+            for (int k = 0; k < 4; k++) {
                 this.world
                     .addParticle(
                         ParticleType.WATER_BUBBLE,
-                        this.x - this.velocityX * var10,
-                        this.y - this.velocityY * var10,
-                        this.z - this.velocityZ * var10,
+                        this.x - this.velocityX * j,
+                        this.y - this.velocityY * j,
+                        this.z - this.velocityZ * j,
                         this.velocityX,
                         this.velocityY,
                         this.velocityZ
@@ -148,9 +148,9 @@ public class EnderEyeEntity extends Entity {
             this.world
                 .addParticle(
                     ParticleType.PORTAL,
-                    this.x - this.velocityX * var10 + this.random.nextDouble() * 0.6 - 0.3,
-                    this.y - this.velocityY * var10 - 0.5,
-                    this.z - this.velocityZ * var10 + this.random.nextDouble() * 0.6 - 0.3,
+                    this.x - this.velocityX * j + this.random.nextDouble() * 0.6 - 0.3,
+                    this.y - this.velocityY * j - 0.5,
+                    this.z - this.velocityZ * j + this.random.nextDouble() * 0.6 - 0.3,
                     this.velocityX,
                     this.velocityY,
                     this.velocityZ
@@ -172,21 +172,21 @@ public class EnderEyeEntity extends Entity {
     }
 
     @Override
-    public void writeCustomNbt(NbtCompound var1) {
+    public void writeCustomNbt(NbtCompound nbtCompound) {
     }
 
     @Override
-    public void readCustomNbt(NbtCompound var1) {
+    public void readCustomNbt(NbtCompound nbtCompound) {
     }
 
     @Override
-    public float getBrightness(float var1) {
+    public float getBrightness(float f) {
         return 1.0F;
     }
 
     @Environment(EnvType.CLIENT)
     @Override
-    public int getLightLevel(float var1) {
+    public int getLightLevel(float f) {
         return 15728880;
     }
 

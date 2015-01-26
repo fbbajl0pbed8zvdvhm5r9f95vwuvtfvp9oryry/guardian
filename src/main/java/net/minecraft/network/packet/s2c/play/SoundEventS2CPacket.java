@@ -1,5 +1,6 @@
 package net.minecraft.network.packet.s2c.play;
 
+import java.io.IOException;
 import net.fabricmc.api.EnvType;
 import net.fabricmc.api.Environment;
 import net.minecraft.client.network.handler.ClientPlayPacketHandler;
@@ -8,7 +9,7 @@ import net.minecraft.network.packet.Packet;
 import net.minecraft.util.math.MathHelper;
 import org.apache.commons.lang3.Validate;
 
-public class SoundEventS2CPacket implements Packet {
+public class SoundEventS2CPacket implements Packet<ClientPlayPacketHandler> {
     private String name;
     private int x;
     private int y = Integer.MAX_VALUE;
@@ -19,35 +20,35 @@ public class SoundEventS2CPacket implements Packet {
     public SoundEventS2CPacket() {
     }
 
-    public SoundEventS2CPacket(String var1, double var2, double var4, double var6, float var8, float var9) {
-        Validate.notNull(var1, "name");
-        this.name = var1;
-        this.x = (int)(var2 * 8.0);
-        this.y = (int)(var4 * 8.0);
-        this.z = (int)(var6 * 8.0);
-        this.volume = var8;
-        this.pitch = (int)(var9 * 63.0F);
-        var9 = MathHelper.clamp(var9, 0.0F, 255.0F);
+    public SoundEventS2CPacket(String string, double d, double e, double f, float g, float h) {
+        Validate.notNull(string, "name");
+        this.name = string;
+        this.x = (int)(d * 8.0);
+        this.y = (int)(e * 8.0);
+        this.z = (int)(f * 8.0);
+        this.volume = g;
+        this.pitch = (int)(h * 63.0F);
+        h = MathHelper.clamp(h, 0.0F, 255.0F);
     }
 
     @Override
-    public void read(PacketByteBuf var1) {
-        this.name = var1.readString(256);
-        this.x = var1.readInt();
-        this.y = var1.readInt();
-        this.z = var1.readInt();
-        this.volume = var1.readFloat();
-        this.pitch = var1.readUnsignedByte();
+    public void read(PacketByteBuf packetByteBuf) throws IOException {
+        this.name = packetByteBuf.readString(256);
+        this.x = packetByteBuf.readInt();
+        this.y = packetByteBuf.readInt();
+        this.z = packetByteBuf.readInt();
+        this.volume = packetByteBuf.readFloat();
+        this.pitch = packetByteBuf.readUnsignedByte();
     }
 
     @Override
-    public void write(PacketByteBuf var1) {
-        var1.writeString(this.name);
-        var1.writeInt(this.x);
-        var1.writeInt(this.y);
-        var1.writeInt(this.z);
-        var1.writeFloat(this.volume);
-        var1.writeByte(this.pitch);
+    public void write(PacketByteBuf packetByteBuf) throws IOException {
+        packetByteBuf.writeString(this.name);
+        packetByteBuf.writeInt(this.x);
+        packetByteBuf.writeInt(this.y);
+        packetByteBuf.writeInt(this.z);
+        packetByteBuf.writeFloat(this.volume);
+        packetByteBuf.writeByte(this.pitch);
     }
 
     @Environment(EnvType.CLIENT)
@@ -80,8 +81,8 @@ public class SoundEventS2CPacket implements Packet {
         return this.pitch / 63.0F;
     }
 
-    public void handle(ClientPlayPacketHandler var1) {
-        var1.handleSoundEvent(this);
+    public void handle(ClientPlayPacketHandler clientPlayPacketHandler) {
+        clientPlayPacketHandler.handleSoundEvent(this);
     }
 }
 

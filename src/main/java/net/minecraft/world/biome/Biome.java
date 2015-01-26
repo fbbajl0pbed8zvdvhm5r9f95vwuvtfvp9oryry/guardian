@@ -3,7 +3,6 @@ package net.minecraft.world.biome;
 import com.google.common.collect.Lists;
 import com.google.common.collect.Maps;
 import com.google.common.collect.Sets;
-import java.awt.Color;
 import java.util.Collections;
 import java.util.List;
 import java.util.Map;
@@ -12,15 +11,15 @@ import java.util.Set;
 import net.fabricmc.api.EnvType;
 import net.fabricmc.api.Environment;
 import net.minecraft.block.Blocks;
-import net.minecraft.block.FlowerBlock__Type;
+import net.minecraft.block.FlowerBlock;
 import net.minecraft.block.SandBlock;
-import net.minecraft.block.SandBlock__Variant;
-import net.minecraft.block.TallPlantBlock__Type;
+import net.minecraft.block.TallPlantBlock;
 import net.minecraft.block.material.Material;
 import net.minecraft.block.state.BlockState;
 import net.minecraft.client.world.color.FoliageColors;
 import net.minecraft.client.world.color.GrassColors;
 import net.minecraft.entity.living.mob.MobCategory;
+import net.minecraft.entity.living.mob.MobEntity;
 import net.minecraft.entity.living.mob.ambient.BatEntity;
 import net.minecraft.entity.living.mob.monster.CreeperEntity;
 import net.minecraft.entity.living.mob.monster.EndermanEntity;
@@ -35,8 +34,8 @@ import net.minecraft.entity.living.mob.passive.animal.PigEntity;
 import net.minecraft.entity.living.mob.passive.animal.RabbitEntity;
 import net.minecraft.entity.living.mob.passive.animal.SheepEntity;
 import net.minecraft.entity.living.mob.water.SquidEntity;
+import net.minecraft.util.WeightedPicker;
 import net.minecraft.util.math.BlockPos;
-import net.minecraft.util.math.BlockPos__Mutable;
 import net.minecraft.util.math.MathHelper;
 import net.minecraft.world.World;
 import net.minecraft.world.chunk.BlockStateStorage;
@@ -54,22 +53,22 @@ import org.apache.logging.log4j.Logger;
 
 public abstract class Biome {
     private static final Logger LOGGER = LogManager.getLogger();
-    protected static final Biome__Height DEFAULT_HEIGHT = new Biome__Height(0.1F, 0.2F);
-    protected static final Biome__Height RIVER_HEIGHT = new Biome__Height(-0.5F, 0.0F);
-    protected static final Biome__Height OCEAN_HEIGHT = new Biome__Height(-1.0F, 0.1F);
-    protected static final Biome__Height DEEP_OCEAN_HEIGHT = new Biome__Height(-1.8F, 0.1F);
-    protected static final Biome__Height PLAINS_HEIGHT = new Biome__Height(0.125F, 0.05F);
-    protected static final Biome__Height TAIGA_HEIGHT = new Biome__Height(0.2F, 0.2F);
-    protected static final Biome__Height HILLS_HEIGHT = new Biome__Height(0.45F, 0.3F);
-    protected static final Biome__Height PLATEAU_HEIGHT = new Biome__Height(1.5F, 0.025F);
-    protected static final Biome__Height EXTREME_HILLS_HEIGHT = new Biome__Height(1.0F, 0.5F);
-    protected static final Biome__Height MUSHROOM_SHORE_HEIGHT = new Biome__Height(0.0F, 0.025F);
-    protected static final Biome__Height STONE_BEACH_HEIGHT = new Biome__Height(0.1F, 0.8F);
-    protected static final Biome__Height MUSHROOM_HEIGHT = new Biome__Height(0.2F, 0.3F);
-    protected static final Biome__Height SWAMP_HEIGHT = new Biome__Height(-0.2F, 0.1F);
+    protected static final Biome.Height DEFAULT_HEIGHT = new Biome.Height(0.1F, 0.2F);
+    protected static final Biome.Height RIVER_HEIGHT = new Biome.Height(-0.5F, 0.0F);
+    protected static final Biome.Height OCEAN_HEIGHT = new Biome.Height(-1.0F, 0.1F);
+    protected static final Biome.Height DEEP_OCEAN_HEIGHT = new Biome.Height(-1.8F, 0.1F);
+    protected static final Biome.Height PLAINS_HEIGHT = new Biome.Height(0.125F, 0.05F);
+    protected static final Biome.Height TAIGA_HEIGHT = new Biome.Height(0.2F, 0.2F);
+    protected static final Biome.Height HILLS_HEIGHT = new Biome.Height(0.45F, 0.3F);
+    protected static final Biome.Height PLATEAU_HEIGHT = new Biome.Height(1.5F, 0.025F);
+    protected static final Biome.Height EXTREME_HILLS_HEIGHT = new Biome.Height(1.0F, 0.5F);
+    protected static final Biome.Height MUSHROOM_SHORE_HEIGHT = new Biome.Height(0.0F, 0.025F);
+    protected static final Biome.Height STONE_BEACH_HEIGHT = new Biome.Height(0.1F, 0.8F);
+    protected static final Biome.Height MUSHROOM_HEIGHT = new Biome.Height(0.2F, 0.3F);
+    protected static final Biome.Height SWAMP_HEIGHT = new Biome.Height(-0.2F, 0.1F);
     private static final Biome[] BY_ID = new Biome[256];
-    public static final Set EXPLORABLE = Sets.newHashSet();
-    public static final Map BY_NAME = Maps.newHashMap();
+    public static final Set<Biome> EXPLORABLE = Sets.newHashSet();
+    public static final Map<String, Biome> BY_NAME = Maps.newHashMap();
     public static final Biome OCEAN = new OceanBiome(0).setColor(112).setName("Ocean").setHeight(OCEAN_HEIGHT);
     public static final Biome PLAINS = new PlainsBiome(1).setColor(9286496).setName("Plains");
     public static final Biome DESERT = new DesertBiome(2)
@@ -251,10 +250,10 @@ public abstract class Biome {
     public float downfall;
     public int waterFogColor;
     public FeatureDecorator decorator;
-    protected List monsterEntries;
-    protected List passiveEntries;
-    protected List waterEntries;
-    protected List ambientEntries;
+    protected List<Biome.SpawnEntry> monsterEntries;
+    protected List<Biome.SpawnEntry> passiveEntries;
+    protected List<Biome.SpawnEntry> waterEntries;
+    protected List<Biome.SpawnEntry> ambientEntries;
     protected boolean snowy;
     protected boolean rainy;
     public final int id;
@@ -262,7 +261,7 @@ public abstract class Biome {
     protected LargeOakTreeFeature largeTree;
     protected SwampTreeFeature swampTree;
 
-    protected Biome(int var1) {
+    protected Biome(int i) {
         this.baseHeight = DEFAULT_HEIGHT.baseHeight;
         this.heightVariation = DEFAULT_HEIGHT.heightModifier;
         this.temperature = 0.5F;
@@ -276,42 +275,42 @@ public abstract class Biome {
         this.tree = new TreeFeature(false);
         this.largeTree = new LargeOakTreeFeature(false);
         this.swampTree = new SwampTreeFeature();
-        this.id = var1;
-        BY_ID[var1] = this;
+        this.id = i;
+        BY_ID[i] = this;
         this.decorator = this.createDecorator();
-        this.passiveEntries.add(new Biome__SpawnEntry(SheepEntity.class, 12, 4, 4));
-        this.passiveEntries.add(new Biome__SpawnEntry(RabbitEntity.class, 10, 3, 3));
-        this.passiveEntries.add(new Biome__SpawnEntry(PigEntity.class, 10, 4, 4));
-        this.passiveEntries.add(new Biome__SpawnEntry(ChickenEntity.class, 10, 4, 4));
-        this.passiveEntries.add(new Biome__SpawnEntry(CowEntity.class, 8, 4, 4));
-        this.monsterEntries.add(new Biome__SpawnEntry(SpiderEntity.class, 100, 4, 4));
-        this.monsterEntries.add(new Biome__SpawnEntry(ZombieEntity.class, 100, 4, 4));
-        this.monsterEntries.add(new Biome__SpawnEntry(SkeletonEntity.class, 100, 4, 4));
-        this.monsterEntries.add(new Biome__SpawnEntry(CreeperEntity.class, 100, 4, 4));
-        this.monsterEntries.add(new Biome__SpawnEntry(SlimeEntity.class, 100, 4, 4));
-        this.monsterEntries.add(new Biome__SpawnEntry(EndermanEntity.class, 10, 1, 4));
-        this.monsterEntries.add(new Biome__SpawnEntry(WitchEntity.class, 5, 1, 1));
-        this.waterEntries.add(new Biome__SpawnEntry(SquidEntity.class, 10, 4, 4));
-        this.ambientEntries.add(new Biome__SpawnEntry(BatEntity.class, 10, 8, 8));
+        this.passiveEntries.add(new Biome.SpawnEntry(SheepEntity.class, 12, 4, 4));
+        this.passiveEntries.add(new Biome.SpawnEntry(RabbitEntity.class, 10, 3, 3));
+        this.passiveEntries.add(new Biome.SpawnEntry(PigEntity.class, 10, 4, 4));
+        this.passiveEntries.add(new Biome.SpawnEntry(ChickenEntity.class, 10, 4, 4));
+        this.passiveEntries.add(new Biome.SpawnEntry(CowEntity.class, 8, 4, 4));
+        this.monsterEntries.add(new Biome.SpawnEntry(SpiderEntity.class, 100, 4, 4));
+        this.monsterEntries.add(new Biome.SpawnEntry(ZombieEntity.class, 100, 4, 4));
+        this.monsterEntries.add(new Biome.SpawnEntry(SkeletonEntity.class, 100, 4, 4));
+        this.monsterEntries.add(new Biome.SpawnEntry(CreeperEntity.class, 100, 4, 4));
+        this.monsterEntries.add(new Biome.SpawnEntry(SlimeEntity.class, 100, 4, 4));
+        this.monsterEntries.add(new Biome.SpawnEntry(EndermanEntity.class, 10, 1, 4));
+        this.monsterEntries.add(new Biome.SpawnEntry(WitchEntity.class, 5, 1, 1));
+        this.waterEntries.add(new Biome.SpawnEntry(SquidEntity.class, 10, 4, 4));
+        this.ambientEntries.add(new Biome.SpawnEntry(BatEntity.class, 10, 8, 8));
     }
 
     protected FeatureDecorator createDecorator() {
         return new FeatureDecorator();
     }
 
-    protected Biome setTemperatureAndDownfall(float var1, float var2) {
-        if (var1 > 0.1F && var1 < 0.2F) {
+    protected Biome setTemperatureAndDownfall(float f, float g) {
+        if (f > 0.1F && f < 0.2F) {
             throw new IllegalArgumentException("Please avoid temperatures in the range 0.1 - 0.2 because of snow");
         }
 
-        this.temperature = var1;
-        this.downfall = var2;
+        this.temperature = f;
+        this.downfall = g;
         return this;
     }
 
-    protected final Biome setHeight(Biome__Height var1) {
-        this.baseHeight = var1.baseHeight;
-        this.heightVariation = var1.heightModifier;
+    protected final Biome setHeight(Biome.Height height) {
+        this.baseHeight = height.baseHeight;
+        this.heightVariation = height.heightModifier;
         return this;
     }
 
@@ -320,16 +319,16 @@ public abstract class Biome {
         return this;
     }
 
-    public AbstractTreeFeature pickTree(Random var1) {
-        return var1.nextInt(10) == 0 ? this.largeTree : this.tree;
+    public AbstractTreeFeature pickTree(Random random) {
+        return random.nextInt(10) == 0 ? this.largeTree : this.tree;
     }
 
-    public Feature pickPlant(Random var1) {
-        return new TallPlantFeature(TallPlantBlock__Type.GRASS);
+    public Feature pickPlant(Random random) {
+        return new TallPlantFeature(TallPlantBlock.Type.GRASS);
     }
 
-    public FlowerBlock__Type getRandomFlower(Random var1, BlockPos var2) {
-        return var1.nextInt(3) > 0 ? FlowerBlock__Type.DANDELION : FlowerBlock__Type.POPPY;
+    public FlowerBlock.Type getRandomFlower(Random random, BlockPos blockPos) {
+        return random.nextInt(3) > 0 ? FlowerBlock.Type.DANDELION : FlowerBlock.Type.POPPY;
     }
 
     protected Biome setSnowy() {
@@ -337,46 +336,46 @@ public abstract class Biome {
         return this;
     }
 
-    protected Biome setName(String var1) {
-        this.name = var1;
+    protected Biome setName(String string) {
+        this.name = string;
         return this;
     }
 
-    protected Biome setMutatedColor(int var1) {
-        this.mutatedColor = var1;
+    protected Biome setMutatedColor(int i) {
+        this.mutatedColor = i;
         return this;
     }
 
-    protected Biome setColor(int var1) {
-        this.setColor(var1, false);
+    protected Biome setColor(int i) {
+        this.setColor(i, false);
         return this;
     }
 
-    protected Biome setBaseColor(int var1) {
-        this.baseColor = var1;
+    protected Biome setBaseColor(int i) {
+        this.baseColor = i;
         return this;
     }
 
-    protected Biome setColor(int var1, boolean var2) {
-        this.biomeColor = var1;
-        if (var2) {
-            this.baseColor = (var1 & 16711422) >> 1;
+    protected Biome setColor(int i, boolean bl) {
+        this.biomeColor = i;
+        if (bl) {
+            this.baseColor = (i & 16711422) >> 1;
         } else {
-            this.baseColor = var1;
+            this.baseColor = i;
         }
 
         return this;
     }
 
     @Environment(EnvType.CLIENT)
-    public int getSkyColor(float var1) {
-        var1 /= 3.0F;
-        var1 = MathHelper.clamp(var1, -1.0F, 1.0F);
-        return Color.getHSBColor(0.62222224F - var1 * 0.05F, 0.5F + var1 * 0.1F, 1.0F).getRGB();
+    public int getSkyColor(float f) {
+        f /= 3.0F;
+        f = MathHelper.clamp(f, -1.0F, 1.0F);
+        return MathHelper.toRgb(0.62222224F - f * 0.05F, 0.5F + f * 0.1F, 1.0F);
     }
 
-    public List getSpawnEntries(MobCategory var1) {
-        switch (var1) {
+    public List<Biome.SpawnEntry> getSpawnEntries(MobCategory mobCategory) {
+        switch (mobCategory) {
             case MONSTER:
                 return this.monsterEntries;
             case CREATURE:
@@ -415,92 +414,92 @@ public abstract class Biome {
         return this.downfall;
     }
 
-    public final float getTemperature(BlockPos var1) {
-        if (var1.getY() > 64) {
-            float var2 = (float)(TEMPERATURE_NOISE.getValue(var1.getX() * 1.0 / 8.0, var1.getZ() * 1.0 / 8.0) * 4.0);
-            return this.temperature - (var2 + var1.getY() - 64.0F) * 0.05F / 30.0F;
+    public final float getTemperature(BlockPos blockPos) {
+        if (blockPos.getY() > 64) {
+            float f = (float)(TEMPERATURE_NOISE.getValue(blockPos.getX() * 1.0 / 8.0, blockPos.getZ() * 1.0 / 8.0) * 4.0);
+            return this.temperature - (f + blockPos.getY() - 64.0F) * 0.05F / 30.0F;
         } else {
             return this.temperature;
         }
     }
 
-    public void decorate(World var1, Random var2, BlockPos var3) {
-        this.decorator.decorate(var1, var2, this, var3);
+    public void decorate(World world, Random random, BlockPos blockPos) {
+        this.decorator.decorate(world, random, this, blockPos);
     }
 
     @Environment(EnvType.CLIENT)
-    public int getGrassColor(BlockPos var1) {
-        double var2 = MathHelper.clamp(this.getTemperature(var1), 0.0F, 1.0F);
-        double var4 = MathHelper.clamp(this.getDownfall(), 0.0F, 1.0F);
-        return GrassColors.getColor(var2, var4);
+    public int getGrassColor(BlockPos blockPos) {
+        double d = MathHelper.clamp(this.getTemperature(blockPos), 0.0F, 1.0F);
+        double e = MathHelper.clamp(this.getDownfall(), 0.0F, 1.0F);
+        return GrassColors.getColor(d, e);
     }
 
     @Environment(EnvType.CLIENT)
-    public int getFoliageColor(BlockPos var1) {
-        double var2 = MathHelper.clamp(this.getTemperature(var1), 0.0F, 1.0F);
-        double var4 = MathHelper.clamp(this.getDownfall(), 0.0F, 1.0F);
-        return FoliageColors.get(var2, var4);
+    public int getFoliageColor(BlockPos blockPos) {
+        double d = MathHelper.clamp(this.getTemperature(blockPos), 0.0F, 1.0F);
+        double e = MathHelper.clamp(this.getDownfall(), 0.0F, 1.0F);
+        return FoliageColors.get(d, e);
     }
 
     public boolean isCold() {
         return this.snowy;
     }
 
-    public void prepareAndBuildSurfaces(World var1, Random var2, BlockStateStorage var3, int var4, int var5, double var6) {
-        this.buildSurfaces(var1, var2, var3, var4, var5, var6);
+    public void prepareAndBuildSurfaces(World world, Random random, BlockStateStorage blockStateStorage, int i, int j, double d) {
+        this.buildSurfaces(world, random, blockStateStorage, i, j, d);
     }
 
-    public final void buildSurfaces(World var1, Random var2, BlockStateStorage var3, int var4, int var5, double var6) {
-        byte var8 = 63;
-        BlockState var9 = this.surfaceBlock;
-        BlockState var10 = this.subsurfaceBlock;
-        int var11 = -1;
-        int var12 = (int)(var6 / 3.0 + 3.0 + var2.nextDouble() * 0.25);
-        int var13 = var4 & 15;
-        int var14 = var5 & 15;
-        BlockPos__Mutable var15 = new BlockPos__Mutable();
+    public final void buildSurfaces(World world, Random random, BlockStateStorage blockStateStorage, int i, int j, double d) {
+        int k = 63;
+        BlockState blockState = this.surfaceBlock;
+        BlockState blockState2 = this.subsurfaceBlock;
+        int l = -1;
+        int m = (int)(d / 3.0 + 3.0 + random.nextDouble() * 0.25);
+        int n = i & 15;
+        int o = j & 15;
+        BlockPos.Mutable mutable = new BlockPos.Mutable();
 
-        for (int var16 = 255; var16 >= 0; var16--) {
-            if (var16 <= var2.nextInt(5)) {
-                var3.set(var14, var16, var13, Blocks.BEDROCK.defaultState());
+        for (int p = 255; p >= 0; p--) {
+            if (p <= random.nextInt(5)) {
+                blockStateStorage.set(o, p, n, Blocks.BEDROCK.defaultState());
             } else {
-                BlockState var17 = var3.get(var14, var16, var13);
-                if (var17.getBlock().getMaterial() == Material.AIR) {
-                    var11 = -1;
-                } else if (var17.getBlock() == Blocks.STONE) {
-                    if (var11 == -1) {
-                        if (var12 <= 0) {
-                            var9 = null;
-                            var10 = Blocks.STONE.defaultState();
-                        } else if (var16 >= 59 && var16 <= 64) {
-                            var9 = this.surfaceBlock;
-                            var10 = this.subsurfaceBlock;
+                BlockState blockState3 = blockStateStorage.get(o, p, n);
+                if (blockState3.getBlock().getMaterial() == Material.AIR) {
+                    l = -1;
+                } else if (blockState3.getBlock() == Blocks.STONE) {
+                    if (l == -1) {
+                        if (m <= 0) {
+                            blockState = null;
+                            blockState2 = Blocks.STONE.defaultState();
+                        } else if (p >= 59 && p <= 64) {
+                            blockState = this.surfaceBlock;
+                            blockState2 = this.subsurfaceBlock;
                         }
 
-                        if (var16 < 63 && (var9 == null || var9.getBlock().getMaterial() == Material.AIR)) {
-                            if (this.getTemperature(var15.set(var4, var16, var5)) < 0.15F) {
-                                var9 = Blocks.ICE.defaultState();
+                        if (p < 63 && (blockState == null || blockState.getBlock().getMaterial() == Material.AIR)) {
+                            if (this.getTemperature(mutable.set(i, p, j)) < 0.15F) {
+                                blockState = Blocks.ICE.defaultState();
                             } else {
-                                var9 = Blocks.WATER.defaultState();
+                                blockState = Blocks.WATER.defaultState();
                             }
                         }
 
-                        var11 = var12;
-                        if (var16 >= 62) {
-                            var3.set(var14, var16, var13, var9);
-                        } else if (var16 < 56 - var12) {
-                            var9 = null;
-                            var10 = Blocks.STONE.defaultState();
-                            var3.set(var14, var16, var13, Blocks.GRAVEL.defaultState());
+                        l = m;
+                        if (p >= 62) {
+                            blockStateStorage.set(o, p, n, blockState);
+                        } else if (p < 56 - m) {
+                            blockState = null;
+                            blockState2 = Blocks.STONE.defaultState();
+                            blockStateStorage.set(o, p, n, Blocks.GRAVEL.defaultState());
                         } else {
-                            var3.set(var14, var16, var13, var10);
+                            blockStateStorage.set(o, p, n, blockState2);
                         }
-                    } else if (var11 > 0) {
-                        var11--;
-                        var3.set(var14, var16, var13, var10);
-                        if (var11 == 0 && var10.getBlock() == Blocks.SAND) {
-                            var11 = var2.nextInt(4) + Math.max(0, var16 - 63);
-                            var10 = var10.get(SandBlock.VARIANT) == SandBlock__Variant.RED_SAND
+                    } else if (l > 0) {
+                        l--;
+                        blockStateStorage.set(o, p, n, blockState2);
+                        if (l == 0 && blockState2.getBlock() == Blocks.SAND) {
+                            l = random.nextInt(4) + Math.max(0, p - 63);
+                            blockState2 = blockState2.get(SandBlock.VARIANT) == SandBlock.Variant.RED_SAND
                                 ? Blocks.RED_SANDSTONE.defaultState()
                                 : Blocks.SANDSTONE.defaultState();
                         }
@@ -514,27 +513,27 @@ public abstract class Biome {
         return this.mutate(this.id + 128);
     }
 
-    protected Biome mutate(int var1) {
-        return new MutatedBiome(var1, this);
+    protected Biome mutate(int i) {
+        return new MutatedBiome(i, this);
     }
 
-    public Class getType() {
-        return this.getClass();
+    public Class<? extends Biome> getType() {
+        return (Class<? extends Biome>)this.getClass();
     }
 
-    public boolean is(Biome var1) {
-        if (var1 == this) {
+    public boolean is(Biome biome) {
+        if (biome == this) {
             return true;
         } else {
-            return var1 == null ? false : this.getType() == var1.getType();
+            return biome == null ? false : this.getType() == biome.getType();
         }
     }
 
-    public Biome__TemperatureCategory getTemperatureCategory() {
+    public Biome.TemperatureCategory getTemperatureCategory() {
         if (this.temperature < 0.2) {
-            return Biome__TemperatureCategory.COLD;
+            return Biome.TemperatureCategory.COLD;
         } else {
-            return this.temperature < 1.0 ? Biome__TemperatureCategory.MEDIUM : Biome__TemperatureCategory.WARM;
+            return this.temperature < 1.0 ? Biome.TemperatureCategory.MEDIUM : Biome.TemperatureCategory.WARM;
         }
     }
 
@@ -542,16 +541,16 @@ public abstract class Biome {
         return BY_ID;
     }
 
-    public static Biome byId(int var0) {
-        return byId(var0, null);
+    public static Biome byId(int i) {
+        return byId(i, null);
     }
 
-    public static Biome byId(int var0, Biome var1) {
-        if (var0 >= 0 && var0 <= BY_ID.length) {
-            Biome var2 = BY_ID[var0];
-            return var2 == null ? var1 : var2;
+    public static Biome byId(int i, Biome biome) {
+        if (i >= 0 && i <= BY_ID.length) {
+            Biome biome2 = BY_ID[i];
+            return biome2 == null ? biome : biome2;
         } else {
-            LOGGER.warn("Biome ID is out of bounds: " + var0 + ", defaulting to 0 (Ocean)");
+            LOGGER.warn("Biome ID is out of bounds: " + i + ", defaulting to 0 (Ocean)");
             return OCEAN;
         }
     }
@@ -579,15 +578,15 @@ public abstract class Biome {
         EXTREME_HILLS_PLUS.mutate();
         MEGA_TAIGA.mutate(MEGA_TAIGA_HILLS.id + 128).setName("Redwood Taiga Hills M");
 
-        for (Biome var3 : BY_ID) {
-            if (var3 != null) {
-                if (BY_NAME.containsKey(var3.name)) {
-                    throw new Error("Biome \"" + var3.name + "\" is defined as both ID " + ((Biome)BY_NAME.get(var3.name)).id + " and " + var3.id);
+        for (Biome biome : BY_ID) {
+            if (biome != null) {
+                if (BY_NAME.containsKey(biome.name)) {
+                    throw new Error("Biome \"" + biome.name + "\" is defined as both ID " + BY_NAME.get(biome.name).id + " and " + biome.id);
                 }
 
-                BY_NAME.put(var3.name, var3);
-                if (var3.id < 128) {
-                    EXPLORABLE.add(var3);
+                BY_NAME.put(biome.name, biome);
+                if (biome.id < 128) {
+                    EXPLORABLE.add(biome);
                 }
             }
         }
@@ -599,6 +598,45 @@ public abstract class Biome {
         TEMPERATURE_NOISE = new PerlinSimplexNoise(new Random(1234L), 1);
         FOLIAGE_NOISE = new PerlinSimplexNoise(new Random(2345L), 1);
         DOUBLE_PLANT = new DoublePlantFeature();
+    }
+
+    public static class Height {
+        public float baseHeight;
+        public float heightModifier;
+
+        public Height(float f, float g) {
+            this.baseHeight = f;
+            this.heightModifier = g;
+        }
+
+        public Biome.Height diminish() {
+            return new Biome.Height(this.baseHeight * 0.8F, this.heightModifier * 0.6F);
+        }
+    }
+
+    public static class SpawnEntry extends WeightedPicker.Entry {
+        public Class<? extends MobEntity> type;
+        public int minGroupSize;
+        public int maxGroupSize;
+
+        public SpawnEntry(Class<? extends MobEntity> class_, int i, int j, int k) {
+            super(i);
+            this.type = class_;
+            this.minGroupSize = j;
+            this.maxGroupSize = k;
+        }
+
+        @Override
+        public String toString() {
+            return this.type.getSimpleName() + "*(" + this.minGroupSize + "-" + this.maxGroupSize + "):" + this.weight;
+        }
+    }
+
+    public enum TemperatureCategory {
+        OCEAN,
+        COLD,
+        MEDIUM,
+        WARM;
     }
 }
 

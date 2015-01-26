@@ -6,7 +6,6 @@ import com.google.common.util.concurrent.Futures;
 import com.google.common.util.concurrent.ListenableFuture;
 import com.google.common.util.concurrent.ListenableFutureTask;
 import com.google.common.util.concurrent.ThreadFactoryBuilder;
-import java.util.ArrayList;
 import java.util.List;
 import java.util.Queue;
 import java.util.concurrent.BlockingQueue;
@@ -29,23 +28,23 @@ import org.lwjgl.opengl.GL11;
 public class ChunkRenderDispatcher {
     private static final Logger LOGGER = LogManager.getLogger();
     private static final ThreadFactory CHUNK_BATCHER_FACTORY = new ThreadFactoryBuilder().setNameFormat("Chunk Batcher %d").setDaemon(true).build();
-    private final List workers = Lists.newArrayList();
-    private final BlockingQueue pendingTasks = Queues.newArrayBlockingQueue(100);
-    private final BlockingQueue availableBuffers = Queues.newArrayBlockingQueue(5);
+    private final List<ChunkRenderWorker> workers = Lists.newArrayList();
+    private final BlockingQueue<ChunkCompileTask> pendingTasks = Queues.newArrayBlockingQueue(100);
+    private final BlockingQueue<ChunkBufferBuilders> availableBuffers = Queues.newArrayBlockingQueue(5);
     private final BufferUploader bufferUploader = new BufferUploader();
     private final VertexBufferUploader vertexBufferUploader = new VertexBufferUploader();
-    private final Queue pendingUploads = Queues.newArrayDeque();
+    private final Queue<ListenableFutureTask<?>> pendingUploads = Queues.newArrayDeque();
     private final ChunkRenderWorker localWorker;
 
     public ChunkRenderDispatcher() {
-        for (int var1 = 0; var1 < 2; var1++) {
-            ChunkRenderWorker var2 = new ChunkRenderWorker(this);
-            Thread var3 = CHUNK_BATCHER_FACTORY.newThread(var2);
-            var3.start();
-            this.workers.add(var2);
+        for (int i = 0; i < 2; i++) {
+            ChunkRenderWorker chunkRenderWorker = new ChunkRenderWorker(this);
+            Thread thread = CHUNK_BATCHER_FACTORY.newThread(chunkRenderWorker);
+            thread.start();
+            this.workers.add(chunkRenderWorker);
         }
 
-        for (int var4 = 0; var4 < 5; var4++) {
+        for (int j = 0; j < 5; j++) {
             this.availableBuffers.add(new ChunkBufferBuilders());
         }
 
@@ -56,61 +55,66 @@ public class ChunkRenderDispatcher {
         return String.format("pC: %03d, pU: %1d, aB: %1d", this.pendingTasks.size(), this.pendingUploads.size(), this.availableBuffers.size());
     }
 
-    public boolean runTasksUntil(long var1) {
-        boolean var3 = false;
+    public boolean runTasksUntil(long l) {
+        boolean bl = false;
 
-        long var8;
+        long m;
         do {
-            boolean var4 = false;
+            boolean bl2 = false;
             synchronized (this.pendingUploads) {
                 if (!this.pendingUploads.isEmpty()) {
-                    ((ListenableFutureTask)this.pendingUploads.poll()).run();
-                    var4 = true;
-                    var3 = true;
+                    this.pendingUploads.poll().run();
+                    bl2 = true;
+                    bl = true;
                 }
             }
 
-            if (var1 == 0L || !var4) {
+            if (l == 0L || !bl2) {
                 break;
             }
 
-            var8 = var1 - System.nanoTime();
-        } while (var8 >= 0L);
+            m = l - System.nanoTime();
+        } while (m >= 0L);
 
-        return var3;
+        return bl;
     }
 
-    public boolean rebuildAsync(RenderChunk var1) {
-        var1.getTaskLock().lock();
+    public boolean rebuildAsync(RenderChunk renderChunk) {
+        renderChunk.getTaskLock().lock();
 
         try {
-            ChunkCompileTask var2 = var1.startCompile();
-            var2.registerCancelListener(new ChunkRenderDispatcher__6407363(this, var2));
-            boolean var3 = this.pendingTasks.offer(var2);
-            if (!var3) {
-                var2.cancel();
+            final ChunkCompileTask chunkCompileTask = renderChunk.startCompile();
+            chunkCompileTask.registerCancelListener(new Runnable() {
+                @Override
+                public void run() {
+                    ChunkRenderDispatcher.this.pendingTasks.remove(chunkCompileTask);
+                }
+            });
+            boolean bl = this.pendingTasks.offer(chunkCompileTask);
+            if (!bl) {
+                chunkCompileTask.cancel();
             }
 
-            return var3;
+            return bl;
         } finally {
-            var1.getTaskLock().unlock();
+            renderChunk.getTaskLock().unlock();
         }
     }
 
-    public boolean rebuildSync(RenderChunk var1) {
-        var1.getTaskLock().lock();
+    public boolean rebuildSync(RenderChunk renderChunk) {
+        renderChunk.getTaskLock().lock();
 
         try {
-            ChunkCompileTask var2 = var1.startCompile();
+            ChunkCompileTask chunkCompileTask = renderChunk.startCompile();
 
             try {
-                this.localWorker.runTask(var2);
+                this.localWorker.runTask(chunkCompileTask);
             } catch (InterruptedException var7) {
             }
 
             return true;
         } finally {
-            var1.getTaskLock().unlock();
+            renderChunk.getTaskLock().unlock();
         }
     }
 
@@ -120,84 +124,96 @@ public class ChunkRenderDispatcher {
         while (this.runTasksUntil(0L)) {
         }
 
-        ArrayList var1 = Lists.newArrayList();
+        List<ChunkBufferBuilders> list = Lists.newArrayList();
 
-        while (var1.size() != 5) {
+        while (list.size() != 5) {
             try {
-                var1.add(this.takeBuffer());
+                list.add(this.takeBuffer());
             } catch (InterruptedException var3) {
             }
         }
 
-        this.availableBuffers.addAll(var1);
+        this.availableBuffers.addAll(list);
     }
 
-    public void releaseBuffer(ChunkBufferBuilders var1) {
-        this.availableBuffers.add(var1);
+    public void releaseBuffer(ChunkBufferBuilders chunkBufferBuilders) {
+        this.availableBuffers.add(chunkBufferBuilders);
     }
 
-    public ChunkBufferBuilders takeBuffer() {
-        return (ChunkBufferBuilders)this.availableBuffers.take();
+    public ChunkBufferBuilders takeBuffer() throws InterruptedException {
+        return this.availableBuffers.take();
     }
 
-    public ChunkCompileTask takeTask() {
-        return (ChunkCompileTask)this.pendingTasks.take();
+    public ChunkCompileTask takeTask() throws InterruptedException {
+        return this.pendingTasks.take();
     }
 
-    public boolean resortTransparency(RenderChunk var1) {
-        var1.getTaskLock().lock();
+    public boolean resortTransparency(RenderChunk renderChunk) {
+        renderChunk.getTaskLock().lock();
 
         try {
-            ChunkCompileTask var2 = var1.startResortTransparency();
-            if (var2 != null) {
-                var2.registerCancelListener(new ChunkRenderDispatcher__3150924(this, var2));
-                return this.pendingTasks.offer(var2);
+            final ChunkCompileTask chunkCompileTask = renderChunk.startResortTransparency();
+            if (chunkCompileTask != null) {
+                chunkCompileTask.registerCancelListener(new Runnable() {
+                    @Override
+                    public void run() {
+                        ChunkRenderDispatcher.this.pendingTasks.remove(chunkCompileTask);
+                    }
+                });
+                return this.pendingTasks.offer(chunkCompileTask);
             } else {
                 return true;
             }
         } finally {
-            var1.getTaskLock().unlock();
+            renderChunk.getTaskLock().unlock();
         }
     }
 
-    public ListenableFuture upload(BlockLayer var1, BufferBuilder var2, RenderChunk var3, CompiledChunk var4) {
+    public ListenableFuture<Object> upload(
+        final BlockLayer blockLayer, final BufferBuilder bufferBuilder, final RenderChunk renderChunk, final CompiledChunk compiledChunk
+    ) {
         if (Minecraft.getInstance().isOnSameThread()) {
             if (GLX.useVbo()) {
-                this.uploadBuffer(var2, var3.getBuffer(var1.ordinal()));
+                this.uploadBuffer(bufferBuilder, renderChunk.getBuffer(blockLayer.ordinal()));
             } else {
-                this.uploadGlList(var2, ((GlListRenderChunk)var3).getGlList(var1, var4), var3);
+                this.uploadGlList(bufferBuilder, ((GlListRenderChunk)renderChunk).getGlList(blockLayer, compiledChunk), renderChunk);
             }
 
-            var2.offset(0.0, 0.0, 0.0);
+            bufferBuilder.offset(0.0, 0.0, 0.0);
             return Futures.immediateFuture(null);
         } else {
-            ListenableFutureTask var5 = ListenableFutureTask.create(new ChunkRenderDispatcher__3361848(this, var1, var2, var3, var4), null);
+            ListenableFutureTask<Object> listenableFutureTask = ListenableFutureTask.create(new Runnable() {
+                @Override
+                public void run() {
+                    ChunkRenderDispatcher.this.upload(blockLayer, bufferBuilder, renderChunk, compiledChunk);
+                }
+            }, null);
             synchronized (this.pendingUploads) {
-                this.pendingUploads.add(var5);
-                return var5;
+                this.pendingUploads.add(listenableFutureTask);
+                return listenableFutureTask;
             }
         }
     }
 
-    private void uploadGlList(BufferBuilder var1, int var2, RenderChunk var3) {
-        GL11.glNewList(var2, 4864);
+    private void uploadGlList(BufferBuilder bufferBuilder, int i, RenderChunk renderChunk) {
+        GL11.glNewList(i, 4864);
         GlStateManager.pushMatrix();
-        var3.glMultMatrix();
-        this.bufferUploader.end(var1);
+        renderChunk.glMultMatrix();
+        this.bufferUploader.end(bufferBuilder);
         GlStateManager.popMatrix();
         GL11.glEndList();
     }
 
-    private void uploadBuffer(BufferBuilder var1, VertexBuffer var2) {
-        this.vertexBufferUploader.setBuffer(var2);
-        this.vertexBufferUploader.end(var1);
+    private void uploadBuffer(BufferBuilder bufferBuilder, VertexBuffer vertexBuffer) {
+        this.vertexBufferUploader.setBuffer(vertexBuffer);
+        this.vertexBufferUploader.end(bufferBuilder);
     }
 
     public void clear() {
         while (!this.pendingTasks.isEmpty()) {
-            ChunkCompileTask var1 = (ChunkCompileTask)this.pendingTasks.poll();
-            if (var1 != null) {
-                var1.cancel();
+            ChunkCompileTask chunkCompileTask = this.pendingTasks.poll();
+            if (chunkCompileTask != null) {
+                chunkCompileTask.cancel();
             }
         }
     }

@@ -11,31 +11,31 @@ import net.minecraft.util.registry.Registry;
 
 @Environment(EnvType.CLIENT)
 public class ModelManager implements ResourceReloadListener {
-    private Registry registry;
+    private Registry<ModelIdentifier, BakedModel> registry;
     private final TextureAtlas blocksAtlas;
     private final BlockModelShaper modelShaper;
     private BakedModel missing;
 
-    public ModelManager(TextureAtlas var1) {
-        this.blocksAtlas = var1;
+    public ModelManager(TextureAtlas textureAtlas) {
+        this.blocksAtlas = textureAtlas;
         this.modelShaper = new BlockModelShaper(this);
     }
 
     @Override
-    public void reload(ResourceManager var1) {
-        ModelBakery var2 = new ModelBakery(var1, this.blocksAtlas, this.modelShaper);
-        this.registry = var2.getBakedModels();
-        this.missing = (BakedModel)this.registry.get(ModelBakery.MISSING);
+    public void reload(ResourceManager resourceManager) {
+        ModelBakery modelBakery = new ModelBakery(resourceManager, this.blocksAtlas, this.modelShaper);
+        this.registry = modelBakery.getBakedModels();
+        this.missing = this.registry.get(ModelBakery.MISSING);
         this.modelShaper.rebuildCache();
     }
 
-    public BakedModel getModel(ModelIdentifier var1) {
-        if (var1 == null) {
+    public BakedModel getModel(ModelIdentifier modelIdentifier) {
+        if (modelIdentifier == null) {
             return this.missing;
         }
 
-        BakedModel var2 = (BakedModel)this.registry.get(var1);
-        return var2 == null ? this.missing : var2;
+        BakedModel bakedModel = this.registry.get(modelIdentifier);
+        return bakedModel == null ? this.missing : bakedModel;
     }
 
     public BakedModel getMissingModel() {

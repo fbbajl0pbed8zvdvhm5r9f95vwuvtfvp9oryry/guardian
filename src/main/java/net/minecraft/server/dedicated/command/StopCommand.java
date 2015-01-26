@@ -2,6 +2,7 @@ package net.minecraft.server.dedicated.command;
 
 import net.minecraft.server.MinecraftServer;
 import net.minecraft.server.command.AbstractCommand;
+import net.minecraft.server.command.exception.CommandException;
 import net.minecraft.server.command.source.CommandSource;
 
 public class StopCommand extends AbstractCommand {
@@ -11,14 +12,14 @@ public class StopCommand extends AbstractCommand {
     }
 
     @Override
-    public String getUsage(CommandSource var1) {
+    public String getUsage(CommandSource commandSource) {
         return "commands.stop.usage";
     }
 
     @Override
-    public void run(CommandSource var1, String[] var2) {
+    public void run(CommandSource commandSource, String[] strings) throws CommandException {
         if (MinecraftServer.getInstance().worlds != null) {
-            sendSuccess(var1, this, "commands.stop.start");
+            sendSuccess(commandSource, this, "commands.stop.start");
         }
 
         MinecraftServer.getInstance().stop();

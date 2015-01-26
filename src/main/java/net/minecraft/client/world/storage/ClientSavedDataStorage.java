@@ -12,13 +12,13 @@ public class ClientSavedDataStorage extends SavedDataStorage {
     }
 
     @Override
-    public SavedData load(Class var1, String var2) {
-        return (SavedData)this.savedDataById.get(var2);
+    public SavedData load(Class<? extends SavedData> class_, String string) {
+        return this.savedDataById.get(string);
     }
 
     @Override
-    public void set(String var1, SavedData var2) {
-        this.savedDataById.put(var1, var2);
+    public void set(String string, SavedData savedData) {
+        this.savedDataById.put(string, savedData);
     }
 
     @Override
@@ -26,7 +26,7 @@ public class ClientSavedDataStorage extends SavedDataStorage {
     }
 
     @Override
-    public int getNextCount(String var1) {
+    public int getNextCount(String string) {
         return 0;
     }
 }

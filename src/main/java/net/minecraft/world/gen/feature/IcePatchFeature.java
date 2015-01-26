@@ -10,33 +10,33 @@ public class IcePatchFeature extends Feature {
     private Block ice = Blocks.PACKED_ICE;
     private int size;
 
-    public IcePatchFeature(int var1) {
-        this.size = var1;
+    public IcePatchFeature(int i) {
+        this.size = i;
     }
 
     @Override
-    public boolean place(World var1, Random var2, BlockPos var3) {
-        while (var1.isAir(var3) && var3.getY() > 2) {
-            var3 = var3.down();
+    public boolean place(World world, Random random, BlockPos blockPos) {
+        while (world.isAir(blockPos) && blockPos.getY() > 2) {
+            blockPos = blockPos.down();
         }
 
-        if (var1.getBlockState(var3).getBlock() != Blocks.SNOW) {
+        if (world.getBlockState(blockPos).getBlock() != Blocks.SNOW) {
             return false;
         }
 
-        int var4 = var2.nextInt(this.size - 2) + 2;
-        byte var5 = 1;
+        int i = random.nextInt(this.size - 2) + 2;
+        int j = 1;
 
-        for (int var6 = var3.getX() - var4; var6 <= var3.getX() + var4; var6++) {
-            for (int var7 = var3.getZ() - var4; var7 <= var3.getZ() + var4; var7++) {
-                int var8 = var6 - var3.getX();
-                int var9 = var7 - var3.getZ();
-                if (var8 * var8 + var9 * var9 <= var4 * var4) {
-                    for (int var10 = var3.getY() - var5; var10 <= var3.getY() + var5; var10++) {
-                        BlockPos var11 = new BlockPos(var6, var10, var7);
-                        Block var12 = var1.getBlockState(var11).getBlock();
-                        if (var12 == Blocks.DIRT || var12 == Blocks.SNOW || var12 == Blocks.ICE) {
-                            var1.setBlockState(var11, this.ice.defaultState(), 2);
+        for (int k = blockPos.getX() - i; k <= blockPos.getX() + i; k++) {
+            for (int l = blockPos.getZ() - i; l <= blockPos.getZ() + i; l++) {
+                int m = k - blockPos.getX();
+                int n = l - blockPos.getZ();
+                if (m * m + n * n <= i * i) {
+                    for (int o = blockPos.getY() - j; o <= blockPos.getY() + j; o++) {
+                        BlockPos blockPos2 = new BlockPos(k, o, l);
+                        Block block = world.getBlockState(blockPos2).getBlock();
+                        if (block == Blocks.DIRT || block == Blocks.SNOW || block == Blocks.ICE) {
+                            world.setBlockState(blockPos2, this.ice.defaultState(), 2);
                         }
                     }
                 }

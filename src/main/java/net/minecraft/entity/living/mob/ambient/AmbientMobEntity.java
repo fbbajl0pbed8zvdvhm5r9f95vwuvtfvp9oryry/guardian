@@ -6,8 +6,8 @@ import net.minecraft.entity.living.player.PlayerEntity;
 import net.minecraft.world.World;
 
 public abstract class AmbientMobEntity extends MobEntity implements SpawnableEntity {
-    public AmbientMobEntity(World var1) {
-        super(var1);
+    public AmbientMobEntity(World world) {
+        super(world);
     }
 
     @Override
@@ -16,7 +16,7 @@ public abstract class AmbientMobEntity extends MobEntity implements SpawnableEnt
     }
 
     @Override
-    protected boolean interactMob(PlayerEntity var1) {
+    protected boolean interactMob(PlayerEntity playerEntity) {
         return false;
     }
 }

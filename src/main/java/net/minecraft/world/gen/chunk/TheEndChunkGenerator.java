@@ -33,9 +33,9 @@ public class TheEndChunkGenerator implements ChunkSource {
     double[] scaleNoiseBuffer;
     double[] depthNoiseBuffer;
 
-    public TheEndChunkGenerator(World var1, long var2) {
-        this.world = var1;
-        this.random = new Random(var2);
+    public TheEndChunkGenerator(World world, long l) {
+        this.world = world;
+        this.random = new Random(l);
         this.minLimitPerlinNoise = new PerlinNoise(this.random, 16);
         this.maxLimitPerlinNoise = new PerlinNoise(this.random, 16);
         this.perlinNoise1 = new PerlinNoise(this.random, 8);
@@ -43,93 +43,93 @@ public class TheEndChunkGenerator implements ChunkSource {
         this.depthNoise = new PerlinNoise(this.random, 16);
     }
 
-    public void buildTerrain(int var1, int var2, BlockStateStorage var3) {
-        byte var4 = 2;
-        int var5 = var4 + 1;
-        byte var6 = 33;
-        int var7 = var4 + 1;
-        this.heightMap = this.generateHeightMap(this.heightMap, var1 * var4, 0, var2 * var4, var5, var6, var7);
+    public void buildTerrain(int i, int j, BlockStateStorage blockStateStorage) {
+        int k = 2;
+        int l = k + 1;
+        int m = 33;
+        int n = k + 1;
+        this.heightMap = this.generateHeightMap(this.heightMap, i * k, 0, j * k, l, m, n);
 
-        for (int var8 = 0; var8 < var4; var8++) {
-            for (int var9 = 0; var9 < var4; var9++) {
-                for (int var10 = 0; var10 < 32; var10++) {
-                    double var11 = 0.25;
-                    double var13 = this.heightMap[((var8 + 0) * var7 + var9 + 0) * var6 + var10 + 0];
-                    double var15 = this.heightMap[((var8 + 0) * var7 + var9 + 1) * var6 + var10 + 0];
-                    double var17 = this.heightMap[((var8 + 1) * var7 + var9 + 0) * var6 + var10 + 0];
-                    double var19 = this.heightMap[((var8 + 1) * var7 + var9 + 1) * var6 + var10 + 0];
-                    double var21 = (this.heightMap[((var8 + 0) * var7 + var9 + 0) * var6 + var10 + 1] - var13) * var11;
-                    double var23 = (this.heightMap[((var8 + 0) * var7 + var9 + 1) * var6 + var10 + 1] - var15) * var11;
-                    double var25 = (this.heightMap[((var8 + 1) * var7 + var9 + 0) * var6 + var10 + 1] - var17) * var11;
-                    double var27 = (this.heightMap[((var8 + 1) * var7 + var9 + 1) * var6 + var10 + 1] - var19) * var11;
+        for (int o = 0; o < k; o++) {
+            for (int p = 0; p < k; p++) {
+                for (int q = 0; q < 32; q++) {
+                    double d = 0.25;
+                    double e = this.heightMap[((o + 0) * n + p + 0) * m + q + 0];
+                    double f = this.heightMap[((o + 0) * n + p + 1) * m + q + 0];
+                    double g = this.heightMap[((o + 1) * n + p + 0) * m + q + 0];
+                    double h = this.heightMap[((o + 1) * n + p + 1) * m + q + 0];
+                    double r = (this.heightMap[((o + 0) * n + p + 0) * m + q + 1] - e) * d;
+                    double s = (this.heightMap[((o + 0) * n + p + 1) * m + q + 1] - f) * d;
+                    double t = (this.heightMap[((o + 1) * n + p + 0) * m + q + 1] - g) * d;
+                    double u = (this.heightMap[((o + 1) * n + p + 1) * m + q + 1] - h) * d;
 
-                    for (int var29 = 0; var29 < 4; var29++) {
-                        double var30 = 0.125;
-                        double var32 = var13;
-                        double var34 = var15;
-                        double var36 = (var17 - var13) * var30;
-                        double var38 = (var19 - var15) * var30;
+                    for (int v = 0; v < 4; v++) {
+                        double w = 0.125;
+                        double x = e;
+                        double y = f;
+                        double z = (g - e) * w;
+                        double ab = (h - f) * w;
 
-                        for (int var40 = 0; var40 < 8; var40++) {
-                            double var41 = 0.125;
-                            double var43 = var32;
-                            double var45 = (var34 - var32) * var41;
+                        for (int bb = 0; bb < 8; bb++) {
+                            double cb = 0.125;
+                            double db = x;
+                            double eb = (y - x) * cb;
 
-                            for (int var47 = 0; var47 < 8; var47++) {
-                                BlockState var48 = null;
-                                if (var43 > 0.0) {
-                                    var48 = Blocks.END_STONE.defaultState();
+                            for (int fb = 0; fb < 8; fb++) {
+                                BlockState blockState = null;
+                                if (db > 0.0) {
+                                    blockState = Blocks.END_STONE.defaultState();
                                 }
 
-                                int var49 = var40 + var8 * 8;
-                                int var50 = var29 + var10 * 4;
-                                int var51 = var47 + var9 * 8;
-                                var3.set(var49, var50, var51, var48);
-                                var43 += var45;
+                                int gb = bb + o * 8;
+                                int hb = v + q * 4;
+                                int ib = fb + p * 8;
+                                blockStateStorage.set(gb, hb, ib, blockState);
+                                db += eb;
                             }
 
-                            var32 += var36;
-                            var34 += var38;
+                            x += z;
+                            y += ab;
                         }
 
-                        var13 += var21;
-                        var15 += var23;
-                        var17 += var25;
-                        var19 += var27;
+                        e += r;
+                        f += s;
+                        g += t;
+                        h += u;
                     }
                 }
             }
         }
     }
 
-    public void buildSurfaces(BlockStateStorage var1) {
-        for (int var2 = 0; var2 < 16; var2++) {
-            for (int var3 = 0; var3 < 16; var3++) {
-                byte var4 = 1;
-                int var5 = -1;
-                BlockState var6 = Blocks.END_STONE.defaultState();
-                BlockState var7 = Blocks.END_STONE.defaultState();
+    public void buildSurfaces(BlockStateStorage blockStateStorage) {
+        for (int i = 0; i < 16; i++) {
+            for (int j = 0; j < 16; j++) {
+                int k = 1;
+                int l = -1;
+                BlockState blockState = Blocks.END_STONE.defaultState();
+                BlockState blockState2 = Blocks.END_STONE.defaultState();
 
-                for (int var8 = 127; var8 >= 0; var8--) {
-                    BlockState var9 = var1.get(var2, var8, var3);
-                    if (var9.getBlock().getMaterial() == Material.AIR) {
-                        var5 = -1;
-                    } else if (var9.getBlock() == Blocks.STONE) {
-                        if (var5 == -1) {
-                            if (var4 <= 0) {
-                                var6 = Blocks.AIR.defaultState();
-                                var7 = Blocks.END_STONE.defaultState();
+                for (int m = 127; m >= 0; m--) {
+                    BlockState blockState3 = blockStateStorage.get(i, m, j);
+                    if (blockState3.getBlock().getMaterial() == Material.AIR) {
+                        l = -1;
+                    } else if (blockState3.getBlock() == Blocks.STONE) {
+                        if (l == -1) {
+                            if (k <= 0) {
+                                blockState = Blocks.AIR.defaultState();
+                                blockState2 = Blocks.END_STONE.defaultState();
                             }
 
-                            var5 = var4;
-                            if (var8 >= 0) {
-                                var1.set(var2, var8, var3, var6);
+                            l = k;
+                            if (m >= 0) {
+                                blockStateStorage.set(i, m, j, blockState);
                             } else {
-                                var1.set(var2, var8, var3, var7);
+                                blockStateStorage.set(i, m, j, blockState2);
                             }
-                        } else if (var5 > 0) {
-                            var5--;
-                            var1.set(var2, var8, var3, var7);
+                        } else if (l > 0) {
+                            l--;
+                            blockStateStorage.set(i, m, j, blockState2);
                         }
                     }
                 }
@@ -138,111 +138,108 @@ public class TheEndChunkGenerator implements ChunkSource {
     }
 
     @Override
-    public WorldChunk getChunk(int var1, int var2) {
-        this.random.setSeed(var1 * 341873128712L + var2 * 132897987541L);
-        BlockStateStorage var3 = new BlockStateStorage();
-        this.biomes = this.world.getBiomeSource().getBiomes(this.biomes, var1 * 16, var2 * 16, 16, 16);
-        this.buildTerrain(var1, var2, var3);
-        this.buildSurfaces(var3);
-        WorldChunk var4 = new WorldChunk(this.world, var3, var1, var2);
-        byte[] var5 = var4.getBiomes();
+    public WorldChunk getChunk(int i, int j) {
+        this.random.setSeed(i * 341873128712L + j * 132897987541L);
+        BlockStateStorage blockStateStorage = new BlockStateStorage();
+        this.biomes = this.world.getBiomeSource().getBiomes(this.biomes, i * 16, j * 16, 16, 16);
+        this.buildTerrain(i, j, blockStateStorage);
+        this.buildSurfaces(blockStateStorage);
+        WorldChunk worldChunk = new WorldChunk(this.world, blockStateStorage, i, j);
+        byte[] bs = worldChunk.getBiomes();
 
-        for (int var6 = 0; var6 < var5.length; var6++) {
-            var5[var6] = (byte)this.biomes[var6].id;
+        for (int k = 0; k < bs.length; k++) {
+            bs[k] = (byte)this.biomes[k].id;
         }
 
-        var4.populateHeightMap();
-        return var4;
+        worldChunk.populateHeightMap();
+        return worldChunk;
     }
 
-    private double[] generateHeightMap(double[] var1, int var2, int var3, int var4, int var5, int var6, int var7) {
-        if (var1 == null) {
-            var1 = new double[var5 * var6 * var7];
+    private double[] generateHeightMap(double[] ds, int i, int j, int k, int l, int m, int n) {
+        if (ds == null) {
+            ds = new double[l * m * n];
         }
 
-        double var8 = 684.412;
-        double var10 = 684.412;
-        this.scaleNoiseBuffer = this.scaleNoise.getRegion(this.scaleNoiseBuffer, var2, var4, var5, var7, 1.121, 1.121, 0.5);
-        this.depthNoiseBuffer = this.depthNoise.getRegion(this.depthNoiseBuffer, var2, var4, var5, var7, 200.0, 200.0, 0.5);
-        var8 *= 2.0;
-        this.perlinNoiseBuffer = this.perlinNoise1
-            .getRegion(this.perlinNoiseBuffer, var2, var3, var4, var5, var6, var7, var8 / 80.0, var10 / 160.0, var8 / 80.0);
-        this.minLimitPerlinNoiseBuffer = this.minLimitPerlinNoise
-            .getRegion(this.minLimitPerlinNoiseBuffer, var2, var3, var4, var5, var6, var7, var8, var10, var8);
-        this.maxLimitPerlinNoiseBuffer = this.maxLimitPerlinNoise
-            .getRegion(this.maxLimitPerlinNoiseBuffer, var2, var3, var4, var5, var6, var7, var8, var10, var8);
-        int var12 = 0;
+        double d = 684.412;
+        double e = 684.412;
+        this.scaleNoiseBuffer = this.scaleNoise.getRegion(this.scaleNoiseBuffer, i, k, l, n, 1.121, 1.121, 0.5);
+        this.depthNoiseBuffer = this.depthNoise.getRegion(this.depthNoiseBuffer, i, k, l, n, 200.0, 200.0, 0.5);
+        d *= 2.0;
+        this.perlinNoiseBuffer = this.perlinNoise1.getRegion(this.perlinNoiseBuffer, i, j, k, l, m, n, d / 80.0, e / 160.0, d / 80.0);
+        this.minLimitPerlinNoiseBuffer = this.minLimitPerlinNoise.getRegion(this.minLimitPerlinNoiseBuffer, i, j, k, l, m, n, d, e, d);
+        this.maxLimitPerlinNoiseBuffer = this.maxLimitPerlinNoise.getRegion(this.maxLimitPerlinNoiseBuffer, i, j, k, l, m, n, d, e, d);
+        int o = 0;
 
-        for (int var13 = 0; var13 < var5; var13++) {
-            for (int var14 = 0; var14 < var7; var14++) {
-                float var15 = (var13 + var2) / 1.0F;
-                float var16 = (var14 + var4) / 1.0F;
-                float var17 = 100.0F - MathHelper.sqrt(var15 * var15 + var16 * var16) * 8.0F;
-                if (var17 > 80.0F) {
-                    var17 = 80.0F;
+        for (int p = 0; p < l; p++) {
+            for (int q = 0; q < n; q++) {
+                float f = (p + i) / 1.0F;
+                float g = (q + k) / 1.0F;
+                float h = 100.0F - MathHelper.sqrt(f * f + g * g) * 8.0F;
+                if (h > 80.0F) {
+                    h = 80.0F;
                 }
 
-                if (var17 < -100.0F) {
-                    var17 = -100.0F;
+                if (h < -100.0F) {
+                    h = -100.0F;
                 }
 
-                for (int var18 = 0; var18 < var6; var18++) {
-                    double var19 = 0.0;
-                    double var21 = this.minLimitPerlinNoiseBuffer[var12] / 512.0;
-                    double var23 = this.maxLimitPerlinNoiseBuffer[var12] / 512.0;
-                    double var25 = (this.perlinNoiseBuffer[var12] / 10.0 + 1.0) / 2.0;
-                    if (var25 < 0.0) {
-                        var19 = var21;
-                    } else if (var25 > 1.0) {
-                        var19 = var23;
+                for (int r = 0; r < m; r++) {
+                    double s = 0.0;
+                    double t = this.minLimitPerlinNoiseBuffer[o] / 512.0;
+                    double u = this.maxLimitPerlinNoiseBuffer[o] / 512.0;
+                    double v = (this.perlinNoiseBuffer[o] / 10.0 + 1.0) / 2.0;
+                    if (v < 0.0) {
+                        s = t;
+                    } else if (v > 1.0) {
+                        s = u;
                     } else {
-                        var19 = var21 + (var23 - var21) * var25;
+                        s = t + (u - t) * v;
                     }
 
-                    var19 -= 8.0;
-                    var19 += var17;
-                    byte var27 = 2;
-                    if (var18 > var6 / 2 - var27) {
-                        double var28 = (var18 - (var6 / 2 - var27)) / 64.0F;
-                        var28 = MathHelper.clamp(var28, 0.0, 1.0);
-                        var19 = var19 * (1.0 - var28) + -3000.0 * var28;
+                    s -= 8.0;
+                    s += h;
+                    int w = 2;
+                    if (r > m / 2 - w) {
+                        double x = (r - (m / 2 - w)) / 64.0F;
+                        x = MathHelper.clamp(x, 0.0, 1.0);
+                        s = s * (1.0 - x) + -3000.0 * x;
                     }
 
-                    var27 = 8;
-                    if (var18 < var27) {
-                        double var36 = (var27 - var18) / (var27 - 1.0F);
-                        var19 = var19 * (1.0 - var36) + -30.0 * var36;
+                    int var34 = 8;
+                    if (r < var34) {
+                        double y = (var34 - r) / (var34 - 1.0F);
+                        s = s * (1.0 - y) + -30.0 * y;
                     }
 
-                    var1[var12] = var19;
-                    var12++;
+                    ds[o] = s;
+                    o++;
                 }
             }
         }
 
-        return var1;
+        return ds;
     }
 
     @Override
-    public boolean hasChunk(int var1, int var2) {
+    public boolean hasChunk(int i, int j) {
         return true;
     }
 
     @Override
-    public void populateChunk(ChunkSource var1, int var2, int var3) {
+    public void populateChunk(ChunkSource chunkSource, int i, int j) {
         FallingBlock.fallImmediately = true;
-        BlockPos var4 = new BlockPos(var2 * 16, 0, var3 * 16);
-        this.world.getBiome(var4.add(16, 0, 16)).decorate(this.world, this.world.random, var4);
+        BlockPos blockPos = new BlockPos(i * 16, 0, j * 16);
+        this.world.getBiome(blockPos.add(16, 0, 16)).decorate(this.world, this.world.random, blockPos);
         FallingBlock.fallImmediately = false;
     }
 
     @Override
-    public boolean populateChunkAfterTerrain(ChunkSource var1, WorldChunk var2, int var3, int var4) {
+    public boolean populateChunkAfterTerrain(ChunkSource chunkSource, WorldChunk worldChunk, int i, int j) {
         return false;
     }
 
     @Override
-    public boolean save(boolean var1, ProgressListener var2) {
+    public boolean save(boolean bl, ProgressListener progressListener) {
         return true;
     }
 
@@ -266,12 +263,12 @@ public class TheEndChunkGenerator implements ChunkSource {
     }
 
     @Override
-    public List getSpawnEntries(MobCategory var1, BlockPos var2) {
-        return this.world.getBiome(var2).getSpawnEntries(var1);
+    public List<Biome.SpawnEntry> getSpawnEntries(MobCategory mobCategory, BlockPos blockPos) {
+        return this.world.getBiome(blockPos).getSpawnEntries(mobCategory);
     }
 
     @Override
-    public BlockPos findNearestStructure(World var1, String var2, BlockPos var3) {
+    public BlockPos findNearestStructure(World world, String string, BlockPos blockPos) {
         return null;
     }
 
@@ -281,12 +278,12 @@ public class TheEndChunkGenerator implements ChunkSource {
     }
 
     @Override
-    public void placeStructures(WorldChunk var1, int var2, int var3) {
+    public void placeStructures(WorldChunk worldChunk, int i, int j) {
     }
 
     @Override
-    public WorldChunk getChunk(BlockPos var1) {
-        return this.getChunk(var1.getX() >> 4, var1.getZ() >> 4);
+    public WorldChunk getChunk(BlockPos blockPos) {
+        return this.getChunk(blockPos.getX() >> 4, blockPos.getZ() >> 4);
     }
 }
 

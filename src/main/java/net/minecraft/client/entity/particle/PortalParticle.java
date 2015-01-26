@@ -13,17 +13,17 @@ public class PortalParticle extends Particle {
     private double initialY;
     private double initialZ;
 
-    protected PortalParticle(World var1, double var2, double var4, double var6, double var8, double var10, double var12) {
-        super(var1, var2, var4, var6, var8, var10, var12);
-        this.velocityX = var8;
-        this.velocityY = var10;
-        this.velocityZ = var12;
-        this.initialX = this.x = var2;
-        this.initialY = this.y = var4;
-        this.initialZ = this.z = var6;
-        float var14 = this.random.nextFloat() * 0.6F + 0.4F;
+    protected PortalParticle(World world, double d, double e, double f, double g, double h, double i) {
+        super(world, d, e, f, g, h, i);
+        this.velocityX = g;
+        this.velocityY = h;
+        this.velocityZ = i;
+        this.initialX = this.x = d;
+        this.initialY = this.y = e;
+        this.initialZ = this.z = f;
+        float j = this.random.nextFloat() * 0.6F + 0.4F;
         this.initialSize = this.size = this.random.nextFloat() * 0.2F + 0.5F;
-        this.red = this.green = this.blue = 1.0F * var14;
+        this.red = this.green = this.blue = 1.0F * j;
         this.green *= 0.3F;
         this.red *= 0.9F;
         this.lifetime = (int)(Math.random() * 10.0) + 40;
@@ -32,37 +32,37 @@ public class PortalParticle extends Particle {
     }
 
     @Override
-    public void render(BufferBuilder var1, Entity var2, float var3, float var4, float var5, float var6, float var7, float var8) {
-        float var9 = (this.age + var3) / this.lifetime;
-        var9 = 1.0F - var9;
-        var9 *= var9;
-        var9 = 1.0F - var9;
-        this.size = this.initialSize * var9;
-        super.render(var1, var2, var3, var4, var5, var6, var7, var8);
+    public void render(BufferBuilder bufferBuilder, Entity entity, float f, float g, float h, float i, float j, float k) {
+        float l = (this.age + f) / this.lifetime;
+        l = 1.0F - l;
+        l *= l;
+        l = 1.0F - l;
+        this.size = this.initialSize * l;
+        super.render(bufferBuilder, entity, f, g, h, i, j, k);
     }
 
     @Override
-    public int getLightLevel(float var1) {
-        int var2 = super.getLightLevel(var1);
-        float var3 = (float)this.age / this.lifetime;
-        var3 *= var3;
-        var3 *= var3;
-        int var4 = var2 & 0xFF;
-        int var5 = var2 >> 16 & 0xFF;
-        var5 += (int)(var3 * 15.0F * 16.0F);
-        if (var5 > 240) {
-            var5 = 240;
+    public int getLightLevel(float f) {
+        int i = super.getLightLevel(f);
+        float g = (float)this.age / this.lifetime;
+        g *= g;
+        g *= g;
+        int j = i & 0xFF;
+        int k = i >> 16 & 0xFF;
+        k += (int)(g * 15.0F * 16.0F);
+        if (k > 240) {
+            k = 240;
         }
 
-        return var4 | var5 << 16;
+        return j | k << 16;
     }
 
     @Override
-    public float getBrightness(float var1) {
-        float var2 = super.getBrightness(var1);
-        float var3 = (float)this.age / this.lifetime;
-        var3 = var3 * var3 * var3 * var3;
-        return var2 * (1.0F - var3) + var3;
+    public float getBrightness(float f) {
+        float g = super.getBrightness(f);
+        float h = (float)this.age / this.lifetime;
+        h = h * h * h * h;
+        return g * (1.0F - h) + h;
     }
 
     @Override
@@ -70,15 +70,23 @@ public class PortalParticle extends Particle {
         this.lastX = this.x;
         this.lastY = this.y;
         this.lastZ = this.z;
-        float var1 = (float)this.age / this.lifetime;
-        float var2 = var1;
-        var1 = -var1 + var1 * var1 * 2.0F;
-        var1 = 1.0F - var1;
-        this.x = this.initialX + this.velocityX * var1;
-        this.y = this.initialY + this.velocityY * var1 + (1.0F - var2);
-        this.z = this.initialZ + this.velocityZ * var1;
+        float f = (float)this.age / this.lifetime;
+        float g = f;
+        f = -f + f * f * 2.0F;
+        f = 1.0F - f;
+        this.x = this.initialX + this.velocityX * f;
+        this.y = this.initialY + this.velocityY * f + (1.0F - g);
+        this.z = this.initialZ + this.velocityZ * f;
         if (this.age++ >= this.lifetime) {
             this.remove();
+        }
+    }
+
+    @Environment(EnvType.CLIENT)
+    public static class Factory implements ParticleFactory {
+        @Override
+        public Particle create(int i, World world, double d, double e, double f, double g, double h, double j, int... is) {
+            return new PortalParticle(world, d, e, f, g, h, j);
         }
     }
 }

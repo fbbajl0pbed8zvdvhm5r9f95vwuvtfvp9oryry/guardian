@@ -7,7 +7,7 @@ import net.minecraft.network.PacketByteBuf;
 import net.minecraft.network.packet.Packet;
 import net.minecraft.server.network.handler.ServerPlayPacketHandler;
 
-public class CustomPayloadC2SPacket implements Packet {
+public class CustomPayloadC2SPacket implements Packet<ServerPlayPacketHandler> {
     private String channel;
     private PacketByteBuf data;
 
@@ -15,33 +15,33 @@ public class CustomPayloadC2SPacket implements Packet {
     }
 
     @Environment(EnvType.CLIENT)
-    public CustomPayloadC2SPacket(String var1, PacketByteBuf var2) {
-        this.channel = var1;
-        this.data = var2;
-        if (var2.writerIndex() > 32767) {
+    public CustomPayloadC2SPacket(String string, PacketByteBuf packetByteBuf) {
+        this.channel = string;
+        this.data = packetByteBuf;
+        if (packetByteBuf.writerIndex() > 32767) {
             throw new IllegalArgumentException("Payload may not be larger than 32767 bytes");
         }
     }
 
     @Override
-    public void read(PacketByteBuf var1) {
-        this.channel = var1.readString(20);
-        int var2 = var1.readableBytes();
-        if (var2 >= 0 && var2 <= 32767) {
-            this.data = new PacketByteBuf(var1.readBytes(var2));
+    public void read(PacketByteBuf packetByteBuf) throws IOException {
+        this.channel = packetByteBuf.readString(20);
+        int i = packetByteBuf.readableBytes();
+        if (i >= 0 && i <= 32767) {
+            this.data = new PacketByteBuf(packetByteBuf.readBytes(i));
         } else {
             throw new IOException("Payload may not be larger than 32767 bytes");
         }
     }
 
     @Override
-    public void write(PacketByteBuf var1) {
-        var1.writeString(this.channel);
-        var1.writeBytes(this.data);
+    public void write(PacketByteBuf packetByteBuf) throws IOException {
+        packetByteBuf.writeString(this.channel);
+        packetByteBuf.writeBytes(this.data);
     }
 
-    public void handle(ServerPlayPacketHandler var1) {
-        var1.handleCustomPayload(this);
+    public void handle(ServerPlayPacketHandler serverPlayPacketHandler) {
+        serverPlayPacketHandler.handleCustomPayload(this);
     }
 
     public String getChannel() {

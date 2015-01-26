@@ -3,33 +3,64 @@ package net.minecraft.entity.ai.goal;
 import com.google.common.base.Predicate;
 import com.google.common.base.Predicates;
 import java.util.Collections;
+import java.util.Comparator;
 import java.util.List;
+import net.minecraft.entity.Entity;
 import net.minecraft.entity.EntityFilter;
 import net.minecraft.entity.living.LivingEntity;
 import net.minecraft.entity.living.mob.PathFinderMobEntity;
+import net.minecraft.entity.living.player.PlayerEntity;
 
-public class ActiveTargetGoal extends TrackTargetGoal {
-    protected final Class targetType;
+public class ActiveTargetGoal<T extends LivingEntity> extends TrackTargetGoal {
+    protected final Class<T> targetType;
     private final int chanceToStartGoal;
-    protected final ActiveTargetGoal__EntityDistanceComparator comparator;
-    protected Predicate targetFilter;
+    protected final ActiveTargetGoal.EntityDistanceComparator comparator;
+    protected Predicate<? super T> targetFilter;
     protected LivingEntity target;
 
-    public ActiveTargetGoal(PathFinderMobEntity var1, Class var2, boolean var3) {
-        this(var1, var2, var3, false);
+    public ActiveTargetGoal(PathFinderMobEntity pathFinderMobEntity, Class<T> class_, boolean bl) {
+        this(pathFinderMobEntity, class_, bl, false);
     }
 
-    public ActiveTargetGoal(PathFinderMobEntity var1, Class var2, boolean var3, boolean var4) {
-        this(var1, var2, 10, var3, var4, null);
+    public ActiveTargetGoal(PathFinderMobEntity pathFinderMobEntity, Class<T> class_, boolean bl, boolean bl2) {
+        this(pathFinderMobEntity, class_, 10, bl, bl2, null);
     }
 
-    public ActiveTargetGoal(PathFinderMobEntity var1, Class var2, int var3, boolean var4, boolean var5, Predicate var6) {
-        super(var1, var4, var5);
-        this.targetType = var2;
-        this.chanceToStartGoal = var3;
-        this.comparator = new ActiveTargetGoal__EntityDistanceComparator(var1);
+    public ActiveTargetGoal(PathFinderMobEntity pathFinderMobEntity, Class<T> class_, int i, boolean bl, boolean bl2, final Predicate<? super T> predicate) {
+        super(pathFinderMobEntity, bl, bl2);
+        this.targetType = class_;
+        this.chanceToStartGoal = i;
+        this.comparator = new ActiveTargetGoal.EntityDistanceComparator(pathFinderMobEntity);
         this.setControls(1);
-        this.targetFilter = new ActiveTargetGoal__2734921(this, var6);
+        this.targetFilter = new Predicate<T>() {
+            public boolean apply(T livingEntity) {
+                if (predicate != null && !predicate.apply(livingEntity)) {
+                    return false;
+                }
+
+                if (livingEntity instanceof PlayerEntity) {
+                    double d = ActiveTargetGoal.this.getFollowRange();
+                    if (livingEntity.isSneaking()) {
+                        d *= 0.8F;
+                    }
+
+                    if (livingEntity.isInvisible()) {
+                        float f = ((PlayerEntity)livingEntity).getArmorEquippedRatio();
+                        if (f < 0.1F) {
+                            f = 0.1F;
+                        }
+
+                        d *= 0.7F * f;
+                    }
+
+                    if (livingEntity.distanceTo(ActiveTargetGoal.this.mob) > d) {
+                        return false;
+                    }
+                }
+
+                return ActiveTargetGoal.this.canTarget(livingEntity, false);
+            }
+        };
     }
 
     @Override
@@ -38,16 +69,16 @@ public class ActiveTargetGoal extends TrackTargetGoal {
             return false;
         }
 
-        double var1 = this.getFollowRange();
-        List var3 = this.mob
+        double d = this.getFollowRange();
+        List<T> list = this.mob
             .world
-            .getEntitiesOfType(this.targetType, this.mob.getShape().grown(var1, 4.0, var1), Predicates.and(this.targetFilter, EntityFilter.NOT_SPECTATOR));
-        Collections.sort(var3, this.comparator);
-        if (var3.isEmpty()) {
+            .getEntitiesOfType(this.targetType, this.mob.getShape().grown(d, 4.0, d), Predicates.and(this.targetFilter, EntityFilter.NOT_SPECTATOR));
+        Collections.sort(list, this.comparator);
+        if (list.isEmpty()) {
             return false;
         }
 
-        this.target = (LivingEntity)var3.get(0);
+        this.target = list.get(0);
         return true;
     }
 
@@ -55,6 +86,24 @@ public class ActiveTargetGoal extends TrackTargetGoal {
     public void start() {
         this.mob.setAttackTarget(this.target);
         super.start();
+    }
+
+    public static class EntityDistanceComparator implements Comparator<Entity> {
+        private final Entity entity;
+
+        public EntityDistanceComparator(Entity entity) {
+            this.entity = entity;
+        }
+
+        public int compare(Entity entity, Entity entity2) {
+            double d = this.entity.squaredDistanceTo(entity);
+            double e = this.entity.squaredDistanceTo(entity2);
+            if (d < e) {
+                return -1;
+            } else {
+                return d > e ? 1 : 0;
+            }
+        }
     }
 }
 

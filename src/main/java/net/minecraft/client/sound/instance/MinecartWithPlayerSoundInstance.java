@@ -12,11 +12,11 @@ public class MinecartWithPlayerSoundInstance extends AbstractTickableSoundInstan
     private final PlayerEntity player;
     private final MinecartEntity minecart;
 
-    public MinecartWithPlayerSoundInstance(PlayerEntity var1, MinecartEntity var2) {
+    public MinecartWithPlayerSoundInstance(PlayerEntity playerEntity, MinecartEntity minecartEntity) {
         super(new Identifier("minecraft:minecart.inside"));
-        this.player = var1;
-        this.minecart = var2;
-        this.attenuation = SoundInstance__Attenuation.NONE;
+        this.player = playerEntity;
+        this.minecart = minecartEntity;
+        this.attenuation = SoundInstance.Attenuation.NONE;
         this.looping = true;
         this.period = 0;
     }
@@ -24,9 +24,9 @@ public class MinecartWithPlayerSoundInstance extends AbstractTickableSoundInstan
     @Override
     public void tick() {
         if (!this.minecart.removed && this.player.isRiding() && this.player.vehicle == this.minecart) {
-            float var1 = MathHelper.sqrt(this.minecart.velocityX * this.minecart.velocityX + this.minecart.velocityZ * this.minecart.velocityZ);
-            if (var1 >= 0.01) {
-                this.volume = 0.0F + MathHelper.clamp(var1, 0.0F, 1.0F) * 0.75F;
+            float f = MathHelper.sqrt(this.minecart.velocityX * this.minecart.velocityX + this.minecart.velocityZ * this.minecart.velocityZ);
+            if (f >= 0.01) {
+                this.volume = 0.0F + MathHelper.clamp(f, 0.0F, 1.0F) * 0.75F;
             } else {
                 this.volume = 0.0F;
             }

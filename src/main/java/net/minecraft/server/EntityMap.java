@@ -2,8 +2,9 @@ package net.minecraft.server;
 
 import com.google.common.collect.Lists;
 import com.google.common.collect.Sets;
-import java.util.ArrayList;
+import java.util.List;
 import java.util.Set;
+import java.util.concurrent.Callable;
 import net.minecraft.entity.EnderCrystalEntity;
 import net.minecraft.entity.EnderEyeEntity;
 import net.minecraft.entity.Entity;
@@ -44,184 +45,195 @@ import org.apache.logging.log4j.Logger;
 public class EntityMap {
     private static final Logger LOGGER = LogManager.getLogger();
     private final ServerWorld world;
-    private Set entities = Sets.newHashSet();
-    private Int2ObjectHashMap entitiesById = new Int2ObjectHashMap();
+    private Set<TrackedEntity> entities = Sets.newHashSet();
+    private Int2ObjectHashMap<TrackedEntity> entitiesById = new Int2ObjectHashMap<>();
     private int viewDistance;
 
-    public EntityMap(ServerWorld var1) {
-        this.world = var1;
-        this.viewDistance = var1.getServer().getPlayerManager().getViewDistance();
+    public EntityMap(ServerWorld serverWorld) {
+        this.world = serverWorld;
+        this.viewDistance = serverWorld.getServer().getPlayerManager().getViewDistance();
     }
 
-    public void onEntityAdded(Entity var1) {
-        if (var1 instanceof ServerPlayerEntity) {
-            this.startTracking(var1, 512, 2);
-            ServerPlayerEntity var2 = (ServerPlayerEntity)var1;
+    public void onEntityAdded(Entity entity) {
+        if (entity instanceof ServerPlayerEntity) {
+            this.startTracking(entity, 512, 2);
+            ServerPlayerEntity serverPlayerEntity = (ServerPlayerEntity)entity;
 
-            for (TrackedEntity var4 : this.entities) {
-                if (var4.entity != var2) {
-                    var4.updatePlayer(var2);
+            for (TrackedEntity trackedEntity : this.entities) {
+                if (trackedEntity.entity != serverPlayerEntity) {
+                    trackedEntity.updatePlayer(serverPlayerEntity);
                 }
             }
-        } else if (var1 instanceof FishingBobberEntity) {
-            this.startTracking(var1, 64, 5, true);
-        } else if (var1 instanceof ArrowEntity) {
-            this.startTracking(var1, 64, 20, false);
-        } else if (var1 instanceof SmallFireballEntity) {
-            this.startTracking(var1, 64, 10, false);
-        } else if (var1 instanceof ProjectileEntity) {
-            this.startTracking(var1, 64, 10, false);
-        } else if (var1 instanceof SnowballEntity) {
-            this.startTracking(var1, 64, 10, true);
-        } else if (var1 instanceof EnderPearlEntity) {
-            this.startTracking(var1, 64, 10, true);
-        } else if (var1 instanceof EnderEyeEntity) {
-            this.startTracking(var1, 64, 4, true);
-        } else if (var1 instanceof EggEntity) {
-            this.startTracking(var1, 64, 10, true);
-        } else if (var1 instanceof PotionEntity) {
-            this.startTracking(var1, 64, 10, true);
-        } else if (var1 instanceof ExperienceBottleEntity) {
-            this.startTracking(var1, 64, 10, true);
-        } else if (var1 instanceof FireworksEntity) {
-            this.startTracking(var1, 64, 10, true);
-        } else if (var1 instanceof ItemEntity) {
-            this.startTracking(var1, 64, 20, true);
-        } else if (var1 instanceof MinecartEntity) {
-            this.startTracking(var1, 80, 3, true);
-        } else if (var1 instanceof BoatEntity) {
-            this.startTracking(var1, 80, 3, true);
-        } else if (var1 instanceof SquidEntity) {
-            this.startTracking(var1, 64, 3, true);
-        } else if (var1 instanceof WitherEntity) {
-            this.startTracking(var1, 80, 3, false);
-        } else if (var1 instanceof BatEntity) {
-            this.startTracking(var1, 80, 3, false);
-        } else if (var1 instanceof EnderDragonEntity) {
-            this.startTracking(var1, 160, 3, true);
-        } else if (var1 instanceof SpawnableEntity) {
-            this.startTracking(var1, 80, 3, true);
-        } else if (var1 instanceof PrimedTntEntity) {
-            this.startTracking(var1, 160, 10, true);
-        } else if (var1 instanceof FallingBlockEntity) {
-            this.startTracking(var1, 160, 20, true);
-        } else if (var1 instanceof DecorationEntity) {
-            this.startTracking(var1, 160, Integer.MAX_VALUE, false);
-        } else if (var1 instanceof ArmorStandEntity) {
-            this.startTracking(var1, 160, 3, true);
-        } else if (var1 instanceof ExperienceOrbEntity) {
-            this.startTracking(var1, 160, 20, true);
-        } else if (var1 instanceof EnderCrystalEntity) {
-            this.startTracking(var1, 256, Integer.MAX_VALUE, false);
+        } else if (entity instanceof FishingBobberEntity) {
+            this.startTracking(entity, 64, 5, true);
+        } else if (entity instanceof ArrowEntity) {
+            this.startTracking(entity, 64, 20, false);
+        } else if (entity instanceof SmallFireballEntity) {
+            this.startTracking(entity, 64, 10, false);
+        } else if (entity instanceof ProjectileEntity) {
+            this.startTracking(entity, 64, 10, false);
+        } else if (entity instanceof SnowballEntity) {
+            this.startTracking(entity, 64, 10, true);
+        } else if (entity instanceof EnderPearlEntity) {
+            this.startTracking(entity, 64, 10, true);
+        } else if (entity instanceof EnderEyeEntity) {
+            this.startTracking(entity, 64, 4, true);
+        } else if (entity instanceof EggEntity) {
+            this.startTracking(entity, 64, 10, true);
+        } else if (entity instanceof PotionEntity) {
+            this.startTracking(entity, 64, 10, true);
+        } else if (entity instanceof ExperienceBottleEntity) {
+            this.startTracking(entity, 64, 10, true);
+        } else if (entity instanceof FireworksEntity) {
+            this.startTracking(entity, 64, 10, true);
+        } else if (entity instanceof ItemEntity) {
+            this.startTracking(entity, 64, 20, true);
+        } else if (entity instanceof MinecartEntity) {
+            this.startTracking(entity, 80, 3, true);
+        } else if (entity instanceof BoatEntity) {
+            this.startTracking(entity, 80, 3, true);
+        } else if (entity instanceof SquidEntity) {
+            this.startTracking(entity, 64, 3, true);
+        } else if (entity instanceof WitherEntity) {
+            this.startTracking(entity, 80, 3, false);
+        } else if (entity instanceof BatEntity) {
+            this.startTracking(entity, 80, 3, false);
+        } else if (entity instanceof EnderDragonEntity) {
+            this.startTracking(entity, 160, 3, true);
+        } else if (entity instanceof SpawnableEntity) {
+            this.startTracking(entity, 80, 3, true);
+        } else if (entity instanceof PrimedTntEntity) {
+            this.startTracking(entity, 160, 10, true);
+        } else if (entity instanceof FallingBlockEntity) {
+            this.startTracking(entity, 160, 20, true);
+        } else if (entity instanceof DecorationEntity) {
+            this.startTracking(entity, 160, Integer.MAX_VALUE, false);
+        } else if (entity instanceof ArmorStandEntity) {
+            this.startTracking(entity, 160, 3, true);
+        } else if (entity instanceof ExperienceOrbEntity) {
+            this.startTracking(entity, 160, 20, true);
+        } else if (entity instanceof EnderCrystalEntity) {
+            this.startTracking(entity, 256, Integer.MAX_VALUE, false);
         }
     }
 
-    public void startTracking(Entity var1, int var2, int var3) {
-        this.startTracking(var1, var2, var3, false);
+    public void startTracking(Entity entity, int i, int j) {
+        this.startTracking(entity, i, j, false);
     }
 
-    public void startTracking(Entity var1, int var2, int var3, boolean var4) {
-        if (var2 > this.viewDistance) {
-            var2 = this.viewDistance;
+    public void startTracking(Entity entity, int i, final int j, boolean bl) {
+        if (i > this.viewDistance) {
+            i = this.viewDistance;
         }
 
         try {
-            if (this.entitiesById.containsKey(var1.getNetworkId())) {
+            if (this.entitiesById.containsKey(entity.getNetworkId())) {
                 throw new IllegalStateException("Entity is already tracked!");
             }
 
-            TrackedEntity var5 = new TrackedEntity(var1, var2, var3, var4);
-            this.entities.add(var5);
-            this.entitiesById.put(var1.getNetworkId(), var5);
-            var5.updatePlayers(this.world.players);
-        } catch (Throwable var11) {
-            CrashReport var6 = CrashReport.of(var11, "Adding entity to track");
-            CrashReportCategory var7 = var6.addCategory("Entity To Track");
-            var7.add("Tracking range", var2 + " blocks");
-            var7.add("Update interval", new EntityMap__2378928(this, var3));
-            var1.populateCrashReport(var7);
-            CrashReportCategory var8 = var6.addCategory("Entity That Is Already Tracked");
-            ((TrackedEntity)this.entitiesById.get(var1.getNetworkId())).entity.populateCrashReport(var8);
+            TrackedEntity trackedEntity = new TrackedEntity(entity, i, j, bl);
+            this.entities.add(trackedEntity);
+            this.entitiesById.put(entity.getNetworkId(), trackedEntity);
+            trackedEntity.updatePlayers(this.world.players);
+        } catch (Throwable throwable) {
+            CrashReport crashReport = CrashReport.of(throwable, "Adding entity to track");
+            CrashReportCategory crashReportCategory = crashReport.addCategory("Entity To Track");
+            crashReportCategory.add("Tracking range", i + " blocks");
+            crashReportCategory.add("Update interval", new Callable<String>() {
+                public String call() throws Exception {
+                    String string = "Once per " + j + " ticks";
+                    if (j == Integer.MAX_VALUE) {
+                        string = "Maximum (" + string + ")";
+                    }
+
+                    return string;
+                }
+            });
+            entity.populateCrashReport(crashReportCategory);
+            CrashReportCategory crashReportCategory2 = crashReport.addCategory("Entity That Is Already Tracked");
+            this.entitiesById.get(entity.getNetworkId()).entity.populateCrashReport(crashReportCategory2);
 
             try {
-                throw new CrashException(var6);
-            } catch (CrashException var10) {
-                LOGGER.error("\"Silently\" catching entity tracking error.", var10);
+                throw new CrashException(crashReport);
+            } catch (CrashException crashException) {
+                LOGGER.error("\"Silently\" catching entity tracking error.", crashException);
             }
         }
     }
 
-    public void onEntityRemoved(Entity var1) {
-        if (var1 instanceof ServerPlayerEntity) {
-            ServerPlayerEntity var2 = (ServerPlayerEntity)var1;
+    public void onEntityRemoved(Entity entity) {
+        if (entity instanceof ServerPlayerEntity) {
+            ServerPlayerEntity serverPlayerEntity = (ServerPlayerEntity)entity;
 
-            for (TrackedEntity var4 : this.entities) {
-                var4.removePlayer(var2);
+            for (TrackedEntity trackedEntity : this.entities) {
+                trackedEntity.removePlayer(serverPlayerEntity);
             }
         }
 
-        TrackedEntity var5 = (TrackedEntity)this.entitiesById.remove(var1.getNetworkId());
-        if (var5 != null) {
-            this.entities.remove(var5);
-            var5.onRemoved();
+        TrackedEntity trackedEntity2 = this.entitiesById.remove(entity.getNetworkId());
+        if (trackedEntity2 != null) {
+            this.entities.remove(trackedEntity2);
+            trackedEntity2.onRemoved();
         }
     }
 
     public void tick() {
-        ArrayList var1 = Lists.newArrayList();
+        List<ServerPlayerEntity> list = Lists.newArrayList();
 
-        for (TrackedEntity var3 : this.entities) {
-            var3.tick(this.world.players);
-            if (var3.moved && var3.entity instanceof ServerPlayerEntity) {
-                var1.add((ServerPlayerEntity)var3.entity);
+        for (TrackedEntity trackedEntity : this.entities) {
+            trackedEntity.tick(this.world.players);
+            if (trackedEntity.moved && trackedEntity.entity instanceof ServerPlayerEntity) {
+                list.add((ServerPlayerEntity)trackedEntity.entity);
             }
         }
 
-        for (int var6 = 0; var6 < var1.size(); var6++) {
-            ServerPlayerEntity var7 = (ServerPlayerEntity)var1.get(var6);
+        for (int i = 0; i < list.size(); i++) {
+            ServerPlayerEntity serverPlayerEntity = list.get(i);
 
-            for (TrackedEntity var5 : this.entities) {
-                if (var5.entity != var7) {
-                    var5.updatePlayer(var7);
+            for (TrackedEntity trackedEntity2 : this.entities) {
+                if (trackedEntity2.entity != serverPlayerEntity) {
+                    trackedEntity2.updatePlayer(serverPlayerEntity);
                 }
             }
         }
     }
 
-    public void updateVisibility(ServerPlayerEntity var1) {
-        for (TrackedEntity var3 : this.entities) {
-            if (var3.entity == var1) {
-                var3.updatePlayers(this.world.players);
+    public void updateVisibility(ServerPlayerEntity serverPlayerEntity) {
+        for (TrackedEntity trackedEntity : this.entities) {
+            if (trackedEntity.entity == serverPlayerEntity) {
+                trackedEntity.updatePlayers(this.world.players);
             } else {
-                var3.updatePlayer(var1);
+                trackedEntity.updatePlayer(serverPlayerEntity);
             }
         }
     }
 
-    public void sendPacket(Entity var1, Packet var2) {
-        TrackedEntity var3 = (TrackedEntity)this.entitiesById.get(var1.getNetworkId());
-        if (var3 != null) {
-            var3.sendPacket(var2);
+    public void sendPacket(Entity entity, Packet packet) {
+        TrackedEntity trackedEntity = this.entitiesById.get(entity.getNetworkId());
+        if (trackedEntity != null) {
+            trackedEntity.sendPacket(packet);
         }
     }
 
-    public void sendPacketToAll(Entity var1, Packet var2) {
-        TrackedEntity var3 = (TrackedEntity)this.entitiesById.get(var1.getNetworkId());
-        if (var3 != null) {
-            var3.sendPacketToAll(var2);
+    public void sendPacketToAll(Entity entity, Packet packet) {
+        TrackedEntity trackedEntity = this.entitiesById.get(entity.getNetworkId());
+        if (trackedEntity != null) {
+            trackedEntity.sendPacketToAll(packet);
         }
     }
 
-    public void onPlayerRespawn(ServerPlayerEntity var1) {
-        for (TrackedEntity var3 : this.entities) {
-            var3.onPlayerRespawn(var1);
+    public void onPlayerRespawn(ServerPlayerEntity serverPlayerEntity) {
+        for (TrackedEntity trackedEntity : this.entities) {
+            trackedEntity.onPlayerRespawn(serverPlayerEntity);
         }
     }
 
-    public void addPlayer(ServerPlayerEntity var1, WorldChunk var2) {
-        for (TrackedEntity var4 : this.entities) {
-            if (var4.entity != var1 && var4.entity.chunkX == var2.chunkX && var4.entity.chunkZ == var2.chunkZ) {
-                var4.updatePlayer(var1);
+    public void addPlayer(ServerPlayerEntity serverPlayerEntity, WorldChunk worldChunk) {
+        for (TrackedEntity trackedEntity : this.entities) {
+            if (trackedEntity.entity != serverPlayerEntity
+                && trackedEntity.entity.chunkX == worldChunk.chunkX
+                && trackedEntity.entity.chunkZ == worldChunk.chunkZ) {
+                trackedEntity.updatePlayer(serverPlayerEntity);
             }
         }
     }

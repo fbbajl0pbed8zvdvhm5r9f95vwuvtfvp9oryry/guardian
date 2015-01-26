@@ -14,89 +14,90 @@ import net.minecraft.block.state.property.Property;
 import net.minecraft.item.CreativeModeTab;
 import net.minecraft.item.Item;
 import net.minecraft.item.ItemStack;
+import net.minecraft.util.StringSerializable;
 import net.minecraft.util.math.BlockPos;
 import net.minecraft.world.World;
 
 public abstract class StoneSlabBlock extends SlabBlock {
     public static final BooleanProperty SEAMLESS = BooleanProperty.of("seamless");
-    public static final EnumProperty VARIANT = EnumProperty.of("variant", StoneSlabBlock__Variant.class);
+    public static final EnumProperty<StoneSlabBlock.Variant> VARIANT = EnumProperty.of("variant", StoneSlabBlock.Variant.class);
 
     public StoneSlabBlock() {
         super(Material.STONE);
-        BlockState var1 = this.stateDefinition.any();
+        BlockState blockState = this.stateDefinition.any();
         if (this.isDouble()) {
-            var1 = var1.set(SEAMLESS, false);
+            blockState = blockState.set(SEAMLESS, false);
         } else {
-            var1 = var1.set(HALF, SlabBlock__Half.BOTTOM);
+            blockState = blockState.set(HALF, SlabBlock.Half.BOTTOM);
         }
 
-        this.setDefaultState(var1.set(VARIANT, StoneSlabBlock__Variant.STONE));
+        this.setDefaultState(blockState.set(VARIANT, StoneSlabBlock.Variant.STONE));
         this.setCreativeModeTab(CreativeModeTab.BUILDING_BLOCKS);
     }
 
     @Override
-    public Item getDropItem(BlockState var1, Random var2, int var3) {
+    public Item getDropItem(BlockState blockState, Random random, int i) {
         return Item.byBlock(Blocks.STONE_SLAB);
     }
 
     @Environment(EnvType.CLIENT)
     @Override
-    public Item getPickItem(World var1, BlockPos var2) {
+    public Item getPickItem(World world, BlockPos blockPos) {
         return Item.byBlock(Blocks.STONE_SLAB);
     }
 
     @Override
-    public String getName(int var1) {
-        return super.getTranslationKey() + "." + StoneSlabBlock__Variant.byId(var1).getName();
+    public String getName(int i) {
+        return super.getTranslationKey() + "." + StoneSlabBlock.Variant.byId(i).getName();
     }
 
     @Override
-    public Property getVariantProperty() {
+    public Property<?> getVariantProperty() {
         return VARIANT;
     }
 
     @Override
-    public Object getVariant(ItemStack var1) {
-        return StoneSlabBlock__Variant.byId(var1.getMetadata() & 7);
+    public Object getVariant(ItemStack itemStack) {
+        return StoneSlabBlock.Variant.byId(itemStack.getMetadata() & 7);
     }
 
     @Override
-    public BlockState getStateFromMetadata(int var1) {
-        BlockState var2 = this.defaultState().set(VARIANT, StoneSlabBlock__Variant.byId(var1 & 7));
+    public BlockState getStateFromMetadata(int i) {
+        BlockState blockState = this.defaultState().set(VARIANT, StoneSlabBlock.Variant.byId(i & 7));
         if (this.isDouble()) {
-            var2 = var2.set(SEAMLESS, (var1 & 8) != 0);
+            blockState = blockState.set(SEAMLESS, (i & 8) != 0);
         } else {
-            var2 = var2.set(HALF, (var1 & 8) == 0 ? SlabBlock__Half.BOTTOM : SlabBlock__Half.TOP);
+            blockState = blockState.set(HALF, (i & 8) == 0 ? SlabBlock.Half.BOTTOM : SlabBlock.Half.TOP);
         }
 
-        return var2;
+        return blockState;
     }
 
     @Environment(EnvType.CLIENT)
     @Override
-    public void addToCreativeMenu(Item var1, CreativeModeTab var2, List var3) {
-        if (var1 != Item.byBlock(Blocks.DOUBLE_STONE_SLAB)) {
-            for (StoneSlabBlock__Variant var7 : StoneSlabBlock__Variant.values()) {
-                if (var7 != StoneSlabBlock__Variant.WOOD) {
-                    var3.add(new ItemStack(var1, 1, var7.getId()));
+    public void addToCreativeMenu(Item item, CreativeModeTab creativeModeTab, List<ItemStack> list) {
+        if (item != Item.byBlock(Blocks.DOUBLE_STONE_SLAB)) {
+            for (StoneSlabBlock.Variant variant : StoneSlabBlock.Variant.values()) {
+                if (variant != StoneSlabBlock.Variant.WOOD) {
+                    list.add(new ItemStack(item, 1, variant.getId()));
                 }
             }
         }
     }
 
     @Override
-    public int getMetadataFromState(BlockState var1) {
-        int var2 = 0;
-        var2 |= ((StoneSlabBlock__Variant)var1.get(VARIANT)).getId();
+    public int getMetadataFromState(BlockState blockState) {
+        int i = 0;
+        i |= blockState.get(VARIANT).getId();
         if (this.isDouble()) {
-            if ((Boolean)var1.get(SEAMLESS)) {
-                var2 |= 8;
+            if (blockState.get(SEAMLESS)) {
+                i |= 8;
             }
-        } else if (var1.get(HALF) == SlabBlock__Half.TOP) {
-            var2 |= 8;
+        } else if (blockState.get(HALF) == SlabBlock.Half.TOP) {
+            i |= 8;
         }
 
-        return var2;
+        return i;
     }
 
     @Override
@@ -105,13 +106,77 @@ public abstract class StoneSlabBlock extends SlabBlock {
     }
 
     @Override
-    public int getDropItemMetadata(BlockState var1) {
-        return ((StoneSlabBlock__Variant)var1.get(VARIANT)).getId();
+    public int getDropItemMetadata(BlockState blockState) {
+        return blockState.get(VARIANT).getId();
     }
 
     @Override
-    public MapColor getMapColor(BlockState var1) {
-        return ((StoneSlabBlock__Variant)var1.get(VARIANT)).getColor();
+    public MapColor getMapColor(BlockState blockState) {
+        return blockState.get(VARIANT).getColor();
+    }
+
+    public enum Variant implements StringSerializable {
+        STONE(0, MapColor.STONE, "stone"),
+        SAND(1, MapColor.SAND, "sandstone", "sand"),
+        WOOD(2, MapColor.WOOD, "wood_old", "wood"),
+        COBBLESTONE(3, MapColor.STONE, "cobblestone", "cobble"),
+        BRICK(4, MapColor.RED, "brick"),
+        SMOOTHBRICK(5, MapColor.STONE, "stone_brick", "smoothStoneBrick"),
+        NETHERBRICK(6, MapColor.NETHER, "nether_brick", "netherBrick"),
+        QUARTZ(7, MapColor.QUARTZ, "quartz");
+
+        private static final StoneSlabBlock.Variant[] BY_ID = new StoneSlabBlock.Variant[values().length];
+        private final int id;
+        private final MapColor color;
+        private final String key;
+        private final String name;
+
+        Variant(int i, MapColor mapColor, String string) {
+            this(i, mapColor, string, string);
+        }
+
+        Variant(int i, MapColor mapColor, String string, String string2) {
+            this.id = i;
+            this.color = mapColor;
+            this.key = string;
+            this.name = string2;
+        }
+
+        public int getId() {
+            return this.id;
+        }
+
+        public MapColor getColor() {
+            return this.color;
+        }
+
+        @Override
+        public String toString() {
+            return this.key;
+        }
+
+        public static StoneSlabBlock.Variant byId(int i) {
+            if (i < 0 || i >= BY_ID.length) {
+                i = 0;
+            }
+
+            return BY_ID[i];
+        }
+
+        @Override
+        public String serializeToString() {
+            return this.key;
+        }
+
+        public String getName() {
+            return this.name;
+        }
+
+        static {
+            for (StoneSlabBlock.Variant variant : values()) {
+                BY_ID[variant.getId()] = variant;
+            }
+        }
     }
 }
 

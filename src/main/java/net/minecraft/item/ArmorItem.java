@@ -1,12 +1,20 @@
 package net.minecraft.item;
 
+import com.google.common.base.Predicates;
+import java.util.List;
 import net.fabricmc.api.EnvType;
 import net.fabricmc.api.Environment;
 import net.minecraft.block.DispenserBlock;
 import net.minecraft.block.dispenser.DispenseBehavior;
+import net.minecraft.block.dispenser.DispenseItemBehavior;
+import net.minecraft.entity.EntityFilter;
+import net.minecraft.entity.living.LivingEntity;
 import net.minecraft.entity.living.mob.MobEntity;
 import net.minecraft.entity.living.player.PlayerEntity;
 import net.minecraft.nbt.NbtCompound;
+import net.minecraft.util.math.BlockPos;
+import net.minecraft.util.math.Box;
+import net.minecraft.world.IBlockSource;
 import net.minecraft.world.World;
 
 public class ArmorItem extends Item {
@@ -17,18 +25,45 @@ public class ArmorItem extends Item {
         "minecraft:items/empty_armor_slot_leggings",
         "minecraft:items/empty_armor_slot_boots"
     };
-    private static final DispenseBehavior DISPENSE_BEHAVIOR = new ArmorItem__1806796();
+    private static final DispenseBehavior DISPENSE_BEHAVIOR = new DispenseItemBehavior() {
+        @Override
+        protected ItemStack dispenseItem(IBlockSource iBlockSource, ItemStack itemStack) {
+            BlockPos blockPos = iBlockSource.getPos().offset(DispenserBlock.getDirection(iBlockSource.getBlockMetadata()));
+            int i = blockPos.getX();
+            int j = blockPos.getY();
+            int k = blockPos.getZ();
+            Box box = new Box(i, j, k, i + 1, j + 1, k + 1);
+            List<LivingEntity> list = iBlockSource.getWorld()
+                .getEntitiesOfType(LivingEntity.class, box, Predicates.and(EntityFilter.NOT_SPECTATOR, new EntityFilter.CanPickUpItemsFilter(itemStack)));
+            if (list.size() > 0) {
+                LivingEntity livingEntity = list.get(0);
+                int l = livingEntity instanceof PlayerEntity ? 1 : 0;
+                int m = MobEntity.getEquipmentSlot(itemStack);
+                ItemStack itemStack2 = itemStack.copy();
+                itemStack2.size = 1;
+                livingEntity.setEquipment(m - l, itemStack2);
+                if (livingEntity instanceof MobEntity) {
+                    ((MobEntity)livingEntity).setInventoryDropChances(m, 2.0F);
+                }
+
+                itemStack.size--;
+                return itemStack;
+            } else {
+                return super.dispenseItem(iBlockSource, itemStack);
+            }
+        }
+    };
     public final int slot;
     public final int protection;
     public final int material;
-    private final ArmorItem__Tier tier;
+    private final ArmorItem.Tier tier;
 
-    public ArmorItem(ArmorItem__Tier var1, int var2, int var3) {
-        this.tier = var1;
-        this.slot = var3;
-        this.material = var2;
-        this.protection = var1.getProtection(var3);
-        this.setMaxDamage(var1.getDurability(var3));
+    public ArmorItem(ArmorItem.Tier tier, int i, int j) {
+        this.tier = tier;
+        this.slot = j;
+        this.material = i;
+        this.protection = tier.getProtection(j);
+        this.setMaxDamage(tier.getDurability(j));
         this.maxStackSize = 1;
         this.setCreativeModeTab(CreativeModeTab.COMBAT);
         DispenserBlock.BEHAVIORS.put(this, DISPENSE_BEHAVIOR);
@@ -36,17 +71,17 @@ public class ArmorItem extends Item {
 
     @Environment(EnvType.CLIENT)
     @Override
-    public int getDisplayColor(ItemStack var1, int var2) {
-        if (var2 > 0) {
+    public int getDisplayColor(ItemStack itemStack, int i) {
+        if (i > 0) {
             return 16777215;
         }
 
-        int var3 = this.getColor(var1);
-        if (var3 < 0) {
-            var3 = 16777215;
+        int j = this.getColor(itemStack);
+        if (j < 0) {
+            j = 16777215;
         }
 
-        return var3;
+        return j;
     }
 
     @Override
@@ -54,82 +89,133 @@ public class ArmorItem extends Item {
         return this.tier.getEnchantability();
     }
 
-    public ArmorItem__Tier getTier() {
+    public ArmorItem.Tier getTier() {
         return this.tier;
     }
 
-    public boolean hasColor(ItemStack var1) {
-        if (this.tier != ArmorItem__Tier.CLOTH) {
+    public boolean hasColor(ItemStack itemStack) {
+        if (this.tier != ArmorItem.Tier.CLOTH) {
             return false;
-        } else if (!var1.hasNbt()) {
+        } else if (!itemStack.hasNbt()) {
             return false;
         } else {
-            return !var1.getNbt().contains("display", 10) ? false : var1.getNbt().getCompound("display").contains("color", 3);
+            return !itemStack.getNbt().contains("display", 10) ? false : itemStack.getNbt().getCompound("display").contains("color", 3);
         }
     }
 
-    public int getColor(ItemStack var1) {
-        if (this.tier != ArmorItem__Tier.CLOTH) {
+    public int getColor(ItemStack itemStack) {
+        if (this.tier != ArmorItem.Tier.CLOTH) {
             return -1;
         }
 
-        NbtCompound var2 = var1.getNbt();
-        if (var2 != null) {
-            NbtCompound var3 = var2.getCompound("display");
-            if (var3 != null && var3.contains("color", 3)) {
-                return var3.getInt("color");
+        NbtCompound nbtCompound = itemStack.getNbt();
+        if (nbtCompound != null) {
+            NbtCompound nbtCompound2 = nbtCompound.getCompound("display");
+            if (nbtCompound2 != null && nbtCompound2.contains("color", 3)) {
+                return nbtCompound2.getInt("color");
             }
         }
 
         return 10511680;
     }
 
-    public void removeColor(ItemStack var1) {
-        if (this.tier == ArmorItem__Tier.CLOTH) {
-            NbtCompound var2 = var1.getNbt();
-            if (var2 != null) {
-                NbtCompound var3 = var2.getCompound("display");
-                if (var3.contains("color")) {
-                    var3.remove("color");
+    public void removeColor(ItemStack itemStack) {
+        if (this.tier == ArmorItem.Tier.CLOTH) {
+            NbtCompound nbtCompound = itemStack.getNbt();
+            if (nbtCompound != null) {
+                NbtCompound nbtCompound2 = nbtCompound.getCompound("display");
+                if (nbtCompound2.contains("color")) {
+                    nbtCompound2.remove("color");
                 }
             }
         }
     }
 
-    public void setColor(ItemStack var1, int var2) {
-        if (this.tier != ArmorItem__Tier.CLOTH) {
+    public void setColor(ItemStack itemStack, int i) {
+        if (this.tier != ArmorItem.Tier.CLOTH) {
             throw new UnsupportedOperationException("Can't dye non-leather!");
         }
 
-        NbtCompound var3 = var1.getNbt();
-        if (var3 == null) {
-            var3 = new NbtCompound();
-            var1.setNbt(var3);
+        NbtCompound nbtCompound = itemStack.getNbt();
+        if (nbtCompound == null) {
+            nbtCompound = new NbtCompound();
+            itemStack.setNbt(nbtCompound);
         }
 
-        NbtCompound var4 = var3.getCompound("display");
-        if (!var3.contains("display", 10)) {
-            var3.put("display", var4);
+        NbtCompound nbtCompound2 = nbtCompound.getCompound("display");
+        if (!nbtCompound.contains("display", 10)) {
+            nbtCompound.put("display", nbtCompound2);
         }
 
-        var4.putInt("color", var2);
+        nbtCompound2.putInt("color", i);
     }
 
     @Override
-    public boolean isRepairable(ItemStack var1, ItemStack var2) {
-        return this.tier.getRepairIngredient() == var2.getItem() ? true : super.isRepairable(var1, var2);
+    public boolean isRepairable(ItemStack itemStack, ItemStack itemStack2) {
+        return this.tier.getRepairIngredient() == itemStack2.getItem() ? true : super.isRepairable(itemStack, itemStack2);
     }
 
     @Override
-    public ItemStack startUsing(ItemStack var1, World var2, PlayerEntity var3) {
-        int var4 = MobEntity.getEquipmentSlot(var1) - 1;
-        ItemStack var5 = var3.getArmor(var4);
-        if (var5 == null) {
-            var3.setEquipment(var4, var1.copy());
-            var1.size = 0;
+    public ItemStack startUsing(ItemStack itemStack, World world, PlayerEntity playerEntity) {
+        int i = MobEntity.getEquipmentSlot(itemStack) - 1;
+        ItemStack itemStack2 = playerEntity.getArmor(i);
+        if (itemStack2 == null) {
+            playerEntity.setEquipment(i, itemStack.copy());
+            itemStack.size = 0;
         }
 
-        return var1;
+        return itemStack;
+    }
+
+    public enum Tier {
+        CLOTH("leather", 5, new int[]{1, 3, 2, 1}, 15),
+        CHAIN("chainmail", 15, new int[]{2, 5, 4, 1}, 12),
+        IRON("iron", 15, new int[]{2, 6, 5, 2}, 9),
+        GOLD("gold", 7, new int[]{2, 5, 3, 1}, 25),
+        DIAMOND("diamond", 33, new int[]{3, 8, 6, 3}, 10);
+
+        private final String key;
+        private final int durability;
+        private final int[] protection;
+        private final int enchantability;
+
+        Tier(String string, int i, int[] is, int j) {
+            this.key = string;
+            this.durability = i;
+            this.protection = is;
+            this.enchantability = j;
+        }
+
+        public int getDurability(int i) {
+            return ArmorItem.BASE_DURABILITY[i] * this.durability;
+        }
+
+        public int getProtection(int i) {
+            return this.protection[i];
+        }
+
+        public int getEnchantability() {
+            return this.enchantability;
+        }
+
+        public Item getRepairIngredient() {
+            if (this == CLOTH) {
+                return Items.LEATHER;
+            } else if (this == CHAIN) {
+                return Items.IRON_INGOT;
+            } else if (this == GOLD) {
+                return Items.GOLD_INGOT;
+            } else if (this == IRON) {
+                return Items.IRON_INGOT;
+            } else {
+                return this == DIAMOND ? Items.DIAMOND : null;
+            }
+        }
+
+        @Environment(EnvType.CLIENT)
+        public String getKey() {
+            return this.key;
+        }
     }
 }
 

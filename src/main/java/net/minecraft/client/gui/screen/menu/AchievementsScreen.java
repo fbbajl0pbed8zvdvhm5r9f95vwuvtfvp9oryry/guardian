@@ -15,7 +15,6 @@ import net.minecraft.client.render.texture.TextureAtlas;
 import net.minecraft.client.render.texture.TextureAtlasSprite;
 import net.minecraft.client.resource.language.I18n;
 import net.minecraft.network.packet.c2s.play.ClientStatusC2SPacket;
-import net.minecraft.network.packet.c2s.play.ClientStatusC2SPacket__Status;
 import net.minecraft.resource.Identifier;
 import net.minecraft.stat.PlayerStats;
 import net.minecraft.stat.achievement.AchievementStat;
@@ -47,43 +46,43 @@ public class AchievementsScreen extends Screen implements StatsListener {
     private PlayerStats stats;
     private boolean downloading = true;
 
-    public AchievementsScreen(Screen var1, PlayerStats var2) {
-        this.parent = var1;
-        this.stats = var2;
-        short var3 = 141;
-        short var4 = 141;
-        this.mouseX = this.scaledMouseDx = this.scrollX = Achievements.OPEN_INVENTORY.column * 24 - var3 / 2 - 12;
-        this.mouseY = this.scaledMouseDy = this.scrollY = Achievements.OPEN_INVENTORY.row * 24 - var4 / 2;
+    public AchievementsScreen(Screen screen, PlayerStats playerStats) {
+        this.parent = screen;
+        this.stats = playerStats;
+        int i = 141;
+        int j = 141;
+        this.mouseX = this.scaledMouseDx = this.scrollX = Achievements.OPEN_INVENTORY.column * 24 - i / 2 - 12;
+        this.mouseY = this.scaledMouseDy = this.scrollY = Achievements.OPEN_INVENTORY.row * 24 - j / 2;
     }
 
     @Override
     public void init() {
-        this.minecraft.getNetworkHandler().sendPacket(new ClientStatusC2SPacket(ClientStatusC2SPacket__Status.REQUEST_STATS));
+        this.minecraft.getNetworkHandler().sendPacket(new ClientStatusC2SPacket(ClientStatusC2SPacket.Status.REQUEST_STATS));
         this.buttons.clear();
         this.buttons.add(new OptionButtonWidget(1, this.width / 2 + 24, this.height / 2 + 74, 80, 20, I18n.translate("gui.done")));
     }
 
     @Override
-    protected void buttonClicked(ButtonWidget var1) {
+    protected void buttonClicked(ButtonWidget buttonWidget) {
         if (!this.downloading) {
-            if (var1.id == 1) {
+            if (buttonWidget.id == 1) {
                 this.minecraft.openScreen(this.parent);
             }
         }
     }
 
     @Override
-    protected void keyPressed(char var1, int var2) {
-        if (var2 == this.minecraft.options.inventoryKey.getKeyCode()) {
+    protected void keyPressed(char c, int i) {
+        if (i == this.minecraft.options.inventoryKey.getKeyCode()) {
             this.minecraft.openScreen(null);
             this.minecraft.lockMouse();
         } else {
-            super.keyPressed(var1, var2);
+            super.keyPressed(c, i);
         }
     }
 
     @Override
-    public void render(int var1, int var2, float var3) {
+    public void render(int i, int j, float f) {
         if (this.downloading) {
             this.renderBackground();
             this.drawCenteredString(this.textRenderer, I18n.translate("multiplayer.downloadingStats"), this.width / 2, this.height / 2, 16777215);
@@ -96,44 +95,44 @@ public class AchievementsScreen extends Screen implements StatsListener {
             );
         } else {
             if (Mouse.isButtonDown(0)) {
-                int var4 = (this.width - this.iconWidth) / 2;
-                int var5 = (this.height - this.iconHeight) / 2;
-                int var6 = var4 + 8;
-                int var7 = var5 + 17;
-                if ((this.scroll == 0 || this.scroll == 1) && var1 >= var6 && var1 < var6 + 224 && var2 >= var7 && var2 < var7 + 155) {
+                int k = (this.width - this.iconWidth) / 2;
+                int l = (this.height - this.iconHeight) / 2;
+                int m = k + 8;
+                int n = l + 17;
+                if ((this.scroll == 0 || this.scroll == 1) && i >= m && i < m + 224 && j >= n && j < n + 155) {
                     if (this.scroll == 0) {
                         this.scroll = 1;
                     } else {
-                        this.scaledMouseDx = this.scaledMouseDx - (var1 - this.prevMouseX) * this.scale;
-                        this.scaledMouseDy = this.scaledMouseDy - (var2 - this.prevMouseY) * this.scale;
+                        this.scaledMouseDx = this.scaledMouseDx - (i - this.prevMouseX) * this.scale;
+                        this.scaledMouseDy = this.scaledMouseDy - (j - this.prevMouseY) * this.scale;
                         this.scrollX = this.mouseX = this.scaledMouseDx;
                         this.scrollY = this.mouseY = this.scaledMouseDy;
                     }
 
-                    this.prevMouseX = var1;
-                    this.prevMouseY = var2;
+                    this.prevMouseX = i;
+                    this.prevMouseY = j;
                 }
             } else {
                 this.scroll = 0;
             }
 
-            int var11 = Mouse.getDWheel();
-            float var12 = this.scale;
-            if (var11 < 0) {
+            int o = Mouse.getDWheel();
+            float g = this.scale;
+            if (o < 0) {
                 this.scale += 0.25F;
-            } else if (var11 > 0) {
+            } else if (o > 0) {
                 this.scale -= 0.25F;
             }
 
             this.scale = MathHelper.clamp(this.scale, 1.0F, 2.0F);
-            if (this.scale != var12) {
-                float var13 = var12 - this.scale;
-                float var14 = var12 * this.iconWidth;
-                float var8 = var12 * this.iconHeight;
-                float var9 = this.scale * this.iconWidth;
-                float var10 = this.scale * this.iconHeight;
-                this.scaledMouseDx -= (var9 - var14) * 0.5F;
-                this.scaledMouseDy -= (var10 - var8) * 0.5F;
+            if (this.scale != g) {
+                float h = g - this.scale;
+                float p = g * this.iconWidth;
+                float q = g * this.iconHeight;
+                float r = this.scale * this.iconWidth;
+                float s = this.scale * this.iconHeight;
+                this.scaledMouseDx -= (r - p) * 0.5F;
+                this.scaledMouseDy -= (s - q) * 0.5F;
                 this.scrollX = this.mouseX = this.scaledMouseDx;
                 this.scrollY = this.mouseY = this.scaledMouseDy;
             }
@@ -155,7 +154,7 @@ public class AchievementsScreen extends Screen implements StatsListener {
             }
 
             this.renderBackground();
-            this.renderIcons(var1, var2, var3);
+            this.renderIcons(i, j, f);
             GlStateManager.disableLighting();
             GlStateManager.disableDepthTest();
             this.setTitle();
@@ -176,98 +175,98 @@ public class AchievementsScreen extends Screen implements StatsListener {
         if (!this.downloading) {
             this.mouseX = this.scaledMouseDx;
             this.mouseY = this.scaledMouseDy;
-            double var1 = this.scrollX - this.scaledMouseDx;
-            double var3 = this.scrollY - this.scaledMouseDy;
-            if (var1 * var1 + var3 * var3 < 4.0) {
-                this.scaledMouseDx += var1;
-                this.scaledMouseDy += var3;
+            double d = this.scrollX - this.scaledMouseDx;
+            double e = this.scrollY - this.scaledMouseDy;
+            if (d * d + e * e < 4.0) {
+                this.scaledMouseDx += d;
+                this.scaledMouseDy += e;
             } else {
-                this.scaledMouseDx += var1 * 0.85;
-                this.scaledMouseDy += var3 * 0.85;
+                this.scaledMouseDx += d * 0.85;
+                this.scaledMouseDy += e * 0.85;
             }
         }
     }
 
     protected void setTitle() {
-        int var1 = (this.width - this.iconWidth) / 2;
-        int var2 = (this.height - this.iconHeight) / 2;
-        this.textRenderer.draw(I18n.translate("gui.achievements"), var1 + 15, var2 + 5, 4210752);
+        int i = (this.width - this.iconWidth) / 2;
+        int j = (this.height - this.iconHeight) / 2;
+        this.textRenderer.draw(I18n.translate("gui.achievements"), i + 15, j + 5, 4210752);
     }
 
-    protected void renderIcons(int var1, int var2, float var3) {
-        int var4 = MathHelper.floor(this.mouseX + (this.scaledMouseDx - this.mouseX) * var3);
-        int var5 = MathHelper.floor(this.mouseY + (this.scaledMouseDy - this.mouseY) * var3);
-        if (var4 < MIN_COLUMN) {
-            var4 = MIN_COLUMN;
+    protected void renderIcons(int i, int j, float f) {
+        int k = MathHelper.floor(this.mouseX + (this.scaledMouseDx - this.mouseX) * f);
+        int l = MathHelper.floor(this.mouseY + (this.scaledMouseDy - this.mouseY) * f);
+        if (k < MIN_COLUMN) {
+            k = MIN_COLUMN;
         }
 
-        if (var5 < MIN_ROW) {
-            var5 = MIN_ROW;
+        if (l < MIN_ROW) {
+            l = MIN_ROW;
         }
 
-        if (var4 >= MAX_COLUMN) {
-            var4 = MAX_COLUMN - 1;
+        if (k >= MAX_COLUMN) {
+            k = MAX_COLUMN - 1;
         }
 
-        if (var5 >= MAX_ROW) {
-            var5 = MAX_ROW - 1;
+        if (l >= MAX_ROW) {
+            l = MAX_ROW - 1;
         }
 
-        int var6 = (this.width - this.iconWidth) / 2;
-        int var7 = (this.height - this.iconHeight) / 2;
-        int var8 = var6 + 16;
-        int var9 = var7 + 17;
+        int m = (this.width - this.iconWidth) / 2;
+        int n = (this.height - this.iconHeight) / 2;
+        int o = m + 16;
+        int p = n + 17;
         this.drawOffset = 0.0F;
         GlStateManager.depthFunc(518);
         GlStateManager.pushMatrix();
-        GlStateManager.translatef(var8, var9, -200.0F);
+        GlStateManager.translatef(o, p, -200.0F);
         GlStateManager.scalef(1.0F / this.scale, 1.0F / this.scale, 0.0F);
         GlStateManager.enableTexture();
         GlStateManager.disableLighting();
         GlStateManager.enableRescaleNormal();
         GlStateManager.enableColorMaterial();
-        int var10 = var4 + 288 >> 4;
-        int var11 = var5 + 288 >> 4;
-        int var12 = (var4 + 288) % 16;
-        int var13 = (var5 + 288) % 16;
-        byte var14 = 4;
-        byte var15 = 8;
-        byte var16 = 10;
-        byte var17 = 22;
-        byte var18 = 37;
-        Random var19 = new Random();
-        float var20 = 16.0F / this.scale;
-        float var21 = 16.0F / this.scale;
+        int q = k + 288 >> 4;
+        int r = l + 288 >> 4;
+        int s = (k + 288) % 16;
+        int t = (l + 288) % 16;
+        int u = 4;
+        int v = 8;
+        int w = 10;
+        int x = 22;
+        int y = 37;
+        Random random = new Random();
+        float g = 16.0F / this.scale;
+        float h = 16.0F / this.scale;
 
-        for (int var22 = 0; var22 * var20 - var13 < 155.0F; var22++) {
-            float var23 = 0.6F - (var11 + var22) / 25.0F * 0.3F;
-            GlStateManager.color4f(var23, var23, var23, 1.0F);
+        for (int z = 0; z * g - t < 155.0F; z++) {
+            float ab = 0.6F - (r + z) / 25.0F * 0.3F;
+            GlStateManager.color4f(ab, ab, ab, 1.0F);
 
-            for (int var24 = 0; var24 * var21 - var12 < 224.0F; var24++) {
-                var19.setSeed(this.minecraft.getSession().getUuid().hashCode() + var10 + var24 + (var11 + var22) * 16);
-                int var25 = var19.nextInt(1 + var11 + var22) + (var11 + var22) / 2;
-                TextureAtlasSprite var26 = this.getParticleIcon(Blocks.SAND);
-                if (var25 > 37 || var11 + var22 == 35) {
-                    Block var27 = Blocks.BEDROCK;
-                    var26 = this.getParticleIcon(var27);
-                } else if (var25 == 22) {
-                    if (var19.nextInt(2) == 0) {
-                        var26 = this.getParticleIcon(Blocks.DIAMOND_ORE);
+            for (int bb = 0; bb * h - s < 224.0F; bb++) {
+                random.setSeed(this.minecraft.getSession().getUuid().hashCode() + q + bb + (r + z) * 16);
+                int cb = random.nextInt(1 + r + z) + (r + z) / 2;
+                TextureAtlasSprite textureAtlasSprite = this.getParticleIcon(Blocks.SAND);
+                if (cb > 37 || r + z == 35) {
+                    Block block = Blocks.BEDROCK;
+                    textureAtlasSprite = this.getParticleIcon(block);
+                } else if (cb == 22) {
+                    if (random.nextInt(2) == 0) {
+                        textureAtlasSprite = this.getParticleIcon(Blocks.DIAMOND_ORE);
                     } else {
-                        var26 = this.getParticleIcon(Blocks.REDSTONE_ORE);
+                        textureAtlasSprite = this.getParticleIcon(Blocks.REDSTONE_ORE);
                     }
-                } else if (var25 == 10) {
-                    var26 = this.getParticleIcon(Blocks.IRON_ORE);
-                } else if (var25 == 8) {
-                    var26 = this.getParticleIcon(Blocks.COAL_ORE);
-                } else if (var25 > 4) {
-                    var26 = this.getParticleIcon(Blocks.STONE);
-                } else if (var25 > 0) {
-                    var26 = this.getParticleIcon(Blocks.DIRT);
+                } else if (cb == 10) {
+                    textureAtlasSprite = this.getParticleIcon(Blocks.IRON_ORE);
+                } else if (cb == 8) {
+                    textureAtlasSprite = this.getParticleIcon(Blocks.COAL_ORE);
+                } else if (cb > 4) {
+                    textureAtlasSprite = this.getParticleIcon(Blocks.STONE);
+                } else if (cb > 0) {
+                    textureAtlasSprite = this.getParticleIcon(Blocks.DIRT);
                 }
 
                 this.minecraft.getTextureManager().bind(TextureAtlas.BLOCKS_LOCATION);
-                this.drawSprite(var24 * 16 - var12, var22 * 16 - var13, var26, 16, 16);
+                this.drawSprite(bb * 16 - s, z * 16 - t, textureAtlasSprite, 16, 16);
             }
         }
 
@@ -275,99 +274,99 @@ public class AchievementsScreen extends Screen implements StatsListener {
         GlStateManager.depthFunc(515);
         this.minecraft.getTextureManager().bind(BACKGROUND_LOCATION);
 
-        for (int var33 = 0; var33 < Achievements.ALL.size(); var33++) {
-            AchievementStat var35 = (AchievementStat)Achievements.ALL.get(var33);
-            if (var35.parent != null) {
-                int var37 = var35.column * 24 - var4 + 11;
-                int var39 = var35.row * 24 - var5 + 11;
-                int var42 = var35.parent.column * 24 - var4 + 11;
-                int var45 = var35.parent.row * 24 - var5 + 11;
-                boolean var28 = this.stats.hasAchievement(var35);
-                boolean var29 = this.stats.hasParentAchievement(var35);
-                int var30 = this.stats.get(var35);
-                if (var30 <= 4) {
-                    int var31 = -16777216;
-                    if (var28) {
-                        var31 = -6250336;
-                    } else if (var29) {
-                        var31 = -16711936;
+        for (int db = 0; db < Achievements.ALL.size(); db++) {
+            AchievementStat achievementStat = Achievements.ALL.get(db);
+            if (achievementStat.parent != null) {
+                int eb = achievementStat.column * 24 - k + 11;
+                int fb = achievementStat.row * 24 - l + 11;
+                int gb = achievementStat.parent.column * 24 - k + 11;
+                int hb = achievementStat.parent.row * 24 - l + 11;
+                boolean bl = this.stats.hasAchievement(achievementStat);
+                boolean bl2 = this.stats.hasParentAchievement(achievementStat);
+                int ib = this.stats.get(achievementStat);
+                if (ib <= 4) {
+                    int jb = -16777216;
+                    if (bl) {
+                        jb = -6250336;
+                    } else if (bl2) {
+                        jb = -16711936;
                     }
 
-                    this.drawHorizontalLine(var37, var42, var39, var31);
-                    this.drawVerticalLine(var42, var39, var45, var31);
-                    if (var37 > var42) {
-                        this.drawTexture(var37 - 11 - 7, var39 - 5, 114, 234, 7, 11);
-                    } else if (var37 < var42) {
-                        this.drawTexture(var37 + 11, var39 - 5, 107, 234, 7, 11);
-                    } else if (var39 > var45) {
-                        this.drawTexture(var37 - 5, var39 - 11 - 7, 96, 234, 11, 7);
-                    } else if (var39 < var45) {
-                        this.drawTexture(var37 - 5, var39 + 11, 96, 241, 11, 7);
+                    this.drawHorizontalLine(eb, gb, fb, jb);
+                    this.drawVerticalLine(gb, fb, hb, jb);
+                    if (eb > gb) {
+                        this.drawTexture(eb - 11 - 7, fb - 5, 114, 234, 7, 11);
+                    } else if (eb < gb) {
+                        this.drawTexture(eb + 11, fb - 5, 107, 234, 7, 11);
+                    } else if (fb > hb) {
+                        this.drawTexture(eb - 5, fb - 11 - 7, 96, 234, 11, 7);
+                    } else if (fb < hb) {
+                        this.drawTexture(eb - 5, fb + 11, 96, 241, 11, 7);
                     }
                 }
             }
         }
 
-        AchievementStat var34 = null;
-        float var36 = (var1 - var8) * this.scale;
-        float var38 = (var2 - var9) * this.scale;
+        AchievementStat achievementStat2 = null;
+        float kb = (i - o) * this.scale;
+        float lb = (j - p) * this.scale;
         Lighting.turnOnGui();
         GlStateManager.disableLighting();
         GlStateManager.enableRescaleNormal();
         GlStateManager.enableColorMaterial();
 
-        for (int var40 = 0; var40 < Achievements.ALL.size(); var40++) {
-            AchievementStat var43 = (AchievementStat)Achievements.ALL.get(var40);
-            int var46 = var43.column * 24 - var4;
-            int var48 = var43.row * 24 - var5;
-            if (var46 >= -24 && var48 >= -24 && var46 <= 224.0F * this.scale && var48 <= 155.0F * this.scale) {
-                int var50 = this.stats.get(var43);
-                if (this.stats.hasAchievement(var43)) {
-                    float var52 = 0.75F;
-                    GlStateManager.color4f(var52, var52, var52, 1.0F);
-                } else if (this.stats.hasParentAchievement(var43)) {
-                    float var53 = 1.0F;
-                    GlStateManager.color4f(var53, var53, var53, 1.0F);
-                } else if (var50 < 3) {
-                    float var54 = 0.3F;
-                    GlStateManager.color4f(var54, var54, var54, 1.0F);
-                } else if (var50 == 3) {
-                    float var55 = 0.2F;
-                    GlStateManager.color4f(var55, var55, var55, 1.0F);
+        for (int mb = 0; mb < Achievements.ALL.size(); mb++) {
+            AchievementStat achievementStat3 = Achievements.ALL.get(mb);
+            int nb = achievementStat3.column * 24 - k;
+            int ob = achievementStat3.row * 24 - l;
+            if (nb >= -24 && ob >= -24 && nb <= 224.0F * this.scale && ob <= 155.0F * this.scale) {
+                int pb = this.stats.get(achievementStat3);
+                if (this.stats.hasAchievement(achievementStat3)) {
+                    float qb = 0.75F;
+                    GlStateManager.color4f(qb, qb, qb, 1.0F);
+                } else if (this.stats.hasParentAchievement(achievementStat3)) {
+                    float rb = 1.0F;
+                    GlStateManager.color4f(rb, rb, rb, 1.0F);
+                } else if (pb < 3) {
+                    float sb = 0.3F;
+                    GlStateManager.color4f(sb, sb, sb, 1.0F);
+                } else if (pb == 3) {
+                    float tb = 0.2F;
+                    GlStateManager.color4f(tb, tb, tb, 1.0F);
                 } else {
-                    if (var50 != 4) {
+                    if (pb != 4) {
                         continue;
                     }
 
-                    float var56 = 0.1F;
-                    GlStateManager.color4f(var56, var56, var56, 1.0F);
+                    float ub = 0.1F;
+                    GlStateManager.color4f(ub, ub, ub, 1.0F);
                 }
 
                 this.minecraft.getTextureManager().bind(BACKGROUND_LOCATION);
-                if (var43.isChallenge()) {
-                    this.drawTexture(var46 - 2, var48 - 2, 26, 202, 26, 26);
+                if (achievementStat3.isChallenge()) {
+                    this.drawTexture(nb - 2, ob - 2, 26, 202, 26, 26);
                 } else {
-                    this.drawTexture(var46 - 2, var48 - 2, 0, 202, 26, 26);
+                    this.drawTexture(nb - 2, ob - 2, 0, 202, 26, 26);
                 }
 
-                if (!this.stats.hasParentAchievement(var43)) {
-                    float var57 = 0.1F;
-                    GlStateManager.color4f(var57, var57, var57, 1.0F);
+                if (!this.stats.hasParentAchievement(achievementStat3)) {
+                    float vb = 0.1F;
+                    GlStateManager.color4f(vb, vb, vb, 1.0F);
                     this.itemRenderer.setUseCustomDisplayColor(false);
                 }
 
                 GlStateManager.enableLighting();
                 GlStateManager.enableCull();
-                this.itemRenderer.renderGuiItem(var43.icon, var46 + 3, var48 + 3);
+                this.itemRenderer.renderGuiItem(achievementStat3.icon, nb + 3, ob + 3);
                 GlStateManager.blendFunc(770, 771);
                 GlStateManager.disableLighting();
-                if (!this.stats.hasParentAchievement(var43)) {
+                if (!this.stats.hasParentAchievement(achievementStat3)) {
                     this.itemRenderer.setUseCustomDisplayColor(true);
                 }
 
                 GlStateManager.color4f(1.0F, 1.0F, 1.0F, 1.0F);
-                if (var36 >= var46 && var36 <= var46 + 22 && var38 >= var48 && var38 <= var48 + 22) {
-                    var34 = var43;
+                if (kb >= nb && kb <= nb + 22 && lb >= ob && lb <= ob + 22) {
+                    achievementStat2 = achievementStat3;
                 }
             }
         }
@@ -377,54 +376,56 @@ public class AchievementsScreen extends Screen implements StatsListener {
         GlStateManager.popMatrix();
         GlStateManager.color4f(1.0F, 1.0F, 1.0F, 1.0F);
         this.minecraft.getTextureManager().bind(BACKGROUND_LOCATION);
-        this.drawTexture(var6, var7, 0, 0, this.iconWidth, this.iconHeight);
+        this.drawTexture(m, n, 0, 0, this.iconWidth, this.iconHeight);
         this.drawOffset = 0.0F;
         GlStateManager.depthFunc(515);
         GlStateManager.disableDepthTest();
         GlStateManager.enableTexture();
-        super.render(var1, var2, var3);
-        if (var34 != null) {
-            String var41 = var34.getDecoratedName().getString();
-            String var44 = var34.getDescription();
-            int var47 = var1 + 12;
-            int var49 = var2 - 4;
-            int var51 = this.stats.get(var34);
-            if (this.stats.hasParentAchievement(var34)) {
-                int var58 = Math.max(this.textRenderer.getWidth(var41), 120);
-                int var61 = this.textRenderer.splitAndGetHeight(var44, var58);
-                if (this.stats.hasAchievement(var34)) {
-                    var61 += 12;
+        super.render(i, j, f);
+        if (achievementStat2 != null) {
+            String string = achievementStat2.getDecoratedName().getString();
+            String string2 = achievementStat2.getDescription();
+            int wb = i + 12;
+            int xb = j - 4;
+            int yb = this.stats.get(achievementStat2);
+            if (this.stats.hasParentAchievement(achievementStat2)) {
+                int zb = Math.max(this.textRenderer.getWidth(string), 120);
+                int ac = this.textRenderer.splitAndGetHeight(string2, zb);
+                if (this.stats.hasAchievement(achievementStat2)) {
+                    ac += 12;
                 }
 
-                this.fillGradient(var47 - 3, var49 - 3, var47 + var58 + 3, var49 + var61 + 3 + 12, -1073741824, -1073741824);
-                this.textRenderer.splitAndDraw(var44, var47, var49 + 12, var58, -6250336);
-                if (this.stats.hasAchievement(var34)) {
-                    this.textRenderer.drawWithShadow(I18n.translate("achievement.taken"), var47, var49 + var61 + 4, -7302913);
+                this.fillGradient(wb - 3, xb - 3, wb + zb + 3, xb + ac + 3 + 12, -1073741824, -1073741824);
+                this.textRenderer.splitAndDraw(string2, wb, xb + 12, zb, -6250336);
+                if (this.stats.hasAchievement(achievementStat2)) {
+                    this.textRenderer.drawWithShadow(I18n.translate("achievement.taken"), wb, xb + ac + 4, -7302913);
                 }
-            } else if (var51 == 3) {
-                var41 = I18n.translate("achievement.unknown");
-                int var59 = Math.max(this.textRenderer.getWidth(var41), 120);
-                String var62 = new TranslatableText("achievement.requires", var34.parent.getDecoratedName()).getString();
-                int var32 = this.textRenderer.splitAndGetHeight(var62, var59);
-                this.fillGradient(var47 - 3, var49 - 3, var47 + var59 + 3, var49 + var32 + 12 + 3, -1073741824, -1073741824);
-                this.textRenderer.splitAndDraw(var62, var47, var49 + 12, var59, -9416624);
-            } else if (var51 < 3) {
-                int var60 = Math.max(this.textRenderer.getWidth(var41), 120);
-                String var63 = new TranslatableText("achievement.requires", var34.parent.getDecoratedName()).getString();
-                int var64 = this.textRenderer.splitAndGetHeight(var63, var60);
-                this.fillGradient(var47 - 3, var49 - 3, var47 + var60 + 3, var49 + var64 + 12 + 3, -1073741824, -1073741824);
-                this.textRenderer.splitAndDraw(var63, var47, var49 + 12, var60, -9416624);
+            } else if (yb == 3) {
+                string = I18n.translate("achievement.unknown");
+                int bc = Math.max(this.textRenderer.getWidth(string), 120);
+                String string3 = new TranslatableText("achievement.requires", achievementStat2.parent.getDecoratedName()).getString();
+                int cc = this.textRenderer.splitAndGetHeight(string3, bc);
+                this.fillGradient(wb - 3, xb - 3, wb + bc + 3, xb + cc + 12 + 3, -1073741824, -1073741824);
+                this.textRenderer.splitAndDraw(string3, wb, xb + 12, bc, -9416624);
+            } else if (yb < 3) {
+                int dc = Math.max(this.textRenderer.getWidth(string), 120);
+                String string4 = new TranslatableText("achievement.requires", achievementStat2.parent.getDecoratedName()).getString();
+                int ec = this.textRenderer.splitAndGetHeight(string4, dc);
+                this.fillGradient(wb - 3, xb - 3, wb + dc + 3, xb + ec + 12 + 3, -1073741824, -1073741824);
+                this.textRenderer.splitAndDraw(string4, wb, xb + 12, dc, -9416624);
             } else {
-                var41 = null;
+                string = null;
             }
 
-            if (var41 != null) {
+            if (string != null) {
                 this.textRenderer
                     .drawWithShadow(
-                        var41,
-                        var47,
-                        var49,
-                        this.stats.hasParentAchievement(var34) ? (var34.isChallenge() ? -128 : -1) : (var34.isChallenge() ? -8355776 : -8355712)
+                        string,
+                        wb,
+                        xb,
+                        this.stats.hasParentAchievement(achievementStat2)
+                            ? (achievementStat2.isChallenge() ? -128 : -1)
+                            : (achievementStat2.isChallenge() ? -8355776 : -8355712)
                     );
             }
         }
@@ -434,8 +435,8 @@ public class AchievementsScreen extends Screen implements StatsListener {
         Lighting.turnOff();
     }
 
-    private TextureAtlasSprite getParticleIcon(Block var1) {
-        return Minecraft.getInstance().getBlockRenderDispatcher().getModelShaper().getParticleIcon(var1.defaultState());
+    private TextureAtlasSprite getParticleIcon(Block block) {
+        return Minecraft.getInstance().getBlockRenderDispatcher().getModelShaper().getParticleIcon(block.defaultState());
     }
 
     @Override

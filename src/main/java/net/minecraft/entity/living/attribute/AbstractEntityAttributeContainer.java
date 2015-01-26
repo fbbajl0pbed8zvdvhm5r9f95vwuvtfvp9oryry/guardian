@@ -9,58 +9,58 @@ import java.util.Map.Entry;
 import net.minecraft.util.LowercaseMap;
 
 public abstract class AbstractEntityAttributeContainer {
-    protected final Map byType = Maps.newHashMap();
-    protected final Map byName = new LowercaseMap();
-    protected final Multimap byParent = HashMultimap.create();
+    protected final Map<EntityAttribute, EntityAttributeInstance> byType = Maps.newHashMap();
+    protected final Map<String, EntityAttributeInstance> byName = new LowercaseMap<>();
+    protected final Multimap<EntityAttribute, EntityAttribute> byParent = HashMultimap.create();
 
-    public EntityAttributeInstance get(EntityAttribute var1) {
-        return (EntityAttributeInstance)this.byType.get(var1);
+    public EntityAttributeInstance get(EntityAttribute entityAttribute) {
+        return this.byType.get(entityAttribute);
     }
 
-    public EntityAttributeInstance get(String var1) {
-        return (EntityAttributeInstance)this.byName.get(var1);
+    public EntityAttributeInstance get(String string) {
+        return this.byName.get(string);
     }
 
-    public EntityAttributeInstance register(EntityAttribute var1) {
-        if (this.byName.containsKey(var1.getName())) {
+    public EntityAttributeInstance register(EntityAttribute entityAttribute) {
+        if (this.byName.containsKey(entityAttribute.getName())) {
             throw new IllegalArgumentException("Attribute is already registered!");
         }
 
-        EntityAttributeInstance var2 = this.newInstance(var1);
-        this.byName.put(var1.getName(), var2);
-        this.byType.put(var1, var2);
+        EntityAttributeInstance entityAttributeInstance = this.newInstance(entityAttribute);
+        this.byName.put(entityAttribute.getName(), entityAttributeInstance);
+        this.byType.put(entityAttribute, entityAttributeInstance);
 
-        for (EntityAttribute var3 = var1.getParent(); var3 != null; var3 = var3.getParent()) {
-            this.byParent.put(var3, var1);
+        for (EntityAttribute entityAttribute2 = entityAttribute.getParent(); entityAttribute2 != null; entityAttribute2 = entityAttribute2.getParent()) {
+            this.byParent.put(entityAttribute2, entityAttribute);
         }
 
-        return var2;
+        return entityAttributeInstance;
     }
 
     protected abstract EntityAttributeInstance newInstance(EntityAttribute entityAttribute);
 
-    public Collection getAll() {
+    public Collection<EntityAttributeInstance> getAll() {
         return this.byName.values();
     }
 
-    public void track(EntityAttributeInstance var1) {
+    public void track(EntityAttributeInstance entityAttributeInstance) {
     }
 
-    public void removeModifiers(Multimap var1) {
-        for (Entry var3 : var1.entries()) {
-            EntityAttributeInstance var4 = this.get((String)var3.getKey());
-            if (var4 != null) {
-                var4.removeModifier((AttributeModifier)var3.getValue());
+    public void removeModifiers(Multimap<String, AttributeModifier> multimap) {
+        for (Entry<String, AttributeModifier> entry : multimap.entries()) {
+            EntityAttributeInstance entityAttributeInstance = this.get(entry.getKey());
+            if (entityAttributeInstance != null) {
+                entityAttributeInstance.removeModifier(entry.getValue());
             }
         }
     }
 
-    public void addModifiers(Multimap var1) {
-        for (Entry var3 : var1.entries()) {
-            EntityAttributeInstance var4 = this.get((String)var3.getKey());
-            if (var4 != null) {
-                var4.removeModifier((AttributeModifier)var3.getValue());
-                var4.addModifier((AttributeModifier)var3.getValue());
+    public void addModifiers(Multimap<String, AttributeModifier> multimap) {
+        for (Entry<String, AttributeModifier> entry : multimap.entries()) {
+            EntityAttributeInstance entityAttributeInstance = this.get(entry.getKey());
+            if (entityAttributeInstance != null) {
+                entityAttributeInstance.removeModifier(entry.getValue());
+                entityAttributeInstance.addModifier(entry.getValue());
             }
         }
     }

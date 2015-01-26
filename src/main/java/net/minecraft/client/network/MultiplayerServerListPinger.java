@@ -1,22 +1,44 @@
 package net.minecraft.client.network;
 
+import com.google.common.base.Charsets;
 import com.google.common.base.Splitter;
+import com.google.common.collect.Iterables;
 import com.google.common.collect.Lists;
+import com.mojang.authlib.GameProfile;
 import io.netty.bootstrap.Bootstrap;
-import io.netty.channel.EventLoopGroup;
+import io.netty.buffer.ByteBuf;
+import io.netty.buffer.Unpooled;
+import io.netty.channel.Channel;
+import io.netty.channel.ChannelException;
+import io.netty.channel.ChannelFutureListener;
+import io.netty.channel.ChannelHandlerContext;
+import io.netty.channel.ChannelInitializer;
+import io.netty.channel.ChannelOption;
+import io.netty.channel.SimpleChannelInboundHandler;
 import io.netty.channel.socket.nio.NioSocketChannel;
 import java.net.InetAddress;
+import java.net.UnknownHostException;
 import java.util.Collections;
 import java.util.Iterator;
 import java.util.List;
 import net.fabricmc.api.EnvType;
 import net.fabricmc.api.Environment;
+import net.minecraft.client.Minecraft;
+import net.minecraft.client.network.handler.ClientQueryPacketHandler;
 import net.minecraft.client.options.ServerListEntry;
 import net.minecraft.network.Connection;
 import net.minecraft.network.NetworkProtocol;
 import net.minecraft.network.packet.c2s.handshake.HandshakeC2SPacket;
+import net.minecraft.network.packet.c2s.query.PingC2SPacket;
 import net.minecraft.network.packet.c2s.query.ServerStatusC2SPacket;
+import net.minecraft.network.packet.s2c.query.PingS2CPacket;
+import net.minecraft.network.packet.s2c.query.ServerStatusS2CPacket;
+import net.minecraft.server.ServerStatus;
+import net.minecraft.text.Formatting;
 import net.minecraft.text.LiteralText;
+import net.minecraft.text.Text;
+import net.minecraft.util.math.MathHelper;
+import org.apache.commons.lang3.ArrayUtils;
 import org.apache.logging.log4j.LogManager;
 import org.apache.logging.log4j.Logger;
 
@@ -24,45 +46,201 @@ import org.apache.logging.log4j.Logger;
 public class MultiplayerServerListPinger {
     private static final Splitter ZERO_SPLITTER = Splitter.on('\u0000').limit(6);
     private static final Logger LOGGER = LogManager.getLogger();
-    private final List clientConnectionList = Collections.synchronizedList(Lists.newArrayList());
+    private final List<Connection> clientConnectionList = Collections.synchronizedList(Lists.newArrayList());
 
-    public void add(ServerListEntry var1) {
-        ServerAddress var2 = ServerAddress.parse(var1.ip);
-        Connection var3 = Connection.connect(InetAddress.getByName(var2.getAddress()), var2.getPort(), false);
-        this.clientConnectionList.add(var3);
-        var1.motd = "Pinging...";
-        var1.ping = -1L;
-        var1.onlinePlayers = null;
-        var3.setListener(new MultiplayerServerListPinger__3247465(this, var1, var3));
+    public void add(final ServerListEntry serverListEntry) throws UnknownHostException {
+        ServerAddress serverAddress = ServerAddress.parse(serverListEntry.ip);
+        final Connection connection = Connection.connect(InetAddress.getByName(serverAddress.getAddress()), serverAddress.getPort(), false);
+        this.clientConnectionList.add(connection);
+        serverListEntry.motd = "Pinging...";
+        serverListEntry.ping = -1L;
+        serverListEntry.onlinePlayers = null;
+        connection.setListener(
+            new ClientQueryPacketHandler() {
+                private boolean success = false;
+                private long statusReceivedTime = 0L;
+
+                @Override
+                public void handleServerStatus(ServerStatusS2CPacket serverStatusS2CPacket) {
+                    ServerStatus serverStatus = serverStatusS2CPacket.getServerStatus();
+                    if (serverStatus.getDescription() != null) {
+                        serverListEntry.motd = serverStatus.getDescription().getFormattedString();
+                    } else {
+                        serverListEntry.motd = "";
+                    }
+
+                    if (serverStatus.getVersion() != null) {
+                        serverListEntry.version = serverStatus.getVersion().getName();
+                        serverListEntry.protocol = serverStatus.getVersion().getProtocol();
+                    } else {
+                        serverListEntry.version = "Old";
+                        serverListEntry.protocol = 0;
+                    }
+
+                    if (serverStatus.getPlayers() != null) {
+                        serverListEntry.status = Formatting.GRAY
+                            + ""
+                            + serverStatus.getPlayers().getOnline()
+                            + ""
+                            + Formatting.DARK_GRAY
+                            + "/"
+                            + Formatting.GRAY
+                            + serverStatus.getPlayers().getMax();
+                        if (ArrayUtils.isNotEmpty(serverStatus.getPlayers().get())) {
+                            StringBuilder stringBuilder = new StringBuilder();
+
+                            for (GameProfile gameProfile : serverStatus.getPlayers().get()) {
+                                if (stringBuilder.length() > 0) {
+                                    stringBuilder.append("\n");
+                                }
+
+                                stringBuilder.append(gameProfile.getName());
+                            }
+
+                            if (serverStatus.getPlayers().get().length < serverStatus.getPlayers().getOnline()) {
+                                if (stringBuilder.length() > 0) {
+                                    stringBuilder.append("\n");
+                                }
+
+                                stringBuilder.append("... and ")
+                                    .append(serverStatus.getPlayers().getOnline() - serverStatus.getPlayers().get().length)
+                                    .append(" more ...");
+                            }
+
+                            serverListEntry.onlinePlayers = stringBuilder.toString();
+                        }
+                    } else {
+                        serverListEntry.status = Formatting.DARK_GRAY + "???";
+                    }
+
+                    if (serverStatus.getFavicon() != null) {
+                        String string = serverStatus.getFavicon();
+                        if (string.startsWith("data:image/png;base64,")) {
+                            serverListEntry.setIcon(string.substring("data:image/png;base64,".length()));
+                        } else {
+                            MultiplayerServerListPinger.LOGGER.error("Invalid server icon (unknown format)");
+                        }
+                    } else {
+                        serverListEntry.setIcon(null);
+                    }
+
+                    this.statusReceivedTime = Minecraft.getTime();
+                    connection.send(new PingC2SPacket(this.statusReceivedTime));
+                    this.success = true;
+                }
+
+                @Override
+                public void handlePing(PingS2CPacket pingS2CPacket) {
+                    long l = this.statusReceivedTime;
+                    long m = Minecraft.getTime();
+                    serverListEntry.ping = m - l;
+                    connection.disconnect(new LiteralText("Finished"));
+                }
+
+                @Override
+                public void onDisconnect(Text text) {
+                    if (!this.success) {
+                        MultiplayerServerListPinger.LOGGER.error("Can't ping " + serverListEntry.ip + ": " + text.getString());
+                        serverListEntry.motd = Formatting.DARK_RED + "Can't connect to server.";
+                        serverListEntry.status = "";
+                        MultiplayerServerListPinger.this.ping(serverListEntry);
+                    }
+                }
+            }
+        );
 
         try {
-            var3.send(new HandshakeC2SPacket(47, var2.getAddress(), var2.getPort(), NetworkProtocol.STATUS));
-            var3.send(new ServerStatusC2SPacket());
-        } catch (Throwable var5) {
-            LOGGER.error(var5);
+            connection.send(new HandshakeC2SPacket(47, serverAddress.getAddress(), serverAddress.getPort(), NetworkProtocol.STATUS));
+            connection.send(new ServerStatusC2SPacket());
+        } catch (Throwable throwable) {
+            LOGGER.error(throwable);
         }
     }
 
-    private void ping(ServerListEntry var1) {
-        ServerAddress var2 = ServerAddress.parse(var1.ip);
-        new Bootstrap()
-            .group((EventLoopGroup)Connection.NETWORK_GROUP.get())
-            .handler(new MultiplayerServerListPinger__6162540(this, var2, var1))
-            .channel(NioSocketChannel.class)
-            .connect(var2.getAddress(), var2.getPort());
+    private void ping(final ServerListEntry serverListEntry) {
+        final ServerAddress serverAddress = ServerAddress.parse(serverListEntry.ip);
+        new Bootstrap().group(Connection.NETWORK_GROUP.get()).handler(new ChannelInitializer<Channel>() {
+            @Override
+            protected void initChannel(Channel channel) throws Exception {
+                try {
+                    channel.config().setOption(ChannelOption.TCP_NODELAY, true);
+                } catch (ChannelException var3) {
+                }
+
+                channel.pipeline().addLast(new SimpleChannelInboundHandler<ByteBuf>() {
+                    @Override
+                    public void channelActive(ChannelHandlerContext channelHandlerContext) throws Exception {
+                        super.channelActive(channelHandlerContext);
+                        ByteBuf byteBuf = Unpooled.buffer();
+
+                        try {
+                            byteBuf.writeByte(254);
+                            byteBuf.writeByte(1);
+                            byteBuf.writeByte(250);
+                            char[] cs = "MC|PingHost".toCharArray();
+                            byteBuf.writeShort(cs.length);
+
+                            for (char c : cs) {
+                                byteBuf.writeChar(c);
+                            }
+
+                            byteBuf.writeShort(7 + 2 * serverAddress.getAddress().length());
+                            byteBuf.writeByte(127);
+                            cs = serverAddress.getAddress().toCharArray();
+                            byteBuf.writeShort(cs.length);
+
+                            for (char d : cs) {
+                                byteBuf.writeChar(d);
+                            }
+
+                            byteBuf.writeInt(serverAddress.getPort());
+                            channelHandlerContext.channel().writeAndFlush(byteBuf).addListener(ChannelFutureListener.CLOSE_ON_FAILURE);
+                        } finally {
+                            byteBuf.release();
+                        }
+                    }
+
+                    protected void channelRead0(ChannelHandlerContext channelHandlerContext, ByteBuf byteBuf) throws Exception {
+                        short s = byteBuf.readUnsignedByte();
+                        if (s == 255) {
+                            String string = new String(byteBuf.readBytes(byteBuf.readShort() * 2).array(), Charsets.UTF_16BE);
+                            String[] strings = Iterables.toArray(MultiplayerServerListPinger.ZERO_SPLITTER.split(string), String.class);
+                            if ("§1".equals(strings[0])) {
+                                int i = MathHelper.parseInt(strings[1], 0);
+                                String string2 = strings[2];
+                                String string3 = strings[3];
+                                int j = MathHelper.parseInt(strings[4], -1);
+                                int k = MathHelper.parseInt(strings[5], -1);
+                                serverListEntry.protocol = -1;
+                                serverListEntry.version = string2;
+                                serverListEntry.motd = string3;
+                                serverListEntry.status = Formatting.GRAY + "" + j + "" + Formatting.DARK_GRAY + "/" + Formatting.GRAY + k;
+                            }
+                        }
+
+                        channelHandlerContext.close();
+                    }
+
+                    @Override
+                    public void exceptionCaught(ChannelHandlerContext channelHandlerContext, Throwable throwable) throws Exception {
+                        channelHandlerContext.close();
+                    }
+                });
+            }
+        }).channel(NioSocketChannel.class).connect(serverAddress.getAddress(), serverAddress.getPort());
     }
 
     public void tick() {
         synchronized (this.clientConnectionList) {
-            Iterator var2 = this.clientConnectionList.iterator();
+            Iterator<Connection> iterator = this.clientConnectionList.iterator();
 
-            while (var2.hasNext()) {
-                Connection var3 = (Connection)var2.next();
-                if (var3.isConnected()) {
-                    var3.tick();
+            while (iterator.hasNext()) {
+                Connection connection = iterator.next();
+                if (connection.isConnected()) {
+                    connection.tick();
                 } else {
-                    var2.remove();
-                    var3.handleDisconnection();
+                    iterator.remove();
+                    connection.handleDisconnection();
                 }
             }
         }
@@ -70,13 +248,13 @@ public class MultiplayerServerListPinger {
 
     public void cancel() {
         synchronized (this.clientConnectionList) {
-            Iterator var2 = this.clientConnectionList.iterator();
+            Iterator<Connection> iterator = this.clientConnectionList.iterator();
 
-            while (var2.hasNext()) {
-                Connection var3 = (Connection)var2.next();
-                if (var3.isConnected()) {
-                    var2.remove();
-                    var3.disconnect(new LiteralText("Cancelled"));
+            while (iterator.hasNext()) {
+                Connection connection = iterator.next();
+                if (connection.isConnected()) {
+                    iterator.remove();
+                    connection.disconnect(new LiteralText("Cancelled"));
                 }
             }
         }

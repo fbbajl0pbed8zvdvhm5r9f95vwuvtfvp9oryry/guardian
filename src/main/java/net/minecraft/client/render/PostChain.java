@@ -7,7 +7,9 @@ import com.google.gson.JsonArray;
 import com.google.gson.JsonElement;
 import com.google.gson.JsonObject;
 import com.google.gson.JsonParser;
+import com.google.gson.JsonSyntaxException;
 import java.io.FileNotFoundException;
+import java.io.IOException;
 import java.io.InputStream;
 import java.util.List;
 import java.util.Map;
@@ -31,134 +33,134 @@ public class PostChain {
     private RenderTarget screenTarget;
     private ResourceManager resourceManager;
     private String name;
-    private final List passes = Lists.newArrayList();
-    private final Map customRenderTargets = Maps.newHashMap();
-    private final List fullSizedTargets = Lists.newArrayList();
+    private final List<PostPass> passes = Lists.newArrayList();
+    private final Map<String, RenderTarget> customRenderTargets = Maps.newHashMap();
+    private final List<RenderTarget> fullSizedTargets = Lists.newArrayList();
     private Matrix4f shaderOrthoMatrix;
     private int screenWidth;
     private int screenHeight;
     private float time;
     private float lastStamp;
 
-    public PostChain(TextureManager var1, ResourceManager var2, RenderTarget var3, Identifier var4) {
-        this.resourceManager = var2;
-        this.screenTarget = var3;
+    public PostChain(TextureManager textureManager, ResourceManager resourceManager, RenderTarget renderTarget, Identifier identifier) throws IOException, JsonSyntaxException {
+        this.resourceManager = resourceManager;
+        this.screenTarget = renderTarget;
         this.time = 0.0F;
         this.lastStamp = 0.0F;
-        this.screenWidth = var3.viewWidth;
-        this.screenHeight = var3.viewHeight;
-        this.name = var4.toString();
+        this.screenWidth = renderTarget.viewWidth;
+        this.screenHeight = renderTarget.viewHeight;
+        this.name = identifier.toString();
         this.updateOrthoMatrix();
-        this.load(var1, var4);
+        this.load(textureManager, identifier);
     }
 
-    public void load(TextureManager var1, Identifier var2) {
-        JsonParser var3 = new JsonParser();
-        InputStream var4 = null;
+    public void load(TextureManager textureManager, Identifier identifier) throws IOException, JsonSyntaxException {
+        JsonParser jsonParser = new JsonParser();
+        InputStream inputStream = null;
 
         try {
-            Resource var5 = this.resourceManager.getResource(var2);
-            var4 = var5.asStream();
-            JsonObject var22 = var3.parse(IOUtils.toString(var4, Charsets.UTF_8)).getAsJsonObject();
-            if (JsonUtils.hasJsonArray(var22, "targets")) {
-                JsonArray var7 = var22.getAsJsonArray("targets");
-                int var8 = 0;
+            Resource resource = this.resourceManager.getResource(identifier);
+            inputStream = resource.asStream();
+            JsonObject jsonObject = jsonParser.parse(IOUtils.toString(inputStream, Charsets.UTF_8)).getAsJsonObject();
+            if (JsonUtils.hasJsonArray(jsonObject, "targets")) {
+                JsonArray jsonArray = jsonObject.getAsJsonArray("targets");
+                int i = 0;
 
-                for (JsonElement var10 : var7) {
+                for (JsonElement jsonElement : jsonArray) {
                     try {
-                        this.parseTargetNode(var10);
-                    } catch (Exception var19) {
-                        ChainedJsonException var12 = ChainedJsonException.forException(var19);
-                        var12.prependJsonKey("targets[" + var8 + "]");
-                        throw var12;
+                        this.parseTargetNode(jsonElement);
+                    } catch (Exception exception) {
+                        ChainedJsonException chainedJsonException = ChainedJsonException.forException(exception);
+                        chainedJsonException.prependJsonKey("targets[" + i + "]");
+                        throw chainedJsonException;
                     }
 
-                    var8++;
+                    i++;
                 }
             }
 
-            if (JsonUtils.hasJsonArray(var22, "passes")) {
-                JsonArray var23 = var22.getAsJsonArray("passes");
-                int var24 = 0;
+            if (JsonUtils.hasJsonArray(jsonObject, "passes")) {
+                JsonArray jsonArray2 = jsonObject.getAsJsonArray("passes");
+                int j = 0;
 
-                for (JsonElement var26 : var23) {
+                for (JsonElement jsonElement2 : jsonArray2) {
                     try {
-                        this.parsePassNode(var1, var26);
-                    } catch (Exception var18) {
-                        ChainedJsonException var27 = ChainedJsonException.forException(var18);
-                        var27.prependJsonKey("passes[" + var24 + "]");
-                        throw var27;
+                        this.parsePassNode(textureManager, jsonElement2);
+                    } catch (Exception exception2) {
+                        ChainedJsonException chainedJsonException2 = ChainedJsonException.forException(exception2);
+                        chainedJsonException2.prependJsonKey("passes[" + j + "]");
+                        throw chainedJsonException2;
                     }
 
-                    var24++;
+                    j++;
                 }
             }
-        } catch (Exception var20) {
-            ChainedJsonException var6 = ChainedJsonException.forException(var20);
-            var6.setFileNameAndFlush(var2.getPath());
-            throw var6;
+        } catch (Exception exception3) {
+            ChainedJsonException chainedJsonException3 = ChainedJsonException.forException(exception3);
+            chainedJsonException3.setFileNameAndFlush(identifier.getPath());
+            throw chainedJsonException3;
         } finally {
-            IOUtils.closeQuietly(var4);
+            IOUtils.closeQuietly(inputStream);
         }
     }
 
-    private void parseTargetNode(JsonElement var1) {
-        if (JsonUtils.isString(var1)) {
-            this.addTempTarget(var1.getAsString(), this.screenWidth, this.screenHeight);
+    private void parseTargetNode(JsonElement jsonElement) throws ChainedJsonException {
+        if (JsonUtils.isString(jsonElement)) {
+            this.addTempTarget(jsonElement.getAsString(), this.screenWidth, this.screenHeight);
         } else {
-            JsonObject var2 = JsonUtils.asJsonObject(var1, "target");
-            String var3 = JsonUtils.getString(var2, "name");
-            int var4 = JsonUtils.getIntegerOrDefault(var2, "width", this.screenWidth);
-            int var5 = JsonUtils.getIntegerOrDefault(var2, "height", this.screenHeight);
-            if (this.customRenderTargets.containsKey(var3)) {
-                throw new ChainedJsonException(var3 + " is already defined");
+            JsonObject jsonObject = JsonUtils.asJsonObject(jsonElement, "target");
+            String string = JsonUtils.getString(jsonObject, "name");
+            int i = JsonUtils.getIntegerOrDefault(jsonObject, "width", this.screenWidth);
+            int j = JsonUtils.getIntegerOrDefault(jsonObject, "height", this.screenHeight);
+            if (this.customRenderTargets.containsKey(string)) {
+                throw new ChainedJsonException(string + " is already defined");
             }
 
-            this.addTempTarget(var3, var4, var5);
+            this.addTempTarget(string, i, j);
         }
     }
 
-    private void parsePassNode(TextureManager var1, JsonElement var2) {
-        JsonObject var3 = JsonUtils.asJsonObject(var2, "pass");
-        String var4 = JsonUtils.getString(var3, "name");
-        String var5 = JsonUtils.getString(var3, "intarget");
-        String var6 = JsonUtils.getString(var3, "outtarget");
-        RenderTarget var7 = this.getRenderTarget(var5);
-        RenderTarget var8 = this.getRenderTarget(var6);
-        if (var7 == null) {
-            throw new ChainedJsonException("Input target '" + var5 + "' does not exist");
+    private void parsePassNode(TextureManager textureManager, JsonElement jsonElement) throws IOException {
+        JsonObject jsonObject = JsonUtils.asJsonObject(jsonElement, "pass");
+        String string = JsonUtils.getString(jsonObject, "name");
+        String string2 = JsonUtils.getString(jsonObject, "intarget");
+        String string3 = JsonUtils.getString(jsonObject, "outtarget");
+        RenderTarget renderTarget = this.getRenderTarget(string2);
+        RenderTarget renderTarget2 = this.getRenderTarget(string3);
+        if (renderTarget == null) {
+            throw new ChainedJsonException("Input target '" + string2 + "' does not exist");
         }
 
-        if (var8 == null) {
-            throw new ChainedJsonException("Output target '" + var6 + "' does not exist");
+        if (renderTarget2 == null) {
+            throw new ChainedJsonException("Output target '" + string3 + "' does not exist");
         }
 
-        PostPass var9 = this.addPass(var4, var7, var8);
-        JsonArray var10 = JsonUtils.getJsonArrayOrDefault(var3, "auxtargets", null);
-        if (var10 != null) {
-            int var11 = 0;
+        PostPass postPass = this.addPass(string, renderTarget, renderTarget2);
+        JsonArray jsonArray = JsonUtils.getJsonArrayOrDefault(jsonObject, "auxtargets", null);
+        if (jsonArray != null) {
+            int i = 0;
 
-            for (JsonElement var13 : var10) {
+            for (JsonElement jsonElement2 : jsonArray) {
                 try {
-                    JsonObject var14 = JsonUtils.asJsonObject(var13, "auxtarget");
-                    String var30 = JsonUtils.getString(var14, "name");
-                    String var16 = JsonUtils.getString(var14, "id");
-                    RenderTarget var17 = this.getRenderTarget(var16);
-                    if (var17 == null) {
-                        Identifier var18 = new Identifier("textures/effect/" + var16 + ".png");
+                    JsonObject jsonObject2 = JsonUtils.asJsonObject(jsonElement2, "auxtarget");
+                    String string4 = JsonUtils.getString(jsonObject2, "name");
+                    String string5 = JsonUtils.getString(jsonObject2, "id");
+                    RenderTarget renderTarget3 = this.getRenderTarget(string5);
+                    if (renderTarget3 == null) {
+                        Identifier identifier = new Identifier("textures/effect/" + string5 + ".png");
 
                         try {
-                            this.resourceManager.getResource(var18);
-                        } catch (FileNotFoundException var24) {
-                            throw new ChainedJsonException("Render target or texture '" + var16 + "' does not exist");
+                            this.resourceManager.getResource(identifier);
+                        } catch (FileNotFoundException fileNotFoundException) {
+                            throw new ChainedJsonException("Render target or texture '" + string5 + "' does not exist");
                         }
 
-                        var1.bind(var18);
-                        Texture var19 = var1.get(var18);
-                        int var20 = JsonUtils.getInteger(var14, "width");
-                        int var21 = JsonUtils.getInteger(var14, "height");
-                        boolean var22 = JsonUtils.getBoolean(var14, "bilinear");
-                        if (var22) {
+                        textureManager.bind(identifier);
+                        Texture texture = textureManager.get(identifier);
+                        int j = JsonUtils.getInteger(jsonObject2, "width");
+                        int k = JsonUtils.getInteger(jsonObject2, "height");
+                        boolean bl = JsonUtils.getBoolean(jsonObject2, "bilinear");
+                        if (bl) {
                             GL11.glTexParameteri(3553, 10241, 9729);
                             GL11.glTexParameteri(3553, 10240, 9729);
                         } else {
@@ -166,108 +168,108 @@ public class PostChain {
                             GL11.glTexParameteri(3553, 10240, 9728);
                         }
 
-                        var9.addAuxAsset(var30, var19.getGlId(), var20, var21);
+                        postPass.addAuxAsset(string4, texture.getGlId(), j, k);
                     } else {
-                        var9.addAuxAsset(var30, var17, var17.width, var17.height);
+                        postPass.addAuxAsset(string4, renderTarget3, renderTarget3.width, renderTarget3.height);
                     }
-                } catch (Exception var25) {
-                    ChainedJsonException var15 = ChainedJsonException.forException(var25);
-                    var15.prependJsonKey("auxtargets[" + var11 + "]");
-                    throw var15;
+                } catch (Exception exception) {
+                    ChainedJsonException chainedJsonException = ChainedJsonException.forException(exception);
+                    chainedJsonException.prependJsonKey("auxtargets[" + i + "]");
+                    throw chainedJsonException;
                 }
 
-                var11++;
+                i++;
             }
         }
 
-        JsonArray var26 = JsonUtils.getJsonArrayOrDefault(var3, "uniforms", null);
-        if (var26 != null) {
-            int var27 = 0;
+        JsonArray jsonArray2 = JsonUtils.getJsonArrayOrDefault(jsonObject, "uniforms", null);
+        if (jsonArray2 != null) {
+            int l = 0;
 
-            for (JsonElement var29 : var26) {
+            for (JsonElement jsonElement3 : jsonArray2) {
                 try {
-                    this.parseUniformNode(var29);
-                } catch (Exception var23) {
-                    ChainedJsonException var31 = ChainedJsonException.forException(var23);
-                    var31.prependJsonKey("uniforms[" + var27 + "]");
-                    throw var31;
+                    this.parseUniformNode(jsonElement3);
+                } catch (Exception exception2) {
+                    ChainedJsonException chainedJsonException2 = ChainedJsonException.forException(exception2);
+                    chainedJsonException2.prependJsonKey("uniforms[" + l + "]");
+                    throw chainedJsonException2;
                 }
 
-                var27++;
+                l++;
             }
         }
     }
 
-    private void parseUniformNode(JsonElement var1) {
-        JsonObject var2 = JsonUtils.asJsonObject(var1, "uniform");
-        String var3 = JsonUtils.getString(var2, "name");
-        Uniform var4 = ((PostPass)this.passes.get(this.passes.size() - 1)).getEffect().getUniform(var3);
-        if (var4 == null) {
-            throw new ChainedJsonException("Uniform '" + var3 + "' does not exist");
+    private void parseUniformNode(JsonElement jsonElement) throws ChainedJsonException {
+        JsonObject jsonObject = JsonUtils.asJsonObject(jsonElement, "uniform");
+        String string = JsonUtils.getString(jsonObject, "name");
+        Uniform uniform = this.passes.get(this.passes.size() - 1).getEffect().getUniform(string);
+        if (uniform == null) {
+            throw new ChainedJsonException("Uniform '" + string + "' does not exist");
         }
 
-        float[] var5 = new float[4];
-        int var6 = 0;
+        float[] fs = new float[4];
+        int i = 0;
 
-        for (JsonElement var9 : JsonUtils.getJsonArray(var2, "values")) {
+        for (JsonElement jsonElement2 : JsonUtils.getJsonArray(jsonObject, "values")) {
             try {
-                var5[var6] = JsonUtils.asFloat(var9, "value");
-            } catch (Exception var12) {
-                ChainedJsonException var11 = ChainedJsonException.forException(var12);
-                var11.prependJsonKey("values[" + var6 + "]");
-                throw var11;
+                fs[i] = JsonUtils.asFloat(jsonElement2, "value");
+            } catch (Exception exception) {
+                ChainedJsonException chainedJsonException = ChainedJsonException.forException(exception);
+                chainedJsonException.prependJsonKey("values[" + i + "]");
+                throw chainedJsonException;
             }
 
-            var6++;
+            i++;
         }
 
-        switch (var6) {
+        switch (i) {
             case 0:
             default:
                 break;
             case 1:
-                var4.set(var5[0]);
+                uniform.set(fs[0]);
                 break;
             case 2:
-                var4.set(var5[0], var5[1]);
+                uniform.set(fs[0], fs[1]);
                 break;
             case 3:
-                var4.set(var5[0], var5[1], var5[2]);
+                uniform.set(fs[0], fs[1], fs[2]);
                 break;
             case 4:
-                var4.set(var5[0], var5[1], var5[2], var5[3]);
+                uniform.set(fs[0], fs[1], fs[2], fs[3]);
         }
     }
 
-    public RenderTarget getTempTarget(String var1) {
-        return (RenderTarget)this.customRenderTargets.get(var1);
+    public RenderTarget getTempTarget(String string) {
+        return this.customRenderTargets.get(string);
     }
 
-    public void addTempTarget(String var1, int var2, int var3) {
-        RenderTarget var4 = new RenderTarget(var2, var3, true);
-        var4.setClearColor(0.0F, 0.0F, 0.0F, 0.0F);
-        this.customRenderTargets.put(var1, var4);
-        if (var2 == this.screenWidth && var3 == this.screenHeight) {
-            this.fullSizedTargets.add(var4);
+    public void addTempTarget(String string, int i, int j) {
+        RenderTarget renderTarget = new RenderTarget(i, j, true);
+        renderTarget.setClearColor(0.0F, 0.0F, 0.0F, 0.0F);
+        this.customRenderTargets.put(string, renderTarget);
+        if (i == this.screenWidth && j == this.screenHeight) {
+            this.fullSizedTargets.add(renderTarget);
         }
     }
 
     public void close() {
-        for (RenderTarget var2 : this.customRenderTargets.values()) {
-            var2.destroyBuffers();
+        for (RenderTarget renderTarget : this.customRenderTargets.values()) {
+            renderTarget.destroyBuffers();
         }
 
-        for (PostPass var4 : this.passes) {
-            var4.close();
+        for (PostPass postPass : this.passes) {
+            postPass.close();
         }
 
         this.passes.clear();
     }
 
-    public PostPass addPass(String var1, RenderTarget var2, RenderTarget var3) {
-        PostPass var4 = new PostPass(this.resourceManager, var1, var2, var3);
-        this.passes.add(this.passes.size(), var4);
-        return var4;
+    public PostPass addPass(String string, RenderTarget renderTarget, RenderTarget renderTarget2) throws IOException {
+        PostPass postPass = new PostPass(this.resourceManager, string, renderTarget, renderTarget2);
+        this.passes.add(this.passes.size(), postPass);
+        return postPass;
     }
 
     private void updateOrthoMatrix() {
@@ -282,36 +284,36 @@ public class PostChain {
         this.shaderOrthoMatrix.m23 = -1.0001999F;
     }
 
-    public void resize(int var1, int var2) {
+    public void resize(int i, int j) {
         this.screenWidth = this.screenTarget.width;
         this.screenHeight = this.screenTarget.height;
         this.updateOrthoMatrix();
 
-        for (PostPass var4 : this.passes) {
-            var4.setOrthoMatrix(this.shaderOrthoMatrix);
+        for (PostPass postPass : this.passes) {
+            postPass.setOrthoMatrix(this.shaderOrthoMatrix);
         }
 
-        for (RenderTarget var6 : this.fullSizedTargets) {
-            var6.resize(var1, var2);
+        for (RenderTarget renderTarget : this.fullSizedTargets) {
+            renderTarget.resize(i, j);
         }
     }
 
-    public void process(float var1) {
-        if (var1 < this.lastStamp) {
+    public void process(float f) {
+        if (f < this.lastStamp) {
             this.time = this.time + (1.0F - this.lastStamp);
-            this.time += var1;
+            this.time += f;
         } else {
-            this.time = this.time + (var1 - this.lastStamp);
+            this.time = this.time + (f - this.lastStamp);
         }
 
-        this.lastStamp = var1;
+        this.lastStamp = f;
 
         while (this.time > 20.0F) {
             this.time -= 20.0F;
         }
 
-        for (PostPass var3 : this.passes) {
-            var3.process(this.time / 20.0F);
+        for (PostPass postPass : this.passes) {
+            postPass.process(this.time / 20.0F);
         }
     }
 
@@ -319,11 +321,11 @@ public class PostChain {
         return this.name;
     }
 
-    private RenderTarget getRenderTarget(String var1) {
-        if (var1 == null) {
+    private RenderTarget getRenderTarget(String string) {
+        if (string == null) {
             return null;
         } else {
-            return var1.equals("minecraft:main") ? this.screenTarget : (RenderTarget)this.customRenderTargets.get(var1);
+            return string.equals("minecraft:main") ? this.screenTarget : this.customRenderTargets.get(string);
         }
     }
 }

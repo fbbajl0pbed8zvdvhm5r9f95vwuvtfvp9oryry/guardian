@@ -9,24 +9,24 @@ public class PrimedTntEntity extends Entity {
     public int fuseTimer;
     private LivingEntity igniter;
 
-    public PrimedTntEntity(World var1) {
-        super(var1);
+    public PrimedTntEntity(World world) {
+        super(world);
         this.blocksBuilding = true;
         this.setSize(0.98F, 0.98F);
     }
 
-    public PrimedTntEntity(World var1, double var2, double var4, double var6, LivingEntity var8) {
-        this(var1);
-        this.setPosition(var2, var4, var6);
-        float var9 = (float)(Math.random() * (float) Math.PI * 2.0);
-        this.velocityX = -((float)Math.sin(var9)) * 0.02F;
+    public PrimedTntEntity(World world, double d, double e, double f, LivingEntity livingEntity) {
+        this(world);
+        this.setPosition(d, e, f);
+        float g = (float)(Math.random() * (float) Math.PI * 2.0);
+        this.velocityX = -((float)Math.sin(g)) * 0.02F;
         this.velocityY = 0.2F;
-        this.velocityZ = -((float)Math.cos(var9)) * 0.02F;
+        this.velocityZ = -((float)Math.cos(g)) * 0.02F;
         this.fuseTimer = 80;
-        this.lastX = var2;
-        this.lastY = var4;
-        this.lastZ = var6;
-        this.igniter = var8;
+        this.lastX = d;
+        this.lastY = e;
+        this.lastZ = f;
+        this.igniter = livingEntity;
     }
 
     @Override
@@ -71,18 +71,18 @@ public class PrimedTntEntity extends Entity {
     }
 
     private void explode() {
-        float var1 = 4.0F;
-        this.world.explode(this, this.x, this.y + this.height / 16.0F, this.z, var1, true);
+        float f = 4.0F;
+        this.world.explode(this, this.x, this.y + this.height / 16.0F, this.z, f, true);
     }
 
     @Override
-    protected void writeCustomNbt(NbtCompound var1) {
-        var1.putByte("Fuse", (byte)this.fuseTimer);
+    protected void writeCustomNbt(NbtCompound nbtCompound) {
+        nbtCompound.putByte("Fuse", (byte)this.fuseTimer);
     }
 
     @Override
-    protected void readCustomNbt(NbtCompound var1) {
-        this.fuseTimer = var1.getByte("Fuse");
+    protected void readCustomNbt(NbtCompound nbtCompound) {
+        this.fuseTimer = nbtCompound.getByte("Fuse");
     }
 
     public LivingEntity getIgniter() {

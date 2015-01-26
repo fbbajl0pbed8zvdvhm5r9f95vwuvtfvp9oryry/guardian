@@ -1,7 +1,6 @@
 package net.minecraft.world.gen.structure;
 
 import com.google.common.collect.Lists;
-import java.util.ArrayList;
 import java.util.Collections;
 import java.util.List;
 import java.util.Random;
@@ -10,67 +9,66 @@ import net.minecraft.inventory.Inventory;
 import net.minecraft.item.Item;
 import net.minecraft.item.ItemStack;
 import net.minecraft.util.WeightedPicker;
-import net.minecraft.util.WeightedPicker__Entry;
 
-public class LootEntry extends WeightedPicker__Entry {
+public class LootEntry extends WeightedPicker.Entry {
     private ItemStack item;
     private int minItemChance;
     private int maxItemChance;
 
-    public LootEntry(Item var1, int var2, int var3, int var4, int var5) {
-        super(var5);
-        this.item = new ItemStack(var1, 1, var2);
-        this.minItemChance = var3;
-        this.maxItemChance = var4;
+    public LootEntry(Item item, int i, int j, int k, int l) {
+        super(l);
+        this.item = new ItemStack(item, 1, i);
+        this.minItemChance = j;
+        this.maxItemChance = k;
     }
 
-    public LootEntry(ItemStack var1, int var2, int var3, int var4) {
-        super(var4);
-        this.item = var1;
-        this.minItemChance = var2;
-        this.maxItemChance = var3;
+    public LootEntry(ItemStack itemStack, int i, int j, int k) {
+        super(k);
+        this.item = itemStack;
+        this.minItemChance = i;
+        this.maxItemChance = j;
     }
 
-    public static void addLoot(Random var0, List var1, Inventory var2, int var3) {
-        for (int var4 = 0; var4 < var3; var4++) {
-            LootEntry var5 = (LootEntry)WeightedPicker.pick(var0, var1);
-            int var6 = var5.minItemChance + var0.nextInt(var5.maxItemChance - var5.minItemChance + 1);
-            if (var5.item.getMaxSize() >= var6) {
-                ItemStack var9 = var5.item.copy();
-                var9.size = var6;
-                var2.setItem(var0.nextInt(var2.getSize()), var9);
+    public static void addLoot(Random random, List<LootEntry> list, Inventory inventory, int i) {
+        for (int j = 0; j < i; j++) {
+            LootEntry lootEntry = WeightedPicker.pick(random, list);
+            int k = lootEntry.minItemChance + random.nextInt(lootEntry.maxItemChance - lootEntry.minItemChance + 1);
+            if (lootEntry.item.getMaxSize() >= k) {
+                ItemStack itemStack = lootEntry.item.copy();
+                itemStack.size = k;
+                inventory.setItem(random.nextInt(inventory.getSize()), itemStack);
             } else {
-                for (int var7 = 0; var7 < var6; var7++) {
-                    ItemStack var8 = var5.item.copy();
-                    var8.size = 1;
-                    var2.setItem(var0.nextInt(var2.getSize()), var8);
+                for (int l = 0; l < k; l++) {
+                    ItemStack itemStack2 = lootEntry.item.copy();
+                    itemStack2.size = 1;
+                    inventory.setItem(random.nextInt(inventory.getSize()), itemStack2);
                 }
             }
         }
     }
 
-    public static void addLoot(Random var0, List var1, DispenserBlockEntity var2, int var3) {
-        for (int var4 = 0; var4 < var3; var4++) {
-            LootEntry var5 = (LootEntry)WeightedPicker.pick(var0, var1);
-            int var6 = var5.minItemChance + var0.nextInt(var5.maxItemChance - var5.minItemChance + 1);
-            if (var5.item.getMaxSize() >= var6) {
-                ItemStack var9 = var5.item.copy();
-                var9.size = var6;
-                var2.setItem(var0.nextInt(var2.getSize()), var9);
+    public static void addLoot(Random random, List<LootEntry> list, DispenserBlockEntity dispenserBlockEntity, int i) {
+        for (int j = 0; j < i; j++) {
+            LootEntry lootEntry = WeightedPicker.pick(random, list);
+            int k = lootEntry.minItemChance + random.nextInt(lootEntry.maxItemChance - lootEntry.minItemChance + 1);
+            if (lootEntry.item.getMaxSize() >= k) {
+                ItemStack itemStack = lootEntry.item.copy();
+                itemStack.size = k;
+                dispenserBlockEntity.setItem(random.nextInt(dispenserBlockEntity.getSize()), itemStack);
             } else {
-                for (int var7 = 0; var7 < var6; var7++) {
-                    ItemStack var8 = var5.item.copy();
-                    var8.size = 1;
-                    var2.setItem(var0.nextInt(var2.getSize()), var8);
+                for (int l = 0; l < k; l++) {
+                    ItemStack itemStack2 = lootEntry.item.copy();
+                    itemStack2.size = 1;
+                    dispenserBlockEntity.setItem(random.nextInt(dispenserBlockEntity.getSize()), itemStack2);
                 }
             }
         }
     }
 
-    public static List addAll(List var0, LootEntry... var1) {
-        ArrayList var2 = Lists.newArrayList(var0);
-        Collections.addAll(var2, var1);
-        return var2;
+    public static List<LootEntry> addAll(List<LootEntry> list, LootEntry... lootEntrys) {
+        List<LootEntry> list2 = Lists.newArrayList(list);
+        Collections.addAll(list2, lootEntrys);
+        return list2;
     }
 }
 

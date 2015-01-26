@@ -12,57 +12,58 @@ import net.minecraft.block.state.property.EnumProperty;
 import net.minecraft.item.CreativeModeTab;
 import net.minecraft.item.Item;
 import net.minecraft.item.ItemStack;
+import net.minecraft.util.StringSerializable;
 import net.minecraft.util.math.BlockPos;
 import net.minecraft.world.World;
 import net.minecraft.world.WorldView;
 
 public class DirtBlock extends Block {
-    public static final EnumProperty VARIANT = EnumProperty.of("variant", DirtBlock__Variant.class);
+    public static final EnumProperty<DirtBlock.Variant> VARIANT = EnumProperty.of("variant", DirtBlock.Variant.class);
     public static final BooleanProperty SNOWY = BooleanProperty.of("snowy");
 
     protected DirtBlock() {
         super(Material.DIRT);
-        this.setDefaultState(this.stateDefinition.any().set(VARIANT, DirtBlock__Variant.DIRT).set(SNOWY, false));
+        this.setDefaultState(this.stateDefinition.any().set(VARIANT, DirtBlock.Variant.DIRT).set(SNOWY, false));
         this.setCreativeModeTab(CreativeModeTab.BUILDING_BLOCKS);
     }
 
     @Override
-    public MapColor getMapColor(BlockState var1) {
-        return ((DirtBlock__Variant)var1.get(VARIANT)).getColor();
+    public MapColor getMapColor(BlockState blockState) {
+        return blockState.get(VARIANT).getColor();
     }
 
     @Override
-    public BlockState resolveVirtualProperties(BlockState var1, WorldView var2, BlockPos var3) {
-        if (var1.get(VARIANT) == DirtBlock__Variant.PODZOL) {
-            Block var4 = var2.getBlockState(var3.up()).getBlock();
-            var1 = var1.set(SNOWY, var4 == Blocks.SNOW || var4 == Blocks.SNOW_LAYER);
+    public BlockState resolveVirtualProperties(BlockState blockState, WorldView worldView, BlockPos blockPos) {
+        if (blockState.get(VARIANT) == DirtBlock.Variant.PODZOL) {
+            Block block = worldView.getBlockState(blockPos.up()).getBlock();
+            blockState = blockState.set(SNOWY, block == Blocks.SNOW || block == Blocks.SNOW_LAYER);
         }
 
-        return var1;
+        return blockState;
     }
 
     @Environment(EnvType.CLIENT)
     @Override
-    public void addToCreativeMenu(Item var1, CreativeModeTab var2, List var3) {
-        var3.add(new ItemStack(this, 1, DirtBlock__Variant.DIRT.getId()));
-        var3.add(new ItemStack(this, 1, DirtBlock__Variant.COARSE_DIRT.getId()));
-        var3.add(new ItemStack(this, 1, DirtBlock__Variant.PODZOL.getId()));
+    public void addToCreativeMenu(Item item, CreativeModeTab creativeModeTab, List<ItemStack> list) {
+        list.add(new ItemStack(this, 1, DirtBlock.Variant.DIRT.getId()));
+        list.add(new ItemStack(this, 1, DirtBlock.Variant.COARSE_DIRT.getId()));
+        list.add(new ItemStack(this, 1, DirtBlock.Variant.PODZOL.getId()));
     }
 
     @Override
-    public int getPickItemMetadata(World var1, BlockPos var2) {
-        BlockState var3 = var1.getBlockState(var2);
-        return var3.getBlock() != this ? 0 : ((DirtBlock__Variant)var3.get(VARIANT)).getId();
+    public int getPickItemMetadata(World world, BlockPos blockPos) {
+        BlockState blockState = world.getBlockState(blockPos);
+        return blockState.getBlock() != this ? 0 : blockState.get(VARIANT).getId();
     }
 
     @Override
-    public BlockState getStateFromMetadata(int var1) {
-        return this.defaultState().set(VARIANT, DirtBlock__Variant.byId(var1));
+    public BlockState getStateFromMetadata(int i) {
+        return this.defaultState().set(VARIANT, DirtBlock.Variant.byId(i));
     }
 
     @Override
-    public int getMetadataFromState(BlockState var1) {
-        return ((DirtBlock__Variant)var1.get(VARIANT)).getId();
+    public int getMetadataFromState(BlockState blockState) {
+        return blockState.get(VARIANT).getId();
     }
 
     @Override
@@ -71,13 +72,72 @@ public class DirtBlock extends Block {
     }
 
     @Override
-    public int getDropItemMetadata(BlockState var1) {
-        DirtBlock__Variant var2 = (DirtBlock__Variant)var1.get(VARIANT);
-        if (var2 == DirtBlock__Variant.PODZOL) {
-            var2 = DirtBlock__Variant.DIRT;
+    public int getDropItemMetadata(BlockState blockState) {
+        DirtBlock.Variant variant = blockState.get(VARIANT);
+        if (variant == DirtBlock.Variant.PODZOL) {
+            variant = DirtBlock.Variant.DIRT;
         }
 
-        return var2.getId();
+        return variant.getId();
+    }
+
+    public enum Variant implements StringSerializable {
+        DIRT(0, "dirt", "default", MapColor.DIRT),
+        COARSE_DIRT(1, "coarse_dirt", "coarse", MapColor.DIRT),
+        PODZOL(2, "podzol", MapColor.SPRUCE);
+
+        private static final DirtBlock.Variant[] BY_ID = new DirtBlock.Variant[values().length];
+        private final int id;
+        private final String key;
+        private final String name;
+        private final MapColor color;
+
+        Variant(int i, String string, MapColor mapColor) {
+            this(i, string, string, mapColor);
+        }
+
+        Variant(int i, String string, String string2, MapColor mapColor) {
+            this.id = i;
+            this.key = string;
+            this.name = string2;
+            this.color = mapColor;
+        }
+
+        public int getId() {
+            return this.id;
+        }
+
+        public String getName() {
+            return this.name;
+        }
+
+        public MapColor getColor() {
+            return this.color;
+        }
+
+        @Override
+        public String toString() {
+            return this.key;
+        }
+
+        public static DirtBlock.Variant byId(int i) {
+            if (i < 0 || i >= BY_ID.length) {
+                i = 0;
+            }
+
+            return BY_ID[i];
+        }
+
+        @Override
+        public String serializeToString() {
+            return this.key;
+        }
+
+        static {
+            for (DirtBlock.Variant variant : values()) {
+                BY_ID[variant.getId()] = variant;
+            }
+        }
     }
 }
 

@@ -1,5 +1,6 @@
 package net.minecraft.network.packet.c2s.handshake;
 
+import java.io.IOException;
 import net.fabricmc.api.EnvType;
 import net.fabricmc.api.Environment;
 import net.minecraft.network.NetworkProtocol;
@@ -7,7 +8,7 @@ import net.minecraft.network.PacketByteBuf;
 import net.minecraft.network.packet.Packet;
 import net.minecraft.server.network.handler.ServerHandshakePacketHandler;
 
-public class HandshakeC2SPacket implements Packet {
+public class HandshakeC2SPacket implements Packet<ServerHandshakePacketHandler> {
     private int version;
     private String address;
     private int port;
@@ -17,31 +18,31 @@ public class HandshakeC2SPacket implements Packet {
     }
 
     @Environment(EnvType.CLIENT)
-    public HandshakeC2SPacket(int var1, String var2, int var3, NetworkProtocol var4) {
-        this.version = var1;
-        this.address = var2;
-        this.port = var3;
-        this.username = var4;
+    public HandshakeC2SPacket(int i, String string, int j, NetworkProtocol networkProtocol) {
+        this.version = i;
+        this.address = string;
+        this.port = j;
+        this.username = networkProtocol;
     }
 
     @Override
-    public void read(PacketByteBuf var1) {
-        this.version = var1.readVarInt();
-        this.address = var1.readString(255);
-        this.port = var1.readUnsignedShort();
-        this.username = NetworkProtocol.byId(var1.readVarInt());
+    public void read(PacketByteBuf packetByteBuf) throws IOException {
+        this.version = packetByteBuf.readVarInt();
+        this.address = packetByteBuf.readString(255);
+        this.port = packetByteBuf.readUnsignedShort();
+        this.username = NetworkProtocol.byId(packetByteBuf.readVarInt());
     }
 
     @Override
-    public void write(PacketByteBuf var1) {
-        var1.writeVarInt(this.version);
-        var1.writeString(this.address);
-        var1.writeShort(this.port);
-        var1.writeVarInt(this.username.getId());
+    public void write(PacketByteBuf packetByteBuf) throws IOException {
+        packetByteBuf.writeVarInt(this.version);
+        packetByteBuf.writeString(this.address);
+        packetByteBuf.writeShort(this.port);
+        packetByteBuf.writeVarInt(this.username.getId());
     }
 
-    public void handle(ServerHandshakePacketHandler var1) {
-        var1.handleHandshake(this);
+    public void handle(ServerHandshakePacketHandler serverHandshakePacketHandler) {
+        serverHandshakePacketHandler.handleHandshake(this);
     }
 
     public NetworkProtocol getUsername() {

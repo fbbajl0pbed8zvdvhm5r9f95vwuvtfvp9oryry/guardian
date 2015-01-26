@@ -9,7 +9,7 @@ import net.minecraft.text.Text;
 
 @Environment(EnvType.CLIENT)
 public class RootCategory implements SpectatorMenuCategory {
-    private final List items = Lists.newArrayList();
+    private final List<SpectatorMenuItem> items = Lists.newArrayList();
 
     public RootCategory() {
         this.items.add(new TeleportToPlayerCategory());
@@ -17,7 +17,7 @@ public class RootCategory implements SpectatorMenuCategory {
     }
 
     @Override
-    public List getItems() {
+    public List<SpectatorMenuItem> getItems() {
         return this.items;
     }
 

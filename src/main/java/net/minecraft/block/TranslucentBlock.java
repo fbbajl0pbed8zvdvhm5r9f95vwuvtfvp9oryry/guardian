@@ -10,9 +10,9 @@ import net.minecraft.world.WorldView;
 public class TranslucentBlock extends Block {
     protected boolean culling;
 
-    protected TranslucentBlock(Material var1, boolean var2) {
-        super(var1);
-        this.culling = var2;
+    protected TranslucentBlock(Material material, boolean bl) {
+        super(material);
+        this.culling = bl;
     }
 
     @Override
@@ -22,8 +22,8 @@ public class TranslucentBlock extends Block {
 
     @Environment(EnvType.CLIENT)
     @Override
-    public boolean shouldRenderFace(WorldView var1, BlockPos var2, Direction var3) {
-        return !this.culling && var1.getBlockState(var2).getBlock() == this ? false : super.shouldRenderFace(var1, var2, var3);
+    public boolean shouldRenderFace(WorldView worldView, BlockPos blockPos, Direction direction) {
+        return !this.culling && worldView.getBlockState(blockPos).getBlock() == this ? false : super.shouldRenderFace(worldView, blockPos, direction);
     }
 }
 

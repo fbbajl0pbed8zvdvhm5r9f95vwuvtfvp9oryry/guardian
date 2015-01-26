@@ -7,8 +7,8 @@ import net.minecraft.inventory.menu.InventoryMenu;
 public class StopFollowingCustomerGoal extends Goal {
     private VillagerEntity villager;
 
-    public StopFollowingCustomerGoal(VillagerEntity var1) {
-        this.villager = var1;
+    public StopFollowingCustomerGoal(VillagerEntity villagerEntity) {
+        this.villager = villagerEntity;
         this.setControls(5);
     }
 
@@ -23,11 +23,11 @@ public class StopFollowingCustomerGoal extends Goal {
         } else if (this.villager.damaged) {
             return false;
         } else {
-            PlayerEntity var1 = this.villager.getCustomer();
-            if (var1 == null) {
+            PlayerEntity playerEntity = this.villager.getCustomer();
+            if (playerEntity == null) {
                 return false;
             } else {
-                return this.villager.squaredDistanceTo(var1) > 16.0 ? false : var1.menu instanceof InventoryMenu;
+                return this.villager.squaredDistanceTo(playerEntity) > 16.0 ? false : playerEntity.menu instanceof InventoryMenu;
             }
         }
     }

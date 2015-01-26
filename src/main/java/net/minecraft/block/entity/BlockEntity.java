@@ -2,11 +2,12 @@ package net.minecraft.block.entity;
 
 import com.google.common.collect.Maps;
 import java.util.Map;
+import java.util.concurrent.Callable;
 import net.fabricmc.api.EnvType;
 import net.fabricmc.api.Environment;
 import net.minecraft.block.Block;
 import net.minecraft.block.Blocks;
-import net.minecraft.block.JukeboxBlock__JukeboxBlockEntity;
+import net.minecraft.block.JukeboxBlock;
 import net.minecraft.block.state.BlockState;
 import net.minecraft.nbt.NbtCompound;
 import net.minecraft.network.packet.Packet;
@@ -18,76 +19,76 @@ import org.apache.logging.log4j.Logger;
 
 public abstract class BlockEntity {
     private static final Logger LOGGER = LogManager.getLogger();
-    private static Map ID_TO_TYPE = Maps.newHashMap();
-    private static Map TYPE_TO_ID = Maps.newHashMap();
+    private static Map<String, Class<? extends BlockEntity>> ID_TO_TYPE = Maps.newHashMap();
+    private static Map<Class<? extends BlockEntity>, String> TYPE_TO_ID = Maps.newHashMap();
     protected World world;
     protected BlockPos pos = BlockPos.ORIGIN;
     protected boolean removed;
     private int metadata = -1;
     protected Block block;
 
-    private static void register(Class var0, String var1) {
-        if (ID_TO_TYPE.containsKey(var1)) {
-            throw new IllegalArgumentException("Duplicate id: " + var1);
+    private static void register(Class<? extends BlockEntity> class_, String string) {
+        if (ID_TO_TYPE.containsKey(string)) {
+            throw new IllegalArgumentException("Duplicate id: " + string);
         }
 
-        ID_TO_TYPE.put(var1, var0);
-        TYPE_TO_ID.put(var0, var1);
+        ID_TO_TYPE.put(string, class_);
+        TYPE_TO_ID.put(class_, string);
     }
 
     public World getWorld() {
         return this.world;
     }
 
-    public void setWorld(World var1) {
-        this.world = var1;
+    public void setWorld(World world) {
+        this.world = world;
     }
 
     public boolean hasWorld() {
         return this.world != null;
     }
 
-    public void readNbt(NbtCompound var1) {
-        this.pos = new BlockPos(var1.getInt("x"), var1.getInt("y"), var1.getInt("z"));
+    public void readNbt(NbtCompound nbtCompound) {
+        this.pos = new BlockPos(nbtCompound.getInt("x"), nbtCompound.getInt("y"), nbtCompound.getInt("z"));
     }
 
-    public void writeNbt(NbtCompound var1) {
-        String var2 = (String)TYPE_TO_ID.get(this.getClass());
-        if (var2 == null) {
+    public void writeNbt(NbtCompound nbtCompound) {
+        String string = TYPE_TO_ID.get(this.getClass());
+        if (string == null) {
             throw new RuntimeException(this.getClass() + " is missing a mapping! This is a bug!");
         }
 
-        var1.putString("id", var2);
-        var1.putInt("x", this.pos.getX());
-        var1.putInt("y", this.pos.getY());
-        var1.putInt("z", this.pos.getZ());
+        nbtCompound.putString("id", string);
+        nbtCompound.putInt("x", this.pos.getX());
+        nbtCompound.putInt("y", this.pos.getY());
+        nbtCompound.putInt("z", this.pos.getZ());
     }
 
-    public static BlockEntity fromNbt(NbtCompound var0) {
-        BlockEntity var1 = null;
+    public static BlockEntity fromNbt(NbtCompound nbtCompound) {
+        BlockEntity blockEntity = null;
 
         try {
-            Class var2 = (Class)ID_TO_TYPE.get(var0.getString("id"));
-            if (var2 != null) {
-                var1 = (BlockEntity)var2.newInstance();
+            Class<? extends BlockEntity> class_ = ID_TO_TYPE.get(nbtCompound.getString("id"));
+            if (class_ != null) {
+                blockEntity = class_.newInstance();
             }
-        } catch (Exception var3) {
-            var3.printStackTrace();
+        } catch (Exception exception) {
+            exception.printStackTrace();
         }
 
-        if (var1 != null) {
-            var1.readNbt(var0);
+        if (blockEntity != null) {
+            blockEntity.readNbt(nbtCompound);
         } else {
-            LOGGER.warn("Skipping BlockEntity with id " + var0.getString("id"));
+            LOGGER.warn("Skipping BlockEntity with id " + nbtCompound.getString("id"));
         }
 
-        return var1;
+        return blockEntity;
     }
 
     public int getBlockMetadata() {
         if (this.metadata == -1) {
-            BlockState var1 = this.world.getBlockState(this.pos);
-            this.metadata = var1.getBlock().getMetadataFromState(var1);
+            BlockState blockState = this.world.getBlockState(this.pos);
+            this.metadata = blockState.getBlock().getMetadataFromState(blockState);
         }
 
         return this.metadata;
@@ -95,8 +96,8 @@ public abstract class BlockEntity {
 
     public void markDirty() {
         if (this.world != null) {
-            BlockState var1 = this.world.getBlockState(this.pos);
-            this.metadata = var1.getBlock().getMetadataFromState(var1);
+            BlockState blockState = this.world.getBlockState(this.pos);
+            this.metadata = blockState.getBlock().getMetadataFromState(blockState);
             this.world.notifyBlockEntityChanged(this.pos, this);
             if (this.getBlock() != Blocks.AIR) {
                 this.world.updateNeighborComparators(this.pos, this.getBlock());
@@ -105,11 +106,11 @@ public abstract class BlockEntity {
     }
 
     @Environment(EnvType.CLIENT)
-    public double squaredDistanceTo(double var1, double var3, double var5) {
-        double var7 = this.pos.getX() + 0.5 - var1;
-        double var9 = this.pos.getY() + 0.5 - var3;
-        double var11 = this.pos.getZ() + 0.5 - var5;
-        return var7 * var7 + var9 * var9 + var11 * var11;
+    public double squaredDistanceTo(double d, double e, double f) {
+        double g = this.pos.getX() + 0.5 - d;
+        double h = this.pos.getY() + 0.5 - e;
+        double i = this.pos.getZ() + 0.5 - f;
+        return g * g + h * h + i * i;
     }
 
     @Environment(EnvType.CLIENT)
@@ -145,7 +146,7 @@ public abstract class BlockEntity {
         this.removed = false;
     }
 
-    public boolean doEvent(int var1, int var2) {
+    public boolean doEvent(int i, int j) {
         return false;
     }
 
@@ -154,24 +155,49 @@ public abstract class BlockEntity {
         this.metadata = -1;
     }
 
-    public void populateCrashReport(CrashReportCategory var1) {
-        var1.add("Name", new BlockEntity__3121119(this));
+    public void populateCrashReport(CrashReportCategory crashReportCategory) {
+        crashReportCategory.add("Name", new Callable<String>() {
+            public String call() throws Exception {
+                return BlockEntity.TYPE_TO_ID.get(BlockEntity.this.getClass()) + " // " + BlockEntity.this.getClass().getCanonicalName();
+            }
+        });
         if (this.world != null) {
-            CrashReportCategory.addBlockDetails(var1, this.pos, this.getBlock(), this.getBlockMetadata());
-            var1.add("Actual block type", new BlockEntity__9280240(this));
-            var1.add("Actual block data value", new BlockEntity__6805889(this));
+            CrashReportCategory.addBlockDetails(crashReportCategory, this.pos, this.getBlock(), this.getBlockMetadata());
+            crashReportCategory.add("Actual block type", new Callable<String>() {
+                public String call() throws Exception {
+                    int i = Block.getId(BlockEntity.this.world.getBlockState(BlockEntity.this.pos).getBlock());
+
+                    try {
+                        return String.format("ID #%d (%s // %s)", i, Block.byId(i).getTranslationKey(), Block.byId(i).getClass().getCanonicalName());
+                    } catch (Throwable throwable) {
+                        return "ID #" + i;
+                    }
+                }
+            });
+            crashReportCategory.add("Actual block data value", new Callable<String>() {
+                public String call() throws Exception {
+                    BlockState blockState = BlockEntity.this.world.getBlockState(BlockEntity.this.pos);
+                    int i = blockState.getBlock().getMetadataFromState(blockState);
+                    if (i < 0) {
+                        return "Unknown? (Got " + i + ")";
+                    }
+
+                    String string = String.format("%4s", Integer.toBinaryString(i)).replace(" ", "0");
+                    return String.format("%1$d / 0x%1$X / 0b%2$s", i, string);
+                }
+            });
         }
     }
 
-    public void setPos(BlockPos var1) {
-        this.pos = var1;
+    public void setPos(BlockPos blockPos) {
+        this.pos = blockPos;
     }
 
     static {
         register(FurnaceBlockEntity.class, "Furnace");
         register(ChestBlockEntity.class, "Chest");
         register(EnderChestBlockEntity.class, "EnderChest");
-        register(JukeboxBlock__JukeboxBlockEntity.class, "RecordPlayer");
+        register(JukeboxBlock.JukeboxBlockEntity.class, "RecordPlayer");
         register(DispenserBlockEntity.class, "Trap");
         register(DropperBlockEntity.class, "Dropper");
         register(SignBlockEntity.class, "Sign");

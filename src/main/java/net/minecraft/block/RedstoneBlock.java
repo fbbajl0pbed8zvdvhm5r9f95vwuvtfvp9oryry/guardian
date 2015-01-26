@@ -8,8 +8,8 @@ import net.minecraft.util.math.Direction;
 import net.minecraft.world.WorldView;
 
 public class RedstoneBlock extends Block {
-    public RedstoneBlock(Material var1, MapColor var2) {
-        super(var1, var2);
+    public RedstoneBlock(Material material, MapColor mapColor) {
+        super(material, mapColor);
     }
 
     @Override
@@ -18,7 +18,7 @@ public class RedstoneBlock extends Block {
     }
 
     @Override
-    public int getSignal(WorldView var1, BlockPos var2, BlockState var3, Direction var4) {
+    public int getSignal(WorldView worldView, BlockPos blockPos, BlockState blockState, Direction direction) {
         return 15;
     }
 }

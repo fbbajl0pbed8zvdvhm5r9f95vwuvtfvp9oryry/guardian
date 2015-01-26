@@ -7,21 +7,21 @@ import net.minecraft.entity.Entity;
 import net.minecraft.resource.Identifier;
 
 @Environment(EnvType.CLIENT)
-public class DefaultRenderer extends EntityRenderer {
-    public DefaultRenderer(EntityRenderDispatcher var1) {
-        super(var1);
+public class DefaultRenderer extends EntityRenderer<Entity> {
+    public DefaultRenderer(EntityRenderDispatcher entityRenderDispatcher) {
+        super(entityRenderDispatcher);
     }
 
     @Override
-    public void render(Entity var1, double var2, double var4, double var6, float var8, float var9) {
+    public void render(Entity entity, double d, double e, double f, float g, float h) {
         GlStateManager.pushMatrix();
-        renderShape(var1.getShape(), var2 - var1.prevX, var4 - var1.prevY, var6 - var1.prevZ);
+        renderShape(entity.getShape(), d - entity.prevX, e - entity.prevY, f - entity.prevZ);
         GlStateManager.popMatrix();
-        super.render(var1, var2, var4, var6, var8, var9);
+        super.render(entity, d, e, f, g, h);
     }
 
     @Override
-    protected Identifier getTextureLocation(Entity var1) {
+    protected Identifier getTextureLocation(Entity entity) {
         return null;
     }
 }

@@ -3,6 +3,8 @@ package net.minecraft.server.dedicated.gui;
 import java.awt.Color;
 import java.awt.Dimension;
 import java.awt.Graphics;
+import java.awt.event.ActionEvent;
+import java.awt.event.ActionListener;
 import java.text.DecimalFormat;
 import javax.swing.JComponent;
 import javax.swing.Timer;
@@ -18,54 +20,55 @@ public class PlayerStatsGui extends JComponent {
     private String[] lines = new String[11];
     private final MinecraftServer server;
 
-    public PlayerStatsGui(MinecraftServer var1) {
-        this.server = var1;
+    public PlayerStatsGui(MinecraftServer minecraftServer) {
+        this.server = minecraftServer;
         this.setPreferredSize(new Dimension(456, 246));
         this.setMinimumSize(new Dimension(456, 246));
         this.setMaximumSize(new Dimension(456, 246));
-        new Timer(500, new PlayerStatsGui__4702006(this)).start();
+        new Timer(500, new ActionListener() {
+            @Override
+            public void actionPerformed(ActionEvent actionEvent) {
+                PlayerStatsGui.this.update();
+            }
+        }).start();
         this.setBackground(Color.BLACK);
     }
 
     private void update() {
-        long var1 = Runtime.getRuntime().totalMemory() - Runtime.getRuntime().freeMemory();
+        long l = Runtime.getRuntime().totalMemory() - Runtime.getRuntime().freeMemory();
         System.gc();
-        this.lines[0] = "Memory use: "
-            + var1 / 1024L / 1024L
-            + " mb ("
-            + Runtime.getRuntime().freeMemory() * 100L / Runtime.getRuntime().maxMemory()
-            + "% free)";
+        this.lines[0] = "Memory use: " + l / 1024L / 1024L + " mb (" + Runtime.getRuntime().freeMemory() * 100L / Runtime.getRuntime().maxMemory() + "% free)";
         this.lines[1] = "Avg tick: " + AVG_TICK_FORMAT.format(this.average(this.server.averageTickTimes) * 1.0E-6) + " ms";
         this.repaint();
     }
 
-    private double average(long[] var1) {
-        long var2 = 0L;
+    private double average(long[] ls) {
+        long l = 0L;
 
-        for (int var4 = 0; var4 < var1.length; var4++) {
-            var2 += var1[var4];
+        for (int i = 0; i < ls.length; i++) {
+            l += ls[i];
         }
 
-        return (double)var2 / var1.length;
+        return (double)l / ls.length;
     }
 
     @Override
-    public void paint(Graphics var1) {
-        var1.setColor(new Color(16777215));
-        var1.fillRect(0, 0, 456, 246);
+    public void paint(Graphics graphics) {
+        graphics.setColor(new Color(16777215));
+        graphics.fillRect(0, 0, 456, 246);
 
-        for (int var2 = 0; var2 < 256; var2++) {
-            int var3 = this.memoryUsePercentage[var2 + this.memoryUsage & 0xFF];
-            var1.setColor(new Color(var3 + 28 << 16));
-            var1.fillRect(var2, 100 - var3, 1, var3);
+        for (int i = 0; i < 256; i++) {
+            int j = this.memoryUsePercentage[i + this.memoryUsage & 0xFF];
+            graphics.setColor(new Color(j + 28 << 16));
+            graphics.fillRect(i, 100 - j, 1, j);
         }
 
-        var1.setColor(Color.BLACK);
+        graphics.setColor(Color.BLACK);
 
-        for (int var4 = 0; var4 < this.lines.length; var4++) {
-            String var5 = this.lines[var4];
-            if (var5 != null) {
-                var1.drawString(var5, 32, 116 + var4 * 16);
+        for (int k = 0; k < this.lines.length; k++) {
+            String string = this.lines[k];
+            if (string != null) {
+                graphics.drawString(string, 32, 116 + k * 16);
             }
         }
     }

@@ -7,11 +7,19 @@ import java.util.List;
 import net.fabricmc.api.EnvType;
 import net.fabricmc.api.Environment;
 import net.minecraft.block.Blocks;
-import net.minecraft.block.TallPlantBlock__Type;
+import net.minecraft.block.TallPlantBlock;
+import net.minecraft.client.gui.GuiElement;
 import net.minecraft.client.gui.widget.ButtonWidget;
+import net.minecraft.client.gui.widget.ListWidget;
 import net.minecraft.client.gui.widget.TextFieldWidget;
+import net.minecraft.client.render.platform.GlStateManager;
+import net.minecraft.client.render.platform.Lighting;
+import net.minecraft.client.render.vertex.BufferBuilder;
+import net.minecraft.client.render.vertex.DefaultVertexFormat;
+import net.minecraft.client.render.vertex.Tesselator;
 import net.minecraft.client.resource.language.I18n;
 import net.minecraft.item.Item;
+import net.minecraft.item.ItemStack;
 import net.minecraft.item.Items;
 import net.minecraft.world.biome.Biome;
 import net.minecraft.world.gen.chunk.FlatWorldGeneratorSettings;
@@ -20,17 +28,17 @@ import org.lwjgl.input.Keyboard;
 
 @Environment(EnvType.CLIENT)
 public class PresetsScreen extends Screen {
-    private static final List PRESETS = Lists.newArrayList();
+    private static final List<PresetsScreen.FlatWorldPreset> PRESETS = Lists.newArrayList();
     private final CustomizeFlatWorldScreen parent;
     private String titleText;
     private String shareText;
     private String listText;
-    private PresetsScreen__PresetsListWidget listWidget;
+    private PresetsScreen.PresetsListWidget listWidget;
     private ButtonWidget selectButton;
     private TextFieldWidget customPresetField;
 
-    public PresetsScreen(CustomizeFlatWorldScreen var1) {
-        this.parent = var1;
+    public PresetsScreen(CustomizeFlatWorldScreen customizeFlatWorldScreen) {
+        this.parent = customizeFlatWorldScreen;
     }
 
     @Override
@@ -41,7 +49,7 @@ public class PresetsScreen extends Screen {
         this.shareText = I18n.translate("createWorld.customize.presets.share");
         this.listText = I18n.translate("createWorld.customize.presets.list");
         this.customPresetField = new TextFieldWidget(2, this.textRenderer, 50, 40, this.width - 100, 20);
-        this.listWidget = new PresetsScreen__PresetsListWidget(this);
+        this.listWidget = new PresetsScreen.PresetsListWidget();
         this.customPresetField.setMaxLength(1230);
         this.customPresetField.setText(this.parent.getGeneratorOptions());
         this.buttons
@@ -64,37 +72,37 @@ public class PresetsScreen extends Screen {
     }
 
     @Override
-    protected void mouseClicked(int var1, int var2, int var3) {
-        this.customPresetField.mouseClicked(var1, var2, var3);
-        super.mouseClicked(var1, var2, var3);
+    protected void mouseClicked(int i, int j, int k) {
+        this.customPresetField.mouseClicked(i, j, k);
+        super.mouseClicked(i, j, k);
     }
 
     @Override
-    protected void keyPressed(char var1, int var2) {
-        if (!this.customPresetField.keyPressed(var1, var2)) {
-            super.keyPressed(var1, var2);
+    protected void keyPressed(char c, int i) {
+        if (!this.customPresetField.keyPressed(c, i)) {
+            super.keyPressed(c, i);
         }
     }
 
     @Override
-    protected void buttonClicked(ButtonWidget var1) {
-        if (var1.id == 0 && this.isPresetSelected()) {
+    protected void buttonClicked(ButtonWidget buttonWidget) {
+        if (buttonWidget.id == 0 && this.isPresetSelected()) {
             this.parent.setGeneratorOptions(this.customPresetField.getText());
             this.minecraft.openScreen(this.parent);
-        } else if (var1.id == 1) {
+        } else if (buttonWidget.id == 1) {
             this.minecraft.openScreen(this.parent);
         }
     }
 
     @Override
-    public void render(int var1, int var2, float var3) {
+    public void render(int i, int j, float f) {
         this.renderBackground();
-        this.listWidget.render(var1, var2, var3);
+        this.listWidget.render(i, j, f);
         this.drawCenteredString(this.textRenderer, this.titleText, this.width / 2, 8, 16777215);
         this.drawString(this.textRenderer, this.shareText, 50, 30, 10526880);
         this.drawString(this.textRenderer, this.listText, 50, 70, 10526880);
         this.customPresetField.render();
-        super.render(var1, var2, var3);
+        super.render(i, j, f);
     }
 
     @Override
@@ -104,38 +112,38 @@ public class PresetsScreen extends Screen {
     }
 
     public void activateSelectButtonIfPresetSelected() {
-        boolean var1 = this.isPresetSelected();
-        this.selectButton.active = var1;
+        boolean bl = this.isPresetSelected();
+        this.selectButton.active = bl;
     }
 
     private boolean isPresetSelected() {
         return this.listWidget.selectedEntryIndex > -1 && this.listWidget.selectedEntryIndex < PRESETS.size() || this.customPresetField.getText().length() > 1;
     }
 
-    private static void addRedstonePreset(String var0, Item var1, Biome var2, FlatWorldLayer... var3) {
-        addFlatWorldPreset(var0, var1, 0, var2, null, var3);
+    private static void addRedstonePreset(String string, Item item, Biome biome, FlatWorldLayer... flatWorldLayers) {
+        addFlatWorldPreset(string, item, 0, biome, null, flatWorldLayers);
     }
 
-    private static void addFlatWorldPreset(String var0, Item var1, Biome var2, List var3, FlatWorldLayer... var4) {
-        addFlatWorldPreset(var0, var1, 0, var2, var3, var4);
+    private static void addFlatWorldPreset(String string, Item item, Biome biome, List<String> list, FlatWorldLayer... flatWorldLayers) {
+        addFlatWorldPreset(string, item, 0, biome, list, flatWorldLayers);
     }
 
-    private static void addFlatWorldPreset(String var0, Item var1, int var2, Biome var3, List var4, FlatWorldLayer... var5) {
-        FlatWorldGeneratorSettings var6 = new FlatWorldGeneratorSettings();
+    private static void addFlatWorldPreset(String string, Item item, int i, Biome biome, List<String> list, FlatWorldLayer... flatWorldLayers) {
+        FlatWorldGeneratorSettings flatWorldGeneratorSettings = new FlatWorldGeneratorSettings();
 
-        for (int var7 = var5.length - 1; var7 >= 0; var7--) {
-            var6.getLayers().add(var5[var7]);
+        for (int j = flatWorldLayers.length - 1; j >= 0; j--) {
+            flatWorldGeneratorSettings.getLayers().add(flatWorldLayers[j]);
         }
 
-        var6.setBiome(var3.id);
-        var6.processLayers();
-        if (var4 != null) {
-            for (String var8 : var4) {
-                var6.getFeatures().put(var8, Maps.newHashMap());
+        flatWorldGeneratorSettings.setBiome(biome.id);
+        flatWorldGeneratorSettings.processLayers();
+        if (list != null) {
+            for (String string2 : list) {
+                flatWorldGeneratorSettings.getFeatures().put(string2, Maps.newHashMap());
             }
         }
 
-        PRESETS.add(new PresetsScreen__FlatWorldPreset(var1, var2, var0, var6.toString()));
+        PRESETS.add(new PresetsScreen.FlatWorldPreset(item, i, string, flatWorldGeneratorSettings.toString()));
     }
 
     static {
@@ -172,7 +180,7 @@ public class PresetsScreen extends Screen {
         addFlatWorldPreset(
             "Overworld",
             Item.byBlock(Blocks.TALLGRASS),
-            TallPlantBlock__Type.GRASS.getId(),
+            TallPlantBlock.Type.GRASS.getId(),
             Biome.PLAINS,
             Arrays.asList("village", "biome_1", "decoration", "stronghold", "mineshaft", "dungeon", "lake", "lava_lake"),
             new FlatWorldLayer(1, Blocks.GRASS),
@@ -218,6 +226,88 @@ public class PresetsScreen extends Screen {
             new FlatWorldLayer(3, Blocks.STONE),
             new FlatWorldLayer(1, Blocks.BEDROCK)
         );
+    }
+
+    @Environment(EnvType.CLIENT)
+    static class FlatWorldPreset {
+        public Item presetItem;
+        public int presetItemMetadata;
+        public String presetName;
+        public String presetLayers;
+
+        public FlatWorldPreset(Item item, int i, String string, String string2) {
+            this.presetItem = item;
+            this.presetItemMetadata = i;
+            this.presetName = string;
+            this.presetLayers = string2;
+        }
+    }
+
+    @Environment(EnvType.CLIENT)
+    class PresetsListWidget extends ListWidget {
+        public int selectedEntryIndex = -1;
+
+        public PresetsListWidget() {
+            super(PresetsScreen.this.minecraft, PresetsScreen.this.width, PresetsScreen.this.height, 80, PresetsScreen.this.height - 37, 24);
+        }
+
+        private void renderEntry(int i, int j, Item item, int k) {
+            this.render(i + 1, j + 1);
+            GlStateManager.enableRescaleNormal();
+            Lighting.turnOnGui();
+            PresetsScreen.this.itemRenderer.renderGuiItemModel(new ItemStack(item, 1, k), i + 2, j + 2);
+            Lighting.turnOff();
+            GlStateManager.disableRescaleNormal();
+        }
+
+        private void render(int i, int j) {
+            this.render(i, j, 0, 0);
+        }
+
+        private void render(int i, int j, int k, int l) {
+            GlStateManager.color4f(1.0F, 1.0F, 1.0F, 1.0F);
+            this.minecraft.getTextureManager().bind(GuiElement.STATS_ICONS_LOCATION);
+            float f = 0.0078125F;
+            float g = 0.0078125F;
+            int m = 18;
+            int n = 18;
+            Tesselator tesselator = Tesselator.getInstance();
+            BufferBuilder bufferBuilder = tesselator.getBuffer();
+            bufferBuilder.begin(7, DefaultVertexFormat.POSITION_TEX);
+            bufferBuilder.vertex(i + 0, j + 18, PresetsScreen.this.drawOffset).texture((k + 0) * 0.0078125F, (l + 18) * 0.0078125F).nextVertex();
+            bufferBuilder.vertex(i + 18, j + 18, PresetsScreen.this.drawOffset).texture((k + 18) * 0.0078125F, (l + 18) * 0.0078125F).nextVertex();
+            bufferBuilder.vertex(i + 18, j + 0, PresetsScreen.this.drawOffset).texture((k + 18) * 0.0078125F, (l + 0) * 0.0078125F).nextVertex();
+            bufferBuilder.vertex(i + 0, j + 0, PresetsScreen.this.drawOffset).texture((k + 0) * 0.0078125F, (l + 0) * 0.0078125F).nextVertex();
+            tesselator.end();
+        }
+
+        @Override
+        protected int size() {
+            return PresetsScreen.PRESETS.size();
+        }
+
+        @Override
+        protected void entryClicked(int i, boolean bl, int j, int k) {
+            this.selectedEntryIndex = i;
+            PresetsScreen.this.activateSelectButtonIfPresetSelected();
+            PresetsScreen.this.customPresetField.setText(PresetsScreen.PRESETS.get(PresetsScreen.this.listWidget.selectedEntryIndex).presetLayers);
+        }
+
+        @Override
+        protected boolean isEntrySelected(int i) {
+            return i == this.selectedEntryIndex;
+        }
+
+        @Override
+        protected void renderBackground() {
+        }
+
+        @Override
+        protected void renderEntry(int i, int j, int k, int l, int m, int n) {
+            PresetsScreen.FlatWorldPreset flatWorldPreset = PresetsScreen.PRESETS.get(i);
+            this.renderEntry(j, k, flatWorldPreset.presetItem, flatWorldPreset.presetItemMetadata);
+            PresetsScreen.this.textRenderer.draw(flatWorldPreset.presetName, j + 18 + 5, k + 6, 16777215);
+        }
     }
 }
 

@@ -4,6 +4,7 @@ import com.google.common.collect.Maps;
 import java.util.List;
 import java.util.Map;
 import java.util.Random;
+import java.util.concurrent.Callable;
 import net.minecraft.nbt.NbtCompound;
 import net.minecraft.nbt.NbtElement;
 import net.minecraft.util.crash.CrashException;
@@ -18,63 +19,75 @@ import net.minecraft.world.gen.feature.SavedFeatureData;
 
 public abstract class StructureFeature extends Generator {
     private SavedFeatureData savedData;
-    protected Map structures = Maps.newHashMap();
+    protected Map<Long, StructureStart> structures = Maps.newHashMap();
 
     public abstract String getName();
 
     @Override
-    protected final void place(World var1, int var2, int var3, int var4, int var5, BlockStateStorage var6) {
-        this.loadSavedData(var1);
-        if (!this.structures.containsKey(ChunkPos.toLong(var2, var3))) {
+    protected final void place(World world, final int i, final int j, int k, int l, BlockStateStorage blockStateStorage) {
+        this.loadSavedData(world);
+        if (!this.structures.containsKey(ChunkPos.toLong(i, j))) {
             this.random.nextInt();
 
             try {
-                if (this.isFeatureChunk(var2, var3)) {
-                    StructureStart var7 = this.createStructure(var2, var3);
-                    this.structures.put(ChunkPos.toLong(var2, var3), var7);
-                    this.saveStructure(var2, var3, var7);
+                if (this.isFeatureChunk(i, j)) {
+                    StructureStart structureStart = this.createStructure(i, j);
+                    this.structures.put(ChunkPos.toLong(i, j), structureStart);
+                    this.saveStructure(i, j, structureStart);
                 }
-            } catch (Throwable var10) {
-                CrashReport var8 = CrashReport.of(var10, "Exception preparing structure feature");
-                CrashReportCategory var9 = var8.addCategory("Feature being prepared");
-                var9.add("Is feature chunk", new StructureFeature__9309945(this, var2, var3));
-                var9.add("Chunk location", String.format("%d,%d", var2, var3));
-                var9.add("Chunk pos hash", new StructureFeature__9961123(this, var2, var3));
-                var9.add("Structure type", new StructureFeature__0836412(this));
-                throw new CrashException(var8);
+            } catch (Throwable throwable) {
+                CrashReport crashReport = CrashReport.of(throwable, "Exception preparing structure feature");
+                CrashReportCategory crashReportCategory = crashReport.addCategory("Feature being prepared");
+                crashReportCategory.add("Is feature chunk", new Callable<String>() {
+                    public String call() throws Exception {
+                        return StructureFeature.this.isFeatureChunk(i, j) ? "True" : "False";
+                    }
+                });
+                crashReportCategory.add("Chunk location", String.format("%d,%d", i, j));
+                crashReportCategory.add("Chunk pos hash", new Callable<String>() {
+                    public String call() throws Exception {
+                        return String.valueOf(ChunkPos.toLong(i, j));
+                    }
+                });
+                crashReportCategory.add("Structure type", new Callable<String>() {
+                    public String call() throws Exception {
+                        return StructureFeature.this.getClass().getCanonicalName();
+                    }
+                });
+                throw new CrashException(crashReport);
             }
         }
     }
 
-    public boolean place(World var1, Random var2, ChunkPos var3) {
-        this.loadSavedData(var1);
-        int var4 = (var3.x << 4) + 8;
-        int var5 = (var3.z << 4) + 8;
-        boolean var6 = false;
+    public boolean place(World world, Random random, ChunkPos chunkPos) {
+        this.loadSavedData(world);
+        int i = (chunkPos.x << 4) + 8;
+        int j = (chunkPos.z << 4) + 8;
+        boolean bl = false;
 
-        for (StructureStart var8 : this.structures.values()) {
-            if (var8.isValid() && var8.isValid(var3) && var8.getBounds().intersects(var4, var5, var4 + 15, var5 + 15)) {
-                var8.postProcess(var1, var2, new StructureBox(var4, var5, var4 + 15, var5 + 15));
-                var8.postPlacement(var3);
-                var6 = true;
-                this.saveStructure(var8.getChunkX(), var8.getChunkZ(), var8);
+        for (StructureStart structureStart : this.structures.values()) {
+            if (structureStart.isValid() && structureStart.isValid(chunkPos) && structureStart.getBounds().intersects(i, j, i + 15, j + 15)) {
+                structureStart.postProcess(world, random, new StructureBox(i, j, i + 15, j + 15));
+                structureStart.postPlacement(chunkPos);
+                bl = true;
+                this.saveStructure(structureStart.getChunkX(), structureStart.getChunkZ(), structureStart);
             }
         }
 
-        return var6;
+        return bl;
     }
 
-    public boolean isInside(BlockPos var1) {
+    public boolean isInside(BlockPos blockPos) {
         this.loadSavedData(this.world);
-        return this.findStructure(var1) != null;
+        return this.findStructure(blockPos) != null;
     }
 
-    protected StructureStart findStructure(BlockPos var1) {
-        for (StructureStart var3 : this.structures.values()) {
-            if (var3.isValid() && var3.getBounds().contains(var1)) {
-                for (StructurePiece var5 : var3.getPieces()) {
-                    if (var5.getBounds().contains(var1)) {
-                        return var3;
+    protected StructureStart findStructure(BlockPos blockPos) {
+        for (StructureStart structureStart : this.structures.values()) {
+            if (structureStart.isValid() && structureStart.getBounds().contains(blockPos)) {
+                for (StructurePiece structurePiece : structureStart.getPieces()) {
+                    if (structurePiece.getBounds().contains(blockPos)) {
+                        return structureStart;
                     }
                 }
             }
@@ -83,11 +96,11 @@ public abstract class StructureFeature extends Generator {
         return null;
     }
 
-    public boolean isInsideBounds(World var1, BlockPos var2) {
-        this.loadSavedData(var1);
+    public boolean isInsideBounds(World world, BlockPos blockPos) {
+        this.loadSavedData(world);
 
-        for (StructureStart var4 : this.structures.values()) {
-            if (var4.isValid() && var4.getBounds().contains(var2)) {
+        for (StructureStart structureStart : this.structures.values()) {
+            if (structureStart.isValid() && structureStart.getBounds().contains(blockPos)) {
                 return true;
             }
         }
@@ -95,76 +108,76 @@ public abstract class StructureFeature extends Generator {
         return false;
     }
 
-    public BlockPos findNearestPosition(World var1, BlockPos var2) {
-        this.world = var1;
-        this.loadSavedData(var1);
-        this.random.setSeed(var1.getSeed());
-        long var3 = this.random.nextLong();
-        long var5 = this.random.nextLong();
-        long var7 = (var2.getX() >> 4) * var3;
-        long var9 = (var2.getZ() >> 4) * var5;
-        this.random.setSeed(var7 ^ var9 ^ var1.getSeed());
-        this.place(var1, var2.getX() >> 4, var2.getZ() >> 4, 0, 0, null);
-        double var11 = Double.MAX_VALUE;
-        BlockPos var13 = null;
+    public BlockPos findNearestPosition(World world, BlockPos blockPos) {
+        this.world = world;
+        this.loadSavedData(world);
+        this.random.setSeed(world.getSeed());
+        long l = this.random.nextLong();
+        long m = this.random.nextLong();
+        long n = (blockPos.getX() >> 4) * l;
+        long o = (blockPos.getZ() >> 4) * m;
+        this.random.setSeed(n ^ o ^ world.getSeed());
+        this.place(world, blockPos.getX() >> 4, blockPos.getZ() >> 4, 0, 0, null);
+        double d = Double.MAX_VALUE;
+        BlockPos blockPos2 = null;
 
-        for (StructureStart var15 : this.structures.values()) {
-            if (var15.isValid()) {
-                StructurePiece var16 = (StructurePiece)var15.getPieces().get(0);
-                BlockPos var17 = var16.getCenterPos();
-                double var18 = var17.squaredDistanceTo(var2);
-                if (var18 < var11) {
-                    var11 = var18;
-                    var13 = var17;
+        for (StructureStart structureStart : this.structures.values()) {
+            if (structureStart.isValid()) {
+                StructurePiece structurePiece = structureStart.getPieces().get(0);
+                BlockPos blockPos3 = structurePiece.getCenterPos();
+                double e = blockPos3.squaredDistanceTo(blockPos);
+                if (e < d) {
+                    d = e;
+                    blockPos2 = blockPos3;
                 }
             }
         }
 
-        if (var13 != null) {
-            return var13;
+        if (blockPos2 != null) {
+            return blockPos2;
         }
 
-        List var20 = this.getPotentialPositions();
-        if (var20 != null) {
-            BlockPos var21 = null;
+        List<BlockPos> list = this.getPotentialPositions();
+        if (list != null) {
+            BlockPos blockPos4 = null;
 
-            for (BlockPos var23 : var20) {
-                double var24 = var23.squaredDistanceTo(var2);
-                if (var24 < var11) {
-                    var11 = var24;
-                    var21 = var23;
+            for (BlockPos blockPos5 : list) {
+                double f = blockPos5.squaredDistanceTo(blockPos);
+                if (f < d) {
+                    d = f;
+                    blockPos4 = blockPos5;
                 }
             }
 
-            return var21;
+            return blockPos4;
         } else {
             return null;
         }
     }
 
-    protected List getPotentialPositions() {
+    protected List<BlockPos> getPotentialPositions() {
         return null;
     }
 
-    private void loadSavedData(World var1) {
+    private void loadSavedData(World world) {
         if (this.savedData == null) {
-            this.savedData = (SavedFeatureData)var1.loadSavedData(SavedFeatureData.class, this.getName());
+            this.savedData = (SavedFeatureData)world.loadSavedData(SavedFeatureData.class, this.getName());
             if (this.savedData == null) {
                 this.savedData = new SavedFeatureData(this.getName());
-                var1.setSavedData(this.getName(), this.savedData);
+                world.setSavedData(this.getName(), this.savedData);
             } else {
-                NbtCompound var2 = this.savedData.getFeatures();
+                NbtCompound nbtCompound = this.savedData.getFeatures();
 
-                for (String var4 : var2.getKeys()) {
-                    NbtElement var5 = var2.get(var4);
-                    if (var5.getType() == 10) {
-                        NbtCompound var6 = (NbtCompound)var5;
-                        if (var6.contains("ChunkX") && var6.contains("ChunkZ")) {
-                            int var7 = var6.getInt("ChunkX");
-                            int var8 = var6.getInt("ChunkZ");
-                            StructureStart var9 = StructureRegistry.getStartFromNbt(var6, var1);
-                            if (var9 != null) {
-                                this.structures.put(ChunkPos.toLong(var7, var8), var9);
+                for (String string : nbtCompound.getKeys()) {
+                    NbtElement nbtElement = nbtCompound.get(string);
+                    if (nbtElement.getType() == 10) {
+                        NbtCompound nbtCompound2 = (NbtCompound)nbtElement;
+                        if (nbtCompound2.contains("ChunkX") && nbtCompound2.contains("ChunkZ")) {
+                            int i = nbtCompound2.getInt("ChunkX");
+                            int j = nbtCompound2.getInt("ChunkZ");
+                            StructureStart structureStart = StructureRegistry.getStartFromNbt(nbtCompound2, world);
+                            if (structureStart != null) {
+                                this.structures.put(ChunkPos.toLong(i, j), structureStart);
                             }
                         }
                     }
@@ -173,8 +186,8 @@ public abstract class StructureFeature extends Generator {
         }
     }
 
-    private void saveStructure(int var1, int var2, StructureStart var3) {
-        this.savedData.put(var3.toNbt(var1, var2), var1, var2);
+    private void saveStructure(int i, int j, StructureStart structureStart) {
+        this.savedData.put(structureStart.toNbt(i, j), i, j);
         this.savedData.markDirty();
     }
 

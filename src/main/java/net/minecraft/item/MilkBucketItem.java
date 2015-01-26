@@ -11,33 +11,33 @@ public class MilkBucketItem extends Item {
     }
 
     @Override
-    public ItemStack finishUsing(ItemStack var1, World var2, PlayerEntity var3) {
-        if (!var3.abilities.creativeMode) {
-            var1.size--;
+    public ItemStack finishUsing(ItemStack itemStack, World world, PlayerEntity playerEntity) {
+        if (!playerEntity.abilities.creativeMode) {
+            itemStack.size--;
         }
 
-        if (!var2.isClient) {
-            var3.clearStatusEffects();
+        if (!world.isClient) {
+            playerEntity.clearStatusEffects();
         }
 
-        var3.incrementStat(Stats.ITEMS_USED[Item.getId(this)]);
-        return var1.size <= 0 ? new ItemStack(Items.BUCKET) : var1;
+        playerEntity.incrementStat(Stats.ITEMS_USED[Item.getId(this)]);
+        return itemStack.size <= 0 ? new ItemStack(Items.BUCKET) : itemStack;
     }
 
     @Override
-    public int getUseDuration(ItemStack var1) {
+    public int getUseDuration(ItemStack itemStack) {
         return 32;
     }
 
     @Override
-    public UseAction getUseAction(ItemStack var1) {
+    public UseAction getUseAction(ItemStack itemStack) {
         return UseAction.DRINK;
     }
 
     @Override
-    public ItemStack startUsing(ItemStack var1, World var2, PlayerEntity var3) {
-        var3.setItemInUse(var1, this.getUseDuration(var1));
-        return var1;
+    public ItemStack startUsing(ItemStack itemStack, World world, PlayerEntity playerEntity) {
+        playerEntity.setItemInUse(itemStack, this.getUseDuration(itemStack));
+        return itemStack;
     }
 }
 

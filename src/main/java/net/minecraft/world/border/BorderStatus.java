@@ -10,8 +10,8 @@ public enum BorderStatus {
 
     private final int color;
 
-    BorderStatus(int var3) {
-        this.color = var3;
+    BorderStatus(int i) {
+        this.color = i;
     }
 
     @Environment(EnvType.CLIENT)

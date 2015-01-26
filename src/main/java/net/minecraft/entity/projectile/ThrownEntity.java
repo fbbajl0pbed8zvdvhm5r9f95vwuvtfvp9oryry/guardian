@@ -17,7 +17,6 @@ import net.minecraft.util.math.Box;
 import net.minecraft.util.math.MathHelper;
 import net.minecraft.util.math.Vec3d;
 import net.minecraft.world.HitResult;
-import net.minecraft.world.HitResult__Type;
 import net.minecraft.world.World;
 
 public abstract class ThrownEntity extends Entity implements Dispensable {
@@ -32,8 +31,8 @@ public abstract class ThrownEntity extends Entity implements Dispensable {
     private int ticksInBlock;
     private int ticksInAir;
 
-    public ThrownEntity(World var1) {
-        super(var1);
+    public ThrownEntity(World world) {
+        super(world);
         this.setSize(0.25F, 0.25F);
     }
 
@@ -43,37 +42,37 @@ public abstract class ThrownEntity extends Entity implements Dispensable {
 
     @Environment(EnvType.CLIENT)
     @Override
-    public boolean shouldRender(double var1) {
-        double var3 = this.getShape().getAverageSideLength() * 4.0;
-        if (Double.isNaN(var3)) {
-            var3 = 4.0;
+    public boolean shouldRender(double d) {
+        double e = this.getShape().getAverageSideLength() * 4.0;
+        if (Double.isNaN(e)) {
+            e = 4.0;
         }
 
-        var3 *= 64.0;
-        return var1 < var3 * var3;
+        e *= 64.0;
+        return d < e * e;
     }
 
-    public ThrownEntity(World var1, LivingEntity var2) {
-        super(var1);
-        this.thrower = var2;
+    public ThrownEntity(World world, LivingEntity livingEntity) {
+        super(world);
+        this.thrower = livingEntity;
         this.setSize(0.25F, 0.25F);
-        this.setPositionAndAngles(var2.x, var2.y + var2.getEyeHeight(), var2.z, var2.yaw, var2.pitch);
+        this.setPositionAndAngles(livingEntity.x, livingEntity.y + livingEntity.getEyeHeight(), livingEntity.z, livingEntity.yaw, livingEntity.pitch);
         this.x = this.x - MathHelper.cos(this.yaw / 180.0F * (float) Math.PI) * 0.16F;
         this.y -= 0.1F;
         this.z = this.z - MathHelper.sin(this.yaw / 180.0F * (float) Math.PI) * 0.16F;
         this.setPosition(this.x, this.y, this.z);
-        float var3 = 0.4F;
-        this.velocityX = -MathHelper.sin(this.yaw / 180.0F * (float) Math.PI) * MathHelper.cos(this.pitch / 180.0F * (float) Math.PI) * var3;
-        this.velocityZ = MathHelper.cos(this.yaw / 180.0F * (float) Math.PI) * MathHelper.cos(this.pitch / 180.0F * (float) Math.PI) * var3;
-        this.velocityY = -MathHelper.sin((this.pitch + this.getStartPitchOffset()) / 180.0F * (float) Math.PI) * var3;
+        float f = 0.4F;
+        this.velocityX = -MathHelper.sin(this.yaw / 180.0F * (float) Math.PI) * MathHelper.cos(this.pitch / 180.0F * (float) Math.PI) * f;
+        this.velocityZ = MathHelper.cos(this.yaw / 180.0F * (float) Math.PI) * MathHelper.cos(this.pitch / 180.0F * (float) Math.PI) * f;
+        this.velocityY = -MathHelper.sin((this.pitch + this.getStartPitchOffset()) / 180.0F * (float) Math.PI) * f;
         this.dispense(this.velocityX, this.velocityY, this.velocityZ, this.getPower(), 1.0F);
     }
 
-    public ThrownEntity(World var1, double var2, double var4, double var6) {
-        super(var1);
+    public ThrownEntity(World world, double d, double e, double f) {
+        super(world);
         this.ticksInBlock = 0;
         this.setSize(0.25F, 0.25F);
-        this.setPosition(var2, var4, var6);
+        this.setPosition(d, e, f);
     }
 
     protected float getPower() {
@@ -85,23 +84,23 @@ public abstract class ThrownEntity extends Entity implements Dispensable {
     }
 
     @Override
-    public void dispense(double var1, double var3, double var5, float var7, float var8) {
-        float var9 = MathHelper.sqrt(var1 * var1 + var3 * var3 + var5 * var5);
-        var1 /= var9;
-        var3 /= var9;
-        var5 /= var9;
-        var1 += this.random.nextGaussian() * 0.0075F * var8;
-        var3 += this.random.nextGaussian() * 0.0075F * var8;
-        var5 += this.random.nextGaussian() * 0.0075F * var8;
-        var1 *= var7;
-        var3 *= var7;
-        var5 *= var7;
-        this.velocityX = var1;
-        this.velocityY = var3;
-        this.velocityZ = var5;
-        float var10 = MathHelper.sqrt(var1 * var1 + var5 * var5);
-        this.lastYaw = this.yaw = (float)(MathHelper.fastAtan2(var1, var5) * 180.0 / (float) Math.PI);
-        this.lastPitch = this.pitch = (float)(MathHelper.fastAtan2(var3, var10) * 180.0 / (float) Math.PI);
+    public void dispense(double d, double e, double f, float g, float h) {
+        float i = MathHelper.sqrt(d * d + e * e + f * f);
+        d /= i;
+        e /= i;
+        f /= i;
+        d += this.random.nextGaussian() * 0.0075F * h;
+        e += this.random.nextGaussian() * 0.0075F * h;
+        f += this.random.nextGaussian() * 0.0075F * h;
+        d *= g;
+        e *= g;
+        f *= g;
+        this.velocityX = d;
+        this.velocityY = e;
+        this.velocityZ = f;
+        float j = MathHelper.sqrt(d * d + f * f);
+        this.lastYaw = this.yaw = (float)(MathHelper.fastAtan2(d, f) * 180.0 / (float) Math.PI);
+        this.lastPitch = this.pitch = (float)(MathHelper.fastAtan2(e, j) * 180.0 / (float) Math.PI);
         this.ticksInBlock = 0;
     }
 
@@ -135,56 +134,56 @@ public abstract class ThrownEntity extends Entity implements Dispensable {
             this.ticksInAir++;
         }
 
-        Vec3d var1 = new Vec3d(this.x, this.y, this.z);
-        Vec3d var2 = new Vec3d(this.x + this.velocityX, this.y + this.velocityY, this.z + this.velocityZ);
-        HitResult var3 = this.world.rayTrace(var1, var2);
-        var1 = new Vec3d(this.x, this.y, this.z);
-        var2 = new Vec3d(this.x + this.velocityX, this.y + this.velocityY, this.z + this.velocityZ);
-        if (var3 != null) {
-            var2 = new Vec3d(var3.facePos.x, var3.facePos.y, var3.facePos.z);
+        Vec3d vec3d = new Vec3d(this.x, this.y, this.z);
+        Vec3d vec3d2 = new Vec3d(this.x + this.velocityX, this.y + this.velocityY, this.z + this.velocityZ);
+        HitResult hitResult = this.world.rayTrace(vec3d, vec3d2);
+        vec3d = new Vec3d(this.x, this.y, this.z);
+        vec3d2 = new Vec3d(this.x + this.velocityX, this.y + this.velocityY, this.z + this.velocityZ);
+        if (hitResult != null) {
+            vec3d2 = new Vec3d(hitResult.facePos.x, hitResult.facePos.y, hitResult.facePos.z);
         }
 
         if (!this.world.isClient) {
-            Entity var4 = null;
-            List var5 = this.world.getEntities(this, this.getShape().expanded(this.velocityX, this.velocityY, this.velocityZ).grown(1.0, 1.0, 1.0));
-            double var6 = 0.0;
-            LivingEntity var8 = this.getThrower();
+            Entity entity = null;
+            List<Entity> list = this.world.getEntities(this, this.getShape().expanded(this.velocityX, this.velocityY, this.velocityZ).grown(1.0, 1.0, 1.0));
+            double d = 0.0;
+            LivingEntity livingEntity = this.getThrower();
 
-            for (int var9 = 0; var9 < var5.size(); var9++) {
-                Entity var10 = (Entity)var5.get(var9);
-                if (var10.hasCollision() && (var10 != var8 || this.ticksInAir >= 5)) {
-                    float var11 = 0.3F;
-                    Box var12 = var10.getShape().grown(var11, var11, var11);
-                    HitResult var13 = var12.clip(var1, var2);
-                    if (var13 != null) {
-                        double var14 = var1.squaredDistanceTo(var13.facePos);
-                        if (var14 < var6 || var6 == 0.0) {
-                            var4 = var10;
-                            var6 = var14;
+            for (int i = 0; i < list.size(); i++) {
+                Entity entity2 = list.get(i);
+                if (entity2.hasCollision() && (entity2 != livingEntity || this.ticksInAir >= 5)) {
+                    float f = 0.3F;
+                    Box box = entity2.getShape().grown(f, f, f);
+                    HitResult hitResult2 = box.clip(vec3d, vec3d2);
+                    if (hitResult2 != null) {
+                        double e = vec3d.squaredDistanceTo(hitResult2.facePos);
+                        if (e < d || d == 0.0) {
+                            entity = entity2;
+                            d = e;
                         }
                     }
                 }
             }
 
-            if (var4 != null) {
-                var3 = new HitResult(var4);
+            if (entity != null) {
+                hitResult = new HitResult(entity);
             }
         }
 
-        if (var3 != null) {
-            if (var3.type == HitResult__Type.BLOCK && this.world.getBlockState(var3.getPos()).getBlock() == Blocks.NETHER_PORTAL) {
-                this.onPortalCollision(var3.getPos());
+        if (hitResult != null) {
+            if (hitResult.type == HitResult.Type.BLOCK && this.world.getBlockState(hitResult.getPos()).getBlock() == Blocks.NETHER_PORTAL) {
+                this.onPortalCollision(hitResult.getPos());
             } else {
-                this.onCollision(var3);
+                this.onCollision(hitResult);
             }
         }
 
         this.x = this.x + this.velocityX;
         this.y = this.y + this.velocityY;
         this.z = this.z + this.velocityZ;
-        float var18 = MathHelper.sqrt(this.velocityX * this.velocityX + this.velocityZ * this.velocityZ);
+        float g = MathHelper.sqrt(this.velocityX * this.velocityX + this.velocityZ * this.velocityZ);
         this.yaw = (float)(MathHelper.fastAtan2(this.velocityX, this.velocityZ) * 180.0 / (float) Math.PI);
-        this.pitch = (float)(MathHelper.fastAtan2(this.velocityY, var18) * 180.0 / (float) Math.PI);
+        this.pitch = (float)(MathHelper.fastAtan2(this.velocityY, g) * 180.0 / (float) Math.PI);
 
         while (this.pitch - this.lastPitch < -180.0F) {
             this.lastPitch -= 360.0F;
@@ -204,43 +203,43 @@ public abstract class ThrownEntity extends Entity implements Dispensable {
 
         this.pitch = this.lastPitch + (this.pitch - this.lastPitch) * 0.2F;
         this.yaw = this.lastYaw + (this.yaw - this.lastYaw) * 0.2F;
-        float var19 = 0.99F;
-        float var20 = this.getGravity();
+        float h = 0.99F;
+        float j = this.getGravity();
         if (this.isInWater()) {
-            for (int var7 = 0; var7 < 4; var7++) {
-                float var21 = 0.25F;
+            for (int k = 0; k < 4; k++) {
+                float l = 0.25F;
                 this.world
                     .addParticle(
                         ParticleType.WATER_BUBBLE,
-                        this.x - this.velocityX * var21,
-                        this.y - this.velocityY * var21,
-                        this.z - this.velocityZ * var21,
+                        this.x - this.velocityX * l,
+                        this.y - this.velocityY * l,
+                        this.z - this.velocityZ * l,
                         this.velocityX,
                         this.velocityY,
                         this.velocityZ
                     );
             }
 
-            var19 = 0.8F;
+            h = 0.8F;
         }
 
-        this.velocityX *= var19;
-        this.velocityY *= var19;
-        this.velocityZ *= var19;
-        this.velocityY -= var20;
+        this.velocityX *= h;
+        this.velocityY *= h;
+        this.velocityZ *= h;
+        this.velocityY -= j;
         this.setPosition(this.x, this.y, this.z);
     }
 
     @Environment(EnvType.CLIENT)
     @Override
-    public void lerpVelocity(double var1, double var3, double var5) {
-        this.velocityX = var1;
-        this.velocityY = var3;
-        this.velocityZ = var5;
+    public void lerpVelocity(double d, double e, double f) {
+        this.velocityX = d;
+        this.velocityY = e;
+        this.velocityZ = f;
         if (this.lastPitch == 0.0F && this.lastYaw == 0.0F) {
-            float var7 = MathHelper.sqrt(var1 * var1 + var5 * var5);
-            this.lastYaw = this.yaw = (float)(MathHelper.fastAtan2(var1, var5) * 180.0 / (float) Math.PI);
-            this.lastPitch = this.pitch = (float)(MathHelper.fastAtan2(var3, var7) * 180.0 / (float) Math.PI);
+            float g = MathHelper.sqrt(d * d + f * f);
+            this.lastYaw = this.yaw = (float)(MathHelper.fastAtan2(d, f) * 180.0 / (float) Math.PI);
+            this.lastPitch = this.pitch = (float)(MathHelper.fastAtan2(e, g) * 180.0 / (float) Math.PI);
         }
     }
 
@@ -251,38 +250,40 @@ public abstract class ThrownEntity extends Entity implements Dispensable {
     protected abstract void onCollision(HitResult hitResult);
 
     @Override
-    public void writeCustomNbt(NbtCompound var1) {
-        var1.putShort("xTile", (short)this.blockX);
-        var1.putShort("yTile", (short)this.blockY);
-        var1.putShort("zTile", (short)this.blockZ);
-        Identifier var2 = (Identifier)Block.REGISTRY.getKey(this.inBlock);
-        var1.putString("inTile", var2 == null ? "" : var2.toString());
-        var1.putByte("shake", (byte)this.shake);
-        var1.putByte("inGround", (byte)(this.inGround ? 1 : 0));
+    public void writeCustomNbt(NbtCompound nbtCompound) {
+        nbtCompound.putShort("xTile", (short)this.blockX);
+        nbtCompound.putShort("yTile", (short)this.blockY);
+        nbtCompound.putShort("zTile", (short)this.blockZ);
+        Identifier identifier = Block.REGISTRY.getKey(this.inBlock);
+        nbtCompound.putString("inTile", identifier == null ? "" : identifier.toString());
+        nbtCompound.putByte("shake", (byte)this.shake);
+        nbtCompound.putByte("inGround", (byte)(this.inGround ? 1 : 0));
         if ((this.throwerName == null || this.throwerName.length() == 0) && this.thrower instanceof PlayerEntity) {
             this.throwerName = this.thrower.getName();
         }
 
-        var1.putString("ownerName", this.throwerName == null ? "" : this.throwerName);
+        nbtCompound.putString("ownerName", this.throwerName == null ? "" : this.throwerName);
     }
 
     @Override
-    public void readCustomNbt(NbtCompound var1) {
-        this.blockX = var1.getShort("xTile");
-        this.blockY = var1.getShort("yTile");
-        this.blockZ = var1.getShort("zTile");
-        if (var1.contains("inTile", 8)) {
-            this.inBlock = Block.byKey(var1.getString("inTile"));
+    public void readCustomNbt(NbtCompound nbtCompound) {
+        this.blockX = nbtCompound.getShort("xTile");
+        this.blockY = nbtCompound.getShort("yTile");
+        this.blockZ = nbtCompound.getShort("zTile");
+        if (nbtCompound.contains("inTile", 8)) {
+            this.inBlock = Block.byKey(nbtCompound.getString("inTile"));
         } else {
-            this.inBlock = Block.byId(var1.getByte("inTile") & 255);
+            this.inBlock = Block.byId(nbtCompound.getByte("inTile") & 255);
         }
 
-        this.shake = var1.getByte("shake") & 255;
-        this.inGround = var1.getByte("inGround") == 1;
-        this.throwerName = var1.getString("ownerName");
+        this.shake = nbtCompound.getByte("shake") & 255;
+        this.inGround = nbtCompound.getByte("inGround") == 1;
+        this.throwerName = nbtCompound.getString("ownerName");
         if (this.throwerName != null && this.throwerName.length() == 0) {
             this.throwerName = null;
         }
+
+        this.thrower = this.getThrower();
     }
 
     public LivingEntity getThrower() {

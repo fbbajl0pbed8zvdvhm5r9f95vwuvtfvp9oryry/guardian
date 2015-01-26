@@ -1,5 +1,6 @@
 package net.minecraft.network.packet.s2c.login;
 
+import java.io.IOException;
 import net.fabricmc.api.EnvType;
 import net.fabricmc.api.Environment;
 import net.minecraft.client.network.handler.ClientLoginPacketHandler;
@@ -7,28 +8,28 @@ import net.minecraft.network.PacketByteBuf;
 import net.minecraft.network.packet.Packet;
 import net.minecraft.text.Text;
 
-public class LoginFailS2CPacket implements Packet {
+public class LoginFailS2CPacket implements Packet<ClientLoginPacketHandler> {
     private Text reason;
 
     public LoginFailS2CPacket() {
     }
 
-    public LoginFailS2CPacket(Text var1) {
-        this.reason = var1;
+    public LoginFailS2CPacket(Text text) {
+        this.reason = text;
     }
 
     @Override
-    public void read(PacketByteBuf var1) {
-        this.reason = var1.readText();
+    public void read(PacketByteBuf packetByteBuf) throws IOException {
+        this.reason = packetByteBuf.readText();
     }
 
     @Override
-    public void write(PacketByteBuf var1) {
-        var1.writeText(this.reason);
+    public void write(PacketByteBuf packetByteBuf) throws IOException {
+        packetByteBuf.writeText(this.reason);
     }
 
-    public void handle(ClientLoginPacketHandler var1) {
-        var1.handleLoginFail(this);
+    public void handle(ClientLoginPacketHandler clientLoginPacketHandler) {
+        clientLoginPacketHandler.handleLoginFail(this);
     }
 
     @Environment(EnvType.CLIENT)

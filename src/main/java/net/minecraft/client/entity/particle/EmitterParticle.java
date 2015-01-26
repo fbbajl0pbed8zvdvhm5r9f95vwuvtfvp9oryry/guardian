@@ -14,29 +14,29 @@ public class EmitterParticle extends Particle {
     private int lifetime;
     private ParticleType type;
 
-    public EmitterParticle(World var1, Entity var2, ParticleType var3) {
-        super(var1, var2.x, var2.getShape().minY + var2.height / 2.0F, var2.z, var2.velocityX, var2.velocityY, var2.velocityZ);
-        this.target = var2;
+    public EmitterParticle(World world, Entity entity, ParticleType particleType) {
+        super(world, entity.x, entity.getShape().minY + entity.height / 2.0F, entity.z, entity.velocityX, entity.velocityY, entity.velocityZ);
+        this.target = entity;
         this.lifetime = 3;
-        this.type = var3;
+        this.type = particleType;
         this.tick();
     }
 
     @Override
-    public void render(BufferBuilder var1, Entity var2, float var3, float var4, float var5, float var6, float var7, float var8) {
+    public void render(BufferBuilder bufferBuilder, Entity entity, float f, float g, float h, float i, float j, float k) {
     }
 
     @Override
     public void tick() {
-        for (int var1 = 0; var1 < 16; var1++) {
-            double var2 = this.random.nextFloat() * 2.0F - 1.0F;
-            double var4 = this.random.nextFloat() * 2.0F - 1.0F;
-            double var6 = this.random.nextFloat() * 2.0F - 1.0F;
-            if (!(var2 * var2 + var4 * var4 + var6 * var6 > 1.0)) {
-                double var8 = this.target.x + var2 * this.target.width / 4.0;
-                double var10 = this.target.getShape().minY + this.target.height / 2.0F + var4 * this.target.height / 4.0;
-                double var12 = this.target.z + var6 * this.target.width / 4.0;
-                this.world.addParticle(this.type, false, var8, var10, var12, var2, var4 + 0.2, var6);
+        for (int i = 0; i < 16; i++) {
+            double d = this.random.nextFloat() * 2.0F - 1.0F;
+            double e = this.random.nextFloat() * 2.0F - 1.0F;
+            double f = this.random.nextFloat() * 2.0F - 1.0F;
+            if (!(d * d + e * e + f * f > 1.0)) {
+                double g = this.target.x + d * this.target.width / 4.0;
+                double h = this.target.getShape().minY + this.target.height / 2.0F + e * this.target.height / 4.0;
+                double j = this.target.z + f * this.target.width / 4.0;
+                this.world.addParticle(this.type, false, g, h, j, d, e + 0.2, f);
             }
         }
 

@@ -18,76 +18,76 @@ public class BowItem extends Item {
     }
 
     @Override
-    public void stopUsing(ItemStack var1, World var2, PlayerEntity var3, int var4) {
-        boolean var5 = var3.abilities.creativeMode || EnchantmentHelper.getLevel(Enchantment.INFINITY.id, var1) > 0;
-        if (var5 || var3.inventory.contains(Items.ARROW)) {
-            int var6 = this.getUseDuration(var1) - var4;
-            float var7 = var6 / 20.0F;
-            var7 = (var7 * var7 + var7 * 2.0F) / 3.0F;
-            if (var7 < 0.1) {
+    public void stopUsing(ItemStack itemStack, World world, PlayerEntity playerEntity, int i) {
+        boolean bl = playerEntity.abilities.creativeMode || EnchantmentHelper.getLevel(Enchantment.INFINITY.id, itemStack) > 0;
+        if (bl || playerEntity.inventory.contains(Items.ARROW)) {
+            int j = this.getUseDuration(itemStack) - i;
+            float f = j / 20.0F;
+            f = (f * f + f * 2.0F) / 3.0F;
+            if (f < 0.1) {
                 return;
             }
 
-            if (var7 > 1.0F) {
-                var7 = 1.0F;
+            if (f > 1.0F) {
+                f = 1.0F;
             }
 
-            ArrowEntity var8 = new ArrowEntity(var2, var3, var7 * 2.0F);
-            if (var7 == 1.0F) {
-                var8.setCritical(true);
+            ArrowEntity arrowEntity = new ArrowEntity(world, playerEntity, f * 2.0F);
+            if (f == 1.0F) {
+                arrowEntity.setCritical(true);
             }
 
-            int var9 = EnchantmentHelper.getLevel(Enchantment.POWER.id, var1);
-            if (var9 > 0) {
-                var8.setDamage(var8.getDamage() + var9 * 0.5 + 0.5);
+            int k = EnchantmentHelper.getLevel(Enchantment.POWER.id, itemStack);
+            if (k > 0) {
+                arrowEntity.setDamage(arrowEntity.getDamage() + k * 0.5 + 0.5);
             }
 
-            int var10 = EnchantmentHelper.getLevel(Enchantment.PUNCH.id, var1);
-            if (var10 > 0) {
-                var8.setPunchLevel(var10);
+            int l = EnchantmentHelper.getLevel(Enchantment.PUNCH.id, itemStack);
+            if (l > 0) {
+                arrowEntity.setPunchLevel(l);
             }
 
-            if (EnchantmentHelper.getLevel(Enchantment.FLAME.id, var1) > 0) {
-                var8.setOnFireFor(100);
+            if (EnchantmentHelper.getLevel(Enchantment.FLAME.id, itemStack) > 0) {
+                arrowEntity.setOnFireFor(100);
             }
 
-            var1.takeDamageAndBreak(1, var3);
-            var2.playSound((Entity)var3, "random.bow", 1.0F, 1.0F / (random.nextFloat() * 0.4F + 1.2F) + var7 * 0.5F);
-            if (var5) {
-                var8.pickup = 2;
+            itemStack.takeDamageAndBreak(1, playerEntity);
+            world.playSound((Entity)playerEntity, "random.bow", 1.0F, 1.0F / (random.nextFloat() * 0.4F + 1.2F) + f * 0.5F);
+            if (bl) {
+                arrowEntity.pickup = 2;
             } else {
-                var3.inventory.removeOne(Items.ARROW);
+                playerEntity.inventory.removeOne(Items.ARROW);
             }
 
-            var3.incrementStat(Stats.ITEMS_USED[Item.getId(this)]);
-            if (!var2.isClient) {
-                var2.addEntity(var8);
+            playerEntity.incrementStat(Stats.ITEMS_USED[Item.getId(this)]);
+            if (!world.isClient) {
+                world.addEntity(arrowEntity);
             }
         }
     }
 
     @Override
-    public ItemStack finishUsing(ItemStack var1, World var2, PlayerEntity var3) {
-        return var1;
+    public ItemStack finishUsing(ItemStack itemStack, World world, PlayerEntity playerEntity) {
+        return itemStack;
     }
 
     @Override
-    public int getUseDuration(ItemStack var1) {
+    public int getUseDuration(ItemStack itemStack) {
         return 72000;
     }
 
     @Override
-    public UseAction getUseAction(ItemStack var1) {
+    public UseAction getUseAction(ItemStack itemStack) {
         return UseAction.BOW;
     }
 
     @Override
-    public ItemStack startUsing(ItemStack var1, World var2, PlayerEntity var3) {
-        if (var3.abilities.creativeMode || var3.inventory.contains(Items.ARROW)) {
-            var3.setItemInUse(var1, this.getUseDuration(var1));
+    public ItemStack startUsing(ItemStack itemStack, World world, PlayerEntity playerEntity) {
+        if (playerEntity.abilities.creativeMode || playerEntity.inventory.contains(Items.ARROW)) {
+            playerEntity.setItemInUse(itemStack, this.getUseDuration(itemStack));
         }
 
-        return var1;
+        return itemStack;
     }
 
     @Override

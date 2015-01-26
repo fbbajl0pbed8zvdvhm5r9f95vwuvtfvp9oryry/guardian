@@ -15,16 +15,16 @@ import net.minecraft.util.math.Direction;
 import net.minecraft.world.World;
 
 public class LeadKnotEntity extends DecorationEntity {
-    public LeadKnotEntity(World var1) {
-        super(var1);
+    public LeadKnotEntity(World world) {
+        super(world);
     }
 
-    public LeadKnotEntity(World var1, BlockPos var2) {
-        super(var1, var2);
-        this.setPosition(var2.getX() + 0.5, var2.getY() + 0.5, var2.getZ() + 0.5);
-        float var3 = 0.125F;
-        float var4 = 0.1875F;
-        float var5 = 0.25F;
+    public LeadKnotEntity(World world, BlockPos blockPos) {
+        super(world, blockPos);
+        this.setPosition(blockPos.getX() + 0.5, blockPos.getY() + 0.5, blockPos.getZ() + 0.5);
+        float f = 0.125F;
+        float g = 0.1875F;
+        float h = 0.25F;
         this.setShape(new Box(this.x - 0.1875, this.y - 0.25 + 0.125, this.z - 0.1875, this.x + 0.1875, this.y + 0.25 + 0.125, this.z + 0.1875));
     }
 
@@ -34,7 +34,7 @@ public class LeadKnotEntity extends DecorationEntity {
     }
 
     @Override
-    public void setDirection(Direction var1) {
+    public void setDirection(Direction direction) {
     }
 
     @Override
@@ -54,52 +54,52 @@ public class LeadKnotEntity extends DecorationEntity {
 
     @Environment(EnvType.CLIENT)
     @Override
-    public boolean shouldRender(double var1) {
-        return var1 < 1024.0;
+    public boolean shouldRender(double d) {
+        return d < 1024.0;
     }
 
     @Override
-    public void onAttack(Entity var1) {
+    public void onAttack(Entity entity) {
     }
 
     @Override
-    public boolean writeNbtIfNotMount(NbtCompound var1) {
+    public boolean writeNbtIfNotMount(NbtCompound nbtCompound) {
         return false;
     }
 
     @Override
-    public void writeCustomNbt(NbtCompound var1) {
+    public void writeCustomNbt(NbtCompound nbtCompound) {
     }
 
     @Override
-    public void readCustomNbt(NbtCompound var1) {
+    public void readCustomNbt(NbtCompound nbtCompound) {
     }
 
     @Override
-    public boolean interact(PlayerEntity var1) {
-        ItemStack var2 = var1.getDisplayItemInHand();
-        boolean var3 = false;
-        if (var2 != null && var2.getItem() == Items.LEAD && !this.world.isClient) {
-            double var4 = 7.0;
+    public boolean interact(PlayerEntity playerEntity) {
+        ItemStack itemStack = playerEntity.getDisplayItemInHand();
+        boolean bl = false;
+        if (itemStack != null && itemStack.getItem() == Items.LEAD && !this.world.isClient) {
+            double d = 7.0;
 
-            for (MobEntity var8 : this.world
-                .getEntitiesOfType(MobEntity.class, new Box(this.x - var4, this.y - var4, this.z - var4, this.x + var4, this.y + var4, this.z + var4))) {
-                if (var8.isLeashed() && var8.getLeashHolder() == var1) {
-                    var8.attachLeash(this, true);
-                    var3 = true;
+            for (MobEntity mobEntity : this.world
+                .getEntitiesOfType(MobEntity.class, new Box(this.x - d, this.y - d, this.z - d, this.x + d, this.y + d, this.z + d))) {
+                if (mobEntity.isLeashed() && mobEntity.getLeashHolder() == playerEntity) {
+                    mobEntity.attachLeash(this, true);
+                    bl = true;
                 }
             }
         }
 
-        if (!this.world.isClient && !var3) {
+        if (!this.world.isClient && !bl) {
             this.remove();
-            if (var1.abilities.creativeMode) {
-                double var9 = 7.0;
+            if (playerEntity.abilities.creativeMode) {
+                double e = 7.0;
 
-                for (MobEntity var12 : this.world
-                    .getEntitiesOfType(MobEntity.class, new Box(this.x - var9, this.y - var9, this.z - var9, this.x + var9, this.y + var9, this.z + var9))) {
-                    if (var12.isLeashed() && var12.getLeashHolder() == this) {
-                        var12.detachLeash(true, false);
+                for (MobEntity mobEntity2 : this.world
+                    .getEntitiesOfType(MobEntity.class, new Box(this.x - e, this.y - e, this.z - e, this.x + e, this.y + e, this.z + e))) {
+                    if (mobEntity2.isLeashed() && mobEntity2.getLeashHolder() == this) {
+                        mobEntity2.detachLeash(true, false);
                     }
                 }
             }
@@ -113,21 +113,21 @@ public class LeadKnotEntity extends DecorationEntity {
         return this.world.getBlockState(this.pos).getBlock() instanceof FenceBlock;
     }
 
-    public static LeadKnotEntity attatch(World var0, BlockPos var1) {
-        LeadKnotEntity var2 = new LeadKnotEntity(var0, var1);
-        var2.teleporting = true;
-        var0.addEntity(var2);
-        return var2;
+    public static LeadKnotEntity attatch(World world, BlockPos blockPos) {
+        LeadKnotEntity leadKnotEntity = new LeadKnotEntity(world, blockPos);
+        leadKnotEntity.teleporting = true;
+        world.addEntity(leadKnotEntity);
+        return leadKnotEntity;
     }
 
-    public static LeadKnotEntity getOrCreate(World var0, BlockPos var1) {
-        int var2 = var1.getX();
-        int var3 = var1.getY();
-        int var4 = var1.getZ();
+    public static LeadKnotEntity getOrCreate(World world, BlockPos blockPos) {
+        int i = blockPos.getX();
+        int j = blockPos.getY();
+        int k = blockPos.getZ();
 
-        for (LeadKnotEntity var7 : var0.getEntitiesOfType(LeadKnotEntity.class, new Box(var2 - 1.0, var3 - 1.0, var4 - 1.0, var2 + 1.0, var3 + 1.0, var4 + 1.0))) {
-            if (var7.getBlockPos().equals(var1)) {
-                return var7;
+        for (LeadKnotEntity leadKnotEntity : world.getEntitiesOfType(LeadKnotEntity.class, new Box(i - 1.0, j - 1.0, k - 1.0, i + 1.0, j + 1.0, k + 1.0))) {
+            if (leadKnotEntity.getBlockPos().equals(blockPos)) {
+                return leadKnotEntity;
             }
         }
 

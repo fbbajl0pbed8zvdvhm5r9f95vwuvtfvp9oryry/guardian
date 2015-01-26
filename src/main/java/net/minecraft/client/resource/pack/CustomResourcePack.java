@@ -7,6 +7,7 @@ import com.google.gson.JsonParser;
 import java.awt.image.BufferedImage;
 import java.io.BufferedReader;
 import java.io.File;
+import java.io.IOException;
 import java.io.InputStream;
 import java.io.InputStreamReader;
 import net.fabricmc.api.EnvType;
@@ -24,59 +25,61 @@ public abstract class CustomResourcePack implements ResourcePack {
     private static final Logger LOGGER = LogManager.getLogger();
     protected final File file;
 
-    public CustomResourcePack(File var1) {
-        this.file = var1;
+    public CustomResourcePack(File file) {
+        this.file = file;
     }
 
-    private static String getPathToResource(Identifier var0) {
-        return String.format("%s/%s/%s", "assets", var0.getNamespace(), var0.getPath());
+    private static String getPathToResource(Identifier identifier) {
+        return String.format("%s/%s/%s", "assets", identifier.getNamespace(), identifier.getPath());
     }
 
-    protected static String relativize(File var0, File var1) {
-        return var0.toURI().relativize(var1.toURI()).getPath();
-    }
-
-    @Override
-    public InputStream getResource(Identifier var1) {
-        return this.openResource(getPathToResource(var1));
+    protected static String relativize(File file, File file2) {
+        return file.toURI().relativize(file2.toURI()).getPath();
     }
 
     @Override
-    public boolean hasResource(Identifier var1) {
-        return this.hasResource(getPathToResource(var1));
+    public InputStream getResource(Identifier identifier) throws IOException {
+        return this.openResource(getPathToResource(identifier));
     }
 
-    protected abstract InputStream openResource(String string);
+    @Override
+    public boolean hasResource(Identifier identifier) {
+        return this.hasResource(getPathToResource(identifier));
+    }
+
+    protected abstract InputStream openResource(String string) throws IOException;
 
     protected abstract boolean hasResource(String string);
 
-    protected void warnNonLowercaseNamespace(String var1) {
-        LOGGER.warn("ResourcePack: ignored non-lowercase namespace: %s in %s", var1, this.file);
+    protected void warnNonLowercaseNamespace(String string) {
+        LOGGER.warn("ResourcePack: ignored non-lowercase namespace: %s in %s", string, this.file);
     }
 
     @Override
-    public ResourceMetadataSection getMetadataSection(ResourceMetadataSerializerRegistry var1, String var2) {
-        return getMetadataSection(var1, this.openResource("pack.mcmeta"), var2);
+    public <T extends ResourceMetadataSection> T getMetadataSection(ResourceMetadataSerializerRegistry resourceMetadataSerializerRegistry, String string) throws IOException {
+        return getMetadataSection(resourceMetadataSerializerRegistry, this.openResource("pack.mcmeta"), string);
     }
 
-    static ResourceMetadataSection getMetadataSection(ResourceMetadataSerializerRegistry var0, InputStream var1, String var2) {
-        JsonObject var3 = null;
-        BufferedReader var4 = null;
+    static <T extends ResourceMetadataSection> T getMetadataSection(
+        ResourceMetadataSerializerRegistry resourceMetadataSerializerRegistry, InputStream inputStream, String string
+    ) {
+        JsonObject jsonObject = null;
+        BufferedReader bufferedReader = null;
 
         try {
-            var4 = new BufferedReader(new InputStreamReader(var1, Charsets.UTF_8));
-            var3 = new JsonParser().parse(var4).getAsJsonObject();
-        } catch (RuntimeException var9) {
-            throw new JsonParseException(var9);
+            bufferedReader = new BufferedReader(new InputStreamReader(inputStream, Charsets.UTF_8));
+            jsonObject = new JsonParser().parse(bufferedReader).getAsJsonObject();
+        } catch (RuntimeException runtimeException) {
+            throw new JsonParseException(runtimeException);
         } finally {
-            IOUtils.closeQuietly(var4);
+            IOUtils.closeQuietly(bufferedReader);
         }
 
-        return var0.readMetadata(var2, var3);
+        return resourceMetadataSerializerRegistry.readMetadata(string, jsonObject);
     }
 
     @Override
-    public BufferedImage getIcon() {
+    public BufferedImage getIcon() throws IOException {
         return TextureUtil.readImage(this.openResource("pack.png"));
     }
 

@@ -1,5 +1,6 @@
 package net.minecraft.network.packet.c2s.play;
 
+import java.io.IOException;
 import net.fabricmc.api.EnvType;
 import net.fabricmc.api.Environment;
 import net.minecraft.network.PacketByteBuf;
@@ -8,7 +9,7 @@ import net.minecraft.server.network.handler.ServerPlayPacketHandler;
 import net.minecraft.text.Text;
 import net.minecraft.util.math.BlockPos;
 
-public class SignUpdateC2SPacket implements Packet {
+public class SignUpdateC2SPacket implements Packet<ServerPlayPacketHandler> {
     private BlockPos pos;
     private Text[] lines;
 
@@ -16,32 +17,32 @@ public class SignUpdateC2SPacket implements Packet {
     }
 
     @Environment(EnvType.CLIENT)
-    public SignUpdateC2SPacket(BlockPos var1, Text[] var2) {
-        this.pos = var1;
-        this.lines = new Text[]{var2[0], var2[1], var2[2], var2[3]};
+    public SignUpdateC2SPacket(BlockPos blockPos, Text[] texts) {
+        this.pos = blockPos;
+        this.lines = new Text[]{texts[0], texts[1], texts[2], texts[3]};
     }
 
     @Override
-    public void read(PacketByteBuf var1) {
-        this.pos = var1.readBlockPos();
+    public void read(PacketByteBuf packetByteBuf) throws IOException {
+        this.pos = packetByteBuf.readBlockPos();
         this.lines = new Text[4];
 
-        for (int var2 = 0; var2 < 4; var2++) {
-            this.lines[var2] = var1.readText();
+        for (int i = 0; i < 4; i++) {
+            this.lines[i] = packetByteBuf.readText();
         }
     }
 
     @Override
-    public void write(PacketByteBuf var1) {
-        var1.writeBlockPos(this.pos);
+    public void write(PacketByteBuf packetByteBuf) throws IOException {
+        packetByteBuf.writeBlockPos(this.pos);
 
-        for (int var2 = 0; var2 < 4; var2++) {
-            var1.writeText(this.lines[var2]);
+        for (int i = 0; i < 4; i++) {
+            packetByteBuf.writeText(this.lines[i]);
         }
     }
 
-    public void handle(ServerPlayPacketHandler var1) {
-        var1.handleSignUpdate(this);
+    public void handle(ServerPlayPacketHandler serverPlayPacketHandler) {
+        serverPlayPacketHandler.handleSignUpdate(this);
     }
 
     public BlockPos getPos() {

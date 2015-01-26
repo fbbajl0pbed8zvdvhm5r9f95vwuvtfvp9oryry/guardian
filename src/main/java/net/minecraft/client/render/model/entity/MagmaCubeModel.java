@@ -14,19 +14,19 @@ public class MagmaCubeModel extends Model {
     ModelPart body;
 
     public MagmaCubeModel() {
-        for (int var1 = 0; var1 < this.slices.length; var1++) {
-            byte var2 = 0;
-            int var3 = var1;
-            if (var1 == 2) {
-                var2 = 24;
-                var3 = 10;
-            } else if (var1 == 3) {
-                var2 = 24;
-                var3 = 19;
+        for (int i = 0; i < this.slices.length; i++) {
+            int j = 0;
+            int k = i;
+            if (i == 2) {
+                j = 24;
+                k = 10;
+            } else if (i == 3) {
+                j = 24;
+                k = 19;
             }
 
-            this.slices[var1] = new ModelPart(this, var2, var3);
-            this.slices[var1].addBox(-4.0F, 16 + var1, -4.0F, 8, 1, 8);
+            this.slices[i] = new ModelPart(this, j, k);
+            this.slices[i].addBox(-4.0F, 16 + i, -4.0F, 8, 1, 8);
         }
 
         this.body = new ModelPart(this, 0, 16);
@@ -34,25 +34,25 @@ public class MagmaCubeModel extends Model {
     }
 
     @Override
-    public void prepare(LivingEntity var1, float var2, float var3, float var4) {
-        MagmaCubeEntity var5 = (MagmaCubeEntity)var1;
-        float var6 = var5.lastStretch + (var5.stretch - var5.lastStretch) * var4;
-        if (var6 < 0.0F) {
-            var6 = 0.0F;
+    public void prepare(LivingEntity livingEntity, float f, float g, float h) {
+        MagmaCubeEntity magmaCubeEntity = (MagmaCubeEntity)livingEntity;
+        float i = magmaCubeEntity.lastStretch + (magmaCubeEntity.stretch - magmaCubeEntity.lastStretch) * h;
+        if (i < 0.0F) {
+            i = 0.0F;
         }
 
-        for (int var7 = 0; var7 < this.slices.length; var7++) {
-            this.slices[var7].y = -(4 - var7) * var6 * 1.7F;
+        for (int j = 0; j < this.slices.length; j++) {
+            this.slices[j].y = -(4 - j) * i * 1.7F;
         }
     }
 
     @Override
-    public void render(Entity var1, float var2, float var3, float var4, float var5, float var6, float var7) {
-        this.setupAnimation(var2, var3, var4, var5, var6, var7, var1);
-        this.body.render(var7);
+    public void render(Entity entity, float f, float g, float h, float i, float j, float k) {
+        this.setupAnimation(f, g, h, i, j, k, entity);
+        this.body.render(k);
 
-        for (int var8 = 0; var8 < this.slices.length; var8++) {
-            this.slices[var8].render(var7);
+        for (int l = 0; l < this.slices.length; l++) {
+            this.slices[l].render(k);
         }
     }
 }

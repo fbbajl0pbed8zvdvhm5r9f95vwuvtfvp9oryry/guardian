@@ -1,5 +1,6 @@
 package net.minecraft.network.packet.s2c.play;
 
+import java.io.IOException;
 import net.fabricmc.api.EnvType;
 import net.fabricmc.api.Environment;
 import net.minecraft.client.network.handler.ClientPlayPacketHandler;
@@ -9,7 +10,7 @@ import net.minecraft.network.PacketByteBuf;
 import net.minecraft.network.packet.Packet;
 import net.minecraft.util.math.MathHelper;
 
-public class AddGlobalEntityS2CPacket implements Packet {
+public class AddGlobalEntityS2CPacket implements Packet<ClientPlayPacketHandler> {
     private int id;
     private int x;
     private int y;
@@ -19,36 +20,36 @@ public class AddGlobalEntityS2CPacket implements Packet {
     public AddGlobalEntityS2CPacket() {
     }
 
-    public AddGlobalEntityS2CPacket(Entity var1) {
-        this.id = var1.getNetworkId();
-        this.x = MathHelper.floor(var1.x * 32.0);
-        this.y = MathHelper.floor(var1.y * 32.0);
-        this.z = MathHelper.floor(var1.z * 32.0);
-        if (var1 instanceof LightningBoltEntity) {
+    public AddGlobalEntityS2CPacket(Entity entity) {
+        this.id = entity.getNetworkId();
+        this.x = MathHelper.floor(entity.x * 32.0);
+        this.y = MathHelper.floor(entity.y * 32.0);
+        this.z = MathHelper.floor(entity.z * 32.0);
+        if (entity instanceof LightningBoltEntity) {
             this.type = 1;
         }
     }
 
     @Override
-    public void read(PacketByteBuf var1) {
-        this.id = var1.readVarInt();
-        this.type = var1.readByte();
-        this.x = var1.readInt();
-        this.y = var1.readInt();
-        this.z = var1.readInt();
+    public void read(PacketByteBuf packetByteBuf) throws IOException {
+        this.id = packetByteBuf.readVarInt();
+        this.type = packetByteBuf.readByte();
+        this.x = packetByteBuf.readInt();
+        this.y = packetByteBuf.readInt();
+        this.z = packetByteBuf.readInt();
     }
 
     @Override
-    public void write(PacketByteBuf var1) {
-        var1.writeVarInt(this.id);
-        var1.writeByte(this.type);
-        var1.writeInt(this.x);
-        var1.writeInt(this.y);
-        var1.writeInt(this.z);
+    public void write(PacketByteBuf packetByteBuf) throws IOException {
+        packetByteBuf.writeVarInt(this.id);
+        packetByteBuf.writeByte(this.type);
+        packetByteBuf.writeInt(this.x);
+        packetByteBuf.writeInt(this.y);
+        packetByteBuf.writeInt(this.z);
     }
 
-    public void handle(ClientPlayPacketHandler var1) {
-        var1.handleAddGlobalEntity(this);
+    public void handle(ClientPlayPacketHandler clientPlayPacketHandler) {
+        clientPlayPacketHandler.handleAddGlobalEntity(this);
     }
 
     @Environment(EnvType.CLIENT)

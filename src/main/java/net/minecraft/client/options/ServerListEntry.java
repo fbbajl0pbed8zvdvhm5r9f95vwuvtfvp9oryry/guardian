@@ -3,6 +3,8 @@ package net.minecraft.client.options;
 import net.fabricmc.api.EnvType;
 import net.fabricmc.api.Environment;
 import net.minecraft.nbt.NbtCompound;
+import net.minecraft.text.Text;
+import net.minecraft.text.TranslatableText;
 
 @Environment(EnvType.CLIENT)
 public class ServerListEntry {
@@ -12,81 +14,98 @@ public class ServerListEntry {
     public String motd;
     public long ping;
     public int protocol = 47;
-    public String version = "1.8.2-pre4";
+    public String version = "1.8.2-pre5";
     public boolean loaded;
     public String onlinePlayers;
-    private ServerListEntry__ResourcePackStatus resourcePackStatus = ServerListEntry__ResourcePackStatus.PROMPT;
+    private ServerListEntry.ResourcePackStatus resourcePackStatus = ServerListEntry.ResourcePackStatus.PROMPT;
     private String icon;
     private boolean local;
 
-    public ServerListEntry(String var1, String var2, boolean var3) {
-        this.name = var1;
-        this.ip = var2;
-        this.local = var3;
+    public ServerListEntry(String string, String string2, boolean bl) {
+        this.name = string;
+        this.ip = string2;
+        this.local = bl;
     }
 
     public NbtCompound toNbt() {
-        NbtCompound var1 = new NbtCompound();
-        var1.putString("name", this.name);
-        var1.putString("ip", this.ip);
+        NbtCompound nbtCompound = new NbtCompound();
+        nbtCompound.putString("name", this.name);
+        nbtCompound.putString("ip", this.ip);
         if (this.icon != null) {
-            var1.putString("icon", this.icon);
+            nbtCompound.putString("icon", this.icon);
         }
 
-        if (this.resourcePackStatus == ServerListEntry__ResourcePackStatus.ENABLED) {
-            var1.putBoolean("acceptTextures", true);
-        } else if (this.resourcePackStatus == ServerListEntry__ResourcePackStatus.DISABLED) {
-            var1.putBoolean("acceptTextures", false);
+        if (this.resourcePackStatus == ServerListEntry.ResourcePackStatus.ENABLED) {
+            nbtCompound.putBoolean("acceptTextures", true);
+        } else if (this.resourcePackStatus == ServerListEntry.ResourcePackStatus.DISABLED) {
+            nbtCompound.putBoolean("acceptTextures", false);
         }
 
-        return var1;
+        return nbtCompound;
     }
 
-    public ServerListEntry__ResourcePackStatus getResourcePackStatus() {
+    public ServerListEntry.ResourcePackStatus getResourcePackStatus() {
         return this.resourcePackStatus;
     }
 
-    public void setResourcePackStatus(ServerListEntry__ResourcePackStatus var1) {
-        this.resourcePackStatus = var1;
+    public void setResourcePackStatus(ServerListEntry.ResourcePackStatus resourcePackStatus) {
+        this.resourcePackStatus = resourcePackStatus;
     }
 
-    public static ServerListEntry fromNbt(NbtCompound var0) {
-        ServerListEntry var1 = new ServerListEntry(var0.getString("name"), var0.getString("ip"), false);
-        if (var0.contains("icon", 8)) {
-            var1.setIcon(var0.getString("icon"));
+    public static ServerListEntry fromNbt(NbtCompound nbtCompound) {
+        ServerListEntry serverListEntry = new ServerListEntry(nbtCompound.getString("name"), nbtCompound.getString("ip"), false);
+        if (nbtCompound.contains("icon", 8)) {
+            serverListEntry.setIcon(nbtCompound.getString("icon"));
         }
 
-        if (var0.contains("acceptTextures", 1)) {
-            if (var0.getBoolean("acceptTextures")) {
-                var1.setResourcePackStatus(ServerListEntry__ResourcePackStatus.ENABLED);
+        if (nbtCompound.contains("acceptTextures", 1)) {
+            if (nbtCompound.getBoolean("acceptTextures")) {
+                serverListEntry.setResourcePackStatus(ServerListEntry.ResourcePackStatus.ENABLED);
             } else {
-                var1.setResourcePackStatus(ServerListEntry__ResourcePackStatus.DISABLED);
+                serverListEntry.setResourcePackStatus(ServerListEntry.ResourcePackStatus.DISABLED);
             }
         } else {
-            var1.setResourcePackStatus(ServerListEntry__ResourcePackStatus.PROMPT);
+            serverListEntry.setResourcePackStatus(ServerListEntry.ResourcePackStatus.PROMPT);
         }
 
-        return var1;
+        return serverListEntry;
     }
 
     public String getIcon() {
         return this.icon;
     }
 
-    public void setIcon(String var1) {
-        this.icon = var1;
+    public void setIcon(String string) {
+        this.icon = string;
     }
 
     public boolean isLocal() {
         return this.local;
     }
 
-    public void set(ServerListEntry var1) {
-        this.ip = var1.ip;
-        this.name = var1.name;
-        this.setResourcePackStatus(var1.getResourcePackStatus());
-        this.icon = var1.icon;
-        this.local = var1.local;
+    public void set(ServerListEntry serverListEntry) {
+        this.ip = serverListEntry.ip;
+        this.name = serverListEntry.name;
+        this.setResourcePackStatus(serverListEntry.getResourcePackStatus());
+        this.icon = serverListEntry.icon;
+        this.local = serverListEntry.local;
+    }
+
+    @Environment(EnvType.CLIENT)
+    public enum ResourcePackStatus {
+        ENABLED("enabled"),
+        DISABLED("disabled"),
+        PROMPT("prompt");
+
+        private final Text message;
+
+        ResourcePackStatus(String string) {
+            this.message = new TranslatableText("addServer.resourcePack." + string);
+        }
+
+        public Text getMessage() {
+            return this.message;
+        }
     }
 }
 

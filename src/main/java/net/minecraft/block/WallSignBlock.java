@@ -5,66 +5,64 @@ import net.minecraft.block.state.StateDefinition;
 import net.minecraft.block.state.property.DirectionProperty;
 import net.minecraft.util.math.BlockPos;
 import net.minecraft.util.math.Direction;
-import net.minecraft.util.math.Direction__Axis;
-import net.minecraft.util.math.Direction__Plane;
 import net.minecraft.world.World;
 import net.minecraft.world.WorldView;
 
 public class WallSignBlock extends SignBlock {
-    public static final DirectionProperty FACING = DirectionProperty.of("facing", Direction__Plane.HORIZONTAL);
+    public static final DirectionProperty FACING = DirectionProperty.of("facing", Direction.Plane.HORIZONTAL);
 
     public WallSignBlock() {
         this.setDefaultState(this.stateDefinition.any().set(FACING, Direction.NORTH));
     }
 
     @Override
-    public void updateShape(WorldView var1, BlockPos var2) {
-        Direction var3 = (Direction)var1.getBlockState(var2).get(FACING);
-        float var4 = 0.28125F;
-        float var5 = 0.78125F;
-        float var6 = 0.0F;
-        float var7 = 1.0F;
-        float var8 = 0.125F;
+    public void updateShape(WorldView worldView, BlockPos blockPos) {
+        Direction direction = worldView.getBlockState(blockPos).get(FACING);
+        float f = 0.28125F;
+        float g = 0.78125F;
+        float h = 0.0F;
+        float i = 1.0F;
+        float j = 0.125F;
         this.setShape(0.0F, 0.0F, 0.0F, 1.0F, 1.0F, 1.0F);
-        switch (var3) {
+        switch (direction) {
             case NORTH:
-                this.setShape(var6, var4, 1.0F - var8, var7, var5, 1.0F);
+                this.setShape(h, f, 1.0F - j, i, g, 1.0F);
                 break;
             case SOUTH:
-                this.setShape(var6, var4, 0.0F, var7, var5, var8);
+                this.setShape(h, f, 0.0F, i, g, j);
                 break;
             case WEST:
-                this.setShape(1.0F - var8, var4, var6, 1.0F, var5, var7);
+                this.setShape(1.0F - j, f, h, 1.0F, g, i);
                 break;
             case EAST:
-                this.setShape(0.0F, var4, var6, var8, var5, var7);
+                this.setShape(0.0F, f, h, j, g, i);
         }
     }
 
     @Override
-    public void neighborChanged(World var1, BlockPos var2, BlockState var3, Block var4) {
-        Direction var5 = (Direction)var3.get(FACING);
-        if (!var1.getBlockState(var2.offset(var5.getOpposite())).getBlock().getMaterial().isSolid()) {
-            this.dropItems(var1, var2, var3, 0);
-            var1.removeBlock(var2);
+    public void neighborChanged(World world, BlockPos blockPos, BlockState blockState, Block block) {
+        Direction direction = blockState.get(FACING);
+        if (!world.getBlockState(blockPos.offset(direction.getOpposite())).getBlock().getMaterial().isSolid()) {
+            this.dropItems(world, blockPos, blockState, 0);
+            world.removeBlock(blockPos);
         }
 
-        super.neighborChanged(var1, var2, var3, var4);
+        super.neighborChanged(world, blockPos, blockState, block);
     }
 
     @Override
-    public BlockState getStateFromMetadata(int var1) {
-        Direction var2 = Direction.byId(var1);
-        if (var2.getAxis() == Direction__Axis.Y) {
-            var2 = Direction.NORTH;
+    public BlockState getStateFromMetadata(int i) {
+        Direction direction = Direction.byId(i);
+        if (direction.getAxis() == Direction.Axis.Y) {
+            direction = Direction.NORTH;
         }
 
-        return this.defaultState().set(FACING, var2);
+        return this.defaultState().set(FACING, direction);
     }
 
     @Override
-    public int getMetadataFromState(BlockState var1) {
-        return ((Direction)var1.get(FACING)).getId();
+    public int getMetadataFromState(BlockState blockState) {
+        return blockState.get(FACING).getId();
     }
 
     @Override

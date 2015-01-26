@@ -6,14 +6,14 @@ import net.minecraft.entity.living.LivingEntity;
 
 @Environment(EnvType.CLIENT)
 public class PlayerDeathMetadata extends StreamMetadata {
-    public PlayerDeathMetadata(LivingEntity var1, LivingEntity var2) {
+    public PlayerDeathMetadata(LivingEntity livingEntity, LivingEntity livingEntity2) {
         super("player_death");
-        if (var1 != null) {
-            this.put("player", var1.getName());
+        if (livingEntity != null) {
+            this.put("player", livingEntity.getName());
         }
 
-        if (var2 != null) {
-            this.put("killer", var2.getName());
+        if (livingEntity2 != null) {
+            this.put("killer", livingEntity2.getName());
         }
     }
 }

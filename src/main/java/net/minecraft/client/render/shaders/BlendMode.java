@@ -18,26 +18,26 @@ public class BlendMode {
     private final boolean separateBlend;
     private final boolean opaque;
 
-    private BlendMode(boolean var1, boolean var2, int var3, int var4, int var5, int var6, int var7) {
-        this.separateBlend = var1;
-        this.srcColorFactor = var3;
-        this.dstColorFactor = var4;
-        this.srcAlphaFactor = var5;
-        this.dstAlphaFactor = var6;
-        this.opaque = var2;
-        this.blendFunc = var7;
+    private BlendMode(boolean bl, boolean bl2, int i, int j, int k, int l, int m) {
+        this.separateBlend = bl;
+        this.srcColorFactor = i;
+        this.dstColorFactor = j;
+        this.srcAlphaFactor = k;
+        this.dstAlphaFactor = l;
+        this.opaque = bl2;
+        this.blendFunc = m;
     }
 
     public BlendMode() {
         this(false, true, 1, 0, 1, 0, 32774);
     }
 
-    public BlendMode(int var1, int var2, int var3) {
-        this(false, false, var1, var2, var1, var2, var3);
+    public BlendMode(int i, int j, int k) {
+        this(false, false, i, j, i, j, k);
     }
 
-    public BlendMode(int var1, int var2, int var3, int var4, int var5) {
-        this(true, false, var1, var2, var3, var4, var5);
+    public BlendMode(int i, int j, int k, int l, int m) {
+        this(true, false, i, j, k, l, m);
     }
 
     public void apply() {
@@ -62,145 +62,145 @@ public class BlendMode {
     }
 
     @Override
-    public boolean equals(Object var1) {
-        if (this == var1) {
+    public boolean equals(Object object) {
+        if (this == object) {
             return true;
-        } else if (!(var1 instanceof BlendMode)) {
+        } else if (!(object instanceof BlendMode)) {
             return false;
         } else {
-            BlendMode var2 = (BlendMode)var1;
-            if (this.blendFunc != var2.blendFunc) {
+            BlendMode blendMode = (BlendMode)object;
+            if (this.blendFunc != blendMode.blendFunc) {
                 return false;
-            } else if (this.dstAlphaFactor != var2.dstAlphaFactor) {
+            } else if (this.dstAlphaFactor != blendMode.dstAlphaFactor) {
                 return false;
-            } else if (this.dstColorFactor != var2.dstColorFactor) {
+            } else if (this.dstColorFactor != blendMode.dstColorFactor) {
                 return false;
-            } else if (this.opaque != var2.opaque) {
+            } else if (this.opaque != blendMode.opaque) {
                 return false;
-            } else if (this.separateBlend != var2.separateBlend) {
+            } else if (this.separateBlend != blendMode.separateBlend) {
                 return false;
             } else {
-                return this.srcAlphaFactor != var2.srcAlphaFactor ? false : this.srcColorFactor == var2.srcColorFactor;
+                return this.srcAlphaFactor != blendMode.srcAlphaFactor ? false : this.srcColorFactor == blendMode.srcColorFactor;
             }
         }
     }
 
     @Override
     public int hashCode() {
-        int var1 = this.srcColorFactor;
-        var1 = 31 * var1 + this.srcAlphaFactor;
-        var1 = 31 * var1 + this.dstColorFactor;
-        var1 = 31 * var1 + this.dstAlphaFactor;
-        var1 = 31 * var1 + this.blendFunc;
-        var1 = 31 * var1 + (this.separateBlend ? 1 : 0);
-        return 31 * var1 + (this.opaque ? 1 : 0);
+        int i = this.srcColorFactor;
+        i = 31 * i + this.srcAlphaFactor;
+        i = 31 * i + this.dstColorFactor;
+        i = 31 * i + this.dstAlphaFactor;
+        i = 31 * i + this.blendFunc;
+        i = 31 * i + (this.separateBlend ? 1 : 0);
+        return 31 * i + (this.opaque ? 1 : 0);
     }
 
     public boolean isOpaque() {
         return this.opaque;
     }
 
-    public static BlendMode fromJson(JsonObject var0) {
-        if (var0 == null) {
+    public static BlendMode fromJson(JsonObject jsonObject) {
+        if (jsonObject == null) {
             return new BlendMode();
         }
 
-        int var1 = 32774;
-        int var2 = 1;
-        int var3 = 0;
-        int var4 = 1;
-        int var5 = 0;
-        boolean var6 = true;
-        boolean var7 = false;
-        if (JsonUtils.hasString(var0, "func")) {
-            var1 = stringToBlendFunc(var0.get("func").getAsString());
-            if (var1 != 32774) {
-                var6 = false;
+        int i = 32774;
+        int j = 1;
+        int k = 0;
+        int l = 1;
+        int m = 0;
+        boolean bl = true;
+        boolean bl2 = false;
+        if (JsonUtils.hasString(jsonObject, "func")) {
+            i = stringToBlendFunc(jsonObject.get("func").getAsString());
+            if (i != 32774) {
+                bl = false;
             }
         }
 
-        if (JsonUtils.hasString(var0, "srcrgb")) {
-            var2 = stringToBlendFactor(var0.get("srcrgb").getAsString());
-            if (var2 != 1) {
-                var6 = false;
+        if (JsonUtils.hasString(jsonObject, "srcrgb")) {
+            j = stringToBlendFactor(jsonObject.get("srcrgb").getAsString());
+            if (j != 1) {
+                bl = false;
             }
         }
 
-        if (JsonUtils.hasString(var0, "dstrgb")) {
-            var3 = stringToBlendFactor(var0.get("dstrgb").getAsString());
-            if (var3 != 0) {
-                var6 = false;
+        if (JsonUtils.hasString(jsonObject, "dstrgb")) {
+            k = stringToBlendFactor(jsonObject.get("dstrgb").getAsString());
+            if (k != 0) {
+                bl = false;
             }
         }
 
-        if (JsonUtils.hasString(var0, "srcalpha")) {
-            var4 = stringToBlendFactor(var0.get("srcalpha").getAsString());
-            if (var4 != 1) {
-                var6 = false;
+        if (JsonUtils.hasString(jsonObject, "srcalpha")) {
+            l = stringToBlendFactor(jsonObject.get("srcalpha").getAsString());
+            if (l != 1) {
+                bl = false;
             }
 
-            var7 = true;
+            bl2 = true;
         }
 
-        if (JsonUtils.hasString(var0, "dstalpha")) {
-            var5 = stringToBlendFactor(var0.get("dstalpha").getAsString());
-            if (var5 != 0) {
-                var6 = false;
+        if (JsonUtils.hasString(jsonObject, "dstalpha")) {
+            m = stringToBlendFactor(jsonObject.get("dstalpha").getAsString());
+            if (m != 0) {
+                bl = false;
             }
 
-            var7 = true;
+            bl2 = true;
         }
 
-        if (var6) {
+        if (bl) {
             return new BlendMode();
         } else {
-            return var7 ? new BlendMode(var2, var3, var4, var5, var1) : new BlendMode(var2, var3, var1);
+            return bl2 ? new BlendMode(j, k, l, m, i) : new BlendMode(j, k, i);
         }
     }
 
-    private static int stringToBlendFunc(String var0) {
-        String var1 = var0.trim().toLowerCase();
-        if (var1.equals("add")) {
+    private static int stringToBlendFunc(String string) {
+        String string2 = string.trim().toLowerCase();
+        if (string2.equals("add")) {
             return 32774;
-        } else if (var1.equals("subtract")) {
+        } else if (string2.equals("subtract")) {
             return 32778;
-        } else if (var1.equals("reversesubtract")) {
+        } else if (string2.equals("reversesubtract")) {
             return 32779;
-        } else if (var1.equals("reverse_subtract")) {
+        } else if (string2.equals("reverse_subtract")) {
             return 32779;
-        } else if (var1.equals("min")) {
+        } else if (string2.equals("min")) {
             return 32775;
         } else {
-            return var1.equals("max") ? 32776 : 32774;
+            return string2.equals("max") ? 32776 : 32774;
         }
     }
 
-    private static int stringToBlendFactor(String var0) {
-        String var1 = var0.trim().toLowerCase();
-        var1 = var1.replaceAll("_", "");
-        var1 = var1.replaceAll("one", "1");
-        var1 = var1.replaceAll("zero", "0");
-        var1 = var1.replaceAll("minus", "-");
-        if (var1.equals("0")) {
+    private static int stringToBlendFactor(String string) {
+        String string2 = string.trim().toLowerCase();
+        string2 = string2.replaceAll("_", "");
+        string2 = string2.replaceAll("one", "1");
+        string2 = string2.replaceAll("zero", "0");
+        string2 = string2.replaceAll("minus", "-");
+        if (string2.equals("0")) {
             return 0;
-        } else if (var1.equals("1")) {
+        } else if (string2.equals("1")) {
             return 1;
-        } else if (var1.equals("srccolor")) {
+        } else if (string2.equals("srccolor")) {
             return 768;
-        } else if (var1.equals("1-srccolor")) {
+        } else if (string2.equals("1-srccolor")) {
             return 769;
-        } else if (var1.equals("dstcolor")) {
+        } else if (string2.equals("dstcolor")) {
             return 774;
-        } else if (var1.equals("1-dstcolor")) {
+        } else if (string2.equals("1-dstcolor")) {
             return 775;
-        } else if (var1.equals("srcalpha")) {
+        } else if (string2.equals("srcalpha")) {
             return 770;
-        } else if (var1.equals("1-srcalpha")) {
+        } else if (string2.equals("1-srcalpha")) {
             return 771;
-        } else if (var1.equals("dstalpha")) {
+        } else if (string2.equals("dstalpha")) {
             return 772;
         } else {
-            return var1.equals("1-dstalpha") ? 773 : -1;
+            return string2.equals("1-dstalpha") ? 773 : -1;
         }
     }
 }

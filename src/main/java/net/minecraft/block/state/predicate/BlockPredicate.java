@@ -4,19 +4,19 @@ import com.google.common.base.Predicate;
 import net.minecraft.block.Block;
 import net.minecraft.block.state.BlockState;
 
-public class BlockPredicate implements Predicate {
+public class BlockPredicate implements Predicate<BlockState> {
     private final Block block;
 
-    private BlockPredicate(Block var1) {
-        this.block = var1;
+    private BlockPredicate(Block block) {
+        this.block = block;
     }
 
-    public static BlockPredicate of(Block var0) {
-        return new BlockPredicate(var0);
+    public static BlockPredicate of(Block block) {
+        return new BlockPredicate(block);
     }
 
-    public boolean apply(BlockState var1) {
-        return var1 != null && var1.getBlock() == this.block;
+    public boolean apply(BlockState blockState) {
+        return blockState != null && blockState.getBlock() == this.block;
     }
 }
 

@@ -1,12 +1,12 @@
 package net.minecraft.server.command;
 
 import java.util.List;
+import net.minecraft.entity.living.player.PlayerEntity;
 import net.minecraft.server.MinecraftServer;
 import net.minecraft.server.command.exception.CommandException;
 import net.minecraft.server.command.exception.IncorrectUsageException;
-import net.minecraft.server.command.source.CommandResults__Type;
+import net.minecraft.server.command.source.CommandResults;
 import net.minecraft.server.command.source.CommandSource;
-import net.minecraft.server.entity.living.player.ServerPlayerEntity;
 import net.minecraft.util.math.BlockPos;
 
 public class ExperienceCommand extends AbstractCommand {
@@ -21,52 +21,52 @@ public class ExperienceCommand extends AbstractCommand {
     }
 
     @Override
-    public String getUsage(CommandSource var1) {
+    public String getUsage(CommandSource commandSource) {
         return "commands.xp.usage";
     }
 
     @Override
-    public void run(CommandSource var1, String[] var2) {
-        if (var2.length <= 0) {
+    public void run(CommandSource commandSource, String[] strings) throws CommandException {
+        if (strings.length <= 0) {
             throw new IncorrectUsageException("commands.xp.usage");
         }
 
-        String var3 = var2[0];
-        boolean var4 = var3.endsWith("l") || var3.endsWith("L");
-        if (var4 && var3.length() > 1) {
-            var3 = var3.substring(0, var3.length() - 1);
+        String string = strings[0];
+        boolean bl = string.endsWith("l") || string.endsWith("L");
+        if (bl && string.length() > 1) {
+            string = string.substring(0, string.length() - 1);
         }
 
-        int var5 = parseInt(var3);
-        boolean var6 = var5 < 0;
-        if (var6) {
-            var5 *= -1;
+        int i = parseInt(string);
+        boolean bl2 = i < 0;
+        if (bl2) {
+            i *= -1;
         }
 
-        ServerPlayerEntity var7 = var2.length > 1 ? parsePlayer(var1, var2[1]) : asPlayer(var1);
-        if (var4) {
-            var1.addResult(CommandResults__Type.QUERY_RESULT, var7.xpLevel);
-            if (var6) {
-                var7.addXp(-var5);
-                sendSuccess(var1, this, "commands.xp.success.negative.levels", var5, var7.getName());
+        PlayerEntity playerEntity = strings.length > 1 ? parsePlayer(commandSource, strings[1]) : asPlayer(commandSource);
+        if (bl) {
+            commandSource.addResult(CommandResults.Type.QUERY_RESULT, playerEntity.xpLevel);
+            if (bl2) {
+                playerEntity.addXp(-i);
+                sendSuccess(commandSource, this, "commands.xp.success.negative.levels", i, playerEntity.getName());
             } else {
-                var7.addXp(var5);
-                sendSuccess(var1, this, "commands.xp.success.levels", var5, var7.getName());
+                playerEntity.addXp(i);
+                sendSuccess(commandSource, this, "commands.xp.success.levels", i, playerEntity.getName());
             }
         } else {
-            var1.addResult(CommandResults__Type.QUERY_RESULT, var7.xp);
-            if (var6) {
+            commandSource.addResult(CommandResults.Type.QUERY_RESULT, playerEntity.xp);
+            if (bl2) {
                 throw new CommandException("commands.xp.failure.widthdrawXp");
             }
 
-            var7.increaseXp(var5);
-            sendSuccess(var1, this, "commands.xp.success", var5, var7.getName());
+            playerEntity.increaseXp(i);
+            sendSuccess(commandSource, this, "commands.xp.success", i, playerEntity.getName());
         }
     }
 
     @Override
-    public List getSuggestions(CommandSource var1, String[] var2, BlockPos var3) {
-        return var2.length == 2 ? suggestMatching(var2, this.getPlayerNames()) : null;
+    public List<String> getSuggestions(CommandSource commandSource, String[] strings, BlockPos blockPos) {
+        return strings.length == 2 ? suggestMatching(strings, this.getPlayerNames()) : null;
     }
 
     protected String[] getPlayerNames() {
@@ -74,8 +74,8 @@ public class ExperienceCommand extends AbstractCommand {
     }
 
     @Override
-    public boolean hasTargetSelectorAt(String[] var1, int var2) {
-        return var2 == 1;
+    public boolean hasTargetSelectorAt(String[] strings, int i) {
+        return i == 1;
     }
 }
 

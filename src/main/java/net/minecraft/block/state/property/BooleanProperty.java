@@ -3,24 +3,24 @@ package net.minecraft.block.state.property;
 import com.google.common.collect.ImmutableSet;
 import java.util.Collection;
 
-public class BooleanProperty extends AbstractProperty {
-    private final ImmutableSet values = ImmutableSet.of(true, false);
+public class BooleanProperty extends AbstractProperty<Boolean> {
+    private final ImmutableSet<Boolean> values = ImmutableSet.of(true, false);
 
-    protected BooleanProperty(String var1) {
-        super(var1, Boolean.class);
+    protected BooleanProperty(String string) {
+        super(string, Boolean.class);
     }
 
     @Override
-    public Collection values() {
+    public Collection<Boolean> values() {
         return this.values;
     }
 
-    public static BooleanProperty of(String var0) {
-        return new BooleanProperty(var0);
+    public static BooleanProperty of(String string) {
+        return new BooleanProperty(string);
     }
 
-    public String getName(Boolean var1) {
-        return var1.toString();
+    public String getName(Boolean boolean_) {
+        return boolean_.toString();
     }
 }
 

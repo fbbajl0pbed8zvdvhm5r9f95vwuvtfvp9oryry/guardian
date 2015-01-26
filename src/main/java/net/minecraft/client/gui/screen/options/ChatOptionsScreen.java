@@ -7,64 +7,63 @@ import net.minecraft.client.gui.widget.ButtonWidget;
 import net.minecraft.client.gui.widget.OptionButtonWidget;
 import net.minecraft.client.gui.widget.OptionSliderWidget;
 import net.minecraft.client.options.GameOptions;
-import net.minecraft.client.options.GameOptions__Option;
 import net.minecraft.client.resource.language.I18n;
 
 @Environment(EnvType.CLIENT)
 public class ChatOptionsScreen extends Screen {
-    private static final GameOptions__Option[] CHAT_OPTIONS = new GameOptions__Option[]{
-        GameOptions__Option.CHAT_VISIBILITY,
-        GameOptions__Option.CHAT_COLOR,
-        GameOptions__Option.CHAT_LINKS,
-        GameOptions__Option.CHAT_OPACITY,
-        GameOptions__Option.CHAT_LINKS_PROMPT,
-        GameOptions__Option.CHAT_SCALE,
-        GameOptions__Option.CHAT_HEIGHT_FOCUSED,
-        GameOptions__Option.CHAT_HEIGHT_UNFOCUSED,
-        GameOptions__Option.CHAT_WIDTH,
-        GameOptions__Option.REDUCED_DEBUG_INFO
+    private static final GameOptions.Option[] CHAT_OPTIONS = new GameOptions.Option[]{
+        GameOptions.Option.CHAT_VISIBILITY,
+        GameOptions.Option.CHAT_COLOR,
+        GameOptions.Option.CHAT_LINKS,
+        GameOptions.Option.CHAT_OPACITY,
+        GameOptions.Option.CHAT_LINKS_PROMPT,
+        GameOptions.Option.CHAT_SCALE,
+        GameOptions.Option.CHAT_HEIGHT_FOCUSED,
+        GameOptions.Option.CHAT_HEIGHT_UNFOCUSED,
+        GameOptions.Option.CHAT_WIDTH,
+        GameOptions.Option.REDUCED_DEBUG_INFO
     };
     private final Screen parent;
     private final GameOptions options;
     private String chatOptionsTitle;
 
-    public ChatOptionsScreen(Screen var1, GameOptions var2) {
-        this.parent = var1;
-        this.options = var2;
+    public ChatOptionsScreen(Screen screen, GameOptions gameOptions) {
+        this.parent = screen;
+        this.options = gameOptions;
     }
 
     @Override
     public void init() {
-        int var1 = 0;
+        int i = 0;
         this.chatOptionsTitle = I18n.translate("options.chat.title");
 
-        for (GameOptions__Option var5 : CHAT_OPTIONS) {
-            if (var5.isFloat()) {
-                this.buttons.add(new OptionSliderWidget(var5.getId(), this.width / 2 - 155 + var1 % 2 * 160, this.height / 6 + 24 * (var1 >> 1), var5));
+        for (GameOptions.Option option : CHAT_OPTIONS) {
+            if (option.isFloat()) {
+                this.buttons.add(new OptionSliderWidget(option.getId(), this.width / 2 - 155 + i % 2 * 160, this.height / 6 + 24 * (i >> 1), option));
             } else {
                 this.buttons
                     .add(
                         new OptionButtonWidget(
-                            var5.getId(), this.width / 2 - 155 + var1 % 2 * 160, this.height / 6 + 24 * (var1 >> 1), var5, this.options.getAsString(var5)
+                            option.getId(), this.width / 2 - 155 + i % 2 * 160, this.height / 6 + 24 * (i >> 1), option, this.options.getAsString(option)
                         )
                     );
             }
 
-            var1++;
+            i++;
         }
 
         this.buttons.add(new ButtonWidget(200, this.width / 2 - 100, this.height / 6 + 120, I18n.translate("gui.done")));
     }
 
     @Override
-    protected void buttonClicked(ButtonWidget var1) {
-        if (var1.active) {
-            if (var1.id < 100 && var1 instanceof OptionButtonWidget) {
-                this.options.set(((OptionButtonWidget)var1).getOption(), 1);
-                var1.message = this.options.getAsString(GameOptions__Option.byId(var1.id));
+    protected void buttonClicked(ButtonWidget buttonWidget) {
+        if (buttonWidget.active) {
+            if (buttonWidget.id < 100 && buttonWidget instanceof OptionButtonWidget) {
+                this.options.set(((OptionButtonWidget)buttonWidget).getOption(), 1);
+                buttonWidget.message = this.options.getAsString(GameOptions.Option.byId(buttonWidget.id));
             }
 
-            if (var1.id == 200) {
+            if (buttonWidget.id == 200) {
                 this.minecraft.options.save();
                 this.minecraft.openScreen(this.parent);
             }
@@ -72,10 +71,10 @@ public class ChatOptionsScreen extends Screen {
     }
 
     @Override
-    public void render(int var1, int var2, float var3) {
+    public void render(int i, int j, float f) {
         this.renderBackground();
         this.drawCenteredString(this.textRenderer, this.chatOptionsTitle, this.width / 2, 20, 16777215);
-        super.render(var1, var2, var3);
+        super.render(i, j, f);
     }
 }
 

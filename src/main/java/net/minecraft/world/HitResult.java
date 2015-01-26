@@ -7,34 +7,34 @@ import net.minecraft.util.math.Vec3d;
 
 public class HitResult {
     private BlockPos pos;
-    public HitResult__Type type;
+    public HitResult.Type type;
     public Direction face;
     public Vec3d facePos;
     public Entity entity;
 
-    public HitResult(Vec3d var1, Direction var2, BlockPos var3) {
-        this(HitResult__Type.BLOCK, var1, var2, var3);
+    public HitResult(Vec3d vec3d, Direction direction, BlockPos blockPos) {
+        this(HitResult.Type.BLOCK, vec3d, direction, blockPos);
     }
 
-    public HitResult(Vec3d var1, Direction var2) {
-        this(HitResult__Type.BLOCK, var1, var2, BlockPos.ORIGIN);
+    public HitResult(Vec3d vec3d, Direction direction) {
+        this(HitResult.Type.BLOCK, vec3d, direction, BlockPos.ORIGIN);
     }
 
-    public HitResult(Entity var1) {
-        this(var1, new Vec3d(var1.x, var1.y, var1.z));
+    public HitResult(Entity entity) {
+        this(entity, new Vec3d(entity.x, entity.y, entity.z));
     }
 
-    public HitResult(HitResult__Type var1, Vec3d var2, Direction var3, BlockPos var4) {
-        this.type = var1;
-        this.pos = var4;
-        this.face = var3;
-        this.facePos = new Vec3d(var2.x, var2.y, var2.z);
+    public HitResult(HitResult.Type type, Vec3d vec3d, Direction direction, BlockPos blockPos) {
+        this.type = type;
+        this.pos = blockPos;
+        this.face = direction;
+        this.facePos = new Vec3d(vec3d.x, vec3d.y, vec3d.z);
     }
 
-    public HitResult(Entity var1, Vec3d var2) {
-        this.type = HitResult__Type.ENTITY;
-        this.entity = var1;
-        this.facePos = var2;
+    public HitResult(Entity entity, Vec3d vec3d) {
+        this.type = HitResult.Type.ENTITY;
+        this.entity = entity;
+        this.facePos = vec3d;
     }
 
     public BlockPos getPos() {
@@ -44,6 +44,12 @@ public class HitResult {
     @Override
     public String toString() {
         return "HitResult{type=" + this.type + ", blockpos=" + this.pos + ", f=" + this.face + ", pos=" + this.facePos + ", entity=" + this.entity + '}';
+    }
+
+    public enum Type {
+        MISS,
+        BLOCK,
+        ENTITY;
     }
 }
 

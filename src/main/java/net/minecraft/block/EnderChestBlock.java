@@ -19,12 +19,10 @@ import net.minecraft.item.ItemStack;
 import net.minecraft.stat.Stats;
 import net.minecraft.util.math.BlockPos;
 import net.minecraft.util.math.Direction;
-import net.minecraft.util.math.Direction__Axis;
-import net.minecraft.util.math.Direction__Plane;
 import net.minecraft.world.World;
 
 public class EnderChestBlock extends BlockWithBlockEntity {
-    public static final DirectionProperty FACING = DirectionProperty.of("facing", Direction__Plane.HORIZONTAL);
+    public static final DirectionProperty FACING = DirectionProperty.of("facing", Direction.Plane.HORIZONTAL);
 
     protected EnderChestBlock() {
         super(Material.STONE);
@@ -49,12 +47,12 @@ public class EnderChestBlock extends BlockWithBlockEntity {
     }
 
     @Override
-    public Item getDropItem(BlockState var1, Random var2, int var3) {
+    public Item getDropItem(BlockState blockState, Random random, int i) {
         return Item.byBlock(Blocks.OBSIDIAN);
     }
 
     @Override
-    public int getBaseDropCount(Random var1) {
+    public int getBaseDropCount(Random random) {
         return 8;
     }
 
@@ -64,71 +62,71 @@ public class EnderChestBlock extends BlockWithBlockEntity {
     }
 
     @Override
-    public BlockState getPlacementState(World var1, BlockPos var2, Direction var3, float var4, float var5, float var6, int var7, LivingEntity var8) {
-        return this.defaultState().set(FACING, var8.getHorizontalFacing().getOpposite());
+    public BlockState getPlacementState(World world, BlockPos blockPos, Direction direction, float f, float g, float h, int i, LivingEntity livingEntity) {
+        return this.defaultState().set(FACING, livingEntity.getHorizontalFacing().getOpposite());
     }
 
     @Override
-    public void onPlaced(World var1, BlockPos var2, BlockState var3, LivingEntity var4, ItemStack var5) {
-        var1.setBlockState(var2, var3.set(FACING, var4.getHorizontalFacing().getOpposite()), 2);
+    public void onPlaced(World world, BlockPos blockPos, BlockState blockState, LivingEntity livingEntity, ItemStack itemStack) {
+        world.setBlockState(blockPos, blockState.set(FACING, livingEntity.getHorizontalFacing().getOpposite()), 2);
     }
 
     @Override
-    public boolean use(World var1, BlockPos var2, BlockState var3, PlayerEntity var4, Direction var5, float var6, float var7, float var8) {
-        EnderChestInventory var9 = var4.getEnderChestInventory();
-        BlockEntity var10 = var1.getBlockEntity(var2);
-        if (var9 == null || !(var10 instanceof EnderChestBlockEntity)) {
+    public boolean use(World world, BlockPos blockPos, BlockState blockState, PlayerEntity playerEntity, Direction direction, float f, float g, float h) {
+        EnderChestInventory enderChestInventory = playerEntity.getEnderChestInventory();
+        BlockEntity blockEntity = world.getBlockEntity(blockPos);
+        if (enderChestInventory == null || !(blockEntity instanceof EnderChestBlockEntity)) {
             return true;
         }
 
-        if (var1.getBlockState(var2.up()).getBlock().isSolid()) {
+        if (world.getBlockState(blockPos.up()).getBlock().isSolid()) {
             return true;
         }
 
-        if (var1.isClient) {
+        if (world.isClient) {
             return true;
         }
 
-        var9.setCurrentBlockEntity((EnderChestBlockEntity)var10);
-        var4.openChestMenu(var9);
-        var4.incrementStat(Stats.ENDER_CHESTS_OPENED);
+        enderChestInventory.setCurrentBlockEntity((EnderChestBlockEntity)blockEntity);
+        playerEntity.openChestMenu(enderChestInventory);
+        playerEntity.incrementStat(Stats.ENDER_CHESTS_OPENED);
         return true;
     }
 
     @Override
-    public BlockEntity createBlockEntity(World var1, int var2) {
+    public BlockEntity createBlockEntity(World world, int i) {
         return new EnderChestBlockEntity();
     }
 
     @Environment(EnvType.CLIENT)
     @Override
-    public void randomDisplayTick(World var1, BlockPos var2, BlockState var3, Random var4) {
-        for (int var5 = 0; var5 < 3; var5++) {
-            int var6 = var4.nextInt(2) * 2 - 1;
-            int var7 = var4.nextInt(2) * 2 - 1;
-            double var8 = var2.getX() + 0.5 + 0.25 * var6;
-            double var10 = var2.getY() + var4.nextFloat();
-            double var12 = var2.getZ() + 0.5 + 0.25 * var7;
-            double var14 = var4.nextFloat() * var6;
-            double var16 = (var4.nextFloat() - 0.5) * 0.125;
-            double var18 = var4.nextFloat() * var7;
-            var1.addParticle(ParticleType.PORTAL, var8, var10, var12, var14, var16, var18);
+    public void randomDisplayTick(World world, BlockPos blockPos, BlockState blockState, Random random) {
+        for (int i = 0; i < 3; i++) {
+            int j = random.nextInt(2) * 2 - 1;
+            int k = random.nextInt(2) * 2 - 1;
+            double d = blockPos.getX() + 0.5 + 0.25 * j;
+            double e = blockPos.getY() + random.nextFloat();
+            double f = blockPos.getZ() + 0.5 + 0.25 * k;
+            double g = random.nextFloat() * j;
+            double h = (random.nextFloat() - 0.5) * 0.125;
+            double l = random.nextFloat() * k;
+            world.addParticle(ParticleType.PORTAL, d, e, f, g, h, l);
         }
     }
 
     @Override
-    public BlockState getStateFromMetadata(int var1) {
-        Direction var2 = Direction.byId(var1);
-        if (var2.getAxis() == Direction__Axis.Y) {
-            var2 = Direction.NORTH;
+    public BlockState getStateFromMetadata(int i) {
+        Direction direction = Direction.byId(i);
+        if (direction.getAxis() == Direction.Axis.Y) {
+            direction = Direction.NORTH;
         }
 
-        return this.defaultState().set(FACING, var2);
+        return this.defaultState().set(FACING, direction);
     }
 
     @Override
-    public int getMetadataFromState(BlockState var1) {
-        return ((Direction)var1.get(FACING)).getId();
+    public int getMetadataFromState(BlockState blockState) {
+        return blockState.get(FACING).getId();
     }
 
     @Override

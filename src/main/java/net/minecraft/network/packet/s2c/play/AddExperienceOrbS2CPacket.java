@@ -1,5 +1,6 @@
 package net.minecraft.network.packet.s2c.play;
 
+import java.io.IOException;
 import net.fabricmc.api.EnvType;
 import net.fabricmc.api.Environment;
 import net.minecraft.client.network.handler.ClientPlayPacketHandler;
@@ -8,7 +9,7 @@ import net.minecraft.network.PacketByteBuf;
 import net.minecraft.network.packet.Packet;
 import net.minecraft.util.math.MathHelper;
 
-public class AddExperienceOrbS2CPacket implements Packet {
+public class AddExperienceOrbS2CPacket implements Packet<ClientPlayPacketHandler> {
     private int id;
     private int x;
     private int y;
@@ -18,34 +19,34 @@ public class AddExperienceOrbS2CPacket implements Packet {
     public AddExperienceOrbS2CPacket() {
     }
 
-    public AddExperienceOrbS2CPacket(ExperienceOrbEntity var1) {
-        this.id = var1.getNetworkId();
-        this.x = MathHelper.floor(var1.x * 32.0);
-        this.y = MathHelper.floor(var1.y * 32.0);
-        this.z = MathHelper.floor(var1.z * 32.0);
-        this.xp = var1.getXp();
+    public AddExperienceOrbS2CPacket(ExperienceOrbEntity experienceOrbEntity) {
+        this.id = experienceOrbEntity.getNetworkId();
+        this.x = MathHelper.floor(experienceOrbEntity.x * 32.0);
+        this.y = MathHelper.floor(experienceOrbEntity.y * 32.0);
+        this.z = MathHelper.floor(experienceOrbEntity.z * 32.0);
+        this.xp = experienceOrbEntity.getXp();
     }
 
     @Override
-    public void read(PacketByteBuf var1) {
-        this.id = var1.readVarInt();
-        this.x = var1.readInt();
-        this.y = var1.readInt();
-        this.z = var1.readInt();
-        this.xp = var1.readShort();
+    public void read(PacketByteBuf packetByteBuf) throws IOException {
+        this.id = packetByteBuf.readVarInt();
+        this.x = packetByteBuf.readInt();
+        this.y = packetByteBuf.readInt();
+        this.z = packetByteBuf.readInt();
+        this.xp = packetByteBuf.readShort();
     }
 
     @Override
-    public void write(PacketByteBuf var1) {
-        var1.writeVarInt(this.id);
-        var1.writeInt(this.x);
-        var1.writeInt(this.y);
-        var1.writeInt(this.z);
-        var1.writeShort(this.xp);
+    public void write(PacketByteBuf packetByteBuf) throws IOException {
+        packetByteBuf.writeVarInt(this.id);
+        packetByteBuf.writeInt(this.x);
+        packetByteBuf.writeInt(this.y);
+        packetByteBuf.writeInt(this.z);
+        packetByteBuf.writeShort(this.xp);
     }
 
-    public void handle(ClientPlayPacketHandler var1) {
-        var1.handleAddExperienceOrb(this);
+    public void handle(ClientPlayPacketHandler clientPlayPacketHandler) {
+        clientPlayPacketHandler.handleAddExperienceOrb(this);
     }
 
     @Environment(EnvType.CLIENT)

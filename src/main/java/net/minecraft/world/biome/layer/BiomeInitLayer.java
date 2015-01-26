@@ -4,7 +4,6 @@ import net.minecraft.world.biome.Biome;
 import net.minecraft.world.biome.IntCache;
 import net.minecraft.world.gen.WorldGeneratorType;
 import net.minecraft.world.gen.chunk.OverworldGeneratorOptions;
-import net.minecraft.world.gen.chunk.OverworldGeneratorOptions__Builder;
 
 public class BiomeInitLayer extends Layer {
     private Biome[] warmBiomes = new Biome[]{Biome.DESERT, Biome.DESERT, Biome.DESERT, Biome.SAVANNA, Biome.SAVANNA, Biome.PLAINS};
@@ -13,67 +12,67 @@ public class BiomeInitLayer extends Layer {
     private Biome[] snowyBiomes = new Biome[]{Biome.ICE_PLAINS, Biome.ICE_PLAINS, Biome.ICE_PLAINS, Biome.COLD_TAIGA};
     private final OverworldGeneratorOptions options;
 
-    public BiomeInitLayer(long var1, Layer var3, WorldGeneratorType var4, String var5) {
-        super(var1);
-        this.parent = var3;
-        if (var4 == WorldGeneratorType.DEFAULT_1_1) {
+    public BiomeInitLayer(long l, Layer layer, WorldGeneratorType worldGeneratorType, String string) {
+        super(l);
+        this.parent = layer;
+        if (worldGeneratorType == WorldGeneratorType.DEFAULT_1_1) {
             this.warmBiomes = new Biome[]{Biome.DESERT, Biome.FOREST, Biome.EXTREME_HILLS, Biome.SWAMPLAND, Biome.PLAINS, Biome.TAIGA};
             this.options = null;
-        } else if (var4 == WorldGeneratorType.CUSTOMIZED) {
-            this.options = OverworldGeneratorOptions__Builder.fromJson(var5).build();
+        } else if (worldGeneratorType == WorldGeneratorType.CUSTOMIZED) {
+            this.options = OverworldGeneratorOptions.Builder.fromJson(string).build();
         } else {
             this.options = null;
         }
     }
 
     @Override
-    public int[] getArea(int var1, int var2, int var3, int var4) {
-        int[] var5 = this.parent.getArea(var1, var2, var3, var4);
-        int[] var6 = IntCache.push(var3 * var4);
+    public int[] getArea(int i, int j, int k, int l) {
+        int[] is = this.parent.getArea(i, j, k, l);
+        int[] js = IntCache.push(k * l);
 
-        for (int var7 = 0; var7 < var4; var7++) {
-            for (int var8 = 0; var8 < var3; var8++) {
-                this.setChunkSeed(var8 + var1, var7 + var2);
-                int var9 = var5[var8 + var7 * var3];
-                int var10 = (var9 & 3840) >> 8;
-                var9 &= -3841;
+        for (int m = 0; m < l; m++) {
+            for (int n = 0; n < k; n++) {
+                this.setChunkSeed(n + i, m + j);
+                int o = is[n + m * k];
+                int p = (o & 3840) >> 8;
+                o &= -3841;
                 if (this.options != null && this.options.fixedBiome >= 0) {
-                    var6[var8 + var7 * var3] = this.options.fixedBiome;
-                } else if (isOcean(var9)) {
-                    var6[var8 + var7 * var3] = var9;
-                } else if (var9 == Biome.MUSHROOM_ISLAND.id) {
-                    var6[var8 + var7 * var3] = var9;
-                } else if (var9 == 1) {
-                    if (var10 > 0) {
+                    js[n + m * k] = this.options.fixedBiome;
+                } else if (isOcean(o)) {
+                    js[n + m * k] = o;
+                } else if (o == Biome.MUSHROOM_ISLAND.id) {
+                    js[n + m * k] = o;
+                } else if (o == 1) {
+                    if (p > 0) {
                         if (this.nextInt(3) == 0) {
-                            var6[var8 + var7 * var3] = Biome.MESA_PLATEAU.id;
+                            js[n + m * k] = Biome.MESA_PLATEAU.id;
                         } else {
-                            var6[var8 + var7 * var3] = Biome.MESA_PLATEAU_F.id;
+                            js[n + m * k] = Biome.MESA_PLATEAU_F.id;
                         }
                     } else {
-                        var6[var8 + var7 * var3] = this.warmBiomes[this.nextInt(this.warmBiomes.length)].id;
+                        js[n + m * k] = this.warmBiomes[this.nextInt(this.warmBiomes.length)].id;
                     }
-                } else if (var9 == 2) {
-                    if (var10 > 0) {
-                        var6[var8 + var7 * var3] = Biome.JUNGLE.id;
+                } else if (o == 2) {
+                    if (p > 0) {
+                        js[n + m * k] = Biome.JUNGLE.id;
                     } else {
-                        var6[var8 + var7 * var3] = this.temperateBiomes[this.nextInt(this.temperateBiomes.length)].id;
+                        js[n + m * k] = this.temperateBiomes[this.nextInt(this.temperateBiomes.length)].id;
                     }
-                } else if (var9 == 3) {
-                    if (var10 > 0) {
-                        var6[var8 + var7 * var3] = Biome.MEGA_TAIGA.id;
+                } else if (o == 3) {
+                    if (p > 0) {
+                        js[n + m * k] = Biome.MEGA_TAIGA.id;
                     } else {
-                        var6[var8 + var7 * var3] = this.coolBiomes[this.nextInt(this.coolBiomes.length)].id;
+                        js[n + m * k] = this.coolBiomes[this.nextInt(this.coolBiomes.length)].id;
                     }
-                } else if (var9 == 4) {
-                    var6[var8 + var7 * var3] = this.snowyBiomes[this.nextInt(this.snowyBiomes.length)].id;
+                } else if (o == 4) {
+                    js[n + m * k] = this.snowyBiomes[this.nextInt(this.snowyBiomes.length)].id;
                 } else {
-                    var6[var8 + var7 * var3] = Biome.MUSHROOM_ISLAND.id;
+                    js[n + m * k] = Biome.MUSHROOM_ISLAND.id;
                 }
             }
         }
 
-        return var6;
+        return js;
     }
 }
 

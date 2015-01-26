@@ -1,5 +1,14 @@
 package net.minecraft.text;
 
+import com.google.gson.JsonDeserializationContext;
+import com.google.gson.JsonDeserializer;
+import com.google.gson.JsonElement;
+import com.google.gson.JsonObject;
+import com.google.gson.JsonParseException;
+import com.google.gson.JsonPrimitive;
+import com.google.gson.JsonSerializationContext;
+import com.google.gson.JsonSerializer;
+import java.lang.reflect.Type;
 import net.fabricmc.api.EnvType;
 import net.fabricmc.api.Environment;
 
@@ -14,7 +23,118 @@ public class Style {
     private ClickEvent clickEvent;
     private HoverEvent hoverEvent;
     private String insertion;
-    private static final Style ROOT = new Style__9513581();
+    private static final Style ROOT = new Style() {
+        @Override
+        public Formatting getColor() {
+            return null;
+        }
+
+        @Override
+        public boolean isBold() {
+            return false;
+        }
+
+        @Override
+        public boolean isItalic() {
+            return false;
+        }
+
+        @Override
+        public boolean isStrikethrough() {
+            return false;
+        }
+
+        @Override
+        public boolean isUnderlined() {
+            return false;
+        }
+
+        @Override
+        public boolean isObfuscated() {
+            return false;
+        }
+
+        @Override
+        public ClickEvent getClickEvent() {
+            return null;
+        }
+
+        @Override
+        public HoverEvent getHoverEvent() {
+            return null;
+        }
+
+        @Override
+        public String getInsertion() {
+            return null;
+        }
+
+        @Override
+        public Style setColor(Formatting formatting) {
+            throw new UnsupportedOperationException();
+        }
+
+        @Override
+        public Style setBold(Boolean boolean_) {
+            throw new UnsupportedOperationException();
+        }
+
+        @Override
+        public Style setItalic(Boolean boolean_) {
+            throw new UnsupportedOperationException();
+        }
+
+        @Override
+        public Style setStrikethrough(Boolean boolean_) {
+            throw new UnsupportedOperationException();
+        }
+
+        @Override
+        public Style setUnderlined(Boolean boolean_) {
+            throw new UnsupportedOperationException();
+        }
+
+        @Override
+        public Style setObfuscated(Boolean boolean_) {
+            throw new UnsupportedOperationException();
+        }
+
+        @Override
+        public Style setClickEvent(ClickEvent clickEvent) {
+            throw new UnsupportedOperationException();
+        }
+
+        @Override
+        public Style setHoverEvent(HoverEvent hoverEvent) {
+            throw new UnsupportedOperationException();
+        }
+
+        @Override
+        public Style setParent(Style style) {
+            throw new UnsupportedOperationException();
+        }
+
+        @Override
+        public String toString() {
+            return "Style.ROOT";
+        }
+
+        @Override
+        public Style deepCopy() {
+            return this;
+        }
+
+        @Override
+        public Style copy() {
+            return this;
+        }
+
+        @Environment(EnvType.CLIENT)
+        @Override
+        public String asString() {
+            return "";
+        }
+    };
 
     public Formatting getColor() {
         return this.color == null ? this.getParent().getColor() : this.color;
@@ -63,53 +183,53 @@ public class Style {
         return this.insertion == null ? this.getParent().getInsertion() : this.insertion;
     }
 
-    public Style setColor(Formatting var1) {
-        this.color = var1;
+    public Style setColor(Formatting formatting) {
+        this.color = formatting;
         return this;
     }
 
-    public Style setBold(Boolean var1) {
-        this.bold = var1;
+    public Style setBold(Boolean boolean_) {
+        this.bold = boolean_;
         return this;
     }
 
-    public Style setItalic(Boolean var1) {
-        this.italic = var1;
+    public Style setItalic(Boolean boolean_) {
+        this.italic = boolean_;
         return this;
     }
 
-    public Style setStrikethrough(Boolean var1) {
-        this.strikethrough = var1;
+    public Style setStrikethrough(Boolean boolean_) {
+        this.strikethrough = boolean_;
         return this;
     }
 
-    public Style setUnderlined(Boolean var1) {
-        this.underlined = var1;
+    public Style setUnderlined(Boolean boolean_) {
+        this.underlined = boolean_;
         return this;
     }
 
-    public Style setObfuscated(Boolean var1) {
-        this.obfuscated = var1;
+    public Style setObfuscated(Boolean boolean_) {
+        this.obfuscated = boolean_;
         return this;
     }
 
-    public Style setClickEvent(ClickEvent var1) {
-        this.clickEvent = var1;
+    public Style setClickEvent(ClickEvent clickEvent) {
+        this.clickEvent = clickEvent;
         return this;
     }
 
-    public Style setHoverEvent(HoverEvent var1) {
-        this.hoverEvent = var1;
+    public Style setHoverEvent(HoverEvent hoverEvent) {
+        this.hoverEvent = hoverEvent;
         return this;
     }
 
-    public Style setInsertion(String var1) {
-        this.insertion = var1;
+    public Style setInsertion(String string) {
+        this.insertion = string;
         return this;
     }
 
-    public Style setParent(Style var1) {
-        this.parent = var1;
+    public Style setParent(Style style) {
+        this.parent = style;
         return this;
     }
 
@@ -119,32 +239,32 @@ public class Style {
             return this.parent != null ? this.parent.asString() : "";
         }
 
-        StringBuilder var1 = new StringBuilder();
+        StringBuilder stringBuilder = new StringBuilder();
         if (this.getColor() != null) {
-            var1.append(this.getColor());
+            stringBuilder.append(this.getColor());
         }
 
         if (this.isBold()) {
-            var1.append(Formatting.BOLD);
+            stringBuilder.append(Formatting.BOLD);
         }
 
         if (this.isItalic()) {
-            var1.append(Formatting.ITALIC);
+            stringBuilder.append(Formatting.ITALIC);
         }
 
         if (this.isUnderlined()) {
-            var1.append(Formatting.UNDERLINE);
+            stringBuilder.append(Formatting.UNDERLINE);
         }
 
         if (this.isObfuscated()) {
-            var1.append(Formatting.OBFUSCATED);
+            stringBuilder.append(Formatting.OBFUSCATED);
         }
 
         if (this.isStrikethrough()) {
-            var1.append(Formatting.STRIKETHROUGH);
+            stringBuilder.append(Formatting.STRIKETHROUGH);
         }
 
-        return var1.toString();
+        return stringBuilder.toString();
     }
 
     private Style getParent() {
@@ -175,67 +295,187 @@ public class Style {
     }
 
     @Override
-    public boolean equals(Object var1) {
-        if (this == var1) {
+    public boolean equals(Object object) {
+        if (this == object) {
             return true;
         }
 
-        if (!(var1 instanceof Style)) {
+        if (!(object instanceof Style)) {
             return false;
         }
 
-        Style var2 = (Style)var1;
-        return this.isBold() == var2.isBold()
-            && this.getColor() == var2.getColor()
-            && this.isItalic() == var2.isItalic()
-            && this.isObfuscated() == var2.isObfuscated()
-            && this.isStrikethrough() == var2.isStrikethrough()
-            && this.isUnderlined() == var2.isUnderlined()
-            && (this.getClickEvent() != null ? this.getClickEvent().equals(var2.getClickEvent()) : var2.getClickEvent() == null)
-            && (this.getHoverEvent() != null ? this.getHoverEvent().equals(var2.getHoverEvent()) : var2.getHoverEvent() == null)
-            && (this.getInsertion() != null ? this.getInsertion().equals(var2.getInsertion()) : var2.getInsertion() == null);
+        Style style = (Style)object;
+        return this.isBold() == style.isBold()
+            && this.getColor() == style.getColor()
+            && this.isItalic() == style.isItalic()
+            && this.isObfuscated() == style.isObfuscated()
+            && this.isStrikethrough() == style.isStrikethrough()
+            && this.isUnderlined() == style.isUnderlined()
+            && (this.getClickEvent() != null ? this.getClickEvent().equals(style.getClickEvent()) : style.getClickEvent() == null)
+            && (this.getHoverEvent() != null ? this.getHoverEvent().equals(style.getHoverEvent()) : style.getHoverEvent() == null)
+            && (this.getInsertion() != null ? this.getInsertion().equals(style.getInsertion()) : style.getInsertion() == null);
     }
 
     @Override
     public int hashCode() {
-        int var1 = this.color.hashCode();
-        var1 = 31 * var1 + this.bold.hashCode();
-        var1 = 31 * var1 + this.italic.hashCode();
-        var1 = 31 * var1 + this.underlined.hashCode();
-        var1 = 31 * var1 + this.strikethrough.hashCode();
-        var1 = 31 * var1 + this.obfuscated.hashCode();
-        var1 = 31 * var1 + this.clickEvent.hashCode();
-        var1 = 31 * var1 + this.hoverEvent.hashCode();
-        return 31 * var1 + this.insertion.hashCode();
+        int i = this.color.hashCode();
+        i = 31 * i + this.bold.hashCode();
+        i = 31 * i + this.italic.hashCode();
+        i = 31 * i + this.underlined.hashCode();
+        i = 31 * i + this.strikethrough.hashCode();
+        i = 31 * i + this.obfuscated.hashCode();
+        i = 31 * i + this.clickEvent.hashCode();
+        i = 31 * i + this.hoverEvent.hashCode();
+        return 31 * i + this.insertion.hashCode();
     }
 
     public Style deepCopy() {
-        Style var1 = new Style();
-        var1.bold = this.bold;
-        var1.italic = this.italic;
-        var1.strikethrough = this.strikethrough;
-        var1.underlined = this.underlined;
-        var1.obfuscated = this.obfuscated;
-        var1.color = this.color;
-        var1.clickEvent = this.clickEvent;
-        var1.hoverEvent = this.hoverEvent;
-        var1.parent = this.parent;
-        var1.insertion = this.insertion;
-        return var1;
+        Style style = new Style();
+        style.bold = this.bold;
+        style.italic = this.italic;
+        style.strikethrough = this.strikethrough;
+        style.underlined = this.underlined;
+        style.obfuscated = this.obfuscated;
+        style.color = this.color;
+        style.clickEvent = this.clickEvent;
+        style.hoverEvent = this.hoverEvent;
+        style.parent = this.parent;
+        style.insertion = this.insertion;
+        return style;
     }
 
     public Style copy() {
-        Style var1 = new Style();
-        var1.setBold(this.isBold());
-        var1.setItalic(this.isItalic());
-        var1.setStrikethrough(this.isStrikethrough());
-        var1.setUnderlined(this.isUnderlined());
-        var1.setObfuscated(this.isObfuscated());
-        var1.setColor(this.getColor());
-        var1.setClickEvent(this.getClickEvent());
-        var1.setHoverEvent(this.getHoverEvent());
-        var1.setInsertion(this.getInsertion());
-        return var1;
+        Style style = new Style();
+        style.setBold(this.isBold());
+        style.setItalic(this.isItalic());
+        style.setStrikethrough(this.isStrikethrough());
+        style.setUnderlined(this.isUnderlined());
+        style.setObfuscated(this.isObfuscated());
+        style.setColor(this.getColor());
+        style.setClickEvent(this.getClickEvent());
+        style.setHoverEvent(this.getHoverEvent());
+        style.setInsertion(this.getInsertion());
+        return style;
+    }
+
+    public static class Serializer implements JsonDeserializer<Style>, JsonSerializer<Style> {
+        public Style deserialize(JsonElement jsonElement, Type type, JsonDeserializationContext jsonDeserializationContext) throws JsonParseException {
+            if (jsonElement.isJsonObject()) {
+                Style style = new Style();
+                JsonObject jsonObject = jsonElement.getAsJsonObject();
+                if (jsonObject == null) {
+                    return null;
+                }
+
+                if (jsonObject.has("bold")) {
+                    style.bold = jsonObject.get("bold").getAsBoolean();
+                }
+
+                if (jsonObject.has("italic")) {
+                    style.italic = jsonObject.get("italic").getAsBoolean();
+                }
+
+                if (jsonObject.has("underlined")) {
+                    style.underlined = jsonObject.get("underlined").getAsBoolean();
+                }
+
+                if (jsonObject.has("strikethrough")) {
+                    style.strikethrough = jsonObject.get("strikethrough").getAsBoolean();
+                }
+
+                if (jsonObject.has("obfuscated")) {
+                    style.obfuscated = jsonObject.get("obfuscated").getAsBoolean();
+                }
+
+                if (jsonObject.has("color")) {
+                    style.color = jsonDeserializationContext.deserialize(jsonObject.get("color"), Formatting.class);
+                }
+
+                if (jsonObject.has("insertion")) {
+                    style.insertion = jsonObject.get("insertion").getAsString();
+                }
+
+                if (jsonObject.has("clickEvent")) {
+                    JsonObject jsonObject2 = jsonObject.getAsJsonObject("clickEvent");
+                    if (jsonObject2 != null) {
+                        JsonPrimitive jsonPrimitive = jsonObject2.getAsJsonPrimitive("action");
+                        ClickEvent.Action action = jsonPrimitive == null ? null : ClickEvent.Action.byKey(jsonPrimitive.getAsString());
+                        JsonPrimitive jsonPrimitive2 = jsonObject2.getAsJsonPrimitive("value");
+                        String string = jsonPrimitive2 == null ? null : jsonPrimitive2.getAsString();
+                        if (action != null && string != null && action.allowFromRemoteSource()) {
+                            style.clickEvent = new ClickEvent(action, string);
+                        }
+                    }
+                }
+
+                if (jsonObject.has("hoverEvent")) {
+                    JsonObject jsonObject3 = jsonObject.getAsJsonObject("hoverEvent");
+                    if (jsonObject3 != null) {
+                        JsonPrimitive jsonPrimitive3 = jsonObject3.getAsJsonPrimitive("action");
+                        HoverEvent.Action action2 = jsonPrimitive3 == null ? null : HoverEvent.Action.byKey(jsonPrimitive3.getAsString());
+                        Text text = jsonDeserializationContext.deserialize(jsonObject3.get("value"), Text.class);
+                        if (action2 != null && text != null && action2.allowFromRemoteSource()) {
+                            style.hoverEvent = new HoverEvent(action2, text);
+                        }
+                    }
+                }
+
+                return style;
+            } else {
+                return null;
+            }
+        }
+
+        public JsonElement serialize(Style style, Type type, JsonSerializationContext jsonSerializationContext) {
+            if (style.isEmpty()) {
+                return null;
+            }
+
+            JsonObject jsonObject = new JsonObject();
+            if (style.bold != null) {
+                jsonObject.addProperty("bold", style.bold);
+            }
+
+            if (style.italic != null) {
+                jsonObject.addProperty("italic", style.italic);
+            }
+
+            if (style.underlined != null) {
+                jsonObject.addProperty("underlined", style.underlined);
+            }
+
+            if (style.strikethrough != null) {
+                jsonObject.addProperty("strikethrough", style.strikethrough);
+            }
+
+            if (style.obfuscated != null) {
+                jsonObject.addProperty("obfuscated", style.obfuscated);
+            }
+
+            if (style.color != null) {
+                jsonObject.add("color", jsonSerializationContext.serialize(style.color));
+            }
+
+            if (style.insertion != null) {
+                jsonObject.add("insertion", jsonSerializationContext.serialize(style.insertion));
+            }
+
+            if (style.clickEvent != null) {
+                JsonObject jsonObject2 = new JsonObject();
+                jsonObject2.addProperty("action", style.clickEvent.getAction().getKey());
+                jsonObject2.addProperty("value", style.clickEvent.getValue());
+                jsonObject.add("clickEvent", jsonObject2);
+            }
+
+            if (style.hoverEvent != null) {
+                JsonObject jsonObject3 = new JsonObject();
+                jsonObject3.addProperty("action", style.hoverEvent.getAction().getKey());
+                jsonObject3.add("value", jsonSerializationContext.serialize(style.hoverEvent.getValue()));
+                jsonObject.add("hoverEvent", jsonObject3);
+            }
+
+            return jsonObject;
+        }
     }
 }
 

@@ -36,18 +36,12 @@ import net.minecraft.item.Items;
 import net.minecraft.network.packet.c2s.play.ArmSwingC2SPacket;
 import net.minecraft.network.packet.c2s.play.ChatMessageC2SPacket;
 import net.minecraft.network.packet.c2s.play.ClientStatusC2SPacket;
-import net.minecraft.network.packet.c2s.play.ClientStatusC2SPacket__Status;
 import net.minecraft.network.packet.c2s.play.CloseInventoryMenuC2SPacket;
 import net.minecraft.network.packet.c2s.play.PlayerAbilitiesC2SPacket;
 import net.minecraft.network.packet.c2s.play.PlayerHandActionC2SPacket;
-import net.minecraft.network.packet.c2s.play.PlayerHandActionC2SPacket__Action;
 import net.minecraft.network.packet.c2s.play.PlayerInputC2SPacket;
 import net.minecraft.network.packet.c2s.play.PlayerMoveC2SPacket;
-import net.minecraft.network.packet.c2s.play.PlayerMoveC2SPacket__Angles;
-import net.minecraft.network.packet.c2s.play.PlayerMoveC2SPacket__Position;
-import net.minecraft.network.packet.c2s.play.PlayerMoveC2SPacket__PositionAndAngles;
 import net.minecraft.network.packet.c2s.play.PlayerMovementActionC2SPacket;
-import net.minecraft.network.packet.c2s.play.PlayerMovementActionC2SPacket__Action;
 import net.minecraft.resource.Identifier;
 import net.minecraft.server.command.source.CommandExecutor;
 import net.minecraft.stat.PlayerStats;
@@ -85,28 +79,28 @@ public class LocalClientPlayerEntity extends ClientPlayerEntity {
     public float portalTime;
     public float lastPortalTime;
 
-    public LocalClientPlayerEntity(Minecraft var1, World var2, ClientPlayNetworkHandler var3, PlayerStats var4) {
-        super(var2, var3.getProfile());
-        this.networkHandler = var3;
-        this.stats = var4;
-        this.minecraft = var1;
+    public LocalClientPlayerEntity(Minecraft minecraft, World world, ClientPlayNetworkHandler clientPlayNetworkHandler, PlayerStats playerStats) {
+        super(world, clientPlayNetworkHandler.getProfile());
+        this.networkHandler = clientPlayNetworkHandler;
+        this.stats = playerStats;
+        this.minecraft = minecraft;
         this.dimension = 0;
     }
 
     @Override
-    public boolean takeDamage(DamageSource var1, float var2) {
+    public boolean takeDamage(DamageSource damageSource, float f) {
         return false;
     }
 
     @Override
-    public void heal(float var1) {
+    public void heal(float f) {
     }
 
     @Override
-    public void startRiding(Entity var1) {
-        super.startRiding(var1);
-        if (var1 instanceof MinecartEntity) {
-            this.minecraft.getSoundManager().play(new MinecartWithPlayerSoundInstance(this, (MinecartEntity)var1));
+    public void startRiding(Entity entity) {
+        super.startRiding(entity);
+        if (entity instanceof MinecartEntity) {
+            this.minecraft.getSoundManager().play(new MinecartWithPlayerSoundInstance(this, (MinecartEntity)entity));
         }
     }
 
@@ -115,7 +109,7 @@ public class LocalClientPlayerEntity extends ClientPlayerEntity {
         if (this.world.isChunkLoaded(new BlockPos(this.x, 0.0, this.z))) {
             super.tick();
             if (this.isRiding()) {
-                this.networkHandler.sendPacket(new PlayerMoveC2SPacket__Angles(this.yaw, this.pitch, this.onGround));
+                this.networkHandler.sendPacket(new PlayerMoveC2SPacket.Angles(this.yaw, this.pitch, this.onGround));
                 this.networkHandler.sendPacket(new PlayerInputC2SPacket(this.sidewaysSpeed, this.forwardSpeed, this.input.jumping, this.input.sneaking));
             } else {
                 this.sendMovementToServer();
@@ -124,62 +118,62 @@ public class LocalClientPlayerEntity extends ClientPlayerEntity {
     }
 
     public void sendMovementToServer() {
-        boolean var1 = this.isSprinting();
-        if (var1 != this.sentSprinting) {
-            if (var1) {
-                this.networkHandler.sendPacket(new PlayerMovementActionC2SPacket(this, PlayerMovementActionC2SPacket__Action.START_SPRINTING));
+        boolean bl = this.isSprinting();
+        if (bl != this.sentSprinting) {
+            if (bl) {
+                this.networkHandler.sendPacket(new PlayerMovementActionC2SPacket(this, PlayerMovementActionC2SPacket.Action.START_SPRINTING));
             } else {
-                this.networkHandler.sendPacket(new PlayerMovementActionC2SPacket(this, PlayerMovementActionC2SPacket__Action.STOP_SPRINTING));
+                this.networkHandler.sendPacket(new PlayerMovementActionC2SPacket(this, PlayerMovementActionC2SPacket.Action.STOP_SPRINTING));
             }
 
-            this.sentSprinting = var1;
+            this.sentSprinting = bl;
         }
 
-        boolean var2 = this.isSneaking();
-        if (var2 != this.sentSneaking) {
-            if (var2) {
-                this.networkHandler.sendPacket(new PlayerMovementActionC2SPacket(this, PlayerMovementActionC2SPacket__Action.START_SNEAKING));
+        boolean bl2 = this.isSneaking();
+        if (bl2 != this.sentSneaking) {
+            if (bl2) {
+                this.networkHandler.sendPacket(new PlayerMovementActionC2SPacket(this, PlayerMovementActionC2SPacket.Action.START_SNEAKING));
             } else {
-                this.networkHandler.sendPacket(new PlayerMovementActionC2SPacket(this, PlayerMovementActionC2SPacket__Action.STOP_SNEAKING));
+                this.networkHandler.sendPacket(new PlayerMovementActionC2SPacket(this, PlayerMovementActionC2SPacket.Action.STOP_SNEAKING));
             }
 
-            this.sentSneaking = var2;
+            this.sentSneaking = bl2;
         }
 
         if (this.isCamera()) {
-            double var3 = this.x - this.sentX;
-            double var5 = this.getShape().minY - this.sentY;
-            double var7 = this.z - this.sentZ;
-            double var9 = this.yaw - this.sentYaw;
-            double var11 = this.pitch - this.sentPitch;
-            boolean var13 = var3 * var3 + var5 * var5 + var7 * var7 > 9.0E-4 || this.ticksSinceSentPosition >= 20;
-            boolean var14 = var9 != 0.0 || var11 != 0.0;
+            double d = this.x - this.sentX;
+            double e = this.getShape().minY - this.sentY;
+            double f = this.z - this.sentZ;
+            double g = this.yaw - this.sentYaw;
+            double h = this.pitch - this.sentPitch;
+            boolean bl3 = d * d + e * e + f * f > 9.0E-4 || this.ticksSinceSentPosition >= 20;
+            boolean bl4 = g != 0.0 || h != 0.0;
             if (this.vehicle == null) {
-                if (var13 && var14) {
+                if (bl3 && bl4) {
                     this.networkHandler
-                        .sendPacket(new PlayerMoveC2SPacket__PositionAndAngles(this.x, this.getShape().minY, this.z, this.yaw, this.pitch, this.onGround));
-                } else if (var13) {
-                    this.networkHandler.sendPacket(new PlayerMoveC2SPacket__Position(this.x, this.getShape().minY, this.z, this.onGround));
-                } else if (var14) {
-                    this.networkHandler.sendPacket(new PlayerMoveC2SPacket__Angles(this.yaw, this.pitch, this.onGround));
+                        .sendPacket(new PlayerMoveC2SPacket.PositionAndAngles(this.x, this.getShape().minY, this.z, this.yaw, this.pitch, this.onGround));
+                } else if (bl3) {
+                    this.networkHandler.sendPacket(new PlayerMoveC2SPacket.Position(this.x, this.getShape().minY, this.z, this.onGround));
+                } else if (bl4) {
+                    this.networkHandler.sendPacket(new PlayerMoveC2SPacket.Angles(this.yaw, this.pitch, this.onGround));
                 } else {
                     this.networkHandler.sendPacket(new PlayerMoveC2SPacket(this.onGround));
                 }
             } else {
                 this.networkHandler
-                    .sendPacket(new PlayerMoveC2SPacket__PositionAndAngles(this.velocityX, -999.0, this.velocityZ, this.yaw, this.pitch, this.onGround));
-                var13 = false;
+                    .sendPacket(new PlayerMoveC2SPacket.PositionAndAngles(this.velocityX, -999.0, this.velocityZ, this.yaw, this.pitch, this.onGround));
+                bl3 = false;
             }
 
             this.ticksSinceSentPosition++;
-            if (var13) {
+            if (bl3) {
                 this.sentX = this.x;
                 this.sentY = this.getShape().minY;
                 this.sentZ = this.z;
                 this.ticksSinceSentPosition = 0;
             }
 
-            if (var14) {
+            if (bl4) {
                 this.sentYaw = this.yaw;
                 this.sentPitch = this.pitch;
             }
@@ -187,18 +181,18 @@ public class LocalClientPlayerEntity extends ClientPlayerEntity {
     }
 
     @Override
-    public ItemEntity dropItem(boolean var1) {
-        PlayerHandActionC2SPacket__Action var2 = var1 ? PlayerHandActionC2SPacket__Action.DROP_ALL_ITEMS : PlayerHandActionC2SPacket__Action.DROP_ITEM;
-        this.networkHandler.sendPacket(new PlayerHandActionC2SPacket(var2, BlockPos.ORIGIN, Direction.DOWN));
+    public ItemEntity dropItem(boolean bl) {
+        PlayerHandActionC2SPacket.Action action = bl ? PlayerHandActionC2SPacket.Action.DROP_ALL_ITEMS : PlayerHandActionC2SPacket.Action.DROP_ITEM;
+        this.networkHandler.sendPacket(new PlayerHandActionC2SPacket(action, BlockPos.ORIGIN, Direction.DOWN));
         return null;
     }
 
     @Override
-    protected void spawnItem(ItemEntity var1) {
+    protected void spawnItem(ItemEntity itemEntity) {
     }
 
-    public void sendChat(String var1) {
-        this.networkHandler.sendPacket(new ChatMessageC2SPacket(var1));
+    public void sendChat(String string) {
+        this.networkHandler.sendPacket(new ChatMessageC2SPacket(string));
     }
 
     @Override
@@ -209,13 +203,13 @@ public class LocalClientPlayerEntity extends ClientPlayerEntity {
 
     @Override
     public void respawn() {
-        this.networkHandler.sendPacket(new ClientStatusC2SPacket(ClientStatusC2SPacket__Status.PERFORM_RESPAWN));
+        this.networkHandler.sendPacket(new ClientStatusC2SPacket(ClientStatusC2SPacket.Status.PERFORM_RESPAWN));
     }
 
     @Override
-    protected void applyDamage(DamageSource var1, float var2) {
-        if (!this.isInvulnerable(var1)) {
-            this.setHealth(this.getHealth() - var2);
+    protected void applyDamage(DamageSource damageSource, float f) {
+        if (!this.isInvulnerable(damageSource)) {
+            this.setHealth(this.getHealth() - f);
         }
     }
 
@@ -231,32 +225,32 @@ public class LocalClientPlayerEntity extends ClientPlayerEntity {
         this.minecraft.openScreen(null);
     }
 
-    public void damageTo(float var1) {
+    public void damageTo(float f) {
         if (this.healthInitialized) {
-            float var2 = this.getHealth() - var1;
-            if (var2 <= 0.0F) {
-                this.setHealth(var1);
-                if (var2 < 0.0F) {
+            float g = this.getHealth() - f;
+            if (g <= 0.0F) {
+                this.setHealth(f);
+                if (g < 0.0F) {
                     this.invulnerableTimer = this.invulnerableTicks / 2;
                 }
             } else {
-                this.lastDamageTaken = var2;
+                this.lastDamageTaken = g;
                 this.setHealth(this.getHealth());
                 this.invulnerableTimer = this.invulnerableTicks;
-                this.applyDamage(DamageSource.GENERIC, var2);
+                this.applyDamage(DamageSource.GENERIC, g);
                 this.damagedTimer = this.damagedTime = 10;
             }
         } else {
-            this.setHealth(var1);
+            this.setHealth(f);
             this.healthInitialized = true;
         }
     }
 
     @Override
-    public void incrementStat(Stat var1, int var2) {
-        if (var1 != null) {
-            if (var1.local) {
-                super.incrementStat(var1, var2);
+    public void incrementStat(Stat stat, int i) {
+        if (stat != null) {
+            if (stat.local) {
+                super.incrementStat(stat, i);
             }
         }
     }
@@ -273,17 +267,15 @@ public class LocalClientPlayerEntity extends ClientPlayerEntity {
 
     protected void startRidingJump() {
         this.networkHandler
-            .sendPacket(
-                new PlayerMovementActionC2SPacket(this, PlayerMovementActionC2SPacket__Action.RIDING_JUMP, (int)(this.getRidingJumpProgress() * 100.0F))
-            );
+            .sendPacket(new PlayerMovementActionC2SPacket(this, PlayerMovementActionC2SPacket.Action.RIDING_JUMP, (int)(this.getRidingJumpProgress() * 100.0F)));
     }
 
     public void openRidingInventory() {
-        this.networkHandler.sendPacket(new PlayerMovementActionC2SPacket(this, PlayerMovementActionC2SPacket__Action.OPEN_HORSE_INVENTORY));
+        this.networkHandler.sendPacket(new PlayerMovementActionC2SPacket(this, PlayerMovementActionC2SPacket.Action.OPEN_HORSE_INVENTORY));
     }
 
-    public void setServerBrand(String var1) {
-        this.serverBrand = var1;
+    public void setServerBrand(String string) {
+        this.serverBrand = string;
     }
 
     public String getServerBrand() {
@@ -295,87 +287,87 @@ public class LocalClientPlayerEntity extends ClientPlayerEntity {
     }
 
     @Override
-    public void addMessage(Text var1) {
-        this.minecraft.gui.getChat().addMessage(var1);
+    public void addMessage(Text text) {
+        this.minecraft.gui.getChat().addMessage(text);
     }
 
     @Override
-    protected boolean pushAwayFrom(double var1, double var3, double var5) {
+    protected boolean pushAwayFrom(double d, double e, double f) {
         if (this.noClip) {
             return false;
         }
 
-        BlockPos var7 = new BlockPos(var1, var3, var5);
-        double var8 = var1 - var7.getX();
-        double var10 = var5 - var7.getZ();
-        if (!this.canSurvive(var7)) {
-            byte var12 = -1;
-            double var13 = 9999.0;
-            if (this.canSurvive(var7.west()) && var8 < var13) {
-                var13 = var8;
-                var12 = 0;
+        BlockPos blockPos = new BlockPos(d, e, f);
+        double g = d - blockPos.getX();
+        double h = f - blockPos.getZ();
+        if (!this.canSurvive(blockPos)) {
+            int i = -1;
+            double j = 9999.0;
+            if (this.canSurvive(blockPos.west()) && g < j) {
+                j = g;
+                i = 0;
             }
 
-            if (this.canSurvive(var7.east()) && 1.0 - var8 < var13) {
-                var13 = 1.0 - var8;
-                var12 = 1;
+            if (this.canSurvive(blockPos.east()) && 1.0 - g < j) {
+                j = 1.0 - g;
+                i = 1;
             }
 
-            if (this.canSurvive(var7.north()) && var10 < var13) {
-                var13 = var10;
-                var12 = 4;
+            if (this.canSurvive(blockPos.north()) && h < j) {
+                j = h;
+                i = 4;
             }
 
-            if (this.canSurvive(var7.south()) && 1.0 - var10 < var13) {
-                var13 = 1.0 - var10;
-                var12 = 5;
+            if (this.canSurvive(blockPos.south()) && 1.0 - h < j) {
+                j = 1.0 - h;
+                i = 5;
             }
 
-            float var15 = 0.1F;
-            if (var12 == 0) {
-                this.velocityX = -var15;
+            float k = 0.1F;
+            if (i == 0) {
+                this.velocityX = -k;
             }
 
-            if (var12 == 1) {
-                this.velocityX = var15;
+            if (i == 1) {
+                this.velocityX = k;
             }
 
-            if (var12 == 4) {
-                this.velocityZ = -var15;
+            if (i == 4) {
+                this.velocityZ = -k;
             }
 
-            if (var12 == 5) {
-                this.velocityZ = var15;
+            if (i == 5) {
+                this.velocityZ = k;
             }
         }
 
         return false;
     }
 
-    private boolean canSurvive(BlockPos var1) {
-        return !this.world.getBlockState(var1).getBlock().isSolid() && !this.world.getBlockState(var1.up()).getBlock().isSolid();
+    private boolean canSurvive(BlockPos blockPos) {
+        return !this.world.getBlockState(blockPos).getBlock().isSolid() && !this.world.getBlockState(blockPos.up()).getBlock().isSolid();
     }
 
     @Override
-    public void setSprinting(boolean var1) {
-        super.setSprinting(var1);
-        this.sprintTimer = var1 ? 600 : 0;
+    public void setSprinting(boolean bl) {
+        super.setSprinting(bl);
+        this.sprintTimer = bl ? 600 : 0;
     }
 
-    public void setXp(float var1, int var2, int var3) {
-        this.xpProgress = var1;
-        this.xp = var2;
-        this.xpLevel = var3;
-    }
-
-    @Override
-    public void sendMessage(Text var1) {
-        this.minecraft.gui.getChat().addMessage(var1);
+    public void setXp(float f, int i, int j) {
+        this.xpProgress = f;
+        this.xp = i;
+        this.xpLevel = j;
     }
 
     @Override
-    public boolean canUseCommand(int var1, String var2) {
-        return var1 <= 0;
+    public void sendMessage(Text text) {
+        this.minecraft.gui.getChat().addMessage(text);
+    }
+
+    @Override
+    public boolean canUseCommand(int i, String string) {
+        return i <= 0;
     }
 
     @Override
@@ -384,8 +376,8 @@ public class LocalClientPlayerEntity extends ClientPlayerEntity {
     }
 
     @Override
-    public void playSound(String var1, float var2, float var3) {
-        this.world.playSound(this.x, this.y, this.z, var1, var2, var3, false);
+    public void playSound(String string, float f, float g) {
+        this.world.playSound(this.x, this.y, this.z, string, f, g, false);
     }
 
     @Override
@@ -402,79 +394,79 @@ public class LocalClientPlayerEntity extends ClientPlayerEntity {
     }
 
     @Override
-    public void openSignEditor(SignBlockEntity var1) {
-        this.minecraft.openScreen(new SignEditScreen(var1));
+    public void openSignEditor(SignBlockEntity signBlockEntity) {
+        this.minecraft.openScreen(new SignEditScreen(signBlockEntity));
     }
 
     @Override
-    public void openCommandBlockMenu(CommandExecutor var1) {
-        this.minecraft.openScreen(new CommandBlockScreen(var1));
+    public void openCommandBlockMenu(CommandExecutor commandExecutor) {
+        this.minecraft.openScreen(new CommandBlockScreen(commandExecutor));
     }
 
     @Override
-    public void openEditBookScreen(ItemStack var1) {
-        Item var2 = var1.getItem();
-        if (var2 == Items.WRITABLE_BOOK) {
-            this.minecraft.openScreen(new BookEditScreen(this, var1, true));
+    public void openEditBookScreen(ItemStack itemStack) {
+        Item item = itemStack.getItem();
+        if (item == Items.WRITABLE_BOOK) {
+            this.minecraft.openScreen(new BookEditScreen(this, itemStack, true));
         }
     }
 
     @Override
-    public void openChestMenu(Inventory var1) {
-        String var2 = var1 instanceof MenuProvider ? ((MenuProvider)var1).getMenuType() : "minecraft:container";
-        if ("minecraft:chest".equals(var2)) {
-            this.minecraft.openScreen(new ChestScreen(this.inventory, var1));
-        } else if ("minecraft:hopper".equals(var2)) {
-            this.minecraft.openScreen(new HopperScreen(this.inventory, var1));
-        } else if ("minecraft:furnace".equals(var2)) {
-            this.minecraft.openScreen(new FurnaceScreen(this.inventory, var1));
-        } else if ("minecraft:brewing_stand".equals(var2)) {
-            this.minecraft.openScreen(new BrewingStandScreen(this.inventory, var1));
-        } else if ("minecraft:beacon".equals(var2)) {
-            this.minecraft.openScreen(new BeaconScreen(this.inventory, var1));
-        } else if (!"minecraft:dispenser".equals(var2) && !"minecraft:dropper".equals(var2)) {
-            this.minecraft.openScreen(new ChestScreen(this.inventory, var1));
+    public void openChestMenu(Inventory inventory) {
+        String string = inventory instanceof MenuProvider ? ((MenuProvider)inventory).getMenuType() : "minecraft:container";
+        if ("minecraft:chest".equals(string)) {
+            this.minecraft.openScreen(new ChestScreen(this.inventory, inventory));
+        } else if ("minecraft:hopper".equals(string)) {
+            this.minecraft.openScreen(new HopperScreen(this.inventory, inventory));
+        } else if ("minecraft:furnace".equals(string)) {
+            this.minecraft.openScreen(new FurnaceScreen(this.inventory, inventory));
+        } else if ("minecraft:brewing_stand".equals(string)) {
+            this.minecraft.openScreen(new BrewingStandScreen(this.inventory, inventory));
+        } else if ("minecraft:beacon".equals(string)) {
+            this.minecraft.openScreen(new BeaconScreen(this.inventory, inventory));
+        } else if (!"minecraft:dispenser".equals(string) && !"minecraft:dropper".equals(string)) {
+            this.minecraft.openScreen(new ChestScreen(this.inventory, inventory));
         } else {
-            this.minecraft.openScreen(new DispenserScreen(this.inventory, var1));
+            this.minecraft.openScreen(new DispenserScreen(this.inventory, inventory));
         }
     }
 
     @Override
-    public void openHorseMenu(HorseBaseEntity var1, Inventory var2) {
-        this.minecraft.openScreen(new HorseScreen(this.inventory, var2, var1));
+    public void openHorseMenu(HorseBaseEntity horseBaseEntity, Inventory inventory) {
+        this.minecraft.openScreen(new HorseScreen(this.inventory, inventory, horseBaseEntity));
     }
 
     @Override
-    public void openMenu(MenuProvider var1) {
-        String var2 = var1.getMenuType();
-        if ("minecraft:crafting_table".equals(var2)) {
+    public void openMenu(MenuProvider menuProvider) {
+        String string = menuProvider.getMenuType();
+        if ("minecraft:crafting_table".equals(string)) {
             this.minecraft.openScreen(new CraftingTableScreen(this.inventory, this.world));
-        } else if ("minecraft:enchanting_table".equals(var2)) {
-            this.minecraft.openScreen(new EnchantingTableScreen(this.inventory, this.world, var1));
-        } else if ("minecraft:anvil".equals(var2)) {
+        } else if ("minecraft:enchanting_table".equals(string)) {
+            this.minecraft.openScreen(new EnchantingTableScreen(this.inventory, this.world, menuProvider));
+        } else if ("minecraft:anvil".equals(string)) {
             this.minecraft.openScreen(new AnvilScreen(this.inventory, this.world));
         }
     }
 
     @Override
-    public void openTraderMenu(Trader var1) {
-        this.minecraft.openScreen(new VillagerScreen(this.inventory, var1, this.world));
+    public void openTraderMenu(Trader trader) {
+        this.minecraft.openScreen(new VillagerScreen(this.inventory, trader, this.world));
     }
 
     @Override
-    public void addCritParticles(Entity var1) {
-        this.minecraft.particleManager.addEmitter(var1, ParticleType.CRIT);
+    public void addCritParticles(Entity entity) {
+        this.minecraft.particleManager.addEmitter(entity, ParticleType.CRIT);
     }
 
     @Override
-    public void addEnchantedCritParticles(Entity var1) {
-        this.minecraft.particleManager.addEmitter(var1, ParticleType.CRIT_MAGIC);
+    public void addEnchantedCritParticles(Entity entity) {
+        this.minecraft.particleManager.addEmitter(entity, ParticleType.CRIT_MAGIC);
     }
 
     @Override
     public boolean isSneaking() {
-        boolean var1 = this.input != null ? this.input.sneaking : false;
-        return var1 && !this.sleeping;
+        boolean bl = this.input != null ? this.input.sneaking : false;
+        return bl && !this.sleeping;
     }
 
     @Override
@@ -543,10 +535,10 @@ public class LocalClientPlayerEntity extends ClientPlayerEntity {
             this.portalCooldown--;
         }
 
-        boolean var1 = this.input.jumping;
-        boolean var2 = this.input.sneaking;
-        float var3 = 0.8F;
-        boolean var4 = this.input.movementForward >= var3;
+        boolean bl = this.input.jumping;
+        boolean bl2 = this.input.sneaking;
+        float f = 0.8F;
+        boolean bl3 = this.input.movementForward >= f;
         this.input.tick();
         if (this.hasItemInUse() && !this.isRiding()) {
             this.input.movementSideways *= 0.2F;
@@ -558,13 +550,13 @@ public class LocalClientPlayerEntity extends ClientPlayerEntity {
         this.pushAwayFrom(this.x - this.width * 0.35, this.getShape().minY + 0.5, this.z - this.width * 0.35);
         this.pushAwayFrom(this.x + this.width * 0.35, this.getShape().minY + 0.5, this.z - this.width * 0.35);
         this.pushAwayFrom(this.x + this.width * 0.35, this.getShape().minY + 0.5, this.z + this.width * 0.35);
-        boolean var5 = this.getHungerManager().getFoodLevel() > 6.0F || this.abilities.canFly;
+        boolean bl4 = this.getHungerManager().getFoodLevel() > 6.0F || this.abilities.canFly;
         if (this.onGround
-            && !var2
-            && !var4
-            && this.input.movementForward >= var3
+            && !bl2
+            && !bl3
+            && this.input.movementForward >= f
             && !this.isSprinting()
-            && var5
+            && bl4
             && !this.hasItemInUse()
             && !this.hasStatusEffect(StatusEffect.BLINDNESS)) {
             if (this.doubleTapSprintTime <= 0 && !this.minecraft.options.sprintKey.isPressed()) {
@@ -575,15 +567,15 @@ public class LocalClientPlayerEntity extends ClientPlayerEntity {
         }
 
         if (!this.isSprinting()
-            && this.input.movementForward >= var3
-            && var5
+            && this.input.movementForward >= f
+            && bl4
             && !this.hasItemInUse()
             && !this.hasStatusEffect(StatusEffect.BLINDNESS)
             && this.minecraft.options.sprintKey.isPressed()) {
             this.setSprinting(true);
         }
 
-        if (this.isSprinting() && (this.input.movementForward < var3 || this.collidingHorizontally || !var5)) {
+        if (this.isSprinting() && (this.input.movementForward < f || this.collidingHorizontally || !bl4)) {
             this.setSprinting(false);
         }
 
@@ -593,7 +585,7 @@ public class LocalClientPlayerEntity extends ClientPlayerEntity {
                     this.abilities.flying = true;
                     this.syncAbilities();
                 }
-            } else if (!var1 && this.input.jumping) {
+            } else if (!bl && this.input.jumping) {
                 if (this.pressedJumpTwiceTimer == 0) {
                     this.pressedJumpTwiceTimer = 7;
                 } else {
@@ -622,13 +614,13 @@ public class LocalClientPlayerEntity extends ClientPlayerEntity {
                 }
             }
 
-            if (var1 && !this.input.jumping) {
+            if (bl && !this.input.jumping) {
                 this.horseJumpTimer = -10;
                 this.startRidingJump();
-            } else if (!var1 && this.input.jumping) {
+            } else if (!bl && this.input.jumping) {
                 this.horseJumpTimer = 0;
                 this.horseJumpSize = 0.0F;
-            } else if (var1) {
+            } else if (bl) {
                 this.horseJumpTimer++;
                 if (this.horseJumpTimer < 10) {
                     this.horseJumpSize = this.horseJumpTimer * 0.1F;

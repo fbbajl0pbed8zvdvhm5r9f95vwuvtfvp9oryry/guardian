@@ -27,90 +27,99 @@ public class TntBlock extends Block {
     }
 
     @Override
-    public void onAdded(World var1, BlockPos var2, BlockState var3) {
-        super.onAdded(var1, var2, var3);
-        if (var1.hasNeighborSignal(var2)) {
-            this.onBroken(var1, var2, var3.set(EXPLODE, true));
-            var1.removeBlock(var2);
+    public void onAdded(World world, BlockPos blockPos, BlockState blockState) {
+        super.onAdded(world, blockPos, blockState);
+        if (world.hasNeighborSignal(blockPos)) {
+            this.onBroken(world, blockPos, blockState.set(EXPLODE, true));
+            world.removeBlock(blockPos);
         }
     }
 
     @Override
-    public void neighborChanged(World var1, BlockPos var2, BlockState var3, Block var4) {
-        if (var1.hasNeighborSignal(var2)) {
-            this.onBroken(var1, var2, var3.set(EXPLODE, true));
-            var1.removeBlock(var2);
+    public void neighborChanged(World world, BlockPos blockPos, BlockState blockState, Block block) {
+        if (world.hasNeighborSignal(blockPos)) {
+            this.onBroken(world, blockPos, blockState.set(EXPLODE, true));
+            world.removeBlock(blockPos);
         }
     }
 
     @Override
-    public void onExploded(World var1, BlockPos var2, Explosion var3) {
-        if (!var1.isClient) {
-            PrimedTntEntity var4 = new PrimedTntEntity(var1, var2.getX() + 0.5F, var2.getY() + 0.5F, var2.getZ() + 0.5F, var3.getSource());
-            var4.fuseTimer = var1.random.nextInt(var4.fuseTimer / 4) + var4.fuseTimer / 8;
-            var1.addEntity(var4);
+    public void onExploded(World world, BlockPos blockPos, Explosion explosion) {
+        if (!world.isClient) {
+            PrimedTntEntity primedTntEntity = new PrimedTntEntity(
+                world, blockPos.getX() + 0.5F, blockPos.getY() + 0.5F, blockPos.getZ() + 0.5F, explosion.getSource()
+            );
+            primedTntEntity.fuseTimer = world.random.nextInt(primedTntEntity.fuseTimer / 4) + primedTntEntity.fuseTimer / 8;
+            world.addEntity(primedTntEntity);
         }
     }
 
     @Override
-    public void onBroken(World var1, BlockPos var2, BlockState var3) {
-        this.ignite(var1, var2, var3, null);
+    public void onBroken(World world, BlockPos blockPos, BlockState blockState) {
+        this.ignite(world, blockPos, blockState, null);
     }
 
-    public void ignite(World var1, BlockPos var2, BlockState var3, LivingEntity var4) {
-        if (!var1.isClient) {
-            if ((Boolean)var3.get(EXPLODE)) {
-                PrimedTntEntity var5 = new PrimedTntEntity(var1, var2.getX() + 0.5F, var2.getY() + 0.5F, var2.getZ() + 0.5F, var4);
-                var1.addEntity(var5);
-                var1.playSound(var5, "game.tnt.primed", 1.0F, 1.0F);
+    public void ignite(World world, BlockPos blockPos, BlockState blockState, LivingEntity livingEntity) {
+        if (!world.isClient) {
+            if (blockState.get(EXPLODE)) {
+                PrimedTntEntity primedTntEntity = new PrimedTntEntity(
+                    world, blockPos.getX() + 0.5F, blockPos.getY() + 0.5F, blockPos.getZ() + 0.5F, livingEntity
+                );
+                world.addEntity(primedTntEntity);
+                world.playSound(primedTntEntity, "game.tnt.primed", 1.0F, 1.0F);
             }
         }
     }
 
     @Override
-    public boolean use(World var1, BlockPos var2, BlockState var3, PlayerEntity var4, Direction var5, float var6, float var7, float var8) {
-        if (var4.getItemInHand() != null) {
-            Item var9 = var4.getItemInHand().getItem();
-            if (var9 == Items.FLINT_AND_STEEL || var9 == Items.FIRE_CHARGE) {
-                this.ignite(var1, var2, var3.set(EXPLODE, true), var4);
-                var1.removeBlock(var2);
-                if (var9 == Items.FLINT_AND_STEEL) {
-                    var4.getItemInHand().takeDamageAndBreak(1, var4);
-                } else if (!var4.abilities.creativeMode) {
-                    var4.getItemInHand().size--;
+    public boolean use(World world, BlockPos blockPos, BlockState blockState, PlayerEntity playerEntity, Direction direction, float f, float g, float h) {
+        if (playerEntity.getItemInHand() != null) {
+            Item item = playerEntity.getItemInHand().getItem();
+            if (item == Items.FLINT_AND_STEEL || item == Items.FIRE_CHARGE) {
+                this.ignite(world, blockPos, blockState.set(EXPLODE, true), playerEntity);
+                world.removeBlock(blockPos);
+                if (item == Items.FLINT_AND_STEEL) {
+                    playerEntity.getItemInHand().takeDamageAndBreak(1, playerEntity);
+                } else if (!playerEntity.abilities.creativeMode) {
+                    playerEntity.getItemInHand().size--;
                 }
 
                 return true;
             }
         }
 
-        return super.use(var1, var2, var3, var4, var5, var6, var7, var8);
+        return super.use(world, blockPos, blockState, playerEntity, direction, f, g, h);
     }
 
     @Override
-    public void onEntityCollision(World var1, BlockPos var2, BlockState var3, Entity var4) {
-        if (!var1.isClient && var4 instanceof ArrowEntity) {
-            ArrowEntity var5 = (ArrowEntity)var4;
-            if (var5.isOnFire()) {
-                this.ignite(var1, var2, var1.getBlockState(var2).set(EXPLODE, true), var5.shooter instanceof LivingEntity ? (LivingEntity)var5.shooter : null);
-                var1.removeBlock(var2);
+    public void onEntityCollision(World world, BlockPos blockPos, BlockState blockState, Entity entity) {
+        if (!world.isClient && entity instanceof ArrowEntity) {
+            ArrowEntity arrowEntity = (ArrowEntity)entity;
+            if (arrowEntity.isOnFire()) {
+                this.ignite(
+                    world,
+                    blockPos,
+                    world.getBlockState(blockPos).set(EXPLODE, true),
+                    arrowEntity.shooter instanceof LivingEntity ? (LivingEntity)arrowEntity.shooter : null
+                );
+                world.removeBlock(blockPos);
             }
         }
     }
 
     @Override
-    public boolean shouldDropItemsOnExplosion(Explosion var1) {
+    public boolean shouldDropItemsOnExplosion(Explosion explosion) {
         return false;
     }
 
     @Override
-    public BlockState getStateFromMetadata(int var1) {
-        return this.defaultState().set(EXPLODE, (var1 & 1) > 0);
+    public BlockState getStateFromMetadata(int i) {
+        return this.defaultState().set(EXPLODE, (i & 1) > 0);
     }
 
     @Override
-    public int getMetadataFromState(BlockState var1) {
-        return var1.get(EXPLODE) ? 1 : 0;
+    public int getMetadataFromState(BlockState blockState) {
+        return blockState.get(EXPLODE) ? 1 : 0;
     }
 
     @Override

@@ -10,40 +10,40 @@ import net.minecraft.resource.Identifier;
 import net.minecraft.util.math.MathHelper;
 
 @Environment(EnvType.CLIENT)
-public class BoatRenderer extends EntityRenderer {
+public class BoatRenderer extends EntityRenderer<BoatEntity> {
     private static final Identifier BOAT_LOCATION = new Identifier("textures/entity/boat.png");
     protected Model model = new BoatModel();
 
-    public BoatRenderer(EntityRenderDispatcher var1) {
-        super(var1);
+    public BoatRenderer(EntityRenderDispatcher entityRenderDispatcher) {
+        super(entityRenderDispatcher);
         this.shadowSize = 0.5F;
     }
 
-    public void render(BoatEntity var1, double var2, double var4, double var6, float var8, float var9) {
+    public void render(BoatEntity boatEntity, double d, double e, double f, float g, float h) {
         GlStateManager.pushMatrix();
-        GlStateManager.translatef((float)var2, (float)var4 + 0.25F, (float)var6);
-        GlStateManager.rotatef(180.0F - var8, 0.0F, 1.0F, 0.0F);
-        float var10 = var1.getDamagedTimer() - var9;
-        float var11 = var1.getDamage() - var9;
-        if (var11 < 0.0F) {
-            var11 = 0.0F;
+        GlStateManager.translatef((float)d, (float)e + 0.25F, (float)f);
+        GlStateManager.rotatef(180.0F - g, 0.0F, 1.0F, 0.0F);
+        float i = boatEntity.getDamagedTimer() - h;
+        float j = boatEntity.getDamage() - h;
+        if (j < 0.0F) {
+            j = 0.0F;
         }
 
-        if (var10 > 0.0F) {
-            GlStateManager.rotatef(MathHelper.sin(var10) * var10 * var11 / 10.0F * var1.getDamagedSwingDirection(), 1.0F, 0.0F, 0.0F);
+        if (i > 0.0F) {
+            GlStateManager.rotatef(MathHelper.sin(i) * i * j / 10.0F * boatEntity.getDamagedSwingDirection(), 1.0F, 0.0F, 0.0F);
         }
 
-        float var12 = 0.75F;
-        GlStateManager.scalef(var12, var12, var12);
-        GlStateManager.scalef(1.0F / var12, 1.0F / var12, 1.0F / var12);
-        this.bindTexture(var1);
+        float k = 0.75F;
+        GlStateManager.scalef(k, k, k);
+        GlStateManager.scalef(1.0F / k, 1.0F / k, 1.0F / k);
+        this.bindTexture(boatEntity);
         GlStateManager.scalef(-1.0F, -1.0F, 1.0F);
-        this.model.render(var1, 0.0F, 0.0F, -0.1F, 0.0F, 0.0F, 0.0625F);
+        this.model.render(boatEntity, 0.0F, 0.0F, -0.1F, 0.0F, 0.0F, 0.0625F);
         GlStateManager.popMatrix();
-        super.render(var1, var2, var4, var6, var8, var9);
+        super.render(boatEntity, d, e, f, g, h);
     }
 
-    protected Identifier getTextureLocation(BoatEntity var1) {
+    protected Identifier getTextureLocation(BoatEntity boatEntity) {
         return BOAT_LOCATION;
     }
 }

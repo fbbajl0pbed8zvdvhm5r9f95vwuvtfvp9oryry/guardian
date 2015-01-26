@@ -18,10 +18,10 @@ public class ClientTrader implements Trader {
     private TradeOffers offers;
     private Text customName;
 
-    public ClientTrader(PlayerEntity var1, Text var2) {
-        this.player = var1;
-        this.customName = var2;
-        this.traderInventory = new TraderInventory(var1, this);
+    public ClientTrader(PlayerEntity playerEntity, Text text) {
+        this.player = playerEntity;
+        this.customName = text;
+        this.traderInventory = new TraderInventory(playerEntity, this);
     }
 
     @Override
@@ -30,26 +30,26 @@ public class ClientTrader implements Trader {
     }
 
     @Override
-    public void setCustomer(PlayerEntity var1) {
+    public void setCustomer(PlayerEntity playerEntity) {
     }
 
     @Override
-    public TradeOffers getOffers(PlayerEntity var1) {
+    public TradeOffers getOffers(PlayerEntity playerEntity) {
         return this.offers;
     }
 
     @Override
-    public void setOffers(TradeOffers var1) {
-        this.offers = var1;
+    public void setOffers(TradeOffers tradeOffers) {
+        this.offers = tradeOffers;
     }
 
     @Override
-    public void trade(TradeOffer var1) {
-        var1.use();
+    public void trade(TradeOffer tradeOffer) {
+        tradeOffer.use();
     }
 
     @Override
-    public void updateOffer(ItemStack var1) {
+    public void updateOffer(ItemStack itemStack) {
     }
 
     @Override

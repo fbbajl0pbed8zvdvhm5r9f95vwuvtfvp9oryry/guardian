@@ -10,7 +10,7 @@ import com.google.gson.JsonPrimitive;
 import com.google.gson.JsonSerializationContext;
 import com.google.gson.JsonSerializer;
 import java.lang.reflect.Type;
-import java.util.ArrayList;
+import java.util.List;
 import net.fabricmc.api.EnvType;
 import net.fabricmc.api.Environment;
 import net.minecraft.client.resource.metadata.AnimationFrame;
@@ -19,94 +19,94 @@ import net.minecraft.util.JsonUtils;
 import org.apache.commons.lang3.Validate;
 
 @Environment(EnvType.CLIENT)
-public class AnimationMetadataSerializer extends AbstractResourceMetadataSerializer implements JsonSerializer {
-    public AnimationMetadata deserialize(JsonElement var1, Type var2, JsonDeserializationContext var3) {
-        ArrayList var4 = Lists.newArrayList();
-        JsonObject var5 = JsonUtils.asJsonObject(var1, "metadata section");
-        int var6 = JsonUtils.getIntegerOrDefault(var5, "frametime", 1);
-        if (var6 != 1) {
-            Validate.inclusiveBetween(1L, 2147483647L, var6, "Invalid default frame time");
+public class AnimationMetadataSerializer extends AbstractResourceMetadataSerializer<AnimationMetadata> implements JsonSerializer<AnimationMetadata> {
+    public AnimationMetadata deserialize(JsonElement jsonElement, Type type, JsonDeserializationContext jsonDeserializationContext) throws JsonParseException {
+        List<AnimationFrame> list = Lists.newArrayList();
+        JsonObject jsonObject = JsonUtils.asJsonObject(jsonElement, "metadata section");
+        int i = JsonUtils.getIntegerOrDefault(jsonObject, "frametime", 1);
+        if (i != 1) {
+            Validate.inclusiveBetween(1L, 2147483647L, i, "Invalid default frame time");
         }
 
-        if (var5.has("frames")) {
+        if (jsonObject.has("frames")) {
             try {
-                JsonArray var7 = JsonUtils.getJsonArray(var5, "frames");
+                JsonArray jsonArray = JsonUtils.getJsonArray(jsonObject, "frames");
 
-                for (int var8 = 0; var8 < var7.size(); var8++) {
-                    JsonElement var9 = var7.get(var8);
-                    AnimationFrame var10 = this.deserializeFrame(var8, var9);
-                    if (var10 != null) {
-                        var4.add(var10);
+                for (int j = 0; j < jsonArray.size(); j++) {
+                    JsonElement jsonElement2 = jsonArray.get(j);
+                    AnimationFrame animationFrame = this.deserializeFrame(j, jsonElement2);
+                    if (animationFrame != null) {
+                        list.add(animationFrame);
                     }
                 }
-            } catch (ClassCastException var11) {
-                throw new JsonParseException("Invalid animation->frames: expected array, was " + var5.get("frames"), var11);
+            } catch (ClassCastException classCastException) {
+                throw new JsonParseException("Invalid animation->frames: expected array, was " + jsonObject.get("frames"), classCastException);
             }
         }
 
-        int var12 = JsonUtils.getIntegerOrDefault(var5, "width", -1);
-        int var13 = JsonUtils.getIntegerOrDefault(var5, "height", -1);
-        if (var12 != -1) {
-            Validate.inclusiveBetween(1L, 2147483647L, var12, "Invalid width");
+        int k = JsonUtils.getIntegerOrDefault(jsonObject, "width", -1);
+        int l = JsonUtils.getIntegerOrDefault(jsonObject, "height", -1);
+        if (k != -1) {
+            Validate.inclusiveBetween(1L, 2147483647L, k, "Invalid width");
         }
 
-        if (var13 != -1) {
-            Validate.inclusiveBetween(1L, 2147483647L, var13, "Invalid height");
+        if (l != -1) {
+            Validate.inclusiveBetween(1L, 2147483647L, l, "Invalid height");
         }
 
-        boolean var14 = JsonUtils.getBooleanOrDefault(var5, "interpolate", false);
-        return new AnimationMetadata(var4, var12, var13, var6, var14);
+        boolean bl = JsonUtils.getBooleanOrDefault(jsonObject, "interpolate", false);
+        return new AnimationMetadata(list, k, l, i, bl);
     }
 
-    private AnimationFrame deserializeFrame(int var1, JsonElement var2) {
-        if (var2.isJsonPrimitive()) {
-            return new AnimationFrame(JsonUtils.asInteger(var2, "frames[" + var1 + "]"));
+    private AnimationFrame deserializeFrame(int i, JsonElement jsonElement) {
+        if (jsonElement.isJsonPrimitive()) {
+            return new AnimationFrame(JsonUtils.asInteger(jsonElement, "frames[" + i + "]"));
         }
 
-        if (var2.isJsonObject()) {
-            JsonObject var3 = JsonUtils.asJsonObject(var2, "frames[" + var1 + "]");
-            int var4 = JsonUtils.getIntegerOrDefault(var3, "time", -1);
-            if (var3.has("time")) {
-                Validate.inclusiveBetween(1L, 2147483647L, var4, "Invalid frame time");
+        if (jsonElement.isJsonObject()) {
+            JsonObject jsonObject = JsonUtils.asJsonObject(jsonElement, "frames[" + i + "]");
+            int j = JsonUtils.getIntegerOrDefault(jsonObject, "time", -1);
+            if (jsonObject.has("time")) {
+                Validate.inclusiveBetween(1L, 2147483647L, j, "Invalid frame time");
             }
 
-            int var5 = JsonUtils.getInteger(var3, "index");
-            Validate.inclusiveBetween(0L, 2147483647L, var5, "Invalid frame index");
-            return new AnimationFrame(var5, var4);
+            int k = JsonUtils.getInteger(jsonObject, "index");
+            Validate.inclusiveBetween(0L, 2147483647L, k, "Invalid frame index");
+            return new AnimationFrame(k, j);
         } else {
             return null;
         }
     }
 
-    public JsonElement serialize(AnimationMetadata var1, Type var2, JsonSerializationContext var3) {
-        JsonObject var4 = new JsonObject();
-        var4.addProperty("frametime", var1.getDefaultFrameTime());
-        if (var1.getFrameWidth() != -1) {
-            var4.addProperty("width", var1.getFrameWidth());
+    public JsonElement serialize(AnimationMetadata animationMetadata, Type type, JsonSerializationContext jsonSerializationContext) {
+        JsonObject jsonObject = new JsonObject();
+        jsonObject.addProperty("frametime", animationMetadata.getDefaultFrameTime());
+        if (animationMetadata.getFrameWidth() != -1) {
+            jsonObject.addProperty("width", animationMetadata.getFrameWidth());
         }
 
-        if (var1.getFrameHeight() != -1) {
-            var4.addProperty("height", var1.getFrameHeight());
+        if (animationMetadata.getFrameHeight() != -1) {
+            jsonObject.addProperty("height", animationMetadata.getFrameHeight());
         }
 
-        if (var1.getFrameCount() > 0) {
-            JsonArray var5 = new JsonArray();
+        if (animationMetadata.getFrameCount() > 0) {
+            JsonArray jsonArray = new JsonArray();
 
-            for (int var6 = 0; var6 < var1.getFrameCount(); var6++) {
-                if (var1.hasFrameTime(var6)) {
-                    JsonObject var7 = new JsonObject();
-                    var7.addProperty("index", var1.getFrameIndex(var6));
-                    var7.addProperty("time", var1.getFrameTime(var6));
-                    var5.add(var7);
+            for (int i = 0; i < animationMetadata.getFrameCount(); i++) {
+                if (animationMetadata.hasFrameTime(i)) {
+                    JsonObject jsonObject2 = new JsonObject();
+                    jsonObject2.addProperty("index", animationMetadata.getFrameIndex(i));
+                    jsonObject2.addProperty("time", animationMetadata.getFrameTime(i));
+                    jsonArray.add(jsonObject2);
                 } else {
-                    var5.add(new JsonPrimitive(var1.getFrameIndex(var6)));
+                    jsonArray.add(new JsonPrimitive(animationMetadata.getFrameIndex(i)));
                 }
             }
 
-            var4.add("frames", var5);
+            jsonObject.add("frames", jsonArray);
         }
 
-        return var4;
+        return jsonObject;
     }
 
     @Override

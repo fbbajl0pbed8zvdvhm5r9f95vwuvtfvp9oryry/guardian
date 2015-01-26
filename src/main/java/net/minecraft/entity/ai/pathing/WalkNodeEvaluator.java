@@ -10,7 +10,6 @@ import net.minecraft.block.WallBlock;
 import net.minecraft.block.material.Material;
 import net.minecraft.entity.Entity;
 import net.minecraft.util.math.BlockPos;
-import net.minecraft.util.math.BlockPos__Mutable;
 import net.minecraft.util.math.MathHelper;
 import net.minecraft.world.WorldView;
 
@@ -22,8 +21,8 @@ public class WalkNodeEvaluator extends NodeEvaluator {
     private boolean savedCanSwim;
 
     @Override
-    public void prepare(WorldView var1, Entity var2) {
-        super.prepare(var1, var2);
+    public void prepare(WorldView worldView, Entity entity) {
+        super.prepare(worldView, entity);
         this.savedCanSwim = this.canSwim;
     }
 
@@ -34,175 +33,165 @@ public class WalkNodeEvaluator extends NodeEvaluator {
     }
 
     @Override
-    public PathNode getStart(Entity var1) {
-        int var2;
-        if (this.canFloat && var1.isInWater()) {
-            var2 = (int)var1.getShape().minY;
-            BlockPos__Mutable var3 = new BlockPos__Mutable(MathHelper.floor(var1.x), var2, MathHelper.floor(var1.z));
+    public PathNode getStart(Entity entity) {
+        int i;
+        if (this.canFloat && entity.isInWater()) {
+            i = (int)entity.getShape().minY;
+            BlockPos.Mutable mutable = new BlockPos.Mutable(MathHelper.floor(entity.x), i, MathHelper.floor(entity.z));
 
-            for (Block var4 = this.world.getBlockState(var3).getBlock();
-                var4 == Blocks.FLOWING_WATER || var4 == Blocks.WATER;
-                var4 = this.world.getBlockState(var3).getBlock()
+            for (Block block = this.world.getBlockState(mutable).getBlock();
+                block == Blocks.FLOWING_WATER || block == Blocks.WATER;
+                block = this.world.getBlockState(mutable).getBlock()
             ) {
-                var3.set(MathHelper.floor(var1.x), ++var2, MathHelper.floor(var1.z));
+                mutable.set(MathHelper.floor(entity.x), ++i, MathHelper.floor(entity.z));
             }
 
             this.canSwim = false;
         } else {
-            var2 = MathHelper.floor(var1.getShape().minY + 0.5);
+            i = MathHelper.floor(entity.getShape().minY + 0.5);
         }
 
-        return this.getNode(MathHelper.floor(var1.getShape().minX), var2, MathHelper.floor(var1.getShape().minZ));
+        return this.getNode(MathHelper.floor(entity.getShape().minX), i, MathHelper.floor(entity.getShape().minZ));
     }
 
     @Override
-    public PathNode getTarget(Entity var1, double var2, double var4, double var6) {
-        return this.getNode(MathHelper.floor(var2 - var1.width / 2.0F), MathHelper.floor(var4), MathHelper.floor(var6 - var1.width / 2.0F));
+    public PathNode getTarget(Entity entity, double d, double e, double f) {
+        return this.getNode(MathHelper.floor(d - entity.width / 2.0F), MathHelper.floor(e), MathHelper.floor(f - entity.width / 2.0F));
     }
 
     @Override
-    public int getNeighbors(PathNode[] var1, Entity var2, PathNode var3, PathNode var4, float var5) {
-        int var6 = 0;
-        byte var7 = 0;
-        if (this.getBlockingType(var2, var3.x, var3.y + 1, var3.z) == 1) {
-            var7 = 1;
+    public int getNeighbors(PathNode[] pathNodes, Entity entity, PathNode pathNode, PathNode pathNode2, float f) {
+        int i = 0;
+        int j = 0;
+        if (this.getBlockingType(entity, pathNode.x, pathNode.y + 1, pathNode.z) == 1) {
+            j = 1;
         }
 
-        PathNode var8 = this.getValidNode(var2, var3.x, var3.y, var3.z + 1, var7);
-        PathNode var9 = this.getValidNode(var2, var3.x - 1, var3.y, var3.z, var7);
-        PathNode var10 = this.getValidNode(var2, var3.x + 1, var3.y, var3.z, var7);
-        PathNode var11 = this.getValidNode(var2, var3.x, var3.y, var3.z - 1, var7);
-        if (var8 != null && !var8.visited && var8.distanceTo(var4) < var5) {
-            var1[var6++] = var8;
+        PathNode pathNode3 = this.getValidNode(entity, pathNode.x, pathNode.y, pathNode.z + 1, j);
+        PathNode pathNode4 = this.getValidNode(entity, pathNode.x - 1, pathNode.y, pathNode.z, j);
+        PathNode pathNode5 = this.getValidNode(entity, pathNode.x + 1, pathNode.y, pathNode.z, j);
+        PathNode pathNode6 = this.getValidNode(entity, pathNode.x, pathNode.y, pathNode.z - 1, j);
+        if (pathNode3 != null && !pathNode3.visited && pathNode3.distanceTo(pathNode2) < f) {
+            pathNodes[i++] = pathNode3;
         }
 
-        if (var9 != null && !var9.visited && var9.distanceTo(var4) < var5) {
-            var1[var6++] = var9;
+        if (pathNode4 != null && !pathNode4.visited && pathNode4.distanceTo(pathNode2) < f) {
+            pathNodes[i++] = pathNode4;
         }
 
-        if (var10 != null && !var10.visited && var10.distanceTo(var4) < var5) {
-            var1[var6++] = var10;
+        if (pathNode5 != null && !pathNode5.visited && pathNode5.distanceTo(pathNode2) < f) {
+            pathNodes[i++] = pathNode5;
         }
 
-        if (var11 != null && !var11.visited && var11.distanceTo(var4) < var5) {
-            var1[var6++] = var11;
+        if (pathNode6 != null && !pathNode6.visited && pathNode6.distanceTo(pathNode2) < f) {
+            pathNodes[i++] = pathNode6;
         }
 
-        return var6;
+        return i;
     }
 
-    private PathNode getValidNode(Entity var1, int var2, int var3, int var4, int var5) {
-        PathNode var6 = null;
-        int var7 = this.getBlockingType(var1, var2, var3, var4);
-        if (var7 == 2) {
-            return this.getNode(var2, var3, var4);
+    private PathNode getValidNode(Entity entity, int i, int j, int k, int l) {
+        PathNode pathNode = null;
+        int m = this.getBlockingType(entity, i, j, k);
+        if (m == 2) {
+            return this.getNode(i, j, k);
         }
 
-        if (var7 == 1) {
-            var6 = this.getNode(var2, var3, var4);
+        if (m == 1) {
+            pathNode = this.getNode(i, j, k);
         }
 
-        if (var6 == null && var5 > 0 && var7 != -3 && var7 != -4 && this.getBlockingType(var1, var2, var3 + var5, var4) == 1) {
-            var6 = this.getNode(var2, var3 + var5, var4);
-            var3 += var5;
+        if (pathNode == null && l > 0 && m != -3 && m != -4 && this.getBlockingType(entity, i, j + l, k) == 1) {
+            pathNode = this.getNode(i, j + l, k);
+            j += l;
         }
 
-        if (var6 != null) {
-            int var8 = 0;
-            int var9 = 0;
+        if (pathNode != null) {
+            int n = 0;
+            int o = 0;
 
-            while (var3 > 0) {
-                var9 = this.getBlockingType(var1, var2, var3 - 1, var4);
-                if (this.canSwim && var9 == -1) {
+            while (j > 0) {
+                o = this.getBlockingType(entity, i, j - 1, k);
+                if (this.canSwim && o == -1) {
                     return null;
                 }
 
-                if (var9 != 1) {
+                if (o != 1) {
                     break;
                 }
 
-                if (var8++ >= var1.getSafeFallDistance()) {
+                if (n++ >= entity.getSafeFallDistance()) {
                     return null;
                 }
 
-                if (--var3 <= 0) {
+                if (--j <= 0) {
                     return null;
                 }
 
-                var6 = this.getNode(var2, var3, var4);
+                pathNode = this.getNode(i, j, k);
             }
 
-            if (var9 == -2) {
+            if (o == -2) {
                 return null;
             }
         }
 
-        return var6;
+        return pathNode;
     }
 
-    private int getBlockingType(Entity var1, int var2, int var3, int var4) {
+    private int getBlockingType(Entity entity, int i, int j, int k) {
         return getBlockingType(
-            this.world,
-            var1,
-            var2,
-            var3,
-            var4,
-            this.entityWidth,
-            this.entityHeight,
-            this.entityDepth,
-            this.canSwim,
-            this.canOpenDoors,
-            this.canPassThroughDoors
+            this.world, entity, i, j, k, this.entityWidth, this.entityHeight, this.entityDepth, this.canSwim, this.canOpenDoors, this.canPassThroughDoors
         );
     }
 
-    public static int getBlockingType(
-        WorldView var0, Entity var1, int var2, int var3, int var4, int var5, int var6, int var7, boolean var8, boolean var9, boolean var10
-    ) {
-        boolean var11 = false;
-        BlockPos var12 = new BlockPos(var1);
-        BlockPos__Mutable var13 = new BlockPos__Mutable();
+    public static int getBlockingType(WorldView worldView, Entity entity, int i, int j, int k, int l, int m, int n, boolean bl, boolean bl2, boolean bl3) {
+        boolean bl4 = false;
+        BlockPos blockPos = new BlockPos(entity);
+        BlockPos.Mutable mutable = new BlockPos.Mutable();
 
-        for (int var14 = var2; var14 < var2 + var5; var14++) {
-            for (int var15 = var3; var15 < var3 + var6; var15++) {
-                for (int var16 = var4; var16 < var4 + var7; var16++) {
-                    var13.set(var14, var15, var16);
-                    Block var17 = var0.getBlockState(var13).getBlock();
-                    if (var17.getMaterial() != Material.AIR) {
-                        if (var17 == Blocks.TRAPDOOR || var17 == Blocks.IRON_TRAPDOOR) {
-                            var11 = true;
-                        } else if (var17 != Blocks.FLOWING_WATER && var17 != Blocks.WATER) {
-                            if (!var10 && var17 instanceof DoorBlock && var17.getMaterial() == Material.WOOD) {
+        for (int o = i; o < i + l; o++) {
+            for (int p = j; p < j + m; p++) {
+                for (int q = k; q < k + n; q++) {
+                    mutable.set(o, p, q);
+                    Block block = worldView.getBlockState(mutable).getBlock();
+                    if (block.getMaterial() != Material.AIR) {
+                        if (block == Blocks.TRAPDOOR || block == Blocks.IRON_TRAPDOOR) {
+                            bl4 = true;
+                        } else if (block != Blocks.FLOWING_WATER && block != Blocks.WATER) {
+                            if (!bl3 && block instanceof DoorBlock && block.getMaterial() == Material.WOOD) {
                                 return 0;
                             }
                         } else {
-                            if (var8) {
+                            if (bl) {
                                 return -1;
                             }
 
-                            var11 = true;
+                            bl4 = true;
                         }
 
-                        if (var1.world.getBlockState(var13).getBlock() instanceof AbstractRailBlock) {
-                            if (!(var1.world.getBlockState(var12).getBlock() instanceof AbstractRailBlock)
-                                && !(var1.world.getBlockState(var12.down()).getBlock() instanceof AbstractRailBlock)) {
+                        if (entity.world.getBlockState(mutable).getBlock() instanceof AbstractRailBlock) {
+                            if (!(entity.world.getBlockState(blockPos).getBlock() instanceof AbstractRailBlock)
+                                && !(entity.world.getBlockState(blockPos.down()).getBlock() instanceof AbstractRailBlock)) {
                                 return -3;
                             }
-                        } else if (!var17.canWalkThrough(var0, var13) && (!var9 || !(var17 instanceof DoorBlock) || var17.getMaterial() != Material.WOOD)) {
-                            if (var17 instanceof FenceBlock || var17 instanceof FenceGateBlock || var17 instanceof WallBlock) {
+                        } else if (!block.canWalkThrough(worldView, mutable) && (!bl2 || !(block instanceof DoorBlock) || block.getMaterial() != Material.WOOD)
+                            )
+                         {
+                            if (block instanceof FenceBlock || block instanceof FenceGateBlock || block instanceof WallBlock) {
                                 return -3;
                             }
 
-                            if (var17 == Blocks.TRAPDOOR || var17 == Blocks.IRON_TRAPDOOR) {
+                            if (block == Blocks.TRAPDOOR || block == Blocks.IRON_TRAPDOOR) {
                                 return -4;
                             }
 
-                            Material var18 = var17.getMaterial();
-                            if (var18 != Material.LAVA) {
+                            Material material = block.getMaterial();
+                            if (material != Material.LAVA) {
                                 return 0;
                             }
 
-                            if (!var1.isInLava()) {
+                            if (!entity.isInLava()) {
                                 return -2;
                             }
                         }
@@ -211,23 +200,23 @@ public class WalkNodeEvaluator extends NodeEvaluator {
             }
         }
 
-        return var11 ? 2 : 1;
+        return bl4 ? 2 : 1;
     }
 
-    public void setCanPassThroughDoors(boolean var1) {
-        this.canPassThroughDoors = var1;
+    public void setCanPassThroughDoors(boolean bl) {
+        this.canPassThroughDoors = bl;
     }
 
-    public void setCanOpenDoors(boolean var1) {
-        this.canOpenDoors = var1;
+    public void setCanOpenDoors(boolean bl) {
+        this.canOpenDoors = bl;
     }
 
-    public void setCanSwim(boolean var1) {
-        this.canSwim = var1;
+    public void setCanSwim(boolean bl) {
+        this.canSwim = bl;
     }
 
-    public void setCanFloat(boolean var1) {
-        this.canFloat = var1;
+    public void setCanFloat(boolean bl) {
+        this.canFloat = bl;
     }
 
     public boolean canPassThroughDoors() {

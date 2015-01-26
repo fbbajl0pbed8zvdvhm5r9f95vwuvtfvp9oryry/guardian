@@ -13,11 +13,11 @@ public class SlimeModel extends Model {
     ModelPart leftEye;
     ModelPart mouth;
 
-    public SlimeModel(int var1) {
-        this.body = new ModelPart(this, 0, var1);
+    public SlimeModel(int i) {
+        this.body = new ModelPart(this, 0, i);
         this.body.addBox(-4.0F, 16.0F, -4.0F, 8, 8, 8);
-        if (var1 > 0) {
-            this.body = new ModelPart(this, 0, var1);
+        if (i > 0) {
+            this.body = new ModelPart(this, 0, i);
             this.body.addBox(-3.0F, 17.0F, -3.0F, 6, 6, 6);
             this.rightEye = new ModelPart(this, 32, 0);
             this.rightEye.addBox(-3.25F, 18.0F, -3.5F, 2, 2, 2);
@@ -29,13 +29,13 @@ public class SlimeModel extends Model {
     }
 
     @Override
-    public void render(Entity var1, float var2, float var3, float var4, float var5, float var6, float var7) {
-        this.setupAnimation(var2, var3, var4, var5, var6, var7, var1);
-        this.body.render(var7);
+    public void render(Entity entity, float f, float g, float h, float i, float j, float k) {
+        this.setupAnimation(f, g, h, i, j, k, entity);
+        this.body.render(k);
         if (this.rightEye != null) {
-            this.rightEye.render(var7);
-            this.leftEye.render(var7);
-            this.mouth.render(var7);
+            this.rightEye.render(k);
+            this.leftEye.render(k);
+            this.mouth.render(k);
         }
     }
 }

@@ -1,7 +1,6 @@
 package net.minecraft.server.command;
 
 import com.google.common.collect.Lists;
-import java.util.ArrayList;
 import java.util.Collection;
 import java.util.List;
 import net.minecraft.block.entity.BlockEntity;
@@ -13,7 +12,6 @@ import net.minecraft.server.MinecraftServer;
 import net.minecraft.server.command.exception.CommandException;
 import net.minecraft.server.command.exception.IncorrectUsageException;
 import net.minecraft.server.command.source.CommandResults;
-import net.minecraft.server.command.source.CommandResults__Type;
 import net.minecraft.server.command.source.CommandSource;
 import net.minecraft.util.math.BlockPos;
 import net.minecraft.world.World;
@@ -30,58 +28,58 @@ public class StatsCommand extends AbstractCommand {
     }
 
     @Override
-    public String getUsage(CommandSource var1) {
+    public String getUsage(CommandSource commandSource) {
         return "commands.stats.usage";
     }
 
     @Override
-    public void run(CommandSource var1, String[] var2) {
-        if (var2.length < 1) {
+    public void run(CommandSource commandSource, String[] strings) throws CommandException {
+        if (strings.length < 1) {
             throw new IncorrectUsageException("commands.stats.usage");
         }
 
-        boolean var3;
-        if (var2[0].equals("entity")) {
-            var3 = false;
+        boolean bl;
+        if (strings[0].equals("entity")) {
+            bl = false;
         } else {
-            if (!var2[0].equals("block")) {
+            if (!strings[0].equals("block")) {
                 throw new IncorrectUsageException("commands.stats.usage");
             }
 
-            var3 = true;
+            bl = true;
         }
 
-        int var4;
-        if (var3) {
-            if (var2.length < 5) {
+        int i;
+        if (bl) {
+            if (strings.length < 5) {
                 throw new IncorrectUsageException("commands.stats.block.usage");
             }
 
-            var4 = 4;
+            i = 4;
         } else {
-            if (var2.length < 3) {
+            if (strings.length < 3) {
                 throw new IncorrectUsageException("commands.stats.entity.usage");
             }
 
-            var4 = 2;
+            i = 2;
         }
 
-        String var5 = var2[var4++];
-        if ("set".equals(var5)) {
-            if (var2.length < var4 + 3) {
-                if (var4 == 5) {
+        String string = strings[i++];
+        if ("set".equals(string)) {
+            if (strings.length < i + 3) {
+                if (i == 5) {
                     throw new IncorrectUsageException("commands.stats.block.set.usage");
                 }
 
                 throw new IncorrectUsageException("commands.stats.entity.set.usage");
             }
         } else {
-            if (!"clear".equals(var5)) {
+            if (!"clear".equals(string)) {
                 throw new IncorrectUsageException("commands.stats.usage");
             }
 
-            if (var2.length < var4 + 1) {
-                if (var4 == 5) {
+            if (strings.length < i + 1) {
+                if (i == 5) {
                     throw new IncorrectUsageException("commands.stats.block.clear.usage");
                 }
 
@@ -89,79 +87,79 @@ public class StatsCommand extends AbstractCommand {
             }
         }
 
-        CommandResults__Type var6 = CommandResults__Type.byName(var2[var4++]);
-        if (var6 == null) {
+        CommandResults.Type type = CommandResults.Type.byName(strings[i++]);
+        if (type == null) {
             throw new CommandException("commands.stats.failed");
         }
 
-        World var7 = var1.getCommandSourceWorld();
-        CommandResults var8;
-        if (var3) {
-            BlockPos var9 = parseBlockPos(var1, var2, 1, false);
-            BlockEntity var10 = var7.getBlockEntity(var9);
-            if (var10 == null) {
-                throw new CommandException("commands.stats.noCompatibleBlock", var9.getX(), var9.getY(), var9.getZ());
+        World world = commandSource.getCommandSourceWorld();
+        CommandResults commandResults;
+        if (bl) {
+            BlockPos blockPos = parseBlockPos(commandSource, strings, 1, false);
+            BlockEntity blockEntity = world.getBlockEntity(blockPos);
+            if (blockEntity == null) {
+                throw new CommandException("commands.stats.noCompatibleBlock", blockPos.getX(), blockPos.getY(), blockPos.getZ());
             }
 
-            if (var10 instanceof CommandBlockBlockEntity) {
-                var8 = ((CommandBlockBlockEntity)var10).getCommandResults();
+            if (blockEntity instanceof CommandBlockBlockEntity) {
+                commandResults = ((CommandBlockBlockEntity)blockEntity).getCommandResults();
             } else {
-                if (!(var10 instanceof SignBlockEntity)) {
-                    throw new CommandException("commands.stats.noCompatibleBlock", var9.getX(), var9.getY(), var9.getZ());
+                if (!(blockEntity instanceof SignBlockEntity)) {
+                    throw new CommandException("commands.stats.noCompatibleBlock", blockPos.getX(), blockPos.getY(), blockPos.getZ());
                 }
 
-                var8 = ((SignBlockEntity)var10).getCommandResults();
+                commandResults = ((SignBlockEntity)blockEntity).getCommandResults();
             }
         } else {
-            Entity var14 = parseEntity(var1, var2[1]);
-            var8 = var14.getCommandResults();
+            Entity entity = parseEntity(commandSource, strings[1]);
+            commandResults = entity.getCommandResults();
         }
 
-        if ("set".equals(var5)) {
-            String var15 = var2[var4++];
-            String var17 = var2[var4];
-            if (var15.length() == 0 || var17.length() == 0) {
+        if ("set".equals(string)) {
+            String string2 = strings[i++];
+            String string3 = strings[i];
+            if (string2.length() == 0 || string3.length() == 0) {
                 throw new CommandException("commands.stats.failed");
             }
 
-            CommandResults.updateSourceAndObjective(var8, var6, var15, var17);
-            sendSuccess(var1, this, "commands.stats.success", var6.getName(), var17, var15);
-        } else if ("clear".equals(var5)) {
-            CommandResults.updateSourceAndObjective(var8, var6, null, null);
-            sendSuccess(var1, this, "commands.stats.cleared", var6.getName());
+            CommandResults.updateSourceAndObjective(commandResults, type, string2, string3);
+            sendSuccess(commandSource, this, "commands.stats.success", type.getName(), string3, string2);
+        } else if ("clear".equals(string)) {
+            CommandResults.updateSourceAndObjective(commandResults, type, null, null);
+            sendSuccess(commandSource, this, "commands.stats.cleared", type.getName());
         }
 
-        if (var3) {
-            BlockPos var16 = parseBlockPos(var1, var2, 1, false);
-            BlockEntity var18 = var7.getBlockEntity(var16);
-            var18.markDirty();
+        if (bl) {
+            BlockPos blockPos2 = parseBlockPos(commandSource, strings, 1, false);
+            BlockEntity blockEntity2 = world.getBlockEntity(blockPos2);
+            blockEntity2.markDirty();
         }
     }
 
     @Override
-    public List getSuggestions(CommandSource var1, String[] var2, BlockPos var3) {
-        if (var2.length == 1) {
-            return suggestMatching(var2, "entity", "block");
+    public List<String> getSuggestions(CommandSource commandSource, String[] strings, BlockPos blockPos) {
+        if (strings.length == 1) {
+            return suggestMatching(strings, "entity", "block");
         }
 
-        if (var2.length == 2 && var2[0].equals("entity")) {
-            return suggestMatching(var2, this.getPlayerNames());
+        if (strings.length == 2 && strings[0].equals("entity")) {
+            return suggestMatching(strings, this.getPlayerNames());
         }
 
-        if (var2.length >= 2 && var2.length <= 4 && var2[0].equals("block")) {
-            return suggestCoordinate(var2, 1, var3);
+        if (strings.length >= 2 && strings.length <= 4 && strings[0].equals("block")) {
+            return suggestCoordinate(strings, 1, blockPos);
         }
 
-        if ((var2.length != 3 || !var2[0].equals("entity")) && (var2.length != 5 || !var2[0].equals("block"))) {
-            if ((var2.length != 4 || !var2[0].equals("entity")) && (var2.length != 6 || !var2[0].equals("block"))) {
-                return (var2.length != 6 || !var2[0].equals("entity")) && (var2.length != 8 || !var2[0].equals("block"))
+        if ((strings.length != 3 || !strings[0].equals("entity")) && (strings.length != 5 || !strings[0].equals("block"))) {
+            if ((strings.length != 4 || !strings[0].equals("entity")) && (strings.length != 6 || !strings[0].equals("block"))) {
+                return (strings.length != 6 || !strings[0].equals("entity")) && (strings.length != 8 || !strings[0].equals("block"))
                     ? null
-                    : suggestMatching(var2, this.getObjectives());
+                    : suggestMatching(strings, this.getObjectives());
             } else {
-                return suggestMatching(var2, CommandResults__Type.getNames());
+                return suggestMatching(strings, CommandResults.Type.getNames());
             }
         } else {
-            return suggestMatching(var2, "set", "clear");
+            return suggestMatching(strings, "set", "clear");
         }
     }
 
@@ -169,22 +167,22 @@ public class StatsCommand extends AbstractCommand {
         return MinecraftServer.getInstance().getPlayerNames();
     }
 
-    protected List getObjectives() {
-        Collection var1 = MinecraftServer.getInstance().getWorld(0).getScoreboard().getObjectives();
-        ArrayList var2 = Lists.newArrayList();
+    protected List<String> getObjectives() {
+        Collection<ScoreboardObjective> collection = MinecraftServer.getInstance().getWorld(0).getScoreboard().getObjectives();
+        List<String> list = Lists.newArrayList();
 
-        for (ScoreboardObjective var4 : var1) {
-            if (!var4.getCriterion().isReadOnly()) {
-                var2.add(var4.getName());
+        for (ScoreboardObjective scoreboardObjective : collection) {
+            if (!scoreboardObjective.getCriterion().isReadOnly()) {
+                list.add(scoreboardObjective.getName());
             }
         }
 
-        return var2;
+        return list;
     }
 
     @Override
-    public boolean hasTargetSelectorAt(String[] var1, int var2) {
-        return var1.length > 0 && var1[0].equals("entity") && var2 == 1;
+    public boolean hasTargetSelectorAt(String[] strings, int i) {
+        return strings.length > 0 && strings[0].equals("entity") && i == 1;
     }
 }
 

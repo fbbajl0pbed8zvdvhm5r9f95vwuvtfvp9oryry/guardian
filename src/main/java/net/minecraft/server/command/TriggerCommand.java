@@ -1,7 +1,6 @@
 package net.minecraft.server.command;
 
 import com.google.common.collect.Lists;
-import java.util.ArrayList;
 import java.util.List;
 import net.minecraft.entity.Entity;
 import net.minecraft.scoreboard.Scoreboard;
@@ -27,75 +26,75 @@ public class TriggerCommand extends AbstractCommand {
     }
 
     @Override
-    public String getUsage(CommandSource var1) {
+    public String getUsage(CommandSource commandSource) {
         return "commands.trigger.usage";
     }
 
     @Override
-    public void run(CommandSource var1, String[] var2) {
-        if (var2.length < 3) {
+    public void run(CommandSource commandSource, String[] strings) throws CommandException {
+        if (strings.length < 3) {
             throw new IncorrectUsageException("commands.trigger.usage");
         }
 
-        ServerPlayerEntity var3;
-        if (var1 instanceof ServerPlayerEntity) {
-            var3 = (ServerPlayerEntity)var1;
+        ServerPlayerEntity serverPlayerEntity;
+        if (commandSource instanceof ServerPlayerEntity) {
+            serverPlayerEntity = (ServerPlayerEntity)commandSource;
         } else {
-            Entity var4 = var1.asEntity();
-            if (!(var4 instanceof ServerPlayerEntity)) {
+            Entity entity = commandSource.asEntity();
+            if (!(entity instanceof ServerPlayerEntity)) {
                 throw new CommandException("commands.trigger.invalidPlayer");
             }
 
-            var3 = (ServerPlayerEntity)var4;
+            serverPlayerEntity = (ServerPlayerEntity)entity;
         }
 
-        Scoreboard var8 = MinecraftServer.getInstance().getWorld(0).getScoreboard();
-        ScoreboardObjective var5 = var8.getObjective(var2[0]);
-        if (var5 != null && var5.getCriterion() == ScoreboardCriterion.TRIGGER) {
-            int var6 = parseInt(var2[2]);
-            if (!var8.hasScore(var3.getName(), var5)) {
-                throw new CommandException("commands.trigger.invalidObjective", var2[0]);
+        Scoreboard scoreboard = MinecraftServer.getInstance().getWorld(0).getScoreboard();
+        ScoreboardObjective scoreboardObjective = scoreboard.getObjective(strings[0]);
+        if (scoreboardObjective != null && scoreboardObjective.getCriterion() == ScoreboardCriterion.TRIGGER) {
+            int i = parseInt(strings[2]);
+            if (!scoreboard.hasScore(serverPlayerEntity.getName(), scoreboardObjective)) {
+                throw new CommandException("commands.trigger.invalidObjective", strings[0]);
             }
 
-            ScoreboardScore var7 = var8.getScore(var3.getName(), var5);
-            if (var7.isLocked()) {
-                throw new CommandException("commands.trigger.disabled", var2[0]);
+            ScoreboardScore scoreboardScore = scoreboard.getScore(serverPlayerEntity.getName(), scoreboardObjective);
+            if (scoreboardScore.isLocked()) {
+                throw new CommandException("commands.trigger.disabled", strings[0]);
             }
 
-            if ("set".equals(var2[1])) {
-                var7.set(var6);
+            if ("set".equals(strings[1])) {
+                scoreboardScore.set(i);
             } else {
-                if (!"add".equals(var2[1])) {
-                    throw new CommandException("commands.trigger.invalidMode", var2[1]);
+                if (!"add".equals(strings[1])) {
+                    throw new CommandException("commands.trigger.invalidMode", strings[1]);
                 }
 
-                var7.increase(var6);
+                scoreboardScore.increase(i);
             }
 
-            var7.setLocked(true);
-            if (var3.interactionManager.isCreative()) {
-                sendSuccess(var1, this, "commands.trigger.success", var2[0], var2[1], var2[2]);
+            scoreboardScore.setLocked(true);
+            if (serverPlayerEntity.interactionManager.isCreative()) {
+                sendSuccess(commandSource, this, "commands.trigger.success", strings[0], strings[1], strings[2]);
             }
         } else {
-            throw new CommandException("commands.trigger.invalidObjective", var2[0]);
+            throw new CommandException("commands.trigger.invalidObjective", strings[0]);
         }
     }
 
     @Override
-    public List getSuggestions(CommandSource var1, String[] var2, BlockPos var3) {
-        if (var2.length == 1) {
-            Scoreboard var4 = MinecraftServer.getInstance().getWorld(0).getScoreboard();
-            ArrayList var5 = Lists.newArrayList();
+    public List<String> getSuggestions(CommandSource commandSource, String[] strings, BlockPos blockPos) {
+        if (strings.length == 1) {
+            Scoreboard scoreboard = MinecraftServer.getInstance().getWorld(0).getScoreboard();
+            List<String> list = Lists.newArrayList();
 
-            for (ScoreboardObjective var7 : var4.getObjectives()) {
-                if (var7.getCriterion() == ScoreboardCriterion.TRIGGER) {
-                    var5.add(var7.getName());
+            for (ScoreboardObjective scoreboardObjective : scoreboard.getObjectives()) {
+                if (scoreboardObjective.getCriterion() == ScoreboardCriterion.TRIGGER) {
+                    list.add(scoreboardObjective.getName());
                 }
             }
 
-            return suggestMatching(var2, var5.toArray(new String[var5.size()]));
+            return suggestMatching(strings, list.toArray(new String[list.size()]));
         } else {
-            return var2.length == 2 ? suggestMatching(var2, "add", "set") : null;
+            return strings.length == 2 ? suggestMatching(strings, "add", "set") : null;
         }
     }
 }

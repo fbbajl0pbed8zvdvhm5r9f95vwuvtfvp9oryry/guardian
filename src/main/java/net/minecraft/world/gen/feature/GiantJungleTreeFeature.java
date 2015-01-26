@@ -10,74 +10,74 @@ import net.minecraft.util.math.MathHelper;
 import net.minecraft.world.World;
 
 public class GiantJungleTreeFeature extends GiantTreeFeature {
-    public GiantJungleTreeFeature(boolean var1, int var2, int var3, BlockState var4, BlockState var5) {
-        super(var1, var2, var3, var4, var5);
+    public GiantJungleTreeFeature(boolean bl, int i, int j, BlockState blockState, BlockState blockState2) {
+        super(bl, i, j, blockState, blockState2);
     }
 
     @Override
-    public boolean place(World var1, Random var2, BlockPos var3) {
-        int var4 = this.getRandomHeight(var2);
-        if (!this.canGrow(var1, var2, var3, var4)) {
+    public boolean place(World world, Random random, BlockPos blockPos) {
+        int i = this.getRandomHeight(random);
+        if (!this.canGrow(world, random, blockPos, i)) {
             return false;
         }
 
-        this.placeLeaves(var1, var3.up(var4), 2);
+        this.placeLeaves(world, blockPos.up(i), 2);
 
-        for (int var5 = var3.getY() + var4 - 2 - var2.nextInt(4); var5 > var3.getY() + var4 / 2; var5 -= 2 + var2.nextInt(4)) {
-            float var6 = var2.nextFloat() * (float) Math.PI * 2.0F;
-            int var7 = var3.getX() + (int)(0.5F + MathHelper.cos(var6) * 4.0F);
-            int var8 = var3.getZ() + (int)(0.5F + MathHelper.sin(var6) * 4.0F);
+        for (int j = blockPos.getY() + i - 2 - random.nextInt(4); j > blockPos.getY() + i / 2; j -= 2 + random.nextInt(4)) {
+            float f = random.nextFloat() * (float) Math.PI * 2.0F;
+            int k = blockPos.getX() + (int)(0.5F + MathHelper.cos(f) * 4.0F);
+            int l = blockPos.getZ() + (int)(0.5F + MathHelper.sin(f) * 4.0F);
 
-            for (int var9 = 0; var9 < 5; var9++) {
-                var7 = var3.getX() + (int)(1.5F + MathHelper.cos(var6) * var9);
-                var8 = var3.getZ() + (int)(1.5F + MathHelper.sin(var6) * var9);
-                this.setBlockState(var1, new BlockPos(var7, var5 - 3 + var9 / 2, var8), this.log);
+            for (int m = 0; m < 5; m++) {
+                k = blockPos.getX() + (int)(1.5F + MathHelper.cos(f) * m);
+                l = blockPos.getZ() + (int)(1.5F + MathHelper.sin(f) * m);
+                this.setBlockState(world, new BlockPos(k, j - 3 + m / 2, l), this.log);
             }
 
-            int var16 = 1 + var2.nextInt(2);
-            int var10 = var5;
+            int n = 1 + random.nextInt(2);
+            int o = j;
 
-            for (int var11 = var10 - var16; var11 <= var10; var11++) {
-                int var12 = var11 - var10;
-                this.placeLeavesRing(var1, new BlockPos(var7, var11, var8), 1 - var12);
+            for (int p = o - n; p <= o; p++) {
+                int q = p - o;
+                this.placeLeavesRing(world, new BlockPos(k, p, l), 1 - q);
             }
         }
 
-        for (int var13 = 0; var13 < var4; var13++) {
-            BlockPos var14 = var3.up(var13);
-            if (this.canReplace(var1.getBlockState(var14).getBlock())) {
-                this.setBlockState(var1, var14, this.log);
-                if (var13 > 0) {
-                    this.placeVine(var1, var2, var14.west(), VineBlock.EAST);
-                    this.placeVine(var1, var2, var14.north(), VineBlock.SOUTH);
+        for (int r = 0; r < i; r++) {
+            BlockPos blockPos2 = blockPos.up(r);
+            if (this.canReplace(world.getBlockState(blockPos2).getBlock())) {
+                this.setBlockState(world, blockPos2, this.log);
+                if (r > 0) {
+                    this.placeVine(world, random, blockPos2.west(), VineBlock.EAST);
+                    this.placeVine(world, random, blockPos2.north(), VineBlock.SOUTH);
                 }
             }
 
-            if (var13 < var4 - 1) {
-                BlockPos var15 = var14.east();
-                if (this.canReplace(var1.getBlockState(var15).getBlock())) {
-                    this.setBlockState(var1, var15, this.log);
-                    if (var13 > 0) {
-                        this.placeVine(var1, var2, var15.east(), VineBlock.WEST);
-                        this.placeVine(var1, var2, var15.north(), VineBlock.SOUTH);
+            if (r < i - 1) {
+                BlockPos blockPos3 = blockPos2.east();
+                if (this.canReplace(world.getBlockState(blockPos3).getBlock())) {
+                    this.setBlockState(world, blockPos3, this.log);
+                    if (r > 0) {
+                        this.placeVine(world, random, blockPos3.east(), VineBlock.WEST);
+                        this.placeVine(world, random, blockPos3.north(), VineBlock.SOUTH);
                     }
                 }
 
-                BlockPos var17 = var14.south().east();
-                if (this.canReplace(var1.getBlockState(var17).getBlock())) {
-                    this.setBlockState(var1, var17, this.log);
-                    if (var13 > 0) {
-                        this.placeVine(var1, var2, var17.east(), VineBlock.WEST);
-                        this.placeVine(var1, var2, var17.south(), VineBlock.NORTH);
+                BlockPos blockPos4 = blockPos2.south().east();
+                if (this.canReplace(world.getBlockState(blockPos4).getBlock())) {
+                    this.setBlockState(world, blockPos4, this.log);
+                    if (r > 0) {
+                        this.placeVine(world, random, blockPos4.east(), VineBlock.WEST);
+                        this.placeVine(world, random, blockPos4.south(), VineBlock.NORTH);
                     }
                 }
 
-                BlockPos var18 = var14.south();
-                if (this.canReplace(var1.getBlockState(var18).getBlock())) {
-                    this.setBlockState(var1, var18, this.log);
-                    if (var13 > 0) {
-                        this.placeVine(var1, var2, var18.west(), VineBlock.EAST);
-                        this.placeVine(var1, var2, var18.south(), VineBlock.NORTH);
+                BlockPos blockPos5 = blockPos2.south();
+                if (this.canReplace(world.getBlockState(blockPos5).getBlock())) {
+                    this.setBlockState(world, blockPos5, this.log);
+                    if (r > 0) {
+                        this.placeVine(world, random, blockPos5.west(), VineBlock.EAST);
+                        this.placeVine(world, random, blockPos5.south(), VineBlock.NORTH);
                     }
                 }
             }
@@ -86,17 +86,17 @@ public class GiantJungleTreeFeature extends GiantTreeFeature {
         return true;
     }
 
-    private void placeVine(World var1, Random var2, BlockPos var3, BooleanProperty var4) {
-        if (var2.nextInt(3) > 0 && var1.isAir(var3)) {
-            this.setBlockState(var1, var3, Blocks.VINE.defaultState().set(var4, true));
+    private void placeVine(World world, Random random, BlockPos blockPos, BooleanProperty booleanProperty) {
+        if (random.nextInt(3) > 0 && world.isAir(blockPos)) {
+            this.setBlockState(world, blockPos, Blocks.VINE.defaultState().set(booleanProperty, true));
         }
     }
 
-    private void placeLeaves(World var1, BlockPos var2, int var3) {
-        byte var4 = 2;
+    private void placeLeaves(World world, BlockPos blockPos, int i) {
+        int j = 2;
 
-        for (int var5 = -var4; var5 <= 0; var5++) {
-            this.placeLeavesRingStrict(var1, var2.up(var5), var3 + 1 - var5);
+        for (int k = -j; k <= 0; k++) {
+            this.placeLeavesRingStrict(world, blockPos.up(k), i + 1 - k);
         }
     }
 }

@@ -2,14 +2,15 @@ package net.minecraft.server.command;
 
 import net.minecraft.entity.living.player.PlayerEntity;
 import net.minecraft.server.MinecraftServer;
+import net.minecraft.server.command.exception.CommandException;
 import net.minecraft.server.command.source.CommandSource;
 import net.minecraft.text.TranslatableText;
 import net.minecraft.world.World;
 
 public class SeedCommand extends AbstractCommand {
     @Override
-    public boolean canUse(CommandSource var1) {
-        return MinecraftServer.getInstance().isSingleplayer() || super.canUse(var1);
+    public boolean canUse(CommandSource commandSource) {
+        return MinecraftServer.getInstance().isSingleplayer() || super.canUse(commandSource);
     }
 
     @Override
@@ -23,14 +24,14 @@ public class SeedCommand extends AbstractCommand {
     }
 
     @Override
-    public String getUsage(CommandSource var1) {
+    public String getUsage(CommandSource commandSource) {
         return "commands.seed.usage";
     }
 
     @Override
-    public void run(CommandSource var1, String[] var2) {
-        World var3 = var1 instanceof PlayerEntity ? ((PlayerEntity)var1).world : MinecraftServer.getInstance().getWorld(0);
-        var1.sendMessage(new TranslatableText("commands.seed.success", var3.getSeed()));
+    public void run(CommandSource commandSource, String[] strings) throws CommandException {
+        World world = commandSource instanceof PlayerEntity ? ((PlayerEntity)commandSource).world : MinecraftServer.getInstance().getWorld(0);
+        commandSource.sendMessage(new TranslatableText("commands.seed.success", world.getSeed()));
     }
 }
 

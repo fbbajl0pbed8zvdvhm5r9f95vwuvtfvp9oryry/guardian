@@ -1,11 +1,10 @@
 package net.minecraft.crafting.recipe;
 
 import com.google.common.collect.Lists;
-import java.util.ArrayList;
+import java.util.List;
 import net.minecraft.entity.living.mob.passive.animal.SheepEntity;
 import net.minecraft.inventory.CraftingInventory;
 import net.minecraft.item.ArmorItem;
-import net.minecraft.item.ArmorItem__Tier;
 import net.minecraft.item.DyeColor;
 import net.minecraft.item.ItemStack;
 import net.minecraft.item.Items;
@@ -13,98 +12,98 @@ import net.minecraft.world.World;
 
 public class DyeArmorRecipe implements Recipe {
     @Override
-    public boolean matches(CraftingInventory var1, World var2) {
-        ItemStack var3 = null;
-        ArrayList var4 = Lists.newArrayList();
+    public boolean matches(CraftingInventory craftingInventory, World world) {
+        ItemStack itemStack = null;
+        List<ItemStack> list = Lists.newArrayList();
 
-        for (int var5 = 0; var5 < var1.getSize(); var5++) {
-            ItemStack var6 = var1.getItem(var5);
-            if (var6 != null) {
-                if (var6.getItem() instanceof ArmorItem) {
-                    ArmorItem var7 = (ArmorItem)var6.getItem();
-                    if (var7.getTier() != ArmorItem__Tier.CLOTH || var3 != null) {
+        for (int i = 0; i < craftingInventory.getSize(); i++) {
+            ItemStack itemStack2 = craftingInventory.getItem(i);
+            if (itemStack2 != null) {
+                if (itemStack2.getItem() instanceof ArmorItem) {
+                    ArmorItem armorItem = (ArmorItem)itemStack2.getItem();
+                    if (armorItem.getTier() != ArmorItem.Tier.CLOTH || itemStack != null) {
                         return false;
                     }
 
-                    var3 = var6;
+                    itemStack = itemStack2;
                 } else {
-                    if (var6.getItem() != Items.DYE) {
+                    if (itemStack2.getItem() != Items.DYE) {
                         return false;
                     }
 
-                    var4.add(var6);
+                    list.add(itemStack2);
                 }
             }
         }
 
-        return var3 != null && !var4.isEmpty();
+        return itemStack != null && !list.isEmpty();
     }
 
     @Override
-    public ItemStack getResult(CraftingInventory var1) {
-        ItemStack var2 = null;
-        int[] var3 = new int[3];
-        int var4 = 0;
-        int var5 = 0;
-        ArmorItem var6 = null;
+    public ItemStack getResult(CraftingInventory craftingInventory) {
+        ItemStack itemStack = null;
+        int[] is = new int[3];
+        int i = 0;
+        int j = 0;
+        ArmorItem armorItem = null;
 
-        for (int var7 = 0; var7 < var1.getSize(); var7++) {
-            ItemStack var8 = var1.getItem(var7);
-            if (var8 != null) {
-                if (var8.getItem() instanceof ArmorItem) {
-                    var6 = (ArmorItem)var8.getItem();
-                    if (var6.getTier() != ArmorItem__Tier.CLOTH || var2 != null) {
+        for (int k = 0; k < craftingInventory.getSize(); k++) {
+            ItemStack itemStack2 = craftingInventory.getItem(k);
+            if (itemStack2 != null) {
+                if (itemStack2.getItem() instanceof ArmorItem) {
+                    armorItem = (ArmorItem)itemStack2.getItem();
+                    if (armorItem.getTier() != ArmorItem.Tier.CLOTH || itemStack != null) {
                         return null;
                     }
 
-                    var2 = var8.copy();
-                    var2.size = 1;
-                    if (var6.hasColor(var8)) {
-                        int var9 = var6.getColor(var2);
-                        float var10 = (var9 >> 16 & 0xFF) / 255.0F;
-                        float var11 = (var9 >> 8 & 0xFF) / 255.0F;
-                        float var12 = (var9 & 0xFF) / 255.0F;
-                        var4 = (int)(var4 + Math.max(var10, Math.max(var11, var12)) * 255.0F);
-                        var3[0] = (int)(var3[0] + var10 * 255.0F);
-                        var3[1] = (int)(var3[1] + var11 * 255.0F);
-                        var3[2] = (int)(var3[2] + var12 * 255.0F);
-                        var5++;
+                    itemStack = itemStack2.copy();
+                    itemStack.size = 1;
+                    if (armorItem.hasColor(itemStack2)) {
+                        int l = armorItem.getColor(itemStack);
+                        float f = (l >> 16 & 0xFF) / 255.0F;
+                        float g = (l >> 8 & 0xFF) / 255.0F;
+                        float h = (l & 0xFF) / 255.0F;
+                        i = (int)(i + Math.max(f, Math.max(g, h)) * 255.0F);
+                        is[0] = (int)(is[0] + f * 255.0F);
+                        is[1] = (int)(is[1] + g * 255.0F);
+                        is[2] = (int)(is[2] + h * 255.0F);
+                        j++;
                     }
                 } else {
-                    if (var8.getItem() != Items.DYE) {
+                    if (itemStack2.getItem() != Items.DYE) {
                         return null;
                     }
 
-                    float[] var17 = SheepEntity.getColorRgb(DyeColor.byMetadata(var8.getMetadata()));
-                    int var20 = (int)(var17[0] * 255.0F);
-                    int var22 = (int)(var17[1] * 255.0F);
-                    int var24 = (int)(var17[2] * 255.0F);
-                    var4 += Math.max(var20, Math.max(var22, var24));
-                    var3[0] += var20;
-                    var3[1] += var22;
-                    var3[2] += var24;
-                    var5++;
+                    float[] fs = SheepEntity.getColorRgb(DyeColor.byMetadata(itemStack2.getMetadata()));
+                    int m = (int)(fs[0] * 255.0F);
+                    int n = (int)(fs[1] * 255.0F);
+                    int o = (int)(fs[2] * 255.0F);
+                    i += Math.max(m, Math.max(n, o));
+                    is[0] += m;
+                    is[1] += n;
+                    is[2] += o;
+                    j++;
                 }
             }
         }
 
-        if (var6 == null) {
+        if (armorItem == null) {
             return null;
         }
 
-        int var13 = var3[0] / var5;
-        int var15 = var3[1] / var5;
-        int var18 = var3[2] / var5;
-        float var21 = (float)var4 / var5;
-        float var23 = Math.max(var13, Math.max(var15, var18));
-        var13 = (int)(var13 * var21 / var23);
-        var15 = (int)(var15 * var21 / var23);
-        var18 = (int)(var18 * var21 / var23);
-        int var25 = var13;
-        var25 = (var25 << 8) + var15;
-        var25 = (var25 << 8) + var18;
-        var6.setColor(var2, var25);
-        return var2;
+        int p = is[0] / j;
+        int q = is[1] / j;
+        int r = is[2] / j;
+        float s = (float)i / j;
+        float t = Math.max(p, Math.max(q, r));
+        p = (int)(p * s / t);
+        q = (int)(q * s / t);
+        r = (int)(r * s / t);
+        int u = p;
+        u = (u << 8) + q;
+        u = (u << 8) + r;
+        armorItem.setColor(itemStack, u);
+        return itemStack;
     }
 
     @Override
@@ -118,17 +117,17 @@ public class DyeArmorRecipe implements Recipe {
     }
 
     @Override
-    public ItemStack[] getRemainder(CraftingInventory var1) {
-        ItemStack[] var2 = new ItemStack[var1.getSize()];
+    public ItemStack[] getRemainder(CraftingInventory craftingInventory) {
+        ItemStack[] itemStacks = new ItemStack[craftingInventory.getSize()];
 
-        for (int var3 = 0; var3 < var2.length; var3++) {
-            ItemStack var4 = var1.getItem(var3);
-            if (var4 != null && var4.getItem().hasRecipeRemainder()) {
-                var2[var3] = new ItemStack(var4.getItem().getRecipeRemainder());
+        for (int i = 0; i < itemStacks.length; i++) {
+            ItemStack itemStack = craftingInventory.getItem(i);
+            if (itemStack != null && itemStack.getItem().hasRecipeRemainder()) {
+                itemStacks[i] = new ItemStack(itemStack.getItem().getRecipeRemainder());
             }
         }
 
-        return var2;
+        return itemStacks;
     }
 }
 

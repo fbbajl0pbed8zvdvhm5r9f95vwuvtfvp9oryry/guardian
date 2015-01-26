@@ -2,13 +2,13 @@ package net.minecraft.block.state.property;
 
 import com.google.common.base.Objects;
 
-public abstract class AbstractProperty implements Property {
-    private final Class type;
+public abstract class AbstractProperty<T extends Comparable<T>> implements Property<T> {
+    private final Class<T> type;
     private final String name;
 
-    protected AbstractProperty(String var1, Class var2) {
-        this.type = var2;
-        this.name = var1;
+    protected AbstractProperty(String string, Class<T> class_) {
+        this.type = class_;
+        this.name = string;
     }
 
     @Override
@@ -17,7 +17,7 @@ public abstract class AbstractProperty implements Property {
     }
 
     @Override
-    public Class getType() {
+    public Class<T> getType() {
         return this.type;
     }
 
@@ -27,12 +27,12 @@ public abstract class AbstractProperty implements Property {
     }
 
     @Override
-    public boolean equals(Object var1) {
-        if (this == var1) {
+    public boolean equals(Object object) {
+        if (this == object) {
             return true;
-        } else if (var1 != null && this.getClass() == var1.getClass()) {
-            AbstractProperty var2 = (AbstractProperty)var1;
-            return this.type.equals(var2.type) && this.name.equals(var2.name);
+        } else if (object != null && this.getClass() == object.getClass()) {
+            AbstractProperty abstractProperty = (AbstractProperty)object;
+            return this.type.equals(abstractProperty.type) && this.name.equals(abstractProperty.name);
         } else {
             return false;
         }

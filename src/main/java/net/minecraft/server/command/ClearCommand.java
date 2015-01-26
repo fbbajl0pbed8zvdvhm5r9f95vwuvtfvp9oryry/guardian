@@ -7,7 +7,7 @@ import net.minecraft.nbt.NbtException;
 import net.minecraft.nbt.SnbtParser;
 import net.minecraft.server.MinecraftServer;
 import net.minecraft.server.command.exception.CommandException;
-import net.minecraft.server.command.source.CommandResults__Type;
+import net.minecraft.server.command.source.CommandResults;
 import net.minecraft.server.command.source.CommandSource;
 import net.minecraft.server.entity.living.player.ServerPlayerEntity;
 import net.minecraft.text.TranslatableText;
@@ -20,7 +20,7 @@ public class ClearCommand extends AbstractCommand {
     }
 
     @Override
-    public String getUsage(CommandSource var1) {
+    public String getUsage(CommandSource commandSource) {
         return "commands.clear.usage";
     }
 
@@ -30,48 +30,48 @@ public class ClearCommand extends AbstractCommand {
     }
 
     @Override
-    public void run(CommandSource var1, String[] var2) {
-        ServerPlayerEntity var3 = var2.length == 0 ? asPlayer(var1) : parsePlayer(var1, var2[0]);
-        Item var4 = var2.length >= 2 ? parseItem(var1, var2[1]) : null;
-        int var5 = var2.length >= 3 ? parseInt(var2[2], -1) : -1;
-        int var6 = var2.length >= 4 ? parseInt(var2[3], -1) : -1;
-        NbtCompound var7 = null;
-        if (var2.length >= 5) {
+    public void run(CommandSource commandSource, String[] strings) throws CommandException {
+        ServerPlayerEntity serverPlayerEntity = strings.length == 0 ? asPlayer(commandSource) : parsePlayer(commandSource, strings[0]);
+        Item item = strings.length >= 2 ? parseItem(commandSource, strings[1]) : null;
+        int i = strings.length >= 3 ? parseInt(strings[2], -1) : -1;
+        int j = strings.length >= 4 ? parseInt(strings[3], -1) : -1;
+        NbtCompound nbtCompound = null;
+        if (strings.length >= 5) {
             try {
-                var7 = SnbtParser.parse(parseString(var2, 4));
-            } catch (NbtException var9) {
-                throw new CommandException("commands.clear.tagError", var9.getMessage());
+                nbtCompound = SnbtParser.parse(parseString(strings, 4));
+            } catch (NbtException nbtException) {
+                throw new CommandException("commands.clear.tagError", nbtException.getMessage());
             }
         }
 
-        if (var2.length >= 2 && var4 == null) {
-            throw new CommandException("commands.clear.failure", var3.getName());
+        if (strings.length >= 2 && item == null) {
+            throw new CommandException("commands.clear.failure", serverPlayerEntity.getName());
         }
 
-        int var8 = var3.inventory.removeAll(var4, var5, var6, var7);
-        var3.playerMenu.updateListeners();
-        if (!var3.abilities.creativeMode) {
-            var3.use();
+        int k = serverPlayerEntity.inventory.removeAll(item, i, j, nbtCompound);
+        serverPlayerEntity.playerMenu.updateListeners();
+        if (!serverPlayerEntity.abilities.creativeMode) {
+            serverPlayerEntity.use();
         }
 
-        var1.addResult(CommandResults__Type.AFFECTED_ITEMS, var8);
-        if (var8 == 0) {
-            throw new CommandException("commands.clear.failure", var3.getName());
+        commandSource.addResult(CommandResults.Type.AFFECTED_ITEMS, k);
+        if (k == 0) {
+            throw new CommandException("commands.clear.failure", serverPlayerEntity.getName());
         }
 
-        if (var6 == 0) {
-            var1.sendMessage(new TranslatableText("commands.clear.testing", var3.getName(), var8));
+        if (j == 0) {
+            commandSource.sendMessage(new TranslatableText("commands.clear.testing", serverPlayerEntity.getName(), k));
         } else {
-            sendSuccess(var1, this, "commands.clear.success", var3.getName(), var8);
+            sendSuccess(commandSource, this, "commands.clear.success", serverPlayerEntity.getName(), k);
         }
     }
 
     @Override
-    public List getSuggestions(CommandSource var1, String[] var2, BlockPos var3) {
-        if (var2.length == 1) {
-            return suggestMatching(var2, this.getPlayerNames());
+    public List<String> getSuggestions(CommandSource commandSource, String[] strings, BlockPos blockPos) {
+        if (strings.length == 1) {
+            return suggestMatching(strings, this.getPlayerNames());
         } else {
-            return var2.length == 2 ? suggestMatching(var2, Item.REGISTRY.keySet()) : null;
+            return strings.length == 2 ? suggestMatching(strings, Item.REGISTRY.keySet()) : null;
         }
     }
 
@@ -80,8 +80,8 @@ public class ClearCommand extends AbstractCommand {
     }
 
     @Override
-    public boolean hasTargetSelectorAt(String[] var1, int var2) {
-        return var2 == 0;
+    public boolean hasTargetSelectorAt(String[] strings, int i) {
+        return i == 0;
     }
 }
 

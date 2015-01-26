@@ -10,45 +10,100 @@ import net.minecraft.block.state.property.EnumProperty;
 import net.minecraft.item.CreativeModeTab;
 import net.minecraft.item.Item;
 import net.minecraft.item.ItemStack;
+import net.minecraft.util.StringSerializable;
 
 public class SandBlock extends FallingBlock {
-    public static final EnumProperty VARIANT = EnumProperty.of("variant", SandBlock__Variant.class);
+    public static final EnumProperty<SandBlock.Variant> VARIANT = EnumProperty.of("variant", SandBlock.Variant.class);
 
     public SandBlock() {
-        this.setDefaultState(this.stateDefinition.any().set(VARIANT, SandBlock__Variant.SAND));
+        this.setDefaultState(this.stateDefinition.any().set(VARIANT, SandBlock.Variant.SAND));
     }
 
     @Override
-    public int getDropItemMetadata(BlockState var1) {
-        return ((SandBlock__Variant)var1.get(VARIANT)).getId();
+    public int getDropItemMetadata(BlockState blockState) {
+        return blockState.get(VARIANT).getId();
     }
 
     @Environment(EnvType.CLIENT)
     @Override
-    public void addToCreativeMenu(Item var1, CreativeModeTab var2, List var3) {
-        for (SandBlock__Variant var7 : SandBlock__Variant.values()) {
-            var3.add(new ItemStack(var1, 1, var7.getId()));
+    public void addToCreativeMenu(Item item, CreativeModeTab creativeModeTab, List<ItemStack> list) {
+        for (SandBlock.Variant variant : SandBlock.Variant.values()) {
+            list.add(new ItemStack(item, 1, variant.getId()));
         }
     }
 
     @Override
-    public MapColor getMapColor(BlockState var1) {
-        return ((SandBlock__Variant)var1.get(VARIANT)).getColor();
+    public MapColor getMapColor(BlockState blockState) {
+        return blockState.get(VARIANT).getColor();
     }
 
     @Override
-    public BlockState getStateFromMetadata(int var1) {
-        return this.defaultState().set(VARIANT, SandBlock__Variant.byId(var1));
+    public BlockState getStateFromMetadata(int i) {
+        return this.defaultState().set(VARIANT, SandBlock.Variant.byId(i));
     }
 
     @Override
-    public int getMetadataFromState(BlockState var1) {
-        return ((SandBlock__Variant)var1.get(VARIANT)).getId();
+    public int getMetadataFromState(BlockState blockState) {
+        return blockState.get(VARIANT).getId();
     }
 
     @Override
     protected StateDefinition createStateDefinition() {
         return new StateDefinition(this, VARIANT);
+    }
+
+    public enum Variant implements StringSerializable {
+        SAND(0, "sand", "default", MapColor.SAND),
+        RED_SAND(1, "red_sand", "red", MapColor.ORANGE);
+
+        private static final SandBlock.Variant[] BY_ID = new SandBlock.Variant[values().length];
+        private final int id;
+        private final String key;
+        private final MapColor color;
+        private final String name;
+
+        Variant(int i, String string, String string2, MapColor mapColor) {
+            this.id = i;
+            this.key = string;
+            this.color = mapColor;
+            this.name = string2;
+        }
+
+        public int getId() {
+            return this.id;
+        }
+
+        @Override
+        public String toString() {
+            return this.key;
+        }
+
+        public MapColor getColor() {
+            return this.color;
+        }
+
+        public static SandBlock.Variant byId(int i) {
+            if (i < 0 || i >= BY_ID.length) {
+                i = 0;
+            }
+
+            return BY_ID[i];
+        }
+
+        @Override
+        public String serializeToString() {
+            return this.key;
+        }
+
+        public String getName() {
+            return this.name;
+        }
+
+        static {
+            for (SandBlock.Variant variant : values()) {
+                BY_ID[variant.getId()] = variant;
+            }
+        }
     }
 }
 

@@ -24,17 +24,17 @@ public class Uniform {
     private boolean dirty;
     private final Effect parent;
 
-    public Uniform(String var1, int var2, int var3, Effect var4) {
-        this.name = var1;
-        this.count = var3;
-        this.type = var2;
-        this.parent = var4;
-        if (var2 <= 3) {
-            this.intValues = BufferUtils.createIntBuffer(var3);
+    public Uniform(String string, int i, int j, Effect effect) {
+        this.name = string;
+        this.count = j;
+        this.type = i;
+        this.parent = effect;
+        if (i <= 3) {
+            this.intValues = BufferUtils.createIntBuffer(j);
             this.floatValues = null;
         } else {
             this.intValues = null;
-            this.floatValues = BufferUtils.createFloatBuffer(var3);
+            this.floatValues = BufferUtils.createFloatBuffer(j);
         }
 
         this.location = -1;
@@ -48,173 +48,158 @@ public class Uniform {
         }
     }
 
-    public static int getTypeFromString(String var0) {
-        byte var1 = -1;
-        if (var0.equals("int")) {
-            var1 = 0;
-        } else if (var0.equals("float")) {
-            var1 = 4;
-        } else if (var0.startsWith("matrix")) {
-            if (var0.endsWith("2x2")) {
-                var1 = 8;
-            } else if (var0.endsWith("3x3")) {
-                var1 = 9;
-            } else if (var0.endsWith("4x4")) {
-                var1 = 10;
+    public static int getTypeFromString(String string) {
+        int i = -1;
+        if (string.equals("int")) {
+            i = 0;
+        } else if (string.equals("float")) {
+            i = 4;
+        } else if (string.startsWith("matrix")) {
+            if (string.endsWith("2x2")) {
+                i = 8;
+            } else if (string.endsWith("3x3")) {
+                i = 9;
+            } else if (string.endsWith("4x4")) {
+                i = 10;
             }
         }
 
-        return var1;
+        return i;
     }
 
-    public void setLocation(int var1) {
-        this.location = var1;
+    public void setLocation(int i) {
+        this.location = i;
     }
 
     public String getName() {
         return this.name;
     }
 
-    public void set(float var1) {
+    public void set(float f) {
         ((Buffer)this.floatValues).position(0);
-        this.floatValues.put(0, var1);
+        this.floatValues.put(0, f);
         this.markDirty();
     }
 
-    public void set(float var1, float var2) {
+    public void set(float f, float g) {
         ((Buffer)this.floatValues).position(0);
-        this.floatValues.put(0, var1);
-        this.floatValues.put(1, var2);
+        this.floatValues.put(0, f);
+        this.floatValues.put(1, g);
         this.markDirty();
     }
 
-    public void set(float var1, float var2, float var3) {
+    public void set(float f, float g, float h) {
         ((Buffer)this.floatValues).position(0);
-        this.floatValues.put(0, var1);
-        this.floatValues.put(1, var2);
-        this.floatValues.put(2, var3);
+        this.floatValues.put(0, f);
+        this.floatValues.put(1, g);
+        this.floatValues.put(2, h);
         this.markDirty();
     }
 
-    public void set(float var1, float var2, float var3, float var4) {
+    public void set(float f, float g, float h, float i) {
         ((Buffer)this.floatValues).position(0);
-        this.floatValues.put(var1);
-        this.floatValues.put(var2);
-        this.floatValues.put(var3);
-        this.floatValues.put(var4);
+        this.floatValues.put(f);
+        this.floatValues.put(g);
+        this.floatValues.put(h);
+        this.floatValues.put(i);
         ((Buffer)this.floatValues).flip();
         this.markDirty();
     }
 
-    public void setSafe(float var1, float var2, float var3, float var4) {
+    public void setSafe(float f, float g, float h, float i) {
         ((Buffer)this.floatValues).position(0);
         if (this.type >= 4) {
-            this.floatValues.put(0, var1);
+            this.floatValues.put(0, f);
         }
 
         if (this.type >= 5) {
-            this.floatValues.put(1, var2);
+            this.floatValues.put(1, g);
         }
 
         if (this.type >= 6) {
-            this.floatValues.put(2, var3);
+            this.floatValues.put(2, h);
         }
 
         if (this.type >= 7) {
-            this.floatValues.put(3, var4);
+            this.floatValues.put(3, i);
         }
 
         this.markDirty();
     }
 
-    public void setSafe(int var1, int var2, int var3, int var4) {
+    public void setSafe(int i, int j, int k, int l) {
         ((Buffer)this.intValues).position(0);
         if (this.type >= 0) {
-            this.intValues.put(0, var1);
+            this.intValues.put(0, i);
         }
 
         if (this.type >= 1) {
-            this.intValues.put(1, var2);
+            this.intValues.put(1, j);
         }
 
         if (this.type >= 2) {
-            this.intValues.put(2, var3);
+            this.intValues.put(2, k);
         }
 
         if (this.type >= 3) {
-            this.intValues.put(3, var4);
+            this.intValues.put(3, l);
         }
 
         this.markDirty();
     }
 
-    public void set(float[] var1) {
-        if (var1.length < this.count) {
-            LOGGER.warn("Uniform.set called with a too-small value array (expected " + this.count + ", got " + var1.length + "). Ignoring.");
+    public void set(float[] fs) {
+        if (fs.length < this.count) {
+            LOGGER.warn("Uniform.set called with a too-small value array (expected " + this.count + ", got " + fs.length + "). Ignoring.");
         } else {
             ((Buffer)this.floatValues).position(0);
-            this.floatValues.put(var1);
+            this.floatValues.put(fs);
             ((Buffer)this.floatValues).position(0);
             this.markDirty();
         }
     }
 
     public void set(
-        float var1,
-        float var2,
-        float var3,
-        float var4,
-        float var5,
-        float var6,
-        float var7,
-        float var8,
-        float var9,
-        float var10,
-        float var11,
-        float var12,
-        float var13,
-        float var14,
-        float var15,
-        float var16
+        float f, float g, float h, float i, float j, float k, float l, float m, float n, float o, float p, float q, float r, float s, float t, float u
     ) {
         ((Buffer)this.floatValues).position(0);
-        this.floatValues.put(0, var1);
-        this.floatValues.put(1, var2);
-        this.floatValues.put(2, var3);
-        this.floatValues.put(3, var4);
-        this.floatValues.put(4, var5);
-        this.floatValues.put(5, var6);
-        this.floatValues.put(6, var7);
-        this.floatValues.put(7, var8);
-        this.floatValues.put(8, var9);
-        this.floatValues.put(9, var10);
-        this.floatValues.put(10, var11);
-        this.floatValues.put(11, var12);
-        this.floatValues.put(12, var13);
-        this.floatValues.put(13, var14);
-        this.floatValues.put(14, var15);
-        this.floatValues.put(15, var16);
+        this.floatValues.put(0, f);
+        this.floatValues.put(1, g);
+        this.floatValues.put(2, h);
+        this.floatValues.put(3, i);
+        this.floatValues.put(4, j);
+        this.floatValues.put(5, k);
+        this.floatValues.put(6, l);
+        this.floatValues.put(7, m);
+        this.floatValues.put(8, n);
+        this.floatValues.put(9, o);
+        this.floatValues.put(10, p);
+        this.floatValues.put(11, q);
+        this.floatValues.put(12, r);
+        this.floatValues.put(13, s);
+        this.floatValues.put(14, t);
+        this.floatValues.put(15, u);
         this.markDirty();
     }
 
-    public void set(Matrix4f var1) {
+    public void set(Matrix4f matrix4f) {
         this.set(
-            var1.m00,
-            var1.m01,
-            var1.m02,
-            var1.m03,
-            var1.m10,
-            var1.m11,
-            var1.m12,
-            var1.m13,
-            var1.m20,
-            var1.m21,
-            var1.m22,
-            var1.m23,
-            var1.m30,
-            var1.m31,
-            var1.m32,
-            var1.m33
+            matrix4f.m00,
+            matrix4f.m01,
+            matrix4f.m02,
+            matrix4f.m03,
+            matrix4f.m10,
+            matrix4f.m11,
+            matrix4f.m12,
+            matrix4f.m13,
+            matrix4f.m20,
+            matrix4f.m21,
+            matrix4f.m22,
+            matrix4f.m23,
+            matrix4f.m30,
+            matrix4f.m31,
+            matrix4f.m32,
+            matrix4f.m33
         );
     }
 

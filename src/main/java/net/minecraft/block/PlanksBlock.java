@@ -11,47 +11,110 @@ import net.minecraft.block.state.property.EnumProperty;
 import net.minecraft.item.CreativeModeTab;
 import net.minecraft.item.Item;
 import net.minecraft.item.ItemStack;
+import net.minecraft.util.StringSerializable;
 
 public class PlanksBlock extends Block {
-    public static final EnumProperty VARIANT = EnumProperty.of("variant", PlanksBlock__Variant.class);
+    public static final EnumProperty<PlanksBlock.Variant> VARIANT = EnumProperty.of("variant", PlanksBlock.Variant.class);
 
     public PlanksBlock() {
         super(Material.WOOD);
-        this.setDefaultState(this.stateDefinition.any().set(VARIANT, PlanksBlock__Variant.OAK));
+        this.setDefaultState(this.stateDefinition.any().set(VARIANT, PlanksBlock.Variant.OAK));
         this.setCreativeModeTab(CreativeModeTab.BUILDING_BLOCKS);
     }
 
     @Override
-    public int getDropItemMetadata(BlockState var1) {
-        return ((PlanksBlock__Variant)var1.get(VARIANT)).getId();
+    public int getDropItemMetadata(BlockState blockState) {
+        return blockState.get(VARIANT).getId();
     }
 
     @Environment(EnvType.CLIENT)
     @Override
-    public void addToCreativeMenu(Item var1, CreativeModeTab var2, List var3) {
-        for (PlanksBlock__Variant var7 : PlanksBlock__Variant.values()) {
-            var3.add(new ItemStack(var1, 1, var7.getId()));
+    public void addToCreativeMenu(Item item, CreativeModeTab creativeModeTab, List<ItemStack> list) {
+        for (PlanksBlock.Variant variant : PlanksBlock.Variant.values()) {
+            list.add(new ItemStack(item, 1, variant.getId()));
         }
     }
 
     @Override
-    public BlockState getStateFromMetadata(int var1) {
-        return this.defaultState().set(VARIANT, PlanksBlock__Variant.byId(var1));
+    public BlockState getStateFromMetadata(int i) {
+        return this.defaultState().set(VARIANT, PlanksBlock.Variant.byId(i));
     }
 
     @Override
-    public MapColor getMapColor(BlockState var1) {
-        return ((PlanksBlock__Variant)var1.get(VARIANT)).getColor();
+    public MapColor getMapColor(BlockState blockState) {
+        return blockState.get(VARIANT).getColor();
     }
 
     @Override
-    public int getMetadataFromState(BlockState var1) {
-        return ((PlanksBlock__Variant)var1.get(VARIANT)).getId();
+    public int getMetadataFromState(BlockState blockState) {
+        return blockState.get(VARIANT).getId();
     }
 
     @Override
     protected StateDefinition createStateDefinition() {
         return new StateDefinition(this, VARIANT);
+    }
+
+    public enum Variant implements StringSerializable {
+        OAK(0, "oak", MapColor.WOOD),
+        SPRUCE(1, "spruce", MapColor.SPRUCE),
+        BIRCH(2, "birch", MapColor.SAND),
+        JUNGLE(3, "jungle", MapColor.DIRT),
+        ACACIA(4, "acacia", MapColor.ORANGE),
+        DARK_OAK(5, "dark_oak", "big_oak", MapColor.BROWN);
+
+        private static final PlanksBlock.Variant[] BY_ID = new PlanksBlock.Variant[values().length];
+        private final int id;
+        private final String key;
+        private final String name;
+        private final MapColor color;
+
+        Variant(int i, String string, MapColor mapColor) {
+            this(i, string, string, mapColor);
+        }
+
+        Variant(int i, String string, String string2, MapColor mapColor) {
+            this.id = i;
+            this.key = string;
+            this.name = string2;
+            this.color = mapColor;
+        }
+
+        public int getId() {
+            return this.id;
+        }
+
+        public MapColor getColor() {
+            return this.color;
+        }
+
+        @Override
+        public String toString() {
+            return this.key;
+        }
+
+        public static PlanksBlock.Variant byId(int i) {
+            if (i < 0 || i >= BY_ID.length) {
+                i = 0;
+            }
+
+            return BY_ID[i];
+        }
+
+        @Override
+        public String serializeToString() {
+            return this.key;
+        }
+
+        public String getName() {
+            return this.name;
+        }
+
+        static {
+            for (PlanksBlock.Variant variant : values()) {
+                BY_ID[variant.getId()] = variant;
+            }
+        }
     }
 }
 

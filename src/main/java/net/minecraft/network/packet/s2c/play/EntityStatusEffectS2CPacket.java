@@ -1,5 +1,6 @@
 package net.minecraft.network.packet.s2c.play;
 
+import java.io.IOException;
 import net.fabricmc.api.EnvType;
 import net.fabricmc.api.Environment;
 import net.minecraft.client.network.handler.ClientPlayPacketHandler;
@@ -7,7 +8,7 @@ import net.minecraft.entity.living.effect.StatusEffectInstance;
 import net.minecraft.network.PacketByteBuf;
 import net.minecraft.network.packet.Packet;
 
-public class EntityStatusEffectS2CPacket implements Packet {
+public class EntityStatusEffectS2CPacket implements Packet<ClientPlayPacketHandler> {
     private int id;
     private byte effect;
     private byte amplifier;
@@ -17,35 +18,35 @@ public class EntityStatusEffectS2CPacket implements Packet {
     public EntityStatusEffectS2CPacket() {
     }
 
-    public EntityStatusEffectS2CPacket(int var1, StatusEffectInstance var2) {
-        this.id = var1;
-        this.effect = (byte)(var2.getId() & 0xFF);
-        this.amplifier = (byte)(var2.getAmplifier() & 0xFF);
-        if (var2.getDuration() > 32767) {
+    public EntityStatusEffectS2CPacket(int i, StatusEffectInstance statusEffectInstance) {
+        this.id = i;
+        this.effect = (byte)(statusEffectInstance.getId() & 0xFF);
+        this.amplifier = (byte)(statusEffectInstance.getAmplifier() & 0xFF);
+        if (statusEffectInstance.getDuration() > 32767) {
             this.duration = 32767;
         } else {
-            this.duration = var2.getDuration();
+            this.duration = statusEffectInstance.getDuration();
         }
 
-        this.flags = (byte)(var2.hasParticles() ? 1 : 0);
+        this.flags = (byte)(statusEffectInstance.hasParticles() ? 1 : 0);
     }
 
     @Override
-    public void read(PacketByteBuf var1) {
-        this.id = var1.readVarInt();
-        this.effect = var1.readByte();
-        this.amplifier = var1.readByte();
-        this.duration = var1.readVarInt();
-        this.flags = var1.readByte();
+    public void read(PacketByteBuf packetByteBuf) throws IOException {
+        this.id = packetByteBuf.readVarInt();
+        this.effect = packetByteBuf.readByte();
+        this.amplifier = packetByteBuf.readByte();
+        this.duration = packetByteBuf.readVarInt();
+        this.flags = packetByteBuf.readByte();
     }
 
     @Override
-    public void write(PacketByteBuf var1) {
-        var1.writeVarInt(this.id);
-        var1.writeByte(this.effect);
-        var1.writeByte(this.amplifier);
-        var1.writeVarInt(this.duration);
-        var1.writeByte(this.flags);
+    public void write(PacketByteBuf packetByteBuf) throws IOException {
+        packetByteBuf.writeVarInt(this.id);
+        packetByteBuf.writeByte(this.effect);
+        packetByteBuf.writeByte(this.amplifier);
+        packetByteBuf.writeVarInt(this.duration);
+        packetByteBuf.writeByte(this.flags);
     }
 
     @Environment(EnvType.CLIENT)
@@ -53,8 +54,8 @@ public class EntityStatusEffectS2CPacket implements Packet {
         return this.duration == 32767;
     }
 
-    public void handle(ClientPlayPacketHandler var1) {
-        var1.handleEntityStatusEffect(this);
+    public void handle(ClientPlayPacketHandler clientPlayPacketHandler) {
+        clientPlayPacketHandler.handleEntityStatusEffect(this);
     }
 
     @Environment(EnvType.CLIENT)

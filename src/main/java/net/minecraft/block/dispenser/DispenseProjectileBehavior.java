@@ -11,20 +11,20 @@ import net.minecraft.world.World;
 
 public abstract class DispenseProjectileBehavior extends DispenseItemBehavior {
     @Override
-    public ItemStack dispenseItem(IBlockSource var1, ItemStack var2) {
-        World var3 = var1.getWorld();
-        IPosition var4 = DispenserBlock.getDispensePos(var1);
-        Direction var5 = DispenserBlock.getDirection(var1.getBlockMetadata());
-        Dispensable var6 = this.createProjectile(var3, var4);
-        var6.dispense(var5.getOffsetX(), var5.getOffsetY() + 0.1F, var5.getOffsetZ(), this.getForce(), this.getVariation());
-        var3.addEntity((Entity)var6);
-        var2.split(1);
-        return var2;
+    public ItemStack dispenseItem(IBlockSource iBlockSource, ItemStack itemStack) {
+        World world = iBlockSource.getWorld();
+        IPosition iPosition = DispenserBlock.getDispensePos(iBlockSource);
+        Direction direction = DispenserBlock.getDirection(iBlockSource.getBlockMetadata());
+        Dispensable dispensable = this.createProjectile(world, iPosition);
+        dispensable.dispense(direction.getOffsetX(), direction.getOffsetY() + 0.1F, direction.getOffsetZ(), this.getForce(), this.getVariation());
+        world.addEntity((Entity)dispensable);
+        itemStack.split(1);
+        return itemStack;
     }
 
     @Override
-    protected void playSound(IBlockSource var1) {
-        var1.getWorld().doEvent(1002, var1.getPos(), 0);
+    protected void playSound(IBlockSource iBlockSource) {
+        iBlockSource.getWorld().doEvent(1002, iBlockSource.getPos(), 0);
     }
 
     protected abstract Dispensable createProjectile(World world, IPosition iPosition);

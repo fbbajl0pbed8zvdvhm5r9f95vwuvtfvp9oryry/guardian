@@ -8,33 +8,33 @@ import net.minecraft.util.math.BlockPos;
 import net.minecraft.world.World;
 
 public class RailBlock extends AbstractRailBlock {
-    public static final EnumProperty SHAPE = EnumProperty.of("shape", AbstractRailBlock__Shape.class);
+    public static final EnumProperty<AbstractRailBlock.Shape> SHAPE = EnumProperty.of("shape", AbstractRailBlock.Shape.class);
 
     protected RailBlock() {
         super(false);
-        this.setDefaultState(this.stateDefinition.any().set(SHAPE, AbstractRailBlock__Shape.NORTH_SOUTH));
+        this.setDefaultState(this.stateDefinition.any().set(SHAPE, AbstractRailBlock.Shape.NORTH_SOUTH));
     }
 
     @Override
-    protected void updateState(World var1, BlockPos var2, BlockState var3, Block var4) {
-        if (var4.isSignalSource() && new AbstractRailBlock__RailNode(this, var1, var2, var3).countConnections() == 3) {
-            this.updateShape(var1, var2, var3, false);
+    protected void updateState(World world, BlockPos blockPos, BlockState blockState, Block block) {
+        if (block.isSignalSource() && new AbstractRailBlock.RailNode(world, blockPos, blockState).countConnections() == 3) {
+            this.updateShape(world, blockPos, blockState, false);
         }
     }
 
     @Override
-    public Property getShapeProperty() {
+    public Property<AbstractRailBlock.Shape> getShapeProperty() {
         return SHAPE;
     }
 
     @Override
-    public BlockState getStateFromMetadata(int var1) {
-        return this.defaultState().set(SHAPE, AbstractRailBlock__Shape.byId(var1));
+    public BlockState getStateFromMetadata(int i) {
+        return this.defaultState().set(SHAPE, AbstractRailBlock.Shape.byId(i));
     }
 
     @Override
-    public int getMetadataFromState(BlockState var1) {
-        return ((AbstractRailBlock__Shape)var1.get(SHAPE)).getId();
+    public int getMetadataFromState(BlockState blockState) {
+        return blockState.get(SHAPE).getId();
     }
 
     @Override

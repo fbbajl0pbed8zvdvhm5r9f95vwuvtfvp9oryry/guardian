@@ -10,9 +10,9 @@ public class RestrictOpenDoorGoal extends Goal {
     private PathFinderMobEntity entity;
     private VillageDoor door;
 
-    public RestrictOpenDoorGoal(PathFinderMobEntity var1) {
-        this.entity = var1;
-        if (!(var1.getNavigation() instanceof GroundPathNavigation)) {
+    public RestrictOpenDoorGoal(PathFinderMobEntity pathFinderMobEntity) {
+        this.entity = pathFinderMobEntity;
+        if (!(pathFinderMobEntity.getNavigation() instanceof GroundPathNavigation)) {
             throw new IllegalArgumentException("Unsupported mob type for RestrictOpenDoorGoal");
         }
     }
@@ -23,14 +23,14 @@ public class RestrictOpenDoorGoal extends Goal {
             return false;
         }
 
-        BlockPos var1 = new BlockPos(this.entity);
-        Village var2 = this.entity.world.getVillages().getNearestVillage(var1, 16);
-        if (var2 == null) {
+        BlockPos blockPos = new BlockPos(this.entity);
+        Village village = this.entity.world.getVillages().getNearestVillage(blockPos, 16);
+        if (village == null) {
             return false;
         }
 
-        this.door = var2.getNearestDoor(var1);
-        return this.door == null ? false : this.door.squaredDistanceToIndoors(var1) < 2.25;
+        this.door = village.getNearestDoor(blockPos);
+        return this.door == null ? false : this.door.squaredDistanceToIndoors(blockPos) < 2.25;
     }
 
     @Override

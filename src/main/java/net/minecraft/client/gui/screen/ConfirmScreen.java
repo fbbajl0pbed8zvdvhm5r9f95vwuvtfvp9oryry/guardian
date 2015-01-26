@@ -13,28 +13,28 @@ public class ConfirmScreen extends Screen {
     protected ConfirmationListener listener;
     protected String title;
     private String description;
-    private final List descriptionLines = Lists.newArrayList();
+    private final List<String> descriptionLines = Lists.newArrayList();
     protected String confirmText;
     protected String abortText;
     protected int id;
     private int buttonEnableTimer;
 
-    public ConfirmScreen(ConfirmationListener var1, String var2, String var3, int var4) {
-        this.listener = var1;
-        this.title = var2;
-        this.description = var3;
-        this.id = var4;
+    public ConfirmScreen(ConfirmationListener confirmationListener, String string, String string2, int i) {
+        this.listener = confirmationListener;
+        this.title = string;
+        this.description = string2;
+        this.id = i;
         this.confirmText = I18n.translate("gui.yes");
         this.abortText = I18n.translate("gui.no");
     }
 
-    public ConfirmScreen(ConfirmationListener var1, String var2, String var3, String var4, String var5, int var6) {
-        this.listener = var1;
-        this.title = var2;
-        this.description = var3;
-        this.confirmText = var4;
-        this.abortText = var5;
-        this.id = var6;
+    public ConfirmScreen(ConfirmationListener confirmationListener, String string, String string2, String string3, String string4, int i) {
+        this.listener = confirmationListener;
+        this.title = string;
+        this.description = string2;
+        this.confirmText = string3;
+        this.abortText = string4;
+        this.id = i;
     }
 
     @Override
@@ -46,29 +46,29 @@ public class ConfirmScreen extends Screen {
     }
 
     @Override
-    protected void buttonClicked(ButtonWidget var1) {
-        this.listener.confirmResult(var1.id == 0, this.id);
+    protected void buttonClicked(ButtonWidget buttonWidget) {
+        this.listener.confirmResult(buttonWidget.id == 0, this.id);
     }
 
     @Override
-    public void render(int var1, int var2, float var3) {
+    public void render(int i, int j, float f) {
         this.renderBackground();
         this.drawCenteredString(this.textRenderer, this.title, this.width / 2, 70, 16777215);
-        int var4 = 90;
+        int k = 90;
 
-        for (String var6 : this.descriptionLines) {
-            this.drawCenteredString(this.textRenderer, var6, this.width / 2, var4, 16777215);
-            var4 += this.textRenderer.fontHeight;
+        for (String string : this.descriptionLines) {
+            this.drawCenteredString(this.textRenderer, string, this.width / 2, k, 16777215);
+            k += this.textRenderer.fontHeight;
         }
 
-        super.render(var1, var2, var3);
+        super.render(i, j, f);
     }
 
-    public void disableButtons(int var1) {
-        this.buttonEnableTimer = var1;
+    public void disableButtons(int i) {
+        this.buttonEnableTimer = i;
 
-        for (ButtonWidget var3 : this.buttons) {
-            var3.active = false;
+        for (ButtonWidget buttonWidget : this.buttons) {
+            buttonWidget.active = false;
         }
     }
 
@@ -76,8 +76,8 @@ public class ConfirmScreen extends Screen {
     public void tick() {
         super.tick();
         if (--this.buttonEnableTimer == 0) {
-            for (ButtonWidget var2 : this.buttons) {
-                var2.active = true;
+            for (ButtonWidget buttonWidget : this.buttons) {
+                buttonWidget.active = true;
             }
         }
     }

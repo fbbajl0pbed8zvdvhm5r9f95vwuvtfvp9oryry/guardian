@@ -13,10 +13,10 @@ public class WolfBegGoal extends Goal {
     private float begDistance;
     private int timer;
 
-    public WolfBegGoal(WolfEntity var1, float var2) {
-        this.wolfEntity = var1;
-        this.world = var1.world;
-        this.begDistance = var2;
+    public WolfBegGoal(WolfEntity wolfEntity, float f) {
+        this.wolfEntity = wolfEntity;
+        this.world = wolfEntity.world;
+        this.begDistance = f;
         this.setControls(2);
     }
 
@@ -59,12 +59,12 @@ public class WolfBegGoal extends Goal {
         this.timer--;
     }
 
-    private boolean isAttractive(PlayerEntity var1) {
-        ItemStack var2 = var1.inventory.getSelectedItem();
-        if (var2 == null) {
+    private boolean isAttractive(PlayerEntity playerEntity) {
+        ItemStack itemStack = playerEntity.inventory.getSelectedItem();
+        if (itemStack == null) {
             return false;
         } else {
-            return !this.wolfEntity.isTamed() && var2.getItem() == Items.BONE ? true : this.wolfEntity.isBreedingItem(var2);
+            return !this.wolfEntity.isTamed() && itemStack.getItem() == Items.BONE ? true : this.wolfEntity.isBreedingItem(itemStack);
         }
     }
 }

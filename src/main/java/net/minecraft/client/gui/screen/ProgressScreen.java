@@ -12,25 +12,25 @@ public class ProgressScreen extends Screen implements ProgressListener {
     private boolean done;
 
     @Override
-    public void progressStartNoAbort(String var1) {
-        this.updateTitle(var1);
+    public void progressStartNoAbort(String string) {
+        this.updateTitle(string);
     }
 
     @Override
-    public void updateTitle(String var1) {
-        this.title = var1;
+    public void updateTitle(String string) {
+        this.title = string;
         this.progressStage("Working...");
     }
 
     @Override
-    public void progressStage(String var1) {
-        this.task = var1;
+    public void progressStage(String string) {
+        this.task = string;
         this.progressStagePercentage(0);
     }
 
     @Override
-    public void progressStagePercentage(int var1) {
-        this.progress = var1;
+    public void progressStagePercentage(int i) {
+        this.progress = i;
     }
 
     @Override
@@ -39,14 +39,14 @@ public class ProgressScreen extends Screen implements ProgressListener {
     }
 
     @Override
-    public void render(int var1, int var2, float var3) {
+    public void render(int i, int j, float f) {
         if (this.done) {
             this.minecraft.openScreen(null);
         } else {
             this.renderBackground();
             this.drawCenteredString(this.textRenderer, this.title, this.width / 2, 70, 16777215);
             this.drawCenteredString(this.textRenderer, this.task + " " + this.progress + "%", this.width / 2, 90, 16777215);
-            super.render(var1, var2, var3);
+            super.render(i, j, f);
         }
     }
 }

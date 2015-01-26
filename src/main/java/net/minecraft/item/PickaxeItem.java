@@ -7,7 +7,7 @@ import net.minecraft.block.Blocks;
 import net.minecraft.block.material.Material;
 
 public class PickaxeItem extends ToolItem {
-    private static final Set EFFECTIVE_BLOCKS = Sets.newHashSet(
+    private static final Set<Block> EFFECTIVE_BLOCKS = Sets.newHashSet(
         Blocks.ACTIVATOR_RAIL,
         Blocks.COAL_ORE,
         Blocks.COBBLESTONE,
@@ -35,41 +35,41 @@ public class PickaxeItem extends ToolItem {
         Blocks.STONE_SLAB
     );
 
-    protected PickaxeItem(Item__Tier var1) {
-        super(2.0F, var1, EFFECTIVE_BLOCKS);
+    protected PickaxeItem(Item.Tier tier) {
+        super(2.0F, tier, EFFECTIVE_BLOCKS);
     }
 
     @Override
-    public boolean canMineBlock(Block var1) {
-        if (var1 == Blocks.OBSIDIAN) {
+    public boolean canMineBlock(Block block) {
+        if (block == Blocks.OBSIDIAN) {
             return this.tier.getLevel() == 3;
         }
 
-        if (var1 == Blocks.DIAMOND_BLOCK || var1 == Blocks.DIAMOND_ORE) {
+        if (block == Blocks.DIAMOND_BLOCK || block == Blocks.DIAMOND_ORE) {
             return this.tier.getLevel() >= 2;
         }
 
-        if (var1 == Blocks.EMERALD_ORE || var1 == Blocks.EMERALD_BLOCK) {
+        if (block == Blocks.EMERALD_ORE || block == Blocks.EMERALD_BLOCK) {
             return this.tier.getLevel() >= 2;
         }
 
-        if (var1 == Blocks.GOLD_BLOCK || var1 == Blocks.GOLD_ORE) {
+        if (block == Blocks.GOLD_BLOCK || block == Blocks.GOLD_ORE) {
             return this.tier.getLevel() >= 2;
         }
 
-        if (var1 == Blocks.IRON_BLOCK || var1 == Blocks.IRON_ORE) {
+        if (block == Blocks.IRON_BLOCK || block == Blocks.IRON_ORE) {
             return this.tier.getLevel() >= 1;
         }
 
-        if (var1 == Blocks.LAPIS_BLOCK || var1 == Blocks.LAPIS_ORE) {
+        if (block == Blocks.LAPIS_BLOCK || block == Blocks.LAPIS_ORE) {
             return this.tier.getLevel() >= 1;
         }
 
-        if (var1 != Blocks.REDSTONE_ORE && var1 != Blocks.LIT_REDSTONE_ORE) {
-            if (var1.getMaterial() == Material.STONE) {
+        if (block != Blocks.REDSTONE_ORE && block != Blocks.LIT_REDSTONE_ORE) {
+            if (block.getMaterial() == Material.STONE) {
                 return true;
             } else {
-                return var1.getMaterial() == Material.IRON ? true : var1.getMaterial() == Material.ANVIL;
+                return block.getMaterial() == Material.IRON ? true : block.getMaterial() == Material.ANVIL;
             }
         } else {
             return this.tier.getLevel() >= 2;
@@ -77,9 +77,9 @@ public class PickaxeItem extends ToolItem {
     }
 
     @Override
-    public float getMiningSpeed(ItemStack var1, Block var2) {
-        return var2.getMaterial() != Material.IRON && var2.getMaterial() != Material.ANVIL && var2.getMaterial() != Material.STONE
-            ? super.getMiningSpeed(var1, var2)
+    public float getMiningSpeed(ItemStack itemStack, Block block) {
+        return block.getMaterial() != Material.IRON && block.getMaterial() != Material.ANVIL && block.getMaterial() != Material.STONE
+            ? super.getMiningSpeed(itemStack, block)
             : this.miningSpeed;
     }
 }

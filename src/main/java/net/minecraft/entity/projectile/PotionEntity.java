@@ -17,27 +17,27 @@ import net.minecraft.world.World;
 public class PotionEntity extends ThrownEntity {
     private ItemStack statusEffect;
 
-    public PotionEntity(World var1) {
-        super(var1);
+    public PotionEntity(World world) {
+        super(world);
     }
 
-    public PotionEntity(World var1, LivingEntity var2, int var3) {
-        this(var1, var2, new ItemStack(Items.POTION, 1, var3));
+    public PotionEntity(World world, LivingEntity livingEntity, int i) {
+        this(world, livingEntity, new ItemStack(Items.POTION, 1, i));
     }
 
-    public PotionEntity(World var1, LivingEntity var2, ItemStack var3) {
-        super(var1, var2);
-        this.statusEffect = var3;
+    public PotionEntity(World world, LivingEntity livingEntity, ItemStack itemStack) {
+        super(world, livingEntity);
+        this.statusEffect = itemStack;
     }
 
     @Environment(EnvType.CLIENT)
-    public PotionEntity(World var1, double var2, double var4, double var6, int var8) {
-        this(var1, var2, var4, var6, new ItemStack(Items.POTION, 1, var8));
+    public PotionEntity(World world, double d, double e, double f, int i) {
+        this(world, d, e, f, new ItemStack(Items.POTION, 1, i));
     }
 
-    public PotionEntity(World var1, double var2, double var4, double var6, ItemStack var8) {
-        super(var1, var2, var4, var6);
-        this.statusEffect = var8;
+    public PotionEntity(World world, double d, double e, double f, ItemStack itemStack) {
+        super(world, d, e, f);
+        this.statusEffect = itemStack;
     }
 
     @Override
@@ -55,12 +55,12 @@ public class PotionEntity extends ThrownEntity {
         return -20.0F;
     }
 
-    public void setPotionValue(int var1) {
+    public void setPotionValue(int i) {
         if (this.statusEffect == null) {
             this.statusEffect = new ItemStack(Items.POTION, 1, 0);
         }
 
-        this.statusEffect.setDamage(var1);
+        this.statusEffect.setDamage(i);
     }
 
     public int getStatusEffect() {
@@ -72,29 +72,29 @@ public class PotionEntity extends ThrownEntity {
     }
 
     @Override
-    protected void onCollision(HitResult var1) {
+    protected void onCollision(HitResult hitResult) {
         if (!this.world.isClient) {
-            List var2 = Items.POTION.getPotionEffects(this.statusEffect);
-            if (var2 != null && !var2.isEmpty()) {
-                Box var3 = this.getShape().grown(4.0, 2.0, 4.0);
-                List var4 = this.world.getEntitiesOfType(LivingEntity.class, var3);
-                if (!var4.isEmpty()) {
-                    for (LivingEntity var6 : var4) {
-                        double var7 = this.squaredDistanceTo(var6);
-                        if (var7 < 16.0) {
-                            double var9 = 1.0 - Math.sqrt(var7) / 4.0;
-                            if (var6 == var1.entity) {
-                                var9 = 1.0;
+            List<StatusEffectInstance> list = Items.POTION.getPotionEffects(this.statusEffect);
+            if (list != null && !list.isEmpty()) {
+                Box box = this.getShape().grown(4.0, 2.0, 4.0);
+                List<LivingEntity> list2 = this.world.getEntitiesOfType(LivingEntity.class, box);
+                if (!list2.isEmpty()) {
+                    for (LivingEntity livingEntity : list2) {
+                        double d = this.squaredDistanceTo(livingEntity);
+                        if (d < 16.0) {
+                            double e = 1.0 - Math.sqrt(d) / 4.0;
+                            if (livingEntity == hitResult.entity) {
+                                e = 1.0;
                             }
 
-                            for (StatusEffectInstance var12 : var2) {
-                                int var13 = var12.getId();
-                                if (StatusEffect.BY_ID[var13].isInstant()) {
-                                    StatusEffect.BY_ID[var13].affectHealth(this, this.getThrower(), var6, var12.getAmplifier(), var9);
+                            for (StatusEffectInstance statusEffectInstance : list) {
+                                int i = statusEffectInstance.getId();
+                                if (StatusEffect.BY_ID[i].isInstant()) {
+                                    StatusEffect.BY_ID[i].affectHealth(this, this.getThrower(), livingEntity, statusEffectInstance.getAmplifier(), e);
                                 } else {
-                                    int var14 = (int)(var9 * var12.getDuration() + 0.5);
-                                    if (var14 > 20) {
-                                        var6.addStatusEffect(new StatusEffectInstance(var13, var14, var12.getAmplifier()));
+                                    int j = (int)(e * statusEffectInstance.getDuration() + 0.5);
+                                    if (j > 20) {
+                                        livingEntity.addStatusEffect(new StatusEffectInstance(i, j, statusEffectInstance.getAmplifier()));
                                     }
                                 }
                             }
@@ -109,12 +109,12 @@ public class PotionEntity extends ThrownEntity {
     }
 
     @Override
-    public void readCustomNbt(NbtCompound var1) {
-        super.readCustomNbt(var1);
-        if (var1.contains("Potion", 10)) {
-            this.statusEffect = ItemStack.fromNbt(var1.getCompound("Potion"));
+    public void readCustomNbt(NbtCompound nbtCompound) {
+        super.readCustomNbt(nbtCompound);
+        if (nbtCompound.contains("Potion", 10)) {
+            this.statusEffect = ItemStack.fromNbt(nbtCompound.getCompound("Potion"));
         } else {
-            this.setPotionValue(var1.getInt("potionValue"));
+            this.setPotionValue(nbtCompound.getInt("potionValue"));
         }
 
         if (this.statusEffect == null) {
@@ -123,10 +123,10 @@ public class PotionEntity extends ThrownEntity {
     }
 
     @Override
-    public void writeCustomNbt(NbtCompound var1) {
-        super.writeCustomNbt(var1);
+    public void writeCustomNbt(NbtCompound nbtCompound) {
+        super.writeCustomNbt(nbtCompound);
         if (this.statusEffect != null) {
-            var1.put("Potion", this.statusEffect.writeNbt(new NbtCompound()));
+            nbtCompound.put("Potion", this.statusEffect.writeNbt(new NbtCompound()));
         }
     }
 }

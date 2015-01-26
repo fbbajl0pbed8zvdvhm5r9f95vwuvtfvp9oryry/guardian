@@ -2,6 +2,7 @@ package net.minecraft.item;
 
 import java.util.List;
 import java.util.Random;
+import net.minecraft.entity.Entity;
 import net.minecraft.entity.living.ArmorStandEntity;
 import net.minecraft.entity.living.player.PlayerEntity;
 import net.minecraft.nbt.NbtCompound;
@@ -18,64 +19,64 @@ public class ArmorStandItem extends Item {
     }
 
     @Override
-    public boolean useOn(ItemStack var1, PlayerEntity var2, World var3, BlockPos var4, Direction var5, float var6, float var7, float var8) {
-        if (var5 == Direction.DOWN) {
+    public boolean useOn(ItemStack itemStack, PlayerEntity playerEntity, World world, BlockPos blockPos, Direction direction, float f, float g, float h) {
+        if (direction == Direction.DOWN) {
             return false;
         }
 
-        boolean var9 = var3.getBlockState(var4).getBlock().canBeReplaced(var3, var4);
-        BlockPos var10 = var9 ? var4 : var4.offset(var5);
-        if (!var2.canUseItemOn(var10, var5, var1)) {
+        boolean bl = world.getBlockState(blockPos).getBlock().canBeReplaced(world, blockPos);
+        BlockPos blockPos2 = bl ? blockPos : blockPos.offset(direction);
+        if (!playerEntity.canUseItemOn(blockPos2, direction, itemStack)) {
             return false;
         }
 
-        BlockPos var11 = var10.up();
-        boolean var12 = !var3.isAir(var10) && !var3.getBlockState(var10).getBlock().canBeReplaced(var3, var10);
-        var12 |= !var3.isAir(var11) && !var3.getBlockState(var11).getBlock().canBeReplaced(var3, var11);
-        if (var12) {
+        BlockPos blockPos3 = blockPos2.up();
+        boolean bl2 = !world.isAir(blockPos2) && !world.getBlockState(blockPos2).getBlock().canBeReplaced(world, blockPos2);
+        bl2 |= !world.isAir(blockPos3) && !world.getBlockState(blockPos3).getBlock().canBeReplaced(world, blockPos3);
+        if (bl2) {
             return false;
         }
 
-        double var13 = var10.getX();
-        double var15 = var10.getY();
-        double var17 = var10.getZ();
-        List var19 = var3.getEntities(null, Box.of(var13, var15, var17, var13 + 1.0, var15 + 2.0, var17 + 1.0));
-        if (var19.size() > 0) {
+        double d = blockPos2.getX();
+        double e = blockPos2.getY();
+        double i = blockPos2.getZ();
+        List<Entity> list = world.getEntities(null, Box.of(d, e, i, d + 1.0, e + 2.0, i + 1.0));
+        if (list.size() > 0) {
             return false;
         }
 
-        if (!var3.isClient) {
-            var3.removeBlock(var10);
-            var3.removeBlock(var11);
-            ArmorStandEntity var20 = new ArmorStandEntity(var3, var13 + 0.5, var15, var17 + 0.5);
-            float var21 = MathHelper.floor((MathHelper.wrapDegrees(var2.yaw - 180.0F) + 22.5F) / 45.0F) * 45.0F;
-            var20.setPositionAndAngles(var13 + 0.5, var15, var17 + 0.5, var21, 0.0F);
-            this.pickRotation(var20, var3.random);
-            NbtCompound var22 = var1.getNbt();
-            if (var22 != null && var22.contains("EntityTag", 10)) {
-                NbtCompound var23 = new NbtCompound();
-                var20.writeNbtIfNotMount(var23);
-                var23.merge(var22.getCompound("EntityTag"));
-                var20.readNbt(var23);
+        if (!world.isClient) {
+            world.removeBlock(blockPos2);
+            world.removeBlock(blockPos3);
+            ArmorStandEntity armorStandEntity = new ArmorStandEntity(world, d + 0.5, e, i + 0.5);
+            float j = MathHelper.floor((MathHelper.wrapDegrees(playerEntity.yaw - 180.0F) + 22.5F) / 45.0F) * 45.0F;
+            armorStandEntity.setPositionAndAngles(d + 0.5, e, i + 0.5, j, 0.0F);
+            this.pickRotation(armorStandEntity, world.random);
+            NbtCompound nbtCompound = itemStack.getNbt();
+            if (nbtCompound != null && nbtCompound.contains("EntityTag", 10)) {
+                NbtCompound nbtCompound2 = new NbtCompound();
+                armorStandEntity.writeNbtIfNotMount(nbtCompound2);
+                nbtCompound2.merge(nbtCompound.getCompound("EntityTag"));
+                armorStandEntity.readNbt(nbtCompound2);
             }
 
-            var3.addEntity(var20);
+            world.addEntity(armorStandEntity);
         }
 
-        var1.size--;
+        itemStack.size--;
         return true;
     }
 
-    private void pickRotation(ArmorStandEntity var1, Random var2) {
-        Rotation var3 = var1.getHeadRotation();
-        float var5 = var2.nextFloat() * 5.0F;
-        float var6 = var2.nextFloat() * 20.0F - 10.0F;
-        Rotation var4 = new Rotation(var3.getPitch() + var5, var3.getYaw() + var6, var3.getRoll());
-        var1.setHeadRotation(var4);
-        var3 = var1.getBodyRotation();
-        var5 = var2.nextFloat() * 10.0F - 5.0F;
-        var4 = new Rotation(var3.getPitch(), var3.getYaw() + var5, var3.getRoll());
-        var1.setBodyRotation(var4);
+    private void pickRotation(ArmorStandEntity armorStandEntity, Random random) {
+        Rotation rotation = armorStandEntity.getHeadRotation();
+        float f = random.nextFloat() * 5.0F;
+        float g = random.nextFloat() * 20.0F - 10.0F;
+        Rotation rotation2 = new Rotation(rotation.getPitch() + f, rotation.getYaw() + g, rotation.getRoll());
+        armorStandEntity.setHeadRotation(rotation2);
+        rotation = armorStandEntity.getBodyRotation();
+        f = random.nextFloat() * 10.0F - 5.0F;
+        rotation2 = new Rotation(rotation.getPitch(), rotation.getYaw() + f, rotation.getRoll());
+        armorStandEntity.setBodyRotation(rotation2);
     }
 }
 

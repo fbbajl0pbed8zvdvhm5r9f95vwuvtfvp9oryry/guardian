@@ -17,9 +17,9 @@ public abstract class AbstractDoorInteractGoal extends Goal {
     float offsetX;
     float offsetZ;
 
-    public AbstractDoorInteractGoal(MobEntity var1) {
-        this.mob = var1;
-        if (!(var1.getNavigation() instanceof GroundPathNavigation)) {
+    public AbstractDoorInteractGoal(MobEntity mobEntity) {
+        this.mob = mobEntity;
+        if (!(mobEntity.getNavigation() instanceof GroundPathNavigation)) {
             throw new IllegalArgumentException("Unsupported mob type for DoorInteractGoal");
         }
     }
@@ -30,12 +30,12 @@ public abstract class AbstractDoorInteractGoal extends Goal {
             return false;
         }
 
-        GroundPathNavigation var1 = (GroundPathNavigation)this.mob.getNavigation();
-        Path var2 = var1.getPath();
-        if (var2 != null && !var2.isDone() && var1.canPassThroughDoors()) {
-            for (int var3 = 0; var3 < Math.min(var2.getCurrentIndex() + 2, var2.length()); var3++) {
-                PathNode var4 = var2.getNode(var3);
-                this.doorPos = new BlockPos(var4.x, var4.y + 1, var4.z);
+        GroundPathNavigation groundPathNavigation = (GroundPathNavigation)this.mob.getNavigation();
+        Path path = groundPathNavigation.getPath();
+        if (path != null && !path.isDone() && groundPathNavigation.canPassThroughDoors()) {
+            for (int i = 0; i < Math.min(path.getCurrentIndex() + 2, path.length()); i++) {
+                PathNode pathNode = path.getNode(i);
+                this.doorPos = new BlockPos(pathNode.x, pathNode.y + 1, pathNode.z);
                 if (!(this.mob.squaredDistanceTo(this.doorPos.getX(), this.mob.y, this.doorPos.getZ()) > 2.25)) {
                     this.doorBlock = this.getDoorBlock(this.doorPos);
                     if (this.doorBlock != null) {
@@ -66,17 +66,17 @@ public abstract class AbstractDoorInteractGoal extends Goal {
 
     @Override
     public void tick() {
-        float var1 = (float)(this.doorPos.getX() + 0.5F - this.mob.x);
-        float var2 = (float)(this.doorPos.getZ() + 0.5F - this.mob.z);
-        float var3 = this.offsetX * var1 + this.offsetZ * var2;
-        if (var3 < 0.0F) {
+        float f = (float)(this.doorPos.getX() + 0.5F - this.mob.x);
+        float g = (float)(this.doorPos.getZ() + 0.5F - this.mob.z);
+        float h = this.offsetX * f + this.offsetZ * g;
+        if (h < 0.0F) {
             this.shouldStop = true;
         }
     }
 
-    private DoorBlock getDoorBlock(BlockPos var1) {
-        Block var2 = this.mob.world.getBlockState(var1).getBlock();
-        return var2 instanceof DoorBlock && var2.getMaterial() == Material.WOOD ? (DoorBlock)var2 : null;
+    private DoorBlock getDoorBlock(BlockPos blockPos) {
+        Block block = this.mob.world.getBlockState(blockPos).getBlock();
+        return block instanceof DoorBlock && block.getMaterial() == Material.WOOD ? (DoorBlock)block : null;
     }
 }
 

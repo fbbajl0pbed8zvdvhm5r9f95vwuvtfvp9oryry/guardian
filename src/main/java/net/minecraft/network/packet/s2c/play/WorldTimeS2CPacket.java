@@ -1,22 +1,23 @@
 package net.minecraft.network.packet.s2c.play;
 
+import java.io.IOException;
 import net.fabricmc.api.EnvType;
 import net.fabricmc.api.Environment;
 import net.minecraft.client.network.handler.ClientPlayPacketHandler;
 import net.minecraft.network.PacketByteBuf;
 import net.minecraft.network.packet.Packet;
 
-public class WorldTimeS2CPacket implements Packet {
+public class WorldTimeS2CPacket implements Packet<ClientPlayPacketHandler> {
     private long time;
     private long timeOfDay;
 
     public WorldTimeS2CPacket() {
     }
 
-    public WorldTimeS2CPacket(long var1, long var3, boolean var5) {
-        this.time = var1;
-        this.timeOfDay = var3;
-        if (!var5) {
+    public WorldTimeS2CPacket(long l, long m, boolean bl) {
+        this.time = l;
+        this.timeOfDay = m;
+        if (!bl) {
             this.timeOfDay = -this.timeOfDay;
             if (this.timeOfDay == 0L) {
                 this.timeOfDay = -1L;
@@ -25,19 +26,19 @@ public class WorldTimeS2CPacket implements Packet {
     }
 
     @Override
-    public void read(PacketByteBuf var1) {
-        this.time = var1.readLong();
-        this.timeOfDay = var1.readLong();
+    public void read(PacketByteBuf packetByteBuf) throws IOException {
+        this.time = packetByteBuf.readLong();
+        this.timeOfDay = packetByteBuf.readLong();
     }
 
     @Override
-    public void write(PacketByteBuf var1) {
-        var1.writeLong(this.time);
-        var1.writeLong(this.timeOfDay);
+    public void write(PacketByteBuf packetByteBuf) throws IOException {
+        packetByteBuf.writeLong(this.time);
+        packetByteBuf.writeLong(this.timeOfDay);
     }
 
-    public void handle(ClientPlayPacketHandler var1) {
-        var1.handleWorldTime(this);
+    public void handle(ClientPlayPacketHandler clientPlayPacketHandler) {
+        clientPlayPacketHandler.handleWorldTime(this);
     }
 
     @Environment(EnvType.CLIENT)

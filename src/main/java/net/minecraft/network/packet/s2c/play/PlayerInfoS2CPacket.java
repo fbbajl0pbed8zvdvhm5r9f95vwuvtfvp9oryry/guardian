@@ -4,6 +4,7 @@ import com.google.common.base.Objects;
 import com.google.common.collect.Lists;
 import com.mojang.authlib.GameProfile;
 import com.mojang.authlib.properties.Property;
+import java.io.IOException;
 import java.util.List;
 import net.fabricmc.api.EnvType;
 import net.fabricmc.api.Environment;
@@ -12,159 +13,221 @@ import net.minecraft.network.PacketByteBuf;
 import net.minecraft.network.packet.Packet;
 import net.minecraft.server.entity.living.player.ServerPlayerEntity;
 import net.minecraft.text.Text;
-import net.minecraft.world.WorldSettings__GameMode;
+import net.minecraft.world.WorldSettings;
 
-public class PlayerInfoS2CPacket implements Packet {
-    private PlayerInfoS2CPacket__Action action;
-    private final List entries = Lists.newArrayList();
+public class PlayerInfoS2CPacket implements Packet<ClientPlayPacketHandler> {
+    private PlayerInfoS2CPacket.Action action;
+    private final List<PlayerInfoS2CPacket.Entry> entries = Lists.newArrayList();
 
     public PlayerInfoS2CPacket() {
     }
 
-    public PlayerInfoS2CPacket(PlayerInfoS2CPacket__Action var1, ServerPlayerEntity... var2) {
-        this.action = var1;
+    public PlayerInfoS2CPacket(PlayerInfoS2CPacket.Action action, ServerPlayerEntity... serverPlayerEntitys) {
+        this.action = action;
 
-        for (ServerPlayerEntity var6 : var2) {
+        for (ServerPlayerEntity serverPlayerEntity : serverPlayerEntitys) {
             this.entries
-                .add(new PlayerInfoS2CPacket__Entry(this, var6.getGameProfile(), var6.ping, var6.interactionManager.getGameMode(), var6.getPlayerListName()));
+                .add(
+                    new PlayerInfoS2CPacket.Entry(
+                        serverPlayerEntity.getGameProfile(),
+                        serverPlayerEntity.ping,
+                        serverPlayerEntity.interactionManager.getGameMode(),
+                        serverPlayerEntity.getPlayerListName()
+                    )
+                );
         }
     }
 
-    public PlayerInfoS2CPacket(PlayerInfoS2CPacket__Action var1, Iterable var2) {
-        this.action = var1;
+    public PlayerInfoS2CPacket(PlayerInfoS2CPacket.Action action, Iterable<ServerPlayerEntity> iterable) {
+        this.action = action;
 
-        for (ServerPlayerEntity var4 : var2) {
+        for (ServerPlayerEntity serverPlayerEntity : iterable) {
             this.entries
-                .add(new PlayerInfoS2CPacket__Entry(this, var4.getGameProfile(), var4.ping, var4.interactionManager.getGameMode(), var4.getPlayerListName()));
+                .add(
+                    new PlayerInfoS2CPacket.Entry(
+                        serverPlayerEntity.getGameProfile(),
+                        serverPlayerEntity.ping,
+                        serverPlayerEntity.interactionManager.getGameMode(),
+                        serverPlayerEntity.getPlayerListName()
+                    )
+                );
         }
     }
 
     @Override
-    public void read(PacketByteBuf var1) {
-        this.action = (PlayerInfoS2CPacket__Action)var1.readEnum(PlayerInfoS2CPacket__Action.class);
-        int var2 = var1.readVarInt();
+    public void read(PacketByteBuf packetByteBuf) throws IOException {
+        this.action = packetByteBuf.readEnum(PlayerInfoS2CPacket.Action.class);
+        int i = packetByteBuf.readVarInt();
 
-        for (int var3 = 0; var3 < var2; var3++) {
-            GameProfile var4 = null;
-            int var5 = 0;
-            WorldSettings__GameMode var6 = null;
-            Text var7 = null;
+        for (int j = 0; j < i; j++) {
+            GameProfile gameProfile = null;
+            int k = 0;
+            WorldSettings.GameMode gameMode = null;
+            Text text = null;
             switch (this.action) {
                 case ADD_PLAYER:
-                    var4 = new GameProfile(var1.readUuid(), var1.readString(16));
-                    int var8 = var1.readVarInt();
-                    int var9 = 0;
+                    gameProfile = new GameProfile(packetByteBuf.readUuid(), packetByteBuf.readString(16));
+                    int l = packetByteBuf.readVarInt();
+                    int m = 0;
 
-                    for (; var9 < var8; var9++) {
-                        String var10 = var1.readString(32767);
-                        String var11 = var1.readString(32767);
-                        if (var1.readBoolean()) {
-                            var4.getProperties().put(var10, new Property(var10, var11, var1.readString(32767)));
+                    for (; m < l; m++) {
+                        String string = packetByteBuf.readString(32767);
+                        String string2 = packetByteBuf.readString(32767);
+                        if (packetByteBuf.readBoolean()) {
+                            gameProfile.getProperties().put(string, new Property(string, string2, packetByteBuf.readString(32767)));
                         } else {
-                            var4.getProperties().put(var10, new Property(var10, var11));
+                            gameProfile.getProperties().put(string, new Property(string, string2));
                         }
                     }
 
-                    var6 = WorldSettings__GameMode.byId(var1.readVarInt());
-                    var5 = var1.readVarInt();
-                    if (var1.readBoolean()) {
-                        var7 = var1.readText();
+                    gameMode = WorldSettings.GameMode.byId(packetByteBuf.readVarInt());
+                    k = packetByteBuf.readVarInt();
+                    if (packetByteBuf.readBoolean()) {
+                        text = packetByteBuf.readText();
                     }
                     break;
                 case UPDATE_GAME_MODE:
-                    var4 = new GameProfile(var1.readUuid(), null);
-                    var6 = WorldSettings__GameMode.byId(var1.readVarInt());
+                    gameProfile = new GameProfile(packetByteBuf.readUuid(), null);
+                    gameMode = WorldSettings.GameMode.byId(packetByteBuf.readVarInt());
                     break;
                 case UPDATE_PING:
-                    var4 = new GameProfile(var1.readUuid(), null);
-                    var5 = var1.readVarInt();
+                    gameProfile = new GameProfile(packetByteBuf.readUuid(), null);
+                    k = packetByteBuf.readVarInt();
                     break;
                 case UPDATE_DISPLAY_NAME:
-                    var4 = new GameProfile(var1.readUuid(), null);
-                    if (var1.readBoolean()) {
-                        var7 = var1.readText();
+                    gameProfile = new GameProfile(packetByteBuf.readUuid(), null);
+                    if (packetByteBuf.readBoolean()) {
+                        text = packetByteBuf.readText();
                     }
                     break;
                 case REMOVE_PLAYER:
-                    var4 = new GameProfile(var1.readUuid(), null);
+                    gameProfile = new GameProfile(packetByteBuf.readUuid(), null);
             }
 
-            this.entries.add(new PlayerInfoS2CPacket__Entry(this, var4, var5, var6, var7));
+            this.entries.add(new PlayerInfoS2CPacket.Entry(gameProfile, k, gameMode, text));
         }
     }
 
     @Override
-    public void write(PacketByteBuf var1) {
-        var1.writeEnum(this.action);
-        var1.writeVarInt(this.entries.size());
+    public void write(PacketByteBuf packetByteBuf) throws IOException {
+        packetByteBuf.writeEnum(this.action);
+        packetByteBuf.writeVarInt(this.entries.size());
 
-        for (PlayerInfoS2CPacket__Entry var3 : this.entries) {
+        for (PlayerInfoS2CPacket.Entry entry : this.entries) {
             switch (this.action) {
                 case ADD_PLAYER:
-                    var1.writeUuid(var3.getProfile().getId());
-                    var1.writeString(var3.getProfile().getName());
-                    var1.writeVarInt(var3.getProfile().getProperties().size());
+                    packetByteBuf.writeUuid(entry.getProfile().getId());
+                    packetByteBuf.writeString(entry.getProfile().getName());
+                    packetByteBuf.writeVarInt(entry.getProfile().getProperties().size());
 
-                    for (Property var5 : var3.getProfile().getProperties().values()) {
-                        var1.writeString(var5.getName());
-                        var1.writeString(var5.getValue());
-                        if (var5.hasSignature()) {
-                            var1.writeBoolean(true);
-                            var1.writeString(var5.getSignature());
+                    for (Property property : entry.getProfile().getProperties().values()) {
+                        packetByteBuf.writeString(property.getName());
+                        packetByteBuf.writeString(property.getValue());
+                        if (property.hasSignature()) {
+                            packetByteBuf.writeBoolean(true);
+                            packetByteBuf.writeString(property.getSignature());
                         } else {
-                            var1.writeBoolean(false);
+                            packetByteBuf.writeBoolean(false);
                         }
                     }
 
-                    var1.writeVarInt(var3.getGameMode().getId());
-                    var1.writeVarInt(var3.getPing());
-                    if (var3.getDisplayName() == null) {
-                        var1.writeBoolean(false);
+                    packetByteBuf.writeVarInt(entry.getGameMode().getId());
+                    packetByteBuf.writeVarInt(entry.getPing());
+                    if (entry.getDisplayName() == null) {
+                        packetByteBuf.writeBoolean(false);
                     } else {
-                        var1.writeBoolean(true);
-                        var1.writeText(var3.getDisplayName());
+                        packetByteBuf.writeBoolean(true);
+                        packetByteBuf.writeText(entry.getDisplayName());
                     }
                     break;
                 case UPDATE_GAME_MODE:
-                    var1.writeUuid(var3.getProfile().getId());
-                    var1.writeVarInt(var3.getGameMode().getId());
+                    packetByteBuf.writeUuid(entry.getProfile().getId());
+                    packetByteBuf.writeVarInt(entry.getGameMode().getId());
                     break;
                 case UPDATE_PING:
-                    var1.writeUuid(var3.getProfile().getId());
-                    var1.writeVarInt(var3.getPing());
+                    packetByteBuf.writeUuid(entry.getProfile().getId());
+                    packetByteBuf.writeVarInt(entry.getPing());
                     break;
                 case UPDATE_DISPLAY_NAME:
-                    var1.writeUuid(var3.getProfile().getId());
-                    if (var3.getDisplayName() == null) {
-                        var1.writeBoolean(false);
+                    packetByteBuf.writeUuid(entry.getProfile().getId());
+                    if (entry.getDisplayName() == null) {
+                        packetByteBuf.writeBoolean(false);
                     } else {
-                        var1.writeBoolean(true);
-                        var1.writeText(var3.getDisplayName());
+                        packetByteBuf.writeBoolean(true);
+                        packetByteBuf.writeText(entry.getDisplayName());
                     }
                     break;
                 case REMOVE_PLAYER:
-                    var1.writeUuid(var3.getProfile().getId());
+                    packetByteBuf.writeUuid(entry.getProfile().getId());
             }
         }
     }
 
-    public void handle(ClientPlayPacketHandler var1) {
-        var1.handlePlayerInfo(this);
+    public void handle(ClientPlayPacketHandler clientPlayPacketHandler) {
+        clientPlayPacketHandler.handlePlayerInfo(this);
     }
 
     @Environment(EnvType.CLIENT)
-    public List getEntries() {
+    public List<PlayerInfoS2CPacket.Entry> getEntries() {
         return this.entries;
     }
 
     @Environment(EnvType.CLIENT)
-    public PlayerInfoS2CPacket__Action getAction() {
+    public PlayerInfoS2CPacket.Action getAction() {
         return this.action;
     }
 
     @Override
     public String toString() {
         return Objects.toStringHelper(this).add("action", this.action).add("entries", this.entries).toString();
+    }
+
+    public enum Action {
+        ADD_PLAYER,
+        UPDATE_GAME_MODE,
+        UPDATE_PING,
+        UPDATE_DISPLAY_NAME,
+        REMOVE_PLAYER;
+    }
+
+    public class Entry {
+        private final int ping;
+        private final WorldSettings.GameMode gameMode;
+        private final GameProfile profile;
+        private final Text displayName;
+
+        public Entry(GameProfile gameProfile, int i, WorldSettings.GameMode gameMode, Text text) {
+            this.profile = gameProfile;
+            this.ping = i;
+            this.gameMode = gameMode;
+            this.displayName = text;
+        }
+
+        public GameProfile getProfile() {
+            return this.profile;
+        }
+
+        public int getPing() {
+            return this.ping;
+        }
+
+        public WorldSettings.GameMode getGameMode() {
+            return this.gameMode;
+        }
+
+        public Text getDisplayName() {
+            return this.displayName;
+        }
+
+        @Override
+        public String toString() {
+            return Objects.toStringHelper(this)
+                .add("latency", this.ping)
+                .add("gameMode", this.gameMode)
+                .add("profile", this.profile)
+                .add("displayName", this.displayName == null ? null : Text.Serializer.toJson(this.displayName))
+                .toString();
+        }
     }
 }
 

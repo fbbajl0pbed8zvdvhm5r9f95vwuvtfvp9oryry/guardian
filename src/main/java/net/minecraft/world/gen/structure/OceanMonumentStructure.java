@@ -1,34 +1,40 @@
 package net.minecraft.world.gen.structure;
 
 import com.google.common.collect.Lists;
+import com.google.common.collect.Sets;
 import java.util.Arrays;
 import java.util.List;
 import java.util.Map;
 import java.util.Random;
+import java.util.Set;
 import java.util.Map.Entry;
 import net.minecraft.entity.living.mob.monster.GuardianEntity;
+import net.minecraft.nbt.NbtCompound;
+import net.minecraft.nbt.NbtList;
 import net.minecraft.util.math.BlockPos;
+import net.minecraft.util.math.ChunkPos;
+import net.minecraft.util.math.Direction;
 import net.minecraft.util.math.MathHelper;
+import net.minecraft.world.World;
 import net.minecraft.world.biome.Biome;
-import net.minecraft.world.biome.Biome__SpawnEntry;
 
 public class OceanMonumentStructure extends StructureFeature {
     private int spacing = 32;
     private int separation = 5;
-    public static final List VALID_BIOMES = Arrays.asList(Biome.OCEAN, Biome.DEEP_OCEAN, Biome.RIVER, Biome.FROZEN_OCEAN, Biome.FROZEN_RIVER);
-    private static final List SPAWN_ENTRIES = Lists.newArrayList();
+    public static final List<Biome> VALID_BIOMES = Arrays.asList(Biome.OCEAN, Biome.DEEP_OCEAN, Biome.RIVER, Biome.FROZEN_OCEAN, Biome.FROZEN_RIVER);
+    private static final List<Biome.SpawnEntry> SPAWN_ENTRIES = Lists.newArrayList();
 
     public OceanMonumentStructure() {
     }
 
-    public OceanMonumentStructure(Map var1) {
+    public OceanMonumentStructure(Map<String, String> map) {
         this();
 
-        for (Entry var3 : var1.entrySet()) {
-            if (((String)var3.getKey()).equals("spacing")) {
-                this.spacing = MathHelper.parseInt((String)var3.getValue(), this.spacing, 1);
-            } else if (((String)var3.getKey()).equals("separation")) {
-                this.separation = MathHelper.parseInt((String)var3.getValue(), this.separation, 1);
+        for (Entry<String, String> entry : map.entrySet()) {
+            if (entry.getKey().equals("spacing")) {
+                this.spacing = MathHelper.parseInt(entry.getValue(), this.spacing, 1);
+            } else if (entry.getKey().equals("separation")) {
+                this.separation = MathHelper.parseInt(entry.getValue(), this.separation, 1);
             }
         }
     }
@@ -39,33 +45,33 @@ public class OceanMonumentStructure extends StructureFeature {
     }
 
     @Override
-    protected boolean isFeatureChunk(int var1, int var2) {
-        int var3 = var1;
-        int var4 = var2;
-        if (var1 < 0) {
-            var1 -= this.spacing - 1;
+    protected boolean isFeatureChunk(int i, int j) {
+        int k = i;
+        int l = j;
+        if (i < 0) {
+            i -= this.spacing - 1;
         }
 
-        if (var2 < 0) {
-            var2 -= this.spacing - 1;
+        if (j < 0) {
+            j -= this.spacing - 1;
         }
 
-        int var5 = var1 / this.spacing;
-        int var6 = var2 / this.spacing;
-        Random var7 = this.world.setRandomSeed(var5, var6, 10387313);
-        var5 *= this.spacing;
-        var6 *= this.spacing;
-        var5 += (var7.nextInt(this.spacing - this.separation) + var7.nextInt(this.spacing - this.separation)) / 2;
-        var6 += (var7.nextInt(this.spacing - this.separation) + var7.nextInt(this.spacing - this.separation)) / 2;
-        var1 = var3;
-        var2 = var4;
-        if (var1 == var5 && var2 == var6) {
-            if (this.world.getBiomeSource().getBiome(new BlockPos(var1 * 16 + 8, 64, var2 * 16 + 8), null) != Biome.DEEP_OCEAN) {
+        int m = i / this.spacing;
+        int n = j / this.spacing;
+        Random random = this.world.setRandomSeed(m, n, 10387313);
+        m *= this.spacing;
+        n *= this.spacing;
+        m += (random.nextInt(this.spacing - this.separation) + random.nextInt(this.spacing - this.separation)) / 2;
+        n += (random.nextInt(this.spacing - this.separation) + random.nextInt(this.spacing - this.separation)) / 2;
+        i = k;
+        j = l;
+        if (i == m && j == n) {
+            if (this.world.getBiomeSource().getBiome(new BlockPos(i * 16 + 8, 64, j * 16 + 8), null) != Biome.DEEP_OCEAN) {
                 return false;
             }
 
-            boolean var8 = this.world.getBiomeSource().isBiomeWithin(var1 * 16 + 8, var2 * 16 + 8, 29, VALID_BIOMES);
-            if (var8) {
+            boolean bl = this.world.getBiomeSource().isBiomeWithin(i * 16 + 8, j * 16 + 8, 29, VALID_BIOMES);
+            if (bl) {
                 return true;
             }
         }
@@ -74,16 +80,93 @@ public class OceanMonumentStructure extends StructureFeature {
     }
 
     @Override
-    protected StructureStart createStructure(int var1, int var2) {
-        return new OceanMonumentStructure__Start(this.world, this.random, var1, var2);
+    protected StructureStart createStructure(int i, int j) {
+        return new OceanMonumentStructure.Start(this.world, this.random, i, j);
     }
 
-    public List getSpawnEntries() {
+    public List<Biome.SpawnEntry> getSpawnEntries() {
         return SPAWN_ENTRIES;
     }
 
     static {
-        SPAWN_ENTRIES.add(new Biome__SpawnEntry(GuardianEntity.class, 1, 2, 4));
+        SPAWN_ENTRIES.add(new Biome.SpawnEntry(GuardianEntity.class, 1, 2, 4));
+    }
+
+    public static class Start extends StructureStart {
+        private Set<ChunkPos> placedMonuments = Sets.newHashSet();
+        private boolean initialized;
+
+        public Start() {
+        }
+
+        public Start(World world, Random random, int i, int j) {
+            super(i, j);
+            this.init(world, random, i, j);
+        }
+
+        private void init(World world, Random random, int i, int j) {
+            random.setSeed(world.getSeed());
+            long l = random.nextLong();
+            long m = random.nextLong();
+            long n = i * l;
+            long o = j * m;
+            random.setSeed(n ^ o ^ world.getSeed());
+            int k = i * 16 + 8 - 29;
+            int p = j * 16 + 8 - 29;
+            Direction direction = Direction.Plane.HORIZONTAL.pick(random);
+            this.pieces.add(new OceanMonumentPieces.OceanMonument(random, k, p, direction));
+            this.findBounds();
+            this.initialized = true;
+        }
+
+        @Override
+        public void postProcess(World world, Random random, StructureBox structureBox) {
+            if (!this.initialized) {
+                this.pieces.clear();
+                this.init(world, random, this.getChunkX(), this.getChunkZ());
+            }
+
+            super.postProcess(world, random, structureBox);
+        }
+
+        @Override
+        public boolean isValid(ChunkPos chunkPos) {
+            return this.placedMonuments.contains(chunkPos) ? false : super.isValid(chunkPos);
+        }
+
+        @Override
+        public void postPlacement(ChunkPos chunkPos) {
+            super.postPlacement(chunkPos);
+            this.placedMonuments.add(chunkPos);
+        }
+
+        @Override
+        public void writeValidityNbt(NbtCompound nbtCompound) {
+            super.writeValidityNbt(nbtCompound);
+            NbtList nbtList = new NbtList();
+
+            for (ChunkPos chunkPos : this.placedMonuments) {
+                NbtCompound nbtCompound2 = new NbtCompound();
+                nbtCompound2.putInt("X", chunkPos.x);
+                nbtCompound2.putInt("Z", chunkPos.z);
+                nbtList.addElement(nbtCompound2);
+            }
+
+            nbtCompound.put("Processed", nbtList);
+        }
+
+        @Override
+        public void readValidityNbt(NbtCompound nbtCompound) {
+            super.readValidityNbt(nbtCompound);
+            if (nbtCompound.contains("Processed", 9)) {
+                NbtList nbtList = nbtCompound.getList("Processed", 10);
+
+                for (int i = 0; i < nbtList.size(); i++) {
+                    NbtCompound nbtCompound2 = nbtList.getCompound(i);
+                    this.placedMonuments.add(new ChunkPos(nbtCompound2.getInt("X"), nbtCompound2.getInt("Z")));
+                }
+            }
+        }
     }
 }
 

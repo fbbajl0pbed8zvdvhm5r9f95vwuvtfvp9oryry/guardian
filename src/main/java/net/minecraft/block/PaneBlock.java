@@ -25,24 +25,24 @@ public class PaneBlock extends Block {
     public static final BooleanProperty WEST = BooleanProperty.of("west");
     private final boolean hasDrops;
 
-    protected PaneBlock(Material var1, boolean var2) {
-        super(var1);
+    protected PaneBlock(Material material, boolean bl) {
+        super(material);
         this.setDefaultState(this.stateDefinition.any().set(NORTH, false).set(EAST, false).set(SOUTH, false).set(WEST, false));
-        this.hasDrops = var2;
+        this.hasDrops = bl;
         this.setCreativeModeTab(CreativeModeTab.DECORATIONS);
     }
 
     @Override
-    public BlockState resolveVirtualProperties(BlockState var1, WorldView var2, BlockPos var3) {
-        return var1.set(NORTH, this.shouldConnectTo(var2.getBlockState(var3.north()).getBlock()))
-            .set(SOUTH, this.shouldConnectTo(var2.getBlockState(var3.south()).getBlock()))
-            .set(WEST, this.shouldConnectTo(var2.getBlockState(var3.west()).getBlock()))
-            .set(EAST, this.shouldConnectTo(var2.getBlockState(var3.east()).getBlock()));
+    public BlockState resolveVirtualProperties(BlockState blockState, WorldView worldView, BlockPos blockPos) {
+        return blockState.set(NORTH, this.shouldConnectTo(worldView.getBlockState(blockPos.north()).getBlock()))
+            .set(SOUTH, this.shouldConnectTo(worldView.getBlockState(blockPos.south()).getBlock()))
+            .set(WEST, this.shouldConnectTo(worldView.getBlockState(blockPos.west()).getBlock()))
+            .set(EAST, this.shouldConnectTo(worldView.getBlockState(blockPos.east()).getBlock()));
     }
 
     @Override
-    public Item getDropItem(BlockState var1, Random var2, int var3) {
-        return !this.hasDrops ? null : super.getDropItem(var1, var2, var3);
+    public Item getDropItem(BlockState blockState, Random random, int i) {
+        return !this.hasDrops ? null : super.getDropItem(blockState, random, i);
     }
 
     @Override
@@ -57,40 +57,40 @@ public class PaneBlock extends Block {
 
     @Environment(EnvType.CLIENT)
     @Override
-    public boolean shouldRenderFace(WorldView var1, BlockPos var2, Direction var3) {
-        return var1.getBlockState(var2).getBlock() == this ? false : super.shouldRenderFace(var1, var2, var3);
+    public boolean shouldRenderFace(WorldView worldView, BlockPos blockPos, Direction direction) {
+        return worldView.getBlockState(blockPos).getBlock() == this ? false : super.shouldRenderFace(worldView, blockPos, direction);
     }
 
     @Override
-    public void addCollisions(World var1, BlockPos var2, BlockState var3, Box var4, List var5, Entity var6) {
-        boolean var7 = this.shouldConnectTo(var1.getBlockState(var2.north()).getBlock());
-        boolean var8 = this.shouldConnectTo(var1.getBlockState(var2.south()).getBlock());
-        boolean var9 = this.shouldConnectTo(var1.getBlockState(var2.west()).getBlock());
-        boolean var10 = this.shouldConnectTo(var1.getBlockState(var2.east()).getBlock());
-        if ((!var9 || !var10) && (var9 || var10 || var7 || var8)) {
-            if (var9) {
+    public void addCollisions(World world, BlockPos blockPos, BlockState blockState, Box box, List<Box> list, Entity entity) {
+        boolean bl = this.shouldConnectTo(world.getBlockState(blockPos.north()).getBlock());
+        boolean bl2 = this.shouldConnectTo(world.getBlockState(blockPos.south()).getBlock());
+        boolean bl3 = this.shouldConnectTo(world.getBlockState(blockPos.west()).getBlock());
+        boolean bl4 = this.shouldConnectTo(world.getBlockState(blockPos.east()).getBlock());
+        if ((!bl3 || !bl4) && (bl3 || bl4 || bl || bl2)) {
+            if (bl3) {
                 this.setShape(0.0F, 0.0F, 0.4375F, 0.5F, 1.0F, 0.5625F);
-                super.addCollisions(var1, var2, var3, var4, var5, var6);
-            } else if (var10) {
+                super.addCollisions(world, blockPos, blockState, box, list, entity);
+            } else if (bl4) {
                 this.setShape(0.5F, 0.0F, 0.4375F, 1.0F, 1.0F, 0.5625F);
-                super.addCollisions(var1, var2, var3, var4, var5, var6);
+                super.addCollisions(world, blockPos, blockState, box, list, entity);
             }
         } else {
             this.setShape(0.0F, 0.0F, 0.4375F, 1.0F, 1.0F, 0.5625F);
-            super.addCollisions(var1, var2, var3, var4, var5, var6);
+            super.addCollisions(world, blockPos, blockState, box, list, entity);
         }
 
-        if ((!var7 || !var8) && (var9 || var10 || var7 || var8)) {
-            if (var7) {
+        if ((!bl || !bl2) && (bl3 || bl4 || bl || bl2)) {
+            if (bl) {
                 this.setShape(0.4375F, 0.0F, 0.0F, 0.5625F, 1.0F, 0.5F);
-                super.addCollisions(var1, var2, var3, var4, var5, var6);
-            } else if (var8) {
+                super.addCollisions(world, blockPos, blockState, box, list, entity);
+            } else if (bl2) {
                 this.setShape(0.4375F, 0.0F, 0.5F, 0.5625F, 1.0F, 1.0F);
-                super.addCollisions(var1, var2, var3, var4, var5, var6);
+                super.addCollisions(world, blockPos, blockState, box, list, entity);
             }
         } else {
             this.setShape(0.4375F, 0.0F, 0.0F, 0.5625F, 1.0F, 1.0F);
-            super.addCollisions(var1, var2, var3, var4, var5, var6);
+            super.addCollisions(world, blockPos, blockState, box, list, entity);
         }
     }
 
@@ -100,47 +100,47 @@ public class PaneBlock extends Block {
     }
 
     @Override
-    public void updateShape(WorldView var1, BlockPos var2) {
-        float var3 = 0.4375F;
-        float var4 = 0.5625F;
-        float var5 = 0.4375F;
-        float var6 = 0.5625F;
-        boolean var7 = this.shouldConnectTo(var1.getBlockState(var2.north()).getBlock());
-        boolean var8 = this.shouldConnectTo(var1.getBlockState(var2.south()).getBlock());
-        boolean var9 = this.shouldConnectTo(var1.getBlockState(var2.west()).getBlock());
-        boolean var10 = this.shouldConnectTo(var1.getBlockState(var2.east()).getBlock());
-        if ((!var9 || !var10) && (var9 || var10 || var7 || var8)) {
-            if (var9) {
-                var3 = 0.0F;
-            } else if (var10) {
-                var4 = 1.0F;
+    public void updateShape(WorldView worldView, BlockPos blockPos) {
+        float f = 0.4375F;
+        float g = 0.5625F;
+        float h = 0.4375F;
+        float i = 0.5625F;
+        boolean bl = this.shouldConnectTo(worldView.getBlockState(blockPos.north()).getBlock());
+        boolean bl2 = this.shouldConnectTo(worldView.getBlockState(blockPos.south()).getBlock());
+        boolean bl3 = this.shouldConnectTo(worldView.getBlockState(blockPos.west()).getBlock());
+        boolean bl4 = this.shouldConnectTo(worldView.getBlockState(blockPos.east()).getBlock());
+        if ((!bl3 || !bl4) && (bl3 || bl4 || bl || bl2)) {
+            if (bl3) {
+                f = 0.0F;
+            } else if (bl4) {
+                g = 1.0F;
             }
         } else {
-            var3 = 0.0F;
-            var4 = 1.0F;
+            f = 0.0F;
+            g = 1.0F;
         }
 
-        if ((!var7 || !var8) && (var9 || var10 || var7 || var8)) {
-            if (var7) {
-                var5 = 0.0F;
-            } else if (var8) {
-                var6 = 1.0F;
+        if ((!bl || !bl2) && (bl3 || bl4 || bl || bl2)) {
+            if (bl) {
+                h = 0.0F;
+            } else if (bl2) {
+                i = 1.0F;
             }
         } else {
-            var5 = 0.0F;
-            var6 = 1.0F;
+            h = 0.0F;
+            i = 1.0F;
         }
 
-        this.setShape(var3, 0.0F, var5, var4, 1.0F, var6);
+        this.setShape(f, 0.0F, h, g, 1.0F, i);
     }
 
-    public final boolean shouldConnectTo(Block var1) {
-        return var1.isOpaque()
-            || var1 == this
-            || var1 == Blocks.GLASS
-            || var1 == Blocks.STAINED_GLASS
-            || var1 == Blocks.STAINED_GLASS_PANE
-            || var1 instanceof PaneBlock;
+    public final boolean shouldConnectTo(Block block) {
+        return block.isOpaque()
+            || block == this
+            || block == Blocks.GLASS
+            || block == Blocks.STAINED_GLASS
+            || block == Blocks.STAINED_GLASS_PANE
+            || block instanceof PaneBlock;
     }
 
     @Override
@@ -149,7 +149,7 @@ public class PaneBlock extends Block {
     }
 
     @Override
-    public int getMetadataFromState(BlockState var1) {
+    public int getMetadataFromState(BlockState blockState) {
         return 0;
     }
 

@@ -9,53 +9,72 @@ import net.minecraft.world.biome.source.BiomeSource;
 public class BiomeCache {
     private final BiomeSource source;
     private long timeOfLastCleanUp;
-    private Long2ObjectHashMap entriesByChunkPos = new Long2ObjectHashMap();
-    private List entries = Lists.newArrayList();
+    private Long2ObjectHashMap<BiomeCache.Entry> entriesByChunkPos = new Long2ObjectHashMap<>();
+    private List<BiomeCache.Entry> entries = Lists.newArrayList();
 
-    public BiomeCache(BiomeSource var1) {
-        this.source = var1;
+    public BiomeCache(BiomeSource biomeSource) {
+        this.source = biomeSource;
     }
 
-    public BiomeCache__Entry getEntry(int var1, int var2) {
-        var1 >>= 4;
-        var2 >>= 4;
-        long var3 = var1 & 4294967295L | (var2 & 4294967295L) << 32;
-        BiomeCache__Entry var5 = (BiomeCache__Entry)this.entriesByChunkPos.get(var3);
-        if (var5 == null) {
-            var5 = new BiomeCache__Entry(this, var1, var2);
-            this.entriesByChunkPos.put(var3, var5);
-            this.entries.add(var5);
+    public BiomeCache.Entry getEntry(int i, int j) {
+        i >>= 4;
+        j >>= 4;
+        long l = i & 4294967295L | (j & 4294967295L) << 32;
+        BiomeCache.Entry entry = this.entriesByChunkPos.get(l);
+        if (entry == null) {
+            entry = new BiomeCache.Entry(i, j);
+            this.entriesByChunkPos.put(l, entry);
+            this.entries.add(entry);
         }
 
-        var5.timeOfCreation = MinecraftServer.getTimeMillis();
-        return var5;
+        entry.timeOfCreation = MinecraftServer.getTimeMillis();
+        return entry;
     }
 
-    public Biome getBiome(int var1, int var2, Biome var3) {
-        Biome var4 = this.getEntry(var1, var2).getBiome(var1, var2);
-        return var4 == null ? var3 : var4;
+    public Biome getBiome(int i, int j, Biome biome) {
+        Biome biome2 = this.getEntry(i, j).getBiome(i, j);
+        return biome2 == null ? biome : biome2;
     }
 
     public void tick() {
-        long var1 = MinecraftServer.getTimeMillis();
-        long var3 = var1 - this.timeOfLastCleanUp;
-        if (var3 > 7500L || var3 < 0L) {
-            this.timeOfLastCleanUp = var1;
+        long l = MinecraftServer.getTimeMillis();
+        long m = l - this.timeOfLastCleanUp;
+        if (m > 7500L || m < 0L) {
+            this.timeOfLastCleanUp = l;
 
-            for (int var5 = 0; var5 < this.entries.size(); var5++) {
-                BiomeCache__Entry var6 = (BiomeCache__Entry)this.entries.get(var5);
-                long var7 = var1 - var6.timeOfCreation;
-                if (var7 > 30000L || var7 < 0L) {
-                    this.entries.remove(var5--);
-                    long var9 = var6.chunkX & 4294967295L | (var6.chunkZ & 4294967295L) << 32;
-                    this.entriesByChunkPos.remove(var9);
+            for (int i = 0; i < this.entries.size(); i++) {
+                BiomeCache.Entry entry = this.entries.get(i);
+                long n = l - entry.timeOfCreation;
+                if (n > 30000L || n < 0L) {
+                    this.entries.remove(i--);
+                    long o = entry.chunkX & 4294967295L | (entry.chunkZ & 4294967295L) << 32;
+                    this.entriesByChunkPos.remove(o);
                 }
             }
         }
     }
 
-    public Biome[] getBiomes(int var1, int var2) {
-        return this.getEntry(var1, var2).biomes;
+    public Biome[] getBiomes(int i, int j) {
+        return this.getEntry(i, j).biomes;
+    }
+
+    public class Entry {
+        public float[] downfalls = new float[256];
+        public Biome[] biomes = new Biome[256];
+        public int chunkX;
+        public int chunkZ;
+        public long timeOfCreation;
+
+        public Entry(int i, int j) {
+            this.chunkX = i;
+            this.chunkZ = j;
+            BiomeCache.this.source.getDownfalls(this.downfalls, i << 4, j << 4, 16, 16);
+            BiomeCache.this.source.getBiomes(this.biomes, i << 4, j << 4, 16, 16, false);
+        }
+
+        public Biome getBiome(int i, int j) {
+            return this.biomes[i & 15 | (j & 15) << 4];
+        }
     }
 }
 

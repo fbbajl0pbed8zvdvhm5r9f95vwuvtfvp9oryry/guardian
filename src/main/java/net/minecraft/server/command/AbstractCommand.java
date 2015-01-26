@@ -4,7 +4,6 @@ import com.google.common.base.Functions;
 import com.google.common.collect.Iterables;
 import com.google.common.collect.Lists;
 import com.google.common.primitives.Doubles;
-import java.util.ArrayList;
 import java.util.Arrays;
 import java.util.Collection;
 import java.util.Collections;
@@ -34,474 +33,500 @@ public abstract class AbstractCommand implements Command {
     }
 
     @Override
-    public List getAliases() {
+    public List<String> getAliases() {
         return Collections.emptyList();
     }
 
     @Override
-    public boolean canUse(CommandSource var1) {
-        return var1.canUseCommand(this.getRequiredPermissionLevel(), this.getName());
+    public boolean canUse(CommandSource commandSource) {
+        return commandSource.canUseCommand(this.getRequiredPermissionLevel(), this.getName());
     }
 
     @Override
-    public List getSuggestions(CommandSource var1, String[] var2, BlockPos var3) {
+    public List<String> getSuggestions(CommandSource commandSource, String[] strings, BlockPos blockPos) {
         return null;
     }
 
-    public static int parseInt(String var0) {
+    public static int parseInt(String string) throws InvalidNumberException {
         try {
-            return Integer.parseInt(var0);
-        } catch (NumberFormatException var2) {
-            throw new InvalidNumberException("commands.generic.num.invalid", var0);
+            return Integer.parseInt(string);
+        } catch (NumberFormatException numberFormatException) {
+            throw new InvalidNumberException("commands.generic.num.invalid", string);
         }
     }
 
-    public static int parseInt(String var0, int var1) {
-        return parseInt(var0, var1, Integer.MAX_VALUE);
+    public static int parseInt(String string, int i) throws InvalidNumberException {
+        return parseInt(string, i, Integer.MAX_VALUE);
     }
 
-    public static int parseInt(String var0, int var1, int var2) {
-        int var3 = parseInt(var0);
-        if (var3 < var1) {
-            throw new InvalidNumberException("commands.generic.num.tooSmall", var3, var1);
-        } else if (var3 > var2) {
-            throw new InvalidNumberException("commands.generic.num.tooBig", var3, var2);
+    public static int parseInt(String string, int i, int j) throws InvalidNumberException {
+        int k = parseInt(string);
+        if (k < i) {
+            throw new InvalidNumberException("commands.generic.num.tooSmall", k, i);
+        } else if (k > j) {
+            throw new InvalidNumberException("commands.generic.num.tooBig", k, j);
         } else {
-            return var3;
+            return k;
         }
     }
 
-    public static long parseLong(String var0) {
+    public static long parseLong(String string) throws InvalidNumberException {
         try {
-            return Long.parseLong(var0);
-        } catch (NumberFormatException var2) {
-            throw new InvalidNumberException("commands.generic.num.invalid", var0);
+            return Long.parseLong(string);
+        } catch (NumberFormatException numberFormatException) {
+            throw new InvalidNumberException("commands.generic.num.invalid", string);
         }
     }
 
-    public static long parseLong(String var0, long var1, long var3) {
-        long var5 = parseLong(var0);
-        if (var5 < var1) {
-            throw new InvalidNumberException("commands.generic.num.tooSmall", var5, var1);
-        } else if (var5 > var3) {
-            throw new InvalidNumberException("commands.generic.num.tooBig", var5, var3);
+    public static long parseLong(String string, long l, long m) throws InvalidNumberException {
+        long n = parseLong(string);
+        if (n < l) {
+            throw new InvalidNumberException("commands.generic.num.tooSmall", n, l);
+        } else if (n > m) {
+            throw new InvalidNumberException("commands.generic.num.tooBig", n, m);
         } else {
-            return var5;
+            return n;
         }
     }
 
-    public static BlockPos parseBlockPos(CommandSource var0, String[] var1, int var2, boolean var3) {
-        BlockPos var4 = var0.getCommandSourceBlockPos();
+    public static BlockPos parseBlockPos(CommandSource commandSource, String[] strings, int i, boolean bl) throws InvalidNumberException {
+        BlockPos blockPos = commandSource.getCommandSourceBlockPos();
         return new BlockPos(
-            parseCoordinate(var4.getX(), var1[var2], -30000000, 30000000, var3),
-            parseCoordinate(var4.getY(), var1[var2 + 1], 0, 256, false),
-            parseCoordinate(var4.getZ(), var1[var2 + 2], -30000000, 30000000, var3)
+            parseCoordinate(blockPos.getX(), strings[i], -30000000, 30000000, bl),
+            parseCoordinate(blockPos.getY(), strings[i + 1], 0, 256, false),
+            parseCoordinate(blockPos.getZ(), strings[i + 2], -30000000, 30000000, bl)
         );
     }
 
-    public static double parseDouble(String var0) {
+    public static double parseDouble(String string) throws InvalidNumberException {
         try {
-            double var1 = Double.parseDouble(var0);
-            if (!Doubles.isFinite(var1)) {
-                throw new InvalidNumberException("commands.generic.num.invalid", var0);
+            double d = Double.parseDouble(string);
+            if (!Doubles.isFinite(d)) {
+                throw new InvalidNumberException("commands.generic.num.invalid", string);
             } else {
-                return var1;
+                return d;
             }
-        } catch (NumberFormatException var3) {
-            throw new InvalidNumberException("commands.generic.num.invalid", var0);
+        } catch (NumberFormatException numberFormatException) {
+            throw new InvalidNumberException("commands.generic.num.invalid", string);
         }
     }
 
-    public static double parseDouble(String var0, double var1) {
-        return parseDouble(var0, var1, Double.MAX_VALUE);
+    public static double parseDouble(String string, double d) throws InvalidNumberException {
+        return parseDouble(string, d, Double.MAX_VALUE);
     }
 
-    public static double parseDouble(String var0, double var1, double var3) {
-        double var5 = parseDouble(var0);
-        if (var5 < var1) {
-            throw new InvalidNumberException("commands.generic.double.tooSmall", var5, var1);
-        } else if (var5 > var3) {
-            throw new InvalidNumberException("commands.generic.double.tooBig", var5, var3);
+    public static double parseDouble(String string, double d, double e) throws InvalidNumberException {
+        double f = parseDouble(string);
+        if (f < d) {
+            throw new InvalidNumberException("commands.generic.double.tooSmall", f, d);
+        } else if (f > e) {
+            throw new InvalidNumberException("commands.generic.double.tooBig", f, e);
         } else {
-            return var5;
+            return f;
         }
     }
 
-    public static boolean parseBoolean(String var0) {
-        if (var0.equals("true") || var0.equals("1")) {
+    public static boolean parseBoolean(String string) throws CommandException {
+        if (string.equals("true") || string.equals("1")) {
             return true;
-        } else if (!var0.equals("false") && !var0.equals("0")) {
-            throw new CommandException("commands.generic.boolean.invalid", var0);
+        } else if (!string.equals("false") && !string.equals("0")) {
+            throw new CommandException("commands.generic.boolean.invalid", string);
         } else {
             return false;
         }
     }
 
-    public static ServerPlayerEntity asPlayer(CommandSource var0) {
-        if (var0 instanceof ServerPlayerEntity) {
-            return (ServerPlayerEntity)var0;
+    public static ServerPlayerEntity asPlayer(CommandSource commandSource) throws PlayerNotFoundException {
+        if (commandSource instanceof ServerPlayerEntity) {
+            return (ServerPlayerEntity)commandSource;
         } else {
             throw new PlayerNotFoundException("You must specify which player you wish to perform this action on.");
         }
     }
 
-    public static ServerPlayerEntity parsePlayer(CommandSource var0, String var1) {
-        ServerPlayerEntity var2 = TargetSelector.selectFirstPlayer(var0, var1);
-        if (var2 == null) {
+    public static ServerPlayerEntity parsePlayer(CommandSource commandSource, String string) throws PlayerNotFoundException {
+        ServerPlayerEntity serverPlayerEntity = TargetSelector.selectFirstPlayer(commandSource, string);
+        if (serverPlayerEntity == null) {
             try {
-                var2 = MinecraftServer.getInstance().getPlayerManager().get(UUID.fromString(var1));
+                serverPlayerEntity = MinecraftServer.getInstance().getPlayerManager().get(UUID.fromString(string));
             } catch (IllegalArgumentException var4) {
             }
         }
 
-        if (var2 == null) {
-            var2 = MinecraftServer.getInstance().getPlayerManager().get(var1);
+        if (serverPlayerEntity == null) {
+            serverPlayerEntity = MinecraftServer.getInstance().getPlayerManager().get(string);
         }
 
-        if (var2 == null) {
+        if (serverPlayerEntity == null) {
             throw new PlayerNotFoundException();
         } else {
-            return var2;
+            return serverPlayerEntity;
         }
     }
 
-    public static Entity parseEntity(CommandSource var0, String var1) {
-        return parseEntity(var0, var1, Entity.class);
+    public static Entity parseEntity(CommandSource commandSource, String string) throws EntityNotFoundException {
+        return parseEntity(commandSource, string, Entity.class);
     }
 
-    public static Entity parseEntity(CommandSource var0, String var1, Class var2) {
-        Entity var3 = TargetSelector.selectFirst(var0, var1, var2);
-        MinecraftServer var4 = MinecraftServer.getInstance();
-        if (var3 == null) {
-            var3 = var4.getPlayerManager().get(var1);
+    public static <T extends Entity> T parseEntity(CommandSource commandSource, String string, Class<? extends T> class_) throws EntityNotFoundException {
+        Entity entity = TargetSelector.selectFirst(commandSource, string, class_);
+        MinecraftServer minecraftServer = MinecraftServer.getInstance();
+        if (entity == null) {
+            entity = minecraftServer.getPlayerManager().get(string);
         }
 
-        if (var3 == null) {
+        if (entity == null) {
             try {
-                UUID var5 = UUID.fromString(var1);
-                var3 = var4.getEntity(var5);
-                if (var3 == null) {
-                    var3 = var4.getPlayerManager().get(var5);
+                UUID uUID = UUID.fromString(string);
+                entity = minecraftServer.getEntity(uUID);
+                if (entity == null) {
+                    entity = minecraftServer.getPlayerManager().get(uUID);
                 }
-            } catch (IllegalArgumentException var6) {
+            } catch (IllegalArgumentException illegalArgumentException) {
                 throw new EntityNotFoundException("commands.generic.entity.invalidUuid");
             }
         }
 
-        if (var3 != null && var2.isAssignableFrom(var3.getClass())) {
-            return var3;
+        if (entity != null && class_.isAssignableFrom(entity.getClass())) {
+            return (T)entity;
         } else {
             throw new EntityNotFoundException();
         }
     }
 
-    public static List parseEntities(CommandSource var0, String var1) {
-        return TargetSelector.isValid(var1) ? TargetSelector.select(var0, var1, Entity.class) : Lists.newArrayList(parseEntity(var0, var1));
+    public static List<Entity> parseEntities(CommandSource commandSource, String string) throws EntityNotFoundException {
+        return TargetSelector.isValid(string)
+            ? TargetSelector.select(commandSource, string, Entity.class)
+            : Lists.newArrayList(parseEntity(commandSource, string));
     }
 
-    public static String parsePlayerName(CommandSource var0, String var1) {
+    public static String parsePlayerName(CommandSource commandSource, String string) throws PlayerNotFoundException {
         try {
-            return parsePlayer(var0, var1).getName();
-        } catch (PlayerNotFoundException var3) {
-            if (TargetSelector.isValid(var1)) {
-                throw var3;
+            return parsePlayer(commandSource, string).getName();
+        } catch (PlayerNotFoundException playerNotFoundException) {
+            if (TargetSelector.isValid(string)) {
+                throw playerNotFoundException;
             } else {
-                return var1;
+                return string;
             }
         }
     }
 
-    public static String parseEntityName(CommandSource var0, String var1) {
+    public static String parseEntityName(CommandSource commandSource, String string) throws EntityNotFoundException {
         try {
-            return parsePlayer(var0, var1).getName();
-        } catch (PlayerNotFoundException var5) {
+            return parsePlayer(commandSource, string).getName();
+        } catch (PlayerNotFoundException playerNotFoundException) {
             try {
-                return parseEntity(var0, var1).getUuid().toString();
-            } catch (EntityNotFoundException var4) {
-                if (TargetSelector.isValid(var1)) {
-                    throw var4;
+                return parseEntity(commandSource, string).getUuid().toString();
+            } catch (EntityNotFoundException entityNotFoundException) {
+                if (TargetSelector.isValid(string)) {
+                    throw entityNotFoundException;
                 } else {
-                    return var1;
+                    return string;
                 }
             }
         }
     }
 
-    public static Text parseText(CommandSource var0, String[] var1, int var2) {
-        return parseText(var0, var1, var2, false);
+    public static Text parseText(CommandSource commandSource, String[] strings, int i) throws PlayerNotFoundException {
+        return parseText(commandSource, strings, i, false);
     }
 
-    public static Text parseText(CommandSource var0, String[] var1, int var2, boolean var3) {
-        LiteralText var4 = new LiteralText("");
+    public static Text parseText(CommandSource commandSource, String[] strings, int i, boolean bl) throws PlayerNotFoundException {
+        Text text = new LiteralText("");
 
-        for (int var5 = var2; var5 < var1.length; var5++) {
-            if (var5 > var2) {
-                var4.append(" ");
+        for (int j = i; j < strings.length; j++) {
+            if (j > i) {
+                text.append(" ");
             }
 
-            Text var6 = new LiteralText(var1[var5]);
-            if (var3) {
-                Text var7 = TargetSelector.getSelectionAsText(var0, var1[var5]);
-                if (var7 == null) {
-                    if (TargetSelector.isValid(var1[var5])) {
+            Text text2 = new LiteralText(strings[j]);
+            if (bl) {
+                Text text3 = TargetSelector.getSelectionAsText(commandSource, strings[j]);
+                if (text3 == null) {
+                    if (TargetSelector.isValid(strings[j])) {
                         throw new PlayerNotFoundException();
                     }
                 } else {
-                    var6 = var7;
+                    text2 = text3;
                 }
             }
 
-            var4.append(var6);
+            text.append(text2);
         }
 
-        return var4;
+        return text;
     }
 
-    public static String parseString(String[] var0, int var1) {
-        StringBuilder var2 = new StringBuilder();
+    public static String parseString(String[] strings, int i) {
+        StringBuilder stringBuilder = new StringBuilder();
 
-        for (int var3 = var1; var3 < var0.length; var3++) {
-            if (var3 > var1) {
-                var2.append(" ");
+        for (int j = i; j < strings.length; j++) {
+            if (j > i) {
+                stringBuilder.append(" ");
             }
 
-            String var4 = var0[var3];
-            var2.append(var4);
+            String string = strings[j];
+            stringBuilder.append(string);
         }
 
-        return var2.toString();
+        return stringBuilder.toString();
     }
 
-    public static AbstractCommand__Coordinate parseTeleportCoordinate(double var0, String var2, boolean var3) {
-        return parseTeleportCoordinate(var0, var2, -30000000, 30000000, var3);
+    public static AbstractCommand.Coordinate parseTeleportCoordinate(double d, String string, boolean bl) throws InvalidNumberException {
+        return parseTeleportCoordinate(d, string, -30000000, 30000000, bl);
     }
 
-    public static AbstractCommand__Coordinate parseTeleportCoordinate(double var0, String var2, int var3, int var4, boolean var5) {
-        boolean var6 = var2.startsWith("~");
-        if (var6 && Double.isNaN(var0)) {
-            throw new InvalidNumberException("commands.generic.num.invalid", var0);
+    public static AbstractCommand.Coordinate parseTeleportCoordinate(double d, String string, int i, int j, boolean bl) throws InvalidNumberException {
+        boolean bl2 = string.startsWith("~");
+        if (bl2 && Double.isNaN(d)) {
+            throw new InvalidNumberException("commands.generic.num.invalid", d);
         }
 
-        double var7 = 0.0;
-        if (!var6 || var2.length() > 1) {
-            boolean var9 = var2.contains(".");
-            if (var6) {
-                var2 = var2.substring(1);
+        double e = 0.0;
+        if (!bl2 || string.length() > 1) {
+            boolean bl3 = string.contains(".");
+            if (bl2) {
+                string = string.substring(1);
             }
 
-            var7 += parseDouble(var2);
-            if (!var9 && !var6 && var5) {
-                var7 += 0.5;
-            }
-        }
-
-        if (var3 != 0 || var4 != 0) {
-            if (var7 < var3) {
-                throw new InvalidNumberException("commands.generic.double.tooSmall", var7, var3);
-            }
-
-            if (var7 > var4) {
-                throw new InvalidNumberException("commands.generic.double.tooBig", var7, var4);
+            e += parseDouble(string);
+            if (!bl3 && !bl2 && bl) {
+                e += 0.5;
             }
         }
 
-        return new AbstractCommand__Coordinate(var7 + (var6 ? var0 : 0.0), var7, var6);
+        if (i != 0 || j != 0) {
+            if (e < i) {
+                throw new InvalidNumberException("commands.generic.double.tooSmall", e, i);
+            }
+
+            if (e > j) {
+                throw new InvalidNumberException("commands.generic.double.tooBig", e, j);
+            }
+        }
+
+        return new AbstractCommand.Coordinate(e + (bl2 ? d : 0.0), e, bl2);
     }
 
-    public static double parseCoordinate(double var0, String var2, boolean var3) {
-        return parseCoordinate(var0, var2, -30000000, 30000000, var3);
+    public static double parseCoordinate(double d, String string, boolean bl) throws InvalidNumberException {
+        return parseCoordinate(d, string, -30000000, 30000000, bl);
     }
 
-    public static double parseCoordinate(double var0, String var2, int var3, int var4, boolean var5) {
-        boolean var6 = var2.startsWith("~");
-        if (var6 && Double.isNaN(var0)) {
-            throw new InvalidNumberException("commands.generic.num.invalid", var0);
+    public static double parseCoordinate(double d, String string, int i, int j, boolean bl) throws InvalidNumberException {
+        boolean bl2 = string.startsWith("~");
+        if (bl2 && Double.isNaN(d)) {
+            throw new InvalidNumberException("commands.generic.num.invalid", d);
         }
 
-        double var7 = var6 ? var0 : 0.0;
-        if (!var6 || var2.length() > 1) {
-            boolean var9 = var2.contains(".");
-            if (var6) {
-                var2 = var2.substring(1);
+        double e = bl2 ? d : 0.0;
+        if (!bl2 || string.length() > 1) {
+            boolean bl3 = string.contains(".");
+            if (bl2) {
+                string = string.substring(1);
             }
 
-            var7 += parseDouble(var2);
-            if (!var9 && !var6 && var5) {
-                var7 += 0.5;
-            }
-        }
-
-        if (var3 != 0 || var4 != 0) {
-            if (var7 < var3) {
-                throw new InvalidNumberException("commands.generic.double.tooSmall", var7, var3);
-            }
-
-            if (var7 > var4) {
-                throw new InvalidNumberException("commands.generic.double.tooBig", var7, var4);
+            e += parseDouble(string);
+            if (!bl3 && !bl2 && bl) {
+                e += 0.5;
             }
         }
 
-        return var7;
+        if (i != 0 || j != 0) {
+            if (e < i) {
+                throw new InvalidNumberException("commands.generic.double.tooSmall", e, i);
+            }
+
+            if (e > j) {
+                throw new InvalidNumberException("commands.generic.double.tooBig", e, j);
+            }
+        }
+
+        return e;
     }
 
-    public static Item parseItem(CommandSource var0, String var1) {
-        Identifier var2 = new Identifier(var1);
-        Item var3 = (Item)Item.REGISTRY.get(var2);
-        if (var3 == null) {
-            throw new InvalidNumberException("commands.give.item.notFound", var2);
+    public static Item parseItem(CommandSource commandSource, String string) throws InvalidNumberException {
+        Identifier identifier = new Identifier(string);
+        Item item = Item.REGISTRY.get(identifier);
+        if (item == null) {
+            throw new InvalidNumberException("commands.give.item.notFound", identifier);
         } else {
-            return var3;
+            return item;
         }
     }
 
-    public static Block parseBlock(CommandSource var0, String var1) {
-        Identifier var2 = new Identifier(var1);
-        if (!Block.REGISTRY.containsKey(var2)) {
-            throw new InvalidNumberException("commands.give.block.notFound", var2);
+    public static Block parseBlock(CommandSource commandSource, String string) throws InvalidNumberException {
+        Identifier identifier = new Identifier(string);
+        if (!Block.REGISTRY.containsKey(identifier)) {
+            throw new InvalidNumberException("commands.give.block.notFound", identifier);
         } else {
-            Block var3 = (Block)Block.REGISTRY.get(var2);
-            if (var3 == null) {
-                throw new InvalidNumberException("commands.give.block.notFound", var2);
+            Block block = Block.REGISTRY.get(identifier);
+            if (block == null) {
+                throw new InvalidNumberException("commands.give.block.notFound", identifier);
             } else {
-                return var3;
+                return block;
             }
         }
     }
 
-    public static String listArgs(Object[] var0) {
-        StringBuilder var1 = new StringBuilder();
+    public static String listArgs(Object[] objects) {
+        StringBuilder stringBuilder = new StringBuilder();
 
-        for (int var2 = 0; var2 < var0.length; var2++) {
-            String var3 = var0[var2].toString();
-            if (var2 > 0) {
-                if (var2 == var0.length - 1) {
-                    var1.append(" and ");
+        for (int i = 0; i < objects.length; i++) {
+            String string = objects[i].toString();
+            if (i > 0) {
+                if (i == objects.length - 1) {
+                    stringBuilder.append(" and ");
                 } else {
-                    var1.append(", ");
+                    stringBuilder.append(", ");
                 }
             }
 
-            var1.append(var3);
+            stringBuilder.append(string);
         }
 
-        return var1.toString();
+        return stringBuilder.toString();
     }
 
-    public static Text listText(List var0) {
-        LiteralText var1 = new LiteralText("");
+    public static Text listText(List<Text> list) {
+        Text text = new LiteralText("");
 
-        for (int var2 = 0; var2 < var0.size(); var2++) {
-            if (var2 > 0) {
-                if (var2 == var0.size() - 1) {
-                    var1.append(" and ");
-                } else if (var2 > 0) {
-                    var1.append(", ");
+        for (int i = 0; i < list.size(); i++) {
+            if (i > 0) {
+                if (i == list.size() - 1) {
+                    text.append(" and ");
+                } else if (i > 0) {
+                    text.append(", ");
                 }
             }
 
-            var1.append((Text)var0.get(var2));
+            text.append(list.get(i));
         }
 
-        return var1;
+        return text;
     }
 
-    public static String listArgs(Collection var0) {
-        return listArgs(var0.toArray(new String[var0.size()]));
+    public static String listArgs(Collection<String> collection) {
+        return listArgs(collection.toArray(new String[collection.size()]));
     }
 
-    public static List suggestCoordinate(String[] var0, int var1, BlockPos var2) {
-        if (var2 == null) {
+    public static List<String> suggestCoordinate(String[] strings, int i, BlockPos blockPos) {
+        if (blockPos == null) {
             return null;
         }
 
-        int var4 = var0.length - 1;
-        String var3;
-        if (var4 == var1) {
-            var3 = Integer.toString(var2.getX());
-        } else if (var4 == var1 + 1) {
-            var3 = Integer.toString(var2.getY());
+        int j = strings.length - 1;
+        String string;
+        if (j == i) {
+            string = Integer.toString(blockPos.getX());
+        } else if (j == i + 1) {
+            string = Integer.toString(blockPos.getY());
         } else {
-            if (var4 != var1 + 2) {
+            if (j != i + 2) {
                 return null;
             }
 
-            var3 = Integer.toString(var2.getZ());
+            string = Integer.toString(blockPos.getZ());
         }
 
-        return Lists.newArrayList(var3);
+        return Lists.newArrayList(string);
     }
 
-    public static List suggestHorizontalCoordinate(String[] var0, int var1, BlockPos var2) {
-        if (var2 == null) {
+    public static List<String> suggestHorizontalCoordinate(String[] strings, int i, BlockPos blockPos) {
+        if (blockPos == null) {
             return null;
         }
 
-        int var4 = var0.length - 1;
-        String var3;
-        if (var4 == var1) {
-            var3 = Integer.toString(var2.getX());
+        int j = strings.length - 1;
+        String string;
+        if (j == i) {
+            string = Integer.toString(blockPos.getX());
         } else {
-            if (var4 != var1 + 1) {
+            if (j != i + 1) {
                 return null;
             }
 
-            var3 = Integer.toString(var2.getZ());
+            string = Integer.toString(blockPos.getZ());
         }
 
-        return Lists.newArrayList(var3);
+        return Lists.newArrayList(string);
     }
 
-    public static boolean doesStringStartWith(String var0, String var1) {
-        return var1.regionMatches(true, 0, var0, 0, var0.length());
+    public static boolean doesStringStartWith(String string, String string2) {
+        return string2.regionMatches(true, 0, string, 0, string.length());
     }
 
-    public static List suggestMatching(String[] var0, String... var1) {
-        return suggestMatching(var0, Arrays.asList(var1));
+    public static List<String> suggestMatching(String[] strings, String... strings2) {
+        return suggestMatching(strings, Arrays.asList(strings2));
     }
 
-    public static List suggestMatching(String[] var0, Collection var1) {
-        String var2 = var0[var0.length - 1];
-        ArrayList var3 = Lists.newArrayList();
-        if (!var1.isEmpty()) {
-            for (String var5 : Iterables.transform(var1, Functions.toStringFunction())) {
-                if (doesStringStartWith(var2, var5)) {
-                    var3.add(var5);
+    public static List<String> suggestMatching(String[] strings, Collection<?> collection) {
+        String string = strings[strings.length - 1];
+        List<String> list = Lists.newArrayList();
+        if (!collection.isEmpty()) {
+            for (String string2 : Iterables.transform((Iterable<Object>)collection, Functions.toStringFunction())) {
+                if (doesStringStartWith(string, string2)) {
+                    list.add(string2);
                 }
             }
 
-            if (var3.isEmpty()) {
-                for (Object var7 : var1) {
-                    if (var7 instanceof Identifier && doesStringStartWith(var2, ((Identifier)var7).getPath())) {
-                        var3.add(String.valueOf(var7));
+            if (list.isEmpty()) {
+                for (Object object : collection) {
+                    if (object instanceof Identifier && doesStringStartWith(string, ((Identifier)object).getPath())) {
+                        list.add(String.valueOf(object));
                     }
                 }
             }
         }
 
-        return var3;
+        return list;
     }
 
     @Override
-    public boolean hasTargetSelectorAt(String[] var1, int var2) {
+    public boolean hasTargetSelectorAt(String[] strings, int i) {
         return false;
     }
 
-    public static void sendSuccess(CommandSource var0, Command var1, String var2, Object... var3) {
-        sendSuccess(var0, var1, 0, var2, var3);
+    public static void sendSuccess(CommandSource commandSource, Command command, String string, Object... objects) {
+        sendSuccess(commandSource, command, 0, string, objects);
     }
 
-    public static void sendSuccess(CommandSource var0, Command var1, int var2, String var3, Object... var4) {
+    public static void sendSuccess(CommandSource commandSource, Command command, int i, String string, Object... objects) {
         if (listener != null) {
-            listener.sendSuccess(var0, var1, var2, var3, var4);
+            listener.sendSuccess(commandSource, command, i, string, objects);
         }
     }
 
-    public static void setListener(CommandListener var0) {
-        listener = var0;
+    public static void setListener(CommandListener commandListener) {
+        listener = commandListener;
     }
 
-    public int compareTo(Command var1) {
-        return this.getName().compareTo(var1.getName());
+    public int compareTo(Command command) {
+        return this.getName().compareTo(command.getName());
+    }
+
+    public static class Coordinate {
+        private final double coordinate;
+        private final double input;
+        private final boolean relative;
+
+        protected Coordinate(double d, double e, boolean bl) {
+            this.coordinate = d;
+            this.input = e;
+            this.relative = bl;
+        }
+
+        public double getCoordinate() {
+            return this.coordinate;
+        }
+
+        public double getInput() {
+            return this.input;
+        }
+
+        public boolean isRelative() {
+            return this.relative;
+        }
     }
 }
 

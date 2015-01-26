@@ -12,8 +12,8 @@ public abstract class Feature {
         this(false);
     }
 
-    public Feature(boolean var1) {
-        this.notifyNeighbors = var1;
+    public Feature(boolean bl) {
+        this.notifyNeighbors = bl;
     }
 
     public abstract boolean place(World world, Random random, BlockPos blockPos);
@@ -21,11 +21,11 @@ public abstract class Feature {
     public void prepare() {
     }
 
-    protected void setBlockState(World var1, BlockPos var2, BlockState var3) {
+    protected void setBlockState(World world, BlockPos blockPos, BlockState blockState) {
         if (this.notifyNeighbors) {
-            var1.setBlockState(var2, var3, 3);
+            world.setBlockState(blockPos, blockState, 3);
         } else {
-            var1.setBlockState(var2, var3, 2);
+            world.setBlockState(blockPos, blockState, 2);
         }
     }
 }

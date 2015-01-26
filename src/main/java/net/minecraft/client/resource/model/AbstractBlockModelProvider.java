@@ -12,34 +12,34 @@ import net.minecraft.client.resource.ModelIdentifier;
 
 @Environment(EnvType.CLIENT)
 public abstract class AbstractBlockModelProvider implements BlockModelProvider {
-    protected Map models = Maps.newLinkedHashMap();
+    protected Map<BlockState, ModelIdentifier> models = Maps.newLinkedHashMap();
 
-    public String propertiesAsString(Map var1) {
-        StringBuilder var2 = new StringBuilder();
+    public String propertiesAsString(Map<Property, Comparable> map) {
+        StringBuilder stringBuilder = new StringBuilder();
 
-        for (Entry var4 : var1.entrySet()) {
-            if (var2.length() != 0) {
-                var2.append(",");
+        for (Entry<Property, Comparable> entry : map.entrySet()) {
+            if (stringBuilder.length() != 0) {
+                stringBuilder.append(",");
             }
 
-            Property var5 = (Property)var4.getKey();
-            Comparable var6 = (Comparable)var4.getValue();
-            var2.append(var5.getName());
-            var2.append("=");
-            var2.append(var5.getName(var6));
+            Property property = entry.getKey();
+            Comparable comparable = entry.getValue();
+            stringBuilder.append(property.getName());
+            stringBuilder.append("=");
+            stringBuilder.append(property.getName(comparable));
         }
 
-        if (var2.length() == 0) {
-            var2.append("normal");
+        if (stringBuilder.length() == 0) {
+            stringBuilder.append("normal");
         }
 
-        return var2.toString();
+        return stringBuilder.toString();
     }
 
     @Override
-    public Map provide(Block var1) {
-        for (BlockState var3 : var1.stateDefinition().all()) {
-            this.models.put(var3, this.provide(var3));
+    public Map<BlockState, ModelIdentifier> provide(Block block) {
+        for (BlockState blockState : block.stateDefinition().all()) {
+            this.models.put(blockState, this.provide(blockState));
         }
 
         return this.models;

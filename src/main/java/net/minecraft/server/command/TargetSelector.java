@@ -2,20 +2,27 @@ package net.minecraft.server.command;
 
 import com.google.common.base.Predicate;
 import com.google.common.base.Predicates;
+import com.google.common.collect.ComparisonChain;
 import com.google.common.collect.Lists;
 import com.google.common.collect.Maps;
 import com.google.common.collect.Sets;
-import java.util.ArrayList;
 import java.util.Collections;
-import java.util.HashMap;
+import java.util.Comparator;
 import java.util.List;
 import java.util.Map;
 import java.util.Set;
+import java.util.Map.Entry;
 import java.util.regex.Matcher;
 import java.util.regex.Pattern;
 import net.minecraft.entity.Entities;
 import net.minecraft.entity.Entity;
 import net.minecraft.entity.EntityFilter;
+import net.minecraft.entity.living.LivingEntity;
+import net.minecraft.entity.living.player.PlayerEntity;
+import net.minecraft.scoreboard.Scoreboard;
+import net.minecraft.scoreboard.ScoreboardObjective;
+import net.minecraft.scoreboard.ScoreboardScore;
+import net.minecraft.scoreboard.team.AbstractTeam;
 import net.minecraft.server.MinecraftServer;
 import net.minecraft.server.command.source.CommandSource;
 import net.minecraft.server.entity.living.player.ServerPlayerEntity;
@@ -26,321 +33,426 @@ import net.minecraft.util.math.BlockPos;
 import net.minecraft.util.math.Box;
 import net.minecraft.util.math.MathHelper;
 import net.minecraft.world.World;
-import net.minecraft.world.WorldSettings__GameMode;
+import net.minecraft.world.WorldSettings;
 
 public class TargetSelector {
     private static final Pattern TARGET_SELECTOR_PATTERN = Pattern.compile("^@([pare])(?:\\[([\\w=,!-]*)\\])?$");
     private static final Pattern VALUE_PATTERN = Pattern.compile("\\G([-!]?[\\w-]*)(?:$|,)");
     private static final Pattern ARG_PATTERN = Pattern.compile("\\G(\\w+)=([-!]?[\\w-]*)(?:$|,)");
-    private static final Set POS_ARGS = Sets.newHashSet("x", "y", "z", "dx", "dy", "dz", "rm", "r");
+    private static final Set<String> POS_ARGS = Sets.newHashSet("x", "y", "z", "dx", "dy", "dz", "rm", "r");
 
-    public static ServerPlayerEntity selectFirstPlayer(CommandSource var0, String var1) {
-        return (ServerPlayerEntity)selectFirst(var0, var1, ServerPlayerEntity.class);
+    public static ServerPlayerEntity selectFirstPlayer(CommandSource commandSource, String string) {
+        return selectFirst(commandSource, string, ServerPlayerEntity.class);
     }
 
-    public static Entity selectFirst(CommandSource var0, String var1, Class var2) {
-        List var3 = select(var0, var1, var2);
-        return var3.size() == 1 ? (Entity)var3.get(0) : null;
+    public static <T extends Entity> T selectFirst(CommandSource commandSource, String string, Class<? extends T> class_) {
+        List<T> list = select(commandSource, string, class_);
+        return list.size() == 1 ? list.get(0) : null;
     }
 
-    public static Text getSelectionAsText(CommandSource var0, String var1) {
-        List var2 = select(var0, var1, Entity.class);
-        if (var2.isEmpty()) {
+    public static Text getSelectionAsText(CommandSource commandSource, String string) {
+        List<Entity> list = select(commandSource, string, Entity.class);
+        if (list.isEmpty()) {
             return null;
         }
 
-        ArrayList var3 = Lists.newArrayList();
+        List<Text> list2 = Lists.newArrayList();
 
-        for (Entity var5 : var2) {
-            var3.add(var5.getDisplayName());
+        for (Entity entity : list) {
+            list2.add(entity.getDisplayName());
         }
 
-        return AbstractCommand.listText(var3);
+        return AbstractCommand.listText(list2);
     }
 
-    public static List select(CommandSource var0, String var1, Class var2) {
-        Matcher var3 = TARGET_SELECTOR_PATTERN.matcher(var1);
-        if (var3.matches() && var0.canUseCommand(1, "@")) {
-            Map var4 = parseArgs(var3.group(2));
-            if (!hasTypeArg(var0, var4)) {
+    public static <T extends Entity> List<T> select(CommandSource commandSource, String string, Class<? extends T> class_) {
+        Matcher matcher = TARGET_SELECTOR_PATTERN.matcher(string);
+        if (matcher.matches() && commandSource.canUseCommand(1, "@")) {
+            Map<String, String> map = parseArgs(matcher.group(2));
+            if (!hasTypeArg(commandSource, map)) {
                 return Collections.emptyList();
             }
 
-            String var5 = var3.group(1);
-            BlockPos var6 = parsePos(var4, var0.getCommandSourceBlockPos());
-            List var7 = getWorlds(var0, var4);
-            ArrayList var8 = Lists.newArrayList();
+            String string2 = matcher.group(1);
+            BlockPos blockPos = parsePos(map, commandSource.getCommandSourceBlockPos());
+            List<World> list = getWorlds(commandSource, map);
+            List<T> list2 = Lists.newArrayList();
 
-            for (World var10 : var7) {
-                if (var10 != null) {
-                    ArrayList var11 = Lists.newArrayList();
-                    var11.addAll(getTypePredicates(var4, var5));
-                    var11.addAll(getXpPredicates(var4));
-                    var11.addAll(getGameModePredicates(var4));
-                    var11.addAll(getTeamPredicates(var4));
-                    var11.addAll(getScoreboardPredicates(var4));
-                    var11.addAll(getNamePredicates(var4));
-                    var11.addAll(getDistancePredicates(var4, var6));
-                    var11.addAll(getRotationPredicates(var4));
-                    var8.addAll(select(var4, var2, var11, var5, var10, var6));
+            for (World world : list) {
+                if (world != null) {
+                    List<Predicate<Entity>> list3 = Lists.newArrayList();
+                    list3.addAll(getTypePredicates(map, string2));
+                    list3.addAll(getXpPredicates(map));
+                    list3.addAll(getGameModePredicates(map));
+                    list3.addAll(getTeamPredicates(map));
+                    list3.addAll(getScoreboardPredicates(map));
+                    list3.addAll(getNamePredicates(map));
+                    list3.addAll(getDistancePredicates(map, blockPos));
+                    list3.addAll(getRotationPredicates(map));
+                    list2.addAll(select(map, class_, list3, string2, world, blockPos));
                 }
             }
 
-            return filterSelection(var8, var4, var0, var2, var5, var6);
+            return filterSelection(list2, map, commandSource, class_, string2, blockPos);
         } else {
             return Collections.emptyList();
         }
     }
 
-    private static List getWorlds(CommandSource var0, Map var1) {
-        ArrayList var2 = Lists.newArrayList();
-        if (hasPosArg(var1)) {
-            var2.add(var0.getCommandSourceWorld());
+    private static List<World> getWorlds(CommandSource commandSource, Map<String, String> map) {
+        List<World> list = Lists.newArrayList();
+        if (hasPosArg(map)) {
+            list.add(commandSource.getCommandSourceWorld());
         } else {
-            Collections.addAll(var2, MinecraftServer.getInstance().worlds);
+            Collections.addAll(list, MinecraftServer.getInstance().worlds);
         }
 
-        return var2;
+        return list;
     }
 
-    private static boolean hasTypeArg(CommandSource var0, Map var1) {
-        String var2 = getArg(var1, "type");
-        var2 = var2 != null && var2.startsWith("!") ? var2.substring(1) : var2;
-        if (var2 != null && !Entities.isKey(var2)) {
-            TranslatableText var3 = new TranslatableText("commands.generic.entity.invalidType", var2);
-            var3.getStyle().setColor(Formatting.RED);
-            var0.sendMessage(var3);
+    private static <T extends Entity> boolean hasTypeArg(CommandSource commandSource, Map<String, String> map) {
+        String string = getArg(map, "type");
+        string = string != null && string.startsWith("!") ? string.substring(1) : string;
+        if (string != null && !Entities.isKey(string)) {
+            TranslatableText translatableText = new TranslatableText("commands.generic.entity.invalidType", string);
+            translatableText.getStyle().setColor(Formatting.RED);
+            commandSource.sendMessage(translatableText);
             return false;
         } else {
             return true;
         }
     }
 
-    private static List getTypePredicates(Map var0, String var1) {
-        ArrayList var2 = Lists.newArrayList();
-        String var3 = getArg(var0, "type");
-        boolean var4 = var3 != null && var3.startsWith("!");
-        if (var4) {
-            var3 = var3.substring(1);
+    private static List<Predicate<Entity>> getTypePredicates(Map<String, String> map, String string) {
+        List<Predicate<Entity>> list = Lists.newArrayList();
+        String string2 = getArg(map, "type");
+        final boolean bl = string2 != null && string2.startsWith("!");
+        if (bl) {
+            string2 = string2.substring(1);
         }
 
-        String var5 = var3;
-        boolean var6 = !var1.equals("e");
-        boolean var7 = var1.equals("r") && var3 != null;
-        if ((var3 == null || !var1.equals("e")) && !var7) {
-            if (var6) {
-                var2.add(new TargetSelector__8122720());
+        final String string3 = string2;
+        boolean bl2 = !string.equals("e");
+        boolean bl3 = string.equals("r") && string2 != null;
+        if ((string2 == null || !string.equals("e")) && !bl3) {
+            if (bl2) {
+                list.add(new Predicate<Entity>() {
+                    public boolean apply(Entity entity) {
+                        return entity instanceof PlayerEntity;
+                    }
+                });
             }
         } else {
-            var2.add(new TargetSelector__8752770(var5, var4));
-        }
-
-        return var2;
-    }
-
-    private static List getXpPredicates(Map var0) {
-        ArrayList var1 = Lists.newArrayList();
-        int var2 = parseInt(var0, "lm", -1);
-        int var3 = parseInt(var0, "l", -1);
-        if (var2 > -1 || var3 > -1) {
-            var1.add(new TargetSelector__2862430(var2, var3));
-        }
-
-        return var1;
-    }
-
-    private static List getGameModePredicates(Map var0) {
-        ArrayList var1 = Lists.newArrayList();
-        int var2 = parseInt(var0, "m", WorldSettings__GameMode.NOT_SET.getId());
-        if (var2 != WorldSettings__GameMode.NOT_SET.getId()) {
-            var1.add(new TargetSelector__9272309(var2));
-        }
-
-        return var1;
-    }
-
-    private static List getTeamPredicates(Map var0) {
-        ArrayList var1 = Lists.newArrayList();
-        String var2 = getArg(var0, "team");
-        boolean var3 = var2 != null && var2.startsWith("!");
-        if (var3) {
-            var2 = var2.substring(1);
-        }
-
-        String var4 = var2;
-        if (var2 != null) {
-            var1.add(new TargetSelector__8356814(var4, var3));
-        }
-
-        return var1;
-    }
-
-    private static List getScoreboardPredicates(Map var0) {
-        ArrayList var1 = Lists.newArrayList();
-        Map var2 = parseScoreboardScores(var0);
-        if (var2 != null && var2.size() > 0) {
-            var1.add(new TargetSelector__0262898(var2));
-        }
-
-        return var1;
-    }
-
-    private static List getNamePredicates(Map var0) {
-        ArrayList var1 = Lists.newArrayList();
-        String var2 = getArg(var0, "name");
-        boolean var3 = var2 != null && var2.startsWith("!");
-        if (var3) {
-            var2 = var2.substring(1);
-        }
-
-        String var4 = var2;
-        if (var2 != null) {
-            var1.add(new TargetSelector__6016944(var4, var3));
-        }
-
-        return var1;
-    }
-
-    private static List getDistancePredicates(Map var0, BlockPos var1) {
-        ArrayList var2 = Lists.newArrayList();
-        int var3 = parseInt(var0, "rm", -1);
-        int var4 = parseInt(var0, "r", -1);
-        if (var1 != null && (var3 >= 0 || var4 >= 0)) {
-            int var5 = var3 * var3;
-            int var6 = var4 * var4;
-            var2.add(new TargetSelector__3098759(var1, var3, var5, var4, var6));
-        }
-
-        return var2;
-    }
-
-    private static List getRotationPredicates(Map var0) {
-        ArrayList var1 = Lists.newArrayList();
-        if (var0.containsKey("rym") || var0.containsKey("ry")) {
-            int var2 = wrapDegrees(parseInt(var0, "rym", 0));
-            int var3 = wrapDegrees(parseInt(var0, "ry", 359));
-            var1.add(new TargetSelector__1850345(var2, var3));
-        }
-
-        if (var0.containsKey("rxm") || var0.containsKey("rx")) {
-            int var4 = wrapDegrees(parseInt(var0, "rxm", 0));
-            int var5 = wrapDegrees(parseInt(var0, "rx", 359));
-            var1.add(new TargetSelector__2897779(var4, var5));
-        }
-
-        return var1;
-    }
-
-    private static List select(Map var0, Class var1, List var2, String var3, World var4, BlockPos var5) {
-        ArrayList var6 = Lists.newArrayList();
-        String var7 = getArg(var0, "type");
-        var7 = var7 != null && var7.startsWith("!") ? var7.substring(1) : var7;
-        boolean var8 = !var3.equals("e");
-        boolean var9 = var3.equals("r") && var7 != null;
-        int var10 = parseInt(var0, "dx", 0);
-        int var11 = parseInt(var0, "dy", 0);
-        int var12 = parseInt(var0, "dz", 0);
-        int var13 = parseInt(var0, "r", -1);
-        Predicate var14 = Predicates.and(var2);
-        Predicate var15 = Predicates.and(EntityFilter.ALIVE, var14);
-        if (var5 != null) {
-            int var16 = var4.players.size();
-            int var17 = var4.entities.size();
-            boolean var18 = var16 < var17 / 16;
-            if (var0.containsKey("dx") || var0.containsKey("dy") || var0.containsKey("dz")) {
-                Box var22 = getBox(var5, var10, var11, var12);
-                if (var8 && var18 && !var9) {
-                    TargetSelector__6485688 var20 = new TargetSelector__6485688(var22);
-                    var6.addAll(var4.getPlayers(var1, Predicates.and(var15, var20)));
-                } else {
-                    var6.addAll(var4.getEntitiesOfType(var1, var22, var15));
+            list.add(new Predicate<Entity>() {
+                public boolean apply(Entity entity) {
+                    return Entities.is(entity, string3) != bl;
                 }
-            } else if (var13 >= 0) {
-                Box var19 = new Box(
-                    var5.getX() - var13, var5.getY() - var13, var5.getZ() - var13, var5.getX() + var13 + 1, var5.getY() + var13 + 1, var5.getZ() + var13 + 1
+            });
+        }
+
+        return list;
+    }
+
+    private static List<Predicate<Entity>> getXpPredicates(Map<String, String> map) {
+        List<Predicate<Entity>> list = Lists.newArrayList();
+        final int i = parseInt(map, "lm", -1);
+        final int j = parseInt(map, "l", -1);
+        if (i > -1 || j > -1) {
+            list.add(new Predicate<Entity>() {
+                public boolean apply(Entity entity) {
+                    if (!(entity instanceof ServerPlayerEntity)) {
+                        return false;
+                    }
+
+                    ServerPlayerEntity serverPlayerEntity = (ServerPlayerEntity)entity;
+                    return (i <= -1 || serverPlayerEntity.xpLevel >= i) && (j <= -1 || serverPlayerEntity.xpLevel <= j);
+                }
+            });
+        }
+
+        return list;
+    }
+
+    private static List<Predicate<Entity>> getGameModePredicates(Map<String, String> map) {
+        List<Predicate<Entity>> list = Lists.newArrayList();
+        final int i = parseInt(map, "m", WorldSettings.GameMode.NOT_SET.getId());
+        if (i != WorldSettings.GameMode.NOT_SET.getId()) {
+            list.add(new Predicate<Entity>() {
+                public boolean apply(Entity entity) {
+                    if (!(entity instanceof ServerPlayerEntity)) {
+                        return false;
+                    }
+
+                    ServerPlayerEntity serverPlayerEntity = (ServerPlayerEntity)entity;
+                    return serverPlayerEntity.interactionManager.getGameMode().getId() == i;
+                }
+            });
+        }
+
+        return list;
+    }
+
+    private static List<Predicate<Entity>> getTeamPredicates(Map<String, String> map) {
+        List<Predicate<Entity>> list = Lists.newArrayList();
+        String string = getArg(map, "team");
+        final boolean bl = string != null && string.startsWith("!");
+        if (bl) {
+            string = string.substring(1);
+        }
+
+        final String string2 = string;
+        if (string != null) {
+            list.add(new Predicate<Entity>() {
+                public boolean apply(Entity entity) {
+                    if (!(entity instanceof LivingEntity)) {
+                        return false;
+                    }
+
+                    LivingEntity livingEntity = (LivingEntity)entity;
+                    AbstractTeam abstractTeam = livingEntity.getScoreboardTeam();
+                    String stringx = abstractTeam == null ? "" : abstractTeam.getName();
+                    return stringx.equals(string2) != bl;
+                }
+            });
+        }
+
+        return list;
+    }
+
+    private static List<Predicate<Entity>> getScoreboardPredicates(Map<String, String> map) {
+        List<Predicate<Entity>> list = Lists.newArrayList();
+        final Map<String, Integer> map2 = parseScoreboardScores(map);
+        if (map2 != null && map2.size() > 0) {
+            list.add(new Predicate<Entity>() {
+                public boolean apply(Entity entity) {
+                    Scoreboard scoreboard = MinecraftServer.getInstance().getWorld(0).getScoreboard();
+
+                    for (Entry<String, Integer> entry : map2.entrySet()) {
+                        String string = entry.getKey();
+                        boolean bl = false;
+                        if (string.endsWith("_min") && string.length() > 4) {
+                            bl = true;
+                            string = string.substring(0, string.length() - 4);
+                        }
+
+                        ScoreboardObjective scoreboardObjective = scoreboard.getObjective(string);
+                        if (scoreboardObjective == null) {
+                            return false;
+                        }
+
+                        String string2 = entity instanceof ServerPlayerEntity ? entity.getName() : entity.getUuid().toString();
+                        if (!scoreboard.hasScore(string2, scoreboardObjective)) {
+                            return false;
+                        }
+
+                        ScoreboardScore scoreboardScore = scoreboard.getScore(string2, scoreboardObjective);
+                        int i = scoreboardScore.get();
+                        if (i < entry.getValue() && bl) {
+                            return false;
+                        }
+
+                        if (i > entry.getValue() && !bl) {
+                            return false;
+                        }
+                    }
+
+                    return true;
+                }
+            });
+        }
+
+        return list;
+    }
+
+    private static List<Predicate<Entity>> getNamePredicates(Map<String, String> map) {
+        List<Predicate<Entity>> list = Lists.newArrayList();
+        String string = getArg(map, "name");
+        final boolean bl = string != null && string.startsWith("!");
+        if (bl) {
+            string = string.substring(1);
+        }
+
+        final String string2 = string;
+        if (string != null) {
+            list.add(new Predicate<Entity>() {
+                public boolean apply(Entity entity) {
+                    return entity.getName().equals(string2) != bl;
+                }
+            });
+        }
+
+        return list;
+    }
+
+    private static List<Predicate<Entity>> getDistancePredicates(Map<String, String> map, final BlockPos blockPos) {
+        List<Predicate<Entity>> list = Lists.newArrayList();
+        final int i = parseInt(map, "rm", -1);
+        final int j = parseInt(map, "r", -1);
+        if (blockPos != null && (i >= 0 || j >= 0)) {
+            final int k = i * i;
+            final int l = j * j;
+            list.add(new Predicate<Entity>() {
+                public boolean apply(Entity entity) {
+                    int ix = (int)entity.getSquaredDistanceToCenter(blockPos);
+                    return (i < 0 || ix >= k) && (j < 0 || ix <= l);
+                }
+            });
+        }
+
+        return list;
+    }
+
+    private static List<Predicate<Entity>> getRotationPredicates(Map<String, String> map) {
+        List<Predicate<Entity>> list = Lists.newArrayList();
+        if (map.containsKey("rym") || map.containsKey("ry")) {
+            final int i = wrapDegrees(parseInt(map, "rym", 0));
+            final int j = wrapDegrees(parseInt(map, "ry", 359));
+            list.add(new Predicate<Entity>() {
+                public boolean apply(Entity entity) {
+                    int ix = TargetSelector.wrapDegrees((int)Math.floor(entity.yaw));
+                    return i > j ? ix >= i || ix <= j : ix >= i && ix <= j;
+                }
+            });
+        }
+
+        if (map.containsKey("rxm") || map.containsKey("rx")) {
+            final int k = wrapDegrees(parseInt(map, "rxm", 0));
+            final int l = wrapDegrees(parseInt(map, "rx", 359));
+            list.add(new Predicate<Entity>() {
+                public boolean apply(Entity entity) {
+                    int i = TargetSelector.wrapDegrees((int)Math.floor(entity.pitch));
+                    return k > l ? i >= k || i <= l : i >= k && i <= l;
+                }
+            });
+        }
+
+        return list;
+    }
+
+    private static <T extends Entity> List<T> select(
+        Map<String, String> map, Class<? extends T> class_, List<Predicate<Entity>> list, String string, World world, BlockPos blockPos
+    ) {
+        List<T> list2 = Lists.newArrayList();
+        String string2 = getArg(map, "type");
+        string2 = string2 != null && string2.startsWith("!") ? string2.substring(1) : string2;
+        boolean bl = !string.equals("e");
+        boolean bl2 = string.equals("r") && string2 != null;
+        int i = parseInt(map, "dx", 0);
+        int j = parseInt(map, "dy", 0);
+        int k = parseInt(map, "dz", 0);
+        int l = parseInt(map, "r", -1);
+        Predicate<Entity> predicate = Predicates.and(list);
+        Predicate<Entity> predicate2 = Predicates.and(EntityFilter.ALIVE, predicate);
+        if (blockPos != null) {
+            int m = world.players.size();
+            int n = world.entities.size();
+            boolean bl3 = m < n / 16;
+            if (map.containsKey("dx") || map.containsKey("dy") || map.containsKey("dz")) {
+                final Box box = getBox(blockPos, i, j, k);
+                if (bl && bl3 && !bl2) {
+                    Predicate<Entity> predicate3 = new Predicate<Entity>() {
+                        public boolean apply(Entity entity) {
+                            return entity.x < box.minX || entity.y < box.minY || entity.z < box.minZ
+                                ? false
+                                : !(entity.x >= box.maxX) && !(entity.y >= box.maxY) && !(entity.z >= box.maxZ);
+                        }
+                    };
+                    list2.addAll(world.getPlayers(class_, Predicates.and(predicate2, predicate3)));
+                } else {
+                    list2.addAll(world.getEntitiesOfType(class_, box, predicate2));
+                }
+            } else if (l >= 0) {
+                Box box2 = new Box(
+                    blockPos.getX() - l, blockPos.getY() - l, blockPos.getZ() - l, blockPos.getX() + l + 1, blockPos.getY() + l + 1, blockPos.getZ() + l + 1
                 );
-                if (var8 && var18 && !var9) {
-                    var6.addAll(var4.getPlayers(var1, var15));
+                if (bl && bl3 && !bl2) {
+                    list2.addAll(world.getPlayers(class_, predicate2));
                 } else {
-                    var6.addAll(var4.getEntitiesOfType(var1, var19, var15));
+                    list2.addAll(world.getEntitiesOfType(class_, box2, predicate2));
                 }
-            } else if (var3.equals("a")) {
-                var6.addAll(var4.getPlayers(var1, var14));
-            } else if (!var3.equals("p") && (!var3.equals("r") || var9)) {
-                var6.addAll(var4.getEntities(var1, var15));
+            } else if (string.equals("a")) {
+                list2.addAll(world.getPlayers(class_, predicate));
+            } else if (!string.equals("p") && (!string.equals("r") || bl2)) {
+                list2.addAll(world.getEntities(class_, predicate2));
             } else {
-                var6.addAll(var4.getPlayers(var1, var15));
+                list2.addAll(world.getPlayers(class_, predicate2));
             }
-        } else if (var3.equals("a")) {
-            var6.addAll(var4.getPlayers(var1, var14));
-        } else if (!var3.equals("p") && (!var3.equals("r") || var9)) {
-            var6.addAll(var4.getEntities(var1, var15));
+        } else if (string.equals("a")) {
+            list2.addAll(world.getPlayers(class_, predicate));
+        } else if (!string.equals("p") && (!string.equals("r") || bl2)) {
+            list2.addAll(world.getEntities(class_, predicate2));
         } else {
-            var6.addAll(var4.getPlayers(var1, var15));
+            list2.addAll(world.getPlayers(class_, predicate2));
         }
 
-        return var6;
+        return list2;
     }
 
-    private static List filterSelection(List var0, Map var1, CommandSource var2, Class var3, String var4, BlockPos var5) {
-        int var6 = parseInt(var1, "c", !var4.equals("a") && !var4.equals("e") ? 1 : 0);
-        if (!var4.equals("p") && !var4.equals("a") && !var4.equals("e")) {
-            if (var4.equals("r")) {
-                Collections.shuffle(var0);
+    private static <T extends Entity> List<T> filterSelection(
+        List<T> list, Map<String, String> map, CommandSource commandSource, Class<? extends T> class_, String string, final BlockPos blockPos
+    ) {
+        int i = parseInt(map, "c", !string.equals("a") && !string.equals("e") ? 1 : 0);
+        if (!string.equals("p") && !string.equals("a") && !string.equals("e")) {
+            if (string.equals("r")) {
+                Collections.shuffle(list);
             }
-        } else if (var5 != null) {
-            Collections.sort(var0, new TargetSelector__1522442(var5));
+        } else if (blockPos != null) {
+            Collections.sort(list, new Comparator<Entity>() {
+                public int compare(Entity entity, Entity entity2) {
+                    return ComparisonChain.start().compare(entity.getSquaredDistanceTo(blockPos), entity2.getSquaredDistanceTo(blockPos)).result();
+                }
+            });
         }
 
-        Entity var7 = var2.asEntity();
-        if (var7 != null && var3.isAssignableFrom(var7.getClass()) && var6 == 1 && var0.contains(var7) && !"r".equals(var4)) {
-            var0 = Lists.newArrayList(var7);
+        Entity entity = commandSource.asEntity();
+        if (entity != null && class_.isAssignableFrom(entity.getClass()) && i == 1 && list.contains(entity) && !"r".equals(string)) {
+            list = Lists.newArrayList((T[])(new Entity[]{entity}));
         }
 
-        if (var6 != 0) {
-            if (var6 < 0) {
-                Collections.reverse(var0);
+        if (i != 0) {
+            if (i < 0) {
+                Collections.reverse(list);
             }
 
-            var0 = var0.subList(0, Math.min(Math.abs(var6), var0.size()));
+            list = list.subList(0, Math.min(Math.abs(i), list.size()));
         }
 
-        return var0;
+        return list;
     }
 
-    private static Box getBox(BlockPos var0, int var1, int var2, int var3) {
-        boolean var4 = var1 < 0;
-        boolean var5 = var2 < 0;
-        boolean var6 = var3 < 0;
-        int var7 = var0.getX() + (var4 ? var1 : 0);
-        int var8 = var0.getY() + (var5 ? var2 : 0);
-        int var9 = var0.getZ() + (var6 ? var3 : 0);
-        int var10 = var0.getX() + (var4 ? 0 : var1) + 1;
-        int var11 = var0.getY() + (var5 ? 0 : var2) + 1;
-        int var12 = var0.getZ() + (var6 ? 0 : var3) + 1;
-        return new Box(var7, var8, var9, var10, var11, var12);
+    private static Box getBox(BlockPos blockPos, int i, int j, int k) {
+        boolean bl = i < 0;
+        boolean bl2 = j < 0;
+        boolean bl3 = k < 0;
+        int l = blockPos.getX() + (bl ? i : 0);
+        int m = blockPos.getY() + (bl2 ? j : 0);
+        int n = blockPos.getZ() + (bl3 ? k : 0);
+        int o = blockPos.getX() + (bl ? 0 : i) + 1;
+        int p = blockPos.getY() + (bl2 ? 0 : j) + 1;
+        int q = blockPos.getZ() + (bl3 ? 0 : k) + 1;
+        return new Box(l, m, n, o, p, q);
     }
 
-    public static int wrapDegrees(int var0) {
-        var0 %= 360;
-        if (var0 >= 160) {
-            var0 -= 360;
+    public static int wrapDegrees(int i) {
+        i %= 360;
+        if (i >= 160) {
+            i -= 360;
         }
 
-        if (var0 < 0) {
-            var0 += 360;
+        if (i < 0) {
+            i += 360;
         }
 
-        return var0;
+        return i;
     }
 
-    private static BlockPos parsePos(Map var0, BlockPos var1) {
-        return new BlockPos(parseInt(var0, "x", var1.getX()), parseInt(var0, "y", var1.getY()), parseInt(var0, "z", var1.getZ()));
+    private static BlockPos parsePos(Map<String, String> map, BlockPos blockPos) {
+        return new BlockPos(parseInt(map, "x", blockPos.getX()), parseInt(map, "y", blockPos.getY()), parseInt(map, "z", blockPos.getZ()));
     }
 
-    private static boolean hasPosArg(Map var0) {
-        for (String var2 : POS_ARGS) {
-            if (var0.containsKey(var2)) {
+    private static boolean hasPosArg(Map<String, String> map) {
+        for (String string : POS_ARGS) {
+            if (map.containsKey(string)) {
                 return true;
             }
         }
@@ -348,81 +460,81 @@ public class TargetSelector {
         return false;
     }
 
-    private static int parseInt(Map var0, String var1, int var2) {
-        return var0.containsKey(var1) ? MathHelper.parseInt((String)var0.get(var1), var2) : var2;
+    private static int parseInt(Map<String, String> map, String string, int i) {
+        return map.containsKey(string) ? MathHelper.parseInt(map.get(string), i) : i;
     }
 
-    private static String getArg(Map var0, String var1) {
-        return (String)var0.get(var1);
+    private static String getArg(Map<String, String> map, String string) {
+        return map.get(string);
     }
 
-    public static Map parseScoreboardScores(Map var0) {
-        HashMap var1 = Maps.newHashMap();
+    public static Map<String, Integer> parseScoreboardScores(Map<String, String> map) {
+        Map<String, Integer> map2 = Maps.newHashMap();
 
-        for (String var3 : var0.keySet()) {
-            if (var3.startsWith("score_") && var3.length() > "score_".length()) {
-                var1.put(var3.substring("score_".length()), MathHelper.parseInt((String)var0.get(var3), 1));
+        for (String string : map.keySet()) {
+            if (string.startsWith("score_") && string.length() > "score_".length()) {
+                map2.put(string.substring("score_".length()), MathHelper.parseInt(map.get(string), 1));
             }
         }
 
-        return var1;
+        return map2;
     }
 
-    public static boolean matchesMultiple(String var0) {
-        Matcher var1 = TARGET_SELECTOR_PATTERN.matcher(var0);
-        if (!var1.matches()) {
+    public static boolean matchesMultiple(String string) {
+        Matcher matcher = TARGET_SELECTOR_PATTERN.matcher(string);
+        if (!matcher.matches()) {
             return false;
         }
 
-        Map var2 = parseArgs(var1.group(2));
-        String var3 = var1.group(1);
-        int var4 = !"a".equals(var3) && !"e".equals(var3) ? 1 : 0;
-        return parseInt(var2, "c", var4) != 1;
+        Map<String, String> map = parseArgs(matcher.group(2));
+        String string2 = matcher.group(1);
+        int i = !"a".equals(string2) && !"e".equals(string2) ? 1 : 0;
+        return parseInt(map, "c", i) != 1;
     }
 
-    public static boolean isValid(String var0) {
-        return TARGET_SELECTOR_PATTERN.matcher(var0).matches();
+    public static boolean isValid(String string) {
+        return TARGET_SELECTOR_PATTERN.matcher(string).matches();
     }
 
-    private static Map parseArgs(String var0) {
-        HashMap var1 = Maps.newHashMap();
-        if (var0 == null) {
-            return var1;
+    private static Map<String, String> parseArgs(String string) {
+        Map<String, String> map = Maps.newHashMap();
+        if (string == null) {
+            return map;
         }
 
-        int var2 = 0;
-        int var3 = -1;
+        int i = 0;
+        int j = -1;
 
-        for (Matcher var4 = VALUE_PATTERN.matcher(var0); var4.find(); var3 = var4.end()) {
-            String var5 = null;
-            switch (var2++) {
+        for (Matcher matcher = VALUE_PATTERN.matcher(string); matcher.find(); j = matcher.end()) {
+            String string2 = null;
+            switch (i++) {
                 case 0:
-                    var5 = "x";
+                    string2 = "x";
                     break;
                 case 1:
-                    var5 = "y";
+                    string2 = "y";
                     break;
                 case 2:
-                    var5 = "z";
+                    string2 = "z";
                     break;
                 case 3:
-                    var5 = "r";
+                    string2 = "r";
             }
 
-            if (var5 != null && var4.group(1).length() > 0) {
-                var1.put(var5, var4.group(1));
-            }
-        }
-
-        if (var3 < var0.length()) {
-            Matcher var6 = ARG_PATTERN.matcher(var3 == -1 ? var0 : var0.substring(var3));
-
-            while (var6.find()) {
-                var1.put(var6.group(1), var6.group(2));
+            if (string2 != null && matcher.group(1).length() > 0) {
+                map.put(string2, matcher.group(1));
             }
         }
 
-        return var1;
+        if (j < string.length()) {
+            Matcher matcher2 = ARG_PATTERN.matcher(j == -1 ? string : string.substring(j));
+
+            while (matcher2.find()) {
+                map.put(matcher2.group(1), matcher2.group(2));
+            }
+        }
+
+        return map;
     }
 }
 

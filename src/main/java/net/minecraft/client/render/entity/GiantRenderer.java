@@ -2,22 +2,30 @@ package net.minecraft.client.render.entity;
 
 import net.fabricmc.api.EnvType;
 import net.fabricmc.api.Environment;
+import net.minecraft.client.render.entity.layer.ArmorLayer;
 import net.minecraft.client.render.entity.layer.ItemInHandLayer;
 import net.minecraft.client.render.model.Model;
+import net.minecraft.client.render.model.entity.ZombieModel;
 import net.minecraft.client.render.platform.GlStateManager;
 import net.minecraft.entity.living.mob.monster.GiantEntity;
 import net.minecraft.resource.Identifier;
 
 @Environment(EnvType.CLIENT)
-public class GiantRenderer extends MobRenderer {
+public class GiantRenderer extends MobRenderer<GiantEntity> {
     private static final Identifier ZOMBIE_LOCATION = new Identifier("textures/entity/zombie/zombie.png");
     private float scale;
 
-    public GiantRenderer(EntityRenderDispatcher var1, Model var2, float var3, float var4) {
-        super(var1, var2, var3 * var4);
-        this.scale = var4;
+    public GiantRenderer(EntityRenderDispatcher entityRenderDispatcher, Model model, float f, float g) {
+        super(entityRenderDispatcher, model, f * g);
+        this.scale = g;
         this.addLayer(new ItemInHandLayer(this));
-        this.addLayer(new GiantRenderer__8552441(this, this));
+        this.addLayer(new ArmorLayer(this) {
+            @Override
+            protected void hideAll() {
+                this.innerModel = new ZombieModel(0.5F, true);
+                this.outerModel = new ZombieModel(1.0F, true);
+            }
+        });
     }
 
     @Override
@@ -25,11 +33,11 @@ public class GiantRenderer extends MobRenderer {
         GlStateManager.translatef(0.0F, 0.1875F, 0.0F);
     }
 
-    protected void applyScale(GiantEntity var1, float var2) {
+    protected void applyScale(GiantEntity giantEntity, float f) {
         GlStateManager.scalef(this.scale, this.scale, this.scale);
     }
 
-    protected Identifier getTextureLocation(GiantEntity var1) {
+    protected Identifier getTextureLocation(GiantEntity giantEntity) {
         return ZOMBIE_LOCATION;
     }
 }

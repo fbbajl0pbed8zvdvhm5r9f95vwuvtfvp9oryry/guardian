@@ -12,13 +12,13 @@ public class ConfirmChatLinkScreen extends ConfirmScreen {
     private final String link;
     private boolean drawWarning = true;
 
-    public ConfirmChatLinkScreen(ConfirmationListener var1, String var2, int var3, boolean var4) {
-        super(var1, I18n.translate(var4 ? "chat.link.confirmTrusted" : "chat.link.confirm"), var2, var3);
-        this.confirmText = I18n.translate(var4 ? "chat.link.open" : "gui.yes");
-        this.abortText = I18n.translate(var4 ? "gui.cancel" : "gui.no");
+    public ConfirmChatLinkScreen(ConfirmationListener confirmationListener, String string, int i, boolean bl) {
+        super(confirmationListener, I18n.translate(bl ? "chat.link.confirmTrusted" : "chat.link.confirm"), string, i);
+        this.confirmText = I18n.translate(bl ? "chat.link.open" : "gui.yes");
+        this.abortText = I18n.translate(bl ? "gui.cancel" : "gui.no");
         this.copy = I18n.translate("chat.copy");
         this.warning = I18n.translate("chat.link.warning");
-        this.link = var2;
+        this.link = string;
     }
 
     @Override
@@ -31,12 +31,12 @@ public class ConfirmChatLinkScreen extends ConfirmScreen {
     }
 
     @Override
-    protected void buttonClicked(ButtonWidget var1) {
-        if (var1.id == 2) {
+    protected void buttonClicked(ButtonWidget buttonWidget) {
+        if (buttonWidget.id == 2) {
             this.copyToClipboard();
         }
 
-        this.listener.confirmResult(var1.id == 0, this.id);
+        this.listener.confirmResult(buttonWidget.id == 0, this.id);
     }
 
     public void copyToClipboard() {
@@ -44,8 +44,8 @@ public class ConfirmChatLinkScreen extends ConfirmScreen {
     }
 
     @Override
-    public void render(int var1, int var2, float var3) {
-        super.render(var1, var2, var3);
+    public void render(int i, int j, float f) {
+        super.render(i, j, f);
         if (this.drawWarning) {
             this.drawCenteredString(this.textRenderer, this.warning, this.width / 2, 110, 16764108);
         }

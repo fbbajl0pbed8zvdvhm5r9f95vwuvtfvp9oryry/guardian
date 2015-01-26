@@ -9,14 +9,14 @@ import net.minecraft.client.gui.widget.ButtonWidget;
 public class RealmsButtonProxy extends ButtonWidget {
     private RealmsButton delegate;
 
-    public RealmsButtonProxy(RealmsButton var1, int var2, int var3, int var4, String var5) {
-        super(var2, var3, var4, var5);
-        this.delegate = var1;
+    public RealmsButtonProxy(RealmsButton realmsButton, int i, int j, int k, String string) {
+        super(i, j, k, string);
+        this.delegate = realmsButton;
     }
 
-    public RealmsButtonProxy(RealmsButton var1, int var2, int var3, int var4, String var5, int var6, int var7) {
-        super(var2, var3, var4, var6, var7, var5);
-        this.delegate = var1;
+    public RealmsButtonProxy(RealmsButton realmsButton, int i, int j, int k, String string, int l, int m) {
+        super(i, j, k, l, m, string);
+        this.delegate = realmsButton;
     }
 
     public int getId() {
@@ -27,12 +27,12 @@ public class RealmsButtonProxy extends ButtonWidget {
         return super.active;
     }
 
-    public void setActive(boolean var1) {
-        super.active = var1;
+    public void setActive(boolean bl) {
+        super.active = bl;
     }
 
-    public void setMessage(String var1) {
-        super.message = var1;
+    public void setMessage(String string) {
+        super.message = string;
     }
 
     @Override
@@ -45,22 +45,22 @@ public class RealmsButtonProxy extends ButtonWidget {
     }
 
     @Override
-    public boolean mouseClicked(Minecraft var1, int var2, int var3) {
-        if (super.mouseClicked(var1, var2, var3)) {
-            this.delegate.clicked(var2, var3);
+    public boolean mouseClicked(Minecraft minecraft, int i, int j) {
+        if (super.mouseClicked(minecraft, i, j)) {
+            this.delegate.clicked(i, j);
         }
 
-        return super.mouseClicked(var1, var2, var3);
+        return super.mouseClicked(minecraft, i, j);
     }
 
     @Override
-    public void mouseReleased(int var1, int var2) {
-        this.delegate.released(var1, var2);
+    public void mouseReleased(int i, int j) {
+        this.delegate.released(i, j);
     }
 
     @Override
-    public void renderBackground(Minecraft var1, int var2, int var3) {
-        this.delegate.renderBg(var2, var3);
+    public void renderBackground(Minecraft minecraft, int i, int j) {
+        this.delegate.renderBg(i, j);
     }
 
     public RealmsButton get() {
@@ -68,12 +68,12 @@ public class RealmsButtonProxy extends ButtonWidget {
     }
 
     @Override
-    public int getYImage(boolean var1) {
-        return this.delegate.getYImage(var1);
+    public int getYImage(boolean bl) {
+        return this.delegate.getYImage(bl);
     }
 
-    public int getSuperYImage(boolean var1) {
-        return super.getYImage(var1);
+    public int getSuperYImage(boolean bl) {
+        return super.getYImage(bl);
     }
 
     public int getHeight() {

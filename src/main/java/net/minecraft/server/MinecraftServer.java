@@ -17,10 +17,10 @@ import io.netty.handler.codec.base64.Base64;
 import java.awt.GraphicsEnvironment;
 import java.awt.image.BufferedImage;
 import java.io.File;
+import java.io.IOException;
 import java.net.Proxy;
 import java.security.KeyPair;
 import java.text.SimpleDateFormat;
-import java.util.ArrayList;
 import java.util.Arrays;
 import java.util.Collections;
 import java.util.Date;
@@ -41,10 +41,9 @@ import net.minecraft.network.packet.s2c.play.WorldTimeS2CPacket;
 import net.minecraft.server.command.AbstractCommand;
 import net.minecraft.server.command.handler.CommandHandler;
 import net.minecraft.server.command.handler.CommandManager;
-import net.minecraft.server.command.source.CommandResults__Type;
+import net.minecraft.server.command.source.CommandResults;
 import net.minecraft.server.command.source.CommandSource;
 import net.minecraft.server.dedicated.DedicatedServer;
-import net.minecraft.server.entity.living.player.ServerPlayerEntity;
 import net.minecraft.server.network.ConnectionListener;
 import net.minecraft.server.world.DemoServerWorld;
 import net.minecraft.server.world.ReadOnlyServerWorld;
@@ -55,6 +54,7 @@ import net.minecraft.snooper.SnooperPopulator;
 import net.minecraft.text.LiteralText;
 import net.minecraft.text.Text;
 import net.minecraft.util.BlockableEventLoop;
+import net.minecraft.util.ProgressListener;
 import net.minecraft.util.Tickable;
 import net.minecraft.util.Utils;
 import net.minecraft.util.crash.CrashException;
@@ -67,7 +67,6 @@ import net.minecraft.world.Difficulty;
 import net.minecraft.world.World;
 import net.minecraft.world.WorldData;
 import net.minecraft.world.WorldSettings;
-import net.minecraft.world.WorldSettings__GameMode;
 import net.minecraft.world.gen.WorldGeneratorType;
 import net.minecraft.world.storage.AnvilWorldStorageSource;
 import net.minecraft.world.storage.WorldStorage;
@@ -77,14 +76,14 @@ import org.apache.commons.lang3.Validate;
 import org.apache.logging.log4j.LogManager;
 import org.apache.logging.log4j.Logger;
 
-public abstract class MinecraftServer implements CommandSource, Runnable, BlockableEventLoop, SnooperPopulator {
+public abstract class MinecraftServer implements Runnable, CommandSource, BlockableEventLoop, SnooperPopulator {
     private static final Logger LOGGER = LogManager.getLogger();
     public static final File USER_CACHE_FILE = new File("usercache.json");
     private static MinecraftServer instance;
     private final WorldStorageSource worldStorageSource;
     private final Snooper snooper = new Snooper("server", this, getTimeMillis());
     private final File gameDirectory;
-    private final List tickables = Lists.newArrayList();
+    private final List<Tickable> tickables = Lists.newArrayList();
     protected final CommandHandler commandHandler;
     public final Profiler profiler = new Profiler();
     private final ConnectionListener connection;
@@ -131,45 +130,45 @@ public abstract class MinecraftServer implements CommandSource, Runnable, Blocka
     private long lastPlayerSampleUpdate;
     private final GameProfileRepository gameProfileRepository;
     private final GameProfileCache gameProfileCache;
-    protected final Queue pendingEvents;
+    protected final Queue<FutureTask<?>> pendingEvents;
     private Thread thread;
     private long nextTickTime;
 
     @Environment(EnvType.CLIENT)
-    public MinecraftServer(Proxy var1, File var2) {
+    public MinecraftServer(Proxy proxy, File file) {
         this.averageTickTimes = new long[100];
         this.resourcePackUrl = "";
         this.resourcePackHash = "";
         this.lastPlayerSampleUpdate = 0L;
         this.pendingEvents = Queues.newArrayDeque();
         this.nextTickTime = getTimeMillis();
-        this.proxy = var1;
+        this.proxy = proxy;
         instance = this;
         this.gameDirectory = null;
         this.connection = null;
-        this.gameProfileCache = new GameProfileCache(this, var2);
+        this.gameProfileCache = new GameProfileCache(this, file);
         this.commandHandler = null;
         this.worldStorageSource = null;
-        this.authService = new YggdrasilAuthenticationService(var1, UUID.randomUUID().toString());
+        this.authService = new YggdrasilAuthenticationService(proxy, UUID.randomUUID().toString());
         this.sessionService = this.authService.createMinecraftSessionService();
         this.gameProfileRepository = this.authService.createProfileRepository();
     }
 
-    public MinecraftServer(File var1, Proxy var2, File var3) {
+    public MinecraftServer(File file, Proxy proxy, File file2) {
         this.averageTickTimes = new long[100];
         this.resourcePackUrl = "";
         this.resourcePackHash = "";
         this.lastPlayerSampleUpdate = 0L;
         this.pendingEvents = Queues.newArrayDeque();
         this.nextTickTime = getTimeMillis();
-        this.proxy = var2;
+        this.proxy = proxy;
         instance = this;
-        this.gameDirectory = var1;
+        this.gameDirectory = file;
         this.connection = new ConnectionListener(this);
-        this.gameProfileCache = new GameProfileCache(this, var3);
+        this.gameProfileCache = new GameProfileCache(this, file2);
         this.commandHandler = this.createCommandHandler();
-        this.worldStorageSource = new AnvilWorldStorageSource(var1);
-        this.authService = new YggdrasilAuthenticationService(var2, UUID.randomUUID().toString());
+        this.worldStorageSource = new AnvilWorldStorageSource(file);
+        this.authService = new YggdrasilAuthenticationService(proxy, UUID.randomUUID().toString());
         this.sessionService = this.authService.createMinecraftSessionService();
         this.gameProfileRepository = this.authService.createProfileRepository();
     }
@@ -178,71 +177,99 @@ public abstract class MinecraftServer implements CommandSource, Runnable, Blocka
         return new CommandManager();
     }
 
-    protected abstract boolean init();
+    protected abstract boolean init() throws IOException;
 
-    protected void convertWorld(String var1) {
-        if (this.getWorldStorageSource().needsConversion(var1)) {
+    protected void convertWorld(String string) {
+        if (this.getWorldStorageSource().needsConversion(string)) {
             LOGGER.info("Converting map!");
             this.setLoadingStage("menu.convertingLevel");
-            this.getWorldStorageSource().convert(var1, new MinecraftServer__8448859(this));
+            this.getWorldStorageSource().convert(string, new ProgressListener() {
+                private long lastLogTime = MinecraftServer.getTimeMillis();
+
+                @Override
+                public void progressStartNoAbort(String string) {
+                }
+
+                @Environment(EnvType.CLIENT)
+                @Override
+                public void updateTitle(String string) {
+                }
+
+                @Override
+                public void progressStagePercentage(int i) {
+                    if (MinecraftServer.getTimeMillis() - this.lastLogTime >= 1000L) {
+                        this.lastLogTime = MinecraftServer.getTimeMillis();
+                        MinecraftServer.LOGGER.info("Converting... " + i + "%");
+                    }
+                }
+
+                @Override
+                public void progressStage(String string) {
+                }
+
+                @Environment(EnvType.CLIENT)
+                @Override
+                public void setDone() {
+                }
+            });
         }
     }
 
-    protected synchronized void setLoadingStage(String var1) {
-        this.loadingStage = var1;
+    protected synchronized void setLoadingStage(String string) {
+        this.loadingStage = string;
     }
 
-    protected void loadWorld(String var1, String var2, long var3, WorldGeneratorType var5, String var6) {
-        this.convertWorld(var1);
+    protected void loadWorld(String string, String string2, long l, WorldGeneratorType worldGeneratorType, String string3) {
+        this.convertWorld(string);
         this.setLoadingStage("menu.loadingLevel");
         this.worlds = new ServerWorld[3];
         this.worldTickTimes = new long[this.worlds.length][100];
-        WorldStorage var7 = this.worldStorageSource.get(var1, true);
-        this.findResourcePack(this.getWorldSaveName(), var7);
-        WorldData var9 = var7.loadData();
-        WorldSettings var8;
-        if (var9 == null) {
+        WorldStorage worldStorage = this.worldStorageSource.get(string, true);
+        this.findResourcePack(this.getWorldSaveName(), worldStorage);
+        WorldData worldData = worldStorage.loadData();
+        WorldSettings worldSettings;
+        if (worldData == null) {
             if (this.isDemo()) {
-                var8 = DemoServerWorld.SETTINGS;
+                worldSettings = DemoServerWorld.SETTINGS;
             } else {
-                var8 = new WorldSettings(var3, this.getDefaultGameMode(), this.shouldGenerateStructures(), this.isHardcore(), var5);
-                var8.setGeneratorOptions(var6);
+                worldSettings = new WorldSettings(l, this.getDefaultGameMode(), this.shouldGenerateStructures(), this.isHardcore(), worldGeneratorType);
+                worldSettings.setGeneratorOptions(string3);
                 if (this.bonusChestEnabled) {
-                    var8.enableBonusChest();
+                    worldSettings.enableBonusChest();
                 }
             }
 
-            var9 = new WorldData(var8, var2);
+            worldData = new WorldData(worldSettings, string2);
         } else {
-            var9.setName(var2);
-            var8 = new WorldSettings(var9);
+            worldData.setName(string2);
+            worldSettings = new WorldSettings(worldData);
         }
 
-        for (int var10 = 0; var10 < this.worlds.length; var10++) {
-            byte var11 = 0;
-            if (var10 == 1) {
-                var11 = -1;
+        for (int i = 0; i < this.worlds.length; i++) {
+            int j = 0;
+            if (i == 1) {
+                j = -1;
             }
 
-            if (var10 == 2) {
-                var11 = 1;
+            if (i == 2) {
+                j = 1;
             }
 
-            if (var10 == 0) {
+            if (i == 0) {
                 if (this.isDemo()) {
-                    this.worlds[var10] = (ServerWorld)new DemoServerWorld(this, var7, var9, var11, this.profiler).load();
+                    this.worlds[i] = (ServerWorld)new DemoServerWorld(this, worldStorage, worldData, j, this.profiler).load();
                 } else {
-                    this.worlds[var10] = (ServerWorld)new ServerWorld(this, var7, var9, var11, this.profiler).load();
+                    this.worlds[i] = (ServerWorld)new ServerWorld(this, worldStorage, worldData, j, this.profiler).load();
                 }
 
-                this.worlds[var10].init(var8);
+                this.worlds[i].init(worldSettings);
             } else {
-                this.worlds[var10] = (ServerWorld)new ReadOnlyServerWorld(this, var7, var11, this.worlds[0], this.profiler).load();
+                this.worlds[i] = (ServerWorld)new ReadOnlyServerWorld(this, worldStorage, j, this.worlds[0], this.profiler).load();
             }
 
-            this.worlds[var10].addEventListener(new ServerWorldEventListener(this, this.worlds[var10]));
+            this.worlds[i].addEventListener(new ServerWorldEventListener(this, this.worlds[i]));
             if (!this.isSingleplayer()) {
-                this.worlds[var10].getData().setDefaultGameMode(this.getDefaultGameMode());
+                this.worlds[i].getData().setDefaultGameMode(this.getDefaultGameMode());
             }
         }
 
@@ -257,44 +284,44 @@ public abstract class MinecraftServer implements CommandSource, Runnable, Blocka
     }
 
     protected void prepareWorlds() {
-        byte var1 = 16;
-        byte var2 = 4;
-        short var3 = 192;
-        short var4 = 625;
-        int var5 = 0;
+        int i = 16;
+        int j = 4;
+        int k = 192;
+        int l = 625;
+        int m = 0;
         this.setLoadingStage("menu.generatingTerrain");
-        byte var6 = 0;
-        LOGGER.info("Preparing start region for level " + var6);
-        ServerWorld var7 = this.worlds[var6];
-        BlockPos var8 = var7.getSpawnPoint();
-        long var9 = getTimeMillis();
+        int n = 0;
+        LOGGER.info("Preparing start region for level " + n);
+        ServerWorld serverWorld = this.worlds[n];
+        BlockPos blockPos = serverWorld.getSpawnPoint();
+        long o = getTimeMillis();
 
-        for (short var11 = -192; var11 <= 192 && this.isRunning(); var11 += 16) {
-            for (short var12 = -192; var12 <= 192 && this.isRunning(); var12 += 16) {
-                long var13 = getTimeMillis();
-                if (var13 - var9 > 1000L) {
-                    this.logProgress("Preparing spawn area", var5 * 100 / 625);
-                    var9 = var13;
+        for (int p = -192; p <= 192 && this.isRunning(); p += 16) {
+            for (int q = -192; q <= 192 && this.isRunning(); q += 16) {
+                long r = getTimeMillis();
+                if (r - o > 1000L) {
+                    this.logProgress("Preparing spawn area", m * 100 / 625);
+                    o = r;
                 }
 
-                var5++;
-                var7.chunkCache.loadChunk(var8.getX() + var11 >> 4, var8.getZ() + var12 >> 4);
+                m++;
+                serverWorld.chunkCache.loadChunk(blockPos.getX() + p >> 4, blockPos.getZ() + q >> 4);
             }
         }
 
         this.clearProgress();
     }
 
-    protected void findResourcePack(String var1, WorldStorage var2) {
-        File var3 = new File(var2.getDirectory(), "resources.zip");
-        if (var3.isFile()) {
-            this.setResourcePack("level://" + var1 + "/" + var3.getName(), "");
+    protected void findResourcePack(String string, WorldStorage worldStorage) {
+        File file = new File(worldStorage.getDirectory(), "resources.zip");
+        if (file.isFile()) {
+            this.setResourcePack("level://" + string + "/" + file.getName(), "");
         }
     }
 
     public abstract boolean shouldGenerateStructures();
 
-    public abstract WorldSettings__GameMode getDefaultGameMode();
+    public abstract WorldSettings.GameMode getDefaultGameMode();
 
     public abstract Difficulty getDefaultDifficulty();
 
@@ -304,10 +331,10 @@ public abstract class MinecraftServer implements CommandSource, Runnable, Blocka
 
     public abstract boolean broadcastRconToOps();
 
-    protected void logProgress(String var1, int var2) {
-        this.progressType = var1;
-        this.progress = var2;
-        LOGGER.info(var1 + ": " + var2 + "%");
+    protected void logProgress(String string, int i) {
+        this.progressType = string;
+        this.progress = i;
+        LOGGER.info(string + ": " + i + "%");
     }
 
     protected void clearProgress() {
@@ -315,18 +342,18 @@ public abstract class MinecraftServer implements CommandSource, Runnable, Blocka
         this.progress = 0;
     }
 
-    protected void saveWorlds(boolean var1) {
+    protected void saveWorlds(boolean bl) {
         if (!this.stopping) {
-            for (ServerWorld var5 : this.worlds) {
-                if (var5 != null) {
-                    if (!var1) {
-                        LOGGER.info("Saving chunks for level '" + var5.getData().getName() + "'/" + var5.dimension.getName());
+            for (ServerWorld serverWorld : this.worlds) {
+                if (serverWorld != null) {
+                    if (!bl) {
+                        LOGGER.info("Saving chunks for level '" + serverWorld.getData().getName() + "'/" + serverWorld.dimension.getName());
                     }
 
                     try {
-                        var5.save(true, null);
-                    } catch (SessionLockException var7) {
-                        LOGGER.warn(var7.getMessage());
+                        serverWorld.save(true, null);
+                    } catch (SessionLockException sessionLockException) {
+                        LOGGER.warn(sessionLockException.getMessage());
                     }
                 }
             }
@@ -350,9 +377,9 @@ public abstract class MinecraftServer implements CommandSource, Runnable, Blocka
                 LOGGER.info("Saving worlds");
                 this.saveWorlds(false);
 
-                for (int var1 = 0; var1 < this.worlds.length; var1++) {
-                    ServerWorld var2 = this.worlds[var1];
-                    var2.forceSave();
+                for (int i = 0; i < this.worlds.length; i++) {
+                    ServerWorld serverWorld = this.worlds[i];
+                    serverWorld.forceSave();
                 }
             }
 
@@ -372,8 +399,8 @@ public abstract class MinecraftServer implements CommandSource, Runnable, Blocka
     }
 
     @Environment(EnvType.SERVER)
-    public void setServerIp(String var1) {
-        this.serverIp = var1;
+    public void setServerIp(String string) {
+        this.serverIp = string;
     }
 
     public void stop() {
@@ -390,94 +417,92 @@ public abstract class MinecraftServer implements CommandSource, Runnable, Blocka
         try {
             if (this.init()) {
                 this.nextTickTime = getTimeMillis();
-                long var1 = 0L;
+                long l = 0L;
                 this.status.setDescription(new LiteralText(this.motd));
-                this.status.setVersion(new ServerStatus__Version("1.8.2-pre4", 47));
+                this.status.setVersion(new ServerStatus.Version("1.8.2-pre5", 47));
                 this.setStatus(this.status);
 
                 while (this.running) {
-                    long var49 = getTimeMillis();
-                    long var5 = var49 - this.nextTickTime;
-                    if (var5 > 2000L && this.nextTickTime - this.lastWarnTime >= 15000L) {
+                    long m = getTimeMillis();
+                    long n = m - this.nextTickTime;
+                    if (n > 2000L && this.nextTickTime - this.lastWarnTime >= 15000L) {
                         LOGGER.warn(
-                            "Can't keep up! Did the system time change, or is the server overloaded? Running {}ms behind, skipping {} tick(s)",
-                            var5,
-                            var5 / 50L
+                            "Can't keep up! Did the system time change, or is the server overloaded? Running {}ms behind, skipping {} tick(s)", n, n / 50L
                         );
-                        var5 = 2000L;
+                        n = 2000L;
                         this.lastWarnTime = this.nextTickTime;
                     }
 
-                    if (var5 < 0L) {
+                    if (n < 0L) {
                         LOGGER.warn("Time ran backwards! Did the system time change?");
-                        var5 = 0L;
+                        n = 0L;
                     }
 
-                    var1 += var5;
-                    this.nextTickTime = var49;
+                    l += n;
+                    this.nextTickTime = m;
                     if (this.worlds[0].canSkipNight()) {
                         this.tick();
-                        var1 = 0L;
+                        l = 0L;
                     } else {
-                        while (var1 > 50L) {
-                            var1 -= 50L;
+                        while (l > 50L) {
+                            l -= 50L;
                             this.tick();
                         }
                     }
 
-                    Thread.sleep(Math.max(1L, 50L - var1));
+                    Thread.sleep(Math.max(1L, 50L - l));
                     this.loading = true;
                 }
             } else {
                 this.onServerCrashed(null);
             }
-        } catch (Throwable var46) {
-            LOGGER.error("Encountered an unexpected exception", var46);
-            CrashReport var2 = null;
-            if (var46 instanceof CrashException) {
-                var2 = this.populateCrashReport(((CrashException)var46).getReport());
+        } catch (Throwable throwable2) {
+            LOGGER.error("Encountered an unexpected exception", throwable2);
+            CrashReport crashReport = null;
+            if (throwable2 instanceof CrashException) {
+                crashReport = this.populateCrashReport(((CrashException)throwable2).getReport());
             } else {
-                var2 = this.populateCrashReport(new CrashReport("Exception in server tick loop", var46));
+                crashReport = this.populateCrashReport(new CrashReport("Exception in server tick loop", throwable2));
             }
 
-            File var3 = new File(
+            File file = new File(
                 new File(this.getRunDir(), "crash-reports"), "crash-" + new SimpleDateFormat("yyyy-MM-dd_HH.mm.ss").format(new Date()) + "-server.txt"
             );
-            if (var2.writeToFile(var3)) {
-                LOGGER.error("This crash report has been saved to: " + var3.getAbsolutePath());
+            if (crashReport.writeToFile(file)) {
+                LOGGER.error("This crash report has been saved to: " + file.getAbsolutePath());
             } else {
                 LOGGER.error("We were unable to save this crash report to disk.");
             }
 
-            this.onServerCrashed(var2);
+            this.onServerCrashed(crashReport);
         } finally {
             try {
                 this.stopped = true;
                 this.shutdown();
-            } catch (Throwable var44) {
-                LOGGER.error("Exception stopping the server", var44);
+            } catch (Throwable throwable4) {
+                LOGGER.error("Exception stopping the server", throwable4);
             } finally {
                 this.exit();
             }
         }
     }
 
-    private void setStatus(ServerStatus var1) {
-        File var2 = this.getFile("server-icon.png");
-        if (var2.isFile()) {
-            ByteBuf var3 = Unpooled.buffer();
+    private void setStatus(ServerStatus serverStatus) {
+        File file = this.getFile("server-icon.png");
+        if (file.isFile()) {
+            ByteBuf byteBuf = Unpooled.buffer();
 
             try {
-                BufferedImage var4 = ImageIO.read(var2);
-                Validate.validState(var4.getWidth() == 64, "Must be 64 pixels wide");
-                Validate.validState(var4.getHeight() == 64, "Must be 64 pixels high");
-                ImageIO.write(var4, "PNG", new ByteBufOutputStream(var3));
-                ByteBuf var5 = Base64.encode(var3);
-                var1.setFavicon("data:image/png;base64," + var5.toString(Charsets.UTF_8));
-            } catch (Exception var9) {
-                LOGGER.error("Couldn't load server icon", var9);
+                BufferedImage bufferedImage = ImageIO.read(file);
+                Validate.validState(bufferedImage.getWidth() == 64, "Must be 64 pixels wide");
+                Validate.validState(bufferedImage.getHeight() == 64, "Must be 64 pixels high");
+                ImageIO.write(bufferedImage, "PNG", new ByteBufOutputStream(byteBuf));
+                ByteBuf byteBuf2 = Base64.encode(byteBuf);
+                serverStatus.setFavicon("data:image/png;base64," + byteBuf2.toString(Charsets.UTF_8));
+            } catch (Exception exception) {
+                LOGGER.error("Couldn't load server icon", exception);
             } finally {
-                var3.release();
+                byteBuf.release();
             }
         }
     }
@@ -486,14 +511,14 @@ public abstract class MinecraftServer implements CommandSource, Runnable, Blocka
         return new File(".");
     }
 
-    protected void onServerCrashed(CrashReport var1) {
+    protected void onServerCrashed(CrashReport crashReport) {
     }
 
     protected void exit() {
     }
 
     public void tick() {
-        long var1 = System.nanoTime();
+        long l = System.nanoTime();
         this.ticks++;
         if (this.profiling) {
             this.profiling = false;
@@ -503,18 +528,18 @@ public abstract class MinecraftServer implements CommandSource, Runnable, Blocka
 
         this.profiler.push("root");
         this.tickWorlds();
-        if (var1 - this.lastPlayerSampleUpdate >= 5000000000L) {
-            this.lastPlayerSampleUpdate = var1;
-            this.status.setPlayers(new ServerStatus__Players(this.getMaxPlayerCount(), this.getPlayerCount()));
-            GameProfile[] var3 = new GameProfile[Math.min(this.getPlayerCount(), 12)];
-            int var4 = MathHelper.nextInt(this.random, 0, this.getPlayerCount() - var3.length);
+        if (l - this.lastPlayerSampleUpdate >= 5000000000L) {
+            this.lastPlayerSampleUpdate = l;
+            this.status.setPlayers(new ServerStatus.Players(this.getMaxPlayerCount(), this.getPlayerCount()));
+            GameProfile[] gameProfiles = new GameProfile[Math.min(this.getPlayerCount(), 12)];
+            int i = MathHelper.nextInt(this.random, 0, this.getPlayerCount() - gameProfiles.length);
 
-            for (int var5 = 0; var5 < var3.length; var5++) {
-                var3[var5] = ((ServerPlayerEntity)this.playerManager.getAll().get(var4 + var5)).getGameProfile();
+            for (int j = 0; j < gameProfiles.length; j++) {
+                gameProfiles[j] = this.playerManager.getAll().get(i + j).getGameProfile();
             }
 
-            Collections.shuffle(Arrays.asList(var3));
-            this.status.getPlayers().set(var3);
+            Collections.shuffle(Arrays.asList(gameProfiles));
+            this.status.getPlayers().set(gameProfiles);
         }
 
         if (this.ticks % 900 == 0) {
@@ -525,7 +550,7 @@ public abstract class MinecraftServer implements CommandSource, Runnable, Blocka
         }
 
         this.profiler.push("tallying");
-        this.averageTickTimes[this.ticks % 100] = System.nanoTime() - var1;
+        this.averageTickTimes[this.ticks % 100] = System.nanoTime() - l;
         this.profiler.pop();
         this.profiler.push("snooper");
         if (!this.snooper.isInitialized() && this.ticks > 100) {
@@ -544,23 +569,23 @@ public abstract class MinecraftServer implements CommandSource, Runnable, Blocka
         this.profiler.push("jobs");
         synchronized (this.pendingEvents) {
             while (!this.pendingEvents.isEmpty()) {
-                Utils.run((FutureTask)this.pendingEvents.poll(), LOGGER);
+                Utils.run(this.pendingEvents.poll(), LOGGER);
             }
         }
 
         this.profiler.swap("levels");
 
-        for (int var10 = 0; var10 < this.worlds.length; var10++) {
-            long var2 = System.nanoTime();
-            if (var10 == 0 || this.isNetherAllowed()) {
-                ServerWorld var4 = this.worlds[var10];
-                this.profiler.push(var4.getData().getName());
+        for (int i = 0; i < this.worlds.length; i++) {
+            long l = System.nanoTime();
+            if (i == 0 || this.isNetherAllowed()) {
+                ServerWorld serverWorld = this.worlds[i];
+                this.profiler.push(serverWorld.getData().getName());
                 if (this.ticks % 20 == 0) {
                     this.profiler.push("timeSync");
                     this.playerManager
                         .sendPacket(
-                            new WorldTimeS2CPacket(var4.getTime(), var4.getTimeOfDay(), var4.getGameRules().getBoolean("doDaylightCycle")),
-                            var4.dimension.getId()
+                            new WorldTimeS2CPacket(serverWorld.getTime(), serverWorld.getTimeOfDay(), serverWorld.getGameRules().getBoolean("doDaylightCycle")),
+                            serverWorld.dimension.getId()
                         );
                     this.profiler.pop();
                 }
@@ -568,29 +593,29 @@ public abstract class MinecraftServer implements CommandSource, Runnable, Blocka
                 this.profiler.push("tick");
 
                 try {
-                    var4.tick();
-                } catch (Throwable var8) {
-                    CrashReport var6 = CrashReport.of(var8, "Exception ticking world");
-                    var4.populateCrashReport(var6);
-                    throw new CrashException(var6);
+                    serverWorld.tick();
+                } catch (Throwable throwable) {
+                    CrashReport crashReport = CrashReport.of(throwable, "Exception ticking world");
+                    serverWorld.populateCrashReport(crashReport);
+                    throw new CrashException(crashReport);
                 }
 
                 try {
-                    var4.tickEntities();
-                } catch (Throwable var7) {
-                    CrashReport var12 = CrashReport.of(var7, "Exception ticking world entities");
-                    var4.populateCrashReport(var12);
-                    throw new CrashException(var12);
+                    serverWorld.tickEntities();
+                } catch (Throwable throwable2) {
+                    CrashReport crashReport2 = CrashReport.of(throwable2, "Exception ticking world entities");
+                    serverWorld.populateCrashReport(crashReport2);
+                    throw new CrashException(crashReport2);
                 }
 
                 this.profiler.pop();
                 this.profiler.push("tracker");
-                var4.getEntityMap().tick();
+                serverWorld.getEntityMap().tick();
                 this.profiler.pop();
                 this.profiler.pop();
             }
 
-            this.worldTickTimes[var10][this.ticks % 100] = System.nanoTime() - var2;
+            this.worldTickTimes[i][this.ticks % 100] = System.nanoTime() - l;
         }
 
         this.profiler.swap("connection");
@@ -599,8 +624,8 @@ public abstract class MinecraftServer implements CommandSource, Runnable, Blocka
         this.playerManager.tick();
         this.profiler.swap("tickables");
 
-        for (int var11 = 0; var11 < this.tickables.size(); var11++) {
-            ((Tickable)this.tickables.get(var11)).tick();
+        for (int j = 0; j < this.tickables.size(); j++) {
+            this.tickables.get(j).tick();
         }
 
         this.profiler.pop();
@@ -611,8 +636,8 @@ public abstract class MinecraftServer implements CommandSource, Runnable, Blocka
     }
 
     @Environment(EnvType.SERVER)
-    public void addTickable(Tickable var1) {
-        this.tickables.add(var1);
+    public void addTickable(Tickable tickable) {
+        this.tickables.add(tickable);
     }
 
     public void start() {
@@ -621,101 +646,106 @@ public abstract class MinecraftServer implements CommandSource, Runnable, Blocka
     }
 
     @Environment(EnvType.SERVER)
-    public static void main(String[] var0) {
+    public static void main(String[] strings) {
         Bootstrap.init();
 
         try {
-            boolean var1 = true;
-            String var2 = null;
-            String var3 = ".";
-            String var4 = null;
-            boolean var5 = false;
-            boolean var6 = false;
-            int var7 = -1;
+            boolean bl = true;
+            String string = null;
+            String string2 = ".";
+            String string3 = null;
+            boolean bl2 = false;
+            boolean bl3 = false;
+            int i = -1;
 
-            for (int var8 = 0; var8 < var0.length; var8++) {
-                String var9 = var0[var8];
-                String var10 = var8 == var0.length - 1 ? null : var0[var8 + 1];
-                boolean var11 = false;
-                if (var9.equals("nogui") || var9.equals("--nogui")) {
-                    var1 = false;
-                } else if (var9.equals("--port") && var10 != null) {
-                    var11 = true;
+            for (int j = 0; j < strings.length; j++) {
+                String string4 = strings[j];
+                String string5 = j == strings.length - 1 ? null : strings[j + 1];
+                boolean bl4 = false;
+                if (string4.equals("nogui") || string4.equals("--nogui")) {
+                    bl = false;
+                } else if (string4.equals("--port") && string5 != null) {
+                    bl4 = true;
 
                     try {
-                        var7 = Integer.parseInt(var10);
+                        i = Integer.parseInt(string5);
                     } catch (NumberFormatException var13) {
                     }
-                } else if (var9.equals("--singleplayer") && var10 != null) {
-                    var11 = true;
-                    var2 = var10;
-                } else if (var9.equals("--universe") && var10 != null) {
-                    var11 = true;
-                    var3 = var10;
-                } else if (var9.equals("--world") && var10 != null) {
-                    var11 = true;
-                    var4 = var10;
-                } else if (var9.equals("--demo")) {
-                    var5 = true;
-                } else if (var9.equals("--bonusChest")) {
-                    var6 = true;
+                } else if (string4.equals("--singleplayer") && string5 != null) {
+                    bl4 = true;
+                    string = string5;
+                } else if (string4.equals("--universe") && string5 != null) {
+                    bl4 = true;
+                    string2 = string5;
+                } else if (string4.equals("--world") && string5 != null) {
+                    bl4 = true;
+                    string3 = string5;
+                } else if (string4.equals("--demo")) {
+                    bl2 = true;
+                } else if (string4.equals("--bonusChest")) {
+                    bl3 = true;
                 }
 
-                if (var11) {
-                    var8++;
+                if (bl4) {
+                    j++;
                 }
             }
 
-            DedicatedServer var15 = new DedicatedServer(new File(var3));
-            if (var2 != null) {
-                var15.setUsername(var2);
+            final DedicatedServer dedicatedServer = new DedicatedServer(new File(string2));
+            if (string != null) {
+                dedicatedServer.setUsername(string);
             }
 
-            if (var4 != null) {
-                var15.setWorldSaveName(var4);
+            if (string3 != null) {
+                dedicatedServer.setWorldSaveName(string3);
             }
 
-            if (var7 >= 0) {
-                var15.setServerPort(var7);
+            if (i >= 0) {
+                dedicatedServer.setServerPort(i);
             }
 
-            if (var5) {
-                var15.setDemo(true);
+            if (bl2) {
+                dedicatedServer.setDemo(true);
             }
 
-            if (var6) {
-                var15.enableBonusChest(true);
+            if (bl3) {
+                dedicatedServer.enableBonusChest(true);
             }
 
-            if (var1 && !GraphicsEnvironment.isHeadless()) {
-                var15.createGui();
+            if (bl && !GraphicsEnvironment.isHeadless()) {
+                dedicatedServer.createGui();
             }
 
-            var15.start();
-            Runtime.getRuntime().addShutdownHook(new MinecraftServer__2875522("Server Shutdown Thread", var15));
-        } catch (Exception var14) {
-            LOGGER.fatal("Failed to start the minecraft server", var14);
+            dedicatedServer.start();
+            Runtime.getRuntime().addShutdownHook(new Thread("Server Shutdown Thread") {
+                @Override
+                public void run() {
+                    dedicatedServer.shutdown();
+                }
+            });
+        } catch (Exception exception) {
+            LOGGER.fatal("Failed to start the minecraft server", exception);
         }
     }
 
-    public File getFile(String var1) {
-        return new File(this.getRunDir(), var1);
+    public File getFile(String string) {
+        return new File(this.getRunDir(), string);
     }
 
     @Environment(EnvType.SERVER)
-    public void info(String var1) {
-        LOGGER.info(var1);
+    public void info(String string) {
+        LOGGER.info(string);
     }
 
-    public void warn(String var1) {
-        LOGGER.warn(var1);
+    public void warn(String string) {
+        LOGGER.warn(string);
     }
 
-    public ServerWorld getWorld(int var1) {
-        if (var1 == -1) {
+    public ServerWorld getWorld(int i) {
+        if (i == -1) {
             return this.worlds[1];
         } else {
-            return var1 == 1 ? this.worlds[2] : this.worlds[0];
+            return i == 1 ? this.worlds[2] : this.worlds[0];
         }
     }
 
@@ -725,7 +755,7 @@ public abstract class MinecraftServer implements CommandSource, Runnable, Blocka
     }
 
     public String getGameVersion() {
-        return "1.8.2-pre4";
+        return "1.8.2-pre5";
     }
 
     @Environment(EnvType.SERVER)
@@ -760,14 +790,14 @@ public abstract class MinecraftServer implements CommandSource, Runnable, Blocka
     }
 
     @Environment(EnvType.SERVER)
-    public void error(String var1) {
-        LOGGER.error(var1);
+    public void error(String string) {
+        LOGGER.error(string);
     }
 
     @Environment(EnvType.SERVER)
-    public void log(String var1) {
+    public void log(String string) {
         if (this.isDebuggingEnabled()) {
-            LOGGER.info(var1);
+            LOGGER.info(string);
         }
     }
 
@@ -775,43 +805,59 @@ public abstract class MinecraftServer implements CommandSource, Runnable, Blocka
         return "vanilla";
     }
 
-    public CrashReport populateCrashReport(CrashReport var1) {
-        var1.getSystemDetails().add("Profiler Position", new MinecraftServer__0780899(this));
+    public CrashReport populateCrashReport(CrashReport crashReport) {
+        crashReport.getSystemDetails().add("Profiler Position", new Callable<String>() {
+            public String call() throws Exception {
+                return MinecraftServer.this.profiler.profiling ? MinecraftServer.this.profiler.getCurrentLocation() : "N/A (disabled)";
+            }
+        });
         if (this.playerManager != null) {
-            var1.getSystemDetails().add("Player Count", new MinecraftServer__6199829(this));
+            crashReport.getSystemDetails()
+                .add(
+                    "Player Count",
+                    new Callable<String>() {
+                        public String call() {
+                            return MinecraftServer.this.playerManager.getCount()
+                                + " / "
+                                + MinecraftServer.this.playerManager.getMaxCount()
+                                + "; "
+                                + MinecraftServer.this.playerManager.getAll();
+                        }
+                    }
+                );
         }
 
-        return var1;
+        return crashReport;
     }
 
-    public List getCommandSuggestions(CommandSource var1, String var2, BlockPos var3) {
-        ArrayList var4 = Lists.newArrayList();
-        if (var2.startsWith("/")) {
-            var2 = var2.substring(1);
-            boolean var12 = !var2.contains(" ");
-            List var13 = this.commandHandler.getSuggestions(var1, var2, var3);
-            if (var13 != null) {
-                for (String var15 : var13) {
-                    if (var12) {
-                        var4.add("/" + var15);
+    public List<String> getCommandSuggestions(CommandSource commandSource, String string, BlockPos blockPos) {
+        List<String> list = Lists.newArrayList();
+        if (string.startsWith("/")) {
+            string = string.substring(1);
+            boolean bl = !string.contains(" ");
+            List<String> list2 = this.commandHandler.getSuggestions(commandSource, string, blockPos);
+            if (list2 != null) {
+                for (String string2 : list2) {
+                    if (bl) {
+                        list.add("/" + string2);
                     } else {
-                        var4.add(var15);
+                        list.add(string2);
                     }
                 }
             }
 
-            return var4;
+            return list;
         } else {
-            String[] var5 = var2.split(" ", -1);
-            String var6 = var5[var5.length - 1];
+            String[] strings = string.split(" ", -1);
+            String string3 = strings[strings.length - 1];
 
-            for (String var10 : this.playerManager.getNames()) {
-                if (AbstractCommand.doesStringStartWith(var6, var10)) {
-                    var4.add(var10);
+            for (String string4 : this.playerManager.getNames()) {
+                if (AbstractCommand.doesStringStartWith(string3, string4)) {
+                    list.add(string4);
                 }
             }
 
-            return var4;
+            return list;
         }
     }
 
@@ -829,12 +875,12 @@ public abstract class MinecraftServer implements CommandSource, Runnable, Blocka
     }
 
     @Override
-    public void sendMessage(Text var1) {
-        LOGGER.info(var1.getString());
+    public void sendMessage(Text text) {
+        LOGGER.info(text.getString());
     }
 
     @Override
-    public boolean canUseCommand(int var1, String var2) {
+    public boolean canUseCommand(int i, String string) {
         return true;
     }
 
@@ -852,16 +898,16 @@ public abstract class MinecraftServer implements CommandSource, Runnable, Blocka
     }
 
     @Environment(EnvType.SERVER)
-    public void setServerPort(int var1) {
-        this.serverPort = var1;
+    public void setServerPort(int i) {
+        this.serverPort = i;
     }
 
     public String getUsername() {
         return this.username;
     }
 
-    public void setUsername(String var1) {
-        this.username = var1;
+    public void setUsername(String string) {
+        this.username = string;
     }
 
     public boolean isSingleplayer() {
@@ -872,13 +918,13 @@ public abstract class MinecraftServer implements CommandSource, Runnable, Blocka
         return this.worldSaveName;
     }
 
-    public void setWorldSaveName(String var1) {
-        this.worldSaveName = var1;
+    public void setWorldSaveName(String string) {
+        this.worldSaveName = string;
     }
 
     @Environment(EnvType.CLIENT)
-    public void setWorldName(String var1) {
-        this.worldName = var1;
+    public void setWorldName(String string) {
+        this.worldName = string;
     }
 
     @Environment(EnvType.CLIENT)
@@ -886,23 +932,23 @@ public abstract class MinecraftServer implements CommandSource, Runnable, Blocka
         return this.worldName;
     }
 
-    public void setKeyPair(KeyPair var1) {
-        this.keyPair = var1;
+    public void setKeyPair(KeyPair keyPair) {
+        this.keyPair = keyPair;
     }
 
-    public void setDifficulty(Difficulty var1) {
-        for (int var2 = 0; var2 < this.worlds.length; var2++) {
-            ServerWorld var3 = this.worlds[var2];
-            if (var3 != null) {
-                if (var3.getData().isHardcore()) {
-                    var3.getData().setDifficulty(Difficulty.HARD);
-                    var3.setAllowedMobSpawns(true, true);
+    public void setDifficulty(Difficulty difficulty) {
+        for (int i = 0; i < this.worlds.length; i++) {
+            World world = this.worlds[i];
+            if (world != null) {
+                if (world.getData().isHardcore()) {
+                    world.getData().setDifficulty(Difficulty.HARD);
+                    world.setAllowedMobSpawns(true, true);
                 } else if (this.isSingleplayer()) {
-                    var3.getData().setDifficulty(var1);
-                    var3.setAllowedMobSpawns(var3.getDifficulty() != Difficulty.PEACEFUL, true);
+                    world.getData().setDifficulty(difficulty);
+                    world.setAllowedMobSpawns(world.getDifficulty() != Difficulty.PEACEFUL, true);
                 } else {
-                    var3.getData().setDifficulty(var1);
-                    var3.setAllowedMobSpawns(this.isMonsterSpawningEnabled(), this.spawnAnimals);
+                    world.getData().setDifficulty(difficulty);
+                    world.setAllowedMobSpawns(this.isMonsterSpawningEnabled(), this.spawnAnimals);
                 }
             }
         }
@@ -916,12 +962,12 @@ public abstract class MinecraftServer implements CommandSource, Runnable, Blocka
         return this.demo;
     }
 
-    public void setDemo(boolean var1) {
-        this.demo = var1;
+    public void setDemo(boolean bl) {
+        this.demo = bl;
     }
 
-    public void enableBonusChest(boolean var1) {
-        this.bonusChestEnabled = var1;
+    public void enableBonusChest(boolean bl) {
+        this.bonusChestEnabled = bl;
     }
 
     public WorldStorageSource getWorldStorageSource() {
@@ -932,10 +978,10 @@ public abstract class MinecraftServer implements CommandSource, Runnable, Blocka
         this.stopping = true;
         this.getWorldStorageSource().flush();
 
-        for (int var1 = 0; var1 < this.worlds.length; var1++) {
-            ServerWorld var2 = this.worlds[var1];
-            if (var2 != null) {
-                var2.forceSave();
+        for (int i = 0; i < this.worlds.length; i++) {
+            ServerWorld serverWorld = this.worlds[i];
+            if (serverWorld != null) {
+                serverWorld.forceSave();
             }
         }
 
@@ -951,53 +997,53 @@ public abstract class MinecraftServer implements CommandSource, Runnable, Blocka
         return this.resourcePackHash;
     }
 
-    public void setResourcePack(String var1, String var2) {
-        this.resourcePackUrl = var1;
-        this.resourcePackHash = var2;
+    public void setResourcePack(String string, String string2) {
+        this.resourcePackUrl = string;
+        this.resourcePackHash = string2;
     }
 
     @Override
-    public void populateSnooper(Snooper var1) {
-        var1.putDynamic("whitelist_enabled", false);
-        var1.putDynamic("whitelist_count", 0);
+    public void populateSnooper(Snooper snooper) {
+        snooper.putDynamic("whitelist_enabled", false);
+        snooper.putDynamic("whitelist_count", 0);
         if (this.playerManager != null) {
-            var1.putDynamic("players_current", this.getPlayerCount());
-            var1.putDynamic("players_max", this.getMaxPlayerCount());
-            var1.putDynamic("players_seen", this.playerManager.getSavedIds().length);
+            snooper.putDynamic("players_current", this.getPlayerCount());
+            snooper.putDynamic("players_max", this.getMaxPlayerCount());
+            snooper.putDynamic("players_seen", this.playerManager.getSavedIds().length);
         }
 
-        var1.putDynamic("uses_auth", this.onlineMode);
-        var1.putDynamic("gui_state", this.hasGui() ? "enabled" : "disabled");
-        var1.putDynamic("run_time", (getTimeMillis() - var1.getInitTime()) / 60L * 1000L);
-        var1.putDynamic("avg_tick_ms", (int)(MathHelper.average(this.averageTickTimes) * 1.0E-6));
-        int var2 = 0;
+        snooper.putDynamic("uses_auth", this.onlineMode);
+        snooper.putDynamic("gui_state", this.hasGui() ? "enabled" : "disabled");
+        snooper.putDynamic("run_time", (getTimeMillis() - snooper.getInitTime()) / 60L * 1000L);
+        snooper.putDynamic("avg_tick_ms", (int)(MathHelper.average(this.averageTickTimes) * 1.0E-6));
+        int i = 0;
         if (this.worlds != null) {
-            for (int var3 = 0; var3 < this.worlds.length; var3++) {
-                if (this.worlds[var3] != null) {
-                    ServerWorld var4 = this.worlds[var3];
-                    WorldData var5 = var4.getData();
-                    var1.putDynamic("world[" + var2 + "][dimension]", var4.dimension.getId());
-                    var1.putDynamic("world[" + var2 + "][mode]", var5.getDefaultGamemode());
-                    var1.putDynamic("world[" + var2 + "][difficulty]", var4.getDifficulty());
-                    var1.putDynamic("world[" + var2 + "][hardcore]", var5.isHardcore());
-                    var1.putDynamic("world[" + var2 + "][generator_name]", var5.getGeneratorType().getKey());
-                    var1.putDynamic("world[" + var2 + "][generator_version]", var5.getGeneratorType().getVersion());
-                    var1.putDynamic("world[" + var2 + "][height]", this.worldHeight);
-                    var1.putDynamic("world[" + var2 + "][chunks_loaded]", var4.getChunkSource().size());
-                    var2++;
+            for (int j = 0; j < this.worlds.length; j++) {
+                if (this.worlds[j] != null) {
+                    ServerWorld serverWorld = this.worlds[j];
+                    WorldData worldData = serverWorld.getData();
+                    snooper.putDynamic("world[" + i + "][dimension]", serverWorld.dimension.getId());
+                    snooper.putDynamic("world[" + i + "][mode]", worldData.getDefaultGamemode());
+                    snooper.putDynamic("world[" + i + "][difficulty]", serverWorld.getDifficulty());
+                    snooper.putDynamic("world[" + i + "][hardcore]", worldData.isHardcore());
+                    snooper.putDynamic("world[" + i + "][generator_name]", worldData.getGeneratorType().getKey());
+                    snooper.putDynamic("world[" + i + "][generator_version]", worldData.getGeneratorType().getVersion());
+                    snooper.putDynamic("world[" + i + "][height]", this.worldHeight);
+                    snooper.putDynamic("world[" + i + "][chunks_loaded]", serverWorld.getChunkSource().size());
+                    i++;
                 }
             }
         }
 
-        var1.putDynamic("worlds", var2);
+        snooper.putDynamic("worlds", i);
     }
 
     @Override
-    public void initSnooper(Snooper var1) {
-        var1.putFixed("singleplayer", this.isSingleplayer());
-        var1.putFixed("server_brand", this.getServerModName());
-        var1.putFixed("gui_supported", GraphicsEnvironment.isHeadless() ? "headless" : "supported");
-        var1.putFixed("dedicated", this.isDedicated());
+    public void initSnooper(Snooper snooper) {
+        snooper.putFixed("singleplayer", this.isSingleplayer());
+        snooper.putFixed("server_brand", this.getServerModName());
+        snooper.putFixed("gui_supported", GraphicsEnvironment.isHeadless() ? "headless" : "supported");
+        snooper.putFixed("dedicated", this.isDedicated());
     }
 
     @Override
@@ -1011,16 +1057,16 @@ public abstract class MinecraftServer implements CommandSource, Runnable, Blocka
         return this.onlineMode;
     }
 
-    public void setOnlineMode(boolean var1) {
-        this.onlineMode = var1;
+    public void setOnlineMode(boolean bl) {
+        this.onlineMode = bl;
     }
 
     public boolean shouldSpawnAnimals() {
         return this.spawnAnimals;
     }
 
-    public void setSpawnAnimals(boolean var1) {
-        this.spawnAnimals = var1;
+    public void setSpawnAnimals(boolean bl) {
+        this.spawnAnimals = bl;
     }
 
     public boolean shouldSpawnNpcs() {
@@ -1029,24 +1075,24 @@ public abstract class MinecraftServer implements CommandSource, Runnable, Blocka
 
     public abstract boolean useNativeTransport();
 
-    public void setSpawnNpcs(boolean var1) {
-        this.spawnNpcs = var1;
+    public void setSpawnNpcs(boolean bl) {
+        this.spawnNpcs = bl;
     }
 
     public boolean isPvpEnabled() {
         return this.pvpEnabled;
     }
 
-    public void setPvpEnabled(boolean var1) {
-        this.pvpEnabled = var1;
+    public void setPvpEnabled(boolean bl) {
+        this.pvpEnabled = bl;
     }
 
     public boolean isFlightEnabled() {
         return this.flightEnabled;
     }
 
-    public void setFlightEnabled(boolean var1) {
-        this.flightEnabled = var1;
+    public void setFlightEnabled(boolean bl) {
+        this.flightEnabled = bl;
     }
 
     public abstract boolean areCommandBlocksEnabled();
@@ -1055,16 +1101,16 @@ public abstract class MinecraftServer implements CommandSource, Runnable, Blocka
         return this.motd;
     }
 
-    public void setMotd(String var1) {
-        this.motd = var1;
+    public void setMotd(String string) {
+        this.motd = string;
     }
 
     public int getWorldHeight() {
         return this.worldHeight;
     }
 
-    public void setWorldHeight(int var1) {
-        this.worldHeight = var1;
+    public void setWorldHeight(int i) {
+        this.worldHeight = i;
     }
 
     public boolean hasStopped() {
@@ -1075,13 +1121,13 @@ public abstract class MinecraftServer implements CommandSource, Runnable, Blocka
         return this.playerManager;
     }
 
-    public void setPlayerManager(PlayerManager var1) {
-        this.playerManager = var1;
+    public void setPlayerManager(PlayerManager playerManager) {
+        this.playerManager = playerManager;
     }
 
-    public void setDefaultGameMode(WorldSettings__GameMode var1) {
-        for (int var2 = 0; var2 < this.worlds.length; var2++) {
-            getInstance().worlds[var2].getData().setDefaultGameMode(var1);
+    public void setDefaultGameMode(WorldSettings.GameMode gameMode) {
+        for (int i = 0; i < this.worlds.length; i++) {
+            getInstance().worlds[i].getData().setDefaultGameMode(gameMode);
         }
     }
 
@@ -1098,7 +1144,7 @@ public abstract class MinecraftServer implements CommandSource, Runnable, Blocka
         return false;
     }
 
-    public abstract String publish(WorldSettings__GameMode worldSettings__GameMode, boolean bl);
+    public abstract String publish(WorldSettings.GameMode gameMode, boolean bl);
 
     public int getTicks() {
         return this.ticks;
@@ -1137,13 +1183,13 @@ public abstract class MinecraftServer implements CommandSource, Runnable, Blocka
         return 16;
     }
 
-    public boolean isSpawnProtected(World var1, BlockPos var2, PlayerEntity var3) {
+    public boolean isSpawnProtected(World world, BlockPos blockPos, PlayerEntity playerEntity) {
         return false;
     }
 
     @Environment(EnvType.SERVER)
-    public void setForceGameMode(boolean var1) {
-        this.forceGameMode = var1;
+    public void setForceGameMode(boolean bl) {
+        this.forceGameMode = bl;
     }
 
     public boolean shouldForceGameMode() {
@@ -1162,8 +1208,8 @@ public abstract class MinecraftServer implements CommandSource, Runnable, Blocka
         return this.playerIdleTimeout;
     }
 
-    public void setPlayerIdleTimeout(int var1) {
-        this.playerIdleTimeout = var1;
+    public void setPlayerIdleTimeout(int i) {
+        this.playerIdleTimeout = i;
     }
 
     @Override
@@ -1195,12 +1241,12 @@ public abstract class MinecraftServer implements CommandSource, Runnable, Blocka
         this.lastPlayerSampleUpdate = 0L;
     }
 
-    public Entity getEntity(UUID var1) {
-        for (ServerWorld var5 : this.worlds) {
-            if (var5 != null) {
-                Entity var6 = var5.getEntity(var1);
-                if (var6 != null) {
-                    return var6;
+    public Entity getEntity(UUID uUID) {
+        for (ServerWorld serverWorld : this.worlds) {
+            if (serverWorld != null) {
+                Entity entity = serverWorld.getEntity(uUID);
+                if (entity != null) {
+                    return entity;
                 }
             }
         }
@@ -1214,34 +1260,34 @@ public abstract class MinecraftServer implements CommandSource, Runnable, Blocka
     }
 
     @Override
-    public void addResult(CommandResults__Type var1, int var2) {
+    public void addResult(CommandResults.Type type, int i) {
     }
 
     public int getMaxWorldSize() {
         return 29999984;
     }
 
-    public ListenableFuture execute(Callable var1) {
-        Validate.notNull(var1);
+    public <V> ListenableFuture<V> execute(Callable<V> callable) {
+        Validate.notNull(callable);
         if (!this.isOnSameThread() && !this.hasStopped()) {
-            ListenableFutureTask var2 = ListenableFutureTask.create(var1);
+            ListenableFutureTask<V> listenableFutureTask = ListenableFutureTask.create(callable);
             synchronized (this.pendingEvents) {
-                this.pendingEvents.add(var2);
-                return var2;
+                this.pendingEvents.add(listenableFutureTask);
+                return listenableFutureTask;
             }
         } else {
             try {
-                return Futures.immediateFuture(var1.call());
-            } catch (Exception var6) {
-                return Futures.immediateFailedCheckedFuture(var6);
+                return Futures.immediateFuture(callable.call());
+            } catch (Exception exception) {
+                return Futures.immediateFailedCheckedFuture(exception);
             }
         }
     }
 
     @Override
-    public ListenableFuture execute(Runnable var1) {
-        Validate.notNull(var1);
-        return this.execute(Executors.callable(var1));
+    public ListenableFuture<Object> execute(Runnable runnable) {
+        Validate.notNull(runnable);
+        return this.execute(Executors.callable(runnable));
     }
 
     @Override

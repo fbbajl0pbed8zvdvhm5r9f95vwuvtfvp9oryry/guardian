@@ -7,6 +7,7 @@ import net.minecraft.client.render.model.entity.GuardianModel;
 import net.minecraft.client.render.platform.GLX;
 import net.minecraft.client.render.platform.GlStateManager;
 import net.minecraft.client.render.vertex.BufferBuilder;
+import net.minecraft.client.render.vertex.DefaultVertexFormat;
 import net.minecraft.client.render.vertex.Tesselator;
 import net.minecraft.entity.living.LivingEntity;
 import net.minecraft.entity.living.mob.monster.GuardianEntity;
@@ -16,27 +17,27 @@ import net.minecraft.util.math.Vec3d;
 import org.lwjgl.opengl.GL11;
 
 @Environment(EnvType.CLIENT)
-public class GuardianRenderer extends MobRenderer {
+public class GuardianRenderer extends MobRenderer<GuardianEntity> {
     private static final Identifier GUARDIAN_LOCATION = new Identifier("textures/entity/guardian.png");
     private static final Identifier ELDER_GUARDIAN_TEXTURE = new Identifier("textures/entity/guardian_elder.png");
     private static final Identifier GUARDIAN_BEAM_LOCATION = new Identifier("textures/entity/guardian_beam.png");
     int version = ((GuardianModel)this.model).getVersion();
 
-    public GuardianRenderer(EntityRenderDispatcher var1) {
-        super(var1, new GuardianModel(), 0.5F);
+    public GuardianRenderer(EntityRenderDispatcher entityRenderDispatcher) {
+        super(entityRenderDispatcher, new GuardianModel(), 0.5F);
     }
 
-    public boolean shouldRender(GuardianEntity var1, Culler var2, double var3, double var5, double var7) {
-        if (super.shouldRender(var1, var2, var3, var5, var7)) {
+    public boolean shouldRender(GuardianEntity guardianEntity, Culler culler, double d, double e, double f) {
+        if (super.shouldRender(guardianEntity, culler, d, e, f)) {
             return true;
         }
 
-        if (var1.hasBeamTarget()) {
-            LivingEntity var9 = var1.getLaserTarget();
-            if (var9 != null) {
-                Vec3d var10 = this.getLerpedPos(var9, var9.height * 0.5, 1.0F);
-                Vec3d var11 = this.getLerpedPos(var1, var1.getEyeHeight(), 1.0F);
-                if (var2.isVisible(Box.of(var11.x, var11.y, var11.z, var10.x, var10.y, var10.z))) {
+        if (guardianEntity.hasBeamTarget()) {
+            LivingEntity livingEntity = guardianEntity.getLaserTarget();
+            if (livingEntity != null) {
+                Vec3d vec3d = this.getLerpedPos(livingEntity, livingEntity.height * 0.5, 1.0F);
+                Vec3d vec3d2 = this.getLerpedPos(guardianEntity, guardianEntity.getEyeHeight(), 1.0F);
+                if (culler.isVisible(Box.of(vec3d2.x, vec3d2.y, vec3d2.z, vec3d.x, vec3d.y, vec3d.z))) {
                     return true;
                 }
             }
@@ -45,25 +46,25 @@ public class GuardianRenderer extends MobRenderer {
         return false;
     }
 
-    private Vec3d getLerpedPos(LivingEntity var1, double var2, float var4) {
-        double var5 = var1.prevX + (var1.x - var1.prevX) * var4;
-        double var7 = var2 + var1.prevY + (var1.y - var1.prevY) * var4;
-        double var9 = var1.prevZ + (var1.z - var1.prevZ) * var4;
-        return new Vec3d(var5, var7, var9);
+    private Vec3d getLerpedPos(LivingEntity livingEntity, double d, float f) {
+        double e = livingEntity.prevX + (livingEntity.x - livingEntity.prevX) * f;
+        double g = d + livingEntity.prevY + (livingEntity.y - livingEntity.prevY) * f;
+        double h = livingEntity.prevZ + (livingEntity.z - livingEntity.prevZ) * f;
+        return new Vec3d(e, g, h);
     }
 
-    public void render(GuardianEntity var1, double var2, double var4, double var6, float var8, float var9) {
+    public void render(GuardianEntity guardianEntity, double d, double e, double f, float g, float h) {
         if (this.version != ((GuardianModel)this.model).getVersion()) {
             this.model = new GuardianModel();
             this.version = ((GuardianModel)this.model).getVersion();
         }
 
-        super.render(var1, var2, var4, var6, var8, var9);
-        LivingEntity var10 = var1.getLaserTarget();
-        if (var10 != null) {
-            float var11 = var1.getBeamProgress(var9);
-            Tesselator var12 = Tesselator.getInstance();
-            BufferBuilder var13 = var12.getBuffer();
+        super.render(guardianEntity, d, e, f, g, h);
+        LivingEntity livingEntity = guardianEntity.getLaserTarget();
+        if (livingEntity != null) {
+            float i = guardianEntity.getBeamProgress(h);
+            Tesselator tesselator = Tesselator.getInstance();
+            BufferBuilder bufferBuilder = tesselator.getBuffer();
             this.bindTexture(GUARDIAN_BEAM_LOCATION);
             GL11.glTexParameterf(3553, 10242, 10497.0F);
             GL11.glTexParameterf(3553, 10243, 10497.0F);
@@ -71,81 +72,83 @@ public class GuardianRenderer extends MobRenderer {
             GlStateManager.disableCull();
             GlStateManager.disableBlend();
             GlStateManager.depthMask(true);
-            float var14 = 240.0F;
-            GLX.multiTexCoord2f(GLX.GL_TEXTURE1, var14, var14);
+            float j = 240.0F;
+            GLX.multiTexCoord2f(GLX.GL_TEXTURE1, j, j);
             GlStateManager.blendFuncSeparate(770, 1, 1, 0);
-            float var15 = (float)var1.world.getTime() + var9;
-            float var16 = var15 * 0.5F % 1.0F;
-            float var17 = var1.getEyeHeight();
+            float k = (float)guardianEntity.world.getTime() + h;
+            float l = k * 0.5F % 1.0F;
+            float m = guardianEntity.getEyeHeight();
             GlStateManager.pushMatrix();
-            GlStateManager.translatef((float)var2, (float)var4 + var17, (float)var6);
-            Vec3d var18 = this.getLerpedPos(var10, var10.height * 0.5, var9);
-            Vec3d var19 = this.getLerpedPos(var1, var17, var9);
-            Vec3d var20 = var18.subtract(var19);
-            double var21 = var20.length() + 1.0;
-            var20 = var20.normalize();
-            float var23 = (float)Math.acos(var20.y);
-            float var24 = (float)Math.atan2(var20.z, var20.x);
-            GlStateManager.rotatef(((float) (Math.PI / 2) + -var24) * (180.0F / (float)Math.PI), 0.0F, 1.0F, 0.0F);
-            GlStateManager.rotatef(var23 * (180.0F / (float)Math.PI), 1.0F, 0.0F, 0.0F);
-            byte var25 = 1;
-            double var26 = var15 * 0.05 * (1.0 - (var25 & 1) * 2.5);
-            var13.begin();
-            float var28 = var11 * var11;
-            var13.color(64 + (int)(var28 * 240.0F), 32 + (int)(var28 * 192.0F), 128 - (int)(var28 * 64.0F), 255);
-            double var29 = var25 * 0.2;
-            double var31 = var29 * 1.41;
-            double var33 = 0.0 + Math.cos(var26 + (Math.PI * 3.0 / 4.0)) * var31;
-            double var35 = 0.0 + Math.sin(var26 + (Math.PI * 3.0 / 4.0)) * var31;
-            double var37 = 0.0 + Math.cos(var26 + (Math.PI / 4)) * var31;
-            double var39 = 0.0 + Math.sin(var26 + (Math.PI / 4)) * var31;
-            double var41 = 0.0 + Math.cos(var26 + (Math.PI * 5.0 / 4.0)) * var31;
-            double var43 = 0.0 + Math.sin(var26 + (Math.PI * 5.0 / 4.0)) * var31;
-            double var45 = 0.0 + Math.cos(var26 + (Math.PI * 7.0 / 4.0)) * var31;
-            double var47 = 0.0 + Math.sin(var26 + (Math.PI * 7.0 / 4.0)) * var31;
-            double var49 = 0.0 + Math.cos(var26 + Math.PI) * var29;
-            double var51 = 0.0 + Math.sin(var26 + Math.PI) * var29;
-            double var53 = 0.0 + Math.cos(var26 + 0.0) * var29;
-            double var55 = 0.0 + Math.sin(var26 + 0.0) * var29;
-            double var57 = 0.0 + Math.cos(var26 + (Math.PI / 2)) * var29;
-            double var59 = 0.0 + Math.sin(var26 + (Math.PI / 2)) * var29;
-            double var61 = 0.0 + Math.cos(var26 + (Math.PI * 3.0 / 2.0)) * var29;
-            double var63 = 0.0 + Math.sin(var26 + (Math.PI * 3.0 / 2.0)) * var29;
-            double var65 = var21;
-            double var67 = 0.0;
-            double var69 = 0.4999;
-            double var71 = -1.0F + var16;
-            double var73 = var21 * (0.5 / var29) + var71;
-            var13.vertex(var49, var65, var51, var69, var73);
-            var13.vertex(var49, 0.0, var51, var69, var71);
-            var13.vertex(var53, 0.0, var55, var67, var71);
-            var13.vertex(var53, var65, var55, var67, var73);
-            var13.vertex(var57, var65, var59, var69, var73);
-            var13.vertex(var57, 0.0, var59, var69, var71);
-            var13.vertex(var61, 0.0, var63, var67, var71);
-            var13.vertex(var61, var65, var63, var67, var73);
-            double var75 = 0.0;
-            if (var1.ticks % 2 == 0) {
-                var75 = 0.5;
+            GlStateManager.translatef((float)d, (float)e + m, (float)f);
+            Vec3d vec3d = this.getLerpedPos(livingEntity, livingEntity.height * 0.5, h);
+            Vec3d vec3d2 = this.getLerpedPos(guardianEntity, m, h);
+            Vec3d vec3d3 = vec3d.subtract(vec3d2);
+            double n = vec3d3.length() + 1.0;
+            vec3d3 = vec3d3.normalize();
+            float o = (float)Math.acos(vec3d3.y);
+            float p = (float)Math.atan2(vec3d3.z, vec3d3.x);
+            GlStateManager.rotatef(((float) (Math.PI / 2) + -p) * (180.0F / (float)Math.PI), 0.0F, 1.0F, 0.0F);
+            GlStateManager.rotatef(o * (180.0F / (float)Math.PI), 1.0F, 0.0F, 0.0F);
+            int q = 1;
+            double r = k * 0.05 * (1.0 - (q & 1) * 2.5);
+            bufferBuilder.begin(7, DefaultVertexFormat.POSITION_TEX_COLOR);
+            float s = i * i;
+            int t = 64 + (int)(s * 240.0F);
+            int u = 32 + (int)(s * 192.0F);
+            int v = 128 - (int)(s * 64.0F);
+            double w = q * 0.2;
+            double x = w * 1.41;
+            double y = 0.0 + Math.cos(r + (Math.PI * 3.0 / 4.0)) * x;
+            double z = 0.0 + Math.sin(r + (Math.PI * 3.0 / 4.0)) * x;
+            double ab = 0.0 + Math.cos(r + (Math.PI / 4)) * x;
+            double bb = 0.0 + Math.sin(r + (Math.PI / 4)) * x;
+            double cb = 0.0 + Math.cos(r + (Math.PI * 5.0 / 4.0)) * x;
+            double db = 0.0 + Math.sin(r + (Math.PI * 5.0 / 4.0)) * x;
+            double eb = 0.0 + Math.cos(r + (Math.PI * 7.0 / 4.0)) * x;
+            double fb = 0.0 + Math.sin(r + (Math.PI * 7.0 / 4.0)) * x;
+            double gb = 0.0 + Math.cos(r + Math.PI) * w;
+            double hb = 0.0 + Math.sin(r + Math.PI) * w;
+            double ib = 0.0 + Math.cos(r + 0.0) * w;
+            double jb = 0.0 + Math.sin(r + 0.0) * w;
+            double kb = 0.0 + Math.cos(r + (Math.PI / 2)) * w;
+            double lb = 0.0 + Math.sin(r + (Math.PI / 2)) * w;
+            double mb = 0.0 + Math.cos(r + (Math.PI * 3.0 / 2.0)) * w;
+            double nb = 0.0 + Math.sin(r + (Math.PI * 3.0 / 2.0)) * w;
+            double ob = n;
+            double pb = 0.0;
+            double qb = 0.4999;
+            double rb = -1.0F + l;
+            double sb = n * (0.5 / w) + rb;
+            bufferBuilder.vertex(gb, ob, hb).texture(0.4999, sb).color(t, u, v, 255).nextVertex();
+            bufferBuilder.vertex(gb, 0.0, hb).texture(0.4999, rb).color(t, u, v, 255).nextVertex();
+            bufferBuilder.vertex(ib, 0.0, jb).texture(0.0, rb).color(t, u, v, 255).nextVertex();
+            bufferBuilder.vertex(ib, ob, jb).texture(0.0, sb).color(t, u, v, 255).nextVertex();
+            bufferBuilder.vertex(kb, ob, lb).texture(0.4999, sb).color(t, u, v, 255).nextVertex();
+            bufferBuilder.vertex(kb, 0.0, lb).texture(0.4999, rb).color(t, u, v, 255).nextVertex();
+            bufferBuilder.vertex(mb, 0.0, nb).texture(0.0, rb).color(t, u, v, 255).nextVertex();
+            bufferBuilder.vertex(mb, ob, nb).texture(0.0, sb).color(t, u, v, 255).nextVertex();
+            double tb = 0.0;
+            if (guardianEntity.ticks % 2 == 0) {
+                tb = 0.5;
             }
 
-            var13.vertex(var33, var65, var35, 0.5, var75 + 0.5);
-            var13.vertex(var37, var65, var39, 1.0, var75 + 0.5);
-            var13.vertex(var45, var65, var47, 1.0, var75);
-            var13.vertex(var41, var65, var43, 0.5, var75);
-            var12.end();
+            bufferBuilder.vertex(y, ob, z).texture(0.5, tb + 0.5).color(t, u, v, 255).nextVertex();
+            bufferBuilder.vertex(ab, ob, bb).texture(1.0, tb + 0.5).color(t, u, v, 255).nextVertex();
+            bufferBuilder.vertex(eb, ob, fb).texture(1.0, tb).color(t, u, v, 255).nextVertex();
+            bufferBuilder.vertex(cb, ob, db).texture(0.5, tb).color(t, u, v, 255).nextVertex();
+            tesselator.end();
             GlStateManager.popMatrix();
         }
     }
 
-    protected void applyScale(GuardianEntity var1, float var2) {
-        if (var1.isElder()) {
+    protected void applyScale(GuardianEntity guardianEntity, float f) {
+        if (guardianEntity.isElder()) {
             GlStateManager.scalef(2.35F, 2.35F, 2.35F);
         }
     }
 
-    protected Identifier getTextureLocation(GuardianEntity var1) {
-        return var1.isElder() ? ELDER_GUARDIAN_TEXTURE : GUARDIAN_LOCATION;
+    protected Identifier getTextureLocation(GuardianEntity guardianEntity) {
+        return guardianEntity.isElder() ? ELDER_GUARDIAN_TEXTURE : GUARDIAN_LOCATION;
     }
 }
 

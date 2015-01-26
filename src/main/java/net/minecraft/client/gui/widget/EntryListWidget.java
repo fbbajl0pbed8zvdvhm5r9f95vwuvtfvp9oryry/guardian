@@ -6,16 +6,16 @@ import net.minecraft.client.Minecraft;
 
 @Environment(EnvType.CLIENT)
 public abstract class EntryListWidget extends ListWidget {
-    public EntryListWidget(Minecraft var1, int var2, int var3, int var4, int var5, int var6) {
-        super(var1, var2, var3, var4, var5, var6);
+    public EntryListWidget(Minecraft minecraft, int i, int j, int k, int l, int m) {
+        super(minecraft, i, j, k, l, m);
     }
 
     @Override
-    protected void entryClicked(int var1, boolean var2, int var3, int var4) {
+    protected void entryClicked(int i, boolean bl, int j, int k) {
     }
 
     @Override
-    protected boolean isEntrySelected(int var1) {
+    protected boolean isEntrySelected(int i) {
         return false;
     }
 
@@ -24,24 +24,24 @@ public abstract class EntryListWidget extends ListWidget {
     }
 
     @Override
-    protected void renderEntry(int var1, int var2, int var3, int var4, int var5, int var6) {
-        this.getEntry(var1).render(var1, var2, var3, this.getRowWidth(), var4, var5, var6, this.getEntryAt(var5, var6) == var1);
+    protected void renderEntry(int i, int j, int k, int l, int m, int n) {
+        this.getEntry(i).render(i, j, k, this.getRowWidth(), l, m, n, this.getEntryAt(m, n) == i);
     }
 
     @Override
-    protected void renderEntryOutOfBounds(int var1, int var2, int var3) {
-        this.getEntry(var1).renderOutOfBounds(var1, var2, var3);
+    protected void renderEntryOutOfBounds(int i, int j, int k) {
+        this.getEntry(i).renderOutOfBounds(i, j, k);
     }
 
-    public boolean mouseClicked(int var1, int var2, int var3) {
-        if (this.isMouseInList(var2)) {
-            int var4 = this.getEntryAt(var1, var2);
-            if (var4 >= 0) {
-                int var5 = this.minX + this.width / 2 - this.getRowWidth() / 2 + 2;
-                int var6 = this.minY + 4 - this.getScrollAmount() + var4 * this.entryHeight + this.headerHeight;
-                int var7 = var1 - var5;
-                int var8 = var2 - var6;
-                if (this.getEntry(var4).mouseClicked(var4, var1, var2, var3, var7, var8)) {
+    public boolean mouseClicked(int i, int j, int k) {
+        if (this.isMouseInList(j)) {
+            int l = this.getEntryAt(i, j);
+            if (l >= 0) {
+                int m = this.minX + this.width / 2 - this.getRowWidth() / 2 + 2;
+                int n = this.minY + 4 - this.getScrollAmount() + l * this.entryHeight + this.headerHeight;
+                int o = i - m;
+                int p = j - n;
+                if (this.getEntry(l).mouseClicked(l, i, j, k, o, p)) {
                     this.setScrolling(false);
                     return true;
                 }
@@ -51,19 +51,30 @@ public abstract class EntryListWidget extends ListWidget {
         return false;
     }
 
-    public boolean mouseReleased(int var1, int var2, int var3) {
-        for (int var4 = 0; var4 < this.size(); var4++) {
-            int var5 = this.minX + this.width / 2 - this.getRowWidth() / 2 + 2;
-            int var6 = this.minY + 4 - this.getScrollAmount() + var4 * this.entryHeight + this.headerHeight;
-            int var7 = var1 - var5;
-            int var8 = var2 - var6;
-            this.getEntry(var4).mouseReleased(var4, var1, var2, var3, var7, var8);
+    public boolean mouseReleased(int i, int j, int k) {
+        for (int l = 0; l < this.size(); l++) {
+            int m = this.minX + this.width / 2 - this.getRowWidth() / 2 + 2;
+            int n = this.minY + 4 - this.getScrollAmount() + l * this.entryHeight + this.headerHeight;
+            int o = i - m;
+            int p = j - n;
+            this.getEntry(l).mouseReleased(l, i, j, k, o, p);
         }
 
         this.setScrolling(true);
         return false;
     }
 
-    public abstract EntryListWidget__Entry getEntry(int i);
+    public abstract EntryListWidget.Entry getEntry(int i);
+
+    @Environment(EnvType.CLIENT)
+    public interface Entry {
+        void renderOutOfBounds(int i, int j, int k);
+
+        void render(int i, int j, int k, int l, int m, int n, int o, boolean bl);
+
+        boolean mouseClicked(int i, int j, int k, int l, int m, int n);
+
+        void mouseReleased(int i, int j, int k, int l, int m, int n);
+    }
 }
 

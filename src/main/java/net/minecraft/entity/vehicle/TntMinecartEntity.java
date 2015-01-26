@@ -18,17 +18,17 @@ import net.minecraft.world.explosion.Explosion;
 public class TntMinecartEntity extends MinecartEntity {
     private int fuseTicks = -1;
 
-    public TntMinecartEntity(World var1) {
-        super(var1);
+    public TntMinecartEntity(World world) {
+        super(world);
     }
 
-    public TntMinecartEntity(World var1, double var2, double var4, double var6) {
-        super(var1, var2, var4, var6);
+    public TntMinecartEntity(World world, double d, double e, double f) {
+        super(world, d, e, f);
     }
 
     @Override
-    public MinecartEntity__Type getMinecartType() {
-        return MinecartEntity__Type.TNT;
+    public MinecartEntity.Type getMinecartType() {
+        return MinecartEntity.Type.TNT;
     }
 
     @Override
@@ -47,75 +47,79 @@ public class TntMinecartEntity extends MinecartEntity {
         }
 
         if (this.collidingHorizontally) {
-            double var1 = this.velocityX * this.velocityX + this.velocityZ * this.velocityZ;
-            if (var1 >= 0.01F) {
-                this.explode(var1);
+            double d = this.velocityX * this.velocityX + this.velocityZ * this.velocityZ;
+            if (d >= 0.01F) {
+                this.explode(d);
             }
         }
     }
 
     @Override
-    public boolean takeDamage(DamageSource var1, float var2) {
-        Entity var3 = var1.getSource();
-        if (var3 instanceof ArrowEntity) {
-            ArrowEntity var4 = (ArrowEntity)var3;
-            if (var4.isOnFire()) {
-                this.explode(var4.velocityX * var4.velocityX + var4.velocityY * var4.velocityY + var4.velocityZ * var4.velocityZ);
+    public boolean takeDamage(DamageSource damageSource, float f) {
+        Entity entity = damageSource.getSource();
+        if (entity instanceof ArrowEntity) {
+            ArrowEntity arrowEntity = (ArrowEntity)entity;
+            if (arrowEntity.isOnFire()) {
+                this.explode(
+                    arrowEntity.velocityX * arrowEntity.velocityX
+                        + arrowEntity.velocityY * arrowEntity.velocityY
+                        + arrowEntity.velocityZ * arrowEntity.velocityZ
+                );
             }
         }
 
-        return super.takeDamage(var1, var2);
+        return super.takeDamage(damageSource, f);
     }
 
     @Override
-    public void dropItems(DamageSource var1) {
-        super.dropItems(var1);
-        double var2 = this.velocityX * this.velocityX + this.velocityZ * this.velocityZ;
-        if (!var1.isExplosive() && this.world.getGameRules().getBoolean("doEntityDrops")) {
+    public void dropItems(DamageSource damageSource) {
+        super.dropItems(damageSource);
+        double d = this.velocityX * this.velocityX + this.velocityZ * this.velocityZ;
+        if (!damageSource.isExplosive() && this.world.getGameRules().getBoolean("doEntityDrops")) {
             this.dropItem(new ItemStack(Blocks.TNT, 1), 0.0F);
         }
 
-        if (var1.isFire() || var1.isExplosive() || var2 >= 0.01F) {
-            this.explode(var2);
+        if (damageSource.isFire() || damageSource.isExplosive() || d >= 0.01F) {
+            this.explode(d);
         }
     }
 
-    protected void explode(double var1) {
+    protected void explode(double d) {
         if (!this.world.isClient) {
-            double var3 = Math.sqrt(var1);
-            if (var3 > 5.0) {
-                var3 = 5.0;
+            double e = Math.sqrt(d);
+            if (e > 5.0) {
+                e = 5.0;
             }
 
-            this.world.explode(this, this.x, this.y, this.z, (float)(4.0 + this.random.nextDouble() * 1.5 * var3), true);
+            this.world.explode(this, this.x, this.y, this.z, (float)(4.0 + this.random.nextDouble() * 1.5 * e), true);
             this.remove();
         }
     }
 
     @Override
-    public void takeFallDamage(float var1, float var2) {
-        if (var1 >= 3.0F) {
-            float var3 = var1 / 10.0F;
-            this.explode(var3 * var3);
+    public void takeFallDamage(float f, float g) {
+        if (f >= 3.0F) {
+            float h = f / 10.0F;
+            this.explode(h * h);
         }
 
-        super.takeFallDamage(var1, var2);
+        super.takeFallDamage(f, g);
     }
 
     @Override
-    public void onActivatorRail(int var1, int var2, int var3, boolean var4) {
-        if (var4 && this.fuseTicks < 0) {
+    public void onActivatorRail(int i, int j, int k, boolean bl) {
+        if (bl && this.fuseTicks < 0) {
             this.prime();
         }
     }
 
     @Environment(EnvType.CLIENT)
     @Override
-    public void doEvent(byte var1) {
-        if (var1 == 10) {
+    public void doEvent(byte b) {
+        if (b == 10) {
             this.prime();
         } else {
-            super.doEvent(var1);
+            super.doEvent(b);
         }
     }
 
@@ -139,31 +143,31 @@ public class TntMinecartEntity extends MinecartEntity {
     }
 
     @Override
-    public float getBlastResistance(Explosion var1, World var2, BlockPos var3, BlockState var4) {
-        return !this.isPrimed() || !AbstractRailBlock.isRail(var4) && !AbstractRailBlock.isRail(var2, var3.up())
-            ? super.getBlastResistance(var1, var2, var3, var4)
+    public float getBlastResistance(Explosion explosion, World world, BlockPos blockPos, BlockState blockState) {
+        return !this.isPrimed() || !AbstractRailBlock.isRail(blockState) && !AbstractRailBlock.isRail(world, blockPos.up())
+            ? super.getBlastResistance(explosion, world, blockPos, blockState)
             : 0.0F;
     }
 
     @Override
-    public boolean canExplodeBlock(Explosion var1, World var2, BlockPos var3, BlockState var4, float var5) {
-        return !this.isPrimed() || !AbstractRailBlock.isRail(var4) && !AbstractRailBlock.isRail(var2, var3.up())
-            ? super.canExplodeBlock(var1, var2, var3, var4, var5)
+    public boolean canExplodeBlock(Explosion explosion, World world, BlockPos blockPos, BlockState blockState, float f) {
+        return !this.isPrimed() || !AbstractRailBlock.isRail(blockState) && !AbstractRailBlock.isRail(world, blockPos.up())
+            ? super.canExplodeBlock(explosion, world, blockPos, blockState, f)
             : false;
     }
 
     @Override
-    protected void readCustomNbt(NbtCompound var1) {
-        super.readCustomNbt(var1);
-        if (var1.contains("TNTFuse", 99)) {
-            this.fuseTicks = var1.getInt("TNTFuse");
+    protected void readCustomNbt(NbtCompound nbtCompound) {
+        super.readCustomNbt(nbtCompound);
+        if (nbtCompound.contains("TNTFuse", 99)) {
+            this.fuseTicks = nbtCompound.getInt("TNTFuse");
         }
     }
 
     @Override
-    protected void writeCustomNbt(NbtCompound var1) {
-        super.writeCustomNbt(var1);
-        var1.putInt("TNTFuse", this.fuseTicks);
+    protected void writeCustomNbt(NbtCompound nbtCompound) {
+        super.writeCustomNbt(nbtCompound);
+        nbtCompound.putInt("TNTFuse", this.fuseTicks);
     }
 }
 

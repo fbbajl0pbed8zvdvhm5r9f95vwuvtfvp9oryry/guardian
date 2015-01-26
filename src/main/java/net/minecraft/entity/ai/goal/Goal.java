@@ -22,8 +22,8 @@ public abstract class Goal {
     public void tick() {
     }
 
-    public void setControls(int var1) {
-        this.controls = var1;
+    public void setControls(int i) {
+        this.controls = i;
     }
 
     public int getControls() {

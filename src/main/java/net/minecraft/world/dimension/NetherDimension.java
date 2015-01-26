@@ -20,17 +20,17 @@ public class NetherDimension extends Dimension {
 
     @Environment(EnvType.CLIENT)
     @Override
-    public Vec3d getFogColor(float var1, float var2) {
+    public Vec3d getFogColor(float f, float g) {
         return new Vec3d(0.2F, 0.03F, 0.03F);
     }
 
     @Override
     protected void initBrightnessTable() {
-        float var1 = 0.1F;
+        float f = 0.1F;
 
-        for (int var2 = 0; var2 <= 15; var2++) {
-            float var3 = 1.0F - var2 / 15.0F;
-            this.brightnessTable[var2] = (1.0F - var3) / (var3 * 3.0F + 1.0F) * (1.0F - var1) + var1;
+        for (int i = 0; i <= 15; i++) {
+            float g = 1.0F - i / 15.0F;
+            this.brightnessTable[i] = (1.0F - g) / (g * 3.0F + 1.0F) * (1.0F - f) + f;
         }
     }
 
@@ -45,12 +45,12 @@ public class NetherDimension extends Dimension {
     }
 
     @Override
-    public boolean isValidSpawnPoint(int var1, int var2) {
+    public boolean isValidSpawnPoint(int i, int j) {
         return false;
     }
 
     @Override
-    public float getTimeOfDay(long var1, float var3) {
+    public float getTimeOfDay(long l, float f) {
         return 0.5F;
     }
 
@@ -61,7 +61,7 @@ public class NetherDimension extends Dimension {
 
     @Environment(EnvType.CLIENT)
     @Override
-    public boolean isFogThick(int var1, int var2) {
+    public boolean isFogThick(int i, int j) {
         return true;
     }
 
@@ -77,7 +77,17 @@ public class NetherDimension extends Dimension {
 
     @Override
     public WorldBorder createWorldBorder() {
-        return new NetherDimension__3030911(this);
+        return new WorldBorder() {
+            @Override
+            public double getCenterX() {
+                return super.getCenterX() / 8.0;
+            }
+
+            @Override
+            public double getCenterZ() {
+                return super.getCenterZ() / 8.0;
+            }
+        };
     }
 }
 

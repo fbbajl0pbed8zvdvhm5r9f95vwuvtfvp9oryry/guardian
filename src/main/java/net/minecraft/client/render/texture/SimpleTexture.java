@@ -1,6 +1,7 @@
 package net.minecraft.client.render.texture;
 
 import java.awt.image.BufferedImage;
+import java.io.IOException;
 import java.io.InputStream;
 import net.fabricmc.api.EnvType;
 import net.fabricmc.api.Environment;
@@ -16,37 +17,37 @@ public class SimpleTexture extends AbstractTexture {
     private static final Logger LOGGER = LogManager.getLogger();
     protected final Identifier location;
 
-    public SimpleTexture(Identifier var1) {
-        this.location = var1;
+    public SimpleTexture(Identifier identifier) {
+        this.location = identifier;
     }
 
     @Override
-    public void load(ResourceManager var1) {
+    public void load(ResourceManager resourceManager) throws IOException {
         this.clearGlId();
-        InputStream var2 = null;
+        InputStream inputStream = null;
 
         try {
-            Resource var3 = var1.getResource(this.location);
-            var2 = var3.asStream();
-            BufferedImage var4 = TextureUtil.readImage(var2);
-            boolean var5 = false;
-            boolean var6 = false;
-            if (var3.hasMetadata()) {
+            Resource resource = resourceManager.getResource(this.location);
+            inputStream = resource.asStream();
+            BufferedImage bufferedImage = TextureUtil.readImage(inputStream);
+            boolean bl = false;
+            boolean bl2 = false;
+            if (resource.hasMetadata()) {
                 try {
-                    TextureMetadata var7 = (TextureMetadata)var3.getMetadata("texture");
-                    if (var7 != null) {
-                        var5 = var7.hasBlur();
-                        var6 = var7.isClamped();
+                    TextureMetadata textureMetadata = resource.getMetadata("texture");
+                    if (textureMetadata != null) {
+                        bl = textureMetadata.hasBlur();
+                        bl2 = textureMetadata.isClamped();
                     }
-                } catch (RuntimeException var11) {
-                    LOGGER.warn("Failed reading metadata of: " + this.location, var11);
+                } catch (RuntimeException runtimeException) {
+                    LOGGER.warn("Failed reading metadata of: " + this.location, runtimeException);
                 }
             }
 
-            TextureUtil.upload(this.getGlId(), var4, var5, var6);
+            TextureUtil.upload(this.getGlId(), bufferedImage, bl, bl2);
         } finally {
-            if (var2 != null) {
-                var2.close();
+            if (inputStream != null) {
+                inputStream.close();
             }
         }
     }

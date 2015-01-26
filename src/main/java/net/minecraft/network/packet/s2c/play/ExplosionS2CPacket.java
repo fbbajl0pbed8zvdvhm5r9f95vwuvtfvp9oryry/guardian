@@ -1,6 +1,7 @@
 package net.minecraft.network.packet.s2c.play;
 
 import com.google.common.collect.Lists;
+import java.io.IOException;
 import java.util.List;
 import net.fabricmc.api.EnvType;
 import net.fabricmc.api.Environment;
@@ -10,12 +11,12 @@ import net.minecraft.network.packet.Packet;
 import net.minecraft.util.math.BlockPos;
 import net.minecraft.util.math.Vec3d;
 
-public class ExplosionS2CPacket implements Packet {
+public class ExplosionS2CPacket implements Packet<ClientPlayPacketHandler> {
     private double x;
     private double y;
     private double z;
     private float power;
-    private List damagedBlocks;
+    private List<BlockPos> damagedBlocks;
     private float playerVelocityX;
     private float playerVelocityY;
     private float playerVelocityZ;
@@ -23,70 +24,70 @@ public class ExplosionS2CPacket implements Packet {
     public ExplosionS2CPacket() {
     }
 
-    public ExplosionS2CPacket(double var1, double var3, double var5, float var7, List var8, Vec3d var9) {
-        this.x = var1;
-        this.y = var3;
-        this.z = var5;
-        this.power = var7;
-        this.damagedBlocks = Lists.newArrayList(var8);
-        if (var9 != null) {
-            this.playerVelocityX = (float)var9.x;
-            this.playerVelocityY = (float)var9.y;
-            this.playerVelocityZ = (float)var9.z;
+    public ExplosionS2CPacket(double d, double e, double f, float g, List<BlockPos> list, Vec3d vec3d) {
+        this.x = d;
+        this.y = e;
+        this.z = f;
+        this.power = g;
+        this.damagedBlocks = Lists.newArrayList(list);
+        if (vec3d != null) {
+            this.playerVelocityX = (float)vec3d.x;
+            this.playerVelocityY = (float)vec3d.y;
+            this.playerVelocityZ = (float)vec3d.z;
         }
     }
 
     @Override
-    public void read(PacketByteBuf var1) {
-        this.x = var1.readFloat();
-        this.y = var1.readFloat();
-        this.z = var1.readFloat();
-        this.power = var1.readFloat();
-        int var2 = var1.readInt();
-        this.damagedBlocks = Lists.newArrayListWithCapacity(var2);
-        int var3 = (int)this.x;
-        int var4 = (int)this.y;
-        int var5 = (int)this.z;
+    public void read(PacketByteBuf packetByteBuf) throws IOException {
+        this.x = packetByteBuf.readFloat();
+        this.y = packetByteBuf.readFloat();
+        this.z = packetByteBuf.readFloat();
+        this.power = packetByteBuf.readFloat();
+        int i = packetByteBuf.readInt();
+        this.damagedBlocks = Lists.newArrayListWithCapacity(i);
+        int j = (int)this.x;
+        int k = (int)this.y;
+        int l = (int)this.z;
 
-        for (int var6 = 0; var6 < var2; var6++) {
-            int var7 = var1.readByte() + var3;
-            int var8 = var1.readByte() + var4;
-            int var9 = var1.readByte() + var5;
-            this.damagedBlocks.add(new BlockPos(var7, var8, var9));
+        for (int m = 0; m < i; m++) {
+            int n = packetByteBuf.readByte() + j;
+            int o = packetByteBuf.readByte() + k;
+            int p = packetByteBuf.readByte() + l;
+            this.damagedBlocks.add(new BlockPos(n, o, p));
         }
 
-        this.playerVelocityX = var1.readFloat();
-        this.playerVelocityY = var1.readFloat();
-        this.playerVelocityZ = var1.readFloat();
+        this.playerVelocityX = packetByteBuf.readFloat();
+        this.playerVelocityY = packetByteBuf.readFloat();
+        this.playerVelocityZ = packetByteBuf.readFloat();
     }
 
     @Override
-    public void write(PacketByteBuf var1) {
-        var1.writeFloat((float)this.x);
-        var1.writeFloat((float)this.y);
-        var1.writeFloat((float)this.z);
-        var1.writeFloat(this.power);
-        var1.writeInt(this.damagedBlocks.size());
-        int var2 = (int)this.x;
-        int var3 = (int)this.y;
-        int var4 = (int)this.z;
+    public void write(PacketByteBuf packetByteBuf) throws IOException {
+        packetByteBuf.writeFloat((float)this.x);
+        packetByteBuf.writeFloat((float)this.y);
+        packetByteBuf.writeFloat((float)this.z);
+        packetByteBuf.writeFloat(this.power);
+        packetByteBuf.writeInt(this.damagedBlocks.size());
+        int i = (int)this.x;
+        int j = (int)this.y;
+        int k = (int)this.z;
 
-        for (BlockPos var6 : this.damagedBlocks) {
-            int var7 = var6.getX() - var2;
-            int var8 = var6.getY() - var3;
-            int var9 = var6.getZ() - var4;
-            var1.writeByte(var7);
-            var1.writeByte(var8);
-            var1.writeByte(var9);
+        for (BlockPos blockPos : this.damagedBlocks) {
+            int l = blockPos.getX() - i;
+            int m = blockPos.getY() - j;
+            int n = blockPos.getZ() - k;
+            packetByteBuf.writeByte(l);
+            packetByteBuf.writeByte(m);
+            packetByteBuf.writeByte(n);
         }
 
-        var1.writeFloat(this.playerVelocityX);
-        var1.writeFloat(this.playerVelocityY);
-        var1.writeFloat(this.playerVelocityZ);
+        packetByteBuf.writeFloat(this.playerVelocityX);
+        packetByteBuf.writeFloat(this.playerVelocityY);
+        packetByteBuf.writeFloat(this.playerVelocityZ);
     }
 
-    public void handle(ClientPlayPacketHandler var1) {
-        var1.handleExplosion(this);
+    public void handle(ClientPlayPacketHandler clientPlayPacketHandler) {
+        clientPlayPacketHandler.handleExplosion(this);
     }
 
     @Environment(EnvType.CLIENT)
@@ -125,7 +126,7 @@ public class ExplosionS2CPacket implements Packet {
     }
 
     @Environment(EnvType.CLIENT)
-    public List getDamagedBlocks() {
+    public List<BlockPos> getDamagedBlocks() {
         return this.damagedBlocks;
     }
 }

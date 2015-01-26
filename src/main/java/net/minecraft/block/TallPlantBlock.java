@@ -16,18 +16,19 @@ import net.minecraft.item.Item;
 import net.minecraft.item.ItemStack;
 import net.minecraft.item.Items;
 import net.minecraft.stat.Stats;
+import net.minecraft.util.StringSerializable;
 import net.minecraft.util.math.BlockPos;
 import net.minecraft.world.World;
 import net.minecraft.world.WorldView;
 
 public class TallPlantBlock extends PlantBlock implements Fertilizable {
-    public static final EnumProperty TYPE = EnumProperty.of("type", TallPlantBlock__Type.class);
+    public static final EnumProperty<TallPlantBlock.Type> TYPE = EnumProperty.of("type", TallPlantBlock.Type.class);
 
     protected TallPlantBlock() {
         super(Material.REPLACEABLE_PLANT);
-        this.setDefaultState(this.stateDefinition.any().set(TYPE, TallPlantBlock__Type.DEAD_BUSH));
-        float var1 = 0.4F;
-        this.setShape(0.5F - var1, 0.0F, 0.5F - var1, 0.5F + var1, 0.8F, 0.5F + var1);
+        this.setDefaultState(this.stateDefinition.any().set(TYPE, TallPlantBlock.Type.DEAD_BUSH));
+        float f = 0.4F;
+        this.setShape(0.5F - f, 0.0F, 0.5F - f, 0.5F + f, 0.8F, 0.5F + f);
     }
 
     @Environment(EnvType.CLIENT)
@@ -37,96 +38,96 @@ public class TallPlantBlock extends PlantBlock implements Fertilizable {
     }
 
     @Override
-    public boolean canSurvive(World var1, BlockPos var2, BlockState var3) {
-        return this.canBePlacedOn(var1.getBlockState(var2.down()).getBlock());
+    public boolean canSurvive(World world, BlockPos blockPos, BlockState blockState) {
+        return this.canBePlacedOn(world.getBlockState(blockPos.down()).getBlock());
     }
 
     @Override
-    public boolean canBeReplaced(World var1, BlockPos var2) {
+    public boolean canBeReplaced(World world, BlockPos blockPos) {
         return true;
     }
 
     @Environment(EnvType.CLIENT)
     @Override
-    public int getColor(BlockState var1) {
-        if (var1.getBlock() != this) {
-            return super.getColor(var1);
+    public int getColor(BlockState blockState) {
+        if (blockState.getBlock() != this) {
+            return super.getColor(blockState);
         }
 
-        TallPlantBlock__Type var2 = (TallPlantBlock__Type)var1.get(TYPE);
-        return var2 == TallPlantBlock__Type.DEAD_BUSH ? 16777215 : GrassColors.getColor(0.5, 1.0);
+        TallPlantBlock.Type type = blockState.get(TYPE);
+        return type == TallPlantBlock.Type.DEAD_BUSH ? 16777215 : GrassColors.getColor(0.5, 1.0);
     }
 
     @Environment(EnvType.CLIENT)
     @Override
-    public int getColor(WorldView var1, BlockPos var2, int var3) {
-        return var1.getBiome(var2).getGrassColor(var2);
+    public int getColor(WorldView worldView, BlockPos blockPos, int i) {
+        return worldView.getBiome(blockPos).getGrassColor(blockPos);
     }
 
     @Override
-    public Item getDropItem(BlockState var1, Random var2, int var3) {
-        return var2.nextInt(8) == 0 ? Items.WHEAT_SEEDS : null;
+    public Item getDropItem(BlockState blockState, Random random, int i) {
+        return random.nextInt(8) == 0 ? Items.WHEAT_SEEDS : null;
     }
 
     @Override
-    public int getDropCount(int var1, Random var2) {
-        return 1 + var2.nextInt(var1 * 2 + 1);
+    public int getDropCount(int i, Random random) {
+        return 1 + random.nextInt(i * 2 + 1);
     }
 
     @Override
-    public void afterMinedByPlayer(World var1, PlayerEntity var2, BlockPos var3, BlockState var4, BlockEntity var5) {
-        if (!var1.isClient && var2.getItemInHand() != null && var2.getItemInHand().getItem() == Items.SHEARS) {
-            var2.incrementStat(Stats.BLOCKS_MINED[Block.getId(this)]);
-            dropItem(var1, var3, new ItemStack(Blocks.TALLGRASS, 1, ((TallPlantBlock__Type)var4.get(TYPE)).getId()));
+    public void afterMinedByPlayer(World world, PlayerEntity playerEntity, BlockPos blockPos, BlockState blockState, BlockEntity blockEntity) {
+        if (!world.isClient && playerEntity.getItemInHand() != null && playerEntity.getItemInHand().getItem() == Items.SHEARS) {
+            playerEntity.incrementStat(Stats.BLOCKS_MINED[Block.getId(this)]);
+            dropItem(world, blockPos, new ItemStack(Blocks.TALLGRASS, 1, blockState.get(TYPE).getId()));
         } else {
-            super.afterMinedByPlayer(var1, var2, var3, var4, var5);
+            super.afterMinedByPlayer(world, playerEntity, blockPos, blockState, blockEntity);
         }
     }
 
     @Override
-    public int getPickItemMetadata(World var1, BlockPos var2) {
-        BlockState var3 = var1.getBlockState(var2);
-        return var3.getBlock().getMetadataFromState(var3);
+    public int getPickItemMetadata(World world, BlockPos blockPos) {
+        BlockState blockState = world.getBlockState(blockPos);
+        return blockState.getBlock().getMetadataFromState(blockState);
     }
 
     @Environment(EnvType.CLIENT)
     @Override
-    public void addToCreativeMenu(Item var1, CreativeModeTab var2, List var3) {
-        for (int var4 = 1; var4 < 3; var4++) {
-            var3.add(new ItemStack(var1, 1, var4));
+    public void addToCreativeMenu(Item item, CreativeModeTab creativeModeTab, List<ItemStack> list) {
+        for (int i = 1; i < 3; i++) {
+            list.add(new ItemStack(item, 1, i));
         }
     }
 
     @Override
-    public boolean canGrow(World var1, BlockPos var2, BlockState var3, boolean var4) {
-        return var3.get(TYPE) != TallPlantBlock__Type.DEAD_BUSH;
+    public boolean canGrow(World world, BlockPos blockPos, BlockState blockState, boolean bl) {
+        return blockState.get(TYPE) != TallPlantBlock.Type.DEAD_BUSH;
     }
 
     @Override
-    public boolean canBeFertilized(World var1, Random var2, BlockPos var3, BlockState var4) {
+    public boolean canBeFertilized(World world, Random random, BlockPos blockPos, BlockState blockState) {
         return true;
     }
 
     @Override
-    public void grow(World var1, Random var2, BlockPos var3, BlockState var4) {
-        DoublePlantBlock__Variant var5 = DoublePlantBlock__Variant.GRASS;
-        if (var4.get(TYPE) == TallPlantBlock__Type.FERN) {
-            var5 = DoublePlantBlock__Variant.FERN;
+    public void grow(World world, Random random, BlockPos blockPos, BlockState blockState) {
+        DoublePlantBlock.Variant variant = DoublePlantBlock.Variant.GRASS;
+        if (blockState.get(TYPE) == TallPlantBlock.Type.FERN) {
+            variant = DoublePlantBlock.Variant.FERN;
         }
 
-        if (Blocks.DOUBLE_PLANT.canBePlaced(var1, var3)) {
-            Blocks.DOUBLE_PLANT.place(var1, var3, var5, 2);
+        if (Blocks.DOUBLE_PLANT.canBePlaced(world, blockPos)) {
+            Blocks.DOUBLE_PLANT.place(world, blockPos, variant, 2);
         }
     }
 
     @Override
-    public BlockState getStateFromMetadata(int var1) {
-        return this.defaultState().set(TYPE, TallPlantBlock__Type.byId(var1));
+    public BlockState getStateFromMetadata(int i) {
+        return this.defaultState().set(TYPE, TallPlantBlock.Type.byId(i));
     }
 
     @Override
-    public int getMetadataFromState(BlockState var1) {
-        return ((TallPlantBlock__Type)var1.get(TYPE)).getId();
+    public int getMetadataFromState(BlockState blockState) {
+        return blockState.get(TYPE).getId();
     }
 
     @Override
@@ -136,8 +137,51 @@ public class TallPlantBlock extends PlantBlock implements Fertilizable {
 
     @Environment(EnvType.CLIENT)
     @Override
-    public Block__OffsetType getOffsetType() {
-        return Block__OffsetType.XYZ;
+    public Block.OffsetType getOffsetType() {
+        return Block.OffsetType.XYZ;
+    }
+
+    public enum Type implements StringSerializable {
+        DEAD_BUSH(0, "dead_bush"),
+        GRASS(1, "tall_grass"),
+        FERN(2, "fern");
+
+        private static final TallPlantBlock.Type[] BY_ID = new TallPlantBlock.Type[values().length];
+        private final int id;
+        private final String key;
+
+        Type(int i, String string) {
+            this.id = i;
+            this.key = string;
+        }
+
+        public int getId() {
+            return this.id;
+        }
+
+        @Override
+        public String toString() {
+            return this.key;
+        }
+
+        public static TallPlantBlock.Type byId(int i) {
+            if (i < 0 || i >= BY_ID.length) {
+                i = 0;
+            }
+
+            return BY_ID[i];
+        }
+
+        @Override
+        public String serializeToString() {
+            return this.key;
+        }
+
+        static {
+            for (TallPlantBlock.Type type : values()) {
+                BY_ID[type.getId()] = type;
+            }
+        }
     }
 }
 

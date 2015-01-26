@@ -27,14 +27,13 @@ import net.minecraft.network.packet.s2c.play.BlockEntityUpdateS2CPacket;
 import net.minecraft.stat.achievement.Achievements;
 import net.minecraft.util.Tickable;
 import net.minecraft.util.math.BlockPos;
-import net.minecraft.util.math.BlockPos__Mutable;
 import net.minecraft.util.math.Box;
 
 public class BeaconBlockEntity extends InventoryBlockEntity implements Tickable, Inventory {
     public static final StatusEffect[][] EFFECTS = new StatusEffect[][]{
         {StatusEffect.SPEED, StatusEffect.HASTE}, {StatusEffect.RESISTANCE, StatusEffect.JUMP_BOOST}, {StatusEffect.STRENGTH}, {StatusEffect.REGENERATION}
     };
-    private final List beamSections = Lists.newArrayList();
+    private final List<BeaconBlockEntity.BeamSection> beamSections = Lists.newArrayList();
     @Environment(EnvType.CLIENT)
     private long lastBeamRenderTime;
     @Environment(EnvType.CLIENT)
@@ -60,97 +59,99 @@ public class BeaconBlockEntity extends InventoryBlockEntity implements Tickable,
 
     private void spreadEffects() {
         if (this.active && this.levels > 0 && !this.world.isClient && this.primaryEffect > 0) {
-            double var1 = this.levels * 10 + 10;
-            byte var3 = 0;
+            double d = this.levels * 10 + 10;
+            int i = 0;
             if (this.levels >= 4 && this.primaryEffect == this.secondaryEffect) {
-                var3 = 1;
+                i = 1;
             }
 
-            int var4 = this.pos.getX();
-            int var5 = this.pos.getY();
-            int var6 = this.pos.getZ();
-            Box var7 = new Box(var4, var5, var6, var4 + 1, var5 + 1, var6 + 1).grown(var1, var1, var1).expanded(0.0, this.world.getHeight(), 0.0);
-            List var8 = this.world.getEntitiesOfType(PlayerEntity.class, var7);
+            int j = this.pos.getX();
+            int k = this.pos.getY();
+            int l = this.pos.getZ();
+            Box box = new Box(j, k, l, j + 1, k + 1, l + 1).grown(d, d, d).expanded(0.0, this.world.getHeight(), 0.0);
+            List<PlayerEntity> list = this.world.getEntitiesOfType(PlayerEntity.class, box);
 
-            for (PlayerEntity var10 : var8) {
-                var10.addStatusEffect(new StatusEffectInstance(this.primaryEffect, 180, var3, true, true));
+            for (PlayerEntity playerEntity : list) {
+                playerEntity.addStatusEffect(new StatusEffectInstance(this.primaryEffect, 180, i, true, true));
             }
 
             if (this.levels >= 4 && this.primaryEffect != this.secondaryEffect && this.secondaryEffect > 0) {
-                for (PlayerEntity var12 : var8) {
-                    var12.addStatusEffect(new StatusEffectInstance(this.secondaryEffect, 180, 0, true, true));
+                for (PlayerEntity playerEntity2 : list) {
+                    playerEntity2.addStatusEffect(new StatusEffectInstance(this.secondaryEffect, 180, 0, true, true));
                 }
             }
         }
     }
 
     private void updateLevels() {
-        int var1 = this.levels;
-        int var2 = this.pos.getX();
-        int var3 = this.pos.getY();
-        int var4 = this.pos.getZ();
+        int i = this.levels;
+        int j = this.pos.getX();
+        int k = this.pos.getY();
+        int l = this.pos.getZ();
         this.levels = 0;
         this.beamSections.clear();
         this.active = true;
-        BeaconBlockEntity__BeamSection var5 = new BeaconBlockEntity__BeamSection(SheepEntity.getColorRgb(DyeColor.WHITE));
-        this.beamSections.add(var5);
-        boolean var6 = true;
-        BlockPos__Mutable var7 = new BlockPos__Mutable();
+        BeaconBlockEntity.BeamSection beamSection = new BeaconBlockEntity.BeamSection(SheepEntity.getColorRgb(DyeColor.WHITE));
+        this.beamSections.add(beamSection);
+        boolean bl = true;
+        BlockPos.Mutable mutable = new BlockPos.Mutable();
 
-        for (int var8 = var3 + 1; var8 < this.world.getDimensionHeight(); var8++) {
-            BlockState var9 = this.world.getBlockState(var7.set(var2, var8, var4));
-            float[] var10;
-            if (var9.getBlock() == Blocks.STAINED_GLASS) {
-                var10 = SheepEntity.getColorRgb((DyeColor)var9.get(StainedGlassBlock.COLOR));
+        for (int m = k + 1; m < 256; m++) {
+            BlockState blockState = this.world.getBlockState(mutable.set(j, m, l));
+            float[] fs;
+            if (blockState.getBlock() == Blocks.STAINED_GLASS) {
+                fs = SheepEntity.getColorRgb(blockState.get(StainedGlassBlock.COLOR));
             } else {
-                if (var9.getBlock() != Blocks.STAINED_GLASS_PANE) {
-                    if (var9.getBlock().getOpacity() >= 15) {
+                if (blockState.getBlock() != Blocks.STAINED_GLASS_PANE) {
+                    if (blockState.getBlock().getOpacity() >= 15 && blockState.getBlock() != Blocks.BEDROCK) {
                         this.active = false;
                         this.beamSections.clear();
                         break;
                     }
 
-                    var5.incrementHeight();
+                    beamSection.incrementHeight();
                     continue;
                 }
 
-                var10 = SheepEntity.getColorRgb((DyeColor)var9.get(StainedGlassPaneBlock.COLOR));
+                fs = SheepEntity.getColorRgb(blockState.get(StainedGlassPaneBlock.COLOR));
             }
 
-            if (!var6) {
-                var10 = new float[]{(var5.getColor()[0] + var10[0]) / 2.0F, (var5.getColor()[1] + var10[1]) / 2.0F, (var5.getColor()[2] + var10[2]) / 2.0F};
+            if (!bl) {
+                fs = new float[]{
+                    (beamSection.getColor()[0] + fs[0]) / 2.0F, (beamSection.getColor()[1] + fs[1]) / 2.0F, (beamSection.getColor()[2] + fs[2]) / 2.0F
+                };
             }
 
-            if (Arrays.equals(var10, var5.getColor())) {
-                var5.incrementHeight();
+            if (Arrays.equals(fs, beamSection.getColor())) {
+                beamSection.incrementHeight();
             } else {
-                var5 = new BeaconBlockEntity__BeamSection(var10);
-                this.beamSections.add(var5);
+                beamSection = new BeaconBlockEntity.BeamSection(fs);
+                this.beamSections.add(beamSection);
             }
 
-            var6 = false;
+            bl = false;
         }
 
         if (this.active) {
-            for (int var14 = 1; var14 <= 4; this.levels = var14++) {
-                int var16 = var3 - var14;
-                if (var16 < 0) {
+            for (int n = 1; n <= 4; this.levels = n++) {
+                int o = k - n;
+                if (o < 0) {
                     break;
                 }
 
-                boolean var18 = true;
+                boolean bl2 = true;
 
-                for (int var11 = var2 - var14; var11 <= var2 + var14 && var18; var11++) {
-                    for (int var12 = var4 - var14; var12 <= var4 + var14; var12++) {
-                        Block var13 = this.world.getBlockState(new BlockPos(var11, var16, var12)).getBlock();
-                        if (var13 != Blocks.EMERALD_BLOCK && var13 != Blocks.GOLD_BLOCK && var13 != Blocks.DIAMOND_BLOCK && var13 != Blocks.IRON_BLOCK) {
-                            var18 = false;
+                for (int p = j - n; p <= j + n && bl2; p++) {
+                    for (int q = l - n; q <= l + n; q++) {
+                        Block block = this.world.getBlockState(new BlockPos(p, o, q)).getBlock();
+                        if (block != Blocks.EMERALD_BLOCK && block != Blocks.GOLD_BLOCK && block != Blocks.DIAMOND_BLOCK && block != Blocks.IRON_BLOCK) {
+                            bl2 = false;
                             break;
                         }
                     }
                 }
 
-                if (!var18) {
+                if (!bl2) {
                     break;
                 }
             }
@@ -160,15 +161,15 @@ public class BeaconBlockEntity extends InventoryBlockEntity implements Tickable,
             }
         }
 
-        if (!this.world.isClient && this.levels == 4 && var1 < this.levels) {
-            for (PlayerEntity var17 : this.world.getEntitiesOfType(PlayerEntity.class, new Box(var2, var3, var4, var2, var3 - 4, var4).grown(10.0, 5.0, 10.0))) {
-                var17.incrementStat(Achievements.ACTIVATE_MAX_BEACON);
+        if (!this.world.isClient && this.levels == 4 && i < this.levels) {
+            for (PlayerEntity playerEntity : this.world.getEntitiesOfType(PlayerEntity.class, new Box(j, k, l, j, k - 4, l).grown(10.0, 5.0, 10.0))) {
+                playerEntity.incrementStat(Achievements.ACTIVATE_MAX_BEACON);
             }
         }
     }
 
     @Environment(EnvType.CLIENT)
-    public List getBeamSections() {
+    public List<BeaconBlockEntity.BeamSection> getBeamSections() {
         return this.beamSections;
     }
 
@@ -178,10 +179,10 @@ public class BeaconBlockEntity extends InventoryBlockEntity implements Tickable,
             return 0.0F;
         }
 
-        int var1 = (int)(this.world.getTime() - this.lastBeamRenderTime);
+        int i = (int)(this.world.getTime() - this.lastBeamRenderTime);
         this.lastBeamRenderTime = this.world.getTime();
-        if (var1 > 1) {
-            this.beamAngle -= var1 / 40.0F;
+        if (i > 1) {
+            this.beamAngle -= i / 40.0F;
             if (this.beamAngle < 0.0F) {
                 this.beamAngle = 0.0F;
             }
@@ -197,17 +198,17 @@ public class BeaconBlockEntity extends InventoryBlockEntity implements Tickable,
 
     @Override
     public Packet createUpdatePacket() {
-        NbtCompound var1 = new NbtCompound();
-        this.writeNbt(var1);
-        return new BlockEntityUpdateS2CPacket(this.pos, 3, var1);
+        NbtCompound nbtCompound = new NbtCompound();
+        this.writeNbt(nbtCompound);
+        return new BlockEntityUpdateS2CPacket(this.pos, 3, nbtCompound);
     }
 
     @Override
-    public void readNbt(NbtCompound var1) {
-        super.readNbt(var1);
-        this.primaryEffect = var1.getInt("Primary");
-        this.secondaryEffect = var1.getInt("Secondary");
-        this.levels = var1.getInt("Levels");
+    public void readNbt(NbtCompound nbtCompound) {
+        super.readNbt(nbtCompound);
+        this.primaryEffect = nbtCompound.getInt("Primary");
+        this.secondaryEffect = nbtCompound.getInt("Secondary");
+        this.levels = nbtCompound.getInt("Levels");
     }
 
     @Environment(EnvType.CLIENT)
@@ -217,11 +218,11 @@ public class BeaconBlockEntity extends InventoryBlockEntity implements Tickable,
     }
 
     @Override
-    public void writeNbt(NbtCompound var1) {
-        super.writeNbt(var1);
-        var1.putInt("Primary", this.primaryEffect);
-        var1.putInt("Secondary", this.secondaryEffect);
-        var1.putInt("Levels", this.levels);
+    public void writeNbt(NbtCompound nbtCompound) {
+        super.writeNbt(nbtCompound);
+        nbtCompound.putInt("Primary", this.primaryEffect);
+        nbtCompound.putInt("Secondary", this.secondaryEffect);
+        nbtCompound.putInt("Levels", this.levels);
     }
 
     @Override
@@ -230,39 +231,39 @@ public class BeaconBlockEntity extends InventoryBlockEntity implements Tickable,
     }
 
     @Override
-    public ItemStack getItem(int var1) {
-        return var1 == 0 ? this.inventory : null;
+    public ItemStack getItem(int i) {
+        return i == 0 ? this.inventory : null;
     }
 
     @Override
-    public ItemStack removeItem(int var1, int var2) {
-        if (var1 != 0 || this.inventory == null) {
+    public ItemStack removeItem(int i, int j) {
+        if (i != 0 || this.inventory == null) {
             return null;
-        } else if (var2 >= this.inventory.size) {
-            ItemStack var3 = this.inventory;
+        } else if (j >= this.inventory.size) {
+            ItemStack itemStack = this.inventory;
             this.inventory = null;
-            return var3;
+            return itemStack;
         } else {
-            this.inventory.size -= var2;
-            return new ItemStack(this.inventory.getItem(), var2, this.inventory.getMetadata());
+            this.inventory.size -= j;
+            return new ItemStack(this.inventory.getItem(), j, this.inventory.getMetadata());
         }
     }
 
     @Override
-    public ItemStack removeItemQuietly(int var1) {
-        if (var1 == 0 && this.inventory != null) {
-            ItemStack var2 = this.inventory;
+    public ItemStack removeItemQuietly(int i) {
+        if (i == 0 && this.inventory != null) {
+            ItemStack itemStack = this.inventory;
             this.inventory = null;
-            return var2;
+            return itemStack;
         } else {
             return null;
         }
     }
 
     @Override
-    public void setItem(int var1, ItemStack var2) {
-        if (var1 == 0) {
-            this.inventory = var2;
+    public void setItem(int i, ItemStack itemStack) {
+        if (i == 0) {
+            this.inventory = itemStack;
         }
     }
 
@@ -276,8 +277,8 @@ public class BeaconBlockEntity extends InventoryBlockEntity implements Tickable,
         return this.customName != null && this.customName.length() > 0;
     }
 
-    public void setCustomName(String var1) {
-        this.customName = var1;
+    public void setCustomName(String string) {
+        this.customName = string;
     }
 
     @Override
@@ -286,23 +287,26 @@ public class BeaconBlockEntity extends InventoryBlockEntity implements Tickable,
     }
 
     @Override
-    public boolean isValid(PlayerEntity var1) {
+    public boolean isValid(PlayerEntity playerEntity) {
         return this.world.getBlockEntity(this.pos) != this
             ? false
-            : !(var1.squaredDistanceTo(this.pos.getX() + 0.5, this.pos.getY() + 0.5, this.pos.getZ() + 0.5) > 64.0);
+            : !(playerEntity.squaredDistanceTo(this.pos.getX() + 0.5, this.pos.getY() + 0.5, this.pos.getZ() + 0.5) > 64.0);
     }
 
     @Override
-    public void onOpen(PlayerEntity var1) {
+    public void onOpen(PlayerEntity playerEntity) {
     }
 
     @Override
-    public void onClose(PlayerEntity var1) {
+    public void onClose(PlayerEntity playerEntity) {
     }
 
     @Override
-    public boolean isItemAllowed(int var1, ItemStack var2) {
-        return var2.getItem() == Items.EMERALD || var2.getItem() == Items.DIAMOND || var2.getItem() == Items.GOLD_INGOT || var2.getItem() == Items.IRON_INGOT;
+    public boolean isItemAllowed(int i, ItemStack itemStack) {
+        return itemStack.getItem() == Items.EMERALD
+            || itemStack.getItem() == Items.DIAMOND
+            || itemStack.getItem() == Items.GOLD_INGOT
+            || itemStack.getItem() == Items.IRON_INGOT;
     }
 
     @Override
@@ -311,13 +315,13 @@ public class BeaconBlockEntity extends InventoryBlockEntity implements Tickable,
     }
 
     @Override
-    public InventoryMenu createMenu(PlayerInventory var1, PlayerEntity var2) {
-        return new BeaconMenu(var1, this);
+    public InventoryMenu createMenu(PlayerInventory playerInventory, PlayerEntity playerEntity) {
+        return new BeaconMenu(playerInventory, this);
     }
 
     @Override
-    public int getData(int var1) {
-        switch (var1) {
+    public int getData(int i) {
+        switch (i) {
             case 0:
                 return this.levels;
             case 1:
@@ -330,16 +334,16 @@ public class BeaconBlockEntity extends InventoryBlockEntity implements Tickable,
     }
 
     @Override
-    public void setData(int var1, int var2) {
-        switch (var1) {
+    public void setData(int i, int j) {
+        switch (i) {
             case 0:
-                this.levels = var2;
+                this.levels = j;
                 break;
             case 1:
-                this.primaryEffect = var2;
+                this.primaryEffect = j;
                 break;
             case 2:
-                this.secondaryEffect = var2;
+                this.secondaryEffect = j;
         }
     }
 
@@ -354,12 +358,35 @@ public class BeaconBlockEntity extends InventoryBlockEntity implements Tickable,
     }
 
     @Override
-    public boolean doEvent(int var1, int var2) {
-        if (var1 == 1) {
+    public boolean doEvent(int i, int j) {
+        if (i == 1) {
             this.update();
             return true;
         } else {
-            return super.doEvent(var1, var2);
+            return super.doEvent(i, j);
+        }
+    }
+
+    public static class BeamSection {
+        private final float[] color;
+        private int height;
+
+        public BeamSection(float[] fs) {
+            this.color = fs;
+            this.height = 1;
+        }
+
+        protected void incrementHeight() {
+            this.height++;
+        }
+
+        public float[] getColor() {
+            return this.color;
+        }
+
+        @Environment(EnvType.CLIENT)
+        public int getHeight() {
+            return this.height;
         }
     }
 }

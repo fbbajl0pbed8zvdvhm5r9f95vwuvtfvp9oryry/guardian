@@ -6,12 +6,12 @@ import net.minecraft.world.World;
 
 @Environment(EnvType.CLIENT)
 public class DepthSuspendParticle extends Particle {
-    protected DepthSuspendParticle(World var1, double var2, double var4, double var6, double var8, double var10, double var12) {
-        super(var1, var2, var4, var6, var8, var10, var12);
-        float var14 = this.random.nextFloat() * 0.1F + 0.2F;
-        this.red = var14;
-        this.green = var14;
-        this.blue = var14;
+    protected DepthSuspendParticle(World world, double d, double e, double f, double g, double h, double i) {
+        super(world, d, e, f, g, h, i);
+        float j = this.random.nextFloat() * 0.1F + 0.2F;
+        this.red = j;
+        this.green = j;
+        this.blue = j;
         this.setTextureCoordinates(0);
         this.setSize(0.02F, 0.02F);
         this.size = this.size * (this.random.nextFloat() * 0.6F + 0.5F);
@@ -33,6 +33,25 @@ public class DepthSuspendParticle extends Particle {
         this.velocityZ *= 0.99;
         if (this.lifetime-- <= 0) {
             this.remove();
+        }
+    }
+
+    @Environment(EnvType.CLIENT)
+    public static class Factory implements ParticleFactory {
+        @Override
+        public Particle create(int i, World world, double d, double e, double f, double g, double h, double j, int... is) {
+            return new DepthSuspendParticle(world, d, e, f, g, h, j);
+        }
+    }
+
+    @Environment(EnvType.CLIENT)
+    public static class HappyFactory implements ParticleFactory {
+        @Override
+        public Particle create(int i, World world, double d, double e, double f, double g, double h, double j, int... is) {
+            Particle particle = new DepthSuspendParticle(world, d, e, f, g, h, j);
+            particle.setTextureCoordinates(82);
+            particle.setColor(1.0F, 1.0F, 1.0F);
+            return particle;
         }
     }
 }

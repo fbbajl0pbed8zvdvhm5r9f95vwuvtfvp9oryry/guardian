@@ -6,10 +6,10 @@ public class LongDoorInteractGoal extends AbstractDoorInteractGoal {
     boolean shouldCloseDoor;
     int ticksLeft;
 
-    public LongDoorInteractGoal(MobEntity var1, boolean var2) {
-        super(var1);
-        this.mob = var1;
-        this.shouldCloseDoor = var2;
+    public LongDoorInteractGoal(MobEntity mobEntity, boolean bl) {
+        super(mobEntity);
+        this.mob = mobEntity;
+        this.shouldCloseDoor = bl;
     }
 
     @Override

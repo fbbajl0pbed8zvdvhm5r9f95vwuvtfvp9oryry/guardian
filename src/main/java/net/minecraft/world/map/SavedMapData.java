@@ -10,6 +10,7 @@ import net.minecraft.item.ItemStack;
 import net.minecraft.nbt.NbtCompound;
 import net.minecraft.nbt.NbtList;
 import net.minecraft.network.packet.Packet;
+import net.minecraft.network.packet.s2c.play.MapDataS2CPacket;
 import net.minecraft.util.math.BlockPos;
 import net.minecraft.util.math.MathHelper;
 import net.minecraft.world.World;
@@ -21,46 +22,46 @@ public class SavedMapData extends SavedData {
     public byte dimension;
     public byte scale;
     public byte[] colors = new byte[16384];
-    public List holders = Lists.newArrayList();
-    private Map holdersByPlayer = Maps.newHashMap();
-    public Map decorations = Maps.newLinkedHashMap();
+    public List<SavedMapData.Holder> holders = Lists.newArrayList();
+    private Map<PlayerEntity, SavedMapData.Holder> holdersByPlayer = Maps.newHashMap();
+    public Map<String, MapDecoration> decorations = Maps.newLinkedHashMap();
 
-    public SavedMapData(String var1) {
-        super(var1);
+    public SavedMapData(String string) {
+        super(string);
     }
 
-    public void updateCenter(double var1, double var3, int var5) {
-        int var6 = 128 * (1 << var5);
-        int var7 = MathHelper.floor((var1 + 64.0) / var6);
-        int var8 = MathHelper.floor((var3 + 64.0) / var6);
-        this.centerX = var7 * var6 + var6 / 2 - 64;
-        this.centerZ = var8 * var6 + var6 / 2 - 64;
+    public void updateCenter(double d, double e, int i) {
+        int j = 128 * (1 << i);
+        int k = MathHelper.floor((d + 64.0) / j);
+        int l = MathHelper.floor((e + 64.0) / j);
+        this.centerX = k * j + j / 2 - 64;
+        this.centerZ = l * j + j / 2 - 64;
     }
 
     @Override
-    public void readNbt(NbtCompound var1) {
-        this.dimension = var1.getByte("dimension");
-        this.centerX = var1.getInt("xCenter");
-        this.centerZ = var1.getInt("zCenter");
-        this.scale = var1.getByte("scale");
+    public void readNbt(NbtCompound nbtCompound) {
+        this.dimension = nbtCompound.getByte("dimension");
+        this.centerX = nbtCompound.getInt("xCenter");
+        this.centerZ = nbtCompound.getInt("zCenter");
+        this.scale = nbtCompound.getByte("scale");
         this.scale = (byte)MathHelper.clamp(this.scale, 0, 4);
-        short var2 = var1.getShort("width");
-        short var3 = var1.getShort("height");
-        if (var2 == 128 && var3 == 128) {
-            this.colors = var1.getByteArray("colors");
+        int i = nbtCompound.getShort("width");
+        int j = nbtCompound.getShort("height");
+        if (i == 128 && j == 128) {
+            this.colors = nbtCompound.getByteArray("colors");
         } else {
-            byte[] var4 = var1.getByteArray("colors");
+            byte[] bs = nbtCompound.getByteArray("colors");
             this.colors = new byte[16384];
-            int var5 = (128 - var2) / 2;
-            int var6 = (128 - var3) / 2;
+            int k = (128 - i) / 2;
+            int l = (128 - j) / 2;
 
-            for (int var7 = 0; var7 < var3; var7++) {
-                int var8 = var7 + var6;
-                if (var8 >= 0 || var8 < 128) {
-                    for (int var9 = 0; var9 < var2; var9++) {
-                        int var10 = var9 + var5;
-                        if (var10 >= 0 || var10 < 128) {
-                            this.colors[var10 + var8 * 128] = var4[var9 + var7 * var2];
+            for (int m = 0; m < j; m++) {
+                int n = m + l;
+                if (n >= 0 || n < 128) {
+                    for (int o = 0; o < i; o++) {
+                        int p = o + k;
+                        if (p >= 0 || p < 128) {
+                            this.colors[p + n * 128] = bs[o + m * i];
                         }
                     }
                 }
@@ -69,122 +70,183 @@ public class SavedMapData extends SavedData {
     }
 
     @Override
-    public void writeNbt(NbtCompound var1) {
-        var1.putByte("dimension", this.dimension);
-        var1.putInt("xCenter", this.centerX);
-        var1.putInt("zCenter", this.centerZ);
-        var1.putByte("scale", this.scale);
-        var1.putShort("width", (short)128);
-        var1.putShort("height", (short)128);
-        var1.putByteArray("colors", this.colors);
+    public void writeNbt(NbtCompound nbtCompound) {
+        nbtCompound.putByte("dimension", this.dimension);
+        nbtCompound.putInt("xCenter", this.centerX);
+        nbtCompound.putInt("zCenter", this.centerZ);
+        nbtCompound.putByte("scale", this.scale);
+        nbtCompound.putShort("width", (short)128);
+        nbtCompound.putShort("height", (short)128);
+        nbtCompound.putByteArray("colors", this.colors);
     }
 
-    public void tickHolder(PlayerEntity var1, ItemStack var2) {
-        if (!this.holdersByPlayer.containsKey(var1)) {
-            SavedMapData__Holder var3 = new SavedMapData__Holder(this, var1);
-            this.holdersByPlayer.put(var1, var3);
-            this.holders.add(var3);
+    public void tickHolder(PlayerEntity playerEntity, ItemStack itemStack) {
+        if (!this.holdersByPlayer.containsKey(playerEntity)) {
+            SavedMapData.Holder holder = new SavedMapData.Holder(playerEntity);
+            this.holdersByPlayer.put(playerEntity, holder);
+            this.holders.add(holder);
         }
 
-        if (!var1.inventory.contains(var2)) {
-            this.decorations.remove(var1.getName());
+        if (!playerEntity.inventory.contains(itemStack)) {
+            this.decorations.remove(playerEntity.getName());
         }
 
-        for (int var6 = 0; var6 < this.holders.size(); var6++) {
-            SavedMapData__Holder var4 = (SavedMapData__Holder)this.holders.get(var6);
-            if (!var4.player.removed && (var4.player.inventory.contains(var2) || var2.isInItemFrame())) {
-                if (!var2.isInItemFrame() && var4.player.dimension == this.dimension) {
-                    this.addDecoration(0, var4.player.world, var4.player.getName(), var4.player.x, var4.player.z, var4.player.yaw);
+        for (int i = 0; i < this.holders.size(); i++) {
+            SavedMapData.Holder holder2 = this.holders.get(i);
+            if (!holder2.player.removed && (holder2.player.inventory.contains(itemStack) || itemStack.isInItemFrame())) {
+                if (!itemStack.isInItemFrame() && holder2.player.dimension == this.dimension) {
+                    this.addDecoration(0, holder2.player.world, holder2.player.getName(), holder2.player.x, holder2.player.z, holder2.player.yaw);
                 }
             } else {
-                this.holdersByPlayer.remove(var4.player);
-                this.holders.remove(var4);
+                this.holdersByPlayer.remove(holder2.player);
+                this.holders.remove(holder2);
             }
         }
 
-        if (var2.isInItemFrame()) {
-            ItemFrameEntity var7 = var2.getItemFrame();
-            BlockPos var9 = var7.getBlockPos();
-            this.addDecoration(1, var1.world, "frame-" + var7.getNetworkId(), var9.getX(), var9.getZ(), var7.dir.getIdHorizontal() * 90);
+        if (itemStack.isInItemFrame()) {
+            ItemFrameEntity itemFrameEntity = itemStack.getItemFrame();
+            BlockPos blockPos = itemFrameEntity.getBlockPos();
+            this.addDecoration(
+                1, playerEntity.world, "frame-" + itemFrameEntity.getNetworkId(), blockPos.getX(), blockPos.getZ(), itemFrameEntity.dir.getIdHorizontal() * 90
+            );
         }
 
-        if (var2.hasNbt() && var2.getNbt().contains("Decorations", 9)) {
-            NbtList var8 = var2.getNbt().getList("Decorations", 10);
+        if (itemStack.hasNbt() && itemStack.getNbt().contains("Decorations", 9)) {
+            NbtList nbtList = itemStack.getNbt().getList("Decorations", 10);
 
-            for (int var10 = 0; var10 < var8.size(); var10++) {
-                NbtCompound var5 = var8.getCompound(var10);
-                if (!this.decorations.containsKey(var5.getString("id"))) {
-                    this.addDecoration(var5.getByte("type"), var1.world, var5.getString("id"), var5.getDouble("x"), var5.getDouble("z"), var5.getDouble("rot"));
+            for (int j = 0; j < nbtList.size(); j++) {
+                NbtCompound nbtCompound = nbtList.getCompound(j);
+                if (!this.decorations.containsKey(nbtCompound.getString("id"))) {
+                    this.addDecoration(
+                        nbtCompound.getByte("type"),
+                        playerEntity.world,
+                        nbtCompound.getString("id"),
+                        nbtCompound.getDouble("x"),
+                        nbtCompound.getDouble("z"),
+                        nbtCompound.getDouble("rot")
+                    );
                 }
             }
         }
     }
 
-    private void addDecoration(int var1, World var2, String var3, double var4, double var6, double var8) {
-        int var10 = 1 << this.scale;
-        float var11 = (float)(var4 - this.centerX) / var10;
-        float var12 = (float)(var6 - this.centerZ) / var10;
-        byte var13 = (byte)(var11 * 2.0F + 0.5);
-        byte var14 = (byte)(var12 * 2.0F + 0.5);
-        byte var16 = 63;
-        byte var15;
-        if (var11 >= -var16 && var12 >= -var16 && var11 <= var16 && var12 <= var16) {
-            var8 += var8 < 0.0 ? -8.0 : 8.0;
-            var15 = (byte)(var8 * 16.0 / 360.0);
+    private void addDecoration(int i, World world, String string, double d, double e, double f) {
+        int j = 1 << this.scale;
+        float g = (float)(d - this.centerX) / j;
+        float h = (float)(e - this.centerZ) / j;
+        byte b = (byte)(g * 2.0F + 0.5);
+        byte c = (byte)(h * 2.0F + 0.5);
+        int k = 63;
+        byte l;
+        if (g >= -k && h >= -k && g <= k && h <= k) {
+            f += f < 0.0 ? -8.0 : 8.0;
+            l = (byte)(f * 16.0 / 360.0);
             if (this.dimension < 0) {
-                int var17 = (int)(var2.getData().getTimeOfDay() / 10L);
-                var15 = (byte)(var17 * var17 * 34187121 + var17 * 121 >> 15 & 15);
+                int m = (int)(world.getData().getTimeOfDay() / 10L);
+                l = (byte)(m * m * 34187121 + m * 121 >> 15 & 15);
             }
         } else {
-            if (!(Math.abs(var11) < 320.0F) || !(Math.abs(var12) < 320.0F)) {
-                this.decorations.remove(var3);
+            if (!(Math.abs(g) < 320.0F) || !(Math.abs(h) < 320.0F)) {
+                this.decorations.remove(string);
                 return;
             }
 
-            var1 = 6;
-            var15 = 0;
-            if (var11 <= -var16) {
-                var13 = (byte)(var16 * 2 + 2.5);
+            i = 6;
+            l = 0;
+            if (g <= -k) {
+                b = (byte)(k * 2 + 2.5);
             }
 
-            if (var12 <= -var16) {
-                var14 = (byte)(var16 * 2 + 2.5);
+            if (h <= -k) {
+                c = (byte)(k * 2 + 2.5);
             }
 
-            if (var11 >= var16) {
-                var13 = (byte)(var16 * 2 + 1);
+            if (g >= k) {
+                b = (byte)(k * 2 + 1);
             }
 
-            if (var12 >= var16) {
-                var14 = (byte)(var16 * 2 + 1);
+            if (h >= k) {
+                c = (byte)(k * 2 + 1);
             }
         }
 
-        this.decorations.put(var3, new MapDecoration((byte)var1, var13, var14, var15));
+        this.decorations.put(string, new MapDecoration((byte)i, b, c, l));
     }
 
-    public Packet createUpdatePacket(ItemStack var1, World var2, PlayerEntity var3) {
-        SavedMapData__Holder var4 = (SavedMapData__Holder)this.holdersByPlayer.get(var3);
-        return var4 == null ? null : var4.createUpdatePacket(var1);
+    public Packet createUpdatePacket(ItemStack itemStack, World world, PlayerEntity playerEntity) {
+        SavedMapData.Holder holder = this.holdersByPlayer.get(playerEntity);
+        return holder == null ? null : holder.createUpdatePacket(itemStack);
     }
 
-    public void markDirty(int var1, int var2) {
+    public void markDirty(int i, int j) {
         super.markDirty();
 
-        for (SavedMapData__Holder var4 : this.holders) {
-            var4.markDirty(var1, var2);
+        for (SavedMapData.Holder holder : this.holders) {
+            holder.markDirty(i, j);
         }
     }
 
-    public SavedMapData__Holder addHolder(PlayerEntity var1) {
-        SavedMapData__Holder var2 = (SavedMapData__Holder)this.holdersByPlayer.get(var1);
-        if (var2 == null) {
-            var2 = new SavedMapData__Holder(this, var1);
-            this.holdersByPlayer.put(var1, var2);
-            this.holders.add(var2);
+    public SavedMapData.Holder addHolder(PlayerEntity playerEntity) {
+        SavedMapData.Holder holder = this.holdersByPlayer.get(playerEntity);
+        if (holder == null) {
+            holder = new SavedMapData.Holder(playerEntity);
+            this.holdersByPlayer.put(playerEntity, holder);
+            this.holders.add(holder);
         }
 
-        return var2;
+        return holder;
+    }
+
+    public class Holder {
+        public final PlayerEntity player;
+        private boolean dirty = true;
+        private int dirtyMinX = 0;
+        private int dirtyMinY = 0;
+        private int dirtyMaxX = 127;
+        private int dirtyMaxY = 127;
+        private int ticks;
+        public int step;
+
+        public Holder(PlayerEntity playerEntity) {
+            this.player = playerEntity;
+        }
+
+        public Packet createUpdatePacket(ItemStack itemStack) {
+            if (this.dirty) {
+                this.dirty = false;
+                return new MapDataS2CPacket(
+                    itemStack.getMetadata(),
+                    SavedMapData.this.scale,
+                    SavedMapData.this.decorations.values(),
+                    SavedMapData.this.colors,
+                    this.dirtyMinX,
+                    this.dirtyMinY,
+                    this.dirtyMaxX + 1 - this.dirtyMinX,
+                    this.dirtyMaxY + 1 - this.dirtyMinY
+                );
+            } else {
+                return this.ticks++ % 5 == 0
+                    ? new MapDataS2CPacket(
+                        itemStack.getMetadata(), SavedMapData.this.scale, SavedMapData.this.decorations.values(), SavedMapData.this.colors, 0, 0, 0, 0
+                    )
+                    : null;
+            }
+        }
+
+        public void markDirty(int i, int j) {
+            if (this.dirty) {
+                this.dirtyMinX = Math.min(this.dirtyMinX, i);
+                this.dirtyMinY = Math.min(this.dirtyMinY, j);
+                this.dirtyMaxX = Math.max(this.dirtyMaxX, i);
+                this.dirtyMaxY = Math.max(this.dirtyMaxY, j);
+            } else {
+                this.dirty = true;
+                this.dirtyMinX = i;
+                this.dirtyMinY = j;
+                this.dirtyMaxX = i;
+                this.dirtyMaxY = j;
+            }
+        }
     }
 }
 

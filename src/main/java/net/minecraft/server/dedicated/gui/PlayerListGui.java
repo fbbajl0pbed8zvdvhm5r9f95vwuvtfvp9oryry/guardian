@@ -5,7 +5,6 @@ import javax.swing.JList;
 import net.fabricmc.api.EnvType;
 import net.fabricmc.api.Environment;
 import net.minecraft.server.MinecraftServer;
-import net.minecraft.server.entity.living.player.ServerPlayerEntity;
 import net.minecraft.util.Tickable;
 
 @Environment(EnvType.SERVER)
@@ -13,21 +12,21 @@ public class PlayerListGui extends JList implements Tickable {
     private MinecraftServer server;
     private int tick;
 
-    public PlayerListGui(MinecraftServer var1) {
-        this.server = var1;
-        var1.addTickable(this);
+    public PlayerListGui(MinecraftServer minecraftServer) {
+        this.server = minecraftServer;
+        minecraftServer.addTickable(this);
     }
 
     @Override
     public void tick() {
         if (this.tick++ % 20 == 0) {
-            Vector var1 = new Vector();
+            Vector<String> vector = new Vector<>();
 
-            for (int var2 = 0; var2 < this.server.getPlayerManager().getAll().size(); var2++) {
-                var1.add(((ServerPlayerEntity)this.server.getPlayerManager().getAll().get(var2)).getName());
+            for (int i = 0; i < this.server.getPlayerManager().getAll().size(); i++) {
+                vector.add(this.server.getPlayerManager().getAll().get(i).getName());
             }
 
-            this.setListData(var1);
+            this.setListData(vector);
         }
     }
 }

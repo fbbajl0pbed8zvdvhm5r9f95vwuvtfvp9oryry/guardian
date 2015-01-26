@@ -11,18 +11,18 @@ public class Sound {
     private double volume;
     private double pitch;
 
-    public Sound(Identifier var1, double var2, double var4, boolean var6) {
-        this.location = var1;
-        this.volume = var2;
-        this.pitch = var4;
-        this.stream = var6;
+    public Sound(Identifier identifier, double d, double e, boolean bl) {
+        this.location = identifier;
+        this.volume = d;
+        this.pitch = e;
+        this.stream = bl;
     }
 
-    public Sound(Sound var1) {
-        this.location = var1.location;
-        this.volume = var1.volume;
-        this.pitch = var1.pitch;
-        this.stream = var1.stream;
+    public Sound(Sound sound) {
+        this.location = sound.location;
+        this.volume = sound.volume;
+        this.pitch = sound.pitch;
+        this.stream = sound.stream;
     }
 
     public Identifier getLocation() {
@@ -33,16 +33,16 @@ public class Sound {
         return this.volume;
     }
 
-    public void setVolume(double var1) {
-        this.volume = var1;
+    public void setVolume(double d) {
+        this.volume = d;
     }
 
     public double getPitch() {
         return this.pitch;
     }
 
-    public void setPitch(double var1) {
-        this.pitch = var1;
+    public void setPitch(double d) {
+        this.pitch = d;
     }
 
     public boolean isStream() {

@@ -15,42 +15,42 @@ import net.minecraft.text.Text;
 import org.lwjgl.opengl.GL11;
 
 @Environment(EnvType.CLIENT)
-public class SignRenderer extends BlockEntityRenderer {
+public class SignRenderer extends BlockEntityRenderer<SignBlockEntity> {
     private static final Identifier BACKGROUND_LOCATION = new Identifier("textures/entity/sign.png");
     private final SignModel model = new SignModel();
 
-    public void render(SignBlockEntity var1, double var2, double var4, double var6, float var8, int var9) {
-        Block var10 = var1.getBlock();
+    public void render(SignBlockEntity signBlockEntity, double d, double e, double f, float g, int i) {
+        Block block = signBlockEntity.getBlock();
         GlStateManager.pushMatrix();
-        float var11 = 0.6666667F;
-        if (var10 == Blocks.STANDING_SIGN) {
-            GlStateManager.translatef((float)var2 + 0.5F, (float)var4 + 0.75F * var11, (float)var6 + 0.5F);
-            float var12 = var1.getBlockMetadata() * 360 / 16.0F;
-            GlStateManager.rotatef(-var12, 0.0F, 1.0F, 0.0F);
+        float h = 0.6666667F;
+        if (block == Blocks.STANDING_SIGN) {
+            GlStateManager.translatef((float)d + 0.5F, (float)e + 0.75F * h, (float)f + 0.5F);
+            float j = signBlockEntity.getBlockMetadata() * 360 / 16.0F;
+            GlStateManager.rotatef(-j, 0.0F, 1.0F, 0.0F);
             this.model.pole.visible = true;
         } else {
-            int var19 = var1.getBlockMetadata();
-            float var13 = 0.0F;
-            if (var19 == 2) {
-                var13 = 180.0F;
+            int k = signBlockEntity.getBlockMetadata();
+            float l = 0.0F;
+            if (k == 2) {
+                l = 180.0F;
             }
 
-            if (var19 == 4) {
-                var13 = 90.0F;
+            if (k == 4) {
+                l = 90.0F;
             }
 
-            if (var19 == 5) {
-                var13 = -90.0F;
+            if (k == 5) {
+                l = -90.0F;
             }
 
-            GlStateManager.translatef((float)var2 + 0.5F, (float)var4 + 0.75F * var11, (float)var6 + 0.5F);
-            GlStateManager.rotatef(-var13, 0.0F, 1.0F, 0.0F);
+            GlStateManager.translatef((float)d + 0.5F, (float)e + 0.75F * h, (float)f + 0.5F);
+            GlStateManager.rotatef(-l, 0.0F, 1.0F, 0.0F);
             GlStateManager.translatef(0.0F, -0.3125F, -0.4375F);
             this.model.pole.visible = false;
         }
 
-        if (var9 >= 0) {
-            this.bindTexture(MINING_PROGRESS_LOCATIONS[var9]);
+        if (i >= 0) {
+            this.bindTexture(MINING_PROGRESS_LOCATIONS[i]);
             GlStateManager.matrixMode(5890);
             GlStateManager.pushMatrix();
             GlStateManager.scalef(4.0F, 2.0F, 1.0F);
@@ -62,27 +62,27 @@ public class SignRenderer extends BlockEntityRenderer {
 
         GlStateManager.enableRescaleNormal();
         GlStateManager.pushMatrix();
-        GlStateManager.scalef(var11, -var11, -var11);
+        GlStateManager.scalef(h, -h, -h);
         this.model.render();
         GlStateManager.popMatrix();
-        TextRenderer var20 = this.getTextRenderer();
-        float var21 = 0.015625F * var11;
-        GlStateManager.translatef(0.0F, 0.5F * var11, 0.07F * var11);
-        GlStateManager.scalef(var21, -var21, var21);
-        GL11.glNormal3f(0.0F, 0.0F, -1.0F * var21);
+        TextRenderer textRenderer = this.getTextRenderer();
+        float m = 0.015625F * h;
+        GlStateManager.translatef(0.0F, 0.5F * h, 0.07F * h);
+        GlStateManager.scalef(m, -m, m);
+        GL11.glNormal3f(0.0F, 0.0F, -1.0F * m);
         GlStateManager.depthMask(false);
-        byte var14 = 0;
-        if (var9 < 0) {
-            for (int var15 = 0; var15 < var1.lines.length; var15++) {
-                if (var1.lines[var15] != null) {
-                    Text var16 = var1.lines[var15];
-                    List var17 = TextRenderUtils.wrapText(var16, 90, var20, false, true);
-                    String var18 = var17 != null && var17.size() > 0 ? ((Text)var17.get(0)).getFormattedString() : "";
-                    if (var15 == var1.currentRow) {
-                        var18 = "> " + var18 + " <";
-                        var20.draw(var18, -var20.getWidth(var18) / 2, var15 * 10 - var1.lines.length * 5, var14);
+        int n = 0;
+        if (i < 0) {
+            for (int o = 0; o < signBlockEntity.lines.length; o++) {
+                if (signBlockEntity.lines[o] != null) {
+                    Text text = signBlockEntity.lines[o];
+                    List<Text> list = TextRenderUtils.wrapText(text, 90, textRenderer, false, true);
+                    String string = list != null && list.size() > 0 ? list.get(0).getFormattedString() : "";
+                    if (o == signBlockEntity.currentRow) {
+                        string = "> " + string + " <";
+                        textRenderer.draw(string, -textRenderer.getWidth(string) / 2, o * 10 - signBlockEntity.lines.length * 5, n);
                     } else {
-                        var20.draw(var18, -var20.getWidth(var18) / 2, var15 * 10 - var1.lines.length * 5, var14);
+                        textRenderer.draw(string, -textRenderer.getWidth(string) / 2, o * 10 - signBlockEntity.lines.length * 5, n);
                     }
                 }
             }
@@ -91,7 +91,7 @@ public class SignRenderer extends BlockEntityRenderer {
         GlStateManager.depthMask(true);
         GlStateManager.color4f(1.0F, 1.0F, 1.0F, 1.0F);
         GlStateManager.popMatrix();
-        if (var9 >= 0) {
+        if (i >= 0) {
             GlStateManager.matrixMode(5890);
             GlStateManager.popMatrix();
             GlStateManager.matrixMode(5888);

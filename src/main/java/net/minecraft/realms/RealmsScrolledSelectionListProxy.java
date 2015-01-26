@@ -9,9 +9,9 @@ import net.minecraft.client.gui.widget.ListWidget;
 public class RealmsScrolledSelectionListProxy extends ListWidget {
     private final RealmsScrolledSelectionList delegate;
 
-    public RealmsScrolledSelectionListProxy(RealmsScrolledSelectionList var1, int var2, int var3, int var4, int var5, int var6) {
-        super(Minecraft.getInstance(), var2, var3, var4, var5, var6);
-        this.delegate = var1;
+    public RealmsScrolledSelectionListProxy(RealmsScrolledSelectionList realmsScrolledSelectionList, int i, int j, int k, int l, int m) {
+        super(Minecraft.getInstance(), i, j, k, l, m);
+        this.delegate = realmsScrolledSelectionList;
     }
 
     @Override
@@ -20,13 +20,13 @@ public class RealmsScrolledSelectionListProxy extends ListWidget {
     }
 
     @Override
-    protected void entryClicked(int var1, boolean var2, int var3, int var4) {
-        this.delegate.selectItem(var1, var2, var3, var4);
+    protected void entryClicked(int i, boolean bl, int j, int k) {
+        this.delegate.selectItem(i, bl, j, k);
     }
 
     @Override
-    protected boolean isEntrySelected(int var1) {
-        return this.delegate.isSelectedItem(var1);
+    protected boolean isEntrySelected(int i) {
+        return this.delegate.isSelectedItem(i);
     }
 
     @Override
@@ -35,8 +35,8 @@ public class RealmsScrolledSelectionListProxy extends ListWidget {
     }
 
     @Override
-    protected void renderEntry(int var1, int var2, int var3, int var4, int var5, int var6) {
-        this.delegate.renderItem(var1, var2, var3, var4, var5, var6);
+    protected void renderEntry(int i, int j, int k, int l, int m, int n) {
+        this.delegate.renderItem(i, j, k, l, m, n);
     }
 
     public int getWidth() {

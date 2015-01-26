@@ -5,7 +5,6 @@ import java.util.Map;
 import net.fabricmc.api.EnvType;
 import net.fabricmc.api.Environment;
 import net.minecraft.util.math.Direction;
-import net.minecraft.util.math.Direction__Axis;
 import net.minecraft.util.math.MathHelper;
 import org.lwjgl.util.vector.Matrix4f;
 import org.lwjgl.util.vector.Vector3f;
@@ -29,76 +28,76 @@ public enum ModelRotation {
     X270_Y180(270, 180),
     X270_Y270(270, 270);
 
-    private static final Map BY_INDEX = Maps.newHashMap();
+    private static final Map<Integer, ModelRotation> BY_INDEX = Maps.newHashMap();
     private final int index;
     private final Matrix4f rotation;
     private final int stepsX;
     private final int stepsY;
 
-    private static int getIndex(int var0, int var1) {
-        return var0 * 360 + var1;
+    private static int getIndex(int i, int j) {
+        return i * 360 + j;
     }
 
-    ModelRotation(int var3, int var4) {
-        this.index = getIndex(var3, var4);
+    ModelRotation(int i, int j) {
+        this.index = getIndex(i, j);
         this.rotation = new Matrix4f();
-        Matrix4f var5 = new Matrix4f();
-        var5.setIdentity();
-        Matrix4f.rotate(-var3 * (float) (Math.PI / 180.0), new Vector3f(1.0F, 0.0F, 0.0F), var5, var5);
-        this.stepsX = MathHelper.abs(var3 / 90);
-        Matrix4f var6 = new Matrix4f();
-        var6.setIdentity();
-        Matrix4f.rotate(-var4 * (float) (Math.PI / 180.0), new Vector3f(0.0F, 1.0F, 0.0F), var6, var6);
-        this.stepsY = MathHelper.abs(var4 / 90);
-        Matrix4f.mul(var6, var5, this.rotation);
+        Matrix4f matrix4f = new Matrix4f();
+        matrix4f.setIdentity();
+        Matrix4f.rotate(-i * (float) (Math.PI / 180.0), new Vector3f(1.0F, 0.0F, 0.0F), matrix4f, matrix4f);
+        this.stepsX = MathHelper.abs(i / 90);
+        Matrix4f matrix4f2 = new Matrix4f();
+        matrix4f2.setIdentity();
+        Matrix4f.rotate(-j * (float) (Math.PI / 180.0), new Vector3f(0.0F, 1.0F, 0.0F), matrix4f2, matrix4f2);
+        this.stepsY = MathHelper.abs(j / 90);
+        Matrix4f.mul(matrix4f2, matrix4f, this.rotation);
     }
 
     public Matrix4f getRotationVector() {
         return this.rotation;
     }
 
-    public Direction clockwise(Direction var1) {
-        Direction var2 = var1;
+    public Direction clockwise(Direction direction) {
+        Direction direction2 = direction;
 
-        for (int var3 = 0; var3 < this.stepsX; var3++) {
-            var2 = var2.clockwise(Direction__Axis.X);
+        for (int i = 0; i < this.stepsX; i++) {
+            direction2 = direction2.clockwise(Direction.Axis.X);
         }
 
-        if (var2.getAxis() != Direction__Axis.Y) {
-            for (int var4 = 0; var4 < this.stepsY; var4++) {
-                var2 = var2.clockwise(Direction__Axis.Y);
+        if (direction2.getAxis() != Direction.Axis.Y) {
+            for (int j = 0; j < this.stepsY; j++) {
+                direction2 = direction2.clockwise(Direction.Axis.Y);
             }
         }
 
-        return var2;
+        return direction2;
     }
 
-    public int apply(Direction var1, int var2) {
-        int var3 = var2;
-        if (var1.getAxis() == Direction__Axis.X) {
-            var3 = (var3 + this.stepsX) % 4;
+    public int apply(Direction direction, int i) {
+        int j = i;
+        if (direction.getAxis() == Direction.Axis.X) {
+            j = (j + this.stepsX) % 4;
         }
 
-        Direction var4 = var1;
+        Direction direction2 = direction;
 
-        for (int var5 = 0; var5 < this.stepsX; var5++) {
-            var4 = var4.clockwise(Direction__Axis.X);
+        for (int k = 0; k < this.stepsX; k++) {
+            direction2 = direction2.clockwise(Direction.Axis.X);
         }
 
-        if (var4.getAxis() == Direction__Axis.Y) {
-            var3 = (var3 + this.stepsY) % 4;
+        if (direction2.getAxis() == Direction.Axis.Y) {
+            j = (j + this.stepsY) % 4;
         }
 
-        return var3;
+        return j;
     }
 
-    public static ModelRotation by(int var0, int var1) {
-        return (ModelRotation)BY_INDEX.get(getIndex(MathHelper.floorMod(var0, 360), MathHelper.floorMod(var1, 360)));
+    public static ModelRotation by(int i, int j) {
+        return BY_INDEX.get(getIndex(MathHelper.floorMod(i, 360), MathHelper.floorMod(j, 360)));
     }
 
     static {
-        for (ModelRotation var3 : values()) {
-            BY_INDEX.put(var3.index, var3);
+        for (ModelRotation modelRotation : values()) {
+            BY_INDEX.put(modelRotation.index, modelRotation);
         }
     }
 }

@@ -4,18 +4,16 @@ import java.util.Random;
 import net.minecraft.block.Block;
 import net.minecraft.block.Blocks;
 import net.minecraft.block.MushroomBlock;
-import net.minecraft.block.MushroomBlock__Variant;
 import net.minecraft.block.material.Material;
 import net.minecraft.util.math.BlockPos;
-import net.minecraft.util.math.BlockPos__Mutable;
 import net.minecraft.world.World;
 
 public class HugeMushroomFeature extends Feature {
     private Block mushroom;
 
-    public HugeMushroomFeature(Block var1) {
+    public HugeMushroomFeature(Block block) {
         super(true);
-        this.mushroom = var1;
+        this.mushroom = block;
     }
 
     public HugeMushroomFeature() {
@@ -23,132 +21,137 @@ public class HugeMushroomFeature extends Feature {
     }
 
     @Override
-    public boolean place(World var1, Random var2, BlockPos var3) {
+    public boolean place(World world, Random random, BlockPos blockPos) {
         if (this.mushroom == null) {
-            this.mushroom = var2.nextBoolean() ? Blocks.BROWN_MUSHROOM_BLOCK : Blocks.RED_MUSHROOM_BLOCK;
+            this.mushroom = random.nextBoolean() ? Blocks.BROWN_MUSHROOM_BLOCK : Blocks.RED_MUSHROOM_BLOCK;
         }
 
-        int var4 = var2.nextInt(3) + 4;
-        boolean var5 = true;
-        if (var3.getY() >= 1 && var3.getY() + var4 + 1 < 256) {
-            for (int var6 = var3.getY(); var6 <= var3.getY() + 1 + var4; var6++) {
-                byte var7 = 3;
-                if (var6 <= var3.getY() + 3) {
-                    var7 = 0;
+        int i = random.nextInt(3) + 4;
+        boolean bl = true;
+        if (blockPos.getY() >= 1 && blockPos.getY() + i + 1 < 256) {
+            for (int j = blockPos.getY(); j <= blockPos.getY() + 1 + i; j++) {
+                int k = 3;
+                if (j <= blockPos.getY() + 3) {
+                    k = 0;
                 }
 
-                BlockPos__Mutable var8 = new BlockPos__Mutable();
+                BlockPos.Mutable mutable = new BlockPos.Mutable();
 
-                for (int var9 = var3.getX() - var7; var9 <= var3.getX() + var7 && var5; var9++) {
-                    for (int var10 = var3.getZ() - var7; var10 <= var3.getZ() + var7 && var5; var10++) {
-                        if (var6 >= 0 && var6 < 256) {
-                            Block var11 = var1.getBlockState(var8.set(var9, var6, var10)).getBlock();
-                            if (var11.getMaterial() != Material.AIR && var11.getMaterial() != Material.LEAVES) {
-                                var5 = false;
+                for (int l = blockPos.getX() - k; l <= blockPos.getX() + k && bl; l++) {
+                    for (int m = blockPos.getZ() - k; m <= blockPos.getZ() + k && bl; m++) {
+                        if (j >= 0 && j < 256) {
+                            Block block = world.getBlockState(mutable.set(l, j, m)).getBlock();
+                            if (block.getMaterial() != Material.AIR && block.getMaterial() != Material.LEAVES) {
+                                bl = false;
                             }
                         } else {
-                            var5 = false;
+                            bl = false;
                         }
                     }
                 }
             }
 
-            if (!var5) {
+            if (!bl) {
                 return false;
             }
 
-            Block var14 = var1.getBlockState(var3.down()).getBlock();
-            if (var14 != Blocks.DIRT && var14 != Blocks.GRASS && var14 != Blocks.MYCELIUM) {
+            Block block2 = world.getBlockState(blockPos.down()).getBlock();
+            if (block2 != Blocks.DIRT && block2 != Blocks.GRASS && block2 != Blocks.MYCELIUM) {
                 return false;
             }
 
-            int var15 = var3.getY() + var4;
+            int n = blockPos.getY() + i;
             if (this.mushroom == Blocks.RED_MUSHROOM_BLOCK) {
-                var15 = var3.getY() + var4 - 3;
+                n = blockPos.getY() + i - 3;
             }
 
-            for (int var16 = var15; var16 <= var3.getY() + var4; var16++) {
-                int var18 = 1;
-                if (var16 < var3.getY() + var4) {
-                    var18++;
+            for (int o = n; o <= blockPos.getY() + i; o++) {
+                int p = 1;
+                if (o < blockPos.getY() + i) {
+                    p++;
                 }
 
                 if (this.mushroom == Blocks.BROWN_MUSHROOM_BLOCK) {
-                    var18 = 3;
+                    p = 3;
                 }
 
-                for (int var20 = var3.getX() - var18; var20 <= var3.getX() + var18; var20++) {
-                    for (int var21 = var3.getZ() - var18; var21 <= var3.getZ() + var18; var21++) {
-                        MushroomBlock__Variant var12 = MushroomBlock__Variant.CENTER;
-                        if (var20 == var3.getX() - var18) {
-                            var12 = MushroomBlock__Variant.WEST;
-                        } else if (var20 == var3.getX() + var18) {
-                            var12 = MushroomBlock__Variant.EAST;
+                int q = blockPos.getX() - p;
+                int r = blockPos.getX() + p;
+                int s = blockPos.getZ() - p;
+                int t = blockPos.getZ() + p;
+
+                for (int u = q; u <= r; u++) {
+                    for (int v = s; v <= t; v++) {
+                        int w = 5;
+                        if (u == q) {
+                            w--;
+                        } else if (u == r) {
+                            w++;
                         }
 
-                        if (var21 == var3.getZ() - var18) {
-                            var12 = MushroomBlock__Variant.NORTH;
-                        } else if (var21 == var3.getZ() + var18) {
-                            var12 = MushroomBlock__Variant.SOUTH;
+                        if (v == s) {
+                            w -= 3;
+                        } else if (v == t) {
+                            w += 3;
                         }
 
-                        if (this.mushroom == Blocks.BROWN_MUSHROOM_BLOCK || var16 < var3.getY() + var4) {
-                            if ((var20 == var3.getX() - var18 || var20 == var3.getX() + var18)
-                                && (var21 == var3.getZ() - var18 || var21 == var3.getZ() + var18)) {
+                        MushroomBlock.Variant variant = MushroomBlock.Variant.byId(w);
+                        if (this.mushroom == Blocks.BROWN_MUSHROOM_BLOCK || o < blockPos.getY() + i) {
+                            if ((u == q || u == r) && (v == s || v == t)) {
                                 continue;
                             }
 
-                            if (var20 == var3.getX() - (var18 - 1) && var21 == var3.getZ() - var18) {
-                                var12 = MushroomBlock__Variant.NORTH_WEST;
+                            if (u == blockPos.getX() - (p - 1) && v == s) {
+                                variant = MushroomBlock.Variant.NORTH_WEST;
                             }
 
-                            if (var20 == var3.getX() - var18 && var21 == var3.getZ() - (var18 - 1)) {
-                                var12 = MushroomBlock__Variant.NORTH_WEST;
+                            if (u == q && v == blockPos.getZ() - (p - 1)) {
+                                variant = MushroomBlock.Variant.NORTH_WEST;
                             }
 
-                            if (var20 == var3.getX() + (var18 - 1) && var21 == var3.getZ() - var18) {
-                                var12 = MushroomBlock__Variant.NORTH_EAST;
+                            if (u == blockPos.getX() + (p - 1) && v == s) {
+                                variant = MushroomBlock.Variant.NORTH_EAST;
                             }
 
-                            if (var20 == var3.getX() + var18 && var21 == var3.getZ() - (var18 - 1)) {
-                                var12 = MushroomBlock__Variant.NORTH_EAST;
+                            if (u == r && v == blockPos.getZ() - (p - 1)) {
+                                variant = MushroomBlock.Variant.NORTH_EAST;
                             }
 
-                            if (var20 == var3.getX() - (var18 - 1) && var21 == var3.getZ() + var18) {
-                                var12 = MushroomBlock__Variant.SOUTH_WEST;
+                            if (u == blockPos.getX() - (p - 1) && v == t) {
+                                variant = MushroomBlock.Variant.SOUTH_WEST;
                             }
 
-                            if (var20 == var3.getX() - var18 && var21 == var3.getZ() + (var18 - 1)) {
-                                var12 = MushroomBlock__Variant.SOUTH_WEST;
+                            if (u == q && v == blockPos.getZ() + (p - 1)) {
+                                variant = MushroomBlock.Variant.SOUTH_WEST;
                             }
 
-                            if (var20 == var3.getX() + (var18 - 1) && var21 == var3.getZ() + var18) {
-                                var12 = MushroomBlock__Variant.SOUTH_EAST;
+                            if (u == blockPos.getX() + (p - 1) && v == t) {
+                                variant = MushroomBlock.Variant.SOUTH_EAST;
                             }
 
-                            if (var20 == var3.getX() + var18 && var21 == var3.getZ() + (var18 - 1)) {
-                                var12 = MushroomBlock__Variant.SOUTH_EAST;
+                            if (u == r && v == blockPos.getZ() + (p - 1)) {
+                                variant = MushroomBlock.Variant.SOUTH_EAST;
                             }
                         }
 
-                        if (var12 == MushroomBlock__Variant.CENTER && var16 < var3.getY() + var4) {
-                            var12 = MushroomBlock__Variant.ALL_INSIDE;
+                        if (variant == MushroomBlock.Variant.CENTER && o < blockPos.getY() + i) {
+                            variant = MushroomBlock.Variant.ALL_INSIDE;
                         }
 
-                        if (var3.getY() >= var3.getY() + var4 - 1 || var12 != MushroomBlock__Variant.ALL_INSIDE) {
-                            BlockPos var13 = new BlockPos(var20, var16, var21);
-                            if (!var1.getBlockState(var13).getBlock().isOpaque()) {
-                                this.setBlockState(var1, var13, this.mushroom.defaultState().set(MushroomBlock.VARIANT, var12));
+                        if (blockPos.getY() >= blockPos.getY() + i - 1 || variant != MushroomBlock.Variant.ALL_INSIDE) {
+                            BlockPos blockPos2 = new BlockPos(u, o, v);
+                            if (!world.getBlockState(blockPos2).getBlock().isOpaque()) {
+                                this.setBlockState(world, blockPos2, this.mushroom.defaultState().set(MushroomBlock.VARIANT, variant));
                             }
                         }
                     }
                 }
             }
 
-            for (int var17 = 0; var17 < var4; var17++) {
-                Block var19 = var1.getBlockState(var3.up(var17)).getBlock();
-                if (!var19.isOpaque()) {
-                    this.setBlockState(var1, var3.up(var17), this.mushroom.defaultState().set(MushroomBlock.VARIANT, MushroomBlock__Variant.STEM));
+            for (int x = 0; x < i; x++) {
+                Block block3 = world.getBlockState(blockPos.up(x)).getBlock();
+                if (!block3.isOpaque()) {
+                    this.setBlockState(world, blockPos.up(x), this.mushroom.defaultState().set(MushroomBlock.VARIANT, MushroomBlock.Variant.STEM));
                 }
             }
 

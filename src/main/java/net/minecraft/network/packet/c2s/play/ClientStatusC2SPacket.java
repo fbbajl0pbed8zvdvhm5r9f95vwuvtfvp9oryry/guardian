@@ -1,35 +1,42 @@
 package net.minecraft.network.packet.c2s.play;
 
+import java.io.IOException;
 import net.minecraft.network.PacketByteBuf;
 import net.minecraft.network.packet.Packet;
 import net.minecraft.server.network.handler.ServerPlayPacketHandler;
 
-public class ClientStatusC2SPacket implements Packet {
-    private ClientStatusC2SPacket__Status status;
+public class ClientStatusC2SPacket implements Packet<ServerPlayPacketHandler> {
+    private ClientStatusC2SPacket.Status status;
 
     public ClientStatusC2SPacket() {
     }
 
-    public ClientStatusC2SPacket(ClientStatusC2SPacket__Status var1) {
-        this.status = var1;
+    public ClientStatusC2SPacket(ClientStatusC2SPacket.Status status) {
+        this.status = status;
     }
 
     @Override
-    public void read(PacketByteBuf var1) {
-        this.status = (ClientStatusC2SPacket__Status)var1.readEnum(ClientStatusC2SPacket__Status.class);
+    public void read(PacketByteBuf packetByteBuf) throws IOException {
+        this.status = packetByteBuf.readEnum(ClientStatusC2SPacket.Status.class);
     }
 
     @Override
-    public void write(PacketByteBuf var1) {
-        var1.writeEnum(this.status);
+    public void write(PacketByteBuf packetByteBuf) throws IOException {
+        packetByteBuf.writeEnum(this.status);
     }
 
-    public void handle(ServerPlayPacketHandler var1) {
-        var1.handleClientStatus(this);
+    public void handle(ServerPlayPacketHandler serverPlayPacketHandler) {
+        serverPlayPacketHandler.handleClientStatus(this);
     }
 
-    public ClientStatusC2SPacket__Status getStatus() {
+    public ClientStatusC2SPacket.Status getStatus() {
         return this.status;
+    }
+
+    public enum Status {
+        PERFORM_RESPAWN,
+        REQUEST_STATS,
+        OPEN_INVENTORY_ACHIEVEMENT;
     }
 }
 

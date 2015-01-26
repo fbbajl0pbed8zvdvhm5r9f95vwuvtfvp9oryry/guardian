@@ -5,20 +5,20 @@ import net.minecraft.entity.living.attribute.AbstractEntityAttributeContainer;
 import net.minecraft.resource.Identifier;
 
 public class AbsorptionStatusEffect extends StatusEffect {
-    protected AbsorptionStatusEffect(int var1, Identifier var2, boolean var3, int var4) {
-        super(var1, var2, var3, var4);
+    protected AbsorptionStatusEffect(int i, Identifier identifier, boolean bl, int j) {
+        super(i, identifier, bl, j);
     }
 
     @Override
-    public void removeModifiers(LivingEntity var1, AbstractEntityAttributeContainer var2, int var3) {
-        var1.setAbsorption(var1.getAbsorption() - 4 * (var3 + 1));
-        super.removeModifiers(var1, var2, var3);
+    public void removeModifiers(LivingEntity livingEntity, AbstractEntityAttributeContainer abstractEntityAttributeContainer, int i) {
+        livingEntity.setAbsorption(livingEntity.getAbsorption() - 4 * (i + 1));
+        super.removeModifiers(livingEntity, abstractEntityAttributeContainer, i);
     }
 
     @Override
-    public void addModifiers(LivingEntity var1, AbstractEntityAttributeContainer var2, int var3) {
-        var1.setAbsorption(var1.getAbsorption() + 4 * (var3 + 1));
-        super.addModifiers(var1, var2, var3);
+    public void addModifiers(LivingEntity livingEntity, AbstractEntityAttributeContainer abstractEntityAttributeContainer, int i) {
+        livingEntity.setAbsorption(livingEntity.getAbsorption() + 4 * (i + 1));
+        super.addModifiers(livingEntity, abstractEntityAttributeContainer, i);
     }
 }
 

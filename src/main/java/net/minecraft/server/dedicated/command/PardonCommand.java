@@ -21,34 +21,34 @@ public class PardonCommand extends AbstractCommand {
     }
 
     @Override
-    public String getUsage(CommandSource var1) {
+    public String getUsage(CommandSource commandSource) {
         return "commands.unban.usage";
     }
 
     @Override
-    public boolean canUse(CommandSource var1) {
-        return MinecraftServer.getInstance().getPlayerManager().getBans().isEnabled() && super.canUse(var1);
+    public boolean canUse(CommandSource commandSource) {
+        return MinecraftServer.getInstance().getPlayerManager().getBans().isEnabled() && super.canUse(commandSource);
     }
 
     @Override
-    public void run(CommandSource var1, String[] var2) {
-        if (var2.length == 1 && var2[0].length() > 0) {
-            MinecraftServer var3 = MinecraftServer.getInstance();
-            GameProfile var4 = var3.getPlayerManager().getBans().getProfile(var2[0]);
-            if (var4 == null) {
-                throw new CommandException("commands.unban.failed", var2[0]);
+    public void run(CommandSource commandSource, String[] strings) throws CommandException {
+        if (strings.length == 1 && strings[0].length() > 0) {
+            MinecraftServer minecraftServer = MinecraftServer.getInstance();
+            GameProfile gameProfile = minecraftServer.getPlayerManager().getBans().getProfile(strings[0]);
+            if (gameProfile == null) {
+                throw new CommandException("commands.unban.failed", strings[0]);
             }
 
-            var3.getPlayerManager().getBans().remove(var4);
-            sendSuccess(var1, this, "commands.unban.success", var2[0]);
+            minecraftServer.getPlayerManager().getBans().remove(gameProfile);
+            sendSuccess(commandSource, this, "commands.unban.success", strings[0]);
         } else {
             throw new IncorrectUsageException("commands.unban.usage");
         }
     }
 
     @Override
-    public List getSuggestions(CommandSource var1, String[] var2, BlockPos var3) {
-        return var2.length == 1 ? suggestMatching(var2, MinecraftServer.getInstance().getPlayerManager().getBans().getNames()) : null;
+    public List<String> getSuggestions(CommandSource commandSource, String[] strings, BlockPos blockPos) {
+        return strings.length == 1 ? suggestMatching(strings, MinecraftServer.getInstance().getPlayerManager().getBans().getNames()) : null;
     }
 }
 

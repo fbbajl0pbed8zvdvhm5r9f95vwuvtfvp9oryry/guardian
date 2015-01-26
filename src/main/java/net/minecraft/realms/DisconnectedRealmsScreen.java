@@ -9,13 +9,13 @@ import net.minecraft.text.Text;
 public class DisconnectedRealmsScreen extends RealmsScreen {
     private String title;
     private Text reason;
-    private List lines;
+    private List<String> lines;
     private final RealmsScreen parent;
 
-    public DisconnectedRealmsScreen(RealmsScreen var1, String var2, Text var3) {
-        this.parent = var1;
-        this.title = getLocalizedString(var2);
-        this.reason = var3;
+    public DisconnectedRealmsScreen(RealmsScreen realmsScreen, String string, Text text) {
+        this.parent = realmsScreen;
+        this.title = getLocalizedString(string);
+        this.reason = text;
     }
 
     @Override
@@ -26,32 +26,32 @@ public class DisconnectedRealmsScreen extends RealmsScreen {
     }
 
     @Override
-    public void keyPressed(char var1, int var2) {
-        if (var2 == 1) {
+    public void keyPressed(char c, int i) {
+        if (i == 1) {
             Realms.setScreen(this.parent);
         }
     }
 
     @Override
-    public void buttonClicked(RealmsButton var1) {
-        if (var1.getId() == 0) {
+    public void buttonClicked(RealmsButton realmsButton) {
+        if (realmsButton.getId() == 0) {
             Realms.setScreen(this.parent);
         }
     }
 
     @Override
-    public void render(int var1, int var2, float var3) {
+    public void render(int i, int j, float f) {
         this.renderBackground();
         this.drawCenteredString(this.title, this.width() / 2, this.height() / 2 - 50, 11184810);
-        int var4 = this.height() / 2 - 30;
+        int k = this.height() / 2 - 30;
         if (this.lines != null) {
-            for (String var6 : this.lines) {
-                this.drawCenteredString(var6, this.width() / 2, var4, 16777215);
-                var4 += this.fontLineHeight();
+            for (String string : this.lines) {
+                this.drawCenteredString(string, this.width() / 2, k, 16777215);
+                k += this.fontLineHeight();
             }
         }
 
-        super.render(var1, var2, var3);
+        super.render(i, j, f);
     }
 }
 

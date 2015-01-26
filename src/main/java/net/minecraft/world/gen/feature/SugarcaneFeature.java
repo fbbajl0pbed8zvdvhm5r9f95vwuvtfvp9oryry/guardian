@@ -8,20 +8,20 @@ import net.minecraft.world.World;
 
 public class SugarcaneFeature extends Feature {
     @Override
-    public boolean place(World var1, Random var2, BlockPos var3) {
-        for (int var4 = 0; var4 < 20; var4++) {
-            BlockPos var5 = var3.add(var2.nextInt(4) - var2.nextInt(4), 0, var2.nextInt(4) - var2.nextInt(4));
-            if (var1.isAir(var5)) {
-                BlockPos var6 = var5.down();
-                if (var1.getBlockState(var6.west()).getBlock().getMaterial() == Material.WATER
-                    || var1.getBlockState(var6.east()).getBlock().getMaterial() == Material.WATER
-                    || var1.getBlockState(var6.north()).getBlock().getMaterial() == Material.WATER
-                    || var1.getBlockState(var6.south()).getBlock().getMaterial() == Material.WATER) {
-                    int var7 = 2 + var2.nextInt(var2.nextInt(3) + 1);
+    public boolean place(World world, Random random, BlockPos blockPos) {
+        for (int i = 0; i < 20; i++) {
+            BlockPos blockPos2 = blockPos.add(random.nextInt(4) - random.nextInt(4), 0, random.nextInt(4) - random.nextInt(4));
+            if (world.isAir(blockPos2)) {
+                BlockPos blockPos3 = blockPos2.down();
+                if (world.getBlockState(blockPos3.west()).getBlock().getMaterial() == Material.WATER
+                    || world.getBlockState(blockPos3.east()).getBlock().getMaterial() == Material.WATER
+                    || world.getBlockState(blockPos3.north()).getBlock().getMaterial() == Material.WATER
+                    || world.getBlockState(blockPos3.south()).getBlock().getMaterial() == Material.WATER) {
+                    int j = 2 + random.nextInt(random.nextInt(3) + 1);
 
-                    for (int var8 = 0; var8 < var7; var8++) {
-                        if (Blocks.REEDS.canSurvive(var1, var5)) {
-                            var1.setBlockState(var5.up(var8), Blocks.REEDS.defaultState(), 2);
+                    for (int k = 0; k < j; k++) {
+                        if (Blocks.REEDS.canSurvive(world, blockPos2)) {
+                            world.setBlockState(blockPos2.up(k), Blocks.REEDS.defaultState(), 2);
                         }
                     }
                 }

@@ -1,8 +1,8 @@
 package net.minecraft.block.material;
 
 public class AirMaterial extends Material {
-    public AirMaterial(MapColor var1) {
-        super(var1);
+    public AirMaterial(MapColor mapColor) {
+        super(mapColor);
         this.setReplaceable();
     }
 

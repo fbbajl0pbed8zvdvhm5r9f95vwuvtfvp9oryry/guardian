@@ -1,5 +1,6 @@
 package net.minecraft.network.packet.s2c.play;
 
+import java.io.IOException;
 import net.fabricmc.api.EnvType;
 import net.fabricmc.api.Environment;
 import net.minecraft.client.network.handler.ClientPlayPacketHandler;
@@ -8,33 +9,33 @@ import net.minecraft.network.PacketByteBuf;
 import net.minecraft.network.packet.Packet;
 import net.minecraft.world.World;
 
-public class CameraS2CPacket implements Packet {
+public class CameraS2CPacket implements Packet<ClientPlayPacketHandler> {
     public int id;
 
     public CameraS2CPacket() {
     }
 
-    public CameraS2CPacket(Entity var1) {
-        this.id = var1.getNetworkId();
+    public CameraS2CPacket(Entity entity) {
+        this.id = entity.getNetworkId();
     }
 
     @Override
-    public void read(PacketByteBuf var1) {
-        this.id = var1.readVarInt();
+    public void read(PacketByteBuf packetByteBuf) throws IOException {
+        this.id = packetByteBuf.readVarInt();
     }
 
     @Override
-    public void write(PacketByteBuf var1) {
-        var1.writeVarInt(this.id);
+    public void write(PacketByteBuf packetByteBuf) throws IOException {
+        packetByteBuf.writeVarInt(this.id);
     }
 
-    public void handle(ClientPlayPacketHandler var1) {
-        var1.handleCamera(this);
+    public void handle(ClientPlayPacketHandler clientPlayPacketHandler) {
+        clientPlayPacketHandler.handleCamera(this);
     }
 
     @Environment(EnvType.CLIENT)
-    public Entity getCamera(World var1) {
-        return var1.getEntity(this.id);
+    public Entity getCamera(World world) {
+        return world.getEntity(this.id);
     }
 }
 

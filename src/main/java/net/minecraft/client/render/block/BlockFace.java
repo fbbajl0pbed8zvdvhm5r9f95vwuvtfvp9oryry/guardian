@@ -7,64 +7,87 @@ import net.minecraft.util.math.Direction;
 @Environment(EnvType.CLIENT)
 public enum BlockFace {
     DOWN(
-        new BlockFace__Vertex(BlockFace__Constants.MIN_X, BlockFace__Constants.MIN_Y, BlockFace__Constants.MAX_Z, null),
-        new BlockFace__Vertex(BlockFace__Constants.MIN_X, BlockFace__Constants.MIN_Y, BlockFace__Constants.MIN_Z, null),
-        new BlockFace__Vertex(BlockFace__Constants.MAX_X, BlockFace__Constants.MIN_Y, BlockFace__Constants.MIN_Z, null),
-        new BlockFace__Vertex(BlockFace__Constants.MAX_X, BlockFace__Constants.MIN_Y, BlockFace__Constants.MAX_Z, null)
+        new BlockFace.Vertex(BlockFace.Constants.MIN_X, BlockFace.Constants.MIN_Y, BlockFace.Constants.MAX_Z),
+        new BlockFace.Vertex(BlockFace.Constants.MIN_X, BlockFace.Constants.MIN_Y, BlockFace.Constants.MIN_Z),
+        new BlockFace.Vertex(BlockFace.Constants.MAX_X, BlockFace.Constants.MIN_Y, BlockFace.Constants.MIN_Z),
+        new BlockFace.Vertex(BlockFace.Constants.MAX_X, BlockFace.Constants.MIN_Y, BlockFace.Constants.MAX_Z)
     ),
     UP(
-        new BlockFace__Vertex(BlockFace__Constants.MIN_X, BlockFace__Constants.MAX_Y, BlockFace__Constants.MIN_Z, null),
-        new BlockFace__Vertex(BlockFace__Constants.MIN_X, BlockFace__Constants.MAX_Y, BlockFace__Constants.MAX_Z, null),
-        new BlockFace__Vertex(BlockFace__Constants.MAX_X, BlockFace__Constants.MAX_Y, BlockFace__Constants.MAX_Z, null),
-        new BlockFace__Vertex(BlockFace__Constants.MAX_X, BlockFace__Constants.MAX_Y, BlockFace__Constants.MIN_Z, null)
+        new BlockFace.Vertex(BlockFace.Constants.MIN_X, BlockFace.Constants.MAX_Y, BlockFace.Constants.MIN_Z),
+        new BlockFace.Vertex(BlockFace.Constants.MIN_X, BlockFace.Constants.MAX_Y, BlockFace.Constants.MAX_Z),
+        new BlockFace.Vertex(BlockFace.Constants.MAX_X, BlockFace.Constants.MAX_Y, BlockFace.Constants.MAX_Z),
+        new BlockFace.Vertex(BlockFace.Constants.MAX_X, BlockFace.Constants.MAX_Y, BlockFace.Constants.MIN_Z)
     ),
     NORTH(
-        new BlockFace__Vertex(BlockFace__Constants.MAX_X, BlockFace__Constants.MAX_Y, BlockFace__Constants.MIN_Z, null),
-        new BlockFace__Vertex(BlockFace__Constants.MAX_X, BlockFace__Constants.MIN_Y, BlockFace__Constants.MIN_Z, null),
-        new BlockFace__Vertex(BlockFace__Constants.MIN_X, BlockFace__Constants.MIN_Y, BlockFace__Constants.MIN_Z, null),
-        new BlockFace__Vertex(BlockFace__Constants.MIN_X, BlockFace__Constants.MAX_Y, BlockFace__Constants.MIN_Z, null)
+        new BlockFace.Vertex(BlockFace.Constants.MAX_X, BlockFace.Constants.MAX_Y, BlockFace.Constants.MIN_Z),
+        new BlockFace.Vertex(BlockFace.Constants.MAX_X, BlockFace.Constants.MIN_Y, BlockFace.Constants.MIN_Z),
+        new BlockFace.Vertex(BlockFace.Constants.MIN_X, BlockFace.Constants.MIN_Y, BlockFace.Constants.MIN_Z),
+        new BlockFace.Vertex(BlockFace.Constants.MIN_X, BlockFace.Constants.MAX_Y, BlockFace.Constants.MIN_Z)
     ),
     SOUTH(
-        new BlockFace__Vertex(BlockFace__Constants.MIN_X, BlockFace__Constants.MAX_Y, BlockFace__Constants.MAX_Z, null),
-        new BlockFace__Vertex(BlockFace__Constants.MIN_X, BlockFace__Constants.MIN_Y, BlockFace__Constants.MAX_Z, null),
-        new BlockFace__Vertex(BlockFace__Constants.MAX_X, BlockFace__Constants.MIN_Y, BlockFace__Constants.MAX_Z, null),
-        new BlockFace__Vertex(BlockFace__Constants.MAX_X, BlockFace__Constants.MAX_Y, BlockFace__Constants.MAX_Z, null)
+        new BlockFace.Vertex(BlockFace.Constants.MIN_X, BlockFace.Constants.MAX_Y, BlockFace.Constants.MAX_Z),
+        new BlockFace.Vertex(BlockFace.Constants.MIN_X, BlockFace.Constants.MIN_Y, BlockFace.Constants.MAX_Z),
+        new BlockFace.Vertex(BlockFace.Constants.MAX_X, BlockFace.Constants.MIN_Y, BlockFace.Constants.MAX_Z),
+        new BlockFace.Vertex(BlockFace.Constants.MAX_X, BlockFace.Constants.MAX_Y, BlockFace.Constants.MAX_Z)
     ),
     WEST(
-        new BlockFace__Vertex(BlockFace__Constants.MIN_X, BlockFace__Constants.MAX_Y, BlockFace__Constants.MIN_Z, null),
-        new BlockFace__Vertex(BlockFace__Constants.MIN_X, BlockFace__Constants.MIN_Y, BlockFace__Constants.MIN_Z, null),
-        new BlockFace__Vertex(BlockFace__Constants.MIN_X, BlockFace__Constants.MIN_Y, BlockFace__Constants.MAX_Z, null),
-        new BlockFace__Vertex(BlockFace__Constants.MIN_X, BlockFace__Constants.MAX_Y, BlockFace__Constants.MAX_Z, null)
+        new BlockFace.Vertex(BlockFace.Constants.MIN_X, BlockFace.Constants.MAX_Y, BlockFace.Constants.MIN_Z),
+        new BlockFace.Vertex(BlockFace.Constants.MIN_X, BlockFace.Constants.MIN_Y, BlockFace.Constants.MIN_Z),
+        new BlockFace.Vertex(BlockFace.Constants.MIN_X, BlockFace.Constants.MIN_Y, BlockFace.Constants.MAX_Z),
+        new BlockFace.Vertex(BlockFace.Constants.MIN_X, BlockFace.Constants.MAX_Y, BlockFace.Constants.MAX_Z)
     ),
     EAST(
-        new BlockFace__Vertex(BlockFace__Constants.MAX_X, BlockFace__Constants.MAX_Y, BlockFace__Constants.MAX_Z, null),
-        new BlockFace__Vertex(BlockFace__Constants.MAX_X, BlockFace__Constants.MIN_Y, BlockFace__Constants.MAX_Z, null),
-        new BlockFace__Vertex(BlockFace__Constants.MAX_X, BlockFace__Constants.MIN_Y, BlockFace__Constants.MIN_Z, null),
-        new BlockFace__Vertex(BlockFace__Constants.MAX_X, BlockFace__Constants.MAX_Y, BlockFace__Constants.MIN_Z, null)
+        new BlockFace.Vertex(BlockFace.Constants.MAX_X, BlockFace.Constants.MAX_Y, BlockFace.Constants.MAX_Z),
+        new BlockFace.Vertex(BlockFace.Constants.MAX_X, BlockFace.Constants.MIN_Y, BlockFace.Constants.MAX_Z),
+        new BlockFace.Vertex(BlockFace.Constants.MAX_X, BlockFace.Constants.MIN_Y, BlockFace.Constants.MIN_Z),
+        new BlockFace.Vertex(BlockFace.Constants.MAX_X, BlockFace.Constants.MAX_Y, BlockFace.Constants.MIN_Z)
     );
 
     private static final BlockFace[] ALL = new BlockFace[6];
-    private final BlockFace__Vertex[] vertices;
+    private final BlockFace.Vertex[] vertices;
 
-    public static BlockFace byDirection(Direction var0) {
-        return ALL[var0.getId()];
+    public static BlockFace byDirection(Direction direction) {
+        return ALL[direction.getId()];
     }
 
-    BlockFace(BlockFace__Vertex... var3) {
-        this.vertices = var3;
+    BlockFace(BlockFace.Vertex... vertexs) {
+        this.vertices = vertexs;
     }
 
-    public BlockFace__Vertex getVertex(int var1) {
-        return this.vertices[var1];
+    public BlockFace.Vertex getVertex(int i) {
+        return this.vertices[i];
     }
 
     static {
-        ALL[BlockFace__Constants.MIN_Y] = DOWN;
-        ALL[BlockFace__Constants.MAX_Y] = UP;
-        ALL[BlockFace__Constants.MIN_Z] = NORTH;
-        ALL[BlockFace__Constants.MAX_Z] = SOUTH;
-        ALL[BlockFace__Constants.MIN_X] = WEST;
-        ALL[BlockFace__Constants.MAX_X] = EAST;
+        ALL[BlockFace.Constants.MIN_Y] = DOWN;
+        ALL[BlockFace.Constants.MAX_Y] = UP;
+        ALL[BlockFace.Constants.MIN_Z] = NORTH;
+        ALL[BlockFace.Constants.MAX_Z] = SOUTH;
+        ALL[BlockFace.Constants.MIN_X] = WEST;
+        ALL[BlockFace.Constants.MAX_X] = EAST;
+    }
+
+    @Environment(EnvType.CLIENT)
+    public static final class Constants {
+        public static final int MAX_Z = Direction.SOUTH.getId();
+        public static final int MAX_Y = Direction.UP.getId();
+        public static final int MAX_X = Direction.EAST.getId();
+        public static final int MIN_Z = Direction.NORTH.getId();
+        public static final int MIN_Y = Direction.DOWN.getId();
+        public static final int MIN_X = Direction.WEST.getId();
+    }
+
+    @Environment(EnvType.CLIENT)
+    public static class Vertex {
+        public final int x;
+        public final int y;
+        public final int z;
+
+        private Vertex(int i, int j, int k) {
+            this.x = i;
+            this.y = j;
+            this.z = k;
+        }
     }
 }
 

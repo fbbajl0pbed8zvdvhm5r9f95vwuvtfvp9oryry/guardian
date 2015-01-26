@@ -2,7 +2,6 @@ package net.minecraft.scoreboard;
 
 import com.google.common.collect.Lists;
 import com.google.common.collect.Maps;
-import java.util.ArrayList;
 import java.util.Collection;
 import java.util.Collections;
 import java.util.List;
@@ -14,262 +13,262 @@ import net.minecraft.scoreboard.team.Team;
 import net.minecraft.text.Formatting;
 
 public class Scoreboard {
-    private final Map objectivesByName = Maps.newHashMap();
-    private final Map objectivesByCriterion = Maps.newHashMap();
-    private final Map scores = Maps.newHashMap();
+    private final Map<String, ScoreboardObjective> objectivesByName = Maps.newHashMap();
+    private final Map<ScoreboardCriterion, List<ScoreboardObjective>> objectivesByCriterion = Maps.newHashMap();
+    private final Map<String, Map<ScoreboardObjective, ScoreboardScore>> scores = Maps.newHashMap();
     private final ScoreboardObjective[] displayObjectives = new ScoreboardObjective[19];
-    private final Map teamsByName = Maps.newHashMap();
-    private final Map teamsByMember = Maps.newHashMap();
+    private final Map<String, Team> teamsByName = Maps.newHashMap();
+    private final Map<String, Team> teamsByMember = Maps.newHashMap();
     private static String[] displayLocations = null;
 
-    public ScoreboardObjective getObjective(String var1) {
-        return (ScoreboardObjective)this.objectivesByName.get(var1);
+    public ScoreboardObjective getObjective(String string) {
+        return this.objectivesByName.get(string);
     }
 
-    public ScoreboardObjective createObjective(String var1, ScoreboardCriterion var2) {
-        ScoreboardObjective var3 = this.getObjective(var1);
-        if (var3 != null) {
-            throw new IllegalArgumentException("An objective with the name '" + var1 + "' already exists!");
+    public ScoreboardObjective createObjective(String string, ScoreboardCriterion scoreboardCriterion) {
+        ScoreboardObjective scoreboardObjective = this.getObjective(string);
+        if (scoreboardObjective != null) {
+            throw new IllegalArgumentException("An objective with the name '" + string + "' already exists!");
         }
 
-        var3 = new ScoreboardObjective(this, var1, var2);
-        List var4 = (List)this.objectivesByCriterion.get(var2);
-        if (var4 == null) {
-            var4 = Lists.newArrayList();
-            this.objectivesByCriterion.put(var2, var4);
+        scoreboardObjective = new ScoreboardObjective(this, string, scoreboardCriterion);
+        List<ScoreboardObjective> list = this.objectivesByCriterion.get(scoreboardCriterion);
+        if (list == null) {
+            list = Lists.newArrayList();
+            this.objectivesByCriterion.put(scoreboardCriterion, list);
         }
 
-        var4.add(var3);
-        this.objectivesByName.put(var1, var3);
-        this.onObjectiveCreated(var3);
-        return var3;
+        list.add(scoreboardObjective);
+        this.objectivesByName.put(string, scoreboardObjective);
+        this.onObjectiveCreated(scoreboardObjective);
+        return scoreboardObjective;
     }
 
-    public Collection getObjectives(ScoreboardCriterion var1) {
-        Collection var2 = (Collection)this.objectivesByCriterion.get(var1);
-        return var2 == null ? Lists.newArrayList() : Lists.newArrayList(var2);
+    public Collection<ScoreboardObjective> getObjectives(ScoreboardCriterion scoreboardCriterion) {
+        Collection<ScoreboardObjective> collection = this.objectivesByCriterion.get(scoreboardCriterion);
+        return collection == null ? Lists.newArrayList() : Lists.newArrayList(collection);
     }
 
-    public boolean hasScore(String var1, ScoreboardObjective var2) {
-        Map var3 = (Map)this.scores.get(var1);
-        if (var3 == null) {
+    public boolean hasScore(String string, ScoreboardObjective scoreboardObjective) {
+        Map<ScoreboardObjective, ScoreboardScore> map = this.scores.get(string);
+        if (map == null) {
             return false;
         }
 
-        ScoreboardScore var4 = (ScoreboardScore)var3.get(var2);
-        return var4 != null;
+        ScoreboardScore scoreboardScore = map.get(scoreboardObjective);
+        return scoreboardScore != null;
     }
 
-    public ScoreboardScore getScore(String var1, ScoreboardObjective var2) {
-        Map var3 = (Map)this.scores.get(var1);
-        if (var3 == null) {
-            var3 = Maps.newHashMap();
-            this.scores.put(var1, var3);
+    public ScoreboardScore getScore(String string, ScoreboardObjective scoreboardObjective) {
+        Map<ScoreboardObjective, ScoreboardScore> map = this.scores.get(string);
+        if (map == null) {
+            map = Maps.newHashMap();
+            this.scores.put(string, map);
         }
 
-        ScoreboardScore var4 = (ScoreboardScore)var3.get(var2);
-        if (var4 == null) {
-            var4 = new ScoreboardScore(this, var2, var1);
-            var3.put(var2, var4);
+        ScoreboardScore scoreboardScore = map.get(scoreboardObjective);
+        if (scoreboardScore == null) {
+            scoreboardScore = new ScoreboardScore(this, scoreboardObjective, string);
+            map.put(scoreboardObjective, scoreboardScore);
         }
 
-        return var4;
+        return scoreboardScore;
     }
 
-    public Collection getScores(ScoreboardObjective var1) {
-        ArrayList var2 = Lists.newArrayList();
+    public Collection<ScoreboardScore> getScores(ScoreboardObjective scoreboardObjective) {
+        List<ScoreboardScore> list = Lists.newArrayList();
 
-        for (Map var4 : this.scores.values()) {
-            ScoreboardScore var5 = (ScoreboardScore)var4.get(var1);
-            if (var5 != null) {
-                var2.add(var5);
+        for (Map<ScoreboardObjective, ScoreboardScore> map : this.scores.values()) {
+            ScoreboardScore scoreboardScore = map.get(scoreboardObjective);
+            if (scoreboardScore != null) {
+                list.add(scoreboardScore);
             }
         }
 
-        Collections.sort(var2, ScoreboardScore.COMPARATOR);
-        return var2;
+        Collections.sort(list, ScoreboardScore.COMPARATOR);
+        return list;
     }
 
-    public Collection getObjectives() {
+    public Collection<ScoreboardObjective> getObjectives() {
         return this.objectivesByName.values();
     }
 
-    public Collection getScoreOwners() {
+    public Collection<String> getScoreOwners() {
         return this.scores.keySet();
     }
 
-    public void removeScore(String var1, ScoreboardObjective var2) {
-        if (var2 == null) {
-            Map var3 = (Map)this.scores.remove(var1);
-            if (var3 != null) {
-                this.onScoresRemoved(var1);
+    public void removeScore(String string, ScoreboardObjective scoreboardObjective) {
+        if (scoreboardObjective == null) {
+            Map<ScoreboardObjective, ScoreboardScore> map = this.scores.remove(string);
+            if (map != null) {
+                this.onScoresRemoved(string);
             }
         } else {
-            Map var6 = (Map)this.scores.get(var1);
-            if (var6 != null) {
-                ScoreboardScore var4 = (ScoreboardScore)var6.remove(var2);
-                if (var6.size() < 1) {
-                    Map var5 = (Map)this.scores.remove(var1);
-                    if (var5 != null) {
-                        this.onScoresRemoved(var1);
+            Map<ScoreboardObjective, ScoreboardScore> map2 = this.scores.get(string);
+            if (map2 != null) {
+                ScoreboardScore scoreboardScore = map2.remove(scoreboardObjective);
+                if (map2.size() < 1) {
+                    Map<ScoreboardObjective, ScoreboardScore> map3 = this.scores.remove(string);
+                    if (map3 != null) {
+                        this.onScoresRemoved(string);
                     }
-                } else if (var4 != null) {
-                    this.onScoreRemoved(var1, var2);
+                } else if (scoreboardScore != null) {
+                    this.onScoreRemoved(string, scoreboardObjective);
                 }
             }
         }
     }
 
-    public Collection getScores() {
-        Collection var1 = this.scores.values();
-        ArrayList var2 = Lists.newArrayList();
+    public Collection<ScoreboardScore> getScores() {
+        Collection<Map<ScoreboardObjective, ScoreboardScore>> collection = this.scores.values();
+        List<ScoreboardScore> list = Lists.newArrayList();
 
-        for (Map var4 : var1) {
-            var2.addAll(var4.values());
+        for (Map<ScoreboardObjective, ScoreboardScore> map : collection) {
+            list.addAll(map.values());
         }
 
-        return var2;
+        return list;
     }
 
-    public Map getScores(String var1) {
-        Map var2 = (Map)this.scores.get(var1);
-        if (var2 == null) {
-            var2 = Maps.newHashMap();
+    public Map<ScoreboardObjective, ScoreboardScore> getScores(String string) {
+        Map<ScoreboardObjective, ScoreboardScore> map = this.scores.get(string);
+        if (map == null) {
+            map = Maps.newHashMap();
         }
 
-        return var2;
+        return map;
     }
 
-    public void removeObjective(ScoreboardObjective var1) {
-        this.objectivesByName.remove(var1.getName());
+    public void removeObjective(ScoreboardObjective scoreboardObjective) {
+        this.objectivesByName.remove(scoreboardObjective.getName());
 
-        for (int var2 = 0; var2 < 19; var2++) {
-            if (this.getDisplayObjective(var2) == var1) {
-                this.setDisplayObjective(var2, null);
+        for (int i = 0; i < 19; i++) {
+            if (this.getDisplayObjective(i) == scoreboardObjective) {
+                this.setDisplayObjective(i, null);
             }
         }
 
-        List var5 = (List)this.objectivesByCriterion.get(var1.getCriterion());
-        if (var5 != null) {
-            var5.remove(var1);
+        List<ScoreboardObjective> list = this.objectivesByCriterion.get(scoreboardObjective.getCriterion());
+        if (list != null) {
+            list.remove(scoreboardObjective);
         }
 
-        for (Map var4 : this.scores.values()) {
-            var4.remove(var1);
+        for (Map<ScoreboardObjective, ScoreboardScore> map : this.scores.values()) {
+            map.remove(scoreboardObjective);
         }
 
-        this.onObjectiveRemoved(var1);
+        this.onObjectiveRemoved(scoreboardObjective);
     }
 
-    public void setDisplayObjective(int var1, ScoreboardObjective var2) {
-        this.displayObjectives[var1] = var2;
+    public void setDisplayObjective(int i, ScoreboardObjective scoreboardObjective) {
+        this.displayObjectives[i] = scoreboardObjective;
     }
 
-    public ScoreboardObjective getDisplayObjective(int var1) {
-        return this.displayObjectives[var1];
+    public ScoreboardObjective getDisplayObjective(int i) {
+        return this.displayObjectives[i];
     }
 
-    public Team getTeam(String var1) {
-        return (Team)this.teamsByName.get(var1);
+    public Team getTeam(String string) {
+        return this.teamsByName.get(string);
     }
 
-    public Team addTeam(String var1) {
-        Team var2 = this.getTeam(var1);
-        if (var2 != null) {
-            throw new IllegalArgumentException("A team with the name '" + var1 + "' already exists!");
+    public Team addTeam(String string) {
+        Team team = this.getTeam(string);
+        if (team != null) {
+            throw new IllegalArgumentException("A team with the name '" + string + "' already exists!");
         }
 
-        var2 = new Team(this, var1);
-        this.teamsByName.put(var1, var2);
-        this.onTeamAdded(var2);
-        return var2;
+        team = new Team(this, string);
+        this.teamsByName.put(string, team);
+        this.onTeamAdded(team);
+        return team;
     }
 
-    public void removeTeam(Team var1) {
-        this.teamsByName.remove(var1.getName());
+    public void removeTeam(Team team) {
+        this.teamsByName.remove(team.getName());
 
-        for (String var3 : var1.getMembers()) {
-            this.teamsByMember.remove(var3);
+        for (String string : team.getMembers()) {
+            this.teamsByMember.remove(string);
         }
 
-        this.onTeamRemoved(var1);
+        this.onTeamRemoved(team);
     }
 
-    public boolean addMemberToTeam(String var1, String var2) {
-        if (!this.teamsByName.containsKey(var2)) {
+    public boolean addMemberToTeam(String string, String string2) {
+        if (!this.teamsByName.containsKey(string2)) {
             return false;
         }
 
-        Team var3 = this.getTeam(var2);
-        if (this.getTeamOfMember(var1) != null) {
-            this.removeMemberFromTeam(var1);
+        Team team = this.getTeam(string2);
+        if (this.getTeamOfMember(string) != null) {
+            this.removeMemberFromTeam(string);
         }
 
-        this.teamsByMember.put(var1, var3);
-        var3.getMembers().add(var1);
+        this.teamsByMember.put(string, team);
+        team.getMembers().add(string);
         return true;
     }
 
-    public boolean removeMemberFromTeam(String var1) {
-        Team var2 = this.getTeamOfMember(var1);
-        if (var2 != null) {
-            this.removeMemberFromTeam(var1, var2);
+    public boolean removeMemberFromTeam(String string) {
+        Team team = this.getTeamOfMember(string);
+        if (team != null) {
+            this.removeMemberFromTeam(string, team);
             return true;
         } else {
             return false;
         }
     }
 
-    public void removeMemberFromTeam(String var1, Team var2) {
-        if (this.getTeamOfMember(var1) != var2) {
-            throw new IllegalStateException("Player is either on another team or not on any team. Cannot remove from team '" + var2.getName() + "'.");
+    public void removeMemberFromTeam(String string, Team team) {
+        if (this.getTeamOfMember(string) != team) {
+            throw new IllegalStateException("Player is either on another team or not on any team. Cannot remove from team '" + team.getName() + "'.");
         }
 
-        this.teamsByMember.remove(var1);
-        var2.getMembers().remove(var1);
+        this.teamsByMember.remove(string);
+        team.getMembers().remove(string);
     }
 
-    public Collection getTeamNames() {
+    public Collection<String> getTeamNames() {
         return this.teamsByName.keySet();
     }
 
-    public Collection getTeams() {
+    public Collection<Team> getTeams() {
         return this.teamsByName.values();
     }
 
-    public Team getTeamOfMember(String var1) {
-        return (Team)this.teamsByMember.get(var1);
+    public Team getTeamOfMember(String string) {
+        return this.teamsByMember.get(string);
     }
 
-    public void onObjectiveCreated(ScoreboardObjective var1) {
+    public void onObjectiveCreated(ScoreboardObjective scoreboardObjective) {
     }
 
-    public void onObjectiveUpdated(ScoreboardObjective var1) {
+    public void onObjectiveUpdated(ScoreboardObjective scoreboardObjective) {
     }
 
-    public void onObjectiveRemoved(ScoreboardObjective var1) {
+    public void onObjectiveRemoved(ScoreboardObjective scoreboardObjective) {
     }
 
-    public void onScoreUpdated(ScoreboardScore var1) {
+    public void onScoreUpdated(ScoreboardScore scoreboardScore) {
     }
 
-    public void onScoresRemoved(String var1) {
+    public void onScoresRemoved(String string) {
     }
 
-    public void onScoreRemoved(String var1, ScoreboardObjective var2) {
+    public void onScoreRemoved(String string, ScoreboardObjective scoreboardObjective) {
     }
 
-    public void onTeamAdded(Team var1) {
+    public void onTeamAdded(Team team) {
     }
 
-    public void onTeamUpdated(Team var1) {
+    public void onTeamUpdated(Team team) {
     }
 
-    public void onTeamRemoved(Team var1) {
+    public void onTeamRemoved(Team team) {
     }
 
-    public static String getDisplayLocation(int var0) {
-        switch (var0) {
+    public static String getDisplayLocation(int i) {
+        switch (i) {
             case 0:
                 return "list";
             case 1:
@@ -277,10 +276,10 @@ public class Scoreboard {
             case 2:
                 return "belowName";
             default:
-                if (var0 >= 3 && var0 <= 18) {
-                    Formatting var1 = Formatting.byId(var0 - 3);
-                    if (var1 != null && var1 != Formatting.RESET) {
-                        return "sidebar.team." + var1.getName();
+                if (i >= 3 && i <= 18) {
+                    Formatting formatting = Formatting.byId(i - 3);
+                    if (formatting != null && formatting != Formatting.RESET) {
+                        return "sidebar.team." + formatting.getName();
                     }
                 }
 
@@ -288,24 +287,24 @@ public class Scoreboard {
         }
     }
 
-    public static int getDisplaySlot(String var0) {
-        if (var0.equalsIgnoreCase("list")) {
+    public static int getDisplaySlot(String string) {
+        if (string.equalsIgnoreCase("list")) {
             return 0;
         }
 
-        if (var0.equalsIgnoreCase("sidebar")) {
+        if (string.equalsIgnoreCase("sidebar")) {
             return 1;
         }
 
-        if (var0.equalsIgnoreCase("belowName")) {
+        if (string.equalsIgnoreCase("belowName")) {
             return 2;
         }
 
-        if (var0.startsWith("sidebar.team.")) {
-            String var1 = var0.substring("sidebar.team.".length());
-            Formatting var2 = Formatting.byName(var1);
-            if (var2 != null && var2.getId() >= 0) {
-                return var2.getId() + 3;
+        if (string.startsWith("sidebar.team.")) {
+            String string2 = string.substring("sidebar.team.".length());
+            Formatting formatting = Formatting.byName(string2);
+            if (formatting != null && formatting.getId() >= 0) {
+                return formatting.getId() + 3;
             }
         }
 
@@ -316,19 +315,19 @@ public class Scoreboard {
         if (displayLocations == null) {
             displayLocations = new String[19];
 
-            for (int var0 = 0; var0 < 19; var0++) {
-                displayLocations[var0] = getDisplayLocation(var0);
+            for (int i = 0; i < 19; i++) {
+                displayLocations[i] = getDisplayLocation(i);
             }
         }
 
         return displayLocations;
     }
 
-    public void onEntityRemoved(Entity var1) {
-        if (var1 != null && !(var1 instanceof PlayerEntity) && !var1.isAlive()) {
-            String var2 = var1.getUuid().toString();
-            this.removeScore(var2, null);
-            this.removeMemberFromTeam(var2);
+    public void onEntityRemoved(Entity entity) {
+        if (entity != null && !(entity instanceof PlayerEntity) && !entity.isAlive()) {
+            String string = entity.getUuid().toString();
+            this.removeScore(string, null);
+            this.removeMemberFromTeam(string);
         }
     }
 }

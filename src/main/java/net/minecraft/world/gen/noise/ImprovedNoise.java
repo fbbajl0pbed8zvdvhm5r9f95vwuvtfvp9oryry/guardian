@@ -17,168 +17,158 @@ public class ImprovedNoise extends Noise {
         this(new Random());
     }
 
-    public ImprovedNoise(Random var1) {
-        this.offsetX = var1.nextDouble() * 256.0;
-        this.offsetY = var1.nextDouble() * 256.0;
-        this.offsetZ = var1.nextDouble() * 256.0;
-        int var2 = 0;
+    public ImprovedNoise(Random random) {
+        this.offsetX = random.nextDouble() * 256.0;
+        this.offsetY = random.nextDouble() * 256.0;
+        this.offsetZ = random.nextDouble() * 256.0;
+        int i = 0;
 
-        while (var2 < 256) {
-            this.permutations[var2] = var2++;
+        while (i < 256) {
+            this.permutations[i] = i++;
         }
 
-        for (int var5 = 0; var5 < 256; var5++) {
-            int var3 = var1.nextInt(256 - var5) + var5;
-            int var4 = this.permutations[var5];
-            this.permutations[var5] = this.permutations[var3];
-            this.permutations[var3] = var4;
-            this.permutations[var5 + 256] = this.permutations[var5];
+        for (int j = 0; j < 256; j++) {
+            int k = random.nextInt(256 - j) + j;
+            int l = this.permutations[j];
+            this.permutations[j] = this.permutations[k];
+            this.permutations[k] = l;
+            this.permutations[j + 256] = this.permutations[j];
         }
     }
 
-    public final double lerp(double var1, double var3, double var5) {
-        return var3 + var1 * (var5 - var3);
+    public final double lerp(double d, double e, double f) {
+        return e + d * (f - e);
     }
 
-    public final double gradientDot(int var1, double var2, double var4) {
-        int var6 = var1 & 15;
-        return SEED_POOL_3[var6] * var2 + SEED_POOL_4[var6] * var4;
+    public final double gradientDot(int i, double d, double e) {
+        int j = i & 15;
+        return SEED_POOL_3[j] * d + SEED_POOL_4[j] * e;
     }
 
-    public final double gradientDot(int var1, double var2, double var4, double var6) {
-        int var8 = var1 & 15;
-        return SEED_POOL_0[var8] * var2 + SEED_POOL_1[var8] * var4 + SEED_POOL_2[var8] * var6;
+    public final double gradientDot(int i, double d, double e, double f) {
+        int j = i & 15;
+        return SEED_POOL_0[j] * d + SEED_POOL_1[j] * e + SEED_POOL_2[j] * f;
     }
 
-    public void add(double[] var1, double var2, double var4, double var6, int var8, int var9, int var10, double var11, double var13, double var15, double var17) {
-        if (var9 == 1) {
-            int var64 = 0;
-            int var66 = 0;
-            int var21 = 0;
-            int var69 = 0;
-            double var72 = 0.0;
-            double var76 = 0.0;
-            int var80 = 0;
-            double var82 = 1.0 / var17;
+    public void add(double[] ds, double d, double e, double f, int i, int j, int k, double g, double h, double l, double m) {
+        if (j == 1) {
+            int n = 0;
+            int o = 0;
+            int p = 0;
+            int q = 0;
+            double r = 0.0;
+            double s = 0.0;
+            int t = 0;
+            double u = 1.0 / m;
 
-            for (int var30 = 0; var30 < var8; var30++) {
-                double var83 = var2 + var30 * var11 + this.offsetX;
-                int var85 = (int)var83;
-                if (var83 < var85) {
-                    var85--;
+            for (int v = 0; v < i; v++) {
+                double w = d + v * g + this.offsetX;
+                int x = (int)w;
+                if (w < x) {
+                    x--;
                 }
 
-                int var34 = var85 & 0xFF;
-                var83 -= var85;
-                double var86 = var83 * var83 * var83 * (var83 * (var83 * 6.0 - 15.0) + 10.0);
+                int y = x & 0xFF;
+                w -= x;
+                double z = w * w * w * (w * (w * 6.0 - 15.0) + 10.0);
 
-                for (int var87 = 0; var87 < var10; var87++) {
-                    double var89 = var6 + var87 * var15 + this.offsetZ;
-                    int var91 = (int)var89;
-                    if (var89 < var91) {
-                        var91--;
+                for (int ab = 0; ab < k; ab++) {
+                    double bb = f + ab * l + this.offsetZ;
+                    int cb = (int)bb;
+                    if (bb < cb) {
+                        cb--;
                     }
 
-                    int var92 = var91 & 0xFF;
-                    var89 -= var91;
-                    double var93 = var89 * var89 * var89 * (var89 * (var89 * 6.0 - 15.0) + 10.0);
-                    var64 = this.permutations[var34] + 0;
-                    var66 = this.permutations[var64] + var92;
-                    var21 = this.permutations[var34 + 1] + 0;
-                    var69 = this.permutations[var21] + var92;
-                    var72 = this.lerp(
-                        var86, this.gradientDot(this.permutations[var66], var83, var89), this.gradientDot(this.permutations[var69], var83 - 1.0, 0.0, var89)
+                    int db = cb & 0xFF;
+                    bb -= cb;
+                    double eb = bb * bb * bb * (bb * (bb * 6.0 - 15.0) + 10.0);
+                    n = this.permutations[y] + 0;
+                    o = this.permutations[n] + db;
+                    p = this.permutations[y + 1] + 0;
+                    q = this.permutations[p] + db;
+                    r = this.lerp(z, this.gradientDot(this.permutations[o], w, bb), this.gradientDot(this.permutations[q], w - 1.0, 0.0, bb));
+                    s = this.lerp(
+                        z, this.gradientDot(this.permutations[o + 1], w, 0.0, bb - 1.0), this.gradientDot(this.permutations[q + 1], w - 1.0, 0.0, bb - 1.0)
                     );
-                    var76 = this.lerp(
-                        var86,
-                        this.gradientDot(this.permutations[var66 + 1], var83, 0.0, var89 - 1.0),
-                        this.gradientDot(this.permutations[var69 + 1], var83 - 1.0, 0.0, var89 - 1.0)
-                    );
-                    double var94 = this.lerp(var93, var72, var76);
-                    var1[var80++] += var94 * var82;
+                    double fb = this.lerp(eb, r, s);
+                    ds[t++] += fb * u;
                 }
             }
         } else {
-            int var19 = 0;
-            double var20 = 1.0 / var17;
-            int var22 = -1;
-            int var23 = 0;
-            int var24 = 0;
-            int var25 = 0;
-            int var26 = 0;
-            int var27 = 0;
-            int var28 = 0;
-            double var29 = 0.0;
-            double var31 = 0.0;
-            double var33 = 0.0;
-            double var35 = 0.0;
+            int gb = 0;
+            double hb = 1.0 / m;
+            int ib = -1;
+            int jb = 0;
+            int kb = 0;
+            int lb = 0;
+            int mb = 0;
+            int nb = 0;
+            int ob = 0;
+            double pb = 0.0;
+            double qb = 0.0;
+            double rb = 0.0;
+            double sb = 0.0;
 
-            for (int var37 = 0; var37 < var8; var37++) {
-                double var38 = var2 + var37 * var11 + this.offsetX;
-                int var40 = (int)var38;
-                if (var38 < var40) {
-                    var40--;
+            for (int tb = 0; tb < i; tb++) {
+                double ub = d + tb * g + this.offsetX;
+                int vb = (int)ub;
+                if (ub < vb) {
+                    vb--;
                 }
 
-                int var41 = var40 & 0xFF;
-                var38 -= var40;
-                double var42 = var38 * var38 * var38 * (var38 * (var38 * 6.0 - 15.0) + 10.0);
+                int wb = vb & 0xFF;
+                ub -= vb;
+                double xb = ub * ub * ub * (ub * (ub * 6.0 - 15.0) + 10.0);
 
-                for (int var44 = 0; var44 < var10; var44++) {
-                    double var45 = var6 + var44 * var15 + this.offsetZ;
-                    int var47 = (int)var45;
-                    if (var45 < var47) {
-                        var47--;
+                for (int yb = 0; yb < k; yb++) {
+                    double zb = f + yb * l + this.offsetZ;
+                    int ac = (int)zb;
+                    if (zb < ac) {
+                        ac--;
                     }
 
-                    int var48 = var47 & 0xFF;
-                    var45 -= var47;
-                    double var49 = var45 * var45 * var45 * (var45 * (var45 * 6.0 - 15.0) + 10.0);
+                    int bc = ac & 0xFF;
+                    zb -= ac;
+                    double cc = zb * zb * zb * (zb * (zb * 6.0 - 15.0) + 10.0);
 
-                    for (int var51 = 0; var51 < var9; var51++) {
-                        double var52 = var4 + var51 * var13 + this.offsetY;
-                        int var54 = (int)var52;
-                        if (var52 < var54) {
-                            var54--;
+                    for (int dc = 0; dc < j; dc++) {
+                        double ec = e + dc * h + this.offsetY;
+                        int fc = (int)ec;
+                        if (ec < fc) {
+                            fc--;
                         }
 
-                        int var55 = var54 & 0xFF;
-                        var52 -= var54;
-                        double var56 = var52 * var52 * var52 * (var52 * (var52 * 6.0 - 15.0) + 10.0);
-                        if (var51 == 0 || var55 != var22) {
-                            var22 = var55;
-                            var23 = this.permutations[var41] + var55;
-                            var24 = this.permutations[var23] + var48;
-                            var25 = this.permutations[var23 + 1] + var48;
-                            var26 = this.permutations[var41 + 1] + var55;
-                            var27 = this.permutations[var26] + var48;
-                            var28 = this.permutations[var26 + 1] + var48;
-                            var29 = this.lerp(
-                                var42,
-                                this.gradientDot(this.permutations[var24], var38, var52, var45),
-                                this.gradientDot(this.permutations[var27], var38 - 1.0, var52, var45)
+                        int gc = fc & 0xFF;
+                        ec -= fc;
+                        double hc = ec * ec * ec * (ec * (ec * 6.0 - 15.0) + 10.0);
+                        if (dc == 0 || gc != ib) {
+                            ib = gc;
+                            jb = this.permutations[wb] + gc;
+                            kb = this.permutations[jb] + bc;
+                            lb = this.permutations[jb + 1] + bc;
+                            mb = this.permutations[wb + 1] + gc;
+                            nb = this.permutations[mb] + bc;
+                            ob = this.permutations[mb + 1] + bc;
+                            pb = this.lerp(xb, this.gradientDot(this.permutations[kb], ub, ec, zb), this.gradientDot(this.permutations[nb], ub - 1.0, ec, zb));
+                            qb = this.lerp(
+                                xb, this.gradientDot(this.permutations[lb], ub, ec - 1.0, zb), this.gradientDot(this.permutations[ob], ub - 1.0, ec - 1.0, zb)
                             );
-                            var31 = this.lerp(
-                                var42,
-                                this.gradientDot(this.permutations[var25], var38, var52 - 1.0, var45),
-                                this.gradientDot(this.permutations[var28], var38 - 1.0, var52 - 1.0, var45)
+                            rb = this.lerp(
+                                xb,
+                                this.gradientDot(this.permutations[kb + 1], ub, ec, zb - 1.0),
+                                this.gradientDot(this.permutations[nb + 1], ub - 1.0, ec, zb - 1.0)
                             );
-                            var33 = this.lerp(
-                                var42,
-                                this.gradientDot(this.permutations[var24 + 1], var38, var52, var45 - 1.0),
-                                this.gradientDot(this.permutations[var27 + 1], var38 - 1.0, var52, var45 - 1.0)
-                            );
-                            var35 = this.lerp(
-                                var42,
-                                this.gradientDot(this.permutations[var25 + 1], var38, var52 - 1.0, var45 - 1.0),
-                                this.gradientDot(this.permutations[var28 + 1], var38 - 1.0, var52 - 1.0, var45 - 1.0)
+                            sb = this.lerp(
+                                xb,
+                                this.gradientDot(this.permutations[lb + 1], ub, ec - 1.0, zb - 1.0),
+                                this.gradientDot(this.permutations[ob + 1], ub - 1.0, ec - 1.0, zb - 1.0)
                             );
                         }
 
-                        double var58 = this.lerp(var56, var29, var31);
-                        double var60 = this.lerp(var56, var33, var35);
-                        double var62 = this.lerp(var49, var58, var60);
-                        var1[var19++] += var62 * var20;
+                        double ic = this.lerp(hc, pb, qb);
+                        double jc = this.lerp(hc, rb, sb);
+                        double kc = this.lerp(cc, ic, jc);
+                        ds[gb++] += kc * hb;
                     }
                 }
             }

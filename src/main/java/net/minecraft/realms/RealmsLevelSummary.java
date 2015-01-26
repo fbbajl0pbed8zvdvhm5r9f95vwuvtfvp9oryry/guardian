@@ -5,11 +5,11 @@ import net.fabricmc.api.Environment;
 import net.minecraft.world.storage.WorldSaveInfo;
 
 @Environment(EnvType.CLIENT)
-public class RealmsLevelSummary implements Comparable {
+public class RealmsLevelSummary implements Comparable<RealmsLevelSummary> {
     private WorldSaveInfo levelSummary;
 
-    public RealmsLevelSummary(WorldSaveInfo var1) {
-        this.levelSummary = var1;
+    public RealmsLevelSummary(WorldSaveInfo worldSaveInfo) {
+        this.levelSummary = worldSaveInfo;
     }
 
     public int getGameMode() {
@@ -40,19 +40,21 @@ public class RealmsLevelSummary implements Comparable {
         return this.levelSummary.getLastPlayed();
     }
 
-    public int compareTo(WorldSaveInfo var1) {
-        return this.levelSummary.compareTo(var1);
+    public int compareTo(WorldSaveInfo worldSaveInfo) {
+        return this.levelSummary.compareTo(worldSaveInfo);
     }
 
     public long getSizeOnDisk() {
         return this.levelSummary.getSize();
     }
 
-    public int compareTo(RealmsLevelSummary var1) {
-        if (this.levelSummary.getLastPlayed() < var1.getLastPlayed()) {
+    public int compareTo(RealmsLevelSummary realmsLevelSummary) {
+        if (this.levelSummary.getLastPlayed() < realmsLevelSummary.getLastPlayed()) {
             return 1;
         } else {
-            return this.levelSummary.getLastPlayed() > var1.getLastPlayed() ? -1 : this.levelSummary.getSaveName().compareTo(var1.getLevelId());
+            return this.levelSummary.getLastPlayed() > realmsLevelSummary.getLastPlayed()
+                ? -1
+                : this.levelSummary.getSaveName().compareTo(realmsLevelSummary.getLevelId());
         }
     }
 }

@@ -20,6 +20,6 @@ public interface IBlockSource extends WorldPosition {
 
     int getBlockMetadata();
 
-    BlockEntity getBlockEntity();
+    <T extends BlockEntity> T getBlockEntity();
 }
 

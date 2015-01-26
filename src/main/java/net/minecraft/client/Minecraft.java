@@ -23,14 +23,12 @@ import java.nio.ByteBuffer;
 import java.nio.ByteOrder;
 import java.text.DecimalFormat;
 import java.text.SimpleDateFormat;
-import java.util.ArrayList;
 import java.util.Collections;
 import java.util.Date;
-import java.util.HashMap;
-import java.util.HashSet;
 import java.util.List;
 import java.util.Map;
 import java.util.Queue;
+import java.util.Set;
 import java.util.UUID;
 import java.util.concurrent.Callable;
 import java.util.concurrent.Executors;
@@ -49,6 +47,7 @@ import net.minecraft.client.gui.GameGui;
 import net.minecraft.client.gui.ToastGui;
 import net.minecraft.client.gui.screen.ChatScreen;
 import net.minecraft.client.gui.screen.ConfirmScreen;
+import net.minecraft.client.gui.screen.ConfirmationListener;
 import net.minecraft.client.gui.screen.ConnectScreen;
 import net.minecraft.client.gui.screen.DeathScreen;
 import net.minecraft.client.gui.screen.GameMenuScreen;
@@ -63,7 +62,6 @@ import net.minecraft.client.main.RunArgs;
 import net.minecraft.client.network.handler.ClientLoginNetworkHandler;
 import net.minecraft.client.network.handler.ClientPlayNetworkHandler;
 import net.minecraft.client.options.GameOptions;
-import net.minecraft.client.options.GameOptions__Option;
 import net.minecraft.client.options.KeyBinding;
 import net.minecraft.client.options.ServerListEntry;
 import net.minecraft.client.render.GameRenderer;
@@ -82,6 +80,7 @@ import net.minecraft.client.render.texture.DynamicTexture;
 import net.minecraft.client.render.texture.TextureAtlas;
 import net.minecraft.client.render.texture.TextureManager;
 import net.minecraft.client.render.vertex.BufferBuilder;
+import net.minecraft.client.render.vertex.DefaultVertexFormat;
 import net.minecraft.client.render.vertex.Tesselator;
 import net.minecraft.client.render.world.RenderChunk;
 import net.minecraft.client.render.world.WorldRenderer;
@@ -104,11 +103,10 @@ import net.minecraft.client.resource.metadata.serializer.PackMetadataSerializer;
 import net.minecraft.client.resource.metadata.serializer.TextureMetadataSerializer;
 import net.minecraft.client.resource.model.ModelManager;
 import net.minecraft.client.resource.pack.BuiltInResourcePack;
+import net.minecraft.client.resource.pack.ResourcePack;
 import net.minecraft.client.resource.pack.ResourcePacks;
-import net.minecraft.client.resource.pack.ResourcePacks__Entry;
 import net.minecraft.client.resource.skin.SkinManager;
 import net.minecraft.client.sound.MusicManager;
-import net.minecraft.client.sound.MusicManager__Music;
 import net.minecraft.client.sound.system.SoundManager;
 import net.minecraft.client.twitch.ErrorTwitchStream;
 import net.minecraft.client.twitch.Twitch;
@@ -122,7 +120,7 @@ import net.minecraft.entity.decoration.ItemFrameEntity;
 import net.minecraft.entity.decoration.LeadKnotEntity;
 import net.minecraft.entity.decoration.PaintingEntity;
 import net.minecraft.entity.living.ArmorStandEntity;
-import net.minecraft.entity.living.player.PlayerEntity__ChatVisibility;
+import net.minecraft.entity.living.player.PlayerEntity;
 import net.minecraft.entity.living.player.PlayerInventory;
 import net.minecraft.entity.vehicle.BoatEntity;
 import net.minecraft.entity.vehicle.MinecartEntity;
@@ -138,28 +136,25 @@ import net.minecraft.network.NetworkProtocol;
 import net.minecraft.network.packet.c2s.handshake.HandshakeC2SPacket;
 import net.minecraft.network.packet.c2s.login.HelloC2SPacket;
 import net.minecraft.network.packet.c2s.play.ClientStatusC2SPacket;
-import net.minecraft.network.packet.c2s.play.ClientStatusC2SPacket__Status;
 import net.minecraft.resource.Identifier;
 import net.minecraft.server.MinecraftServer;
 import net.minecraft.server.integrated.IntegratedServer;
 import net.minecraft.snooper.Snooper;
 import net.minecraft.snooper.SnooperPopulator;
 import net.minecraft.stat.PlayerStats;
+import net.minecraft.stat.achievement.AchievementStatFormatter;
 import net.minecraft.stat.achievement.Achievements;
 import net.minecraft.text.LiteralText;
 import net.minecraft.util.BlockableEventLoop;
 import net.minecraft.util.Utils;
-import net.minecraft.util.Utils__OS;
 import net.minecraft.util.crash.CrashException;
 import net.minecraft.util.crash.CrashReport;
 import net.minecraft.util.crash.CrashReportCategory;
 import net.minecraft.util.math.BlockPos;
 import net.minecraft.util.math.MathHelper;
 import net.minecraft.util.profiler.Profiler;
-import net.minecraft.util.profiler.Profiler__Result;
 import net.minecraft.world.Difficulty;
 import net.minecraft.world.HitResult;
-import net.minecraft.world.HitResult__Type;
 import net.minecraft.world.WorldData;
 import net.minecraft.world.WorldSettings;
 import net.minecraft.world.dimension.NetherDimension;
@@ -187,9 +182,9 @@ import org.lwjgl.util.glu.GLU;
 public class Minecraft implements BlockableEventLoop, SnooperPopulator {
     private static final Logger LOGGER = LogManager.getLogger();
     private static final Identifier MOJANG_LOGO_LOCATION = new Identifier("textures/gui/title/mojang.png");
-    public static final boolean IS_MAC = Utils.getOS() == Utils__OS.MACOS;
+    public static final boolean IS_MAC = Utils.getOS() == Utils.OS.MACOS;
     public static byte[] MEMORY_RESERVED_FOR_CRASH = new byte[10485760];
-    private static final List DISPLAY_MODES = Lists.newArrayList(new DisplayMode(2560, 1600), new DisplayMode(2880, 1800));
+    private static final List<DisplayMode> DISPLAY_MODES = Lists.newArrayList(new DisplayMode(2560, 1600), new DisplayMode(2880, 1800));
     private final File resourcePacksDir;
     private final PropertyMap userProperties;
     private final PropertyMap profileProperties;
@@ -253,7 +248,7 @@ public class Minecraft implements BlockableEventLoop, SnooperPopulator {
     private long f3CTime = -1L;
     private ReloadableResourceManager resourceManager;
     private final ResourceMetadataSerializerRegistry resourceMetadataSerializerRegistry = new ResourceMetadataSerializerRegistry();
-    private final List defaultResourcePacks = Lists.newArrayList();
+    private final List<ResourcePack> defaultResourcePacks = Lists.newArrayList();
     private final BuiltInResourcePack defaultResourcePack;
     private ResourcePacks resourcePacks;
     private LanguageManager languageManager;
@@ -265,7 +260,7 @@ public class Minecraft implements BlockableEventLoop, SnooperPopulator {
     private Identifier logoLocation;
     private final MinecraftSessionService sessionService;
     private SkinManager skinManager;
-    private final Queue tasks = Queues.newArrayDeque();
+    private final Queue<FutureTask<?>> tasks = Queues.newArrayDeque();
     private long f_8895172 = 0L;
     private final Thread thread = Thread.currentThread();
     private ModelManager modelManager;
@@ -281,31 +276,31 @@ public class Minecraft implements BlockableEventLoop, SnooperPopulator {
     long timeAfterLastTick = -1L;
     private String openProfilerSection = "root";
 
-    public Minecraft(RunArgs var1) {
+    public Minecraft(RunArgs runArgs) {
         INSTANCE = this;
-        this.gameDir = var1.location.gameDir;
-        this.assetsDir = var1.location.assetsDir;
-        this.resourcePacksDir = var1.location.resourcePacksDir;
-        this.gameVersion = var1.game.version;
-        this.userProperties = var1.user.userProperties;
-        this.profileProperties = var1.user.profileProperties;
-        this.defaultResourcePack = new BuiltInResourcePack(new AssetIndex(var1.location.assetsDir, var1.location.assetIndex).getIndex());
-        this.proxy = var1.user.proxy == null ? Proxy.NO_PROXY : var1.user.proxy;
-        this.sessionService = new YggdrasilAuthenticationService(var1.user.proxy, UUID.randomUUID().toString()).createMinecraftSessionService();
-        this.session = var1.user.session;
+        this.gameDir = runArgs.location.gameDir;
+        this.assetsDir = runArgs.location.assetsDir;
+        this.resourcePacksDir = runArgs.location.resourcePacksDir;
+        this.gameVersion = runArgs.game.version;
+        this.userProperties = runArgs.user.userProperties;
+        this.profileProperties = runArgs.user.profileProperties;
+        this.defaultResourcePack = new BuiltInResourcePack(new AssetIndex(runArgs.location.assetsDir, runArgs.location.assetIndex).getIndex());
+        this.proxy = runArgs.user.proxy == null ? Proxy.NO_PROXY : runArgs.user.proxy;
+        this.sessionService = new YggdrasilAuthenticationService(runArgs.user.proxy, UUID.randomUUID().toString()).createMinecraftSessionService();
+        this.session = runArgs.user.session;
         LOGGER.info("Setting user: " + this.session.getUsername());
         LOGGER.info("(Session ID is " + this.session.getSessionId() + ")");
-        this.demo = var1.game.demo;
-        this.width = var1.display.width > 0 ? var1.display.width : 1;
-        this.height = var1.display.height > 0 ? var1.display.height : 1;
-        this.initWidth = var1.display.width;
-        this.initHeight = var1.display.height;
-        this.fullscreen = var1.display.fullscreen;
+        this.demo = runArgs.game.demo;
+        this.width = runArgs.display.width > 0 ? runArgs.display.width : 1;
+        this.height = runArgs.display.height > 0 ? runArgs.display.height : 1;
+        this.initWidth = runArgs.display.width;
+        this.initHeight = runArgs.display.height;
+        this.fullscreen = runArgs.display.fullscreen;
         this.is64Bit = checkIs64Bit();
         this.server = new IntegratedServer(this);
-        if (var1.server.ip != null) {
-            this.startupServerAddress = var1.server.ip;
-            this.startupServerPort = var1.server.port;
+        if (runArgs.server.ip != null) {
+            this.startupServerAddress = runArgs.server.ip;
+            this.startupServerPort = runArgs.server.port;
         }
 
         ImageIO.setUseCache(false);
@@ -317,10 +312,10 @@ public class Minecraft implements BlockableEventLoop, SnooperPopulator {
 
         try {
             this.init();
-        } catch (Throwable var11) {
-            CrashReport var2 = CrashReport.of(var11, "Initializing game");
-            var2.addCategory("Initialization");
-            this.gameCrashed(this.populateCrashReport(var2));
+        } catch (Throwable throwable) {
+            CrashReport crashReport = CrashReport.of(throwable, "Initializing game");
+            crashReport.addCategory("Initialization");
+            this.gameCrashed(this.populateCrashReport(crashReport));
             return;
         }
 
@@ -334,7 +329,7 @@ public class Minecraft implements BlockableEventLoop, SnooperPopulator {
 
                     try {
                         this.runGame();
-                    } catch (OutOfMemoryError var10) {
+                    } catch (OutOfMemoryError outOfMemoryError) {
                         this.cleanHeap();
                         this.openScreen(new OutOfMemoryScreen());
                         System.gc();
@@ -343,23 +338,23 @@ public class Minecraft implements BlockableEventLoop, SnooperPopulator {
 
                 return;
             } catch (ProgressRenderError var12) {
-            } catch (CrashException var13) {
-                this.populateCrashReport(var13.getReport());
+            } catch (CrashException crashException) {
+                this.populateCrashReport(crashException.getReport());
                 this.cleanHeap();
-                LOGGER.fatal("Reported exception thrown!", var13);
-                this.gameCrashed(var13.getReport());
-            } catch (Throwable var14) {
-                CrashReport var16 = this.populateCrashReport(new CrashReport("Unexpected error", var14));
+                LOGGER.fatal("Reported exception thrown!", crashException);
+                this.gameCrashed(crashException.getReport());
+            } catch (Throwable throwable2) {
+                CrashReport crashReport2 = this.populateCrashReport(new CrashReport("Unexpected error", throwable2));
                 this.cleanHeap();
-                LOGGER.fatal("Unreported exception thrown!", var14);
-                this.gameCrashed(var16);
+                LOGGER.fatal("Unreported exception thrown!", throwable2);
+                this.gameCrashed(crashReport2);
             }
         } finally {
             this.shutdown();
         }
     }
 
-    private void init() {
+    private void init() throws LWJGLException, IOException {
         this.options = new GameOptions(this, this.gameDir);
         this.defaultResourcePacks.add(this.defaultResourcePack);
         this.initTimerHackThread();
@@ -407,7 +402,16 @@ public class Minecraft implements BlockableEventLoop, SnooperPopulator {
         this.resourceManager.addListener(this.enchantingPhraseRenderer);
         this.resourceManager.addListener(new GrassColorReloader());
         this.resourceManager.addListener(new FoliageColorReloader());
-        Achievements.OPEN_INVENTORY.setFormatter(new Minecraft__5362986(this));
+        Achievements.OPEN_INVENTORY.setFormatter(new AchievementStatFormatter() {
+            @Override
+            public String format(String string) {
+                try {
+                    return String.format(string, GameOptions.getKeyName(Minecraft.this.options.inventoryKey.getKeyCode()));
+                } catch (Exception exception) {
+                    return "Error: " + exception.getLocalizedMessage();
+                }
+            }
+        });
         this.mouse = new Mouse();
         this.logGlError("Pre startup");
         GlStateManager.enableTexture();
@@ -459,7 +463,7 @@ public class Minecraft implements BlockableEventLoop, SnooperPopulator {
 
         try {
             Display.setVSyncEnabled(this.options.vsync);
-        } catch (OpenGLException var2) {
+        } catch (OpenGLException openGLException) {
             this.options.vsync = false;
             this.options.save();
         }
@@ -478,20 +482,20 @@ public class Minecraft implements BlockableEventLoop, SnooperPopulator {
     private void initTwitchStream() {
         try {
             this.twitchStream = new Twitch(this, Iterables.getFirst(this.userProperties.get("twitch_access_token"), null));
-        } catch (Throwable var2) {
-            this.twitchStream = new ErrorTwitchStream(var2);
+        } catch (Throwable throwable) {
+            this.twitchStream = new ErrorTwitchStream(throwable);
             LOGGER.error("Couldn't initialize twitch stream");
         }
     }
 
-    private void initDisplay() {
+    private void initDisplay() throws LWJGLException {
         Display.setResizable(true);
-        Display.setTitle("Minecraft 1.8.2-pre4");
+        Display.setTitle("Minecraft 1.8.2-pre5");
 
         try {
             Display.create(new PixelFormat().withDepthBits(24));
-        } catch (LWJGLException var4) {
-            LOGGER.error("Couldn't set pixel format", var4);
+        } catch (LWJGLException lWJGLException) {
+            LOGGER.error("Couldn't set pixel format", lWJGLException);
 
             try {
                 Thread.sleep(1000L);
@@ -506,44 +510,44 @@ public class Minecraft implements BlockableEventLoop, SnooperPopulator {
         }
     }
 
-    private void initDisplayMode() {
+    private void initDisplayMode() throws LWJGLException {
         if (this.fullscreen) {
             Display.setFullscreen(true);
-            DisplayMode var1 = Display.getDisplayMode();
-            this.width = Math.max(1, var1.getWidth());
-            this.height = Math.max(1, var1.getHeight());
+            DisplayMode displayMode = Display.getDisplayMode();
+            this.width = Math.max(1, displayMode.getWidth());
+            this.height = Math.max(1, displayMode.getHeight());
         } else {
             Display.setDisplayMode(new DisplayMode(this.width, this.height));
         }
     }
 
     private void initIcon() {
-        Utils__OS var1 = Utils.getOS();
-        if (var1 != Utils__OS.MACOS) {
-            InputStream var2 = null;
-            InputStream var3 = null;
+        Utils.OS oS = Utils.getOS();
+        if (oS != Utils.OS.MACOS) {
+            InputStream inputStream = null;
+            InputStream inputStream2 = null;
 
             try {
-                var2 = this.defaultResourcePack.getAsset(new Identifier("icons/icon_16x16.png"));
-                var3 = this.defaultResourcePack.getAsset(new Identifier("icons/icon_32x32.png"));
-                if (var2 != null && var3 != null) {
-                    Display.setIcon(new ByteBuffer[]{this.readImageBuffer(var2), this.readImageBuffer(var3)});
+                inputStream = this.defaultResourcePack.getAsset(new Identifier("icons/icon_16x16.png"));
+                inputStream2 = this.defaultResourcePack.getAsset(new Identifier("icons/icon_32x32.png"));
+                if (inputStream != null && inputStream2 != null) {
+                    Display.setIcon(new ByteBuffer[]{this.readImageBuffer(inputStream), this.readImageBuffer(inputStream2)});
                 }
-            } catch (IOException var8) {
-                LOGGER.error("Couldn't set icon", var8);
+            } catch (IOException iOException) {
+                LOGGER.error("Couldn't set icon", iOException);
             } finally {
-                IOUtils.closeQuietly(var2);
-                IOUtils.closeQuietly(var3);
+                IOUtils.closeQuietly(inputStream);
+                IOUtils.closeQuietly(inputStream2);
             }
         }
     }
 
     private static boolean checkIs64Bit() {
-        String[] var0 = new String[]{"sun.arch.data.model", "com.ibm.vm.bitmode", "os.arch"};
+        String[] strings = new String[]{"sun.arch.data.model", "com.ibm.vm.bitmode", "os.arch"};
 
-        for (String var4 : var0) {
-            String var5 = System.getProperty(var4);
-            if (var5 != null && var5.contains("64")) {
+        for (String string : strings) {
+            String string2 = System.getProperty(string);
+            if (string2 != null && string2.contains("64")) {
                 return true;
             }
         }
@@ -560,25 +564,35 @@ public class Minecraft implements BlockableEventLoop, SnooperPopulator {
     }
 
     private void initTimerHackThread() {
-        Minecraft__9629381 var1 = new Minecraft__9629381(this, "Timer hack thread");
-        var1.setDaemon(true);
-        var1.start();
+        Thread thread = new Thread("Timer hack thread") {
+            @Override
+            public void run() {
+                while (Minecraft.this.running) {
+                    try {
+                        Thread.sleep(2147483647L);
+                    } catch (InterruptedException var2) {
+                    }
+                }
+            }
+        };
+        thread.setDaemon(true);
+        thread.start();
     }
 
-    public void integratedServerCrashed(CrashReport var1) {
+    public void integratedServerCrashed(CrashReport crashReport) {
         this.crashed = true;
-        this.crashReport = var1;
+        this.crashReport = crashReport;
     }
 
-    public void gameCrashed(CrashReport var1) {
-        File var2 = new File(getInstance().gameDir, "crash-reports");
-        File var3 = new File(var2, "crash-" + new SimpleDateFormat("yyyy-MM-dd_HH.mm.ss").format(new Date()) + "-client.txt");
-        Bootstrap.sysout(var1.build());
-        if (var1.getFile() != null) {
-            Bootstrap.sysout("#@!@# Game crashed! Crash report saved to: #@!@# " + var1.getFile());
+    public void gameCrashed(CrashReport crashReport) {
+        File file = new File(getInstance().gameDir, "crash-reports");
+        File file2 = new File(file, "crash-" + new SimpleDateFormat("yyyy-MM-dd_HH.mm.ss").format(new Date()) + "-client.txt");
+        Bootstrap.sysout(crashReport.build());
+        if (crashReport.getFile() != null) {
+            Bootstrap.sysout("#@!@# Game crashed! Crash report saved to: #@!@# " + crashReport.getFile());
             System.exit(-1);
-        } else if (var1.writeToFile(var3)) {
-            Bootstrap.sysout("#@!@# Game crashed! Crash report saved to: #@!@# " + var3.getAbsolutePath());
+        } else if (crashReport.writeToFile(file2)) {
+            Bootstrap.sysout("#@!@# Game crashed! Crash report saved to: #@!@# " + file2.getAbsolutePath());
             System.exit(-1);
         } else {
             Bootstrap.sysout("#@?@# Game crashed! Crash report could not be saved. #@?@#");
@@ -591,66 +605,70 @@ public class Minecraft implements BlockableEventLoop, SnooperPopulator {
     }
 
     public void reloadResources() {
-        ArrayList var1 = Lists.newArrayList(this.defaultResourcePacks);
+        List<ResourcePack> list = Lists.newArrayList(this.defaultResourcePacks);
 
-        for (ResourcePacks__Entry var3 : this.resourcePacks.getApplied()) {
-            var1.add(var3.get());
+        for (ResourcePacks.Entry entry : this.resourcePacks.getApplied()) {
+            list.add(entry.get());
         }
 
         if (this.resourcePacks.getServerPack() != null) {
-            var1.add(this.resourcePacks.getServerPack());
+            list.add(this.resourcePacks.getServerPack());
         }
 
         try {
-            this.resourceManager.reload(var1);
-        } catch (RuntimeException var4) {
-            LOGGER.info("Caught error stitching, removing all assigned resourcepacks", var4);
-            var1.clear();
-            var1.addAll(this.defaultResourcePacks);
+            this.resourceManager.reload(list);
+        } catch (RuntimeException runtimeException) {
+            LOGGER.info("Caught error stitching, removing all assigned resourcepacks", runtimeException);
+            list.clear();
+            list.addAll(this.defaultResourcePacks);
             this.resourcePacks.apply(Collections.emptyList());
-            this.resourceManager.reload(var1);
+            this.resourceManager.reload(list);
             this.options.resourcePacks.clear();
             this.options.save();
         }
 
-        this.languageManager.reload(var1);
+        this.languageManager.reload(list);
         if (this.worldRenderer != null) {
             this.worldRenderer.reload();
         }
     }
 
-    private ByteBuffer readImageBuffer(InputStream var1) {
-        BufferedImage var2 = ImageIO.read(var1);
-        int[] var3 = var2.getRGB(0, 0, var2.getWidth(), var2.getHeight(), null, 0, var2.getWidth());
-        ByteBuffer var4 = ByteBuffer.allocate(4 * var3.length);
+    private ByteBuffer readImageBuffer(InputStream inputStream) throws IOException {
+        BufferedImage bufferedImage = ImageIO.read(inputStream);
+        int[] is = bufferedImage.getRGB(0, 0, bufferedImage.getWidth(), bufferedImage.getHeight(), null, 0, bufferedImage.getWidth());
+        ByteBuffer byteBuffer = ByteBuffer.allocate(4 * is.length);
 
-        for (int var8 : var3) {
-            var4.putInt(var8 << 8 | var8 >> 24 & 0xFF);
+        for (int k : is) {
+            byteBuffer.putInt(k << 8 | k >> 24 & 0xFF);
         }
 
-        ((Buffer)var4).flip();
-        return var4;
+        ((Buffer)byteBuffer).flip();
+        return byteBuffer;
     }
 
-    private void updateDisplayMode() {
-        HashSet var1 = Sets.newHashSet();
-        Collections.addAll(var1, Display.getAvailableDisplayModes());
-        DisplayMode var2 = Display.getDesktopDisplayMode();
-        if (!var1.contains(var2) && Utils.getOS() == Utils__OS.MACOS) {
-            for (DisplayMode var4 : DISPLAY_MODES) {
-                boolean var5 = true;
+    private void updateDisplayMode() throws LWJGLException {
+        Set<DisplayMode> set = Sets.newHashSet();
+        Collections.addAll(set, Display.getAvailableDisplayModes());
+        DisplayMode displayMode = Display.getDesktopDisplayMode();
+        if (!set.contains(displayMode) && Utils.getOS() == Utils.OS.MACOS) {
+            for (DisplayMode displayMode2 : DISPLAY_MODES) {
+                boolean bl = true;
 
-                for (DisplayMode var7 : var1) {
-                    if (var7.getBitsPerPixel() == 32 && var7.getWidth() == var4.getWidth() && var7.getHeight() == var4.getHeight()) {
-                        var5 = false;
+                for (DisplayMode displayMode3 : set) {
+                    if (displayMode3.getBitsPerPixel() == 32
+                        && displayMode3.getWidth() == displayMode2.getWidth()
+                        && displayMode3.getHeight() == displayMode2.getHeight()) {
+                        bl = false;
                         break;
                     }
                 }
 
-                if (!var5) {
-                    for (DisplayMode var9 : var1) {
-                        if (var9.getBitsPerPixel() == 32 && var9.getWidth() == var4.getWidth() / 2 && var9.getHeight() == var4.getHeight() / 2) {
-                            var2 = var9;
+                if (!bl) {
+                    for (DisplayMode displayMode4 : set) {
+                        if (displayMode4.getBitsPerPixel() == 32
+                            && displayMode4.getWidth() == displayMode2.getWidth() / 2
+                            && displayMode4.getHeight() == displayMode2.getHeight() / 2) {
+                            displayMode = displayMode4;
                             break;
                         }
                     }
@@ -658,19 +676,19 @@ public class Minecraft implements BlockableEventLoop, SnooperPopulator {
             }
         }
 
-        Display.setDisplayMode(var2);
-        this.width = var2.getWidth();
-        this.height = var2.getHeight();
+        Display.setDisplayMode(displayMode);
+        this.width = displayMode.getWidth();
+        this.height = displayMode.getHeight();
     }
 
-    private void renderLoadingScreen(TextureManager var1) {
-        Window var2 = new Window(this);
-        int var3 = var2.getScale();
-        RenderTarget var4 = new RenderTarget(var2.getWidth() * var3, var2.getHeight() * var3, true);
-        var4.bindWrite(false);
+    private void renderLoadingScreen(TextureManager textureManager) throws LWJGLException {
+        Window window = new Window(this);
+        int i = window.getScale();
+        RenderTarget renderTarget = new RenderTarget(window.getWidth() * i, window.getHeight() * i, true);
+        renderTarget.bindWrite(false);
         GlStateManager.matrixMode(5889);
         GlStateManager.loadIdentity();
-        GlStateManager.ortho(0.0, var2.getWidth(), var2.getHeight(), 0.0, 1000.0, 3000.0);
+        GlStateManager.ortho(0.0, window.getWidth(), window.getHeight(), 0.0, 1000.0, 3000.0);
         GlStateManager.matrixMode(5888);
         GlStateManager.loadIdentity();
         GlStateManager.translatef(0.0F, 0.0F, -2000.0F);
@@ -678,50 +696,48 @@ public class Minecraft implements BlockableEventLoop, SnooperPopulator {
         GlStateManager.disableFog();
         GlStateManager.disableDepthTest();
         GlStateManager.enableTexture();
-        InputStream var5 = null;
+        InputStream inputStream = null;
 
         try {
-            var5 = this.defaultResourcePack.getResource(MOJANG_LOGO_LOCATION);
-            this.logoLocation = var1.register("logo", new DynamicTexture(ImageIO.read(var5)));
-            var1.bind(this.logoLocation);
-        } catch (IOException var12) {
-            LOGGER.error("Unable to load logo: " + MOJANG_LOGO_LOCATION, var12);
+            inputStream = this.defaultResourcePack.getResource(MOJANG_LOGO_LOCATION);
+            this.logoLocation = textureManager.register("logo", new DynamicTexture(ImageIO.read(inputStream)));
+            textureManager.bind(this.logoLocation);
+        } catch (IOException iOException) {
+            LOGGER.error("Unable to load logo: " + MOJANG_LOGO_LOCATION, iOException);
         } finally {
-            IOUtils.closeQuietly(var5);
+            IOUtils.closeQuietly(inputStream);
         }
 
-        Tesselator var6 = Tesselator.getInstance();
-        BufferBuilder var7 = var6.getBuffer();
-        var7.begin();
-        var7.color(16777215);
-        var7.vertex(0.0, this.height, 0.0, 0.0, 0.0);
-        var7.vertex(this.width, this.height, 0.0, 0.0, 0.0);
-        var7.vertex(this.width, 0.0, 0.0, 0.0, 0.0);
-        var7.vertex(0.0, 0.0, 0.0, 0.0, 0.0);
-        var6.end();
+        Tesselator tesselator = Tesselator.getInstance();
+        BufferBuilder bufferBuilder = tesselator.getBuffer();
+        bufferBuilder.begin(7, DefaultVertexFormat.POSITION_TEX_COLOR);
+        bufferBuilder.vertex(0.0, this.height, 0.0).texture(0.0, 0.0).color(255, 255, 255, 255).nextVertex();
+        bufferBuilder.vertex(this.width, this.height, 0.0).texture(0.0, 0.0).color(255, 255, 255, 255).nextVertex();
+        bufferBuilder.vertex(this.width, 0.0, 0.0).texture(0.0, 0.0).color(255, 255, 255, 255).nextVertex();
+        bufferBuilder.vertex(0.0, 0.0, 0.0).texture(0.0, 0.0).color(255, 255, 255, 255).nextVertex();
+        tesselator.end();
         GlStateManager.color4f(1.0F, 1.0F, 1.0F, 1.0F);
-        var7.color(16777215);
-        short var8 = 256;
-        short var9 = 256;
-        this.draw((var2.getWidth() - var8) / 2, (var2.getHeight() - var9) / 2, 0, 0, var8, var9);
+        int j = 256;
+        int k = 256;
+        this.draw((window.getWidth() - j) / 2, (window.getHeight() - k) / 2, 0, 0, j, k, 255, 255, 255, 255);
         GlStateManager.disableLighting();
         GlStateManager.disableFog();
-        var4.unbindWrite();
-        var4.draw(var2.getWidth() * var3, var2.getHeight() * var3);
+        renderTarget.unbindWrite();
+        renderTarget.draw(window.getWidth() * i, window.getHeight() * i);
         GlStateManager.enableAlphaTest();
         GlStateManager.alphaFunc(516, 0.1F);
         this.updateDisplay();
     }
 
-    public void draw(int var1, int var2, int var3, int var4, int var5, int var6) {
-        float var7 = 0.00390625F;
-        float var8 = 0.00390625F;
-        BufferBuilder var9 = Tesselator.getInstance().getBuffer();
-        var9.begin();
-        var9.vertex(var1 + 0, var2 + var6, 0.0, (var3 + 0) * var7, (var4 + var6) * var8);
-        var9.vertex(var1 + var5, var2 + var6, 0.0, (var3 + var5) * var7, (var4 + var6) * var8);
-        var9.vertex(var1 + var5, var2 + 0, 0.0, (var3 + var5) * var7, (var4 + 0) * var8);
-        var9.vertex(var1 + 0, var2 + 0, 0.0, (var3 + 0) * var7, (var4 + 0) * var8);
+    public void draw(int i, int j, int k, int l, int m, int n, int o, int p, int q, int r) {
+        float f = 0.00390625F;
+        float g = 0.00390625F;
+        BufferBuilder bufferBuilder = Tesselator.getInstance().getBuffer();
+        bufferBuilder.begin(7, DefaultVertexFormat.POSITION_TEX_COLOR);
+        bufferBuilder.vertex(i, j + n, 0.0).texture(k * f, (l + n) * g).color(o, p, q, r).nextVertex();
+        bufferBuilder.vertex(i + m, j + n, 0.0).texture((k + m) * f, (l + n) * g).color(o, p, q, r).nextVertex();
+        bufferBuilder.vertex(i + m, j, 0.0).texture((k + m) * f, l * g).color(o, p, q, r).nextVertex();
+        bufferBuilder.vertex(i, j, 0.0).texture(k * f, l * g).color(o, p, q, r).nextVertex();
         Tesselator.getInstance().end();
     }
 
@@ -729,29 +745,29 @@ public class Minecraft implements BlockableEventLoop, SnooperPopulator {
         return this.worldStorageSource;
     }
 
-    public void openScreen(Screen var1) {
+    public void openScreen(Screen screen) {
         if (this.screen != null) {
             this.screen.removed();
         }
 
-        if (var1 == null && this.world == null) {
-            var1 = new TitleScreen();
-        } else if (var1 == null && this.player.getHealth() <= 0.0F) {
-            var1 = new DeathScreen();
+        if (screen == null && this.world == null) {
+            screen = new TitleScreen();
+        } else if (screen == null && this.player.getHealth() <= 0.0F) {
+            screen = new DeathScreen();
         }
 
-        if (var1 instanceof TitleScreen) {
+        if (screen instanceof TitleScreen) {
             this.options.debugEnabled = false;
             this.gui.getChat().clear();
         }
 
-        this.screen = var1;
-        if (var1 != null) {
+        this.screen = screen;
+        if (screen != null) {
             this.unlockMouse();
-            Window var2 = new Window(this);
-            int var3 = var2.getWidth();
-            int var4 = var2.getHeight();
-            var1.init(this, var3, var4);
+            Window window = new Window(this);
+            int i = window.getWidth();
+            int j = window.getHeight();
+            screen.init(this, i, j);
             this.skipGameRender = false;
         } else {
             this.soundManager.resume();
@@ -759,14 +775,14 @@ public class Minecraft implements BlockableEventLoop, SnooperPopulator {
         }
     }
 
-    private void logGlError(String var1) {
+    private void logGlError(String string) {
         if (this.logGlErrors) {
-            int var2 = GL11.glGetError();
-            if (var2 != 0) {
-                String var3 = GLU.gluErrorString(var2);
+            int i = GL11.glGetError();
+            if (i != 0) {
+                String string2 = GLU.gluErrorString(i);
                 LOGGER.error("########## GL ERROR ##########");
-                LOGGER.error("@ " + var1);
-                LOGGER.error(var2 + ": " + var3);
+                LOGGER.error("@ " + string);
+                LOGGER.error(i + ": " + string2);
             }
         }
     }
@@ -793,16 +809,16 @@ public class Minecraft implements BlockableEventLoop, SnooperPopulator {
     }
 
     private void runGame() {
-        long var1 = System.nanoTime();
+        long l = System.nanoTime();
         this.profiler.push("root");
         if (Display.isCreated() && Display.isCloseRequested()) {
             this.stop();
         }
 
         if (this.paused && this.world != null) {
-            float var3 = this.timer.partialTick;
+            float f = this.timer.partialTick;
             this.timer.advance();
-            this.timer.partialTick = var3;
+            this.timer.partialTick = f;
         } else {
             this.timer.advance();
         }
@@ -810,20 +826,20 @@ public class Minecraft implements BlockableEventLoop, SnooperPopulator {
         this.profiler.push("scheduledExecutables");
         synchronized (this.tasks) {
             while (!this.tasks.isEmpty()) {
-                Utils.run((FutureTask)this.tasks.poll(), LOGGER);
+                Utils.run(this.tasks.poll(), LOGGER);
             }
         }
 
         this.profiler.pop();
-        long var11 = System.nanoTime();
+        long m = System.nanoTime();
         this.profiler.push("tick");
 
-        for (int var5 = 0; var5 < this.timer.ticksThisFrame; var5++) {
+        for (int i = 0; i < this.timer.ticksThisFrame; i++) {
             this.tick();
         }
 
         this.profiler.swap("preRenderErrors");
-        long var12 = System.nanoTime() - var11;
+        long n = System.nanoTime() - m;
         this.logGlError("Pre render");
         this.profiler.swap("sound");
         this.soundManager.updateListener(this.player, this.timer.partialTick);
@@ -841,7 +857,7 @@ public class Minecraft implements BlockableEventLoop, SnooperPopulator {
         this.profiler.pop();
         if (!this.skipGameRender) {
             this.profiler.swap("gameRenderer");
-            this.gameRenderer.render(this.timer.partialTick, var1);
+            this.gameRenderer.render(this.timer.partialTick, l);
             this.profiler.pop();
         }
 
@@ -852,7 +868,7 @@ public class Minecraft implements BlockableEventLoop, SnooperPopulator {
             }
 
             this.profiler.profiling = true;
-            this.renderProfilerChart(var12);
+            this.renderProfilerChart(n);
         } else {
             this.profiler.profiling = false;
             this.timeAfterLastTick = System.nanoTime();
@@ -880,9 +896,9 @@ public class Minecraft implements BlockableEventLoop, SnooperPopulator {
         this.logGlError("Post render");
         this.fpsCounter++;
         this.paused = this.isSingleplayer() && this.screen != null && this.screen.shouldPauseGame() && !this.server.isPublished();
-        long var7 = System.nanoTime();
-        this.frameTimeLogger.log(var7 - this.lastNanoTime);
-        this.lastNanoTime = var7;
+        long o = System.nanoTime();
+        this.frameTimeLogger.log(o - this.lastNanoTime);
+        this.lastNanoTime = o;
 
         while (getTime() >= this.timeAtLastSecond + 1000L) {
             currentFps = this.fpsCounter;
@@ -891,7 +907,7 @@ public class Minecraft implements BlockableEventLoop, SnooperPopulator {
                 currentFps,
                 RenderChunk.updateCounter,
                 RenderChunk.updateCounter != 1 ? "s" : "",
-                this.options.fpsLimit == GameOptions__Option.FRAMERATE_LIMIT.getMax() ? "inf" : this.options.fpsLimit,
+                this.options.fpsLimit == GameOptions.Option.FRAMERATE_LIMIT.getMax() ? "inf" : this.options.fpsLimit,
                 this.options.vsync ? " vsync" : "",
                 this.options.fancyGraphics ? "" : " fast",
                 this.options.cloudRenderMode == 0 ? "" : (this.options.cloudRenderMode == 1 ? " fast-clouds" : " fancy-clouds"),
@@ -924,11 +940,11 @@ public class Minecraft implements BlockableEventLoop, SnooperPopulator {
 
     protected void updateWindow() {
         if (!this.fullscreen && Display.wasResized()) {
-            int var1 = this.width;
-            int var2 = this.height;
+            int i = this.width;
+            int j = this.height;
             this.width = Display.getWidth();
             this.height = Display.getHeight();
-            if (this.width != var1 || this.height != var2) {
+            if (this.width != i || this.height != j) {
                 if (this.width <= 0) {
                     this.width = 1;
                 }
@@ -947,7 +963,7 @@ public class Minecraft implements BlockableEventLoop, SnooperPopulator {
     }
 
     public boolean isFramerateValid() {
-        return this.getMaxFramerate() < GameOptions__Option.FRAMERATE_LIMIT.getMax();
+        return this.getMaxFramerate() < GameOptions.Option.FRAMERATE_LIMIT.getMax();
     }
 
     public void cleanHeap() {
@@ -966,31 +982,31 @@ public class Minecraft implements BlockableEventLoop, SnooperPopulator {
         System.gc();
     }
 
-    private void selectProfilerChartSection(int var1) {
-        List var2 = this.profiler.getResults(this.openProfilerSection);
-        if (var2 != null && !var2.isEmpty()) {
-            Profiler__Result var3 = (Profiler__Result)var2.remove(0);
-            if (var1 == 0) {
-                if (var3.location.length() > 0) {
-                    int var4 = this.openProfilerSection.lastIndexOf(".");
-                    if (var4 >= 0) {
-                        this.openProfilerSection = this.openProfilerSection.substring(0, var4);
+    private void selectProfilerChartSection(int i) {
+        List<Profiler.Result> list = this.profiler.getResults(this.openProfilerSection);
+        if (list != null && !list.isEmpty()) {
+            Profiler.Result result = list.remove(0);
+            if (i == 0) {
+                if (result.location.length() > 0) {
+                    int j = this.openProfilerSection.lastIndexOf(".");
+                    if (j >= 0) {
+                        this.openProfilerSection = this.openProfilerSection.substring(0, j);
                     }
                 }
-            } else if (--var1 < var2.size() && !((Profiler__Result)var2.get(var1)).location.equals("unspecified")) {
+            } else if (--i < list.size() && !list.get(i).location.equals("unspecified")) {
                 if (this.openProfilerSection.length() > 0) {
                     this.openProfilerSection = this.openProfilerSection + ".";
                 }
 
-                this.openProfilerSection = this.openProfilerSection + ((Profiler__Result)var2.get(var1)).location;
+                this.openProfilerSection = this.openProfilerSection + list.get(i).location;
             }
         }
     }
 
-    private void renderProfilerChart(long var1) {
+    private void renderProfilerChart(long l) {
         if (this.profiler.profiling) {
-            List var3 = this.profiler.getResults(this.openProfilerSection);
-            Profiler__Result var4 = (Profiler__Result)var3.remove(0);
+            List<Profiler.Result> list = this.profiler.getResults(this.openProfilerSection);
+            Profiler.Result result = list.remove(0);
             GlStateManager.clear(256);
             GlStateManager.matrixMode(5889);
             GlStateManager.enableColorMaterial();
@@ -1001,96 +1017,95 @@ public class Minecraft implements BlockableEventLoop, SnooperPopulator {
             GlStateManager.translatef(0.0F, 0.0F, -2000.0F);
             GL11.glLineWidth(1.0F);
             GlStateManager.disableTexture();
-            Tesselator var5 = Tesselator.getInstance();
-            BufferBuilder var6 = var5.getBuffer();
-            short var7 = 160;
-            int var8 = this.width - var7 - 10;
-            int var9 = this.height - var7 * 2;
+            Tesselator tesselator = Tesselator.getInstance();
+            BufferBuilder bufferBuilder = tesselator.getBuffer();
+            int i = 160;
+            int j = this.width - i - 10;
+            int k = this.height - i * 2;
             GlStateManager.enableBlend();
-            var6.begin();
-            var6.color(0, 200);
-            var6.vertex(var8 - var7 * 1.1F, var9 - var7 * 0.6F - 16.0F, 0.0);
-            var6.vertex(var8 - var7 * 1.1F, var9 + var7 * 2, 0.0);
-            var6.vertex(var8 + var7 * 1.1F, var9 + var7 * 2, 0.0);
-            var6.vertex(var8 + var7 * 1.1F, var9 - var7 * 0.6F - 16.0F, 0.0);
-            var5.end();
+            bufferBuilder.begin(7, DefaultVertexFormat.POSITION_COLOR);
+            bufferBuilder.vertex(j - i * 1.1F, k - i * 0.6F - 16.0F, 0.0).color(200, 0, 0, 0).nextVertex();
+            bufferBuilder.vertex(j - i * 1.1F, k + i * 2, 0.0).color(200, 0, 0, 0).nextVertex();
+            bufferBuilder.vertex(j + i * 1.1F, k + i * 2, 0.0).color(200, 0, 0, 0).nextVertex();
+            bufferBuilder.vertex(j + i * 1.1F, k - i * 0.6F - 16.0F, 0.0).color(200, 0, 0, 0).nextVertex();
+            tesselator.end();
             GlStateManager.disableBlend();
-            double var10 = 0.0;
+            double d = 0.0;
 
-            for (int var12 = 0; var12 < var3.size(); var12++) {
-                Profiler__Result var13 = (Profiler__Result)var3.get(var12);
-                int var14 = MathHelper.floor(var13.percentageOfParent / 4.0) + 1;
-                var6.begin(6);
-                var6.color(var13.getColor());
-                var6.vertex(var8, var9, 0.0);
+            for (int m = 0; m < list.size(); m++) {
+                Profiler.Result result2 = list.get(m);
+                int n = MathHelper.floor(result2.percentageOfParent / 4.0) + 1;
+                bufferBuilder.begin(6, DefaultVertexFormat.POSITION_COLOR);
+                int o = result2.getColor();
+                int p = o >> 16 & 0xFF;
+                int q = o >> 8 & 0xFF;
+                int r = o & 0xFF;
+                bufferBuilder.vertex(j, k, 0.0).color(p, q, r, 255).nextVertex();
 
-                for (int var15 = var14; var15 >= 0; var15--) {
-                    float var16 = (float)((var10 + var13.percentageOfParent * var15 / var14) * (float) Math.PI * 2.0 / 100.0);
-                    float var17 = MathHelper.sin(var16) * var7;
-                    float var18 = MathHelper.cos(var16) * var7 * 0.5F;
-                    var6.vertex(var8 + var17, var9 - var18, 0.0);
+                for (int s = n; s >= 0; s--) {
+                    float f = (float)((d + result2.percentageOfParent * s / n) * (float) Math.PI * 2.0 / 100.0);
+                    float g = MathHelper.sin(f) * i;
+                    float h = MathHelper.cos(f) * i * 0.5F;
+                    bufferBuilder.vertex(j + g, k - h, 0.0).color(p, q, r, 255).nextVertex();
                 }
 
-                var5.end();
-                var6.begin(5);
-                var6.color((var13.getColor() & 16711422) >> 1);
+                tesselator.end();
+                bufferBuilder.begin(5, DefaultVertexFormat.POSITION_COLOR);
 
-                for (int var26 = var14; var26 >= 0; var26--) {
-                    float var32 = (float)((var10 + var13.percentageOfParent * var26 / var14) * (float) Math.PI * 2.0 / 100.0);
-                    float var33 = MathHelper.sin(var32) * var7;
-                    float var34 = MathHelper.cos(var32) * var7 * 0.5F;
-                    var6.vertex(var8 + var33, var9 - var34, 0.0);
-                    var6.vertex(var8 + var33, var9 - var34 + 10.0F, 0.0);
+                for (int t = n; t >= 0; t--) {
+                    float u = (float)((d + result2.percentageOfParent * t / n) * (float) Math.PI * 2.0 / 100.0);
+                    float v = MathHelper.sin(u) * i;
+                    float w = MathHelper.cos(u) * i * 0.5F;
+                    bufferBuilder.vertex(j + v, k - w, 0.0).color(p >> 1, q >> 1, r >> 1, 255).nextVertex();
+                    bufferBuilder.vertex(j + v, k - w + 10.0F, 0.0).color(p >> 1, q >> 1, r >> 1, 255).nextVertex();
                 }
 
-                var5.end();
-                var10 += var13.percentageOfParent;
+                tesselator.end();
+                d += result2.percentageOfParent;
             }
 
-            DecimalFormat var19 = new DecimalFormat("##0.00");
+            DecimalFormat decimalFormat = new DecimalFormat("##0.00");
             GlStateManager.enableTexture();
-            String var20 = "";
-            if (!var4.location.equals("unspecified")) {
-                var20 = var20 + "[0] ";
+            String string = "";
+            if (!result.location.equals("unspecified")) {
+                string = string + "[0] ";
             }
 
-            if (var4.location.length() == 0) {
-                var20 = var20 + "ROOT ";
+            if (result.location.length() == 0) {
+                string = string + "ROOT ";
             } else {
-                var20 = var20 + var4.location + " ";
+                string = string + result.location + " ";
             }
 
-            int var24 = 16777215;
-            this.textRenderer.drawWithShadow(var20, var8 - var7, var9 - var7 / 2 - 16, var24);
+            int x = 16777215;
+            this.textRenderer.drawWithShadow(string, j - i, k - i / 2 - 16, x);
             this.textRenderer
-                .drawWithShadow(
-                    var20 = var19.format(var4.percentageOfTotal) + "%", var8 + var7 - this.textRenderer.getWidth(var20), var9 - var7 / 2 - 16, var24
-                );
+                .drawWithShadow(string = decimalFormat.format(result.percentageOfTotal) + "%", j + i - this.textRenderer.getWidth(string), k - i / 2 - 16, x);
 
-            for (int var23 = 0; var23 < var3.size(); var23++) {
-                Profiler__Result var25 = (Profiler__Result)var3.get(var23);
-                String var27 = "";
-                if (var25.location.equals("unspecified")) {
-                    var27 = var27 + "[?] ";
+            for (int y = 0; y < list.size(); y++) {
+                Profiler.Result result3 = list.get(y);
+                String string2 = "";
+                if (result3.location.equals("unspecified")) {
+                    string2 = string2 + "[?] ";
                 } else {
-                    var27 = var27 + "[" + (var23 + 1) + "] ";
+                    string2 = string2 + "[" + (y + 1) + "] ";
                 }
 
-                var27 = var27 + var25.location;
-                this.textRenderer.drawWithShadow(var27, var8 - var7, var9 + var7 / 2 + var23 * 8 + 20, var25.getColor());
+                string2 = string2 + result3.location;
+                this.textRenderer.drawWithShadow(string2, j - i, k + i / 2 + y * 8 + 20, result3.getColor());
                 this.textRenderer
                     .drawWithShadow(
-                        var27 = var19.format(var25.percentageOfParent) + "%",
-                        var8 + var7 - 50 - this.textRenderer.getWidth(var27),
-                        var9 + var7 / 2 + var23 * 8 + 20,
-                        var25.getColor()
+                        string2 = decimalFormat.format(result3.percentageOfParent) + "%",
+                        j + i - 50 - this.textRenderer.getWidth(string2),
+                        k + i / 2 + y * 8 + 20,
+                        result3.getColor()
                     );
                 this.textRenderer
                     .drawWithShadow(
-                        var27 = var19.format(var25.percentageOfTotal) + "%",
-                        var8 + var7 - this.textRenderer.getWidth(var27),
-                        var9 + var7 / 2 + var23 * 8 + 20,
-                        var25.getColor()
+                        string2 = decimalFormat.format(result3.percentageOfTotal) + "%",
+                        j + i - this.textRenderer.getWidth(string2),
+                        k + i / 2 + y * 8 + 20,
+                        result3.getColor()
                     );
             }
         }
@@ -1128,17 +1143,17 @@ public class Minecraft implements BlockableEventLoop, SnooperPopulator {
         }
     }
 
-    private void handleMouseDown(boolean var1) {
-        if (!var1) {
+    private void handleMouseDown(boolean bl) {
+        if (!bl) {
             this.attackCooldown = 0;
         }
 
         if (this.attackCooldown <= 0 && !this.player.hasItemInUse()) {
-            if (var1 && this.crosshairTarget != null && this.crosshairTarget.type == HitResult__Type.BLOCK) {
-                BlockPos var2 = this.crosshairTarget.getPos();
-                if (this.world.getBlockState(var2).getBlock().getMaterial() != Material.AIR
-                    && this.interactionManager.tickBlockMining(var2, this.crosshairTarget.face)) {
-                    this.particleManager.addBlockMiningParticles(var2, this.crosshairTarget.face);
+            if (bl && this.crosshairTarget != null && this.crosshairTarget.type == HitResult.Type.BLOCK) {
+                BlockPos blockPos = this.crosshairTarget.getPos();
+                if (this.world.getBlockState(blockPos).getBlock().getMaterial() != Material.AIR
+                    && this.interactionManager.tickBlockMining(blockPos, this.crosshairTarget.face)) {
+                    this.particleManager.addBlockMiningParticles(blockPos, this.crosshairTarget.face);
                     this.player.swingArm();
                 }
             } else {
@@ -1161,9 +1176,9 @@ public class Minecraft implements BlockableEventLoop, SnooperPopulator {
                         this.interactionManager.attackEntity(this.player, this.crosshairTarget.entity);
                         break;
                     case BLOCK:
-                        BlockPos var1 = this.crosshairTarget.getPos();
-                        if (this.world.getBlockState(var1).getBlock().getMaterial() != Material.AIR) {
-                            this.interactionManager.startMiningBlock(var1, this.crosshairTarget.face);
+                        BlockPos blockPos = this.crosshairTarget.getPos();
+                        if (this.world.getBlockState(blockPos).getBlock().getMaterial() != Material.AIR) {
+                            this.interactionManager.startMiningBlock(blockPos, this.crosshairTarget.face);
                             break;
                         }
                     case MISS:
@@ -1179,44 +1194,45 @@ public class Minecraft implements BlockableEventLoop, SnooperPopulator {
     private void doUse() {
         if (!this.interactionManager.isMiningBlock()) {
             this.useKeyCooldown = 4;
-            boolean var1 = true;
-            ItemStack var2 = this.player.inventory.getSelectedItem();
+            boolean bl = true;
+            ItemStack itemStack = this.player.inventory.getSelectedItem();
             if (this.crosshairTarget == null) {
                 LOGGER.warn("Null returned as 'hitResult', this shouldn't happen!");
             } else {
                 switch (this.crosshairTarget.type) {
                     case ENTITY:
                         if (this.interactionManager.interactEntityAt(this.player, this.crosshairTarget.entity, this.crosshairTarget)) {
-                            var1 = false;
+                            bl = false;
                         } else if (this.interactionManager.interactEntity(this.player, this.crosshairTarget.entity)) {
-                            var1 = false;
+                            bl = false;
                         }
                         break;
                     case BLOCK:
-                        BlockPos var3 = this.crosshairTarget.getPos();
-                        if (this.world.getBlockState(var3).getBlock().getMaterial() != Material.AIR) {
-                            int var4 = var2 != null ? var2.size : 0;
-                            if (this.interactionManager.useBlock(this.player, this.world, var2, var3, this.crosshairTarget.face, this.crosshairTarget.facePos)) {
-                                var1 = false;
+                        BlockPos blockPos = this.crosshairTarget.getPos();
+                        if (this.world.getBlockState(blockPos).getBlock().getMaterial() != Material.AIR) {
+                            int i = itemStack != null ? itemStack.size : 0;
+                            if (this.interactionManager
+                                .useBlock(this.player, this.world, itemStack, blockPos, this.crosshairTarget.face, this.crosshairTarget.facePos)) {
+                                bl = false;
                                 this.player.swingArm();
                             }
 
-                            if (var2 == null) {
+                            if (itemStack == null) {
                                 return;
                             }
 
-                            if (var2.size == 0) {
+                            if (itemStack.size == 0) {
                                 this.player.inventory.items[this.player.inventory.selectedSlot] = null;
-                            } else if (var2.size != var4 || this.interactionManager.hasCreativeInventory()) {
+                            } else if (itemStack.size != i || this.interactionManager.hasCreativeInventory()) {
                                 this.gameRenderer.itemInHandRenderer.onBlockUsed();
                             }
                         }
                 }
             }
 
-            if (var1) {
-                ItemStack var5 = this.player.inventory.getSelectedItem();
-                if (var5 != null && this.interactionManager.useItem(this.player, this.world, var5)) {
+            if (bl) {
+                ItemStack itemStack2 = this.player.inventory.getSelectedItem();
+                if (itemStack2 != null && this.interactionManager.useItem(this.player, this.world, itemStack2)) {
                     this.gameRenderer.itemInHandRenderer.onItemUsed();
                 }
             }
@@ -1260,17 +1276,17 @@ public class Minecraft implements BlockableEventLoop, SnooperPopulator {
             Display.setFullscreen(this.fullscreen);
             Display.setVSyncEnabled(this.options.vsync);
             this.updateDisplay();
-        } catch (Exception var2) {
-            LOGGER.error("Couldn't toggle fullscreen", var2);
+        } catch (Exception exception) {
+            LOGGER.error("Couldn't toggle fullscreen", exception);
         }
     }
 
-    private void resize(int var1, int var2) {
-        this.width = Math.max(1, var1);
-        this.height = Math.max(1, var2);
+    private void resize(int i, int j) {
+        this.width = Math.max(1, i);
+        this.height = Math.max(1, j);
         if (this.screen != null) {
-            Window var3 = new Window(this);
-            this.screen.resize(this, var3.getWidth(), var3.getHeight());
+            Window window = new Window(this);
+            this.screen.resize(this, window.getWidth(), window.getHeight());
         }
 
         this.progressRenderer = new ProgressRenderer(this);
@@ -1327,21 +1343,29 @@ public class Minecraft implements BlockableEventLoop, SnooperPopulator {
         if (this.screen != null) {
             try {
                 this.screen.handleInputs();
-            } catch (Throwable var7) {
-                CrashReport var2 = CrashReport.of(var7, "Updating screen events");
-                CrashReportCategory var3 = var2.addCategory("Affected screen");
-                var3.add("Screen name", new Minecraft__4563671(this));
-                throw new CrashException(var2);
+            } catch (Throwable throwable) {
+                CrashReport crashReport = CrashReport.of(throwable, "Updating screen events");
+                CrashReportCategory crashReportCategory = crashReport.addCategory("Affected screen");
+                crashReportCategory.add("Screen name", new Callable<String>() {
+                    public String call() throws Exception {
+                        return Minecraft.this.screen.getClass().getCanonicalName();
+                    }
+                });
+                throw new CrashException(crashReport);
             }
 
             if (this.screen != null) {
                 try {
                     this.screen.tick();
-                } catch (Throwable var6) {
-                    CrashReport var12 = CrashReport.of(var6, "Ticking screen");
-                    CrashReportCategory var16 = var12.addCategory("Affected screen");
-                    var16.add("Screen name", new Minecraft__5160100(this));
-                    throw new CrashException(var12);
+                } catch (Throwable throwable2) {
+                    CrashReport crashReport2 = CrashReport.of(throwable2, "Ticking screen");
+                    CrashReportCategory crashReportCategory2 = crashReport2.addCategory("Affected screen");
+                    crashReportCategory2.add("Screen name", new Callable<String>() {
+                        public String call() throws Exception {
+                            return Minecraft.this.screen.getClass().getCanonicalName();
+                        }
+                    });
+                    throw new CrashException(crashReport2);
                 }
             }
         }
@@ -1350,30 +1374,30 @@ public class Minecraft implements BlockableEventLoop, SnooperPopulator {
             this.profiler.swap("mouse");
 
             while (org.lwjgl.input.Mouse.next()) {
-                int var1 = org.lwjgl.input.Mouse.getEventButton();
-                KeyBinding.set(var1 - 100, org.lwjgl.input.Mouse.getEventButtonState());
+                int i = org.lwjgl.input.Mouse.getEventButton();
+                KeyBinding.set(i - 100, org.lwjgl.input.Mouse.getEventButtonState());
                 if (org.lwjgl.input.Mouse.getEventButtonState()) {
-                    if (this.player.isSpectator() && var1 == 2) {
+                    if (this.player.isSpectator() && i == 2) {
                         this.gui.getSpectatorGui().mouseMiddleClicked();
                     } else {
-                        KeyBinding.click(var1 - 100);
+                        KeyBinding.click(i - 100);
                     }
                 }
 
-                long var13 = getTime() - this.lastTickTime;
-                if (var13 <= 200L) {
-                    int var4 = org.lwjgl.input.Mouse.getEventDWheel();
-                    if (var4 != 0) {
+                long l = getTime() - this.lastTickTime;
+                if (l <= 200L) {
+                    int j = org.lwjgl.input.Mouse.getEventDWheel();
+                    if (j != 0) {
                         if (this.player.isSpectator()) {
-                            var4 = var4 < 0 ? -1 : 1;
+                            j = j < 0 ? -1 : 1;
                             if (this.gui.getSpectatorGui().isMenuActive()) {
-                                this.gui.getSpectatorGui().mouseScrolled(-var4);
+                                this.gui.getSpectatorGui().mouseScrolled(-j);
                             } else {
-                                float var5 = MathHelper.clamp(this.player.abilities.getFlySpeed() + var4 * 0.005F, 0.0F, 0.2F);
-                                this.player.abilities.setFlySpeed(var5);
+                                float f = MathHelper.clamp(this.player.abilities.getFlySpeed() + j * 0.005F, 0.0F, 0.2F);
+                                this.player.abilities.setFlySpeed(f);
                             }
                         } else {
-                            this.player.inventory.scrollInHotbar(var4);
+                            this.player.inventory.scrollInHotbar(j);
                         }
                     }
 
@@ -1394,10 +1418,10 @@ public class Minecraft implements BlockableEventLoop, SnooperPopulator {
             this.profiler.swap("keyboard");
 
             while (Keyboard.next()) {
-                int var9 = Keyboard.getEventKey() == 0 ? Keyboard.getEventCharacter() + 256 : Keyboard.getEventKey();
-                KeyBinding.set(var9, Keyboard.getEventKeyState());
+                int k = Keyboard.getEventKey() == 0 ? Keyboard.getEventCharacter() + 256 : Keyboard.getEventKey();
+                KeyBinding.set(k, Keyboard.getEventKeyState());
                 if (Keyboard.getEventKeyState()) {
-                    KeyBinding.click(var9);
+                    KeyBinding.click(k);
                 }
 
                 if (this.f3CTime > 0L) {
@@ -1414,71 +1438,71 @@ public class Minecraft implements BlockableEventLoop, SnooperPopulator {
 
                 this.handleGuiKeyBindings();
                 if (Keyboard.getEventKeyState()) {
-                    if (var9 == 62 && this.gameRenderer != null) {
+                    if (k == 62 && this.gameRenderer != null) {
                         this.gameRenderer.disableShader();
                     }
 
                     if (this.screen != null) {
                         this.screen.handleKeyboard();
                     } else {
-                        if (var9 == 1) {
+                        if (k == 1) {
                             this.pauseGame();
                         }
 
-                        if (var9 == 32 && Keyboard.isKeyDown(61) && this.gui != null) {
+                        if (k == 32 && Keyboard.isKeyDown(61) && this.gui != null) {
                             this.gui.getChat().clear();
                         }
 
-                        if (var9 == 31 && Keyboard.isKeyDown(61)) {
+                        if (k == 31 && Keyboard.isKeyDown(61)) {
                             this.reloadResources();
                         }
 
-                        if (var9 == 17 && Keyboard.isKeyDown(61)) {
+                        if (k == 17 && Keyboard.isKeyDown(61)) {
                         }
 
-                        if (var9 == 18 && Keyboard.isKeyDown(61)) {
+                        if (k == 18 && Keyboard.isKeyDown(61)) {
                         }
 
-                        if (var9 == 47 && Keyboard.isKeyDown(61)) {
+                        if (k == 47 && Keyboard.isKeyDown(61)) {
                         }
 
-                        if (var9 == 38 && Keyboard.isKeyDown(61)) {
+                        if (k == 38 && Keyboard.isKeyDown(61)) {
                         }
 
-                        if (var9 == 22 && Keyboard.isKeyDown(61)) {
+                        if (k == 22 && Keyboard.isKeyDown(61)) {
                         }
 
-                        if (var9 == 20 && Keyboard.isKeyDown(61)) {
+                        if (k == 20 && Keyboard.isKeyDown(61)) {
                             this.reloadResources();
                         }
 
-                        if (var9 == 33 && Keyboard.isKeyDown(61)) {
-                            this.options.set(GameOptions__Option.RENDER_DISTANCE, Screen.isShiftDown() ? -1 : 1);
+                        if (k == 33 && Keyboard.isKeyDown(61)) {
+                            this.options.set(GameOptions.Option.RENDER_DISTANCE, Screen.isShiftDown() ? -1 : 1);
                         }
 
-                        if (var9 == 30 && Keyboard.isKeyDown(61)) {
+                        if (k == 30 && Keyboard.isKeyDown(61)) {
                             this.worldRenderer.reload();
                         }
 
-                        if (var9 == 35 && Keyboard.isKeyDown(61)) {
+                        if (k == 35 && Keyboard.isKeyDown(61)) {
                             this.options.advancedItemTooltips = !this.options.advancedItemTooltips;
                             this.options.save();
                         }
 
-                        if (var9 == 48 && Keyboard.isKeyDown(61)) {
+                        if (k == 48 && Keyboard.isKeyDown(61)) {
                             this.entityRenderDispatcher.setRenderHitboxes(!this.entityRenderDispatcher.shouldRenderHitboxes());
                         }
 
-                        if (var9 == 25 && Keyboard.isKeyDown(61)) {
+                        if (k == 25 && Keyboard.isKeyDown(61)) {
                             this.options.pauseOnUnfocus = !this.options.pauseOnUnfocus;
                             this.options.save();
                         }
 
-                        if (var9 == 59) {
+                        if (k == 59) {
                             this.options.hideGui = !this.options.hideGui;
                         }
 
-                        if (var9 == 61) {
+                        if (k == 61) {
                             this.options.debugEnabled = !this.options.debugEnabled;
                             this.options.debugProfilerEnabled = Screen.isShiftDown();
                             this.options.debugTpsEnabled = Screen.isAltDown();
@@ -1505,36 +1529,36 @@ public class Minecraft implements BlockableEventLoop, SnooperPopulator {
                     }
 
                     if (this.options.debugEnabled && this.options.debugProfilerEnabled) {
-                        if (var9 == 11) {
+                        if (k == 11) {
                             this.selectProfilerChartSection(0);
                         }
 
-                        for (int var14 = 0; var14 < 9; var14++) {
-                            if (var9 == 2 + var14) {
-                                this.selectProfilerChartSection(var14 + 1);
+                        for (int m = 0; m < 9; m++) {
+                            if (k == 2 + m) {
+                                this.selectProfilerChartSection(m + 1);
                             }
                         }
                     }
                 }
             }
 
-            for (int var10 = 0; var10 < 9; var10++) {
-                if (this.options.hotbarKeyBindings[var10].consumeClick()) {
+            for (int n = 0; n < 9; n++) {
+                if (this.options.hotbarKeyBindings[n].consumeClick()) {
                     if (this.player.isSpectator()) {
-                        this.gui.getSpectatorGui().selectSlot(var10);
+                        this.gui.getSpectatorGui().selectSlot(n);
                     } else {
-                        this.player.inventory.selectedSlot = var10;
+                        this.player.inventory.selectedSlot = n;
                     }
                 }
             }
 
-            boolean var11 = this.options.chatVisibility != PlayerEntity__ChatVisibility.HIDDEN;
+            boolean bl = this.options.chatVisibility != PlayerEntity.ChatVisibility.HIDDEN;
 
             while (this.options.inventoryKey.consumeClick()) {
                 if (this.interactionManager.hasRidingInventory()) {
                     this.player.openRidingInventory();
                 } else {
-                    this.getNetworkHandler().sendPacket(new ClientStatusC2SPacket(ClientStatusC2SPacket__Status.OPEN_INVENTORY_ACHIEVEMENT));
+                    this.getNetworkHandler().sendPacket(new ClientStatusC2SPacket(ClientStatusC2SPacket.Status.OPEN_INVENTORY_ACHIEVEMENT));
                     this.openScreen(new SurvivalInventoryScreen(this.player));
                 }
             }
@@ -1545,11 +1569,11 @@ public class Minecraft implements BlockableEventLoop, SnooperPopulator {
                 }
             }
 
-            while (this.options.chatKey.consumeClick() && var11) {
+            while (this.options.chatKey.consumeClick() && bl) {
                 this.openScreen(new ChatScreen());
             }
 
-            if (this.screen == null && this.options.commandKey.consumeClick() && var11) {
+            if (this.screen == null && this.options.commandKey.consumeClick() && bl) {
                 this.openScreen(new ChatScreen("/"));
             }
 
@@ -1629,16 +1653,16 @@ public class Minecraft implements BlockableEventLoop, SnooperPopulator {
 
                 try {
                     this.world.tick();
-                } catch (Throwable var8) {
-                    CrashReport var15 = CrashReport.of(var8, "Exception in world tick");
+                } catch (Throwable throwable3) {
+                    CrashReport crashReport3 = CrashReport.of(throwable3, "Exception in world tick");
                     if (this.world == null) {
-                        CrashReportCategory var17 = var15.addCategory("Affected level");
-                        var17.add("Problem", "Level is null!");
+                        CrashReportCategory crashReportCategory3 = crashReport3.addCategory("Affected level");
+                        crashReportCategory3.add("Problem", "Level is null!");
                     } else {
-                        this.world.populateCrashReport(var15);
+                        this.world.populateCrashReport(crashReport3);
                     }
 
-                    throw new CrashException(var15);
+                    throw new CrashException(crashReport3);
                 }
             }
 
@@ -1660,38 +1684,38 @@ public class Minecraft implements BlockableEventLoop, SnooperPopulator {
         this.lastTickTime = getTime();
     }
 
-    public void startGame(String var1, String var2, WorldSettings var3) {
+    public void startGame(String string, String string2, WorldSettings worldSettings) {
         this.setWorld(null);
         System.gc();
-        WorldStorage var4 = this.worldStorageSource.get(var1, false);
-        WorldData var5 = var4.loadData();
-        if (var5 == null && var3 != null) {
-            var5 = new WorldData(var3, var1);
-            var4.saveData(var5);
+        WorldStorage worldStorage = this.worldStorageSource.get(string, false);
+        WorldData worldData = worldStorage.loadData();
+        if (worldData == null && worldSettings != null) {
+            worldData = new WorldData(worldSettings, string);
+            worldStorage.saveData(worldData);
         }
 
-        if (var3 == null) {
-            var3 = new WorldSettings(var5);
+        if (worldSettings == null) {
+            worldSettings = new WorldSettings(worldData);
         }
 
         try {
-            this.server = new IntegratedServer(this, var1, var2, var3);
+            this.server = new IntegratedServer(this, string, string2, worldSettings);
             this.server.start();
             this.isIntegratedServerRunning = true;
-        } catch (Throwable var10) {
-            CrashReport var7 = CrashReport.of(var10, "Starting integrated server");
-            CrashReportCategory var8 = var7.addCategory("Starting integrated server");
-            var8.add("Level ID", var1);
-            var8.add("Level Name", var2);
-            throw new CrashException(var7);
+        } catch (Throwable throwable) {
+            CrashReport crashReport = CrashReport.of(throwable, "Starting integrated server");
+            CrashReportCategory crashReportCategory = crashReport.addCategory("Starting integrated server");
+            crashReportCategory.add("Level ID", string);
+            crashReportCategory.add("Level Name", string2);
+            throw new CrashException(crashReport);
         }
 
         this.progressRenderer.progressStartNoAbort(I18n.translate("menu.loadingLevel"));
 
         while (!this.server.isLoading()) {
-            String var6 = this.server.getLoadingStage();
-            if (var6 != null) {
-                this.progressRenderer.progressStage(I18n.translate(var6));
+            String string3 = this.server.getLoadingStage();
+            if (string3 != null) {
+                this.progressRenderer.progressStage(I18n.translate(string3));
             } else {
                 this.progressRenderer.progressStage("");
             }
@@ -1703,23 +1727,23 @@ public class Minecraft implements BlockableEventLoop, SnooperPopulator {
         }
 
         this.openScreen(null);
-        SocketAddress var11 = this.server.getConnection().bindLocal();
-        Connection var12 = Connection.connectLocal(var11);
-        var12.setListener(new ClientLoginNetworkHandler(var12, this, null));
-        var12.send(new HandshakeC2SPacket(47, var11.toString(), 0, NetworkProtocol.LOGIN));
-        var12.send(new HelloC2SPacket(this.getSession().getProfile()));
-        this.connection = var12;
+        SocketAddress socketAddress = this.server.getConnection().bindLocal();
+        Connection connection = Connection.connectLocal(socketAddress);
+        connection.setListener(new ClientLoginNetworkHandler(connection, this, null));
+        connection.send(new HandshakeC2SPacket(47, socketAddress.toString(), 0, NetworkProtocol.LOGIN));
+        connection.send(new HelloC2SPacket(this.getSession().getProfile()));
+        this.connection = connection;
     }
 
-    public void setWorld(ClientWorld var1) {
-        this.setWorld(var1, "");
+    public void setWorld(ClientWorld clientWorld) {
+        this.setWorld(clientWorld, "");
     }
 
-    public void setWorld(ClientWorld var1, String var2) {
-        if (var1 == null) {
-            ClientPlayNetworkHandler var3 = this.getNetworkHandler();
-            if (var3 != null) {
-                var3.closeWorld();
+    public void setWorld(ClientWorld clientWorld, String string) {
+        if (clientWorld == null) {
+            ClientPlayNetworkHandler clientPlayNetworkHandler = this.getNetworkHandler();
+            if (clientPlayNetworkHandler != null) {
+                clientPlayNetworkHandler.closeWorld();
             }
 
             if (this.server != null && this.server.hasGameDirectory()) {
@@ -1735,11 +1759,11 @@ public class Minecraft implements BlockableEventLoop, SnooperPopulator {
         this.camera = null;
         this.connection = null;
         if (this.progressRenderer != null) {
-            this.progressRenderer.updateTitle(var2);
+            this.progressRenderer.updateTitle(string);
             this.progressRenderer.progressStage("");
         }
 
-        if (var1 == null && this.world != null) {
+        if (clientWorld == null && this.world != null) {
             if (this.resourcePacks.getServerPack() != null) {
                 this.resourcePacks.removeServerPack();
                 this.reloadResourcesAsync();
@@ -1751,23 +1775,23 @@ public class Minecraft implements BlockableEventLoop, SnooperPopulator {
         }
 
         this.soundManager.stop();
-        this.world = var1;
-        if (var1 != null) {
+        this.world = clientWorld;
+        if (clientWorld != null) {
             if (this.worldRenderer != null) {
-                this.worldRenderer.setWorld(var1);
+                this.worldRenderer.setWorld(clientWorld);
             }
 
             if (this.particleManager != null) {
-                this.particleManager.setWorld(var1);
+                this.particleManager.setWorld(clientWorld);
             }
 
             if (this.player == null) {
-                this.player = this.interactionManager.createPlayer(var1, new PlayerStats());
+                this.player = this.interactionManager.createPlayer(clientWorld, new PlayerStats());
                 this.interactionManager.initPlayer(this.player);
             }
 
             this.player.resetPos();
-            var1.addEntity(this.player);
+            clientWorld.addEntity(this.player);
             this.player.input = new KeyboardInput(this.options);
             this.interactionManager.adjustPlayer(this.player);
             this.camera = this.player;
@@ -1780,31 +1804,31 @@ public class Minecraft implements BlockableEventLoop, SnooperPopulator {
         this.lastTickTime = 0L;
     }
 
-    public void respawnPlayer(int var1) {
+    public void respawnPlayer(int i) {
         this.world.resetSpawnPoint();
         this.world.unloadEntities();
-        int var2 = 0;
-        String var3 = null;
+        int j = 0;
+        String string = null;
         if (this.player != null) {
-            var2 = this.player.getNetworkId();
+            j = this.player.getNetworkId();
             this.world.removeEntity(this.player);
-            var3 = this.player.getServerBrand();
+            string = this.player.getServerBrand();
         }
 
         this.camera = null;
-        LocalClientPlayerEntity var4 = this.player;
+        LocalClientPlayerEntity localClientPlayerEntity = this.player;
         this.player = this.interactionManager.createPlayer(this.world, this.player == null ? new PlayerStats() : this.player.getStats());
-        this.player.getSyncedData().update(var4.getSyncedData().getAll());
-        this.player.dimension = var1;
+        this.player.getSyncedData().update(localClientPlayerEntity.getSyncedData().getAll());
+        this.player.dimension = i;
         this.camera = this.player;
         this.player.resetPos();
-        this.player.setServerBrand(var3);
+        this.player.setServerBrand(string);
         this.world.addEntity(this.player);
         this.interactionManager.initPlayer(this.player);
         this.player.input = new KeyboardInput(this.options);
-        this.player.setNetworkId(var2);
+        this.player.setNetworkId(j);
         this.interactionManager.adjustPlayer(this.player);
-        this.player.setReducedDebugInfo(var4.hasReducedDebugInfo());
+        this.player.setReducedDebugInfo(localClientPlayerEntity.hasReducedDebugInfo());
         if (this.screen instanceof DeathScreen) {
             this.openScreen(null);
         }
@@ -1832,286 +1856,353 @@ public class Minecraft implements BlockableEventLoop, SnooperPopulator {
 
     private void doPick() {
         if (this.crosshairTarget != null) {
-            boolean var1 = this.player.abilities.creativeMode;
-            int var3 = 0;
-            boolean var4 = false;
-            BlockEntity var5 = null;
-            Item var2;
-            if (this.crosshairTarget.type == HitResult__Type.BLOCK) {
-                BlockPos var6 = this.crosshairTarget.getPos();
-                Block var7 = this.world.getBlockState(var6).getBlock();
-                if (var7.getMaterial() == Material.AIR) {
+            boolean bl = this.player.abilities.creativeMode;
+            int i = 0;
+            boolean bl2 = false;
+            BlockEntity blockEntity = null;
+            Item item;
+            if (this.crosshairTarget.type == HitResult.Type.BLOCK) {
+                BlockPos blockPos = this.crosshairTarget.getPos();
+                Block block = this.world.getBlockState(blockPos).getBlock();
+                if (block.getMaterial() == Material.AIR) {
                     return;
                 }
 
-                var2 = var7.getPickItem(this.world, var6);
-                if (var2 == null) {
+                item = block.getPickItem(this.world, blockPos);
+                if (item == null) {
                     return;
                 }
 
-                if (var1 && Screen.isControlDown()) {
-                    var5 = this.world.getBlockEntity(var6);
+                if (bl && Screen.isControlDown()) {
+                    blockEntity = this.world.getBlockEntity(blockPos);
                 }
 
-                Block var8 = var2 instanceof BlockItem && !var7.hasPickItemMetadata() ? Block.byItem(var2) : var7;
-                var3 = var8.getPickItemMetadata(this.world, var6);
-                var4 = var2.hasCustomData();
+                Block block2 = item instanceof BlockItem && !block.hasPickItemMetadata() ? Block.byItem(item) : block;
+                i = block2.getPickItemMetadata(this.world, blockPos);
+                bl2 = item.hasCustomData();
             } else {
-                if (this.crosshairTarget.type != HitResult__Type.ENTITY || this.crosshairTarget.entity == null || !var1) {
+                if (this.crosshairTarget.type != HitResult.Type.ENTITY || this.crosshairTarget.entity == null || !bl) {
                     return;
                 }
 
                 if (this.crosshairTarget.entity instanceof PaintingEntity) {
-                    var2 = Items.PAINTING;
+                    item = Items.PAINTING;
                 } else if (this.crosshairTarget.entity instanceof LeadKnotEntity) {
-                    var2 = Items.LEAD;
+                    item = Items.LEAD;
                 } else if (this.crosshairTarget.entity instanceof ItemFrameEntity) {
-                    ItemFrameEntity var9 = (ItemFrameEntity)this.crosshairTarget.entity;
-                    ItemStack var12 = var9.getDisplayItem();
-                    if (var12 == null) {
-                        var2 = Items.ITEM_FRAME;
+                    ItemFrameEntity itemFrameEntity = (ItemFrameEntity)this.crosshairTarget.entity;
+                    ItemStack itemStack = itemFrameEntity.getDisplayItem();
+                    if (itemStack == null) {
+                        item = Items.ITEM_FRAME;
                     } else {
-                        var2 = var12.getItem();
-                        var3 = var12.getMetadata();
-                        var4 = true;
+                        item = itemStack.getItem();
+                        i = itemStack.getMetadata();
+                        bl2 = true;
                     }
                 } else if (this.crosshairTarget.entity instanceof MinecartEntity) {
-                    MinecartEntity var10 = (MinecartEntity)this.crosshairTarget.entity;
-                    switch (var10.getMinecartType()) {
+                    MinecartEntity minecartEntity = (MinecartEntity)this.crosshairTarget.entity;
+                    switch (minecartEntity.getMinecartType()) {
                         case FURNACE:
-                            var2 = Items.FURNACE_MINECART;
+                            item = Items.FURNACE_MINECART;
                             break;
                         case CHEST:
-                            var2 = Items.CHEST_MINECART;
+                            item = Items.CHEST_MINECART;
                             break;
                         case TNT:
-                            var2 = Items.TNT_MINECART;
+                            item = Items.TNT_MINECART;
                             break;
                         case HOPPER:
-                            var2 = Items.HOPPER_MINECART;
+                            item = Items.HOPPER_MINECART;
                             break;
                         case COMMAND_BLOCK:
-                            var2 = Items.COMMAND_BLOCK_MINECART;
+                            item = Items.COMMAND_BLOCK_MINECART;
                             break;
                         default:
-                            var2 = Items.MINECART;
+                            item = Items.MINECART;
                     }
                 } else if (this.crosshairTarget.entity instanceof BoatEntity) {
-                    var2 = Items.BOAT;
+                    item = Items.BOAT;
                 } else if (this.crosshairTarget.entity instanceof ArmorStandEntity) {
-                    var2 = Items.ARMOR_STAND;
+                    item = Items.ARMOR_STAND;
                 } else {
-                    var2 = Items.SPAWN_EGG;
-                    var3 = Entities.getId(this.crosshairTarget.entity);
-                    var4 = true;
-                    if (!Entities.SPAWN_EGG_DATA.containsKey(var3)) {
+                    item = Items.SPAWN_EGG;
+                    i = Entities.getId(this.crosshairTarget.entity);
+                    bl2 = true;
+                    if (!Entities.SPAWN_EGG_DATA.containsKey(i)) {
                         return;
                     }
                 }
             }
 
-            PlayerInventory var11 = this.player.inventory;
-            if (var5 == null) {
-                var11.selectSlot(var2, var3, var4, var1);
+            PlayerInventory playerInventory = this.player.inventory;
+            if (blockEntity == null) {
+                playerInventory.selectSlot(item, i, bl2, bl);
             } else {
-                ItemStack var13 = this.pickBlockEntity(var2, var3, var5);
-                var11.setItem(var11.selectedSlot, var13);
+                ItemStack itemStack2 = this.pickBlockEntity(item, i, blockEntity);
+                playerInventory.setItem(playerInventory.selectedSlot, itemStack2);
             }
 
-            if (var1) {
-                int var14 = this.player.playerMenu.slots.size() - 9 + var11.selectedSlot;
-                this.interactionManager.addItemToCreativeMenu(var11.getItem(var11.selectedSlot), var14);
+            if (bl) {
+                int j = this.player.playerMenu.slots.size() - 9 + playerInventory.selectedSlot;
+                this.interactionManager.addItemToCreativeMenu(playerInventory.getItem(playerInventory.selectedSlot), j);
             }
         }
     }
 
-    private ItemStack pickBlockEntity(Item var1, int var2, BlockEntity var3) {
-        ItemStack var4 = new ItemStack(var1, 1, var2);
-        NbtCompound var5 = new NbtCompound();
-        var3.writeNbt(var5);
-        if (var1 == Items.SKULL && var5.contains("Owner")) {
-            NbtCompound var8 = var5.getCompound("Owner");
-            NbtCompound var9 = new NbtCompound();
-            var9.put("SkullOwner", var8);
-            var4.setNbt(var9);
-            return var4;
+    private ItemStack pickBlockEntity(Item item, int i, BlockEntity blockEntity) {
+        ItemStack itemStack = new ItemStack(item, 1, i);
+        NbtCompound nbtCompound = new NbtCompound();
+        blockEntity.writeNbt(nbtCompound);
+        if (item == Items.SKULL && nbtCompound.contains("Owner")) {
+            NbtCompound nbtCompound2 = nbtCompound.getCompound("Owner");
+            NbtCompound nbtCompound3 = new NbtCompound();
+            nbtCompound3.put("SkullOwner", nbtCompound2);
+            itemStack.setNbt(nbtCompound3);
+            return itemStack;
         } else {
-            var4.addToNbt("BlockEntityTag", var5);
-            NbtCompound var6 = new NbtCompound();
-            NbtList var7 = new NbtList();
-            var7.addElement(new NbtString("(+NBT)"));
-            var6.put("Lore", var7);
-            var4.addToNbt("display", var6);
-            return var4;
+            itemStack.addToNbt("BlockEntityTag", nbtCompound);
+            NbtCompound nbtCompound4 = new NbtCompound();
+            NbtList nbtList = new NbtList();
+            nbtList.addElement(new NbtString("(+NBT)"));
+            nbtCompound4.put("Lore", nbtList);
+            itemStack.addToNbt("display", nbtCompound4);
+            return itemStack;
         }
     }
 
-    public CrashReport populateCrashReport(CrashReport var1) {
-        var1.getSystemDetails().add("Launched Version", new Minecraft__4394019(this));
-        var1.getSystemDetails().add("LWJGL", new Minecraft__9216568(this));
-        var1.getSystemDetails().add("OpenGL", new Minecraft__5100772(this));
-        var1.getSystemDetails().add("GL Caps", new Minecraft__8848365(this));
-        var1.getSystemDetails().add("Using VBOs", new Minecraft__6380374(this));
-        var1.getSystemDetails().add("Is Modded", new Minecraft__2619780(this));
-        var1.getSystemDetails().add("Type", new Minecraft__8612369(this));
-        var1.getSystemDetails().add("Resource Packs", new Minecraft__0881518(this));
-        var1.getSystemDetails().add("Current Language", new Minecraft__9830960(this));
-        var1.getSystemDetails().add("Profiler Position", new Minecraft__7145858(this));
+    public CrashReport populateCrashReport(CrashReport crashReport) {
+        crashReport.getSystemDetails().add("Launched Version", new Callable<String>() {
+            public String call() {
+                return Minecraft.this.gameVersion;
+            }
+        });
+        crashReport.getSystemDetails().add("LWJGL", new Callable<String>() {
+            public String call() {
+                return Sys.getVersion();
+            }
+        });
+        crashReport.getSystemDetails().add("OpenGL", new Callable<String>() {
+            public String call() {
+                return GL11.glGetString(7937) + " GL version " + GL11.glGetString(7938) + ", " + GL11.glGetString(7936);
+            }
+        });
+        crashReport.getSystemDetails().add("GL Caps", new Callable<String>() {
+            public String call() {
+                return GLX.getGlCapsInfo();
+            }
+        });
+        crashReport.getSystemDetails().add("Using VBOs", new Callable<String>() {
+            public String call() {
+                return Minecraft.this.options.useVbo ? "Yes" : "No";
+            }
+        });
+        crashReport.getSystemDetails()
+            .add(
+                "Is Modded",
+                new Callable<String>() {
+                    public String call() throws Exception {
+                        String string = ClientBrandRetriever.getClientModName();
+                        if (!string.equals("vanilla")) {
+                            return "Definitely; Client brand changed to '" + string + "'";
+                        } else {
+                            return Minecraft.class.getSigners() == null
+                                ? "Very likely; Jar signature invalidated"
+                                : "Probably not. Jar signature remains and client brand is untouched.";
+                        }
+                    }
+                }
+            );
+        crashReport.getSystemDetails().add("Type", new Callable<String>() {
+            public String call() throws Exception {
+                return "Client (map_client.txt)";
+            }
+        });
+        crashReport.getSystemDetails().add("Resource Packs", new Callable<String>() {
+            public String call() throws Exception {
+                return Minecraft.this.options.resourcePacks.toString();
+            }
+        });
+        crashReport.getSystemDetails().add("Current Language", new Callable<String>() {
+            public String call() throws Exception {
+                return Minecraft.this.languageManager.getLanguage().toString();
+            }
+        });
+        crashReport.getSystemDetails().add("Profiler Position", new Callable<String>() {
+            public String call() throws Exception {
+                return Minecraft.this.profiler.profiling ? Minecraft.this.profiler.getCurrentLocation() : "N/A (disabled)";
+            }
+        });
         if (this.world != null) {
-            this.world.populateCrashReport(var1);
+            this.world.populateCrashReport(crashReport);
         }
 
-        return var1;
+        return crashReport;
     }
 
     public static Minecraft getInstance() {
         return INSTANCE;
     }
 
-    public ListenableFuture reloadResourcesAsync() {
-        return this.execute(new Minecraft__9009795(this));
+    public ListenableFuture<Object> reloadResourcesAsync() {
+        return this.execute(new Runnable() {
+            @Override
+            public void run() {
+                Minecraft.this.reloadResources();
+            }
+        });
     }
 
     @Override
-    public void populateSnooper(Snooper var1) {
-        var1.putDynamic("fps", currentFps);
-        var1.putDynamic("vsync_enabled", this.options.vsync);
-        var1.putDynamic("display_frequency", Display.getDisplayMode().getFrequency());
-        var1.putDynamic("display_type", this.fullscreen ? "fullscreen" : "windowed");
-        var1.putDynamic("run_time", (MinecraftServer.getTimeMillis() - var1.getInitTime()) / 60L * 1000L);
-        String var2 = ByteOrder.nativeOrder() == ByteOrder.LITTLE_ENDIAN ? "little" : "big";
-        var1.putDynamic("endianness", var2);
-        var1.putDynamic("resource_packs", this.resourcePacks.getApplied().size());
-        int var3 = 0;
+    public void populateSnooper(Snooper snooper) {
+        snooper.putDynamic("fps", currentFps);
+        snooper.putDynamic("vsync_enabled", this.options.vsync);
+        snooper.putDynamic("display_frequency", Display.getDisplayMode().getFrequency());
+        snooper.putDynamic("display_type", this.fullscreen ? "fullscreen" : "windowed");
+        snooper.putDynamic("run_time", (MinecraftServer.getTimeMillis() - snooper.getInitTime()) / 60L * 1000L);
+        snooper.putDynamic("current_action", this.getCurrentAction());
+        String string = ByteOrder.nativeOrder() == ByteOrder.LITTLE_ENDIAN ? "little" : "big";
+        snooper.putDynamic("endianness", string);
+        snooper.putDynamic("resource_packs", this.resourcePacks.getApplied().size());
+        int i = 0;
 
-        for (ResourcePacks__Entry var5 : this.resourcePacks.getApplied()) {
-            var1.putDynamic("resource_pack[" + var3++ + "]", var5.getName());
+        for (ResourcePacks.Entry entry : this.resourcePacks.getApplied()) {
+            snooper.putDynamic("resource_pack[" + i++ + "]", entry.getName());
         }
 
         if (this.server != null && this.server.getSnooper() != null) {
-            var1.putDynamic("snooper_partner", this.server.getSnooper().getToken());
+            snooper.putDynamic("snooper_partner", this.server.getSnooper().getToken());
+        }
+    }
+
+    private String getCurrentAction() {
+        if (this.server != null) {
+            return this.server.isPublished() ? "hosting_lan" : "singleplayer";
+        } else if (this.currentServerEntry != null) {
+            return this.currentServerEntry.isLocal() ? "playing_lan" : "multiplayer";
+        } else {
+            return "out_of_game";
         }
     }
 
     @Override
-    public void initSnooper(Snooper var1) {
-        var1.putFixed("opengl_version", GL11.glGetString(7938));
-        var1.putFixed("opengl_vendor", GL11.glGetString(7936));
-        var1.putFixed("client_brand", ClientBrandRetriever.getClientModName());
-        var1.putFixed("launched_version", this.gameVersion);
-        ContextCapabilities var2 = GLContext.getCapabilities();
-        var1.putFixed("gl_caps[ARB_arrays_of_arrays]", var2.GL_ARB_arrays_of_arrays);
-        var1.putFixed("gl_caps[ARB_base_instance]", var2.GL_ARB_base_instance);
-        var1.putFixed("gl_caps[ARB_blend_func_extended]", var2.GL_ARB_blend_func_extended);
-        var1.putFixed("gl_caps[ARB_clear_buffer_object]", var2.GL_ARB_clear_buffer_object);
-        var1.putFixed("gl_caps[ARB_color_buffer_float]", var2.GL_ARB_color_buffer_float);
-        var1.putFixed("gl_caps[ARB_compatibility]", var2.GL_ARB_compatibility);
-        var1.putFixed("gl_caps[ARB_compressed_texture_pixel_storage]", var2.GL_ARB_compressed_texture_pixel_storage);
-        var1.putFixed("gl_caps[ARB_compute_shader]", var2.GL_ARB_compute_shader);
-        var1.putFixed("gl_caps[ARB_copy_buffer]", var2.GL_ARB_copy_buffer);
-        var1.putFixed("gl_caps[ARB_copy_image]", var2.GL_ARB_copy_image);
-        var1.putFixed("gl_caps[ARB_depth_buffer_float]", var2.GL_ARB_depth_buffer_float);
-        var1.putFixed("gl_caps[ARB_compute_shader]", var2.GL_ARB_compute_shader);
-        var1.putFixed("gl_caps[ARB_copy_buffer]", var2.GL_ARB_copy_buffer);
-        var1.putFixed("gl_caps[ARB_copy_image]", var2.GL_ARB_copy_image);
-        var1.putFixed("gl_caps[ARB_depth_buffer_float]", var2.GL_ARB_depth_buffer_float);
-        var1.putFixed("gl_caps[ARB_depth_clamp]", var2.GL_ARB_depth_clamp);
-        var1.putFixed("gl_caps[ARB_depth_texture]", var2.GL_ARB_depth_texture);
-        var1.putFixed("gl_caps[ARB_draw_buffers]", var2.GL_ARB_draw_buffers);
-        var1.putFixed("gl_caps[ARB_draw_buffers_blend]", var2.GL_ARB_draw_buffers_blend);
-        var1.putFixed("gl_caps[ARB_draw_elements_base_vertex]", var2.GL_ARB_draw_elements_base_vertex);
-        var1.putFixed("gl_caps[ARB_draw_indirect]", var2.GL_ARB_draw_indirect);
-        var1.putFixed("gl_caps[ARB_draw_instanced]", var2.GL_ARB_draw_instanced);
-        var1.putFixed("gl_caps[ARB_explicit_attrib_location]", var2.GL_ARB_explicit_attrib_location);
-        var1.putFixed("gl_caps[ARB_explicit_uniform_location]", var2.GL_ARB_explicit_uniform_location);
-        var1.putFixed("gl_caps[ARB_fragment_layer_viewport]", var2.GL_ARB_fragment_layer_viewport);
-        var1.putFixed("gl_caps[ARB_fragment_program]", var2.GL_ARB_fragment_program);
-        var1.putFixed("gl_caps[ARB_fragment_shader]", var2.GL_ARB_fragment_shader);
-        var1.putFixed("gl_caps[ARB_fragment_program_shadow]", var2.GL_ARB_fragment_program_shadow);
-        var1.putFixed("gl_caps[ARB_framebuffer_object]", var2.GL_ARB_framebuffer_object);
-        var1.putFixed("gl_caps[ARB_framebuffer_sRGB]", var2.GL_ARB_framebuffer_sRGB);
-        var1.putFixed("gl_caps[ARB_geometry_shader4]", var2.GL_ARB_geometry_shader4);
-        var1.putFixed("gl_caps[ARB_gpu_shader5]", var2.GL_ARB_gpu_shader5);
-        var1.putFixed("gl_caps[ARB_half_float_pixel]", var2.GL_ARB_half_float_pixel);
-        var1.putFixed("gl_caps[ARB_half_float_vertex]", var2.GL_ARB_half_float_vertex);
-        var1.putFixed("gl_caps[ARB_instanced_arrays]", var2.GL_ARB_instanced_arrays);
-        var1.putFixed("gl_caps[ARB_map_buffer_alignment]", var2.GL_ARB_map_buffer_alignment);
-        var1.putFixed("gl_caps[ARB_map_buffer_range]", var2.GL_ARB_map_buffer_range);
-        var1.putFixed("gl_caps[ARB_multisample]", var2.GL_ARB_multisample);
-        var1.putFixed("gl_caps[ARB_multitexture]", var2.GL_ARB_multitexture);
-        var1.putFixed("gl_caps[ARB_occlusion_query2]", var2.GL_ARB_occlusion_query2);
-        var1.putFixed("gl_caps[ARB_pixel_buffer_object]", var2.GL_ARB_pixel_buffer_object);
-        var1.putFixed("gl_caps[ARB_seamless_cube_map]", var2.GL_ARB_seamless_cube_map);
-        var1.putFixed("gl_caps[ARB_shader_objects]", var2.GL_ARB_shader_objects);
-        var1.putFixed("gl_caps[ARB_shader_stencil_export]", var2.GL_ARB_shader_stencil_export);
-        var1.putFixed("gl_caps[ARB_shader_texture_lod]", var2.GL_ARB_shader_texture_lod);
-        var1.putFixed("gl_caps[ARB_shadow]", var2.GL_ARB_shadow);
-        var1.putFixed("gl_caps[ARB_shadow_ambient]", var2.GL_ARB_shadow_ambient);
-        var1.putFixed("gl_caps[ARB_stencil_texturing]", var2.GL_ARB_stencil_texturing);
-        var1.putFixed("gl_caps[ARB_sync]", var2.GL_ARB_sync);
-        var1.putFixed("gl_caps[ARB_tessellation_shader]", var2.GL_ARB_tessellation_shader);
-        var1.putFixed("gl_caps[ARB_texture_border_clamp]", var2.GL_ARB_texture_border_clamp);
-        var1.putFixed("gl_caps[ARB_texture_buffer_object]", var2.GL_ARB_texture_buffer_object);
-        var1.putFixed("gl_caps[ARB_texture_cube_map]", var2.GL_ARB_texture_cube_map);
-        var1.putFixed("gl_caps[ARB_texture_cube_map_array]", var2.GL_ARB_texture_cube_map_array);
-        var1.putFixed("gl_caps[ARB_texture_non_power_of_two]", var2.GL_ARB_texture_non_power_of_two);
-        var1.putFixed("gl_caps[ARB_uniform_buffer_object]", var2.GL_ARB_uniform_buffer_object);
-        var1.putFixed("gl_caps[ARB_vertex_blend]", var2.GL_ARB_vertex_blend);
-        var1.putFixed("gl_caps[ARB_vertex_buffer_object]", var2.GL_ARB_vertex_buffer_object);
-        var1.putFixed("gl_caps[ARB_vertex_program]", var2.GL_ARB_vertex_program);
-        var1.putFixed("gl_caps[ARB_vertex_shader]", var2.GL_ARB_vertex_shader);
-        var1.putFixed("gl_caps[EXT_bindable_uniform]", var2.GL_EXT_bindable_uniform);
-        var1.putFixed("gl_caps[EXT_blend_equation_separate]", var2.GL_EXT_blend_equation_separate);
-        var1.putFixed("gl_caps[EXT_blend_func_separate]", var2.GL_EXT_blend_func_separate);
-        var1.putFixed("gl_caps[EXT_blend_minmax]", var2.GL_EXT_blend_minmax);
-        var1.putFixed("gl_caps[EXT_blend_subtract]", var2.GL_EXT_blend_subtract);
-        var1.putFixed("gl_caps[EXT_draw_instanced]", var2.GL_EXT_draw_instanced);
-        var1.putFixed("gl_caps[EXT_framebuffer_multisample]", var2.GL_EXT_framebuffer_multisample);
-        var1.putFixed("gl_caps[EXT_framebuffer_object]", var2.GL_EXT_framebuffer_object);
-        var1.putFixed("gl_caps[EXT_framebuffer_sRGB]", var2.GL_EXT_framebuffer_sRGB);
-        var1.putFixed("gl_caps[EXT_geometry_shader4]", var2.GL_EXT_geometry_shader4);
-        var1.putFixed("gl_caps[EXT_gpu_program_parameters]", var2.GL_EXT_gpu_program_parameters);
-        var1.putFixed("gl_caps[EXT_gpu_shader4]", var2.GL_EXT_gpu_shader4);
-        var1.putFixed("gl_caps[EXT_multi_draw_arrays]", var2.GL_EXT_multi_draw_arrays);
-        var1.putFixed("gl_caps[EXT_packed_depth_stencil]", var2.GL_EXT_packed_depth_stencil);
-        var1.putFixed("gl_caps[EXT_paletted_texture]", var2.GL_EXT_paletted_texture);
-        var1.putFixed("gl_caps[EXT_rescale_normal]", var2.GL_EXT_rescale_normal);
-        var1.putFixed("gl_caps[EXT_separate_shader_objects]", var2.GL_EXT_separate_shader_objects);
-        var1.putFixed("gl_caps[EXT_shader_image_load_store]", var2.GL_EXT_shader_image_load_store);
-        var1.putFixed("gl_caps[EXT_shadow_funcs]", var2.GL_EXT_shadow_funcs);
-        var1.putFixed("gl_caps[EXT_shared_texture_palette]", var2.GL_EXT_shared_texture_palette);
-        var1.putFixed("gl_caps[EXT_stencil_clear_tag]", var2.GL_EXT_stencil_clear_tag);
-        var1.putFixed("gl_caps[EXT_stencil_two_side]", var2.GL_EXT_stencil_two_side);
-        var1.putFixed("gl_caps[EXT_stencil_wrap]", var2.GL_EXT_stencil_wrap);
-        var1.putFixed("gl_caps[EXT_texture_3d]", var2.GL_EXT_texture_3d);
-        var1.putFixed("gl_caps[EXT_texture_array]", var2.GL_EXT_texture_array);
-        var1.putFixed("gl_caps[EXT_texture_buffer_object]", var2.GL_EXT_texture_buffer_object);
-        var1.putFixed("gl_caps[EXT_texture_integer]", var2.GL_EXT_texture_integer);
-        var1.putFixed("gl_caps[EXT_texture_lod_bias]", var2.GL_EXT_texture_lod_bias);
-        var1.putFixed("gl_caps[EXT_texture_sRGB]", var2.GL_EXT_texture_sRGB);
-        var1.putFixed("gl_caps[EXT_vertex_shader]", var2.GL_EXT_vertex_shader);
-        var1.putFixed("gl_caps[EXT_vertex_weighting]", var2.GL_EXT_vertex_weighting);
-        var1.putFixed("gl_caps[gl_max_vertex_uniforms]", GL11.glGetInteger(35658));
+    public void initSnooper(Snooper snooper) {
+        snooper.putFixed("opengl_version", GL11.glGetString(7938));
+        snooper.putFixed("opengl_vendor", GL11.glGetString(7936));
+        snooper.putFixed("client_brand", ClientBrandRetriever.getClientModName());
+        snooper.putFixed("launched_version", this.gameVersion);
+        ContextCapabilities contextCapabilities = GLContext.getCapabilities();
+        snooper.putFixed("gl_caps[ARB_arrays_of_arrays]", contextCapabilities.GL_ARB_arrays_of_arrays);
+        snooper.putFixed("gl_caps[ARB_base_instance]", contextCapabilities.GL_ARB_base_instance);
+        snooper.putFixed("gl_caps[ARB_blend_func_extended]", contextCapabilities.GL_ARB_blend_func_extended);
+        snooper.putFixed("gl_caps[ARB_clear_buffer_object]", contextCapabilities.GL_ARB_clear_buffer_object);
+        snooper.putFixed("gl_caps[ARB_color_buffer_float]", contextCapabilities.GL_ARB_color_buffer_float);
+        snooper.putFixed("gl_caps[ARB_compatibility]", contextCapabilities.GL_ARB_compatibility);
+        snooper.putFixed("gl_caps[ARB_compressed_texture_pixel_storage]", contextCapabilities.GL_ARB_compressed_texture_pixel_storage);
+        snooper.putFixed("gl_caps[ARB_compute_shader]", contextCapabilities.GL_ARB_compute_shader);
+        snooper.putFixed("gl_caps[ARB_copy_buffer]", contextCapabilities.GL_ARB_copy_buffer);
+        snooper.putFixed("gl_caps[ARB_copy_image]", contextCapabilities.GL_ARB_copy_image);
+        snooper.putFixed("gl_caps[ARB_depth_buffer_float]", contextCapabilities.GL_ARB_depth_buffer_float);
+        snooper.putFixed("gl_caps[ARB_compute_shader]", contextCapabilities.GL_ARB_compute_shader);
+        snooper.putFixed("gl_caps[ARB_copy_buffer]", contextCapabilities.GL_ARB_copy_buffer);
+        snooper.putFixed("gl_caps[ARB_copy_image]", contextCapabilities.GL_ARB_copy_image);
+        snooper.putFixed("gl_caps[ARB_depth_buffer_float]", contextCapabilities.GL_ARB_depth_buffer_float);
+        snooper.putFixed("gl_caps[ARB_depth_clamp]", contextCapabilities.GL_ARB_depth_clamp);
+        snooper.putFixed("gl_caps[ARB_depth_texture]", contextCapabilities.GL_ARB_depth_texture);
+        snooper.putFixed("gl_caps[ARB_draw_buffers]", contextCapabilities.GL_ARB_draw_buffers);
+        snooper.putFixed("gl_caps[ARB_draw_buffers_blend]", contextCapabilities.GL_ARB_draw_buffers_blend);
+        snooper.putFixed("gl_caps[ARB_draw_elements_base_vertex]", contextCapabilities.GL_ARB_draw_elements_base_vertex);
+        snooper.putFixed("gl_caps[ARB_draw_indirect]", contextCapabilities.GL_ARB_draw_indirect);
+        snooper.putFixed("gl_caps[ARB_draw_instanced]", contextCapabilities.GL_ARB_draw_instanced);
+        snooper.putFixed("gl_caps[ARB_explicit_attrib_location]", contextCapabilities.GL_ARB_explicit_attrib_location);
+        snooper.putFixed("gl_caps[ARB_explicit_uniform_location]", contextCapabilities.GL_ARB_explicit_uniform_location);
+        snooper.putFixed("gl_caps[ARB_fragment_layer_viewport]", contextCapabilities.GL_ARB_fragment_layer_viewport);
+        snooper.putFixed("gl_caps[ARB_fragment_program]", contextCapabilities.GL_ARB_fragment_program);
+        snooper.putFixed("gl_caps[ARB_fragment_shader]", contextCapabilities.GL_ARB_fragment_shader);
+        snooper.putFixed("gl_caps[ARB_fragment_program_shadow]", contextCapabilities.GL_ARB_fragment_program_shadow);
+        snooper.putFixed("gl_caps[ARB_framebuffer_object]", contextCapabilities.GL_ARB_framebuffer_object);
+        snooper.putFixed("gl_caps[ARB_framebuffer_sRGB]", contextCapabilities.GL_ARB_framebuffer_sRGB);
+        snooper.putFixed("gl_caps[ARB_geometry_shader4]", contextCapabilities.GL_ARB_geometry_shader4);
+        snooper.putFixed("gl_caps[ARB_gpu_shader5]", contextCapabilities.GL_ARB_gpu_shader5);
+        snooper.putFixed("gl_caps[ARB_half_float_pixel]", contextCapabilities.GL_ARB_half_float_pixel);
+        snooper.putFixed("gl_caps[ARB_half_float_vertex]", contextCapabilities.GL_ARB_half_float_vertex);
+        snooper.putFixed("gl_caps[ARB_instanced_arrays]", contextCapabilities.GL_ARB_instanced_arrays);
+        snooper.putFixed("gl_caps[ARB_map_buffer_alignment]", contextCapabilities.GL_ARB_map_buffer_alignment);
+        snooper.putFixed("gl_caps[ARB_map_buffer_range]", contextCapabilities.GL_ARB_map_buffer_range);
+        snooper.putFixed("gl_caps[ARB_multisample]", contextCapabilities.GL_ARB_multisample);
+        snooper.putFixed("gl_caps[ARB_multitexture]", contextCapabilities.GL_ARB_multitexture);
+        snooper.putFixed("gl_caps[ARB_occlusion_query2]", contextCapabilities.GL_ARB_occlusion_query2);
+        snooper.putFixed("gl_caps[ARB_pixel_buffer_object]", contextCapabilities.GL_ARB_pixel_buffer_object);
+        snooper.putFixed("gl_caps[ARB_seamless_cube_map]", contextCapabilities.GL_ARB_seamless_cube_map);
+        snooper.putFixed("gl_caps[ARB_shader_objects]", contextCapabilities.GL_ARB_shader_objects);
+        snooper.putFixed("gl_caps[ARB_shader_stencil_export]", contextCapabilities.GL_ARB_shader_stencil_export);
+        snooper.putFixed("gl_caps[ARB_shader_texture_lod]", contextCapabilities.GL_ARB_shader_texture_lod);
+        snooper.putFixed("gl_caps[ARB_shadow]", contextCapabilities.GL_ARB_shadow);
+        snooper.putFixed("gl_caps[ARB_shadow_ambient]", contextCapabilities.GL_ARB_shadow_ambient);
+        snooper.putFixed("gl_caps[ARB_stencil_texturing]", contextCapabilities.GL_ARB_stencil_texturing);
+        snooper.putFixed("gl_caps[ARB_sync]", contextCapabilities.GL_ARB_sync);
+        snooper.putFixed("gl_caps[ARB_tessellation_shader]", contextCapabilities.GL_ARB_tessellation_shader);
+        snooper.putFixed("gl_caps[ARB_texture_border_clamp]", contextCapabilities.GL_ARB_texture_border_clamp);
+        snooper.putFixed("gl_caps[ARB_texture_buffer_object]", contextCapabilities.GL_ARB_texture_buffer_object);
+        snooper.putFixed("gl_caps[ARB_texture_cube_map]", contextCapabilities.GL_ARB_texture_cube_map);
+        snooper.putFixed("gl_caps[ARB_texture_cube_map_array]", contextCapabilities.GL_ARB_texture_cube_map_array);
+        snooper.putFixed("gl_caps[ARB_texture_non_power_of_two]", contextCapabilities.GL_ARB_texture_non_power_of_two);
+        snooper.putFixed("gl_caps[ARB_uniform_buffer_object]", contextCapabilities.GL_ARB_uniform_buffer_object);
+        snooper.putFixed("gl_caps[ARB_vertex_blend]", contextCapabilities.GL_ARB_vertex_blend);
+        snooper.putFixed("gl_caps[ARB_vertex_buffer_object]", contextCapabilities.GL_ARB_vertex_buffer_object);
+        snooper.putFixed("gl_caps[ARB_vertex_program]", contextCapabilities.GL_ARB_vertex_program);
+        snooper.putFixed("gl_caps[ARB_vertex_shader]", contextCapabilities.GL_ARB_vertex_shader);
+        snooper.putFixed("gl_caps[EXT_bindable_uniform]", contextCapabilities.GL_EXT_bindable_uniform);
+        snooper.putFixed("gl_caps[EXT_blend_equation_separate]", contextCapabilities.GL_EXT_blend_equation_separate);
+        snooper.putFixed("gl_caps[EXT_blend_func_separate]", contextCapabilities.GL_EXT_blend_func_separate);
+        snooper.putFixed("gl_caps[EXT_blend_minmax]", contextCapabilities.GL_EXT_blend_minmax);
+        snooper.putFixed("gl_caps[EXT_blend_subtract]", contextCapabilities.GL_EXT_blend_subtract);
+        snooper.putFixed("gl_caps[EXT_draw_instanced]", contextCapabilities.GL_EXT_draw_instanced);
+        snooper.putFixed("gl_caps[EXT_framebuffer_multisample]", contextCapabilities.GL_EXT_framebuffer_multisample);
+        snooper.putFixed("gl_caps[EXT_framebuffer_object]", contextCapabilities.GL_EXT_framebuffer_object);
+        snooper.putFixed("gl_caps[EXT_framebuffer_sRGB]", contextCapabilities.GL_EXT_framebuffer_sRGB);
+        snooper.putFixed("gl_caps[EXT_geometry_shader4]", contextCapabilities.GL_EXT_geometry_shader4);
+        snooper.putFixed("gl_caps[EXT_gpu_program_parameters]", contextCapabilities.GL_EXT_gpu_program_parameters);
+        snooper.putFixed("gl_caps[EXT_gpu_shader4]", contextCapabilities.GL_EXT_gpu_shader4);
+        snooper.putFixed("gl_caps[EXT_multi_draw_arrays]", contextCapabilities.GL_EXT_multi_draw_arrays);
+        snooper.putFixed("gl_caps[EXT_packed_depth_stencil]", contextCapabilities.GL_EXT_packed_depth_stencil);
+        snooper.putFixed("gl_caps[EXT_paletted_texture]", contextCapabilities.GL_EXT_paletted_texture);
+        snooper.putFixed("gl_caps[EXT_rescale_normal]", contextCapabilities.GL_EXT_rescale_normal);
+        snooper.putFixed("gl_caps[EXT_separate_shader_objects]", contextCapabilities.GL_EXT_separate_shader_objects);
+        snooper.putFixed("gl_caps[EXT_shader_image_load_store]", contextCapabilities.GL_EXT_shader_image_load_store);
+        snooper.putFixed("gl_caps[EXT_shadow_funcs]", contextCapabilities.GL_EXT_shadow_funcs);
+        snooper.putFixed("gl_caps[EXT_shared_texture_palette]", contextCapabilities.GL_EXT_shared_texture_palette);
+        snooper.putFixed("gl_caps[EXT_stencil_clear_tag]", contextCapabilities.GL_EXT_stencil_clear_tag);
+        snooper.putFixed("gl_caps[EXT_stencil_two_side]", contextCapabilities.GL_EXT_stencil_two_side);
+        snooper.putFixed("gl_caps[EXT_stencil_wrap]", contextCapabilities.GL_EXT_stencil_wrap);
+        snooper.putFixed("gl_caps[EXT_texture_3d]", contextCapabilities.GL_EXT_texture_3d);
+        snooper.putFixed("gl_caps[EXT_texture_array]", contextCapabilities.GL_EXT_texture_array);
+        snooper.putFixed("gl_caps[EXT_texture_buffer_object]", contextCapabilities.GL_EXT_texture_buffer_object);
+        snooper.putFixed("gl_caps[EXT_texture_integer]", contextCapabilities.GL_EXT_texture_integer);
+        snooper.putFixed("gl_caps[EXT_texture_lod_bias]", contextCapabilities.GL_EXT_texture_lod_bias);
+        snooper.putFixed("gl_caps[EXT_texture_sRGB]", contextCapabilities.GL_EXT_texture_sRGB);
+        snooper.putFixed("gl_caps[EXT_vertex_shader]", contextCapabilities.GL_EXT_vertex_shader);
+        snooper.putFixed("gl_caps[EXT_vertex_weighting]", contextCapabilities.GL_EXT_vertex_weighting);
+        snooper.putFixed("gl_caps[gl_max_vertex_uniforms]", GL11.glGetInteger(35658));
         GL11.glGetError();
-        var1.putFixed("gl_caps[gl_max_fragment_uniforms]", GL11.glGetInteger(35657));
+        snooper.putFixed("gl_caps[gl_max_fragment_uniforms]", GL11.glGetInteger(35657));
         GL11.glGetError();
-        var1.putFixed("gl_caps[gl_max_vertex_attribs]", GL11.glGetInteger(34921));
+        snooper.putFixed("gl_caps[gl_max_vertex_attribs]", GL11.glGetInteger(34921));
         GL11.glGetError();
-        var1.putFixed("gl_caps[gl_max_vertex_texture_image_units]", GL11.glGetInteger(35660));
+        snooper.putFixed("gl_caps[gl_max_vertex_texture_image_units]", GL11.glGetInteger(35660));
         GL11.glGetError();
-        var1.putFixed("gl_caps[gl_max_texture_image_units]", GL11.glGetInteger(34930));
+        snooper.putFixed("gl_caps[gl_max_texture_image_units]", GL11.glGetInteger(34930));
         GL11.glGetError();
-        var1.putFixed("gl_caps[gl_max_texture_image_units]", GL11.glGetInteger(35071));
+        snooper.putFixed("gl_caps[gl_max_texture_image_units]", GL11.glGetInteger(35071));
         GL11.glGetError();
-        var1.putFixed("gl_max_texture_size", getMaxTextureSize());
+        snooper.putFixed("gl_max_texture_size", getMaxTextureSize());
     }
 
     public static int getMaxTextureSize() {
-        for (short var0 = 16384; var0 > 0; var0 >>= 1) {
-            GL11.glTexImage2D(32868, 0, 6408, var0, var0, 0, 6408, 5121, (ByteBuffer)null);
-            int var1 = GL11.glGetTexLevelParameteri(32868, 0, 4096);
-            if (var1 != 0) {
-                return var0;
+        for (int i = 16384; i > 0; i >>= 1) {
+            GL11.glTexImage2D(32868, 0, 6408, i, i, 0, 6408, 5121, (ByteBuffer)null);
+            int j = GL11.glGetTexLevelParameteri(32868, 0, 4096);
+            if (j != 0) {
+                return i;
             }
         }
 
@@ -2123,8 +2214,8 @@ public class Minecraft implements BlockableEventLoop, SnooperPopulator {
         return this.options.snooperEnabled;
     }
 
-    public void setCurrentServerEntry(ServerListEntry var1) {
-        this.currentServerEntry = var1;
+    public void setCurrentServerEntry(ServerListEntry serverListEntry) {
+        this.currentServerEntry = serverListEntry;
     }
 
     public ServerListEntry getCurrentServerEntry() {
@@ -2145,9 +2236,9 @@ public class Minecraft implements BlockableEventLoop, SnooperPopulator {
 
     public static void stopServer() {
         if (INSTANCE != null) {
-            IntegratedServer var0 = INSTANCE.getServer();
-            if (var0 != null) {
-                var0.shutdown();
+            IntegratedServer integratedServer = INSTANCE.getServer();
+            if (integratedServer != null) {
+                integratedServer.shutdown();
             }
         }
     }
@@ -2174,8 +2265,8 @@ public class Minecraft implements BlockableEventLoop, SnooperPopulator {
 
     public PropertyMap getProfileProperties() {
         if (this.profileProperties.isEmpty()) {
-            GameProfile var1 = this.getSessionService().fillProfileProperties(this.session.getProfile(), false);
-            this.profileProperties.putAll(var1.getProperties());
+            GameProfile gameProfile = this.getSessionService().fillProfileProperties(this.session.getProfile(), false);
+            this.profileProperties.putAll(gameProfile.getProperties());
         }
 
         return this.profileProperties;
@@ -2217,17 +2308,17 @@ public class Minecraft implements BlockableEventLoop, SnooperPopulator {
         return this.soundManager;
     }
 
-    public MusicManager__Music getMusicEnvironment() {
+    public MusicManager.Music getMusicEnvironment() {
         if (this.player != null) {
             if (this.player.world.dimension instanceof NetherDimension) {
-                return MusicManager__Music.NETHER;
+                return MusicManager.Music.NETHER;
             } else if (this.player.world.dimension instanceof TheEndDimension) {
-                return BossBar.name != null && BossBar.timer > 0 ? MusicManager__Music.END_BOSS : MusicManager__Music.END;
+                return BossBar.name != null && BossBar.timer > 0 ? MusicManager.Music.END_BOSS : MusicManager.Music.END;
             } else {
-                return this.player.abilities.creativeMode && this.player.abilities.canFly ? MusicManager__Music.CREATIVE : MusicManager__Music.GAME;
+                return this.player.abilities.creativeMode && this.player.abilities.canFly ? MusicManager.Music.CREATIVE : MusicManager.Music.GAME;
             }
         } else {
-            return MusicManager__Music.MENU;
+            return MusicManager.Music.MENU;
         }
     }
 
@@ -2236,21 +2327,30 @@ public class Minecraft implements BlockableEventLoop, SnooperPopulator {
     }
 
     public void handleGuiKeyBindings() {
-        int var1 = Keyboard.getEventKey() == 0 ? Keyboard.getEventCharacter() : Keyboard.getEventKey();
-        if (var1 != 0 && !Keyboard.isRepeatEvent()) {
+        int i = Keyboard.getEventKey() == 0 ? Keyboard.getEventCharacter() : Keyboard.getEventKey();
+        if (i != 0 && !Keyboard.isRepeatEvent()) {
             if (!(this.screen instanceof ControlsOptionsScreen) || ((ControlsOptionsScreen)this.screen).time <= getTime() - 20L) {
                 if (Keyboard.getEventKeyState()) {
-                    if (var1 == this.options.streamStartStopKey.getKeyCode()) {
+                    if (i == this.options.streamStartStopKey.getKeyCode()) {
                         if (this.getTwitchStream().isBroadcasting()) {
                             this.getTwitchStream().stop();
                         } else if (this.getTwitchStream().isReadyToBroadcast()) {
-                            this.openScreen(new ConfirmScreen(new Minecraft__0984412(this), I18n.translate("stream.confirm_start"), "", 0));
+                            this.openScreen(new ConfirmScreen(new ConfirmationListener() {
+                                @Override
+                                public void confirmResult(boolean bl, int ix) {
+                                    if (bl) {
+                                        Minecraft.this.getTwitchStream().start();
+                                    }
+
+                                    Minecraft.this.openScreen(null);
+                                }
+                            }, I18n.translate("stream.confirm_start"), "", 0));
                         } else if (!this.getTwitchStream().m_2070231() || !this.getTwitchStream().canBroadcast()) {
                             StreamUnavailableScreen.m_8434758(this.screen);
                         } else if (this.world != null) {
                             this.gui.getChat().addMessage(new LiteralText("Not ready to start streaming yet!"));
                         }
-                    } else if (var1 == this.options.streamPauseKey.getKeyCode()) {
+                    } else if (i == this.options.streamPauseKey.getKeyCode()) {
                         if (this.getTwitchStream().isBroadcasting()) {
                             if (this.getTwitchStream().isPaused()) {
                                 this.getTwitchStream().resume();
@@ -2258,18 +2358,18 @@ public class Minecraft implements BlockableEventLoop, SnooperPopulator {
                                 this.getTwitchStream().pause();
                             }
                         }
-                    } else if (var1 == this.options.streamCommercialKey.getKeyCode()) {
+                    } else if (i == this.options.streamCommercialKey.getKeyCode()) {
                         if (this.getTwitchStream().isBroadcasting()) {
                             this.getTwitchStream().runCommercial();
                         }
-                    } else if (var1 == this.options.streamToggleMicKey.getKeyCode()) {
+                    } else if (i == this.options.streamToggleMicKey.getKeyCode()) {
                         this.twitchStream.m_9441213(true);
-                    } else if (var1 == this.options.fullscreenKey.getKeyCode()) {
+                    } else if (i == this.options.fullscreenKey.getKeyCode()) {
                         this.toggleFullscreen();
-                    } else if (var1 == this.options.screenshotKey.getKeyCode()) {
+                    } else if (i == this.options.screenshotKey.getKeyCode()) {
                         this.gui.getChat().addMessage(Screenshot.take(this.gameDir, this.width, this.height, this.renderTarget));
                     }
-                } else if (var1 == this.options.streamToggleMicKey.getKeyCode()) {
+                } else if (i == this.options.streamToggleMicKey.getKeyCode()) {
                     this.twitchStream.m_9441213(false);
                 }
             }
@@ -2288,32 +2388,32 @@ public class Minecraft implements BlockableEventLoop, SnooperPopulator {
         return this.camera;
     }
 
-    public void setCamera(Entity var1) {
-        this.camera = var1;
-        this.gameRenderer.updateShader(var1);
+    public void setCamera(Entity entity) {
+        this.camera = entity;
+        this.gameRenderer.updateShader(entity);
     }
 
-    public ListenableFuture execute(Callable var1) {
-        Validate.notNull(var1);
+    public <V> ListenableFuture<V> execute(Callable<V> callable) {
+        Validate.notNull(callable);
         if (!this.isOnSameThread()) {
-            ListenableFutureTask var2 = ListenableFutureTask.create(var1);
+            ListenableFutureTask<V> listenableFutureTask = ListenableFutureTask.create(callable);
             synchronized (this.tasks) {
-                this.tasks.add(var2);
-                return var2;
+                this.tasks.add(listenableFutureTask);
+                return listenableFutureTask;
             }
         } else {
             try {
-                return Futures.immediateFuture(var1.call());
-            } catch (Exception var6) {
-                return Futures.immediateFailedCheckedFuture(var6);
+                return Futures.immediateFuture(callable.call());
+            } catch (Exception exception) {
+                return Futures.immediateFailedCheckedFuture(exception);
             }
         }
     }
 
     @Override
-    public ListenableFuture execute(Runnable var1) {
-        Validate.notNull(var1);
-        return this.execute(Executors.callable(var1));
+    public ListenableFuture<Object> execute(Runnable runnable) {
+        Validate.notNull(runnable);
+        return this.execute(Executors.callable(runnable));
     }
 
     @Override
@@ -2345,12 +2445,12 @@ public class Minecraft implements BlockableEventLoop, SnooperPopulator {
         return this.frameTimeLogger;
     }
 
-    public static Map getHttpRequestProperties() {
-        HashMap var0 = Maps.newHashMap();
-        var0.put("X-Minecraft-Username", getInstance().getSession().getUsername());
-        var0.put("X-Minecraft-UUID", getInstance().getSession().getUuid());
-        var0.put("X-Minecraft-Version", "1.8.2-pre4");
-        return var0;
+    public static Map<String, String> getHttpRequestProperties() {
+        Map<String, String> map = Maps.newHashMap();
+        map.put("X-Minecraft-Username", getInstance().getSession().getUsername());
+        map.put("X-Minecraft-UUID", getInstance().getSession().getUuid());
+        map.put("X-Minecraft-Version", "1.8.2-pre5");
+        return map;
     }
 }
 

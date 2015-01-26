@@ -18,7 +18,7 @@ import net.minecraft.world.World;
 import net.minecraft.world.WorldView;
 
 public class CarpetBlock extends Block {
-    public static final EnumProperty COLOR = EnumProperty.of("color", DyeColor.class);
+    public static final EnumProperty<DyeColor> COLOR = EnumProperty.of("color", DyeColor.class);
 
     protected CarpetBlock() {
         super(Material.CARPET);
@@ -30,8 +30,8 @@ public class CarpetBlock extends Block {
     }
 
     @Override
-    public MapColor getMapColor(BlockState var1) {
-        return ((DyeColor)var1.get(COLOR)).getMapColor();
+    public MapColor getMapColor(BlockState blockState) {
+        return blockState.get(COLOR).getMapColor();
     }
 
     @Override
@@ -50,67 +50,67 @@ public class CarpetBlock extends Block {
     }
 
     @Override
-    public void updateShape(WorldView var1, BlockPos var2) {
+    public void updateShape(WorldView worldView, BlockPos blockPos) {
         this.updateShape(0);
     }
 
-    protected void updateShape(int var1) {
-        byte var2 = 0;
-        float var3 = 1 * (1 + var2) / 16.0F;
-        this.setShape(0.0F, 0.0F, 0.0F, 1.0F, var3, 1.0F);
+    protected void updateShape(int i) {
+        int j = 0;
+        float f = 1 * (1 + j) / 16.0F;
+        this.setShape(0.0F, 0.0F, 0.0F, 1.0F, f, 1.0F);
     }
 
     @Override
-    public boolean canBePlaced(World var1, BlockPos var2) {
-        return super.canBePlaced(var1, var2) && this.canSurvive(var1, var2);
+    public boolean canBePlaced(World world, BlockPos blockPos) {
+        return super.canBePlaced(world, blockPos) && this.canSurvive(world, blockPos);
     }
 
     @Override
-    public void neighborChanged(World var1, BlockPos var2, BlockState var3, Block var4) {
-        this.canSurviveOrBreak(var1, var2, var3);
+    public void neighborChanged(World world, BlockPos blockPos, BlockState blockState, Block block) {
+        this.canSurviveOrBreak(world, blockPos, blockState);
     }
 
-    private boolean canSurviveOrBreak(World var1, BlockPos var2, BlockState var3) {
-        if (!this.canSurvive(var1, var2)) {
-            this.dropItems(var1, var2, var3, 0);
-            var1.removeBlock(var2);
+    private boolean canSurviveOrBreak(World world, BlockPos blockPos, BlockState blockState) {
+        if (!this.canSurvive(world, blockPos)) {
+            this.dropItems(world, blockPos, blockState, 0);
+            world.removeBlock(blockPos);
             return false;
         } else {
             return true;
         }
     }
 
-    private boolean canSurvive(World var1, BlockPos var2) {
-        return !var1.isAir(var2.down());
+    private boolean canSurvive(World world, BlockPos blockPos) {
+        return !world.isAir(blockPos.down());
     }
 
     @Environment(EnvType.CLIENT)
     @Override
-    public boolean shouldRenderFace(WorldView var1, BlockPos var2, Direction var3) {
-        return var3 == Direction.UP ? true : super.shouldRenderFace(var1, var2, var3);
+    public boolean shouldRenderFace(WorldView worldView, BlockPos blockPos, Direction direction) {
+        return direction == Direction.UP ? true : super.shouldRenderFace(worldView, blockPos, direction);
     }
 
     @Override
-    public int getDropItemMetadata(BlockState var1) {
-        return ((DyeColor)var1.get(COLOR)).getId();
+    public int getDropItemMetadata(BlockState blockState) {
+        return blockState.get(COLOR).getId();
     }
 
     @Override
-    public BlockState getStateFromMetadata(int var1) {
-        return this.defaultState().set(COLOR, DyeColor.byId(var1));
+    public BlockState getStateFromMetadata(int i) {
+        return this.defaultState().set(COLOR, DyeColor.byId(i));
     }
 
     @Environment(EnvType.CLIENT)
     @Override
-    public void addToCreativeMenu(Item var1, CreativeModeTab var2, List var3) {
-        for (int var4 = 0; var4 < 16; var4++) {
-            var3.add(new ItemStack(var1, 1, var4));
+    public void addToCreativeMenu(Item item, CreativeModeTab creativeModeTab, List<ItemStack> list) {
+        for (int i = 0; i < 16; i++) {
+            list.add(new ItemStack(item, 1, i));
         }
     }
 
     @Override
-    public int getMetadataFromState(BlockState var1) {
-        return ((DyeColor)var1.get(COLOR)).getId();
+    public int getMetadataFromState(BlockState blockState) {
+        return blockState.get(COLOR).getId();
     }
 
     @Override

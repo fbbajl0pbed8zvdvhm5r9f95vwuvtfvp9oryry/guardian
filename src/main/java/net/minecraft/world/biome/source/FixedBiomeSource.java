@@ -10,59 +10,59 @@ public class FixedBiomeSource extends BiomeSource {
     private Biome biome;
     private float downfall;
 
-    public FixedBiomeSource(Biome var1, float var2) {
-        this.biome = var1;
-        this.downfall = var2;
+    public FixedBiomeSource(Biome biome, float f) {
+        this.biome = biome;
+        this.downfall = f;
     }
 
     @Override
-    public Biome getBiome(BlockPos var1) {
+    public Biome getBiome(BlockPos blockPos) {
         return this.biome;
     }
 
     @Override
-    public Biome[] getNoiseBiomes(Biome[] var1, int var2, int var3, int var4, int var5) {
-        if (var1 == null || var1.length < var4 * var5) {
-            var1 = new Biome[var4 * var5];
+    public Biome[] getNoiseBiomes(Biome[] biomes, int i, int j, int k, int l) {
+        if (biomes == null || biomes.length < k * l) {
+            biomes = new Biome[k * l];
         }
 
-        Arrays.fill(var1, 0, var4 * var5, this.biome);
-        return var1;
+        Arrays.fill(biomes, 0, k * l, this.biome);
+        return biomes;
     }
 
     @Override
-    public float[] getDownfalls(float[] var1, int var2, int var3, int var4, int var5) {
-        if (var1 == null || var1.length < var4 * var5) {
-            var1 = new float[var4 * var5];
+    public float[] getDownfalls(float[] fs, int i, int j, int k, int l) {
+        if (fs == null || fs.length < k * l) {
+            fs = new float[k * l];
         }
 
-        Arrays.fill(var1, 0, var4 * var5, this.downfall);
-        return var1;
+        Arrays.fill(fs, 0, k * l, this.downfall);
+        return fs;
     }
 
     @Override
-    public Biome[] getBiomes(Biome[] var1, int var2, int var3, int var4, int var5) {
-        if (var1 == null || var1.length < var4 * var5) {
-            var1 = new Biome[var4 * var5];
+    public Biome[] getBiomes(Biome[] biomes, int i, int j, int k, int l) {
+        if (biomes == null || biomes.length < k * l) {
+            biomes = new Biome[k * l];
         }
 
-        Arrays.fill(var1, 0, var4 * var5, this.biome);
-        return var1;
+        Arrays.fill(biomes, 0, k * l, this.biome);
+        return biomes;
     }
 
     @Override
-    public Biome[] getBiomes(Biome[] var1, int var2, int var3, int var4, int var5, boolean var6) {
-        return this.getBiomes(var1, var2, var3, var4, var5);
+    public Biome[] getBiomes(Biome[] biomes, int i, int j, int k, int l, boolean bl) {
+        return this.getBiomes(biomes, i, j, k, l);
     }
 
     @Override
-    public BlockPos findBiome(int var1, int var2, int var3, List var4, Random var5) {
-        return var4.contains(this.biome) ? new BlockPos(var1 - var3 + var5.nextInt(var3 * 2 + 1), 0, var2 - var3 + var5.nextInt(var3 * 2 + 1)) : null;
+    public BlockPos findBiome(int i, int j, int k, List<Biome> list, Random random) {
+        return list.contains(this.biome) ? new BlockPos(i - k + random.nextInt(k * 2 + 1), 0, j - k + random.nextInt(k * 2 + 1)) : null;
     }
 
     @Override
-    public boolean isBiomeWithin(int var1, int var2, int var3, List var4) {
-        return var4.contains(this.biome);
+    public boolean isBiomeWithin(int i, int j, int k, List<Biome> list) {
+        return list.contains(this.biome);
     }
 }
 

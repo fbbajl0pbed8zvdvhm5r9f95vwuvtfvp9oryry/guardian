@@ -16,39 +16,39 @@ public class PacketDecoder extends ByteToMessageDecoder {
     private static final Marker MARKER = MarkerManager.getMarker("PACKET_RECEIVED", Connection.MARKER_NETWORK_PACKETS);
     private final PacketFlow flow;
 
-    public PacketDecoder(PacketFlow var1) {
-        this.flow = var1;
+    public PacketDecoder(PacketFlow packetFlow) {
+        this.flow = packetFlow;
     }
 
     @Override
-    protected void decode(ChannelHandlerContext var1, ByteBuf var2, List var3) {
-        if (var2.readableBytes() != 0) {
-            PacketByteBuf var4 = new PacketByteBuf(var2);
-            int var5 = var4.readVarInt();
-            Packet var6 = var1.channel().<NetworkProtocol>attr(Connection.PROTOCOL).get().createPacket(this.flow, var5);
-            if (var6 == null) {
-                throw new IOException("Bad packet id " + var5);
+    protected void decode(ChannelHandlerContext channelHandlerContext, ByteBuf byteBuf, List<Object> list) throws Exception {
+        if (byteBuf.readableBytes() != 0) {
+            PacketByteBuf packetByteBuf = new PacketByteBuf(byteBuf);
+            int i = packetByteBuf.readVarInt();
+            Packet packet = channelHandlerContext.channel().attr(Connection.PROTOCOL).get().createPacket(this.flow, i);
+            if (packet == null) {
+                throw new IOException("Bad packet id " + i);
             }
 
-            var6.read(var4);
-            if (var4.readableBytes() > 0) {
+            packet.read(packetByteBuf);
+            if (packetByteBuf.readableBytes() > 0) {
                 throw new IOException(
                     "Packet "
-                        + var1.channel().<NetworkProtocol>attr(Connection.PROTOCOL).get().getId()
+                        + channelHandlerContext.channel().attr(Connection.PROTOCOL).get().getId()
                         + "/"
-                        + var5
+                        + i
                         + " ("
-                        + var6.getClass().getSimpleName()
+                        + packet.getClass().getSimpleName()
                         + ") was larger than I expected, found "
-                        + var4.readableBytes()
+                        + packetByteBuf.readableBytes()
                         + " bytes extra whilst reading packet "
-                        + var5
+                        + i
                 );
             }
 
-            var3.add(var6);
+            list.add(packet);
             if (LOGGER.isDebugEnabled()) {
-                LOGGER.debug(MARKER, " IN: [{}:{}] {}", var1.channel().attr(Connection.PROTOCOL).get(), var5, var6.getClass().getName());
+                LOGGER.debug(MARKER, " IN: [{}:{}] {}", channelHandlerContext.channel().attr(Connection.PROTOCOL).get(), i, packet.getClass().getName());
             }
         }
     }

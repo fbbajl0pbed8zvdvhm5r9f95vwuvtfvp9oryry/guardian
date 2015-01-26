@@ -3,10 +3,11 @@ package net.minecraft.server.command;
 import java.util.List;
 import java.util.Random;
 import net.minecraft.server.MinecraftServer;
+import net.minecraft.server.command.exception.CommandException;
 import net.minecraft.server.command.exception.IncorrectUsageException;
 import net.minecraft.server.command.source.CommandSource;
-import net.minecraft.server.world.ServerWorld;
 import net.minecraft.util.math.BlockPos;
+import net.minecraft.world.World;
 import net.minecraft.world.WorldData;
 
 public class WeatherCommand extends AbstractCommand {
@@ -21,45 +22,45 @@ public class WeatherCommand extends AbstractCommand {
     }
 
     @Override
-    public String getUsage(CommandSource var1) {
+    public String getUsage(CommandSource commandSource) {
         return "commands.weather.usage";
     }
 
     @Override
-    public void run(CommandSource var1, String[] var2) {
-        if (var2.length >= 1 && var2.length <= 2) {
-            int var3 = (300 + new Random().nextInt(600)) * 20;
-            if (var2.length >= 2) {
-                var3 = parseInt(var2[1], 1, 1000000) * 20;
+    public void run(CommandSource commandSource, String[] strings) throws CommandException {
+        if (strings.length >= 1 && strings.length <= 2) {
+            int i = (300 + new Random().nextInt(600)) * 20;
+            if (strings.length >= 2) {
+                i = parseInt(strings[1], 1, 1000000) * 20;
             }
 
-            ServerWorld var4 = MinecraftServer.getInstance().worlds[0];
-            WorldData var5 = var4.getData();
-            if ("clear".equalsIgnoreCase(var2[0])) {
-                var5.setClearWeatherTime(var3);
-                var5.setRainTime(0);
-                var5.setThunderTime(0);
-                var5.setRaining(false);
-                var5.setThundering(false);
-                sendSuccess(var1, this, "commands.weather.clear");
-            } else if ("rain".equalsIgnoreCase(var2[0])) {
-                var5.setClearWeatherTime(0);
-                var5.setRainTime(var3);
-                var5.setThunderTime(var3);
-                var5.setRaining(true);
-                var5.setThundering(false);
-                sendSuccess(var1, this, "commands.weather.rain");
+            World world = MinecraftServer.getInstance().worlds[0];
+            WorldData worldData = world.getData();
+            if ("clear".equalsIgnoreCase(strings[0])) {
+                worldData.setClearWeatherTime(i);
+                worldData.setRainTime(0);
+                worldData.setThunderTime(0);
+                worldData.setRaining(false);
+                worldData.setThundering(false);
+                sendSuccess(commandSource, this, "commands.weather.clear");
+            } else if ("rain".equalsIgnoreCase(strings[0])) {
+                worldData.setClearWeatherTime(0);
+                worldData.setRainTime(i);
+                worldData.setThunderTime(i);
+                worldData.setRaining(true);
+                worldData.setThundering(false);
+                sendSuccess(commandSource, this, "commands.weather.rain");
             } else {
-                if (!"thunder".equalsIgnoreCase(var2[0])) {
+                if (!"thunder".equalsIgnoreCase(strings[0])) {
                     throw new IncorrectUsageException("commands.weather.usage");
                 }
 
-                var5.setClearWeatherTime(0);
-                var5.setRainTime(var3);
-                var5.setThunderTime(var3);
-                var5.setRaining(true);
-                var5.setThundering(true);
-                sendSuccess(var1, this, "commands.weather.thunder");
+                worldData.setClearWeatherTime(0);
+                worldData.setRainTime(i);
+                worldData.setThunderTime(i);
+                worldData.setRaining(true);
+                worldData.setThundering(true);
+                sendSuccess(commandSource, this, "commands.weather.thunder");
             }
         } else {
             throw new IncorrectUsageException("commands.weather.usage");
@@ -67,8 +68,8 @@ public class WeatherCommand extends AbstractCommand {
     }
 
     @Override
-    public List getSuggestions(CommandSource var1, String[] var2, BlockPos var3) {
-        return var2.length == 1 ? suggestMatching(var2, "clear", "rain", "thunder") : null;
+    public List<String> getSuggestions(CommandSource commandSource, String[] strings, BlockPos blockPos) {
+        return strings.length == 1 ? suggestMatching(strings, "clear", "rain", "thunder") : null;
     }
 }
 

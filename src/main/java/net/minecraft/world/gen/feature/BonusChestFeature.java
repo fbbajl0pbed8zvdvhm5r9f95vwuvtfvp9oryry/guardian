@@ -12,54 +12,58 @@ import net.minecraft.world.World;
 import net.minecraft.world.gen.structure.LootEntry;
 
 public class BonusChestFeature extends Feature {
-    private final List lootEntries;
+    private final List<LootEntry> lootEntries;
     private final int amountOfLoot;
 
-    public BonusChestFeature(List var1, int var2) {
-        this.lootEntries = var1;
-        this.amountOfLoot = var2;
+    public BonusChestFeature(List<LootEntry> list, int i) {
+        this.lootEntries = list;
+        this.amountOfLoot = i;
     }
 
     @Override
-    public boolean place(World var1, Random var2, BlockPos var3) {
-        Block var4;
-        while (((var4 = var1.getBlockState(var3).getBlock()).getMaterial() == Material.AIR || var4.getMaterial() == Material.LEAVES) && var3.getY() > 1) {
-            var3 = var3.down();
+    public boolean place(World world, Random random, BlockPos blockPos) {
+        Block block;
+        while (
+            ((block = world.getBlockState(blockPos).getBlock()).getMaterial() == Material.AIR || block.getMaterial() == Material.LEAVES) && blockPos.getY() > 1
+        ) {
+            blockPos = blockPos.down();
         }
 
-        if (var3.getY() < 1) {
+        if (blockPos.getY() < 1) {
             return false;
         }
 
-        var3 = var3.up();
+        blockPos = blockPos.up();
 
-        for (int var5 = 0; var5 < 4; var5++) {
-            BlockPos var6 = var3.add(var2.nextInt(4) - var2.nextInt(4), var2.nextInt(3) - var2.nextInt(3), var2.nextInt(4) - var2.nextInt(4));
-            if (var1.isAir(var6) && World.hasSolidTop(var1, var6.down())) {
-                var1.setBlockState(var6, Blocks.CHEST.defaultState(), 2);
-                BlockEntity var7 = var1.getBlockEntity(var6);
-                if (var7 instanceof ChestBlockEntity) {
-                    LootEntry.addLoot(var2, this.lootEntries, (ChestBlockEntity)var7, this.amountOfLoot);
+        for (int i = 0; i < 4; i++) {
+            BlockPos blockPos2 = blockPos.add(
+                random.nextInt(4) - random.nextInt(4), random.nextInt(3) - random.nextInt(3), random.nextInt(4) - random.nextInt(4)
+            );
+            if (world.isAir(blockPos2) && World.hasSolidTop(world, blockPos2.down())) {
+                world.setBlockState(blockPos2, Blocks.CHEST.defaultState(), 2);
+                BlockEntity blockEntity = world.getBlockEntity(blockPos2);
+                if (blockEntity instanceof ChestBlockEntity) {
+                    LootEntry.addLoot(random, this.lootEntries, (ChestBlockEntity)blockEntity, this.amountOfLoot);
                 }
 
-                BlockPos var8 = var6.east();
-                BlockPos var9 = var6.west();
-                BlockPos var10 = var6.north();
-                BlockPos var11 = var6.south();
-                if (var1.isAir(var9) && World.hasSolidTop(var1, var9.down())) {
-                    var1.setBlockState(var9, Blocks.TORCH.defaultState(), 2);
+                BlockPos blockPos3 = blockPos2.east();
+                BlockPos blockPos4 = blockPos2.west();
+                BlockPos blockPos5 = blockPos2.north();
+                BlockPos blockPos6 = blockPos2.south();
+                if (world.isAir(blockPos4) && World.hasSolidTop(world, blockPos4.down())) {
+                    world.setBlockState(blockPos4, Blocks.TORCH.defaultState(), 2);
                 }
 
-                if (var1.isAir(var8) && World.hasSolidTop(var1, var8.down())) {
-                    var1.setBlockState(var8, Blocks.TORCH.defaultState(), 2);
+                if (world.isAir(blockPos3) && World.hasSolidTop(world, blockPos3.down())) {
+                    world.setBlockState(blockPos3, Blocks.TORCH.defaultState(), 2);
                 }
 
-                if (var1.isAir(var10) && World.hasSolidTop(var1, var10.down())) {
-                    var1.setBlockState(var10, Blocks.TORCH.defaultState(), 2);
+                if (world.isAir(blockPos5) && World.hasSolidTop(world, blockPos5.down())) {
+                    world.setBlockState(blockPos5, Blocks.TORCH.defaultState(), 2);
                 }
 
-                if (var1.isAir(var11) && World.hasSolidTop(var1, var11.down())) {
-                    var1.setBlockState(var11, Blocks.TORCH.defaultState(), 2);
+                if (world.isAir(blockPos6) && World.hasSolidTop(world, blockPos6.down())) {
+                    world.setBlockState(blockPos6, Blocks.TORCH.defaultState(), 2);
                 }
 
                 return true;

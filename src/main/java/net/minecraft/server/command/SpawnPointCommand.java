@@ -2,6 +2,7 @@ package net.minecraft.server.command;
 
 import java.util.List;
 import net.minecraft.server.MinecraftServer;
+import net.minecraft.server.command.exception.CommandException;
 import net.minecraft.server.command.exception.IncorrectUsageException;
 import net.minecraft.server.command.source.CommandSource;
 import net.minecraft.server.entity.living.player.ServerPlayerEntity;
@@ -19,36 +20,36 @@ public class SpawnPointCommand extends AbstractCommand {
     }
 
     @Override
-    public String getUsage(CommandSource var1) {
+    public String getUsage(CommandSource commandSource) {
         return "commands.spawnpoint.usage";
     }
 
     @Override
-    public void run(CommandSource var1, String[] var2) {
-        if (var2.length > 1 && var2.length < 4) {
+    public void run(CommandSource commandSource, String[] strings) throws CommandException {
+        if (strings.length > 1 && strings.length < 4) {
             throw new IncorrectUsageException("commands.spawnpoint.usage");
         }
 
-        ServerPlayerEntity var3 = var2.length > 0 ? parsePlayer(var1, var2[0]) : asPlayer(var1);
-        BlockPos var4 = var2.length > 3 ? parseBlockPos(var1, var2, 1, true) : var3.getCommandSourceBlockPos();
-        if (var3.world != null) {
-            var3.setSpawnPoint(var4, true);
-            sendSuccess(var1, this, "commands.spawnpoint.success", var3.getName(), var4.getX(), var4.getY(), var4.getZ());
+        ServerPlayerEntity serverPlayerEntity = strings.length > 0 ? parsePlayer(commandSource, strings[0]) : asPlayer(commandSource);
+        BlockPos blockPos = strings.length > 3 ? parseBlockPos(commandSource, strings, 1, true) : serverPlayerEntity.getCommandSourceBlockPos();
+        if (serverPlayerEntity.world != null) {
+            serverPlayerEntity.setSpawnPoint(blockPos, true);
+            sendSuccess(commandSource, this, "commands.spawnpoint.success", serverPlayerEntity.getName(), blockPos.getX(), blockPos.getY(), blockPos.getZ());
         }
     }
 
     @Override
-    public List getSuggestions(CommandSource var1, String[] var2, BlockPos var3) {
-        if (var2.length == 1) {
-            return suggestMatching(var2, MinecraftServer.getInstance().getPlayerNames());
+    public List<String> getSuggestions(CommandSource commandSource, String[] strings, BlockPos blockPos) {
+        if (strings.length == 1) {
+            return suggestMatching(strings, MinecraftServer.getInstance().getPlayerNames());
         } else {
-            return var2.length > 1 && var2.length <= 4 ? suggestCoordinate(var2, 1, var3) : null;
+            return strings.length > 1 && strings.length <= 4 ? suggestCoordinate(strings, 1, blockPos) : null;
         }
     }
 
     @Override
-    public boolean hasTargetSelectorAt(String[] var1, int var2) {
-        return var2 == 0;
+    public boolean hasTargetSelectorAt(String[] strings, int i) {
+        return i == 0;
     }
 }
 

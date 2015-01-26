@@ -24,29 +24,29 @@ public class TheEndDimension extends Dimension {
     }
 
     @Override
-    public float getTimeOfDay(long var1, float var3) {
+    public float getTimeOfDay(long l, float f) {
         return 0.0F;
     }
 
     @Environment(EnvType.CLIENT)
     @Override
-    public float[] getSunriseColor(float var1, float var2) {
+    public float[] getSunriseColor(float f, float g) {
         return null;
     }
 
     @Environment(EnvType.CLIENT)
     @Override
-    public Vec3d getFogColor(float var1, float var2) {
-        int var3 = 10518688;
-        float var4 = MathHelper.cos(var1 * (float) Math.PI * 2.0F) * 2.0F + 0.5F;
-        var4 = MathHelper.clamp(var4, 0.0F, 1.0F);
-        float var5 = (var3 >> 16 & 0xFF) / 255.0F;
-        float var6 = (var3 >> 8 & 0xFF) / 255.0F;
-        float var7 = (var3 & 0xFF) / 255.0F;
-        var5 *= var4 * 0.0F + 0.15F;
-        var6 *= var4 * 0.0F + 0.15F;
-        var7 *= var4 * 0.0F + 0.15F;
-        return new Vec3d(var5, var6, var7);
+    public Vec3d getFogColor(float f, float g) {
+        int i = 10518688;
+        float h = MathHelper.cos(f * (float) Math.PI * 2.0F) * 2.0F + 0.5F;
+        h = MathHelper.clamp(h, 0.0F, 1.0F);
+        float j = (i >> 16 & 0xFF) / 255.0F;
+        float k = (i >> 8 & 0xFF) / 255.0F;
+        float l = (i & 0xFF) / 255.0F;
+        j *= h * 0.0F + 0.15F;
+        k *= h * 0.0F + 0.15F;
+        l *= h * 0.0F + 0.15F;
+        return new Vec3d(j, k, l);
     }
 
     @Environment(EnvType.CLIENT)
@@ -72,8 +72,8 @@ public class TheEndDimension extends Dimension {
     }
 
     @Override
-    public boolean isValidSpawnPoint(int var1, int var2) {
-        return this.world.getSurfaceBlock(new BlockPos(var1, 0, var2)).getMaterial().blocksMovement();
+    public boolean isValidSpawnPoint(int i, int j) {
+        return this.world.getSurfaceBlock(new BlockPos(i, 0, j)).getMaterial().blocksMovement();
     }
 
     @Override
@@ -93,7 +93,7 @@ public class TheEndDimension extends Dimension {
 
     @Environment(EnvType.CLIENT)
     @Override
-    public boolean isFogThick(int var1, int var2) {
+    public boolean isFogThick(int i, int j) {
         return true;
     }
 

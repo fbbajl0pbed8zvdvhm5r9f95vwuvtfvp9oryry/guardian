@@ -2,7 +2,6 @@ package net.minecraft.server.dedicated.command;
 
 import com.google.common.collect.Lists;
 import com.mojang.authlib.GameProfile;
-import java.util.ArrayList;
 import java.util.List;
 import net.minecraft.server.MinecraftServer;
 import net.minecraft.server.command.AbstractCommand;
@@ -23,39 +22,39 @@ public class OpCommand extends AbstractCommand {
     }
 
     @Override
-    public String getUsage(CommandSource var1) {
+    public String getUsage(CommandSource commandSource) {
         return "commands.op.usage";
     }
 
     @Override
-    public void run(CommandSource var1, String[] var2) {
-        if (var2.length == 1 && var2[0].length() > 0) {
-            MinecraftServer var3 = MinecraftServer.getInstance();
-            GameProfile var4 = var3.getGameProfileCache().get(var2[0]);
-            if (var4 == null) {
-                throw new CommandException("commands.op.failed", var2[0]);
+    public void run(CommandSource commandSource, String[] strings) throws CommandException {
+        if (strings.length == 1 && strings[0].length() > 0) {
+            MinecraftServer minecraftServer = MinecraftServer.getInstance();
+            GameProfile gameProfile = minecraftServer.getGameProfileCache().get(strings[0]);
+            if (gameProfile == null) {
+                throw new CommandException("commands.op.failed", strings[0]);
             }
 
-            var3.getPlayerManager().addOp(var4);
-            sendSuccess(var1, this, "commands.op.success", var2[0]);
+            minecraftServer.getPlayerManager().addOp(gameProfile);
+            sendSuccess(commandSource, this, "commands.op.success", strings[0]);
         } else {
             throw new IncorrectUsageException("commands.op.usage");
         }
     }
 
     @Override
-    public List getSuggestions(CommandSource var1, String[] var2, BlockPos var3) {
-        if (var2.length == 1) {
-            String var4 = var2[var2.length - 1];
-            ArrayList var5 = Lists.newArrayList();
+    public List<String> getSuggestions(CommandSource commandSource, String[] strings, BlockPos blockPos) {
+        if (strings.length == 1) {
+            String string = strings[strings.length - 1];
+            List<String> list = Lists.newArrayList();
 
-            for (GameProfile var9 : MinecraftServer.getInstance().getGameProfiles()) {
-                if (!MinecraftServer.getInstance().getPlayerManager().isOp(var9) && doesStringStartWith(var4, var9.getName())) {
-                    var5.add(var9.getName());
+            for (GameProfile gameProfile : MinecraftServer.getInstance().getGameProfiles()) {
+                if (!MinecraftServer.getInstance().getPlayerManager().isOp(gameProfile) && doesStringStartWith(string, gameProfile.getName())) {
+                    list.add(gameProfile.getName());
                 }
             }
 
-            return var5;
+            return list;
         } else {
             return null;
         }

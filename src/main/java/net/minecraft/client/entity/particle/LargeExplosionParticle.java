@@ -2,11 +2,14 @@ package net.minecraft.client.entity.particle;
 
 import net.fabricmc.api.EnvType;
 import net.fabricmc.api.Environment;
+import net.minecraft.client.Minecraft;
 import net.minecraft.client.render.platform.GlStateManager;
 import net.minecraft.client.render.platform.Lighting;
 import net.minecraft.client.render.texture.TextureManager;
 import net.minecraft.client.render.vertex.BufferBuilder;
+import net.minecraft.client.render.vertex.DefaultVertexFormat;
 import net.minecraft.client.render.vertex.Tesselator;
+import net.minecraft.client.render.vertex.VertexFormat;
 import net.minecraft.entity.Entity;
 import net.minecraft.resource.Identifier;
 import net.minecraft.world.World;
@@ -14,51 +17,74 @@ import net.minecraft.world.World;
 @Environment(EnvType.CLIENT)
 public class LargeExplosionParticle extends Particle {
     private static final Identifier EXPLOSION_LOCATION = new Identifier("textures/entity/explosion.png");
+    private static final VertexFormat VERTEX_FORMAT = new VertexFormat()
+        .addElement(DefaultVertexFormat.POSITION_ELEMENT)
+        .addElement(DefaultVertexFormat.UV0_ELEMENT)
+        .addElement(DefaultVertexFormat.COLOR_ELEMENT)
+        .addElement(DefaultVertexFormat.UV1_ELEMENT)
+        .addElement(DefaultVertexFormat.NORMAL_ELEMENT)
+        .addElement(DefaultVertexFormat.PADDING_ELEMENT);
     private int age;
     private int maxAge;
     private TextureManager textureManager;
     private float scaleFactor;
 
-    protected LargeExplosionParticle(TextureManager var1, World var2, double var3, double var5, double var7, double var9, double var11, double var13) {
-        super(var2, var3, var5, var7, 0.0, 0.0, 0.0);
-        this.textureManager = var1;
+    protected LargeExplosionParticle(TextureManager textureManager, World world, double d, double e, double f, double g, double h, double i) {
+        super(world, d, e, f, 0.0, 0.0, 0.0);
+        this.textureManager = textureManager;
         this.maxAge = 6 + this.random.nextInt(4);
         this.red = this.green = this.blue = this.random.nextFloat() * 0.6F + 0.4F;
-        this.scaleFactor = 1.0F - (float)var9 * 0.5F;
+        this.scaleFactor = 1.0F - (float)g * 0.5F;
     }
 
     @Override
-    public void render(BufferBuilder var1, Entity var2, float var3, float var4, float var5, float var6, float var7, float var8) {
-        int var9 = (int)((this.age + var3) * 15.0F / this.maxAge);
-        if (var9 <= 15) {
+    public void render(BufferBuilder bufferBuilder, Entity entity, float f, float g, float h, float i, float j, float k) {
+        int l = (int)((this.age + f) * 15.0F / this.maxAge);
+        if (l <= 15) {
             this.textureManager.bind(EXPLOSION_LOCATION);
-            float var10 = var9 % 4 / 4.0F;
-            float var11 = var10 + 0.24975F;
-            float var12 = var9 / 4 / 4.0F;
-            float var13 = var12 + 0.24975F;
-            float var14 = 2.0F * this.scaleFactor;
-            float var15 = (float)(this.lastX + (this.x - this.lastX) * var3 - lerpCameraX);
-            float var16 = (float)(this.lastY + (this.y - this.lastY) * var3 - lerpCameraY);
-            float var17 = (float)(this.lastZ + (this.z - this.lastZ) * var3 - lerpCameraZ);
+            float m = l % 4 / 4.0F;
+            float n = m + 0.24975F;
+            float o = l / 4 / 4.0F;
+            float p = o + 0.24975F;
+            float q = 2.0F * this.scaleFactor;
+            float r = (float)(this.lastX + (this.x - this.lastX) * f - lerpCameraX);
+            float s = (float)(this.lastY + (this.y - this.lastY) * f - lerpCameraY);
+            float t = (float)(this.lastZ + (this.z - this.lastZ) * f - lerpCameraZ);
             GlStateManager.color4f(1.0F, 1.0F, 1.0F, 1.0F);
             GlStateManager.disableLighting();
             Lighting.turnOff();
-            var1.begin();
-            var1.color(this.red, this.green, this.blue, 1.0F);
-            var1.normal(0.0F, 1.0F, 0.0F);
-            var1.brightness(240);
-            var1.vertex(var15 - var4 * var14 - var7 * var14, var16 - var5 * var14, var17 - var6 * var14 - var8 * var14, var11, var13);
-            var1.vertex(var15 - var4 * var14 + var7 * var14, var16 + var5 * var14, var17 - var6 * var14 + var8 * var14, var11, var12);
-            var1.vertex(var15 + var4 * var14 + var7 * var14, var16 + var5 * var14, var17 + var6 * var14 + var8 * var14, var10, var12);
-            var1.vertex(var15 + var4 * var14 - var7 * var14, var16 - var5 * var14, var17 + var6 * var14 - var8 * var14, var10, var13);
+            bufferBuilder.begin(7, VERTEX_FORMAT);
+            bufferBuilder.vertex(r - g * q - j * q, s - h * q, t - i * q - k * q)
+                .texture(n, p)
+                .color(this.red, this.green, this.blue, 1.0F)
+                .texture(0, 240)
+                .normal(0.0F, 1.0F, 0.0F)
+                .nextVertex();
+            bufferBuilder.vertex(r - g * q + j * q, s + h * q, t - i * q + k * q)
+                .texture(n, o)
+                .color(this.red, this.green, this.blue, 1.0F)
+                .texture(0, 240)
+                .normal(0.0F, 1.0F, 0.0F)
+                .nextVertex();
+            bufferBuilder.vertex(r + g * q + j * q, s + h * q, t + i * q + k * q)
+                .texture(m, o)
+                .color(this.red, this.green, this.blue, 1.0F)
+                .texture(0, 240)
+                .normal(0.0F, 1.0F, 0.0F)
+                .nextVertex();
+            bufferBuilder.vertex(r + g * q - j * q, s - h * q, t + i * q - k * q)
+                .texture(m, p)
+                .color(this.red, this.green, this.blue, 1.0F)
+                .texture(0, 240)
+                .normal(0.0F, 1.0F, 0.0F)
+                .nextVertex();
             Tesselator.getInstance().end();
-            GlStateManager.polygonOffset(0.0F, 0.0F);
             GlStateManager.enableLighting();
         }
     }
 
     @Override
-    public int getLightLevel(float var1) {
+    public int getLightLevel(float f) {
         return 61680;
     }
 
@@ -76,6 +102,14 @@ public class LargeExplosionParticle extends Particle {
     @Override
     public int getAtlasType() {
         return 3;
+    }
+
+    @Environment(EnvType.CLIENT)
+    public static class Factory implements ParticleFactory {
+        @Override
+        public Particle create(int i, World world, double d, double e, double f, double g, double h, double j, int... is) {
+            return new LargeExplosionParticle(Minecraft.getInstance().getTextureManager(), world, d, e, f, g, h, j);
+        }
     }
 }
 

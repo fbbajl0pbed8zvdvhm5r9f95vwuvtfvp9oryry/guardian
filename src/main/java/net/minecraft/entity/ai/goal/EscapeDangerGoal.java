@@ -11,9 +11,9 @@ public class EscapeDangerGoal extends Goal {
     private double targetY;
     private double targetZ;
 
-    public EscapeDangerGoal(PathFinderMobEntity var1, double var2) {
-        this.entity = var1;
-        this.speed = var2;
+    public EscapeDangerGoal(PathFinderMobEntity pathFinderMobEntity, double d) {
+        this.entity = pathFinderMobEntity;
+        this.speed = d;
         this.setControls(1);
     }
 
@@ -23,14 +23,14 @@ public class EscapeDangerGoal extends Goal {
             return false;
         }
 
-        Vec3d var1 = TargetFinder.getTarget(this.entity, 5, 4);
-        if (var1 == null) {
+        Vec3d vec3d = TargetFinder.getTarget(this.entity, 5, 4);
+        if (vec3d == null) {
             return false;
         }
 
-        this.targetX = var1.x;
-        this.targetY = var1.y;
-        this.targetZ = var1.z;
+        this.targetX = vec3d.x;
+        this.targetY = vec3d.y;
+        this.targetZ = vec3d.z;
         return true;
     }
 

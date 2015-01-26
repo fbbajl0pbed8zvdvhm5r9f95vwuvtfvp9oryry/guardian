@@ -7,12 +7,12 @@ import java.util.Map;
 import java.util.Set;
 import net.minecraft.entity.living.player.PlayerEntity;
 import net.minecraft.server.MinecraftServer;
+import net.minecraft.server.command.exception.CommandException;
 import net.minecraft.server.command.exception.CommandNotFoundException;
 import net.minecraft.server.command.exception.IncorrectUsageException;
 import net.minecraft.server.command.exception.InvalidNumberException;
 import net.minecraft.server.command.source.CommandSource;
 import net.minecraft.text.ClickEvent;
-import net.minecraft.text.ClickEvent__Action;
 import net.minecraft.text.Formatting;
 import net.minecraft.text.TranslatableText;
 import net.minecraft.util.math.BlockPos;
@@ -30,72 +30,72 @@ public class HelpCommand extends AbstractCommand {
     }
 
     @Override
-    public String getUsage(CommandSource var1) {
+    public String getUsage(CommandSource commandSource) {
         return "commands.help.usage";
     }
 
     @Override
-    public List getAliases() {
+    public List<String> getAliases() {
         return Arrays.asList("?");
     }
 
     @Override
-    public void run(CommandSource var1, String[] var2) {
-        List var3 = this.getAvailableCommands(var1);
-        byte var4 = 7;
-        int var5 = (var3.size() - 1) / 7;
-        int var6 = 0;
+    public void run(CommandSource commandSource, String[] strings) throws CommandException {
+        List<Command> list = this.getAvailableCommands(commandSource);
+        int i = 7;
+        int j = (list.size() - 1) / 7;
+        int k = 0;
 
         try {
-            var6 = var2.length == 0 ? 0 : parseInt(var2[0], 1, var5 + 1) - 1;
-        } catch (InvalidNumberException var12) {
-            Map var8 = this.getCommands();
-            Command var9 = (Command)var8.get(var2[0]);
-            if (var9 != null) {
-                throw new IncorrectUsageException(var9.getUsage(var1));
+            k = strings.length == 0 ? 0 : parseInt(strings[0], 1, j + 1) - 1;
+        } catch (InvalidNumberException invalidNumberException) {
+            Map<String, Command> map = this.getCommands();
+            Command command = map.get(strings[0]);
+            if (command != null) {
+                throw new IncorrectUsageException(command.getUsage(commandSource));
             }
 
-            if (MathHelper.parseInt(var2[0], -1) != -1) {
-                throw var12;
+            if (MathHelper.parseInt(strings[0], -1) != -1) {
+                throw invalidNumberException;
             }
 
             throw new CommandNotFoundException();
         }
 
-        int var7 = Math.min((var6 + 1) * 7, var3.size());
-        TranslatableText var14 = new TranslatableText("commands.help.header", var6 + 1, var5 + 1);
-        var14.getStyle().setColor(Formatting.DARK_GREEN);
-        var1.sendMessage(var14);
+        int l = Math.min((k + 1) * 7, list.size());
+        TranslatableText translatableText = new TranslatableText("commands.help.header", k + 1, j + 1);
+        translatableText.getStyle().setColor(Formatting.DARK_GREEN);
+        commandSource.sendMessage(translatableText);
 
-        for (int var15 = var6 * 7; var15 < var7; var15++) {
-            Command var10 = (Command)var3.get(var15);
-            TranslatableText var11 = new TranslatableText(var10.getUsage(var1));
-            var11.getStyle().setClickEvent(new ClickEvent(ClickEvent__Action.SUGGEST_COMMAND, "/" + var10.getName() + " "));
-            var1.sendMessage(var11);
+        for (int m = k * 7; m < l; m++) {
+            Command command2 = list.get(m);
+            TranslatableText translatableText2 = new TranslatableText(command2.getUsage(commandSource));
+            translatableText2.getStyle().setClickEvent(new ClickEvent(ClickEvent.Action.SUGGEST_COMMAND, "/" + command2.getName() + " "));
+            commandSource.sendMessage(translatableText2);
         }
 
-        if (var6 == 0 && var1 instanceof PlayerEntity) {
-            TranslatableText var16 = new TranslatableText("commands.help.footer");
-            var16.getStyle().setColor(Formatting.GREEN);
-            var1.sendMessage(var16);
+        if (k == 0 && commandSource instanceof PlayerEntity) {
+            TranslatableText translatableText3 = new TranslatableText("commands.help.footer");
+            translatableText3.getStyle().setColor(Formatting.GREEN);
+            commandSource.sendMessage(translatableText3);
         }
     }
 
-    protected List getAvailableCommands(CommandSource var1) {
-        List var2 = MinecraftServer.getInstance().getCommandHandler().getAvailableCommands(var1);
-        Collections.sort(var2);
-        return var2;
+    protected List<Command> getAvailableCommands(CommandSource commandSource) {
+        List<Command> list = MinecraftServer.getInstance().getCommandHandler().getAvailableCommands(commandSource);
+        Collections.sort(list);
+        return list;
     }
 
-    protected Map getCommands() {
+    protected Map<String, Command> getCommands() {
         return MinecraftServer.getInstance().getCommandHandler().getCommands();
     }
 
     @Override
-    public List getSuggestions(CommandSource var1, String[] var2, BlockPos var3) {
-        if (var2.length == 1) {
-            Set var4 = this.getCommands().keySet();
-            return suggestMatching(var2, var4.toArray(new String[var4.size()]));
+    public List<String> getSuggestions(CommandSource commandSource, String[] strings, BlockPos blockPos) {
+        if (strings.length == 1) {
+            Set<String> set = this.getCommands().keySet();
+            return suggestMatching(strings, set.toArray(new String[set.size()]));
         } else {
             return null;
         }

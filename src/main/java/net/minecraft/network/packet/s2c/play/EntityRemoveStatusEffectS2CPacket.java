@@ -1,5 +1,6 @@
 package net.minecraft.network.packet.s2c.play;
 
+import java.io.IOException;
 import net.fabricmc.api.EnvType;
 import net.fabricmc.api.Environment;
 import net.minecraft.client.network.handler.ClientPlayPacketHandler;
@@ -7,32 +8,32 @@ import net.minecraft.entity.living.effect.StatusEffectInstance;
 import net.minecraft.network.PacketByteBuf;
 import net.minecraft.network.packet.Packet;
 
-public class EntityRemoveStatusEffectS2CPacket implements Packet {
+public class EntityRemoveStatusEffectS2CPacket implements Packet<ClientPlayPacketHandler> {
     private int id;
     private int effect;
 
     public EntityRemoveStatusEffectS2CPacket() {
     }
 
-    public EntityRemoveStatusEffectS2CPacket(int var1, StatusEffectInstance var2) {
-        this.id = var1;
-        this.effect = var2.getId();
+    public EntityRemoveStatusEffectS2CPacket(int i, StatusEffectInstance statusEffectInstance) {
+        this.id = i;
+        this.effect = statusEffectInstance.getId();
     }
 
     @Override
-    public void read(PacketByteBuf var1) {
-        this.id = var1.readVarInt();
-        this.effect = var1.readUnsignedByte();
+    public void read(PacketByteBuf packetByteBuf) throws IOException {
+        this.id = packetByteBuf.readVarInt();
+        this.effect = packetByteBuf.readUnsignedByte();
     }
 
     @Override
-    public void write(PacketByteBuf var1) {
-        var1.writeVarInt(this.id);
-        var1.writeByte(this.effect);
+    public void write(PacketByteBuf packetByteBuf) throws IOException {
+        packetByteBuf.writeVarInt(this.id);
+        packetByteBuf.writeByte(this.effect);
     }
 
-    public void handle(ClientPlayPacketHandler var1) {
-        var1.handleEntityRemoveStatusEffect(this);
+    public void handle(ClientPlayPacketHandler clientPlayPacketHandler) {
+        clientPlayPacketHandler.handleEntityRemoveStatusEffect(this);
     }
 
     @Environment(EnvType.CLIENT)

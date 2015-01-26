@@ -1,12 +1,13 @@
 package net.minecraft.network.packet.s2c.play;
 
+import java.io.IOException;
 import net.fabricmc.api.EnvType;
 import net.fabricmc.api.Environment;
 import net.minecraft.client.network.handler.ClientPlayPacketHandler;
 import net.minecraft.network.PacketByteBuf;
 import net.minecraft.network.packet.Packet;
 
-public class PlayerHealthS2CPacket implements Packet {
+public class PlayerHealthS2CPacket implements Packet<ClientPlayPacketHandler> {
     private float health;
     private int hunger;
     private float saturation;
@@ -14,28 +15,28 @@ public class PlayerHealthS2CPacket implements Packet {
     public PlayerHealthS2CPacket() {
     }
 
-    public PlayerHealthS2CPacket(float var1, int var2, float var3) {
-        this.health = var1;
-        this.hunger = var2;
-        this.saturation = var3;
+    public PlayerHealthS2CPacket(float f, int i, float g) {
+        this.health = f;
+        this.hunger = i;
+        this.saturation = g;
     }
 
     @Override
-    public void read(PacketByteBuf var1) {
-        this.health = var1.readFloat();
-        this.hunger = var1.readVarInt();
-        this.saturation = var1.readFloat();
+    public void read(PacketByteBuf packetByteBuf) throws IOException {
+        this.health = packetByteBuf.readFloat();
+        this.hunger = packetByteBuf.readVarInt();
+        this.saturation = packetByteBuf.readFloat();
     }
 
     @Override
-    public void write(PacketByteBuf var1) {
-        var1.writeFloat(this.health);
-        var1.writeVarInt(this.hunger);
-        var1.writeFloat(this.saturation);
+    public void write(PacketByteBuf packetByteBuf) throws IOException {
+        packetByteBuf.writeFloat(this.health);
+        packetByteBuf.writeVarInt(this.hunger);
+        packetByteBuf.writeFloat(this.saturation);
     }
 
-    public void handle(ClientPlayPacketHandler var1) {
-        var1.handlePlayerHealth(this);
+    public void handle(ClientPlayPacketHandler clientPlayPacketHandler) {
+        clientPlayPacketHandler.handlePlayerHealth(this);
     }
 
     @Environment(EnvType.CLIENT)

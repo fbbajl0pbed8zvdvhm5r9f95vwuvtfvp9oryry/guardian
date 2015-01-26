@@ -3,6 +3,7 @@ package net.minecraft.block.entity;
 import com.google.gson.JsonParseException;
 import net.fabricmc.api.EnvType;
 import net.fabricmc.api.Environment;
+import net.minecraft.entity.Entity;
 import net.minecraft.entity.living.player.PlayerEntity;
 import net.minecraft.nbt.NbtCompound;
 import net.minecraft.network.packet.Packet;
@@ -10,13 +11,15 @@ import net.minecraft.network.packet.s2c.play.SignUpdateS2CPacket;
 import net.minecraft.server.MinecraftServer;
 import net.minecraft.server.command.exception.CommandException;
 import net.minecraft.server.command.source.CommandResults;
+import net.minecraft.server.command.source.CommandSource;
 import net.minecraft.text.ClickEvent;
-import net.minecraft.text.ClickEvent__Action;
 import net.minecraft.text.LiteralText;
 import net.minecraft.text.Style;
 import net.minecraft.text.Text;
 import net.minecraft.text.TextUtils;
-import net.minecraft.text.Text__Serializer;
+import net.minecraft.util.math.BlockPos;
+import net.minecraft.util.math.Vec3d;
+import net.minecraft.world.World;
 
 public class SignBlockEntity extends BlockEntity {
     public final Text[] lines = new Text[]{new LiteralText(""), new LiteralText(""), new LiteralText(""), new LiteralText("")};
@@ -26,47 +29,95 @@ public class SignBlockEntity extends BlockEntity {
     private final CommandResults commandResults = new CommandResults();
 
     @Override
-    public void writeNbt(NbtCompound var1) {
-        super.writeNbt(var1);
+    public void writeNbt(NbtCompound nbtCompound) {
+        super.writeNbt(nbtCompound);
 
-        for (int var2 = 0; var2 < 4; var2++) {
-            String var3 = Text__Serializer.toJson(this.lines[var2]);
-            var1.putString("Text" + (var2 + 1), var3);
+        for (int i = 0; i < 4; i++) {
+            String string = Text.Serializer.toJson(this.lines[i]);
+            nbtCompound.putString("Text" + (i + 1), string);
         }
 
-        this.commandResults.writeNbt(var1);
+        this.commandResults.writeNbt(nbtCompound);
     }
 
     @Override
-    public void readNbt(NbtCompound var1) {
+    public void readNbt(NbtCompound nbtCompound) {
         this.editable = false;
-        super.readNbt(var1);
-        SignBlockEntity__5306045 var2 = new SignBlockEntity__5306045(this);
+        super.readNbt(nbtCompound);
+        CommandSource commandSource = new CommandSource() {
+            @Override
+            public String getName() {
+                return "Sign";
+            }
 
-        for (int var3 = 0; var3 < 4; var3++) {
-            String var4 = var1.getString("Text" + (var3 + 1));
+            @Override
+            public Text getDisplayName() {
+                return new LiteralText(this.getName());
+            }
+
+            @Override
+            public void sendMessage(Text text) {
+            }
+
+            @Override
+            public boolean canUseCommand(int i, String string) {
+                return true;
+            }
+
+            @Override
+            public BlockPos getCommandSourceBlockPos() {
+                return SignBlockEntity.this.pos;
+            }
+
+            @Override
+            public Vec3d getCommandSourcePos() {
+                return new Vec3d(SignBlockEntity.this.pos.getX() + 0.5, SignBlockEntity.this.pos.getY() + 0.5, SignBlockEntity.this.pos.getZ() + 0.5);
+            }
+
+            @Override
+            public World getCommandSourceWorld() {
+                return SignBlockEntity.this.world;
+            }
+
+            @Override
+            public Entity asEntity() {
+                return null;
+            }
+
+            @Override
+            public boolean sendCommandSuccessToOps() {
+                return false;
+            }
+
+            @Override
+            public void addResult(CommandResults.Type type, int i) {
+            }
+        };
+
+        for (int i = 0; i < 4; i++) {
+            String string = nbtCompound.getString("Text" + (i + 1));
 
             try {
-                Text var5 = Text__Serializer.fromJson(var4);
+                Text text = Text.Serializer.fromJson(string);
 
                 try {
-                    this.lines[var3] = TextUtils.updateForEntity(var2, var5, null);
-                } catch (CommandException var7) {
-                    this.lines[var3] = var5;
+                    this.lines[i] = TextUtils.updateForEntity(commandSource, text, null);
+                } catch (CommandException commandException) {
+                    this.lines[i] = text;
                 }
-            } catch (JsonParseException var8) {
-                this.lines[var3] = new LiteralText(var4);
+            } catch (JsonParseException jsonParseException) {
+                this.lines[i] = new LiteralText(string);
             }
         }
 
-        this.commandResults.readNbt(var1);
+        this.commandResults.readNbt(nbtCompound);
     }
 
     @Override
     public Packet createUpdatePacket() {
-        Text[] var1 = new Text[4];
-        System.arraycopy(this.lines, 0, var1, 0, 4);
-        return new SignUpdateS2CPacket(this.world, this.pos, var1);
+        Text[] texts = new Text[4];
+        System.arraycopy(this.lines, 0, texts, 0, 4);
+        return new SignUpdateS2CPacket(this.world, this.pos, texts);
     }
 
     public boolean isEditable() {
@@ -74,30 +125,79 @@ public class SignBlockEntity extends BlockEntity {
     }
 
     @Environment(EnvType.CLIENT)
-    public void setEditable(boolean var1) {
-        this.editable = var1;
-        if (!var1) {
+    public void setEditable(boolean bl) {
+        this.editable = bl;
+        if (!bl) {
             this.player = null;
         }
     }
 
-    public void setPlayer(PlayerEntity var1) {
-        this.player = var1;
+    public void setPlayer(PlayerEntity playerEntity) {
+        this.player = playerEntity;
     }
 
     public PlayerEntity getPlayer() {
         return this.player;
     }
 
-    public boolean onUse(PlayerEntity var1) {
-        SignBlockEntity__0883659 var2 = new SignBlockEntity__0883659(this, var1);
+    public boolean onUse(final PlayerEntity playerEntity) {
+        CommandSource commandSource = new CommandSource() {
+            @Override
+            public String getName() {
+                return playerEntity.getName();
+            }
 
-        for (int var3 = 0; var3 < this.lines.length; var3++) {
-            Style var4 = this.lines[var3] == null ? null : this.lines[var3].getStyle();
-            if (var4 != null && var4.getClickEvent() != null) {
-                ClickEvent var5 = var4.getClickEvent();
-                if (var5.getAction() == ClickEvent__Action.RUN_COMMAND) {
-                    MinecraftServer.getInstance().getCommandHandler().run(var2, var5.getValue());
+            @Override
+            public Text getDisplayName() {
+                return playerEntity.getDisplayName();
+            }
+
+            @Override
+            public void sendMessage(Text text) {
+            }
+
+            @Override
+            public boolean canUseCommand(int i, String string) {
+                return true;
+            }
+
+            @Override
+            public BlockPos getCommandSourceBlockPos() {
+                return SignBlockEntity.this.pos;
+            }
+
+            @Override
+            public Vec3d getCommandSourcePos() {
+                return new Vec3d(SignBlockEntity.this.pos.getX() + 0.5, SignBlockEntity.this.pos.getY() + 0.5, SignBlockEntity.this.pos.getZ() + 0.5);
+            }
+
+            @Override
+            public World getCommandSourceWorld() {
+                return playerEntity.getCommandSourceWorld();
+            }
+
+            @Override
+            public Entity asEntity() {
+                return playerEntity;
+            }
+
+            @Override
+            public boolean sendCommandSuccessToOps() {
+                return false;
+            }
+
+            @Override
+            public void addResult(CommandResults.Type type, int i) {
+                SignBlockEntity.this.commandResults.add(this, type, i);
+            }
+        };
+
+        for (int i = 0; i < this.lines.length; i++) {
+            Style style = this.lines[i] == null ? null : this.lines[i].getStyle();
+            if (style != null && style.getClickEvent() != null) {
+                ClickEvent clickEvent = style.getClickEvent();
+                if (clickEvent.getAction() == ClickEvent.Action.RUN_COMMAND) {
+                    MinecraftServer.getInstance().getCommandHandler().run(commandSource, clickEvent.getValue());
                 }
             }
         }

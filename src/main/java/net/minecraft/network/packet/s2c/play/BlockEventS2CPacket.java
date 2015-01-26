@@ -1,5 +1,6 @@
 package net.minecraft.network.packet.s2c.play;
 
+import java.io.IOException;
 import net.fabricmc.api.EnvType;
 import net.fabricmc.api.Environment;
 import net.minecraft.block.Block;
@@ -8,7 +9,7 @@ import net.minecraft.network.PacketByteBuf;
 import net.minecraft.network.packet.Packet;
 import net.minecraft.util.math.BlockPos;
 
-public class BlockEventS2CPacket implements Packet {
+public class BlockEventS2CPacket implements Packet<ClientPlayPacketHandler> {
     private BlockPos pos;
     private int type;
     private int data;
@@ -17,31 +18,31 @@ public class BlockEventS2CPacket implements Packet {
     public BlockEventS2CPacket() {
     }
 
-    public BlockEventS2CPacket(BlockPos var1, Block var2, int var3, int var4) {
-        this.pos = var1;
-        this.type = var3;
-        this.data = var4;
-        this.block = var2;
+    public BlockEventS2CPacket(BlockPos blockPos, Block block, int i, int j) {
+        this.pos = blockPos;
+        this.type = i;
+        this.data = j;
+        this.block = block;
     }
 
     @Override
-    public void read(PacketByteBuf var1) {
-        this.pos = var1.readBlockPos();
-        this.type = var1.readUnsignedByte();
-        this.data = var1.readUnsignedByte();
-        this.block = Block.byId(var1.readVarInt() & 4095);
+    public void read(PacketByteBuf packetByteBuf) throws IOException {
+        this.pos = packetByteBuf.readBlockPos();
+        this.type = packetByteBuf.readUnsignedByte();
+        this.data = packetByteBuf.readUnsignedByte();
+        this.block = Block.byId(packetByteBuf.readVarInt() & 4095);
     }
 
     @Override
-    public void write(PacketByteBuf var1) {
-        var1.writeBlockPos(this.pos);
-        var1.writeByte(this.type);
-        var1.writeByte(this.data);
-        var1.writeVarInt(Block.getId(this.block) & 4095);
+    public void write(PacketByteBuf packetByteBuf) throws IOException {
+        packetByteBuf.writeBlockPos(this.pos);
+        packetByteBuf.writeByte(this.type);
+        packetByteBuf.writeByte(this.data);
+        packetByteBuf.writeVarInt(Block.getId(this.block) & 4095);
     }
 
-    public void handle(ClientPlayPacketHandler var1) {
-        var1.handleBlockEvent(this);
+    public void handle(ClientPlayPacketHandler clientPlayPacketHandler) {
+        clientPlayPacketHandler.handleBlockEvent(this);
     }
 
     @Environment(EnvType.CLIENT)

@@ -11,7 +11,7 @@ import net.minecraft.client.render.vertex.Tesselator;
 import net.minecraft.client.resource.manager.ResourceManager;
 import net.minecraft.client.resource.manager.ResourceReloadListener;
 import net.minecraft.client.resource.model.BakedModel;
-import net.minecraft.client.resource.model.BasicBakedModel__Builder;
+import net.minecraft.client.resource.model.BasicBakedModel;
 import net.minecraft.client.resource.model.WeightedBakedModel;
 import net.minecraft.util.crash.CrashException;
 import net.minecraft.util.crash.CrashReport;
@@ -29,49 +29,49 @@ public class BlockRenderDispatcher implements ResourceReloadListener {
     private final AnimatedBlockEntityRenderer blockEntityRenderer = new AnimatedBlockEntityRenderer();
     private final LiquidRenderer liquidRenderer = new LiquidRenderer();
 
-    public BlockRenderDispatcher(BlockModelShaper var1, GameOptions var2) {
-        this.modelShaper = var1;
-        this.options = var2;
+    public BlockRenderDispatcher(BlockModelShaper blockModelShaper, GameOptions gameOptions) {
+        this.modelShaper = blockModelShaper;
+        this.options = gameOptions;
     }
 
     public BlockModelShaper getModelShaper() {
         return this.modelShaper;
     }
 
-    public void renderMiningProgress(BlockState var1, BlockPos var2, TextureAtlasSprite var3, WorldView var4) {
-        Block var5 = var1.getBlock();
-        int var6 = var5.getRenderType();
-        if (var6 == 3) {
-            var1 = var5.resolveVirtualProperties(var1, var4, var2);
-            BakedModel var7 = this.modelShaper.getModel(var1);
-            BakedModel var8 = new BasicBakedModel__Builder(var7, var3).build();
-            this.modelRenderer.render(var4, var8, var1, var2, Tesselator.getInstance().getBuffer());
+    public void renderMiningProgress(BlockState blockState, BlockPos blockPos, TextureAtlasSprite textureAtlasSprite, WorldView worldView) {
+        Block block = blockState.getBlock();
+        int i = block.getRenderType();
+        if (i == 3) {
+            blockState = block.resolveVirtualProperties(blockState, worldView, blockPos);
+            BakedModel bakedModel = this.modelShaper.getModel(blockState);
+            BakedModel bakedModel2 = new BasicBakedModel.Builder(bakedModel, textureAtlasSprite).build();
+            this.modelRenderer.render(worldView, bakedModel2, blockState, blockPos, Tesselator.getInstance().getBuffer());
         }
     }
 
-    public boolean render(BlockState var1, BlockPos var2, WorldView var3, BufferBuilder var4) {
+    public boolean render(BlockState blockState, BlockPos blockPos, WorldView worldView, BufferBuilder bufferBuilder) {
         try {
-            int var5 = var1.getBlock().getRenderType();
-            if (var5 == -1) {
+            int i = blockState.getBlock().getRenderType();
+            if (i == -1) {
                 return false;
             }
 
-            switch (var5) {
+            switch (i) {
                 case 1:
-                    return this.liquidRenderer.render(var3, var1, var2, var4);
+                    return this.liquidRenderer.render(worldView, blockState, blockPos, bufferBuilder);
                 case 2:
                     return false;
                 case 3:
-                    BakedModel var9 = this.getModel(var1, var3, var2);
-                    return this.modelRenderer.render(var3, var9, var1, var2, var4);
+                    BakedModel bakedModel = this.getModel(blockState, worldView, blockPos);
+                    return this.modelRenderer.render(worldView, bakedModel, blockState, blockPos, bufferBuilder);
                 default:
                     return false;
             }
-        } catch (Throwable var8) {
-            CrashReport var6 = CrashReport.of(var8, "Tesselating block in world");
-            CrashReportCategory var7 = var6.addCategory("Block being tesselated");
-            CrashReportCategory.addBlockDetails(var7, var2, var1.getBlock(), var1.getBlock().getMetadataFromState(var1));
-            throw new CrashException(var6);
+        } catch (Throwable throwable) {
+            CrashReport crashReport = CrashReport.of(throwable, "Tesselating block in world");
+            CrashReportCategory crashReportCategory = crashReport.addCategory("Block being tesselated");
+            CrashReportCategory.addBlockDetails(crashReportCategory, blockPos, blockState.getBlock(), blockState.getBlock().getMetadataFromState(blockState));
+            throw new CrashException(crashReport);
         }
     }
 
@@ -79,60 +79,60 @@ public class BlockRenderDispatcher implements ResourceReloadListener {
         return this.modelRenderer;
     }
 
-    private BakedModel getModel(BlockState var1, BlockPos var2) {
-        BakedModel var3 = this.modelShaper.getModel(var1);
-        if (var2 != null && this.options.allowBlockAlternatives && var3 instanceof WeightedBakedModel) {
-            var3 = ((WeightedBakedModel)var3).pick(MathHelper.hashCode(var2));
+    private BakedModel getModel(BlockState blockState, BlockPos blockPos) {
+        BakedModel bakedModel = this.modelShaper.getModel(blockState);
+        if (blockPos != null && this.options.allowBlockAlternatives && bakedModel instanceof WeightedBakedModel) {
+            bakedModel = ((WeightedBakedModel)bakedModel).pick(MathHelper.hashCode(blockPos));
         }
 
-        return var3;
+        return bakedModel;
     }
 
-    public BakedModel getModel(BlockState var1, WorldView var2, BlockPos var3) {
-        Block var4 = var1.getBlock();
-        if (var2.getGeneratorType() != WorldGeneratorType.DEBUG_ALL_BLOCK_STATES) {
+    public BakedModel getModel(BlockState blockState, WorldView worldView, BlockPos blockPos) {
+        Block block = blockState.getBlock();
+        if (worldView.getGeneratorType() != WorldGeneratorType.DEBUG_ALL_BLOCK_STATES) {
             try {
-                var1 = var4.resolveVirtualProperties(var1, var2, var3);
+                blockState = block.resolveVirtualProperties(blockState, worldView, blockPos);
             } catch (Exception var6) {
             }
         }
 
-        BakedModel var5 = this.modelShaper.getModel(var1);
-        if (var3 != null && this.options.allowBlockAlternatives && var5 instanceof WeightedBakedModel) {
-            var5 = ((WeightedBakedModel)var5).pick(MathHelper.hashCode(var3));
+        BakedModel bakedModel = this.modelShaper.getModel(blockState);
+        if (blockPos != null && this.options.allowBlockAlternatives && bakedModel instanceof WeightedBakedModel) {
+            bakedModel = ((WeightedBakedModel)bakedModel).pick(MathHelper.hashCode(blockPos));
         }
 
-        return var5;
+        return bakedModel;
     }
 
-    public void renderAsItem(BlockState var1, float var2) {
-        int var3 = var1.getBlock().getRenderType();
-        if (var3 != -1) {
-            switch (var3) {
+    public void renderAsItem(BlockState blockState, float f) {
+        int i = blockState.getBlock().getRenderType();
+        if (i != -1) {
+            switch (i) {
                 case 1:
                 default:
                     break;
                 case 2:
-                    this.blockEntityRenderer.render(var1.getBlock(), var2);
+                    this.blockEntityRenderer.render(blockState.getBlock(), f);
                     break;
                 case 3:
-                    BakedModel var4 = this.getModel(var1, null);
-                    this.modelRenderer.render(var4, var1, var2, true);
+                    BakedModel bakedModel = this.getModel(blockState, null);
+                    this.modelRenderer.render(bakedModel, blockState, f, true);
             }
         }
     }
 
-    public boolean isItem3d(Block var1, int var2) {
-        if (var1 == null) {
+    public boolean isItem3d(Block block, int i) {
+        if (block == null) {
             return false;
         }
 
-        int var3 = var1.getRenderType();
-        return var3 == 3 ? false : var3 == 2;
+        int j = block.getRenderType();
+        return j == 3 ? false : j == 2;
     }
 
     @Override
-    public void reload(ResourceManager var1) {
+    public void reload(ResourceManager resourceManager) {
         this.liquidRenderer.reload();
     }
 }

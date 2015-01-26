@@ -1,5 +1,9 @@
 package net.minecraft.nbt;
 
+import com.google.common.base.Splitter;
+import com.google.common.collect.Iterables;
+import com.google.common.collect.Lists;
+import java.util.List;
 import java.util.Stack;
 import java.util.regex.Pattern;
 import org.apache.logging.log4j.LogManager;
@@ -9,270 +13,406 @@ public class SnbtParser {
     private static final Logger LOGGER = LogManager.getLogger();
     private static final Pattern PRIMITIVE_PATTERN = Pattern.compile("\\[[-+\\d|,\\s]+\\]");
 
-    public static NbtCompound parse(String var0) {
-        var0 = var0.trim();
-        if (!var0.startsWith("{")) {
+    public static NbtCompound parse(String string) throws NbtException {
+        string = string.trim();
+        if (!string.startsWith("{")) {
             throw new NbtException("Invalid tag encountered, expected '{' as first char.");
-        } else if (getTopElementCount(var0) != 1) {
+        } else if (getTopElementCount(string) != 1) {
             throw new NbtException("Encountered multiple top tags, only one expected");
         } else {
-            return (NbtCompound)parseNbtEntry("tag", var0).getValue();
+            return (NbtCompound)parseNbtEntry("tag", string).getValue();
         }
     }
 
-    static int getTopElementCount(String var0) {
-        int var1 = 0;
-        boolean var2 = false;
-        Stack var3 = new Stack();
+    static int getTopElementCount(String string) throws NbtException {
+        int i = 0;
+        boolean bl = false;
+        Stack<Character> stack = new Stack<>();
 
-        for (int var4 = 0; var4 < var0.length(); var4++) {
-            char var5 = var0.charAt(var4);
-            if (var5 == '"') {
-                if (isEscaped(var0, var4)) {
-                    if (!var2) {
-                        throw new NbtException("Illegal use of \\\": " + var0);
+        for (int j = 0; j < string.length(); j++) {
+            char c = string.charAt(j);
+            if (c == '"') {
+                if (isEscaped(string, j)) {
+                    if (!bl) {
+                        throw new NbtException("Illegal use of \\\": " + string);
                     }
                 } else {
-                    var2 = !var2;
+                    bl = !bl;
                 }
-            } else if (!var2) {
-                if (var5 != '{' && var5 != '[') {
-                    if (var5 == '}' && (var3.isEmpty() || (Character)var3.pop() != '{')) {
-                        throw new NbtException("Unbalanced curly brackets {}: " + var0);
+            } else if (!bl) {
+                if (c != '{' && c != '[') {
+                    if (c == '}' && (stack.isEmpty() || stack.pop() != '{')) {
+                        throw new NbtException("Unbalanced curly brackets {}: " + string);
                     }
 
-                    if (var5 == ']' && (var3.isEmpty() || (Character)var3.pop() != '[')) {
-                        throw new NbtException("Unbalanced square brackets []: " + var0);
+                    if (c == ']' && (stack.isEmpty() || stack.pop() != '[')) {
+                        throw new NbtException("Unbalanced square brackets []: " + string);
                     }
                 } else {
-                    if (var3.isEmpty()) {
-                        var1++;
+                    if (stack.isEmpty()) {
+                        i++;
                     }
 
-                    var3.push(var5);
+                    stack.push(c);
                 }
             }
         }
 
-        if (var2) {
-            throw new NbtException("Unbalanced quotation: " + var0);
+        if (bl) {
+            throw new NbtException("Unbalanced quotation: " + string);
         }
 
-        if (!var3.isEmpty()) {
-            throw new NbtException("Unbalanced brackets: " + var0);
+        if (!stack.isEmpty()) {
+            throw new NbtException("Unbalanced brackets: " + string);
         }
 
-        if (var1 == 0 && !var0.isEmpty()) {
-            var1 = 1;
+        if (i == 0 && !string.isEmpty()) {
+            i = 1;
         }
 
-        return var1;
+        return i;
     }
 
-    static SnbtParser__Entry parseNbtEntry(String... var0) {
-        return parseNbtEntry(var0[0], var0[1]);
+    static SnbtParser.Entry parseNbtEntry(String... strings) throws NbtException {
+        return parseNbtEntry(strings[0], strings[1]);
     }
 
-    static SnbtParser__Entry parseNbtEntry(String var0, String var1) {
-        var1 = var1.trim();
-        if (var1.startsWith("{")) {
-            var1 = var1.substring(1, var1.length() - 1);
-            SnbtParser__CompoundEntry var8 = new SnbtParser__CompoundEntry(var0);
+    static SnbtParser.Entry parseNbtEntry(String string, String string2) throws NbtException {
+        string2 = string2.trim();
+        if (string2.startsWith("{")) {
+            string2 = string2.substring(1, string2.length() - 1);
+            SnbtParser.CompoundEntry compoundEntry = new SnbtParser.CompoundEntry(string);
 
-            while (var1.length() > 0) {
-                String var9 = getNextEntry(var1, true);
-                if (var9.length() > 0) {
-                    boolean var11 = false;
-                    var8.entries.add(parseNbtEntry(var9, var11));
+            while (string2.length() > 0) {
+                String string3 = getNextEntry(string2, true);
+                if (string3.length() > 0) {
+                    boolean bl = false;
+                    compoundEntry.entries.add(parseNbtEntry(string3, bl));
                 }
 
-                if (var1.length() < var9.length() + 1) {
+                if (string2.length() < string3.length() + 1) {
                     break;
                 }
 
-                char var12 = var1.charAt(var9.length());
-                if (var12 != ',' && var12 != '{' && var12 != '}' && var12 != '[' && var12 != ']') {
-                    throw new NbtException("Unexpected token '" + var12 + "' at: " + var1.substring(var9.length()));
+                char c = string2.charAt(string3.length());
+                if (c != ',' && c != '{' && c != '}' && c != '[' && c != ']') {
+                    throw new NbtException("Unexpected token '" + c + "' at: " + string2.substring(string3.length()));
                 }
 
-                var1 = var1.substring(var9.length() + 1);
+                string2 = string2.substring(string3.length() + 1);
             }
 
-            return var8;
-        } else if (var1.startsWith("[") && !PRIMITIVE_PATTERN.matcher(var1).matches()) {
-            var1 = var1.substring(1, var1.length() - 1);
-            SnbtParser__ListEntry var2 = new SnbtParser__ListEntry(var0);
+            return compoundEntry;
+        } else if (string2.startsWith("[") && !PRIMITIVE_PATTERN.matcher(string2).matches()) {
+            string2 = string2.substring(1, string2.length() - 1);
+            SnbtParser.ListEntry listEntry = new SnbtParser.ListEntry(string);
 
-            while (var1.length() > 0) {
-                String var3 = getNextEntry(var1, false);
-                if (var3.length() > 0) {
-                    boolean var4 = true;
-                    var2.entries.add(parseNbtEntry(var3, var4));
+            while (string2.length() > 0) {
+                String string4 = getNextEntry(string2, false);
+                if (string4.length() > 0) {
+                    boolean bl2 = true;
+                    listEntry.entries.add(parseNbtEntry(string4, bl2));
                 }
 
-                if (var1.length() < var3.length() + 1) {
+                if (string2.length() < string4.length() + 1) {
                     break;
                 }
 
-                char var10 = var1.charAt(var3.length());
-                if (var10 != ',' && var10 != '{' && var10 != '}' && var10 != '[' && var10 != ']') {
-                    throw new NbtException("Unexpected token '" + var10 + "' at: " + var1.substring(var3.length()));
+                char d = string2.charAt(string4.length());
+                if (d != ',' && d != '{' && d != '}' && d != '[' && d != ']') {
+                    throw new NbtException("Unexpected token '" + d + "' at: " + string2.substring(string4.length()));
                 }
 
-                var1 = var1.substring(var3.length() + 1);
+                string2 = string2.substring(string4.length() + 1);
             }
 
-            return var2;
+            return listEntry;
         } else {
-            return new SnbtParser__PrimitiveEntry(var0, var1);
+            return new SnbtParser.PrimitiveEntry(string, string2);
         }
     }
 
-    private static SnbtParser__Entry parseNbtEntry(String var0, boolean var1) {
-        String var2 = getKey(var0, var1);
-        String var3 = getValue(var0, var1);
-        return parseNbtEntry(var2, var3);
+    private static SnbtParser.Entry parseNbtEntry(String string, boolean bl) throws NbtException {
+        String string2 = getKey(string, bl);
+        String string3 = getValue(string, bl);
+        return parseNbtEntry(string2, string3);
     }
 
-    private static String getNextEntry(String var0, boolean var1) {
-        int var2 = findSeparator(var0, ':');
-        int var3 = findSeparator(var0, ',');
-        if (var1) {
-            if (var2 == -1) {
-                throw new NbtException("Unable to locate name/value separator for string: " + var0);
+    private static String getNextEntry(String string, boolean bl) throws NbtException {
+        int i = findSeparator(string, ':');
+        int j = findSeparator(string, ',');
+        if (bl) {
+            if (i == -1) {
+                throw new NbtException("Unable to locate name/value separator for string: " + string);
             }
 
-            if (var3 != -1 && var3 < var2) {
-                throw new NbtException("Name error at: " + var0);
+            if (j != -1 && j < i) {
+                throw new NbtException("Name error at: " + string);
             }
-        } else if (var2 == -1 || var2 > var3) {
-            var2 = -1;
+        } else if (i == -1 || i > j) {
+            i = -1;
         }
 
-        return getNextEntry(var0, var2);
+        return getNextEntry(string, i);
     }
 
-    private static String getNextEntry(String var0, int var1) {
-        Stack var2 = new Stack();
-        int var3 = var1 + 1;
-        boolean var4 = false;
-        boolean var5 = false;
-        boolean var6 = false;
-        int var7 = 0;
+    private static String getNextEntry(String string, int i) throws NbtException {
+        Stack<Character> stack = new Stack<>();
+        int j = i + 1;
+        boolean bl = false;
+        boolean bl2 = false;
+        boolean bl3 = false;
+        int k = 0;
 
-        while (var3 < var0.length()) {
-            char var8 = var0.charAt(var3);
-            if (var8 == '"') {
-                if (isEscaped(var0, var3)) {
-                    if (!var4) {
-                        throw new NbtException("Illegal use of \\\": " + var0);
+        while (j < string.length()) {
+            char c = string.charAt(j);
+            if (c == '"') {
+                if (isEscaped(string, j)) {
+                    if (!bl) {
+                        throw new NbtException("Illegal use of \\\": " + string);
                     }
                 } else {
-                    var4 = !var4;
-                    if (var4 && !var6) {
-                        var5 = true;
+                    bl = !bl;
+                    if (bl && !bl3) {
+                        bl2 = true;
                     }
 
-                    if (!var4) {
-                        var7 = var3;
+                    if (!bl) {
+                        k = j;
                     }
                 }
-            } else if (!var4) {
-                if (var8 != '{' && var8 != '[') {
-                    if (var8 == '}' && (var2.isEmpty() || (Character)var2.pop() != '{')) {
-                        throw new NbtException("Unbalanced curly brackets {}: " + var0);
+            } else if (!bl) {
+                if (c != '{' && c != '[') {
+                    if (c == '}' && (stack.isEmpty() || stack.pop() != '{')) {
+                        throw new NbtException("Unbalanced curly brackets {}: " + string);
                     }
 
-                    if (var8 == ']' && (var2.isEmpty() || (Character)var2.pop() != '[')) {
-                        throw new NbtException("Unbalanced square brackets []: " + var0);
+                    if (c == ']' && (stack.isEmpty() || stack.pop() != '[')) {
+                        throw new NbtException("Unbalanced square brackets []: " + string);
                     }
 
-                    if (var8 == ',' && var2.isEmpty()) {
-                        return var0.substring(0, var3);
+                    if (c == ',' && stack.isEmpty()) {
+                        return string.substring(0, j);
                     }
                 } else {
-                    var2.push(var8);
+                    stack.push(c);
                 }
             }
 
-            if (!Character.isWhitespace(var8)) {
-                if (!var4 && var5 && var7 != var3) {
-                    return var0.substring(0, var7 + 1);
+            if (!Character.isWhitespace(c)) {
+                if (!bl && bl2 && k != j) {
+                    return string.substring(0, k + 1);
                 }
 
-                var6 = true;
+                bl3 = true;
             }
 
-            var3++;
+            j++;
         }
 
-        return var0.substring(0, var3);
+        return string.substring(0, j);
     }
 
-    private static String getKey(String var0, boolean var1) {
-        if (var1) {
-            var0 = var0.trim();
-            if (var0.startsWith("{") || var0.startsWith("[")) {
+    private static String getKey(String string, boolean bl) throws NbtException {
+        if (bl) {
+            string = string.trim();
+            if (string.startsWith("{") || string.startsWith("[")) {
                 return "";
             }
         }
 
-        int var2 = findSeparator(var0, ':');
-        if (var2 != -1) {
-            return var0.substring(0, var2).trim();
-        } else if (var1) {
+        int i = findSeparator(string, ':');
+        if (i != -1) {
+            return string.substring(0, i).trim();
+        } else if (bl) {
             return "";
         } else {
-            throw new NbtException("Unable to locate name/value separator for string: " + var0);
+            throw new NbtException("Unable to locate name/value separator for string: " + string);
         }
     }
 
-    private static String getValue(String var0, boolean var1) {
-        if (var1) {
-            var0 = var0.trim();
-            if (var0.startsWith("{") || var0.startsWith("[")) {
-                return var0;
+    private static String getValue(String string, boolean bl) throws NbtException {
+        if (bl) {
+            string = string.trim();
+            if (string.startsWith("{") || string.startsWith("[")) {
+                return string;
             }
         }
 
-        int var2 = findSeparator(var0, ':');
-        if (var2 != -1) {
-            return var0.substring(var2 + 1).trim();
-        } else if (var1) {
-            return var0;
+        int i = findSeparator(string, ':');
+        if (i != -1) {
+            return string.substring(i + 1).trim();
+        } else if (bl) {
+            return string;
         } else {
-            throw new NbtException("Unable to locate name/value separator for string: " + var0);
+            throw new NbtException("Unable to locate name/value separator for string: " + string);
         }
     }
 
-    private static int findSeparator(String var0, char var1) {
-        int var2 = 0;
-        boolean var3 = true;
+    private static int findSeparator(String string, char c) {
+        int i = 0;
+        boolean bl = true;
 
-        while (var2 < var0.length()) {
-            char var4 = var0.charAt(var2);
-            if (var4 == '"') {
-                if (!isEscaped(var0, var2)) {
-                    var3 = !var3;
+        while (i < string.length()) {
+            char d = string.charAt(i);
+            if (d == '"') {
+                if (!isEscaped(string, i)) {
+                    bl = !bl;
                 }
-            } else if (var3) {
-                if (var4 == var1) {
-                    return var2;
+            } else if (bl) {
+                if (d == c) {
+                    return i;
                 }
 
-                if (var4 == '{' || var4 == '[') {
+                if (d == '{' || d == '[') {
                     return -1;
                 }
             }
 
-            var2++;
+            i++;
         }
 
         return -1;
     }
 
-    private static boolean isEscaped(String var0, int var1) {
-        return var1 > 0 && var0.charAt(var1 - 1) == '\\' && !isEscaped(var0, var1 - 1);
+    private static boolean isEscaped(String string, int i) {
+        return i > 0 && string.charAt(i - 1) == '\\' && !isEscaped(string, i - 1);
+    }
+
+    static class CompoundEntry extends SnbtParser.Entry {
+        protected List<SnbtParser.Entry> entries = Lists.newArrayList();
+
+        public CompoundEntry(String string) {
+            this.key = string;
+        }
+
+        @Override
+        public NbtElement getValue() throws NbtException {
+            NbtCompound nbtCompound = new NbtCompound();
+
+            for (SnbtParser.Entry entry : this.entries) {
+                nbtCompound.put(entry.key, entry.getValue());
+            }
+
+            return nbtCompound;
+        }
+    }
+
+    abstract static class Entry {
+        protected String key;
+
+        public abstract NbtElement getValue() throws NbtException;
+    }
+
+    static class ListEntry extends SnbtParser.Entry {
+        protected List<SnbtParser.Entry> entries = Lists.newArrayList();
+
+        public ListEntry(String string) {
+            this.key = string;
+        }
+
+        @Override
+        public NbtElement getValue() throws NbtException {
+            NbtList nbtList = new NbtList();
+
+            for (SnbtParser.Entry entry : this.entries) {
+                nbtList.addElement(entry.getValue());
+            }
+
+            return nbtList;
+        }
+    }
+
+    static class PrimitiveEntry extends SnbtParser.Entry {
+        private static final Pattern DOUBLE_WITH_SUFFIX_PATTERN = Pattern.compile("[-+]?[0-9]*\\.?[0-9]+[d|D]");
+        private static final Pattern FLOAT_PATTERN = Pattern.compile("[-+]?[0-9]*\\.?[0-9]+[f|F]");
+        private static final Pattern BYTE_PATTERN = Pattern.compile("[-+]?[0-9]+[b|B]");
+        private static final Pattern LONG_PATTERN = Pattern.compile("[-+]?[0-9]+[l|L]");
+        private static final Pattern SHORT_PATTERN = Pattern.compile("[-+]?[0-9]+[s|S]");
+        private static final Pattern INT_PATTERN = Pattern.compile("[-+]?[0-9]+");
+        private static final Pattern DOUBLE_PATTERN = Pattern.compile("[-+]?[0-9]*\\.?[0-9]+");
+        private static final Splitter LIST_ELEMENT_SPLITTER = Splitter.on(',').omitEmptyStrings();
+        protected String rawValue;
+
+        public PrimitiveEntry(String string, String string2) {
+            this.key = string;
+            this.rawValue = string2;
+        }
+
+        @Override
+        public NbtElement getValue() throws NbtException {
+            try {
+                if (DOUBLE_WITH_SUFFIX_PATTERN.matcher(this.rawValue).matches()) {
+                    return new NbtDouble(Double.parseDouble(this.rawValue.substring(0, this.rawValue.length() - 1)));
+                }
+
+                if (FLOAT_PATTERN.matcher(this.rawValue).matches()) {
+                    return new NbtFloat(Float.parseFloat(this.rawValue.substring(0, this.rawValue.length() - 1)));
+                }
+
+                if (BYTE_PATTERN.matcher(this.rawValue).matches()) {
+                    return new NbtByte(Byte.parseByte(this.rawValue.substring(0, this.rawValue.length() - 1)));
+                }
+
+                if (LONG_PATTERN.matcher(this.rawValue).matches()) {
+                    return new NbtLong(Long.parseLong(this.rawValue.substring(0, this.rawValue.length() - 1)));
+                }
+
+                if (SHORT_PATTERN.matcher(this.rawValue).matches()) {
+                    return new NbtShort(Short.parseShort(this.rawValue.substring(0, this.rawValue.length() - 1)));
+                }
+
+                if (INT_PATTERN.matcher(this.rawValue).matches()) {
+                    return new NbtInt(Integer.parseInt(this.rawValue));
+                }
+
+                if (DOUBLE_PATTERN.matcher(this.rawValue).matches()) {
+                    return new NbtDouble(Double.parseDouble(this.rawValue));
+                }
+
+                if (this.rawValue.equalsIgnoreCase("true") || this.rawValue.equalsIgnoreCase("false")) {
+                    return new NbtByte((byte)(Boolean.parseBoolean(this.rawValue) ? 1 : 0));
+                }
+            } catch (NumberFormatException numberFormatException) {
+                this.rawValue = this.rawValue.replaceAll("\\\\\"", "\"");
+                return new NbtString(this.rawValue);
+            }
+
+            if (this.rawValue.startsWith("[") && this.rawValue.endsWith("]")) {
+                String string = this.rawValue.substring(1, this.rawValue.length() - 1);
+                String[] strings = Iterables.toArray(LIST_ELEMENT_SPLITTER.split(string), String.class);
+
+                try {
+                    int[] is = new int[strings.length];
+
+                    for (int i = 0; i < strings.length; i++) {
+                        is[i] = Integer.parseInt(strings[i].trim());
+                    }
+
+                    return new NbtIntArray(is);
+                } catch (NumberFormatException numberFormatException2) {
+                    return new NbtString(this.rawValue);
+                }
+            } else {
+                if (this.rawValue.startsWith("\"") && this.rawValue.endsWith("\"")) {
+                    this.rawValue = this.rawValue.substring(1, this.rawValue.length() - 1);
+                }
+
+                this.rawValue = this.rawValue.replaceAll("\\\\\"", "\"");
+                StringBuilder stringBuilder = new StringBuilder();
+
+                for (int j = 0; j < this.rawValue.length(); j++) {
+                    if (j < this.rawValue.length() - 1 && this.rawValue.charAt(j) == '\\' && this.rawValue.charAt(j + 1) == '\\') {
+                        stringBuilder.append('\\');
+                        j++;
+                    } else {
+                        stringBuilder.append(this.rawValue.charAt(j));
+                    }
+                }
+
+                return new NbtString(stringBuilder.toString());
+            }
+        }
     }
 }
 

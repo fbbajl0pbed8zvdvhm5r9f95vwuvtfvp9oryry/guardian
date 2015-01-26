@@ -7,45 +7,45 @@ public class ChunkNibbleStorage {
         this.data = new byte[2048];
     }
 
-    public ChunkNibbleStorage(byte[] var1) {
-        this.data = var1;
-        if (var1.length != 2048) {
-            throw new IllegalArgumentException("ChunkNibbleArrays should be 2048 bytes not: " + var1.length);
+    public ChunkNibbleStorage(byte[] bs) {
+        this.data = bs;
+        if (bs.length != 2048) {
+            throw new IllegalArgumentException("ChunkNibbleArrays should be 2048 bytes not: " + bs.length);
         }
     }
 
-    public int get(int var1, int var2, int var3) {
-        return this.get(this.getId(var1, var2, var3));
+    public int get(int i, int j, int k) {
+        return this.get(this.getId(i, j, k));
     }
 
-    public void set(int var1, int var2, int var3, int var4) {
-        this.set(this.getId(var1, var2, var3), var4);
+    public void set(int i, int j, int k, int l) {
+        this.set(this.getId(i, j, k), l);
     }
 
-    private int getId(int var1, int var2, int var3) {
-        return var2 << 8 | var3 << 4 | var1;
+    private int getId(int i, int j, int k) {
+        return j << 8 | k << 4 | i;
     }
 
-    public int get(int var1) {
-        int var2 = this.getIndex(var1);
-        return this.isLower(var1) ? this.data[var2] & 15 : this.data[var2] >> 4 & 15;
+    public int get(int i) {
+        int j = this.getIndex(i);
+        return this.isLower(i) ? this.data[j] & 15 : this.data[j] >> 4 & 15;
     }
 
-    public void set(int var1, int var2) {
-        int var3 = this.getIndex(var1);
-        if (this.isLower(var1)) {
-            this.data[var3] = (byte)(this.data[var3] & 240 | var2 & 15);
+    public void set(int i, int j) {
+        int k = this.getIndex(i);
+        if (this.isLower(i)) {
+            this.data[k] = (byte)(this.data[k] & 240 | j & 15);
         } else {
-            this.data[var3] = (byte)(this.data[var3] & 15 | (var2 & 15) << 4);
+            this.data[k] = (byte)(this.data[k] & 15 | (j & 15) << 4);
         }
     }
 
-    private boolean isLower(int var1) {
-        return (var1 & 1) == 0;
+    private boolean isLower(int i) {
+        return (i & 1) == 0;
     }
 
-    private int getIndex(int var1) {
-        return var1 >> 1;
+    private int getIndex(int i) {
+        return i >> 1;
     }
 
     public byte[] getData() {

@@ -11,14 +11,14 @@ import net.minecraft.world.World;
 public class FlameParticle extends Particle {
     private float initialSize;
 
-    protected FlameParticle(World var1, double var2, double var4, double var6, double var8, double var10, double var12) {
-        super(var1, var2, var4, var6, var8, var10, var12);
-        this.velocityX = this.velocityX * 0.01F + var8;
-        this.velocityY = this.velocityY * 0.01F + var10;
-        this.velocityZ = this.velocityZ * 0.01F + var12;
-        var2 += (this.random.nextFloat() - this.random.nextFloat()) * 0.05F;
-        var4 += (this.random.nextFloat() - this.random.nextFloat()) * 0.05F;
-        var6 += (this.random.nextFloat() - this.random.nextFloat()) * 0.05F;
+    protected FlameParticle(World world, double d, double e, double f, double g, double h, double i) {
+        super(world, d, e, f, g, h, i);
+        this.velocityX = this.velocityX * 0.01F + g;
+        this.velocityY = this.velocityY * 0.01F + h;
+        this.velocityZ = this.velocityZ * 0.01F + i;
+        d += (this.random.nextFloat() - this.random.nextFloat()) * 0.05F;
+        e += (this.random.nextFloat() - this.random.nextFloat()) * 0.05F;
+        f += (this.random.nextFloat() - this.random.nextFloat()) * 0.05F;
         this.initialSize = this.size;
         this.red = this.green = this.blue = 1.0F;
         this.lifetime = (int)(8.0 / (Math.random() * 0.8 + 0.2)) + 4;
@@ -27,33 +27,33 @@ public class FlameParticle extends Particle {
     }
 
     @Override
-    public void render(BufferBuilder var1, Entity var2, float var3, float var4, float var5, float var6, float var7, float var8) {
-        float var9 = (this.age + var3) / this.lifetime;
-        this.size = this.initialSize * (1.0F - var9 * var9 * 0.5F);
-        super.render(var1, var2, var3, var4, var5, var6, var7, var8);
+    public void render(BufferBuilder bufferBuilder, Entity entity, float f, float g, float h, float i, float j, float k) {
+        float l = (this.age + f) / this.lifetime;
+        this.size = this.initialSize * (1.0F - l * l * 0.5F);
+        super.render(bufferBuilder, entity, f, g, h, i, j, k);
     }
 
     @Override
-    public int getLightLevel(float var1) {
-        float var2 = (this.age + var1) / this.lifetime;
-        var2 = MathHelper.clamp(var2, 0.0F, 1.0F);
-        int var3 = super.getLightLevel(var1);
-        int var4 = var3 & 0xFF;
-        int var5 = var3 >> 16 & 0xFF;
-        var4 += (int)(var2 * 15.0F * 16.0F);
-        if (var4 > 240) {
-            var4 = 240;
+    public int getLightLevel(float f) {
+        float g = (this.age + f) / this.lifetime;
+        g = MathHelper.clamp(g, 0.0F, 1.0F);
+        int i = super.getLightLevel(f);
+        int j = i & 0xFF;
+        int k = i >> 16 & 0xFF;
+        j += (int)(g * 15.0F * 16.0F);
+        if (j > 240) {
+            j = 240;
         }
 
-        return var4 | var5 << 16;
+        return j | k << 16;
     }
 
     @Override
-    public float getBrightness(float var1) {
-        float var2 = (this.age + var1) / this.lifetime;
-        var2 = MathHelper.clamp(var2, 0.0F, 1.0F);
-        float var3 = super.getBrightness(var1);
-        return var3 * var2 + (1.0F - var2);
+    public float getBrightness(float f) {
+        float g = (this.age + f) / this.lifetime;
+        g = MathHelper.clamp(g, 0.0F, 1.0F);
+        float h = super.getBrightness(f);
+        return h * g + (1.0F - g);
     }
 
     @Override
@@ -72,6 +72,14 @@ public class FlameParticle extends Particle {
         if (this.onGround) {
             this.velocityX *= 0.7F;
             this.velocityZ *= 0.7F;
+        }
+    }
+
+    @Environment(EnvType.CLIENT)
+    public static class Factory implements ParticleFactory {
+        @Override
+        public Particle create(int i, World world, double d, double e, double f, double g, double h, double j, int... is) {
+            return new FlameParticle(world, d, e, f, g, h, j);
         }
     }
 }

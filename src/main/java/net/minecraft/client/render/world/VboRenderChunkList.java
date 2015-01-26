@@ -11,16 +11,16 @@ import org.lwjgl.opengl.GL11;
 @Environment(EnvType.CLIENT)
 public class VboRenderChunkList extends RenderChunkList {
     @Override
-    public void render(BlockLayer var1) {
+    public void render(BlockLayer blockLayer) {
         if (this.ready) {
-            for (RenderChunk var3 : this.chunks) {
-                VertexBuffer var4 = var3.getBuffer(var1.ordinal());
+            for (RenderChunk renderChunk : this.chunks) {
+                VertexBuffer vertexBuffer = renderChunk.getBuffer(blockLayer.ordinal());
                 GlStateManager.pushMatrix();
-                this.glTranslatefOrigin(var3);
-                var3.glMultMatrix();
-                var4.bind();
+                this.glTranslatefOrigin(renderChunk);
+                renderChunk.glMultMatrix();
+                vertexBuffer.bind();
                 this.m_6871525();
-                var4.draw(7);
+                vertexBuffer.draw(7);
                 GlStateManager.popMatrix();
             }
 

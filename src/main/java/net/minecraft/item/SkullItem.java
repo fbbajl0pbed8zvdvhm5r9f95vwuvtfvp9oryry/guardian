@@ -29,61 +29,61 @@ public class SkullItem extends Item {
     }
 
     @Override
-    public boolean useOn(ItemStack var1, PlayerEntity var2, World var3, BlockPos var4, Direction var5, float var6, float var7, float var8) {
-        if (var5 == Direction.DOWN) {
+    public boolean useOn(ItemStack itemStack, PlayerEntity playerEntity, World world, BlockPos blockPos, Direction direction, float f, float g, float h) {
+        if (direction == Direction.DOWN) {
             return false;
         }
 
-        BlockState var9 = var3.getBlockState(var4);
-        Block var10 = var9.getBlock();
-        boolean var11 = var10.canBeReplaced(var3, var4);
-        if (!var11) {
-            if (!var3.getBlockState(var4).getBlock().getMaterial().isSolid()) {
+        BlockState blockState = world.getBlockState(blockPos);
+        Block block = blockState.getBlock();
+        boolean bl = block.canBeReplaced(world, blockPos);
+        if (!bl) {
+            if (!world.getBlockState(blockPos).getBlock().getMaterial().isSolid()) {
                 return false;
             }
 
-            var4 = var4.offset(var5);
+            blockPos = blockPos.offset(direction);
         }
 
-        if (!var2.canUseItemOn(var4, var5, var1)) {
+        if (!playerEntity.canUseItemOn(blockPos, direction, itemStack)) {
             return false;
         }
 
-        if (!Blocks.SKULL.canBePlaced(var3, var4)) {
+        if (!Blocks.SKULL.canBePlaced(world, blockPos)) {
             return false;
         }
 
-        if (!var3.isClient) {
-            var3.setBlockState(var4, Blocks.SKULL.defaultState().set(SkullBlock.FACING, var5), 3);
-            int var12 = 0;
-            if (var5 == Direction.UP) {
-                var12 = MathHelper.floor(var2.yaw * 16.0F / 360.0F + 0.5) & 15;
+        if (!world.isClient) {
+            world.setBlockState(blockPos, Blocks.SKULL.defaultState().set(SkullBlock.FACING, direction), 3);
+            int i = 0;
+            if (direction == Direction.UP) {
+                i = MathHelper.floor(playerEntity.yaw * 16.0F / 360.0F + 0.5) & 15;
             }
 
-            BlockEntity var13 = var3.getBlockEntity(var4);
-            if (var13 instanceof SkullBlockEntity) {
-                SkullBlockEntity var14 = (SkullBlockEntity)var13;
-                if (var1.getMetadata() == 3) {
-                    GameProfile var15 = null;
-                    if (var1.hasNbt()) {
-                        NbtCompound var16 = var1.getNbt();
-                        if (var16.contains("SkullOwner", 10)) {
-                            var15 = NbtUtils.readProfile(var16.getCompound("SkullOwner"));
-                        } else if (var16.contains("SkullOwner", 8) && var16.getString("SkullOwner").length() > 0) {
-                            var15 = new GameProfile(null, var16.getString("SkullOwner"));
+            BlockEntity blockEntity = world.getBlockEntity(blockPos);
+            if (blockEntity instanceof SkullBlockEntity) {
+                SkullBlockEntity skullBlockEntity = (SkullBlockEntity)blockEntity;
+                if (itemStack.getMetadata() == 3) {
+                    GameProfile gameProfile = null;
+                    if (itemStack.hasNbt()) {
+                        NbtCompound nbtCompound = itemStack.getNbt();
+                        if (nbtCompound.contains("SkullOwner", 10)) {
+                            gameProfile = NbtUtils.readProfile(nbtCompound.getCompound("SkullOwner"));
+                        } else if (nbtCompound.contains("SkullOwner", 8) && nbtCompound.getString("SkullOwner").length() > 0) {
+                            gameProfile = new GameProfile(null, nbtCompound.getString("SkullOwner"));
                         }
                     }
 
-                    var14.setProfile(var15);
+                    skullBlockEntity.setProfile(gameProfile);
                 } else {
-                    var14.setSkullType(var1.getMetadata());
+                    skullBlockEntity.setSkullType(itemStack.getMetadata());
                 }
 
-                var14.setRotation(var12);
-                Blocks.SKULL.trySpawn(var3, var4, var14);
+                skullBlockEntity.setRotation(i);
+                Blocks.SKULL.trySpawn(world, blockPos, skullBlockEntity);
             }
 
-            var1.size--;
+            itemStack.size--;
         }
 
         return true;
@@ -91,52 +91,52 @@ public class SkullItem extends Item {
 
     @Environment(EnvType.CLIENT)
     @Override
-    public void addToCreativeMenu(Item var1, CreativeModeTab var2, List var3) {
-        for (int var4 = 0; var4 < SKULL_TYPES.length; var4++) {
-            var3.add(new ItemStack(var1, 1, var4));
+    public void addToCreativeMenu(Item item, CreativeModeTab creativeModeTab, List<ItemStack> list) {
+        for (int i = 0; i < SKULL_TYPES.length; i++) {
+            list.add(new ItemStack(item, 1, i));
         }
     }
 
     @Override
-    public int getBlockMetadata(int var1) {
-        return var1;
+    public int getBlockMetadata(int i) {
+        return i;
     }
 
     @Override
-    public String getTranslationKey(ItemStack var1) {
-        int var2 = var1.getMetadata();
-        if (var2 < 0 || var2 >= SKULL_TYPES.length) {
-            var2 = 0;
+    public String getTranslationKey(ItemStack itemStack) {
+        int i = itemStack.getMetadata();
+        if (i < 0 || i >= SKULL_TYPES.length) {
+            i = 0;
         }
 
-        return super.getTranslationKey() + "." + SKULL_TYPES[var2];
+        return super.getTranslationKey() + "." + SKULL_TYPES[i];
     }
 
     @Override
-    public String getName(ItemStack var1) {
-        if (var1.getMetadata() == 3 && var1.hasNbt()) {
-            if (var1.getNbt().contains("SkullOwner", 8)) {
-                return I18n.translate("item.skull.player.name", var1.getNbt().getString("SkullOwner"));
+    public String getName(ItemStack itemStack) {
+        if (itemStack.getMetadata() == 3 && itemStack.hasNbt()) {
+            if (itemStack.getNbt().contains("SkullOwner", 8)) {
+                return I18n.translate("item.skull.player.name", itemStack.getNbt().getString("SkullOwner"));
             }
 
-            if (var1.getNbt().contains("SkullOwner", 10)) {
-                NbtCompound var2 = var1.getNbt().getCompound("SkullOwner");
-                if (var2.contains("Name", 8)) {
-                    return I18n.translate("item.skull.player.name", var2.getString("Name"));
+            if (itemStack.getNbt().contains("SkullOwner", 10)) {
+                NbtCompound nbtCompound = itemStack.getNbt().getCompound("SkullOwner");
+                if (nbtCompound.contains("Name", 8)) {
+                    return I18n.translate("item.skull.player.name", nbtCompound.getString("Name"));
                 }
             }
         }
 
-        return super.getName(var1);
+        return super.getName(itemStack);
     }
 
     @Override
-    public boolean validateNbt(NbtCompound var1) {
-        super.validateNbt(var1);
-        if (var1.contains("SkullOwner", 8) && var1.getString("SkullOwner").length() > 0) {
-            GameProfile var2 = new GameProfile(null, var1.getString("SkullOwner"));
-            var2 = SkullBlockEntity.updateProfile(var2);
-            var1.put("SkullOwner", NbtUtils.writeProfile(new NbtCompound(), var2));
+    public boolean validateNbt(NbtCompound nbtCompound) {
+        super.validateNbt(nbtCompound);
+        if (nbtCompound.contains("SkullOwner", 8) && nbtCompound.getString("SkullOwner").length() > 0) {
+            GameProfile gameProfile = new GameProfile(null, nbtCompound.getString("SkullOwner"));
+            gameProfile = SkullBlockEntity.updateProfile(gameProfile);
+            nbtCompound.put("SkullOwner", NbtUtils.writeProfile(new NbtCompound(), gameProfile));
             return true;
         } else {
             return false;

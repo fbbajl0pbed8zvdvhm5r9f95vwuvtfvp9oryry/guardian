@@ -6,17 +6,17 @@ import net.minecraft.entity.living.LivingEntity;
 
 @Environment(EnvType.CLIENT)
 public class PlayerCombatMetadata extends StreamMetadata {
-    public PlayerCombatMetadata(LivingEntity var1, LivingEntity var2) {
+    public PlayerCombatMetadata(LivingEntity livingEntity, LivingEntity livingEntity2) {
         super("player_combat");
-        this.put("player", var1.getName());
-        if (var2 != null) {
-            this.put("primary_opponent", var2.getName());
+        this.put("player", livingEntity.getName());
+        if (livingEntity2 != null) {
+            this.put("primary_opponent", livingEntity2.getName());
         }
 
-        if (var2 != null) {
-            this.setDescription("Combat between " + var1.getName() + " and " + var2.getName());
+        if (livingEntity2 != null) {
+            this.setDescription("Combat between " + livingEntity.getName() + " and " + livingEntity2.getName());
         } else {
-            this.setDescription("Combat between " + var1.getName() + " and others");
+            this.setDescription("Combat between " + livingEntity.getName() + " and others");
         }
     }
 }

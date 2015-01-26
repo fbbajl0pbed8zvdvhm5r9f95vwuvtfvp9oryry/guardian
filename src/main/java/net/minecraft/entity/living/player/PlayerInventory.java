@@ -1,5 +1,6 @@
 package net.minecraft.entity.living.player;
 
+import java.util.concurrent.Callable;
 import net.fabricmc.api.EnvType;
 import net.fabricmc.api.Environment;
 import net.minecraft.block.Block;
@@ -25,8 +26,8 @@ public class PlayerInventory implements Inventory {
     private ItemStack cursorItem;
     public boolean dirty;
 
-    public PlayerInventory(PlayerEntity var1) {
-        this.player = var1;
+    public PlayerInventory(PlayerEntity playerEntity) {
+        this.player = playerEntity;
     }
 
     public ItemStack getSelectedItem() {
@@ -37,10 +38,10 @@ public class PlayerInventory implements Inventory {
         return 9;
     }
 
-    private int getSlot(Item var1) {
-        for (int var2 = 0; var2 < this.items.length; var2++) {
-            if (this.items[var2] != null && this.items[var2].getItem() == var1) {
-                return var2;
+    private int getSlot(Item item) {
+        for (int i = 0; i < this.items.length; i++) {
+            if (this.items[i] != null && this.items[i].getItem() == item) {
+                return i;
             }
         }
 
@@ -48,26 +49,26 @@ public class PlayerInventory implements Inventory {
     }
 
     @Environment(EnvType.CLIENT)
-    private int getSlot(Item var1, int var2) {
-        for (int var3 = 0; var3 < this.items.length; var3++) {
-            if (this.items[var3] != null && this.items[var3].getItem() == var1 && this.items[var3].getMetadata() == var2) {
-                return var3;
+    private int getSlot(Item item, int i) {
+        for (int j = 0; j < this.items.length; j++) {
+            if (this.items[j] != null && this.items[j].getItem() == item && this.items[j].getMetadata() == i) {
+                return j;
             }
         }
 
         return -1;
     }
 
-    private int getSlotWithSpace(ItemStack var1) {
-        for (int var2 = 0; var2 < this.items.length; var2++) {
-            if (this.items[var2] != null
-                && this.items[var2].getItem() == var1.getItem()
-                && this.items[var2].isStackable()
-                && this.items[var2].size < this.items[var2].getMaxSize()
-                && this.items[var2].size < this.getMaxStackSize()
-                && (!this.items[var2].hasCustomData() || this.items[var2].getMetadata() == var1.getMetadata())
-                && ItemStack.matchesNbt(this.items[var2], var1)) {
-                return var2;
+    private int getSlotWithSpace(ItemStack itemStack) {
+        for (int i = 0; i < this.items.length; i++) {
+            if (this.items[i] != null
+                && this.items[i].getItem() == itemStack.getItem()
+                && this.items[i].isStackable()
+                && this.items[i].size < this.items[i].getMaxSize()
+                && this.items[i].size < this.getMaxStackSize()
+                && (!this.items[i].hasCustomData() || this.items[i].getMetadata() == itemStack.getMetadata())
+                && ItemStack.matchesNbt(this.items[i], itemStack)) {
+                return i;
             }
         }
 
@@ -75,9 +76,9 @@ public class PlayerInventory implements Inventory {
     }
 
     public int getEmptySlot() {
-        for (int var1 = 0; var1 < this.items.length; var1++) {
-            if (this.items[var1] == null) {
-                return var1;
+        for (int i = 0; i < this.items.length; i++) {
+            if (this.items[i] == null) {
+                return i;
             }
         }
 
@@ -85,43 +86,43 @@ public class PlayerInventory implements Inventory {
     }
 
     @Environment(EnvType.CLIENT)
-    public void selectSlot(Item var1, int var2, boolean var3, boolean var4) {
-        ItemStack var5 = this.getSelectedItem();
-        int var6 = var3 ? this.getSlot(var1, var2) : this.getSlot(var1);
-        if (var6 >= 0 && var6 < 9) {
-            this.selectedSlot = var6;
-        } else if (var4 && var1 != null) {
-            int var7 = this.getEmptySlot();
-            if (var7 >= 0 && var7 < 9) {
-                this.selectedSlot = var7;
+    public void selectSlot(Item item, int i, boolean bl, boolean bl2) {
+        ItemStack itemStack = this.getSelectedItem();
+        int j = bl ? this.getSlot(item, i) : this.getSlot(item);
+        if (j >= 0 && j < 9) {
+            this.selectedSlot = j;
+        } else if (bl2 && item != null) {
+            int k = this.getEmptySlot();
+            if (k >= 0 && k < 9) {
+                this.selectedSlot = k;
             }
 
-            if (var5 == null || !var5.isEnchantable() || this.getSlot(var5.getItem(), var5.getDamage()) != this.selectedSlot) {
-                int var8 = this.getSlot(var1, var2);
-                int var9;
-                if (var8 >= 0) {
-                    var9 = this.items[var8].size;
-                    this.items[var8] = this.items[this.selectedSlot];
+            if (itemStack == null || !itemStack.isEnchantable() || this.getSlot(itemStack.getItem(), itemStack.getDamage()) != this.selectedSlot) {
+                int l = this.getSlot(item, i);
+                int m;
+                if (l >= 0) {
+                    m = this.items[l].size;
+                    this.items[l] = this.items[this.selectedSlot];
                 } else {
-                    var9 = 1;
+                    m = 1;
                 }
 
-                this.items[this.selectedSlot] = new ItemStack(var1, var9, var2);
+                this.items[this.selectedSlot] = new ItemStack(item, m, i);
             }
         }
     }
 
     @Environment(EnvType.CLIENT)
-    public void scrollInHotbar(int var1) {
-        if (var1 > 0) {
-            var1 = 1;
+    public void scrollInHotbar(int i) {
+        if (i > 0) {
+            i = 1;
         }
 
-        if (var1 < 0) {
-            var1 = -1;
+        if (i < 0) {
+            i = -1;
         }
 
-        this.selectedSlot -= var1;
+        this.selectedSlot -= i;
 
         while (this.selectedSlot < 0) {
             this.selectedSlot += 9;
@@ -132,182 +133,186 @@ public class PlayerInventory implements Inventory {
         }
     }
 
-    public int removeAll(Item var1, int var2, int var3, NbtCompound var4) {
-        int var5 = 0;
+    public int removeAll(Item item, int i, int j, NbtCompound nbtCompound) {
+        int k = 0;
 
-        for (int var6 = 0; var6 < this.items.length; var6++) {
-            ItemStack var7 = this.items[var6];
-            if (var7 != null
-                && (var1 == null || var7.getItem() == var1)
-                && (var2 <= -1 || var7.getMetadata() == var2)
-                && (var4 == null || NbtUtils.matches(var4, var7.getNbt(), true))) {
-                int var8 = var3 <= 0 ? var7.size : Math.min(var3 - var5, var7.size);
-                var5 += var8;
-                if (var3 != 0) {
-                    this.items[var6].size -= var8;
-                    if (this.items[var6].size == 0) {
-                        this.items[var6] = null;
+        for (int l = 0; l < this.items.length; l++) {
+            ItemStack itemStack = this.items[l];
+            if (itemStack != null
+                && (item == null || itemStack.getItem() == item)
+                && (i <= -1 || itemStack.getMetadata() == i)
+                && (nbtCompound == null || NbtUtils.matches(nbtCompound, itemStack.getNbt(), true))) {
+                int m = j <= 0 ? itemStack.size : Math.min(j - k, itemStack.size);
+                k += m;
+                if (j != 0) {
+                    this.items[l].size -= m;
+                    if (this.items[l].size == 0) {
+                        this.items[l] = null;
                     }
 
-                    if (var3 > 0 && var5 >= var3) {
-                        return var5;
+                    if (j > 0 && k >= j) {
+                        return k;
                     }
                 }
             }
         }
 
-        for (int var9 = 0; var9 < this.armor.length; var9++) {
-            ItemStack var11 = this.armor[var9];
-            if (var11 != null
-                && (var1 == null || var11.getItem() == var1)
-                && (var2 <= -1 || var11.getMetadata() == var2)
-                && (var4 == null || NbtUtils.matches(var4, var11.getNbt(), false))) {
-                int var12 = var3 <= 0 ? var11.size : Math.min(var3 - var5, var11.size);
-                var5 += var12;
-                if (var3 != 0) {
-                    this.armor[var9].size -= var12;
-                    if (this.armor[var9].size == 0) {
-                        this.armor[var9] = null;
+        for (int n = 0; n < this.armor.length; n++) {
+            ItemStack itemStack2 = this.armor[n];
+            if (itemStack2 != null
+                && (item == null || itemStack2.getItem() == item)
+                && (i <= -1 || itemStack2.getMetadata() == i)
+                && (nbtCompound == null || NbtUtils.matches(nbtCompound, itemStack2.getNbt(), false))) {
+                int o = j <= 0 ? itemStack2.size : Math.min(j - k, itemStack2.size);
+                k += o;
+                if (j != 0) {
+                    this.armor[n].size -= o;
+                    if (this.armor[n].size == 0) {
+                        this.armor[n] = null;
                     }
 
-                    if (var3 > 0 && var5 >= var3) {
-                        return var5;
+                    if (j > 0 && k >= j) {
+                        return k;
                     }
                 }
             }
         }
 
         if (this.cursorItem != null) {
-            if (var1 != null && this.cursorItem.getItem() != var1) {
-                return var5;
+            if (item != null && this.cursorItem.getItem() != item) {
+                return k;
             }
 
-            if (var2 > -1 && this.cursorItem.getMetadata() != var2) {
-                return var5;
+            if (i > -1 && this.cursorItem.getMetadata() != i) {
+                return k;
             }
 
-            if (var4 != null && !NbtUtils.matches(var4, this.cursorItem.getNbt(), false)) {
-                return var5;
+            if (nbtCompound != null && !NbtUtils.matches(nbtCompound, this.cursorItem.getNbt(), false)) {
+                return k;
             }
 
-            int var10 = var3 <= 0 ? this.cursorItem.size : Math.min(var3 - var5, this.cursorItem.size);
-            var5 += var10;
-            if (var3 != 0) {
-                this.cursorItem.size -= var10;
+            int p = j <= 0 ? this.cursorItem.size : Math.min(j - k, this.cursorItem.size);
+            k += p;
+            if (j != 0) {
+                this.cursorItem.size -= p;
                 if (this.cursorItem.size == 0) {
                     this.cursorItem = null;
                 }
 
-                if (var3 > 0 && var5 >= var3) {
-                    return var5;
+                if (j > 0 && k >= j) {
+                    return k;
                 }
             }
         }
 
-        return var5;
+        return k;
     }
 
-    private int addItemStack(ItemStack var1) {
-        Item var2 = var1.getItem();
-        int var3 = var1.size;
-        int var4 = this.getSlotWithSpace(var1);
-        if (var4 < 0) {
-            var4 = this.getEmptySlot();
+    private int addItemStack(ItemStack itemStack) {
+        Item item = itemStack.getItem();
+        int i = itemStack.size;
+        int j = this.getSlotWithSpace(itemStack);
+        if (j < 0) {
+            j = this.getEmptySlot();
         }
 
-        if (var4 < 0) {
-            return var3;
+        if (j < 0) {
+            return i;
         }
 
-        if (this.items[var4] == null) {
-            this.items[var4] = new ItemStack(var2, 0, var1.getMetadata());
-            if (var1.hasNbt()) {
-                this.items[var4].setNbt((NbtCompound)var1.getNbt().copy());
+        if (this.items[j] == null) {
+            this.items[j] = new ItemStack(item, 0, itemStack.getMetadata());
+            if (itemStack.hasNbt()) {
+                this.items[j].setNbt((NbtCompound)itemStack.getNbt().copy());
             }
         }
 
-        int var5 = var3;
-        if (var5 > this.items[var4].getMaxSize() - this.items[var4].size) {
-            var5 = this.items[var4].getMaxSize() - this.items[var4].size;
+        int k = i;
+        if (k > this.items[j].getMaxSize() - this.items[j].size) {
+            k = this.items[j].getMaxSize() - this.items[j].size;
         }
 
-        if (var5 > this.getMaxStackSize() - this.items[var4].size) {
-            var5 = this.getMaxStackSize() - this.items[var4].size;
+        if (k > this.getMaxStackSize() - this.items[j].size) {
+            k = this.getMaxStackSize() - this.items[j].size;
         }
 
-        if (var5 == 0) {
-            return var3;
+        if (k == 0) {
+            return i;
         }
 
-        var3 -= var5;
-        this.items[var4].size += var5;
-        this.items[var4].popAnimationTime = 5;
-        return var3;
+        i -= k;
+        this.items[j].size += k;
+        this.items[j].popAnimationTime = 5;
+        return i;
     }
 
     public void tick() {
-        for (int var1 = 0; var1 < this.items.length; var1++) {
-            if (this.items[var1] != null) {
-                this.items[var1].tick(this.player.world, this.player, var1, this.selectedSlot == var1);
+        for (int i = 0; i < this.items.length; i++) {
+            if (this.items[i] != null) {
+                this.items[i].tick(this.player.world, this.player, i, this.selectedSlot == i);
             }
         }
     }
 
-    public boolean removeOne(Item var1) {
-        int var2 = this.getSlot(var1);
-        if (var2 < 0) {
+    public boolean removeOne(Item item) {
+        int i = this.getSlot(item);
+        if (i < 0) {
             return false;
         }
 
-        if (--this.items[var2].size <= 0) {
-            this.items[var2] = null;
+        if (--this.items[i].size <= 0) {
+            this.items[i] = null;
         }
 
         return true;
     }
 
-    public boolean contains(Item var1) {
-        int var2 = this.getSlot(var1);
-        return var2 >= 0;
+    public boolean contains(Item item) {
+        int i = this.getSlot(item);
+        return i >= 0;
     }
 
-    public boolean addItem(ItemStack var1) {
-        if (var1 != null && var1.size != 0 && var1.getItem() != null) {
+    public boolean addItem(final ItemStack itemStack) {
+        if (itemStack != null && itemStack.size != 0 && itemStack.getItem() != null) {
             try {
-                if (var1.isDamaged()) {
-                    int var6 = this.getEmptySlot();
-                    if (var6 >= 0) {
-                        this.items[var6] = ItemStack.copyOf(var1);
-                        this.items[var6].popAnimationTime = 5;
-                        var1.size = 0;
+                if (itemStack.isDamaged()) {
+                    int j = this.getEmptySlot();
+                    if (j >= 0) {
+                        this.items[j] = ItemStack.copyOf(itemStack);
+                        this.items[j].popAnimationTime = 5;
+                        itemStack.size = 0;
                         return true;
                     } else if (this.player.abilities.creativeMode) {
-                        var1.size = 0;
+                        itemStack.size = 0;
                         return true;
                     } else {
                         return false;
                     }
                 } else {
-                    int var2;
+                    int i;
                     do {
-                        var2 = var1.size;
-                        var1.size = this.addItemStack(var1);
-                    } while (var1.size > 0 && var1.size < var2);
+                        i = itemStack.size;
+                        itemStack.size = this.addItemStack(itemStack);
+                    } while (itemStack.size > 0 && itemStack.size < i);
 
-                    if (var1.size == var2 && this.player.abilities.creativeMode) {
-                        var1.size = 0;
+                    if (itemStack.size == i && this.player.abilities.creativeMode) {
+                        itemStack.size = 0;
                         return true;
                     } else {
-                        return var1.size < var2;
+                        return itemStack.size < i;
                     }
                 }
-            } catch (Throwable var5) {
-                CrashReport var3 = CrashReport.of(var5, "Adding item to inventory");
-                CrashReportCategory var4 = var3.addCategory("Item being added");
-                var4.add("Item ID", Item.getId(var1.getItem()));
-                var4.add("Item data", var1.getMetadata());
-                var4.add("Item name", new PlayerInventory__1711861(this, var1));
-                throw new CrashException(var3);
+            } catch (Throwable throwable) {
+                CrashReport crashReport = CrashReport.of(throwable, "Adding item to inventory");
+                CrashReportCategory crashReportCategory = crashReport.addCategory("Item being added");
+                crashReportCategory.add("Item ID", Item.getId(itemStack.getItem()));
+                crashReportCategory.add("Item data", itemStack.getMetadata());
+                crashReportCategory.add("Item name", new Callable<String>() {
+                    public String call() throws Exception {
+                        return itemStack.getHoverName();
+                    }
+                });
+                throw new CrashException(crashReport);
             }
         } else {
             return false;
@@ -315,105 +320,105 @@ public class PlayerInventory implements Inventory {
     }
 
     @Override
-    public ItemStack removeItem(int var1, int var2) {
-        ItemStack[] var3 = this.items;
-        if (var1 >= this.items.length) {
-            var3 = this.armor;
-            var1 -= this.items.length;
+    public ItemStack removeItem(int i, int j) {
+        ItemStack[] itemStacks = this.items;
+        if (i >= this.items.length) {
+            itemStacks = this.armor;
+            i -= this.items.length;
         }
 
-        if (var3[var1] != null) {
-            if (var3[var1].size <= var2) {
-                ItemStack var5 = var3[var1];
-                var3[var1] = null;
-                return var5;
+        if (itemStacks[i] != null) {
+            if (itemStacks[i].size <= j) {
+                ItemStack itemStack = itemStacks[i];
+                itemStacks[i] = null;
+                return itemStack;
             }
 
-            ItemStack var4 = var3[var1].split(var2);
-            if (var3[var1].size == 0) {
-                var3[var1] = null;
+            ItemStack itemStack2 = itemStacks[i].split(j);
+            if (itemStacks[i].size == 0) {
+                itemStacks[i] = null;
             }
 
-            return var4;
+            return itemStack2;
         } else {
             return null;
         }
     }
 
     @Override
-    public ItemStack removeItemQuietly(int var1) {
-        ItemStack[] var2 = this.items;
-        if (var1 >= this.items.length) {
-            var2 = this.armor;
-            var1 -= this.items.length;
+    public ItemStack removeItemQuietly(int i) {
+        ItemStack[] itemStacks = this.items;
+        if (i >= this.items.length) {
+            itemStacks = this.armor;
+            i -= this.items.length;
         }
 
-        if (var2[var1] != null) {
-            ItemStack var3 = var2[var1];
-            var2[var1] = null;
-            return var3;
+        if (itemStacks[i] != null) {
+            ItemStack itemStack = itemStacks[i];
+            itemStacks[i] = null;
+            return itemStack;
         } else {
             return null;
         }
     }
 
     @Override
-    public void setItem(int var1, ItemStack var2) {
-        ItemStack[] var3 = this.items;
-        if (var1 >= var3.length) {
-            var1 -= var3.length;
-            var3 = this.armor;
+    public void setItem(int i, ItemStack itemStack) {
+        ItemStack[] itemStacks = this.items;
+        if (i >= itemStacks.length) {
+            i -= itemStacks.length;
+            itemStacks = this.armor;
         }
 
-        var3[var1] = var2;
+        itemStacks[i] = itemStack;
     }
 
-    public float getMiningSpeed(Block var1) {
-        float var2 = 1.0F;
+    public float getMiningSpeed(Block block) {
+        float f = 1.0F;
         if (this.items[this.selectedSlot] != null) {
-            var2 *= this.items[this.selectedSlot].getMiningSpeed(var1);
+            f *= this.items[this.selectedSlot].getMiningSpeed(block);
         }
 
-        return var2;
+        return f;
     }
 
-    public NbtList writeNbt(NbtList var1) {
-        for (int var2 = 0; var2 < this.items.length; var2++) {
-            if (this.items[var2] != null) {
-                NbtCompound var3 = new NbtCompound();
-                var3.putByte("Slot", (byte)var2);
-                this.items[var2].writeNbt(var3);
-                var1.addElement(var3);
+    public NbtList writeNbt(NbtList nbtList) {
+        for (int i = 0; i < this.items.length; i++) {
+            if (this.items[i] != null) {
+                NbtCompound nbtCompound = new NbtCompound();
+                nbtCompound.putByte("Slot", (byte)i);
+                this.items[i].writeNbt(nbtCompound);
+                nbtList.addElement(nbtCompound);
             }
         }
 
-        for (int var4 = 0; var4 < this.armor.length; var4++) {
-            if (this.armor[var4] != null) {
-                NbtCompound var5 = new NbtCompound();
-                var5.putByte("Slot", (byte)(var4 + 100));
-                this.armor[var4].writeNbt(var5);
-                var1.addElement(var5);
+        for (int j = 0; j < this.armor.length; j++) {
+            if (this.armor[j] != null) {
+                NbtCompound nbtCompound2 = new NbtCompound();
+                nbtCompound2.putByte("Slot", (byte)(j + 100));
+                this.armor[j].writeNbt(nbtCompound2);
+                nbtList.addElement(nbtCompound2);
             }
         }
 
-        return var1;
+        return nbtList;
     }
 
-    public void readNbt(NbtList var1) {
+    public void readNbt(NbtList nbtList) {
         this.items = new ItemStack[36];
         this.armor = new ItemStack[4];
 
-        for (int var2 = 0; var2 < var1.size(); var2++) {
-            NbtCompound var3 = var1.getCompound(var2);
-            int var4 = var3.getByte("Slot") & 255;
-            ItemStack var5 = ItemStack.fromNbt(var3);
-            if (var5 != null) {
-                if (var4 >= 0 && var4 < this.items.length) {
-                    this.items[var4] = var5;
+        for (int i = 0; i < nbtList.size(); i++) {
+            NbtCompound nbtCompound = nbtList.getCompound(i);
+            int j = nbtCompound.getByte("Slot") & 255;
+            ItemStack itemStack = ItemStack.fromNbt(nbtCompound);
+            if (itemStack != null) {
+                if (j >= 0 && j < this.items.length) {
+                    this.items[j] = itemStack;
                 }
 
-                if (var4 >= 100 && var4 < this.armor.length + 100) {
-                    this.armor[var4 - 100] = var5;
+                if (j >= 100 && j < this.armor.length + 100) {
+                    this.armor[j - 100] = itemStack;
                 }
             }
         }
@@ -425,14 +430,14 @@ public class PlayerInventory implements Inventory {
     }
 
     @Override
-    public ItemStack getItem(int var1) {
-        ItemStack[] var2 = this.items;
-        if (var1 >= var2.length) {
-            var1 -= var2.length;
-            var2 = this.armor;
+    public ItemStack getItem(int i) {
+        ItemStack[] itemStacks = this.items;
+        if (i >= itemStacks.length) {
+            i -= itemStacks.length;
+            itemStacks = this.armor;
         }
 
-        return var2[var1];
+        return itemStacks[i];
     }
 
     @Override
@@ -455,60 +460,60 @@ public class PlayerInventory implements Inventory {
         return 64;
     }
 
-    public boolean canMineBlock(Block var1) {
-        if (var1.getMaterial().isToolNotRequired()) {
+    public boolean canMineBlock(Block block) {
+        if (block.getMaterial().isToolNotRequired()) {
             return true;
         }
 
-        ItemStack var2 = this.getItem(this.selectedSlot);
-        return var2 != null ? var2.canMineBlock(var1) : false;
+        ItemStack itemStack = this.getItem(this.selectedSlot);
+        return itemStack != null ? itemStack.canMineBlock(block) : false;
     }
 
-    public ItemStack getArmor(int var1) {
-        return this.armor[var1];
+    public ItemStack getArmor(int i) {
+        return this.armor[i];
     }
 
     public int getArmorProtection() {
-        int var1 = 0;
+        int i = 0;
 
-        for (int var2 = 0; var2 < this.armor.length; var2++) {
-            if (this.armor[var2] != null && this.armor[var2].getItem() instanceof ArmorItem) {
-                int var3 = ((ArmorItem)this.armor[var2].getItem()).protection;
-                var1 += var3;
+        for (int j = 0; j < this.armor.length; j++) {
+            if (this.armor[j] != null && this.armor[j].getItem() instanceof ArmorItem) {
+                int k = ((ArmorItem)this.armor[j].getItem()).protection;
+                i += k;
             }
         }
 
-        return var1;
+        return i;
     }
 
-    public void damageArmor(float var1) {
-        var1 /= 4.0F;
-        if (var1 < 1.0F) {
-            var1 = 1.0F;
+    public void damageArmor(float f) {
+        f /= 4.0F;
+        if (f < 1.0F) {
+            f = 1.0F;
         }
 
-        for (int var2 = 0; var2 < this.armor.length; var2++) {
-            if (this.armor[var2] != null && this.armor[var2].getItem() instanceof ArmorItem) {
-                this.armor[var2].takeDamageAndBreak((int)var1, this.player);
-                if (this.armor[var2].size == 0) {
-                    this.armor[var2] = null;
+        for (int i = 0; i < this.armor.length; i++) {
+            if (this.armor[i] != null && this.armor[i].getItem() instanceof ArmorItem) {
+                this.armor[i].takeDamageAndBreak((int)f, this.player);
+                if (this.armor[i].size == 0) {
+                    this.armor[i] = null;
                 }
             }
         }
     }
 
     public void dropAll() {
-        for (int var1 = 0; var1 < this.items.length; var1++) {
-            if (this.items[var1] != null) {
-                this.player.dropItem(this.items[var1], true, false);
-                this.items[var1] = null;
+        for (int i = 0; i < this.items.length; i++) {
+            if (this.items[i] != null) {
+                this.player.dropItem(this.items[i], true, false);
+                this.items[i] = null;
             }
         }
 
-        for (int var2 = 0; var2 < this.armor.length; var2++) {
-            if (this.armor[var2] != null) {
-                this.player.dropItem(this.armor[var2], true, false);
-                this.armor[var2] = null;
+        for (int j = 0; j < this.armor.length; j++) {
+            if (this.armor[j] != null) {
+                this.player.dropItem(this.armor[j], true, false);
+                this.armor[j] = null;
             }
         }
     }
@@ -518,8 +523,8 @@ public class PlayerInventory implements Inventory {
         this.dirty = true;
     }
 
-    public void setCursorItem(ItemStack var1) {
-        this.cursorItem = var1;
+    public void setCursorItem(ItemStack itemStack) {
+        this.cursorItem = itemStack;
     }
 
     public ItemStack getCursorItem() {
@@ -527,19 +532,19 @@ public class PlayerInventory implements Inventory {
     }
 
     @Override
-    public boolean isValid(PlayerEntity var1) {
-        return this.player.removed ? false : !(var1.squaredDistanceTo(this.player) > 64.0);
+    public boolean isValid(PlayerEntity playerEntity) {
+        return this.player.removed ? false : !(playerEntity.squaredDistanceTo(this.player) > 64.0);
     }
 
-    public boolean contains(ItemStack var1) {
-        for (int var2 = 0; var2 < this.armor.length; var2++) {
-            if (this.armor[var2] != null && this.armor[var2].matchesItem(var1)) {
+    public boolean contains(ItemStack itemStack) {
+        for (int i = 0; i < this.armor.length; i++) {
+            if (this.armor[i] != null && this.armor[i].matchesItem(itemStack)) {
                 return true;
             }
         }
 
-        for (int var3 = 0; var3 < this.items.length; var3++) {
-            if (this.items[var3] != null && this.items[var3].matchesItem(var1)) {
+        for (int j = 0; j < this.items.length; j++) {
+            if (this.items[j] != null && this.items[j].matchesItem(itemStack)) {
                 return true;
             }
         }
@@ -548,37 +553,37 @@ public class PlayerInventory implements Inventory {
     }
 
     @Override
-    public void onOpen(PlayerEntity var1) {
+    public void onOpen(PlayerEntity playerEntity) {
     }
 
     @Override
-    public void onClose(PlayerEntity var1) {
+    public void onClose(PlayerEntity playerEntity) {
     }
 
     @Override
-    public boolean isItemAllowed(int var1, ItemStack var2) {
+    public boolean isItemAllowed(int i, ItemStack itemStack) {
         return true;
     }
 
-    public void copy(PlayerInventory var1) {
-        for (int var2 = 0; var2 < this.items.length; var2++) {
-            this.items[var2] = ItemStack.copyOf(var1.items[var2]);
+    public void copy(PlayerInventory playerInventory) {
+        for (int i = 0; i < this.items.length; i++) {
+            this.items[i] = ItemStack.copyOf(playerInventory.items[i]);
         }
 
-        for (int var3 = 0; var3 < this.armor.length; var3++) {
-            this.armor[var3] = ItemStack.copyOf(var1.armor[var3]);
+        for (int j = 0; j < this.armor.length; j++) {
+            this.armor[j] = ItemStack.copyOf(playerInventory.armor[j]);
         }
 
-        this.selectedSlot = var1.selectedSlot;
+        this.selectedSlot = playerInventory.selectedSlot;
     }
 
     @Override
-    public int getData(int var1) {
+    public int getData(int i) {
         return 0;
     }
 
     @Override
-    public void setData(int var1, int var2) {
+    public void setData(int i, int j) {
     }
 
     @Override
@@ -588,12 +593,12 @@ public class PlayerInventory implements Inventory {
 
     @Override
     public void clear() {
-        for (int var1 = 0; var1 < this.items.length; var1++) {
-            this.items[var1] = null;
+        for (int i = 0; i < this.items.length; i++) {
+            this.items[i] = null;
         }
 
-        for (int var2 = 0; var2 < this.armor.length; var2++) {
-            this.armor[var2] = null;
+        for (int j = 0; j < this.armor.length; j++) {
+            this.armor[j] = null;
         }
     }
 }

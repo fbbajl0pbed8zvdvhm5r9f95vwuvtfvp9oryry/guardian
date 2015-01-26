@@ -1,47 +1,74 @@
 package net.minecraft.client.resource.model;
 
+import com.google.common.collect.Lists;
 import com.google.common.collect.Maps;
-import java.util.LinkedHashMap;
+import java.util.Collections;
 import java.util.List;
+import java.util.Map;
 import net.fabricmc.api.EnvType;
 import net.fabricmc.api.Environment;
 import net.minecraft.block.Block;
 import net.minecraft.block.state.BlockState;
 import net.minecraft.block.state.property.Property;
 import net.minecraft.client.resource.ModelIdentifier;
-import net.minecraft.resource.Identifier;
 
 @Environment(EnvType.CLIENT)
 public class VariantBlockModelProvider extends AbstractBlockModelProvider {
-    private final Property property;
+    private final Property<?> property;
     private final String variant;
-    private final List unusedProperties;
+    private final List<Property<?>> unusedProperties;
 
-    private VariantBlockModelProvider(Property var1, String var2, List var3) {
-        this.property = var1;
-        this.variant = var2;
-        this.unusedProperties = var3;
+    private VariantBlockModelProvider(Property<?> property, String string, List<Property<?>> list) {
+        this.property = property;
+        this.variant = string;
+        this.unusedProperties = list;
     }
 
     @Override
-    protected ModelIdentifier provide(BlockState var1) {
-        LinkedHashMap var2 = Maps.newLinkedHashMap(var1.values());
-        String var3;
+    protected ModelIdentifier provide(BlockState blockState) {
+        Map<Property, Comparable> map = Maps.newLinkedHashMap(blockState.values());
+        String string;
         if (this.property == null) {
-            var3 = ((Identifier)Block.REGISTRY.getKey(var1.getBlock())).toString();
+            string = Block.REGISTRY.getKey(blockState.getBlock()).toString();
         } else {
-            var3 = this.property.getName((Comparable)var2.remove(this.property));
+            string = ((Property<Comparable>)this.property).getName(map.remove(this.property));
         }
 
         if (this.variant != null) {
-            var3 = var3 + this.variant;
+            string = string + this.variant;
         }
 
-        for (Property var5 : this.unusedProperties) {
-            var2.remove(var5);
+        for (Property<?> property : this.unusedProperties) {
+            map.remove(property);
         }
 
-        return new ModelIdentifier(var3, this.propertiesAsString(var2));
+        return new ModelIdentifier(string, this.propertiesAsString(map));
+    }
+
+    @Environment(EnvType.CLIENT)
+    public static class Builder {
+        private Property<?> property;
+        private String variant;
+        private final List<Property<?>> unusedProperties = Lists.newArrayList();
+
+        public VariantBlockModelProvider.Builder setProperty(Property<?> property) {
+            this.property = property;
+            return this;
+        }
+
+        public VariantBlockModelProvider.Builder setVariant(String string) {
+            this.variant = string;
+            return this;
+        }
+
+        public VariantBlockModelProvider.Builder setUnusedProperties(Property<?>... propertys) {
+            Collections.addAll(this.unusedProperties, propertys);
+            return this;
+        }
+
+        public VariantBlockModelProvider build() {
+            return new VariantBlockModelProvider(this.property, this.variant, this.unusedProperties);
+        }
     }
 }
 

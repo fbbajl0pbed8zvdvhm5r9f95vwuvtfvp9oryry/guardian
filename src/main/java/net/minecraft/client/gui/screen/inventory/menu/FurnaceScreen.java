@@ -15,48 +15,48 @@ public class FurnaceScreen extends InventoryMenuScreen {
     private final PlayerInventory playerInventory;
     private Inventory inventory;
 
-    public FurnaceScreen(PlayerInventory var1, Inventory var2) {
-        super(new FurnaceMenu(var1, var2));
-        this.playerInventory = var1;
-        this.inventory = var2;
+    public FurnaceScreen(PlayerInventory playerInventory, Inventory inventory) {
+        super(new FurnaceMenu(playerInventory, inventory));
+        this.playerInventory = playerInventory;
+        this.inventory = inventory;
     }
 
     @Override
-    protected void renderLabels(int var1, int var2) {
-        String var3 = this.inventory.getDisplayName().getString();
-        this.textRenderer.draw(var3, this.backgroundWidth / 2 - this.textRenderer.getWidth(var3) / 2, 6, 4210752);
+    protected void renderLabels(int i, int j) {
+        String string = this.inventory.getDisplayName().getString();
+        this.textRenderer.draw(string, this.backgroundWidth / 2 - this.textRenderer.getWidth(string) / 2, 6, 4210752);
         this.textRenderer.draw(this.playerInventory.getDisplayName().getString(), 8, this.backgroundHeight - 96 + 2, 4210752);
     }
 
     @Override
-    protected void renderMenuBackground(float var1, int var2, int var3) {
+    protected void renderMenuBackground(float f, int i, int j) {
         GlStateManager.color4f(1.0F, 1.0F, 1.0F, 1.0F);
         this.minecraft.getTextureManager().bind(MENU_LOCATION);
-        int var4 = (this.width - this.backgroundWidth) / 2;
-        int var5 = (this.height - this.backgroundHeight) / 2;
-        this.drawTexture(var4, var5, 0, 0, this.backgroundWidth, this.backgroundHeight);
+        int k = (this.width - this.backgroundWidth) / 2;
+        int l = (this.height - this.backgroundHeight) / 2;
+        this.drawTexture(k, l, 0, 0, this.backgroundWidth, this.backgroundHeight);
         if (FurnaceBlockEntity.isLit(this.inventory)) {
-            int var6 = this.getFireHeight(13);
-            this.drawTexture(var4 + 56, var5 + 36 + 12 - var6, 176, 12 - var6, 14, var6 + 1);
+            int m = this.getFireHeight(13);
+            this.drawTexture(k + 56, l + 36 + 12 - m, 176, 12 - m, 14, m + 1);
         }
 
-        int var7 = this.getArrowWidth(24);
-        this.drawTexture(var4 + 79, var5 + 34, 176, 14, var7 + 1, 16);
+        int n = this.getArrowWidth(24);
+        this.drawTexture(k + 79, l + 34, 176, 14, n + 1, 16);
     }
 
-    private int getArrowWidth(int var1) {
-        int var2 = this.inventory.getData(2);
-        int var3 = this.inventory.getData(3);
-        return var3 != 0 && var2 != 0 ? var2 * var1 / var3 : 0;
+    private int getArrowWidth(int i) {
+        int j = this.inventory.getData(2);
+        int k = this.inventory.getData(3);
+        return k != 0 && j != 0 ? j * i / k : 0;
     }
 
-    private int getFireHeight(int var1) {
-        int var2 = this.inventory.getData(1);
-        if (var2 == 0) {
-            var2 = 200;
+    private int getFireHeight(int i) {
+        int j = this.inventory.getData(1);
+        if (j == 0) {
+            j = 200;
         }
 
-        return this.inventory.getData(0) * var1 / var2;
+        return this.inventory.getData(0) * i / j;
     }
 }
 

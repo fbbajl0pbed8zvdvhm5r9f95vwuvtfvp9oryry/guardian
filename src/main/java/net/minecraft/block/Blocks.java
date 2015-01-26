@@ -203,8 +203,8 @@ public class Blocks {
     public static final SlabBlock DOUBLE_RED_SANDSTONE_SLAB;
     public static final SlabBlock RED_SANDSTONE_SLAB;
 
-    private static Block getOrThrow(String var0) {
-        return (Block)Block.REGISTRY.get(new Identifier(var0));
+    private static Block getOrThrow(String string) {
+        return Block.REGISTRY.get(new Identifier(string));
     }
 
     static {

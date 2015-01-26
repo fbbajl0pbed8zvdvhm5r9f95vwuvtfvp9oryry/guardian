@@ -19,31 +19,31 @@ public class SheepFurModel extends QuadrupedModel {
         this.body = new ModelPart(this, 28, 8);
         this.body.addBox(-4.0F, -10.0F, -7.0F, 8, 16, 6, 1.75F);
         this.body.setPos(0.0F, 5.0F, 2.0F);
-        float var1 = 0.5F;
+        float f = 0.5F;
         this.backRightLeg = new ModelPart(this, 0, 16);
-        this.backRightLeg.addBox(-2.0F, 0.0F, -2.0F, 4, 6, 4, var1);
+        this.backRightLeg.addBox(-2.0F, 0.0F, -2.0F, 4, 6, 4, f);
         this.backRightLeg.setPos(-3.0F, 12.0F, 7.0F);
         this.backLeftLeg = new ModelPart(this, 0, 16);
-        this.backLeftLeg.addBox(-2.0F, 0.0F, -2.0F, 4, 6, 4, var1);
+        this.backLeftLeg.addBox(-2.0F, 0.0F, -2.0F, 4, 6, 4, f);
         this.backLeftLeg.setPos(3.0F, 12.0F, 7.0F);
         this.frontRightLeg = new ModelPart(this, 0, 16);
-        this.frontRightLeg.addBox(-2.0F, 0.0F, -2.0F, 4, 6, 4, var1);
+        this.frontRightLeg.addBox(-2.0F, 0.0F, -2.0F, 4, 6, 4, f);
         this.frontRightLeg.setPos(-3.0F, 12.0F, -5.0F);
         this.frontLeftLeg = new ModelPart(this, 0, 16);
-        this.frontLeftLeg.addBox(-2.0F, 0.0F, -2.0F, 4, 6, 4, var1);
+        this.frontLeftLeg.addBox(-2.0F, 0.0F, -2.0F, 4, 6, 4, f);
         this.frontLeftLeg.setPos(3.0F, 12.0F, -5.0F);
     }
 
     @Override
-    public void prepare(LivingEntity var1, float var2, float var3, float var4) {
-        super.prepare(var1, var2, var3, var4);
-        this.head.y = 6.0F + ((SheepEntity)var1).getNeckAngle(var4) * 9.0F;
-        this.headAngle = ((SheepEntity)var1).getHeadAngle(var4);
+    public void prepare(LivingEntity livingEntity, float f, float g, float h) {
+        super.prepare(livingEntity, f, g, h);
+        this.head.y = 6.0F + ((SheepEntity)livingEntity).getNeckAngle(h) * 9.0F;
+        this.headAngle = ((SheepEntity)livingEntity).getHeadAngle(h);
     }
 
     @Override
-    public void setupAnimation(float var1, float var2, float var3, float var4, float var5, float var6, Entity var7) {
-        super.setupAnimation(var1, var2, var3, var4, var5, var6, var7);
+    public void setupAnimation(float f, float g, float h, float i, float j, float k, Entity entity) {
+        super.setupAnimation(f, g, h, i, j, k, entity);
         this.head.rotationX = this.headAngle;
     }
 }

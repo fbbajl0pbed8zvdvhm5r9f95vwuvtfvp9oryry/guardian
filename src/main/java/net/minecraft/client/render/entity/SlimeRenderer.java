@@ -9,27 +9,27 @@ import net.minecraft.entity.living.mob.monster.SlimeEntity;
 import net.minecraft.resource.Identifier;
 
 @Environment(EnvType.CLIENT)
-public class SlimeRenderer extends MobRenderer {
+public class SlimeRenderer extends MobRenderer<SlimeEntity> {
     private static final Identifier SLIME_LOCATION = new Identifier("textures/entity/slime/slime.png");
 
-    public SlimeRenderer(EntityRenderDispatcher var1, Model var2, float var3) {
-        super(var1, var2, var3);
+    public SlimeRenderer(EntityRenderDispatcher entityRenderDispatcher, Model model, float f) {
+        super(entityRenderDispatcher, model, f);
         this.addLayer(new SlimeOuterLayer(this));
     }
 
-    public void render(SlimeEntity var1, double var2, double var4, double var6, float var8, float var9) {
-        this.shadowSize = 0.25F * var1.getSize();
-        super.render(var1, var2, var4, var6, var8, var9);
+    public void render(SlimeEntity slimeEntity, double d, double e, double f, float g, float h) {
+        this.shadowSize = 0.25F * slimeEntity.getSize();
+        super.render(slimeEntity, d, e, f, g, h);
     }
 
-    protected void applyScale(SlimeEntity var1, float var2) {
-        float var3 = var1.getSize();
-        float var4 = (var1.lastStretch + (var1.stretch - var1.lastStretch) * var2) / (var3 * 0.5F + 1.0F);
-        float var5 = 1.0F / (var4 + 1.0F);
-        GlStateManager.scalef(var5 * var3, 1.0F / var5 * var3, var5 * var3);
+    protected void applyScale(SlimeEntity slimeEntity, float f) {
+        float g = slimeEntity.getSize();
+        float h = (slimeEntity.lastStretch + (slimeEntity.stretch - slimeEntity.lastStretch) * f) / (g * 0.5F + 1.0F);
+        float i = 1.0F / (h + 1.0F);
+        GlStateManager.scalef(i * g, 1.0F / i * g, i * g);
     }
 
-    protected Identifier getTextureLocation(SlimeEntity var1) {
+    protected Identifier getTextureLocation(SlimeEntity slimeEntity) {
         return SLIME_LOCATION;
     }
 }

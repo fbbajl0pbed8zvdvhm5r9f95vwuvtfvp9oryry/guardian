@@ -1,12 +1,13 @@
 package net.minecraft.network.packet.c2s.play;
 
+import java.io.IOException;
 import net.fabricmc.api.EnvType;
 import net.fabricmc.api.Environment;
 import net.minecraft.network.PacketByteBuf;
 import net.minecraft.network.packet.Packet;
 import net.minecraft.server.network.handler.ServerPlayPacketHandler;
 
-public class InventoryMenuConfirmC2SPacket implements Packet {
+public class InventoryMenuConfirmC2SPacket implements Packet<ServerPlayPacketHandler> {
     private int menuId;
     private short actionId;
     private boolean accepted;
@@ -15,28 +16,28 @@ public class InventoryMenuConfirmC2SPacket implements Packet {
     }
 
     @Environment(EnvType.CLIENT)
-    public InventoryMenuConfirmC2SPacket(int var1, short var2, boolean var3) {
-        this.menuId = var1;
-        this.actionId = var2;
-        this.accepted = var3;
+    public InventoryMenuConfirmC2SPacket(int i, short s, boolean bl) {
+        this.menuId = i;
+        this.actionId = s;
+        this.accepted = bl;
     }
 
-    public void handle(ServerPlayPacketHandler var1) {
-        var1.handleInventoryMenuConfirm(this);
-    }
-
-    @Override
-    public void read(PacketByteBuf var1) {
-        this.menuId = var1.readByte();
-        this.actionId = var1.readShort();
-        this.accepted = var1.readByte() != 0;
+    public void handle(ServerPlayPacketHandler serverPlayPacketHandler) {
+        serverPlayPacketHandler.handleInventoryMenuConfirm(this);
     }
 
     @Override
-    public void write(PacketByteBuf var1) {
-        var1.writeByte(this.menuId);
-        var1.writeShort(this.actionId);
-        var1.writeByte(this.accepted ? 1 : 0);
+    public void read(PacketByteBuf packetByteBuf) throws IOException {
+        this.menuId = packetByteBuf.readByte();
+        this.actionId = packetByteBuf.readShort();
+        this.accepted = packetByteBuf.readByte() != 0;
+    }
+
+    @Override
+    public void write(PacketByteBuf packetByteBuf) throws IOException {
+        packetByteBuf.writeByte(this.menuId);
+        packetByteBuf.writeShort(this.actionId);
+        packetByteBuf.writeByte(this.accepted ? 1 : 0);
     }
 
     public int getMenuId() {

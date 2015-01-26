@@ -8,105 +8,150 @@ import net.minecraft.server.command.AbstractCommand;
 import net.minecraft.server.command.exception.EntityNotFoundException;
 
 public class CommandResults {
-    private static final int TYPE_COUNT = CommandResults__Type.values().length;
+    private static final int TYPE_COUNT = CommandResults.Type.values().length;
     private static final String[] EMPTY = new String[TYPE_COUNT];
     private String[] lastSourceByType = EMPTY;
     private String[] lastObjectiveByType = EMPTY;
 
-    public void add(CommandSource var1, CommandResults__Type var2, int var3) {
-        String var4 = this.lastSourceByType[var2.getId()];
-        if (var4 != null) {
-            String var5;
+    public void add(CommandSource commandSource, CommandResults.Type type, int i) {
+        String string = this.lastSourceByType[type.getId()];
+        if (string != null) {
+            String string2;
             try {
-                var5 = AbstractCommand.parseEntityName(var1, var4);
-            } catch (EntityNotFoundException var10) {
+                string2 = AbstractCommand.parseEntityName(commandSource, string);
+            } catch (EntityNotFoundException entityNotFoundException) {
                 return;
             }
 
-            String var6 = this.lastObjectiveByType[var2.getId()];
-            if (var6 != null) {
-                Scoreboard var7 = var1.getCommandSourceWorld().getScoreboard();
-                ScoreboardObjective var8 = var7.getObjective(var6);
-                if (var8 != null) {
-                    if (var7.hasScore(var5, var8)) {
-                        ScoreboardScore var9 = var7.getScore(var5, var8);
-                        var9.set(var3);
+            String string3 = this.lastObjectiveByType[type.getId()];
+            if (string3 != null) {
+                Scoreboard scoreboard = commandSource.getCommandSourceWorld().getScoreboard();
+                ScoreboardObjective scoreboardObjective = scoreboard.getObjective(string3);
+                if (scoreboardObjective != null) {
+                    if (scoreboard.hasScore(string2, scoreboardObjective)) {
+                        ScoreboardScore scoreboardScore = scoreboard.getScore(string2, scoreboardObjective);
+                        scoreboardScore.set(i);
                     }
                 }
             }
         }
     }
 
-    public void readNbt(NbtCompound var1) {
-        if (var1.contains("CommandStats", 10)) {
-            NbtCompound var2 = var1.getCompound("CommandStats");
+    public void readNbt(NbtCompound nbtCompound) {
+        if (nbtCompound.contains("CommandStats", 10)) {
+            NbtCompound nbtCompound2 = nbtCompound.getCompound("CommandStats");
 
-            for (CommandResults__Type var6 : CommandResults__Type.values()) {
-                String var7 = var6.getName() + "Name";
-                String var8 = var6.getName() + "Objective";
-                if (var2.contains(var7, 8) && var2.contains(var8, 8)) {
-                    String var9 = var2.getString(var7);
-                    String var10 = var2.getString(var8);
-                    updateSourceAndObjective(this, var6, var9, var10);
+            for (CommandResults.Type type : CommandResults.Type.values()) {
+                String string = type.getName() + "Name";
+                String string2 = type.getName() + "Objective";
+                if (nbtCompound2.contains(string, 8) && nbtCompound2.contains(string2, 8)) {
+                    String string3 = nbtCompound2.getString(string);
+                    String string4 = nbtCompound2.getString(string2);
+                    updateSourceAndObjective(this, type, string3, string4);
                 }
             }
         }
     }
 
-    public void writeNbt(NbtCompound var1) {
-        NbtCompound var2 = new NbtCompound();
+    public void writeNbt(NbtCompound nbtCompound) {
+        NbtCompound nbtCompound2 = new NbtCompound();
 
-        for (CommandResults__Type var6 : CommandResults__Type.values()) {
-            String var7 = this.lastSourceByType[var6.getId()];
-            String var8 = this.lastObjectiveByType[var6.getId()];
-            if (var7 != null && var8 != null) {
-                var2.putString(var6.getName() + "Name", var7);
-                var2.putString(var6.getName() + "Objective", var8);
+        for (CommandResults.Type type : CommandResults.Type.values()) {
+            String string = this.lastSourceByType[type.getId()];
+            String string2 = this.lastObjectiveByType[type.getId()];
+            if (string != null && string2 != null) {
+                nbtCompound2.putString(type.getName() + "Name", string);
+                nbtCompound2.putString(type.getName() + "Objective", string2);
             }
         }
 
-        if (!var2.isEmpty()) {
-            var1.put("CommandStats", var2);
+        if (!nbtCompound2.isEmpty()) {
+            nbtCompound.put("CommandStats", nbtCompound2);
         }
     }
 
-    public static void updateSourceAndObjective(CommandResults var0, CommandResults__Type var1, String var2, String var3) {
-        if (var2 != null && var2.length() != 0 && var3 != null && var3.length() != 0) {
-            if (var0.lastSourceByType == EMPTY || var0.lastObjectiveByType == EMPTY) {
-                var0.lastSourceByType = new String[TYPE_COUNT];
-                var0.lastObjectiveByType = new String[TYPE_COUNT];
+    public static void updateSourceAndObjective(CommandResults commandResults, CommandResults.Type type, String string, String string2) {
+        if (string != null && string.length() != 0 && string2 != null && string2.length() != 0) {
+            if (commandResults.lastSourceByType == EMPTY || commandResults.lastObjectiveByType == EMPTY) {
+                commandResults.lastSourceByType = new String[TYPE_COUNT];
+                commandResults.lastObjectiveByType = new String[TYPE_COUNT];
             }
 
-            var0.lastSourceByType[var1.getId()] = var2;
-            var0.lastObjectiveByType[var1.getId()] = var3;
+            commandResults.lastSourceByType[type.getId()] = string;
+            commandResults.lastObjectiveByType[type.getId()] = string2;
         } else {
-            clearSourceAndObjective(var0, var1);
+            clearSourceAndObjective(commandResults, type);
         }
     }
 
-    private static void clearSourceAndObjective(CommandResults var0, CommandResults__Type var1) {
-        if (var0.lastSourceByType != EMPTY && var0.lastObjectiveByType != EMPTY) {
-            var0.lastSourceByType[var1.getId()] = null;
-            var0.lastObjectiveByType[var1.getId()] = null;
-            boolean var2 = true;
+    private static void clearSourceAndObjective(CommandResults commandResults, CommandResults.Type type) {
+        if (commandResults.lastSourceByType != EMPTY && commandResults.lastObjectiveByType != EMPTY) {
+            commandResults.lastSourceByType[type.getId()] = null;
+            commandResults.lastObjectiveByType[type.getId()] = null;
+            boolean bl = true;
 
-            for (CommandResults__Type var6 : CommandResults__Type.values()) {
-                if (var0.lastSourceByType[var6.getId()] != null && var0.lastObjectiveByType[var6.getId()] != null) {
-                    var2 = false;
+            for (CommandResults.Type type2 : CommandResults.Type.values()) {
+                if (commandResults.lastSourceByType[type2.getId()] != null && commandResults.lastObjectiveByType[type2.getId()] != null) {
+                    bl = false;
                     break;
                 }
             }
 
-            if (var2) {
-                var0.lastSourceByType = EMPTY;
-                var0.lastObjectiveByType = EMPTY;
+            if (bl) {
+                commandResults.lastSourceByType = EMPTY;
+                commandResults.lastObjectiveByType = EMPTY;
             }
         }
     }
 
-    public void copy(CommandResults var1) {
-        for (CommandResults__Type var5 : CommandResults__Type.values()) {
-            updateSourceAndObjective(this, var5, var1.lastSourceByType[var5.getId()], var1.lastObjectiveByType[var5.getId()]);
+    public void copy(CommandResults commandResults) {
+        for (CommandResults.Type type : CommandResults.Type.values()) {
+            updateSourceAndObjective(this, type, commandResults.lastSourceByType[type.getId()], commandResults.lastObjectiveByType[type.getId()]);
+        }
+    }
+
+    public enum Type {
+        SUCCESS_COUNT(0, "SuccessCount"),
+        AFFECTED_BLOCKS(1, "AffectedBlocks"),
+        AFFECTED_ENTITIES(2, "AffectedEntities"),
+        AFFECTED_ITEMS(3, "AffectedItems"),
+        QUERY_RESULT(4, "QueryResult");
+
+        final int id;
+        final String name;
+
+        Type(int i, String string) {
+            this.id = i;
+            this.name = string;
+        }
+
+        public int getId() {
+            return this.id;
+        }
+
+        public String getName() {
+            return this.name;
+        }
+
+        public static String[] getNames() {
+            String[] strings = new String[values().length];
+            int i = 0;
+
+            for (CommandResults.Type type : values()) {
+                strings[i++] = type.getName();
+            }
+
+            return strings;
+        }
+
+        public static CommandResults.Type byName(String string) {
+            for (CommandResults.Type type : values()) {
+                if (type.getName().equals(string)) {
+                    return type;
+                }
+            }
+
+            return null;
         }
     }
 }

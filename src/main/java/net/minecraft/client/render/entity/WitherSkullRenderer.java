@@ -8,47 +8,47 @@ import net.minecraft.entity.projectile.WitherSkullEntity;
 import net.minecraft.resource.Identifier;
 
 @Environment(EnvType.CLIENT)
-public class WitherSkullRenderer extends EntityRenderer {
+public class WitherSkullRenderer extends EntityRenderer<WitherSkullEntity> {
     private static final Identifier WITHER_INVULNERABLE_LOCATION = new Identifier("textures/entity/wither/wither_invulnerable.png");
     private static final Identifier WITHER_LOCATION = new Identifier("textures/entity/wither/wither.png");
     private final SkullModel model = new SkullModel();
 
-    public WitherSkullRenderer(EntityRenderDispatcher var1) {
-        super(var1);
+    public WitherSkullRenderer(EntityRenderDispatcher entityRenderDispatcher) {
+        super(entityRenderDispatcher);
     }
 
-    private float getYaw(float var1, float var2, float var3) {
-        float var4 = var2 - var1;
+    private float getYaw(float f, float g, float h) {
+        float i = g - f;
 
-        while (var4 < -180.0F) {
-            var4 += 360.0F;
+        while (i < -180.0F) {
+            i += 360.0F;
         }
 
-        while (var4 >= 180.0F) {
-            var4 -= 360.0F;
+        while (i >= 180.0F) {
+            i -= 360.0F;
         }
 
-        return var1 + var3 * var4;
+        return f + h * i;
     }
 
-    public void render(WitherSkullEntity var1, double var2, double var4, double var6, float var8, float var9) {
+    public void render(WitherSkullEntity witherSkullEntity, double d, double e, double f, float g, float h) {
         GlStateManager.pushMatrix();
         GlStateManager.disableCull();
-        float var10 = this.getYaw(var1.lastYaw, var1.yaw, var9);
-        float var11 = var1.lastPitch + (var1.pitch - var1.lastPitch) * var9;
-        GlStateManager.translatef((float)var2, (float)var4, (float)var6);
-        float var12 = 0.0625F;
+        float i = this.getYaw(witherSkullEntity.lastYaw, witherSkullEntity.yaw, h);
+        float j = witherSkullEntity.lastPitch + (witherSkullEntity.pitch - witherSkullEntity.lastPitch) * h;
+        GlStateManager.translatef((float)d, (float)e, (float)f);
+        float k = 0.0625F;
         GlStateManager.enableRescaleNormal();
         GlStateManager.scalef(-1.0F, -1.0F, 1.0F);
         GlStateManager.enableAlphaTest();
-        this.bindTexture(var1);
-        this.model.render(var1, 0.0F, 0.0F, 0.0F, var10, var11, var12);
+        this.bindTexture(witherSkullEntity);
+        this.model.render(witherSkullEntity, 0.0F, 0.0F, 0.0F, i, j, k);
         GlStateManager.popMatrix();
-        super.render(var1, var2, var4, var6, var8, var9);
+        super.render(witherSkullEntity, d, e, f, g, h);
     }
 
-    protected Identifier getTextureLocation(WitherSkullEntity var1) {
-        return var1.isCharged() ? WITHER_INVULNERABLE_LOCATION : WITHER_LOCATION;
+    protected Identifier getTextureLocation(WitherSkullEntity witherSkullEntity) {
+        return witherSkullEntity.isCharged() ? WITHER_INVULNERABLE_LOCATION : WITHER_LOCATION;
     }
 }
 

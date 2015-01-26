@@ -7,11 +7,13 @@ import net.minecraft.world.World;
 
 public class FirePatchFeature extends Feature {
     @Override
-    public boolean place(World var1, Random var2, BlockPos var3) {
-        for (int var4 = 0; var4 < 64; var4++) {
-            BlockPos var5 = var3.add(var2.nextInt(8) - var2.nextInt(8), var2.nextInt(4) - var2.nextInt(4), var2.nextInt(8) - var2.nextInt(8));
-            if (var1.isAir(var5) && var1.getBlockState(var5.down()).getBlock() == Blocks.NETHERRACK) {
-                var1.setBlockState(var5, Blocks.FIRE.defaultState(), 2);
+    public boolean place(World world, Random random, BlockPos blockPos) {
+        for (int i = 0; i < 64; i++) {
+            BlockPos blockPos2 = blockPos.add(
+                random.nextInt(8) - random.nextInt(8), random.nextInt(4) - random.nextInt(4), random.nextInt(8) - random.nextInt(8)
+            );
+            if (world.isAir(blockPos2) && world.getBlockState(blockPos2.down()).getBlock() == Blocks.NETHERRACK) {
+                world.setBlockState(blockPos2, Blocks.FIRE.defaultState(), 2);
             }
         }
 

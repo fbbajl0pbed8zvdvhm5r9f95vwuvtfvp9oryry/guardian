@@ -11,13 +11,13 @@ public class EmptyMenuProvider implements MenuProvider {
     private String type;
     private Text name;
 
-    public EmptyMenuProvider(String var1, Text var2) {
-        this.type = var1;
-        this.name = var2;
+    public EmptyMenuProvider(String string, Text text) {
+        this.type = string;
+        this.name = text;
     }
 
     @Override
-    public InventoryMenu createMenu(PlayerInventory var1, PlayerEntity var2) {
+    public InventoryMenu createMenu(PlayerInventory playerInventory, PlayerEntity playerEntity) {
         throw new UnsupportedOperationException();
     }
 

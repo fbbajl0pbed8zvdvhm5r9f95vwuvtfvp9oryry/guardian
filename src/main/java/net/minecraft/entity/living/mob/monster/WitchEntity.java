@@ -37,8 +37,8 @@ public class WitchEntity extends MonsterEntity implements RangedAttackMob {
     };
     private int drinkTimeLeft;
 
-    public WitchEntity(World var1) {
-        super(var1);
+    public WitchEntity(World world) {
+        super(world);
         this.setSize(0.6F, 1.95F);
         this.goalSelector.addGoal(1, new SwimGoal(this));
         this.goalSelector.addGoal(2, new ProjectileAttackGoal(this, 1.0, 60, 10.0F));
@@ -46,7 +46,7 @@ public class WitchEntity extends MonsterEntity implements RangedAttackMob {
         this.goalSelector.addGoal(3, new LookAtEntityGoal(this, PlayerEntity.class, 8.0F));
         this.goalSelector.addGoal(3, new LookAroundGoal(this));
         this.targetSelector.addGoal(1, new RevengeGoal(this, false));
-        this.targetSelector.addGoal(2, new ActiveTargetGoal(this, PlayerEntity.class, true));
+        this.targetSelector.addGoal(2, new ActiveTargetGoal<>(this, PlayerEntity.class, true));
     }
 
     @Override
@@ -70,8 +70,8 @@ public class WitchEntity extends MonsterEntity implements RangedAttackMob {
         return null;
     }
 
-    public void setAgressive(boolean var1) {
-        this.getSyncedData().update(21, Byte.valueOf((byte)(var1 ? 1 : 0)));
+    public void setAgressive(boolean bl) {
+        this.getSyncedData().update(21, Byte.valueOf((byte)(bl ? 1 : 0)));
     }
 
     public boolean isAgressive() {
@@ -91,13 +91,13 @@ public class WitchEntity extends MonsterEntity implements RangedAttackMob {
             if (this.isAgressive()) {
                 if (this.drinkTimeLeft-- <= 0) {
                     this.setAgressive(false);
-                    ItemStack var5 = this.getDisplayItemInHand();
+                    ItemStack itemStack = this.getDisplayItemInHand();
                     this.setEquipment(0, null);
-                    if (var5 != null && var5.getItem() == Items.POTION) {
-                        List var6 = Items.POTION.getPotionEffects(var5);
-                        if (var6 != null) {
-                            for (StatusEffectInstance var4 : var6) {
-                                this.addStatusEffect(new StatusEffectInstance(var4));
+                    if (itemStack != null && itemStack.getItem() == Items.POTION) {
+                        List<StatusEffectInstance> list = Items.POTION.getPotionEffects(itemStack);
+                        if (list != null) {
+                            for (StatusEffectInstance statusEffectInstance : list) {
+                                this.addStatusEffect(new StatusEffectInstance(statusEffectInstance));
                             }
                         }
                     }
@@ -105,32 +105,32 @@ public class WitchEntity extends MonsterEntity implements RangedAttackMob {
                     this.getAttribute(EntityAttributes.MOVEMENT_SPEED).removeModifier(DRINKING_SPEED_PENALTY);
                 }
             } else {
-                short var1 = -1;
+                int i = -1;
                 if (this.random.nextFloat() < 0.15F && this.isSubmergedIn(Material.WATER) && !this.hasStatusEffect(StatusEffect.WATER_BREATHING)) {
-                    var1 = 8237;
+                    i = 8237;
                 } else if (this.random.nextFloat() < 0.15F && this.isOnFire() && !this.hasStatusEffect(StatusEffect.FIRE_RESISTANCE)) {
-                    var1 = 16307;
+                    i = 16307;
                 } else if (this.random.nextFloat() < 0.05F && this.getHealth() < this.getMaxHealth()) {
-                    var1 = 16341;
+                    i = 16341;
                 } else if (this.random.nextFloat() < 0.25F
                     && this.getAttackTarget() != null
                     && !this.hasStatusEffect(StatusEffect.SPEED)
                     && this.getAttackTarget().squaredDistanceTo(this) > 121.0) {
-                    var1 = 16274;
+                    i = 16274;
                 } else if (this.random.nextFloat() < 0.25F
                     && this.getAttackTarget() != null
                     && !this.hasStatusEffect(StatusEffect.SPEED)
                     && this.getAttackTarget().squaredDistanceTo(this) > 121.0) {
-                    var1 = 16274;
+                    i = 16274;
                 }
 
-                if (var1 > -1) {
-                    this.setEquipment(0, new ItemStack(Items.POTION, 1, var1));
+                if (i > -1) {
+                    this.setEquipment(0, new ItemStack(Items.POTION, 1, i));
                     this.drinkTimeLeft = this.getDisplayItemInHand().getUseDuration();
                     this.setAgressive(true);
-                    EntityAttributeInstance var2 = this.getAttribute(EntityAttributes.MOVEMENT_SPEED);
-                    var2.removeModifier(DRINKING_SPEED_PENALTY);
-                    var2.addModifier(DRINKING_SPEED_PENALTY);
+                    EntityAttributeInstance entityAttributeInstance = this.getAttribute(EntityAttributes.MOVEMENT_SPEED);
+                    entityAttributeInstance.removeModifier(DRINKING_SPEED_PENALTY);
+                    entityAttributeInstance.addModifier(DRINKING_SPEED_PENALTY);
                 }
             }
 
@@ -144,9 +144,9 @@ public class WitchEntity extends MonsterEntity implements RangedAttackMob {
 
     @Environment(EnvType.CLIENT)
     @Override
-    public void doEvent(byte var1) {
-        if (var1 == 15) {
-            for (int var2 = 0; var2 < this.random.nextInt(35) + 10; var2++) {
+    public void doEvent(byte b) {
+        if (b == 15) {
+            for (int i = 0; i < this.random.nextInt(35) + 10; i++) {
                 this.world
                     .addParticle(
                         ParticleType.SPELL_WITCH,
@@ -159,61 +159,61 @@ public class WitchEntity extends MonsterEntity implements RangedAttackMob {
                     );
             }
         } else {
-            super.doEvent(var1);
+            super.doEvent(b);
         }
     }
 
     @Override
-    protected float getDamageAfterEffectsAndEnchantments(DamageSource var1, float var2) {
-        var2 = super.getDamageAfterEffectsAndEnchantments(var1, var2);
-        if (var1.getAttacker() == this) {
-            var2 = 0.0F;
+    protected float getDamageAfterEffectsAndEnchantments(DamageSource damageSource, float f) {
+        f = super.getDamageAfterEffectsAndEnchantments(damageSource, f);
+        if (damageSource.getAttacker() == this) {
+            f = 0.0F;
         }
 
-        if (var1.getMagic()) {
-            var2 = (float)(var2 * 0.15);
+        if (damageSource.getMagic()) {
+            f = (float)(f * 0.15);
         }
 
-        return var2;
+        return f;
     }
 
     @Override
-    protected void dropItems(boolean var1, int var2) {
-        int var3 = this.random.nextInt(3) + 1;
+    protected void dropItems(boolean bl, int i) {
+        int j = this.random.nextInt(3) + 1;
 
-        for (int var4 = 0; var4 < var3; var4++) {
-            int var5 = this.random.nextInt(3);
-            Item var6 = LOOT[this.random.nextInt(LOOT.length)];
-            if (var2 > 0) {
-                var5 += this.random.nextInt(var2 + 1);
+        for (int k = 0; k < j; k++) {
+            int l = this.random.nextInt(3);
+            Item item = LOOT[this.random.nextInt(LOOT.length)];
+            if (i > 0) {
+                l += this.random.nextInt(i + 1);
             }
 
-            for (int var7 = 0; var7 < var5; var7++) {
-                this.dropItem(var6, 1);
+            for (int m = 0; m < l; m++) {
+                this.dropItem(item, 1);
             }
         }
     }
 
     @Override
-    public void doRangedAttack(LivingEntity var1, float var2) {
+    public void doRangedAttack(LivingEntity livingEntity, float f) {
         if (!this.isAgressive()) {
-            PotionEntity var3 = new PotionEntity(this.world, this, 32732);
-            double var4 = var1.y + var1.getEyeHeight() - 1.1F;
-            var3.pitch -= -20.0F;
-            double var6 = var1.x + var1.velocityX - this.x;
-            double var8 = var4 - this.y;
-            double var10 = var1.z + var1.velocityZ - this.z;
-            float var12 = MathHelper.sqrt(var6 * var6 + var10 * var10);
-            if (var12 >= 8.0F && !var1.hasStatusEffect(StatusEffect.SLOWNESS)) {
-                var3.setPotionValue(32698);
-            } else if (var1.getHealth() >= 8.0F && !var1.hasStatusEffect(StatusEffect.POISON)) {
-                var3.setPotionValue(32660);
-            } else if (var12 <= 3.0F && !var1.hasStatusEffect(StatusEffect.WEAKNESS) && this.random.nextFloat() < 0.25F) {
-                var3.setPotionValue(32696);
+            PotionEntity potionEntity = new PotionEntity(this.world, this, 32732);
+            double d = livingEntity.y + livingEntity.getEyeHeight() - 1.1F;
+            potionEntity.pitch -= -20.0F;
+            double e = livingEntity.x + livingEntity.velocityX - this.x;
+            double g = d - this.y;
+            double h = livingEntity.z + livingEntity.velocityZ - this.z;
+            float i = MathHelper.sqrt(e * e + h * h);
+            if (i >= 8.0F && !livingEntity.hasStatusEffect(StatusEffect.SLOWNESS)) {
+                potionEntity.setPotionValue(32698);
+            } else if (livingEntity.getHealth() >= 8.0F && !livingEntity.hasStatusEffect(StatusEffect.POISON)) {
+                potionEntity.setPotionValue(32660);
+            } else if (i <= 3.0F && !livingEntity.hasStatusEffect(StatusEffect.WEAKNESS) && this.random.nextFloat() < 0.25F) {
+                potionEntity.setPotionValue(32696);
             }
 
-            var3.dispense(var6, var8 + var12 * 0.2F, var10, 0.75F, 8.0F);
-            this.world.addEntity(var3);
+            potionEntity.dispense(e, g + i * 0.2F, h, 0.75F, 8.0F);
+            this.world.addEntity(potionEntity);
         }
     }
 

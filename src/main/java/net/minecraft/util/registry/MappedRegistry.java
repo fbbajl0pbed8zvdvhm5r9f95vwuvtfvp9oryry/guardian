@@ -9,40 +9,40 @@ import org.apache.commons.lang3.Validate;
 import org.apache.logging.log4j.LogManager;
 import org.apache.logging.log4j.Logger;
 
-public class MappedRegistry implements Registry {
+public class MappedRegistry<K, V> implements Registry<K, V> {
     private static final Logger LOGGER = LogManager.getLogger();
-    protected final Map entries = this.createMap();
+    protected final Map<K, V> entries = this.createMap();
 
-    protected Map createMap() {
+    protected Map<K, V> createMap() {
         return Maps.newHashMap();
     }
 
     @Override
-    public Object get(Object var1) {
-        return this.entries.get(var1);
+    public V get(K object) {
+        return this.entries.get(object);
     }
 
     @Override
-    public void put(Object var1, Object var2) {
-        Validate.notNull(var1);
-        Validate.notNull(var2);
-        if (this.entries.containsKey(var1)) {
-            LOGGER.debug("Adding duplicate key '" + var1 + "' to registry");
+    public void put(K object, V object2) {
+        Validate.notNull(object);
+        Validate.notNull(object2);
+        if (this.entries.containsKey(object)) {
+            LOGGER.debug("Adding duplicate key '" + object + "' to registry");
         }
 
-        this.entries.put(var1, var2);
+        this.entries.put(object, object2);
     }
 
-    public Set keySet() {
+    public Set<K> keySet() {
         return Collections.unmodifiableSet(this.entries.keySet());
     }
 
-    public boolean containsKey(Object var1) {
-        return this.entries.containsKey(var1);
+    public boolean containsKey(K object) {
+        return this.entries.containsKey(object);
     }
 
     @Override
-    public Iterator iterator() {
+    public Iterator<V> iterator() {
         return this.entries.values().iterator();
     }
 }

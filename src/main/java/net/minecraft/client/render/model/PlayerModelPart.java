@@ -20,11 +20,11 @@ public enum PlayerModelPart {
     private final String key;
     private final Text name;
 
-    PlayerModelPart(int var3, String var4) {
-        this.index = var3;
-        this.flag = 1 << var3;
-        this.key = var4;
-        this.name = new TranslatableText("options.modelPart." + var4);
+    PlayerModelPart(int i, String string) {
+        this.index = i;
+        this.flag = 1 << i;
+        this.key = string;
+        this.name = new TranslatableText("options.modelPart." + string);
     }
 
     public int getFlag() {

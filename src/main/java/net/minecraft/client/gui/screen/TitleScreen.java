@@ -5,9 +5,9 @@ import java.io.BufferedReader;
 import java.io.IOException;
 import java.io.InputStreamReader;
 import java.net.URI;
-import java.util.ArrayList;
 import java.util.Calendar;
 import java.util.Date;
+import java.util.List;
 import java.util.Random;
 import java.util.concurrent.atomic.AtomicInteger;
 import net.fabricmc.api.EnvType;
@@ -23,6 +23,7 @@ import net.minecraft.client.render.platform.GLX;
 import net.minecraft.client.render.platform.GlStateManager;
 import net.minecraft.client.render.texture.DynamicTexture;
 import net.minecraft.client.render.vertex.BufferBuilder;
+import net.minecraft.client.render.vertex.DefaultVertexFormat;
 import net.minecraft.client.render.vertex.Tesselator;
 import net.minecraft.client.resource.language.I18n;
 import net.minecraft.realms.RealmsBridge;
@@ -77,32 +78,32 @@ public class TitleScreen extends Screen implements ConfirmationListener {
     public TitleScreen() {
         this.warningInfo = MORE_INFO;
         this.splashText = "missingno";
-        BufferedReader var1 = null;
+        BufferedReader bufferedReader = null;
 
         try {
-            ArrayList var2 = Lists.newArrayList();
-            var1 = new BufferedReader(
+            List<String> list = Lists.newArrayList();
+            bufferedReader = new BufferedReader(
                 new InputStreamReader(Minecraft.getInstance().getResourceManager().getResource(SPLASHES_LOCATION).asStream(), Charsets.UTF_8)
             );
 
-            String var3;
-            while ((var3 = var1.readLine()) != null) {
-                var3 = var3.trim();
-                if (!var3.isEmpty()) {
-                    var2.add(var3);
+            String string;
+            while ((string = bufferedReader.readLine()) != null) {
+                string = string.trim();
+                if (!string.isEmpty()) {
+                    list.add(string);
                 }
             }
 
-            if (!var2.isEmpty()) {
+            if (!list.isEmpty()) {
                 do {
-                    this.splashText = (String)var2.get(RANDOM.nextInt(var2.size()));
+                    this.splashText = list.get(RANDOM.nextInt(list.size()));
                 } while (this.splashText.hashCode() == 125780783);
             }
         } catch (IOException var12) {
         } finally {
-            if (var1 != null) {
+            if (bufferedReader != null) {
                 try {
-                    var1.close();
+                    bufferedReader.close();
                 } catch (IOException var11) {
                 }
             }
@@ -128,125 +129,125 @@ public class TitleScreen extends Screen implements ConfirmationListener {
     }
 
     @Override
-    protected void keyPressed(char var1, int var2) {
+    protected void keyPressed(char c, int i) {
     }
 
     @Override
     public void init() {
         this.defualtBackgroundImage = new DynamicTexture(256, 256);
         this.backgroundLocation = this.minecraft.getTextureManager().register("background", this.defualtBackgroundImage);
-        Calendar var1 = Calendar.getInstance();
-        var1.setTime(new Date());
-        if (var1.get(2) + 1 == 11 && var1.get(5) == 9) {
+        Calendar calendar = Calendar.getInstance();
+        calendar.setTime(new Date());
+        if (calendar.get(2) + 1 == 11 && calendar.get(5) == 9) {
             this.splashText = "Happy birthday, ez!";
-        } else if (var1.get(2) + 1 == 6 && var1.get(5) == 1) {
+        } else if (calendar.get(2) + 1 == 6 && calendar.get(5) == 1) {
             this.splashText = "Happy birthday, Notch!";
-        } else if (var1.get(2) + 1 == 12 && var1.get(5) == 24) {
+        } else if (calendar.get(2) + 1 == 12 && calendar.get(5) == 24) {
             this.splashText = "Merry X-mas!";
-        } else if (var1.get(2) + 1 == 1 && var1.get(5) == 1) {
+        } else if (calendar.get(2) + 1 == 1 && calendar.get(5) == 1) {
             this.splashText = "Happy new year!";
-        } else if (var1.get(2) + 1 == 10 && var1.get(5) == 31) {
+        } else if (calendar.get(2) + 1 == 10 && calendar.get(5) == 31) {
             this.splashText = "OOoooOOOoooo! Spooky!";
         }
 
-        byte var2 = 24;
-        int var3 = this.height / 4 + 48;
+        int i = 24;
+        int j = this.height / 4 + 48;
         if (this.minecraft.isDemo()) {
-            this.initWidgetsDemo(var3, 24);
+            this.initWidgetsDemo(j, 24);
         } else {
-            this.initWidgetsNormal(var3, 24);
+            this.initWidgetsNormal(j, 24);
         }
 
-        this.buttons.add(new ButtonWidget(0, this.width / 2 - 100, var3 + 72 + 12, 98, 20, I18n.translate("menu.options")));
-        this.buttons.add(new ButtonWidget(4, this.width / 2 + 2, var3 + 72 + 12, 98, 20, I18n.translate("menu.quit")));
-        this.buttons.add(new LanguageButton(5, this.width / 2 - 124, var3 + 72 + 12));
+        this.buttons.add(new ButtonWidget(0, this.width / 2 - 100, j + 72 + 12, 98, 20, I18n.translate("menu.options")));
+        this.buttons.add(new ButtonWidget(4, this.width / 2 + 2, j + 72 + 12, 98, 20, I18n.translate("menu.quit")));
+        this.buttons.add(new LanguageButton(5, this.width / 2 - 124, j + 72 + 12));
         synchronized (this.threadedLock) {
             this.outdatedGpuTextWidth = this.textRenderer.getWidth(this.outdatedGpuWarning);
             this.warningTextWidth = this.textRenderer.getWidth(this.warningInfo);
-            int var5 = Math.max(this.outdatedGpuTextWidth, this.warningTextWidth);
-            this.x1 = (this.width - var5) / 2;
-            this.y1 = ((ButtonWidget)this.buttons.get(0)).y - 24;
-            this.x2 = this.x1 + var5;
+            int k = Math.max(this.outdatedGpuTextWidth, this.warningTextWidth);
+            this.x1 = (this.width - k) / 2;
+            this.y1 = this.buttons.get(0).y - 24;
+            this.x2 = this.x1 + k;
             this.y2 = this.y1 + 24;
         }
     }
 
-    private void initWidgetsNormal(int var1, int var2) {
-        this.buttons.add(new ButtonWidget(1, this.width / 2 - 100, var1, I18n.translate("menu.singleplayer")));
-        this.buttons.add(new ButtonWidget(2, this.width / 2 - 100, var1 + var2 * 1, I18n.translate("menu.multiplayer")));
-        this.buttons.add(this.realmsButton = new ButtonWidget(14, this.width / 2 - 100, var1 + var2 * 2, I18n.translate("menu.online")));
+    private void initWidgetsNormal(int i, int j) {
+        this.buttons.add(new ButtonWidget(1, this.width / 2 - 100, i, I18n.translate("menu.singleplayer")));
+        this.buttons.add(new ButtonWidget(2, this.width / 2 - 100, i + j * 1, I18n.translate("menu.multiplayer")));
+        this.buttons.add(this.realmsButton = new ButtonWidget(14, this.width / 2 - 100, i + j * 2, I18n.translate("menu.online")));
     }
 
-    private void initWidgetsDemo(int var1, int var2) {
-        this.buttons.add(new ButtonWidget(11, this.width / 2 - 100, var1, I18n.translate("menu.playdemo")));
-        this.buttons.add(this.buttonResetDemo = new ButtonWidget(12, this.width / 2 - 100, var1 + var2 * 1, I18n.translate("menu.resetdemo")));
-        WorldStorageSource var3 = this.minecraft.getWorldStorageSource();
-        WorldData var4 = var3.getData("Demo_World");
-        if (var4 == null) {
+    private void initWidgetsDemo(int i, int j) {
+        this.buttons.add(new ButtonWidget(11, this.width / 2 - 100, i, I18n.translate("menu.playdemo")));
+        this.buttons.add(this.buttonResetDemo = new ButtonWidget(12, this.width / 2 - 100, i + j * 1, I18n.translate("menu.resetdemo")));
+        WorldStorageSource worldStorageSource = this.minecraft.getWorldStorageSource();
+        WorldData worldData = worldStorageSource.getData("Demo_World");
+        if (worldData == null) {
             this.buttonResetDemo.active = false;
         }
     }
 
     @Override
-    protected void buttonClicked(ButtonWidget var1) {
-        if (var1.id == 0) {
+    protected void buttonClicked(ButtonWidget buttonWidget) {
+        if (buttonWidget.id == 0) {
             this.minecraft.openScreen(new OptionsScreen(this, this.minecraft.options));
         }
 
-        if (var1.id == 5) {
+        if (buttonWidget.id == 5) {
             this.minecraft.openScreen(new LanguageOptionsScreen(this, this.minecraft.options, this.minecraft.getLanguageManager()));
         }
 
-        if (var1.id == 1) {
+        if (buttonWidget.id == 1) {
             this.minecraft.openScreen(new SelectWorldScreen(this));
         }
 
-        if (var1.id == 2) {
+        if (buttonWidget.id == 2) {
             this.minecraft.openScreen(new MultiplayerScreen(this));
         }
 
-        if (var1.id == 14 && this.realmsButton.visible) {
+        if (buttonWidget.id == 14 && this.realmsButton.visible) {
             this.switchToRealms();
         }
 
-        if (var1.id == 4) {
+        if (buttonWidget.id == 4) {
             this.minecraft.stop();
         }
 
-        if (var1.id == 11) {
+        if (buttonWidget.id == 11) {
             this.minecraft.startGame("Demo_World", "Demo_World", DemoServerWorld.SETTINGS);
         }
 
-        if (var1.id == 12) {
-            WorldStorageSource var2 = this.minecraft.getWorldStorageSource();
-            WorldData var3 = var2.getData("Demo_World");
-            if (var3 != null) {
-                ConfirmScreen var4 = SelectWorldScreen.getDeleteWarningPrompt(this, var3.getName(), 12);
-                this.minecraft.openScreen(var4);
+        if (buttonWidget.id == 12) {
+            WorldStorageSource worldStorageSource = this.minecraft.getWorldStorageSource();
+            WorldData worldData = worldStorageSource.getData("Demo_World");
+            if (worldData != null) {
+                ConfirmScreen confirmScreen = SelectWorldScreen.getDeleteWarningPrompt(this, worldData.getName(), 12);
+                this.minecraft.openScreen(confirmScreen);
             }
         }
     }
 
     private void switchToRealms() {
-        RealmsBridge var1 = new RealmsBridge();
-        var1.switchToRealms(this);
+        RealmsBridge realmsBridge = new RealmsBridge();
+        realmsBridge.switchToRealms(this);
     }
 
     @Override
-    public void confirmResult(boolean var1, int var2) {
-        if (var1 && var2 == 12) {
-            WorldStorageSource var6 = this.minecraft.getWorldStorageSource();
-            var6.flush();
-            var6.delete("Demo_World");
+    public void confirmResult(boolean bl, int i) {
+        if (bl && i == 12) {
+            WorldStorageSource worldStorageSource = this.minecraft.getWorldStorageSource();
+            worldStorageSource.flush();
+            worldStorageSource.delete("Demo_World");
             this.minecraft.openScreen(this);
-        } else if (var2 == 13) {
-            if (var1) {
+        } else if (i == 13) {
+            if (bl) {
                 try {
-                    Class var3 = Class.forName("java.awt.Desktop");
-                    Object var4 = var3.getMethod("getDesktop").invoke(null);
-                    var3.getMethod("browse", URI.class).invoke(var4, new URI(this.warningInfoLink));
-                } catch (Throwable var5) {
-                    LOGGER.error("Couldn't open link", var5);
+                    Class<?> class_ = Class.forName("java.awt.Desktop");
+                    Object object = class_.getMethod("getDesktop").invoke(null);
+                    class_.getMethod("browse", URI.class).invoke(object, new URI(this.warningInfoLink));
+                } catch (Throwable throwable) {
+                    LOGGER.error("Couldn't open link", throwable);
                 }
             }
 
@@ -254,9 +255,9 @@ public class TitleScreen extends Screen implements ConfirmationListener {
         }
     }
 
-    private void drawBackgroundBase(int var1, int var2, float var3) {
-        Tesselator var4 = Tesselator.getInstance();
-        BufferBuilder var5 = var4.getBuffer();
+    private void drawBackgroundBase(int i, int j, float f) {
+        Tesselator tesselator = Tesselator.getInstance();
+        BufferBuilder bufferBuilder = tesselator.getBuffer();
         GlStateManager.matrixMode(5889);
         GlStateManager.pushMatrix();
         GlStateManager.loadIdentity();
@@ -272,48 +273,48 @@ public class TitleScreen extends Screen implements ConfirmationListener {
         GlStateManager.disableCull();
         GlStateManager.depthMask(false);
         GlStateManager.blendFuncSeparate(770, 771, 1, 0);
-        byte var6 = 8;
+        int k = 8;
 
-        for (int var7 = 0; var7 < var6 * var6; var7++) {
+        for (int l = 0; l < k * k; l++) {
             GlStateManager.pushMatrix();
-            float var8 = ((float)(var7 % var6) / var6 - 0.5F) / 64.0F;
-            float var9 = ((float)(var7 / var6) / var6 - 0.5F) / 64.0F;
-            float var10 = 0.0F;
-            GlStateManager.translatef(var8, var9, var10);
-            GlStateManager.rotatef(MathHelper.sin((this.time + var3) / 400.0F) * 25.0F + 20.0F, 1.0F, 0.0F, 0.0F);
-            GlStateManager.rotatef(-(this.time + var3) * 0.1F, 0.0F, 1.0F, 0.0F);
+            float g = ((float)(l % k) / k - 0.5F) / 64.0F;
+            float h = ((float)(l / k) / k - 0.5F) / 64.0F;
+            float m = 0.0F;
+            GlStateManager.translatef(g, h, m);
+            GlStateManager.rotatef(MathHelper.sin((this.time + f) / 400.0F) * 25.0F + 20.0F, 1.0F, 0.0F, 0.0F);
+            GlStateManager.rotatef(-(this.time + f) * 0.1F, 0.0F, 1.0F, 0.0F);
 
-            for (int var11 = 0; var11 < 6; var11++) {
+            for (int n = 0; n < 6; n++) {
                 GlStateManager.pushMatrix();
-                if (var11 == 1) {
+                if (n == 1) {
                     GlStateManager.rotatef(90.0F, 0.0F, 1.0F, 0.0F);
                 }
 
-                if (var11 == 2) {
+                if (n == 2) {
                     GlStateManager.rotatef(180.0F, 0.0F, 1.0F, 0.0F);
                 }
 
-                if (var11 == 3) {
+                if (n == 3) {
                     GlStateManager.rotatef(-90.0F, 0.0F, 1.0F, 0.0F);
                 }
 
-                if (var11 == 4) {
+                if (n == 4) {
                     GlStateManager.rotatef(90.0F, 1.0F, 0.0F, 0.0F);
                 }
 
-                if (var11 == 5) {
+                if (n == 5) {
                     GlStateManager.rotatef(-90.0F, 1.0F, 0.0F, 0.0F);
                 }
 
-                this.minecraft.getTextureManager().bind(PANORAMA_LOCATIONS[var11]);
-                var5.begin();
-                var5.color(16777215, 255 / (var7 + 1));
-                float var12 = 0.0F;
-                var5.vertex(-1.0, -1.0, 1.0, 0.0F + var12, 0.0F + var12);
-                var5.vertex(1.0, -1.0, 1.0, 1.0F - var12, 0.0F + var12);
-                var5.vertex(1.0, 1.0, 1.0, 1.0F - var12, 1.0F - var12);
-                var5.vertex(-1.0, 1.0, 1.0, 0.0F + var12, 1.0F - var12);
-                var4.end();
+                this.minecraft.getTextureManager().bind(PANORAMA_LOCATIONS[n]);
+                bufferBuilder.begin(7, DefaultVertexFormat.POSITION_TEX_COLOR);
+                int o = 255 / (l + 1);
+                float p = 0.0F;
+                bufferBuilder.vertex(-1.0, -1.0, 1.0).texture(0.0, 0.0).color(255, 255, 255, o).nextVertex();
+                bufferBuilder.vertex(1.0, -1.0, 1.0).texture(1.0, 0.0).color(255, 255, 255, o).nextVertex();
+                bufferBuilder.vertex(1.0, 1.0, 1.0).texture(1.0, 1.0).color(255, 255, 255, o).nextVertex();
+                bufferBuilder.vertex(-1.0, 1.0, 1.0).texture(0.0, 1.0).color(255, 255, 255, o).nextVertex();
+                tesselator.end();
                 GlStateManager.popMatrix();
             }
 
@@ -321,7 +322,7 @@ public class TitleScreen extends Screen implements ConfirmationListener {
             GlStateManager.colorMask(true, true, true, false);
         }
 
-        var5.offset(0.0, 0.0, 0.0);
+        bufferBuilder.offset(0.0, 0.0, 0.0);
         GlStateManager.colorMask(true, true, true, true);
         GlStateManager.matrixMode(5889);
         GlStateManager.popMatrix();
@@ -332,7 +333,7 @@ public class TitleScreen extends Screen implements ConfirmationListener {
         GlStateManager.enableDepthTest();
     }
 
-    private void drawBackgroundImage(float var1) {
+    private void drawBackgroundImage(float f) {
         this.minecraft.getTextureManager().bind(this.backgroundLocation);
         GL11.glTexParameteri(3553, 10241, 9729);
         GL11.glTexParameteri(3553, 10240, 9729);
@@ -340,116 +341,114 @@ public class TitleScreen extends Screen implements ConfirmationListener {
         GlStateManager.enableBlend();
         GlStateManager.blendFuncSeparate(770, 771, 1, 0);
         GlStateManager.colorMask(true, true, true, false);
-        Tesselator var2 = Tesselator.getInstance();
-        BufferBuilder var3 = var2.getBuffer();
-        var3.begin();
+        Tesselator tesselator = Tesselator.getInstance();
+        BufferBuilder bufferBuilder = tesselator.getBuffer();
+        bufferBuilder.begin(7, DefaultVertexFormat.POSITION_TEX_COLOR);
         GlStateManager.disableAlphaTest();
-        byte var4 = 3;
+        int i = 3;
 
-        for (int var5 = 0; var5 < var4; var5++) {
-            var3.color(1.0F, 1.0F, 1.0F, 1.0F / (var5 + 1));
-            int var6 = this.width;
-            int var7 = this.height;
-            float var8 = (var5 - var4 / 2) / 256.0F;
-            var3.vertex(var6, var7, this.drawOffset, 0.0F + var8, 1.0);
-            var3.vertex(var6, 0.0, this.drawOffset, 1.0F + var8, 1.0);
-            var3.vertex(0.0, 0.0, this.drawOffset, 1.0F + var8, 0.0);
-            var3.vertex(0.0, var7, this.drawOffset, 0.0F + var8, 0.0);
+        for (int j = 0; j < i; j++) {
+            float g = 1.0F / (j + 1);
+            int k = this.width;
+            int l = this.height;
+            float h = (j - i / 2) / 256.0F;
+            bufferBuilder.vertex(k, l, this.drawOffset).texture(0.0F + h, 1.0).color(1.0F, 1.0F, 1.0F, g).nextVertex();
+            bufferBuilder.vertex(k, 0.0, this.drawOffset).texture(1.0F + h, 1.0).color(1.0F, 1.0F, 1.0F, g).nextVertex();
+            bufferBuilder.vertex(0.0, 0.0, this.drawOffset).texture(1.0F + h, 0.0).color(1.0F, 1.0F, 1.0F, g).nextVertex();
+            bufferBuilder.vertex(0.0, l, this.drawOffset).texture(0.0F + h, 0.0).color(1.0F, 1.0F, 1.0F, g).nextVertex();
         }
 
-        var2.end();
+        tesselator.end();
         GlStateManager.enableAlphaTest();
         GlStateManager.colorMask(true, true, true, true);
     }
 
-    private void drawBackground(int var1, int var2, float var3) {
+    private void drawBackground(int i, int j, float f) {
         this.minecraft.getRenderTarget().unbindWrite();
         GlStateManager.viewport(0, 0, 256, 256);
-        this.drawBackgroundBase(var1, var2, var3);
-        this.drawBackgroundImage(var3);
-        this.drawBackgroundImage(var3);
-        this.drawBackgroundImage(var3);
-        this.drawBackgroundImage(var3);
-        this.drawBackgroundImage(var3);
-        this.drawBackgroundImage(var3);
-        this.drawBackgroundImage(var3);
+        this.drawBackgroundBase(i, j, f);
+        this.drawBackgroundImage(f);
+        this.drawBackgroundImage(f);
+        this.drawBackgroundImage(f);
+        this.drawBackgroundImage(f);
+        this.drawBackgroundImage(f);
+        this.drawBackgroundImage(f);
+        this.drawBackgroundImage(f);
         this.minecraft.getRenderTarget().bindWrite(true);
         GlStateManager.viewport(0, 0, this.minecraft.width, this.minecraft.height);
-        Tesselator var4 = Tesselator.getInstance();
-        BufferBuilder var5 = var4.getBuffer();
-        var5.begin();
-        float var6 = this.width > this.height ? 120.0F / this.width : 120.0F / this.height;
-        float var7 = this.height * var6 / 256.0F;
-        float var8 = this.width * var6 / 256.0F;
-        var5.color(1.0F, 1.0F, 1.0F, 1.0F);
-        int var9 = this.width;
-        int var10 = this.height;
-        var5.vertex(0.0, var10, this.drawOffset, 0.5F - var7, 0.5F + var8);
-        var5.vertex(var9, var10, this.drawOffset, 0.5F - var7, 0.5F - var8);
-        var5.vertex(var9, 0.0, this.drawOffset, 0.5F + var7, 0.5F - var8);
-        var5.vertex(0.0, 0.0, this.drawOffset, 0.5F + var7, 0.5F + var8);
-        var4.end();
+        float g = this.width > this.height ? 120.0F / this.width : 120.0F / this.height;
+        float h = this.height * g / 256.0F;
+        float k = this.width * g / 256.0F;
+        int l = this.width;
+        int m = this.height;
+        Tesselator tesselator = Tesselator.getInstance();
+        BufferBuilder bufferBuilder = tesselator.getBuffer();
+        bufferBuilder.begin(7, DefaultVertexFormat.POSITION_TEX_COLOR);
+        bufferBuilder.vertex(0.0, m, this.drawOffset).texture(0.5F - h, 0.5F + k).color(1.0F, 1.0F, 1.0F, 1.0F).nextVertex();
+        bufferBuilder.vertex(l, m, this.drawOffset).texture(0.5F - h, 0.5F - k).color(1.0F, 1.0F, 1.0F, 1.0F).nextVertex();
+        bufferBuilder.vertex(l, 0.0, this.drawOffset).texture(0.5F + h, 0.5F - k).color(1.0F, 1.0F, 1.0F, 1.0F).nextVertex();
+        bufferBuilder.vertex(0.0, 0.0, this.drawOffset).texture(0.5F + h, 0.5F + k).color(1.0F, 1.0F, 1.0F, 1.0F).nextVertex();
+        tesselator.end();
     }
 
     @Override
-    public void render(int var1, int var2, float var3) {
+    public void render(int i, int j, float f) {
         GlStateManager.disableAlphaTest();
-        this.drawBackground(var1, var2, var3);
+        this.drawBackground(i, j, f);
         GlStateManager.enableAlphaTest();
-        Tesselator var4 = Tesselator.getInstance();
-        BufferBuilder var5 = var4.getBuffer();
-        short var6 = 274;
-        int var7 = this.width / 2 - var6 / 2;
-        byte var8 = 30;
+        Tesselator tesselator = Tesselator.getInstance();
+        BufferBuilder bufferBuilder = tesselator.getBuffer();
+        int k = 274;
+        int l = this.width / 2 - k / 2;
+        int m = 30;
         this.fillGradient(0, 0, this.width, this.height, -2130706433, 16777215);
         this.fillGradient(0, 0, this.width, this.height, 0, Integer.MIN_VALUE);
         this.minecraft.getTextureManager().bind(TITLE_LOCATION);
         GlStateManager.color4f(1.0F, 1.0F, 1.0F, 1.0F);
         if (this.ticks < 1.0E-4) {
-            this.drawTexture(var7 + 0, var8 + 0, 0, 0, 99, 44);
-            this.drawTexture(var7 + 99, var8 + 0, 129, 0, 27, 44);
-            this.drawTexture(var7 + 99 + 26, var8 + 0, 126, 0, 3, 44);
-            this.drawTexture(var7 + 99 + 26 + 3, var8 + 0, 99, 0, 26, 44);
-            this.drawTexture(var7 + 155, var8 + 0, 0, 45, 155, 44);
+            this.drawTexture(l + 0, m + 0, 0, 0, 99, 44);
+            this.drawTexture(l + 99, m + 0, 129, 0, 27, 44);
+            this.drawTexture(l + 99 + 26, m + 0, 126, 0, 3, 44);
+            this.drawTexture(l + 99 + 26 + 3, m + 0, 99, 0, 26, 44);
+            this.drawTexture(l + 155, m + 0, 0, 45, 155, 44);
         } else {
-            this.drawTexture(var7 + 0, var8 + 0, 0, 0, 155, 44);
-            this.drawTexture(var7 + 155, var8 + 0, 0, 45, 155, 44);
+            this.drawTexture(l + 0, m + 0, 0, 0, 155, 44);
+            this.drawTexture(l + 155, m + 0, 0, 45, 155, 44);
         }
 
-        var5.color(-1);
         GlStateManager.pushMatrix();
         GlStateManager.translatef(this.width / 2 + 90, 70.0F, 0.0F);
         GlStateManager.rotatef(-20.0F, 0.0F, 0.0F, 1.0F);
-        float var9 = 1.8F - MathHelper.abs(MathHelper.sin((float)(Minecraft.getTime() % 1000L) / 1000.0F * (float) Math.PI * 2.0F) * 0.1F);
-        var9 = var9 * 100.0F / (this.textRenderer.getWidth(this.splashText) + 32);
-        GlStateManager.scalef(var9, var9, var9);
+        float g = 1.8F - MathHelper.abs(MathHelper.sin((float)(Minecraft.getTime() % 1000L) / 1000.0F * (float) Math.PI * 2.0F) * 0.1F);
+        g = g * 100.0F / (this.textRenderer.getWidth(this.splashText) + 32);
+        GlStateManager.scalef(g, g, g);
         this.drawCenteredString(this.textRenderer, this.splashText, 0, -8, -256);
         GlStateManager.popMatrix();
-        String var10 = "Minecraft 1.8.2-pre4";
+        String string = "Minecraft 1.8.2-pre5";
         if (this.minecraft.isDemo()) {
-            var10 = var10 + " Demo";
+            string = string + " Demo";
         }
 
-        this.drawString(this.textRenderer, var10, 2, this.height - 10, -1);
-        String var11 = "Copyright Mojang AB. Do not distribute!";
-        this.drawString(this.textRenderer, var11, this.width - this.textRenderer.getWidth(var11) - 2, this.height - 10, -1);
+        this.drawString(this.textRenderer, string, 2, this.height - 10, -1);
+        String string2 = "Copyright Mojang AB. Do not distribute!";
+        this.drawString(this.textRenderer, string2, this.width - this.textRenderer.getWidth(string2) - 2, this.height - 10, -1);
         if (this.outdatedGpuWarning != null && this.outdatedGpuWarning.length() > 0) {
             fill(this.x1 - 2, this.y1 - 2, this.x2 + 2, this.y2 - 1, 1428160512);
             this.drawString(this.textRenderer, this.outdatedGpuWarning, this.x1, this.y1, -1);
-            this.drawString(this.textRenderer, this.warningInfo, (this.width - this.warningTextWidth) / 2, ((ButtonWidget)this.buttons.get(0)).y - 12, -1);
+            this.drawString(this.textRenderer, this.warningInfo, (this.width - this.warningTextWidth) / 2, this.buttons.get(0).y - 12, -1);
         }
 
-        super.render(var1, var2, var3);
+        super.render(i, j, f);
     }
 
     @Override
-    protected void mouseClicked(int var1, int var2, int var3) {
-        super.mouseClicked(var1, var2, var3);
+    protected void mouseClicked(int i, int j, int k) {
+        super.mouseClicked(i, j, k);
         synchronized (this.threadedLock) {
-            if (this.outdatedGpuWarning.length() > 0 && var1 >= this.x1 && var1 <= this.x2 && var2 >= this.y1 && var2 <= this.y2) {
-                ConfirmChatLinkScreen var5 = new ConfirmChatLinkScreen(this, this.warningInfoLink, 13, true);
-                var5.noWarning();
-                this.minecraft.openScreen(var5);
+            if (this.outdatedGpuWarning.length() > 0 && i >= this.x1 && i <= this.x2 && j >= this.y1 && j <= this.y2) {
+                ConfirmChatLinkScreen confirmChatLinkScreen = new ConfirmChatLinkScreen(this, this.warningInfoLink, 13, true);
+                confirmChatLinkScreen.noWarning();
+                this.minecraft.openScreen(confirmChatLinkScreen);
             }
         }
     }

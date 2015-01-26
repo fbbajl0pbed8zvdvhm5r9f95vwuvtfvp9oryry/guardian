@@ -60,11 +60,11 @@ public class OverworldChunkGenerator implements ChunkSource {
     double[] maxLimitPerlinNoiseBuffer;
     double[] depthNoiseBuffer;
 
-    public OverworldChunkGenerator(World var1, long var2, boolean var4, String var5) {
-        this.world = var1;
-        this.placeStructures = var4;
-        this.type = var1.getData().getGeneratorType();
-        this.random = new Random(var2);
+    public OverworldChunkGenerator(World world, long l, boolean bl, String string) {
+        this.world = world;
+        this.placeStructures = bl;
+        this.type = world.getData().getGeneratorType();
+        this.random = new Random(l);
         this.minLimitPerlinNoise = new PerlinNoise(this.random, 16);
         this.maxLimitPerlinNoise = new PerlinNoise(this.random, 16);
         this.perlinNoise1 = new PerlinNoise(this.random, 8);
@@ -75,329 +75,316 @@ public class OverworldChunkGenerator implements ChunkSource {
         this.heightMap = new double[825];
         this.biomeWeights = new float[25];
 
-        for (int var6 = -2; var6 <= 2; var6++) {
-            for (int var7 = -2; var7 <= 2; var7++) {
-                float var8 = 10.0F / MathHelper.sqrt(var6 * var6 + var7 * var7 + 0.2F);
-                this.biomeWeights[var6 + 2 + (var7 + 2) * 5] = var8;
+        for (int i = -2; i <= 2; i++) {
+            for (int j = -2; j <= 2; j++) {
+                float f = 10.0F / MathHelper.sqrt(i * i + j * j + 0.2F);
+                this.biomeWeights[i + 2 + (j + 2) * 5] = f;
             }
         }
 
-        if (var5 != null) {
-            this.options = OverworldGeneratorOptions__Builder.fromJson(var5).build();
+        if (string != null) {
+            this.options = OverworldGeneratorOptions.Builder.fromJson(string).build();
             this.defaultLiquid = this.options.useLavaOceans ? Blocks.LAVA : Blocks.WATER;
         }
     }
 
-    public void buildTerrain(int var1, int var2, BlockStateStorage var3) {
-        this.biomes = this.world.getBiomeSource().getNoiseBiomes(this.biomes, var1 * 4 - 2, var2 * 4 - 2, 10, 10);
-        this.generateHeightMap(var1 * 4, 0, var2 * 4);
+    public void buildTerrain(int i, int j, BlockStateStorage blockStateStorage) {
+        this.biomes = this.world.getBiomeSource().getNoiseBiomes(this.biomes, i * 4 - 2, j * 4 - 2, 10, 10);
+        this.generateHeightMap(i * 4, 0, j * 4);
 
-        for (int var4 = 0; var4 < 4; var4++) {
-            int var5 = var4 * 5;
-            int var6 = (var4 + 1) * 5;
+        for (int k = 0; k < 4; k++) {
+            int l = k * 5;
+            int m = (k + 1) * 5;
 
-            for (int var7 = 0; var7 < 4; var7++) {
-                int var8 = (var5 + var7) * 33;
-                int var9 = (var5 + var7 + 1) * 33;
-                int var10 = (var6 + var7) * 33;
-                int var11 = (var6 + var7 + 1) * 33;
+            for (int n = 0; n < 4; n++) {
+                int o = (l + n) * 33;
+                int p = (l + n + 1) * 33;
+                int q = (m + n) * 33;
+                int r = (m + n + 1) * 33;
 
-                for (int var12 = 0; var12 < 32; var12++) {
-                    double var13 = 0.125;
-                    double var15 = this.heightMap[var8 + var12];
-                    double var17 = this.heightMap[var9 + var12];
-                    double var19 = this.heightMap[var10 + var12];
-                    double var21 = this.heightMap[var11 + var12];
-                    double var23 = (this.heightMap[var8 + var12 + 1] - var15) * var13;
-                    double var25 = (this.heightMap[var9 + var12 + 1] - var17) * var13;
-                    double var27 = (this.heightMap[var10 + var12 + 1] - var19) * var13;
-                    double var29 = (this.heightMap[var11 + var12 + 1] - var21) * var13;
+                for (int s = 0; s < 32; s++) {
+                    double d = 0.125;
+                    double e = this.heightMap[o + s];
+                    double f = this.heightMap[p + s];
+                    double g = this.heightMap[q + s];
+                    double h = this.heightMap[r + s];
+                    double t = (this.heightMap[o + s + 1] - e) * d;
+                    double u = (this.heightMap[p + s + 1] - f) * d;
+                    double v = (this.heightMap[q + s + 1] - g) * d;
+                    double w = (this.heightMap[r + s + 1] - h) * d;
 
-                    for (int var31 = 0; var31 < 8; var31++) {
-                        double var32 = 0.25;
-                        double var34 = var15;
-                        double var36 = var17;
-                        double var38 = (var19 - var15) * var32;
-                        double var40 = (var21 - var17) * var32;
+                    for (int x = 0; x < 8; x++) {
+                        double y = 0.25;
+                        double z = e;
+                        double ab = f;
+                        double bb = (g - e) * y;
+                        double cb = (h - f) * y;
 
-                        for (int var42 = 0; var42 < 4; var42++) {
-                            double var43 = 0.25;
-                            double var45 = var34;
-                            double var47 = (var36 - var34) * var43;
-                            var45 -= var47;
+                        for (int db = 0; db < 4; db++) {
+                            double eb = 0.25;
+                            double fb = z;
+                            double gb = (ab - z) * eb;
+                            fb -= gb;
 
-                            for (int var49 = 0; var49 < 4; var49++) {
-                                if ((var45 += var47) > 0.0) {
-                                    var3.set(var4 * 4 + var42, var12 * 8 + var31, var7 * 4 + var49, Blocks.STONE.defaultState());
-                                } else if (var12 * 8 + var31 < this.options.seaLevel) {
-                                    var3.set(var4 * 4 + var42, var12 * 8 + var31, var7 * 4 + var49, this.defaultLiquid.defaultState());
+                            for (int hb = 0; hb < 4; hb++) {
+                                if ((fb += gb) > 0.0) {
+                                    blockStateStorage.set(k * 4 + db, s * 8 + x, n * 4 + hb, Blocks.STONE.defaultState());
+                                } else if (s * 8 + x < this.options.seaLevel) {
+                                    blockStateStorage.set(k * 4 + db, s * 8 + x, n * 4 + hb, this.defaultLiquid.defaultState());
                                 }
                             }
 
-                            var34 += var38;
-                            var36 += var40;
+                            z += bb;
+                            ab += cb;
                         }
 
-                        var15 += var23;
-                        var17 += var25;
-                        var19 += var27;
-                        var21 += var29;
+                        e += t;
+                        f += u;
+                        g += v;
+                        h += w;
                     }
                 }
             }
         }
     }
 
-    public void buildSurfaces(int var1, int var2, BlockStateStorage var3, Biome[] var4) {
-        double var5 = 0.03125;
-        this.depthBuffer = this.perlinNoise3.getRegion(this.depthBuffer, var1 * 16, var2 * 16, 16, 16, var5 * 2.0, var5 * 2.0, 1.0);
+    public void buildSurfaces(int i, int j, BlockStateStorage blockStateStorage, Biome[] biomes) {
+        double d = 0.03125;
+        this.depthBuffer = this.perlinNoise3.getRegion(this.depthBuffer, i * 16, j * 16, 16, 16, d * 2.0, d * 2.0, 1.0);
 
-        for (int var7 = 0; var7 < 16; var7++) {
-            for (int var8 = 0; var8 < 16; var8++) {
-                Biome var9 = var4[var8 + var7 * 16];
-                var9.prepareAndBuildSurfaces(this.world, this.random, var3, var1 * 16 + var7, var2 * 16 + var8, this.depthBuffer[var8 + var7 * 16]);
+        for (int k = 0; k < 16; k++) {
+            for (int l = 0; l < 16; l++) {
+                Biome biome = biomes[l + k * 16];
+                biome.prepareAndBuildSurfaces(this.world, this.random, blockStateStorage, i * 16 + k, j * 16 + l, this.depthBuffer[l + k * 16]);
             }
         }
     }
 
     @Override
-    public WorldChunk getChunk(int var1, int var2) {
-        this.random.setSeed(var1 * 341873128712L + var2 * 132897987541L);
-        BlockStateStorage var3 = new BlockStateStorage();
-        this.buildTerrain(var1, var2, var3);
-        this.biomes = this.world.getBiomeSource().getBiomes(this.biomes, var1 * 16, var2 * 16, 16, 16);
-        this.buildSurfaces(var1, var2, var3, this.biomes);
+    public WorldChunk getChunk(int i, int j) {
+        this.random.setSeed(i * 341873128712L + j * 132897987541L);
+        BlockStateStorage blockStateStorage = new BlockStateStorage();
+        this.buildTerrain(i, j, blockStateStorage);
+        this.biomes = this.world.getBiomeSource().getBiomes(this.biomes, i * 16, j * 16, 16, 16);
+        this.buildSurfaces(i, j, blockStateStorage, this.biomes);
         if (this.options.useCaves) {
-            this.cave.place(this, this.world, var1, var2, var3);
+            this.cave.place(this, this.world, i, j, blockStateStorage);
         }
 
         if (this.options.useRavines) {
-            this.ravine.place(this, this.world, var1, var2, var3);
+            this.ravine.place(this, this.world, i, j, blockStateStorage);
         }
 
         if (this.options.useMineshafts && this.placeStructures) {
-            this.mineshaft.place(this, this.world, var1, var2, var3);
+            this.mineshaft.place(this, this.world, i, j, blockStateStorage);
         }
 
         if (this.options.useVillages && this.placeStructures) {
-            this.village.place(this, this.world, var1, var2, var3);
+            this.village.place(this, this.world, i, j, blockStateStorage);
         }
 
         if (this.options.useStrongholds && this.placeStructures) {
-            this.stronghold.place(this, this.world, var1, var2, var3);
+            this.stronghold.place(this, this.world, i, j, blockStateStorage);
         }
 
         if (this.options.useTemples && this.placeStructures) {
-            this.witchHut.place(this, this.world, var1, var2, var3);
+            this.witchHut.place(this, this.world, i, j, blockStateStorage);
         }
 
         if (this.options.useMonuments && this.placeStructures) {
-            this.oceanMonument.place(this, this.world, var1, var2, var3);
+            this.oceanMonument.place(this, this.world, i, j, blockStateStorage);
         }
 
-        WorldChunk var4 = new WorldChunk(this.world, var3, var1, var2);
-        byte[] var5 = var4.getBiomes();
+        WorldChunk worldChunk = new WorldChunk(this.world, blockStateStorage, i, j);
+        byte[] bs = worldChunk.getBiomes();
 
-        for (int var6 = 0; var6 < var5.length; var6++) {
-            var5[var6] = (byte)this.biomes[var6].id;
+        for (int k = 0; k < bs.length; k++) {
+            bs[k] = (byte)this.biomes[k].id;
         }
 
-        var4.populateHeightMap();
-        return var4;
+        worldChunk.populateHeightMap();
+        return worldChunk;
     }
 
-    private void generateHeightMap(int var1, int var2, int var3) {
+    private void generateHeightMap(int i, int j, int k) {
         this.depthNoiseBuffer = this.depthNoise
-            .getRegion(
-                this.depthNoiseBuffer, var1, var3, 5, 5, this.options.depthNoiseScaleX, this.options.depthNoiseScaleZ, this.options.depthNoiseScaleExponent
-            );
-        float var4 = this.options.coordinateScale;
-        float var5 = this.options.heightScale;
+            .getRegion(this.depthNoiseBuffer, i, k, 5, 5, this.options.depthNoiseScaleX, this.options.depthNoiseScaleZ, this.options.depthNoiseScaleExponent);
+        float f = this.options.coordinateScale;
+        float g = this.options.heightScale;
         this.perlinNoiseBuffer = this.perlinNoise1
             .getRegion(
-                this.perlinNoiseBuffer,
-                var1,
-                var2,
-                var3,
-                5,
-                33,
-                5,
-                var4 / this.options.mainNoiseScaleX,
-                var5 / this.options.mainNoiseScaleY,
-                var4 / this.options.mainNoiseScaleZ
+                this.perlinNoiseBuffer, i, j, k, 5, 33, 5, f / this.options.mainNoiseScaleX, g / this.options.mainNoiseScaleY, f / this.options.mainNoiseScaleZ
             );
-        this.minLimitPerlinNoiseBuffer = this.minLimitPerlinNoise.getRegion(this.minLimitPerlinNoiseBuffer, var1, var2, var3, 5, 33, 5, var4, var5, var4);
-        this.maxLimitPerlinNoiseBuffer = this.maxLimitPerlinNoise.getRegion(this.maxLimitPerlinNoiseBuffer, var1, var2, var3, 5, 33, 5, var4, var5, var4);
-        boolean var37 = false;
-        boolean var36 = false;
-        int var6 = 0;
-        int var7 = 0;
+        this.minLimitPerlinNoiseBuffer = this.minLimitPerlinNoise.getRegion(this.minLimitPerlinNoiseBuffer, i, j, k, 5, 33, 5, f, g, f);
+        this.maxLimitPerlinNoiseBuffer = this.maxLimitPerlinNoise.getRegion(this.maxLimitPerlinNoiseBuffer, i, j, k, 5, 33, 5, f, g, f);
+        int var37 = false;
+        int var36 = false;
+        int l = 0;
+        int m = 0;
 
-        for (int var8 = 0; var8 < 5; var8++) {
-            for (int var9 = 0; var9 < 5; var9++) {
-                float var10 = 0.0F;
-                float var11 = 0.0F;
-                float var12 = 0.0F;
-                byte var13 = 2;
-                Biome var14 = this.biomes[var8 + 2 + (var9 + 2) * 10];
+        for (int n = 0; n < 5; n++) {
+            for (int o = 0; o < 5; o++) {
+                float h = 0.0F;
+                float p = 0.0F;
+                float q = 0.0F;
+                int r = 2;
+                Biome biome = this.biomes[n + 2 + (o + 2) * 10];
 
-                for (int var15 = -var13; var15 <= var13; var15++) {
-                    for (int var16 = -var13; var16 <= var13; var16++) {
-                        Biome var17 = this.biomes[var8 + var15 + 2 + (var9 + var16 + 2) * 10];
-                        float var18 = this.options.biomeDepthOffset + var17.baseHeight * this.options.biomeDepthWeight;
-                        float var19 = this.options.biomeScaleOffset + var17.heightVariation * this.options.biomeScaleWeight;
-                        if (this.type == WorldGeneratorType.AMPLIFIED && var18 > 0.0F) {
-                            var18 = 1.0F + var18 * 2.0F;
-                            var19 = 1.0F + var19 * 4.0F;
+                for (int s = -r; s <= r; s++) {
+                    for (int t = -r; t <= r; t++) {
+                        Biome biome2 = this.biomes[n + s + 2 + (o + t + 2) * 10];
+                        float u = this.options.biomeDepthOffset + biome2.baseHeight * this.options.biomeDepthWeight;
+                        float v = this.options.biomeScaleOffset + biome2.heightVariation * this.options.biomeScaleWeight;
+                        if (this.type == WorldGeneratorType.AMPLIFIED && u > 0.0F) {
+                            u = 1.0F + u * 2.0F;
+                            v = 1.0F + v * 4.0F;
                         }
 
-                        float var20 = this.biomeWeights[var15 + 2 + (var16 + 2) * 5] / (var18 + 2.0F);
-                        if (var17.baseHeight > var14.baseHeight) {
-                            var20 /= 2.0F;
+                        float w = this.biomeWeights[s + 2 + (t + 2) * 5] / (u + 2.0F);
+                        if (biome2.baseHeight > biome.baseHeight) {
+                            w /= 2.0F;
                         }
 
-                        var10 += var19 * var20;
-                        var11 += var18 * var20;
-                        var12 += var20;
+                        h += v * w;
+                        p += u * w;
+                        q += w;
                     }
                 }
 
-                var10 /= var12;
-                var11 /= var12;
-                var10 = var10 * 0.9F + 0.1F;
-                var11 = (var11 * 4.0F - 1.0F) / 8.0F;
-                double var42 = this.depthNoiseBuffer[var7] / 8000.0;
-                if (var42 < 0.0) {
-                    var42 = -var42 * 0.3;
+                h /= q;
+                p /= q;
+                h = h * 0.9F + 0.1F;
+                p = (p * 4.0F - 1.0F) / 8.0F;
+                double d = this.depthNoiseBuffer[m] / 8000.0;
+                if (d < 0.0) {
+                    d = -d * 0.3;
                 }
 
-                var42 = var42 * 3.0 - 2.0;
-                if (var42 < 0.0) {
-                    var42 /= 2.0;
-                    if (var42 < -1.0) {
-                        var42 = -1.0;
+                d = d * 3.0 - 2.0;
+                if (d < 0.0) {
+                    d /= 2.0;
+                    if (d < -1.0) {
+                        d = -1.0;
                     }
 
-                    var42 /= 1.4;
-                    var42 /= 2.0;
+                    d /= 1.4;
+                    d /= 2.0;
                 } else {
-                    if (var42 > 1.0) {
-                        var42 = 1.0;
+                    if (d > 1.0) {
+                        d = 1.0;
                     }
 
-                    var42 /= 8.0;
+                    d /= 8.0;
                 }
 
-                var7++;
-                double var47 = var11;
-                double var50 = var10;
-                var47 += var42 * 0.2;
-                var47 = var47 * this.options.baseSize / 8.0;
-                double var21 = this.options.baseSize + var47 * 4.0;
+                m++;
+                double e = p;
+                double x = h;
+                e += d * 0.2;
+                e = e * this.options.baseSize / 8.0;
+                double y = this.options.baseSize + e * 4.0;
 
-                for (int var23 = 0; var23 < 33; var23++) {
-                    double var24 = (var23 - var21) * this.options.stretchY * 128.0 / 256.0 / var50;
-                    if (var24 < 0.0) {
-                        var24 *= 4.0;
+                for (int z = 0; z < 33; z++) {
+                    double ab = (z - y) * this.options.stretchY * 128.0 / 256.0 / x;
+                    if (ab < 0.0) {
+                        ab *= 4.0;
                     }
 
-                    double var26 = this.minLimitPerlinNoiseBuffer[var6] / this.options.lowerLimitScale;
-                    double var28 = this.maxLimitPerlinNoiseBuffer[var6] / this.options.upperLimitScale;
-                    double var30 = (this.perlinNoiseBuffer[var6] / 10.0 + 1.0) / 2.0;
-                    double var32 = MathHelper.clampedLerp(var26, var28, var30) - var24;
-                    if (var23 > 29) {
-                        double var34 = (var23 - 29) / 3.0F;
-                        var32 = var32 * (1.0 - var34) + -10.0 * var34;
+                    double bb = this.minLimitPerlinNoiseBuffer[l] / this.options.lowerLimitScale;
+                    double cb = this.maxLimitPerlinNoiseBuffer[l] / this.options.upperLimitScale;
+                    double db = (this.perlinNoiseBuffer[l] / 10.0 + 1.0) / 2.0;
+                    double eb = MathHelper.clampedLerp(bb, cb, db) - ab;
+                    if (z > 29) {
+                        double fb = (z - 29) / 3.0F;
+                        eb = eb * (1.0 - fb) + -10.0 * fb;
                     }
 
-                    this.heightMap[var6] = var32;
-                    var6++;
+                    this.heightMap[l] = eb;
+                    l++;
                 }
             }
         }
     }
 
     @Override
-    public boolean hasChunk(int var1, int var2) {
+    public boolean hasChunk(int i, int j) {
         return true;
     }
 
     @Override
-    public void populateChunk(ChunkSource var1, int var2, int var3) {
+    public void populateChunk(ChunkSource chunkSource, int i, int j) {
         FallingBlock.fallImmediately = true;
-        int var4 = var2 * 16;
-        int var5 = var3 * 16;
-        BlockPos var6 = new BlockPos(var4, 0, var5);
-        Biome var7 = this.world.getBiome(var6.add(16, 0, 16));
+        int k = i * 16;
+        int l = j * 16;
+        BlockPos blockPos = new BlockPos(k, 0, l);
+        Biome biome = this.world.getBiome(blockPos.add(16, 0, 16));
         this.random.setSeed(this.world.getSeed());
-        long var8 = this.random.nextLong() / 2L * 2L + 1L;
-        long var10 = this.random.nextLong() / 2L * 2L + 1L;
-        this.random.setSeed(var2 * var8 + var3 * var10 ^ this.world.getSeed());
-        boolean var12 = false;
-        ChunkPos var13 = new ChunkPos(var2, var3);
+        long m = this.random.nextLong() / 2L * 2L + 1L;
+        long n = this.random.nextLong() / 2L * 2L + 1L;
+        this.random.setSeed(i * m + j * n ^ this.world.getSeed());
+        boolean bl = false;
+        ChunkPos chunkPos = new ChunkPos(i, j);
         if (this.options.useMineshafts && this.placeStructures) {
-            this.mineshaft.place(this.world, this.random, var13);
+            this.mineshaft.place(this.world, this.random, chunkPos);
         }
 
         if (this.options.useVillages && this.placeStructures) {
-            var12 = this.village.place(this.world, this.random, var13);
+            bl = this.village.place(this.world, this.random, chunkPos);
         }
 
         if (this.options.useStrongholds && this.placeStructures) {
-            this.stronghold.place(this.world, this.random, var13);
+            this.stronghold.place(this.world, this.random, chunkPos);
         }
 
         if (this.options.useTemples && this.placeStructures) {
-            this.witchHut.place(this.world, this.random, var13);
+            this.witchHut.place(this.world, this.random, chunkPos);
         }
 
         if (this.options.useMonuments && this.placeStructures) {
-            this.oceanMonument.place(this.world, this.random, var13);
+            this.oceanMonument.place(this.world, this.random, chunkPos);
         }
 
-        if (var7 != Biome.DESERT
-            && var7 != Biome.DESERT_HILLS
-            && this.options.useWaterLakes
-            && !var12
-            && this.random.nextInt(this.options.waterLakeChance) == 0) {
-            int var14 = this.random.nextInt(16) + 8;
-            int var15 = this.random.nextInt(256);
-            int var16 = this.random.nextInt(16) + 8;
-            new LakeFeature(Blocks.WATER).place(this.world, this.random, var6.add(var14, var15, var16));
+        if (biome != Biome.DESERT && biome != Biome.DESERT_HILLS && this.options.useWaterLakes && !bl && this.random.nextInt(this.options.waterLakeChance) == 0
+            )
+         {
+            int o = this.random.nextInt(16) + 8;
+            int p = this.random.nextInt(256);
+            int q = this.random.nextInt(16) + 8;
+            new LakeFeature(Blocks.WATER).place(this.world, this.random, blockPos.add(o, p, q));
         }
 
-        if (!var12 && this.random.nextInt(this.options.lavaLakeChance / 10) == 0 && this.options.useLavaLakes) {
-            int var19 = this.random.nextInt(16) + 8;
-            int var22 = this.random.nextInt(this.random.nextInt(248) + 8);
-            int var25 = this.random.nextInt(16) + 8;
-            if (var22 < 63 || this.random.nextInt(this.options.lavaLakeChance / 8) == 0) {
-                new LakeFeature(Blocks.LAVA).place(this.world, this.random, var6.add(var19, var22, var25));
+        if (!bl && this.random.nextInt(this.options.lavaLakeChance / 10) == 0 && this.options.useLavaLakes) {
+            int r = this.random.nextInt(16) + 8;
+            int s = this.random.nextInt(this.random.nextInt(248) + 8);
+            int t = this.random.nextInt(16) + 8;
+            if (s < 63 || this.random.nextInt(this.options.lavaLakeChance / 8) == 0) {
+                new LakeFeature(Blocks.LAVA).place(this.world, this.random, blockPos.add(r, s, t));
             }
         }
 
         if (this.options.useDungeons) {
-            for (int var20 = 0; var20 < this.options.dungeonChance; var20++) {
-                int var23 = this.random.nextInt(16) + 8;
-                int var26 = this.random.nextInt(256);
-                int var17 = this.random.nextInt(16) + 8;
-                new DungeonFeature().place(this.world, this.random, var6.add(var23, var26, var17));
+            for (int u = 0; u < this.options.dungeonChance; u++) {
+                int v = this.random.nextInt(16) + 8;
+                int w = this.random.nextInt(256);
+                int x = this.random.nextInt(16) + 8;
+                new DungeonFeature().place(this.world, this.random, blockPos.add(v, w, x));
             }
         }
 
-        var7.decorate(this.world, this.random, new BlockPos(var4, 0, var5));
-        NaturalSpawner.populateChunk(this.world, var7, var4 + 8, var5 + 8, 16, 16, this.random);
-        var6 = var6.add(8, 0, 8);
+        biome.decorate(this.world, this.random, new BlockPos(k, 0, l));
+        NaturalSpawner.populateChunk(this.world, biome, k + 8, l + 8, 16, 16, this.random);
+        blockPos = blockPos.add(8, 0, 8);
 
-        for (int var21 = 0; var21 < 16; var21++) {
-            for (int var24 = 0; var24 < 16; var24++) {
-                BlockPos var27 = this.world.getPrecipitationHeight(var6.add(var21, 0, var24));
-                BlockPos var28 = var27.down();
-                if (this.world.canFreeze(var28)) {
-                    this.world.setBlockState(var28, Blocks.ICE.defaultState(), 2);
+        for (int y = 0; y < 16; y++) {
+            for (int z = 0; z < 16; z++) {
+                BlockPos blockPos2 = this.world.getPrecipitationHeight(blockPos.add(y, 0, z));
+                BlockPos blockPos3 = blockPos2.down();
+                if (this.world.canFreeze(blockPos3)) {
+                    this.world.setBlockState(blockPos3, Blocks.ICE.defaultState(), 2);
                 }
 
-                if (this.world.canSnowFall(var27, true)) {
-                    this.world.setBlockState(var27, Blocks.SNOW_LAYER.defaultState(), 2);
+                if (this.world.canSnowFall(blockPos2, true)) {
+                    this.world.setBlockState(blockPos2, Blocks.SNOW_LAYER.defaultState(), 2);
                 }
             }
         }
@@ -406,17 +393,17 @@ public class OverworldChunkGenerator implements ChunkSource {
     }
 
     @Override
-    public boolean populateChunkAfterTerrain(ChunkSource var1, WorldChunk var2, int var3, int var4) {
-        boolean var5 = false;
-        if (this.options.useMonuments && this.placeStructures && var2.getInhabitedTime() < 3600L) {
-            var5 |= this.oceanMonument.place(this.world, this.random, new ChunkPos(var3, var4));
+    public boolean populateChunkAfterTerrain(ChunkSource chunkSource, WorldChunk worldChunk, int i, int j) {
+        boolean bl = false;
+        if (this.options.useMonuments && this.placeStructures && worldChunk.getInhabitedTime() < 3600L) {
+            bl |= this.oceanMonument.place(this.world, this.random, new ChunkPos(i, j));
         }
 
-        return var5;
+        return bl;
     }
 
     @Override
-    public boolean save(boolean var1, ProgressListener var2) {
+    public boolean save(boolean bl, ProgressListener progressListener) {
         return true;
     }
 
@@ -440,24 +427,24 @@ public class OverworldChunkGenerator implements ChunkSource {
     }
 
     @Override
-    public List getSpawnEntries(MobCategory var1, BlockPos var2) {
-        Biome var3 = this.world.getBiome(var2);
+    public List<Biome.SpawnEntry> getSpawnEntries(MobCategory mobCategory, BlockPos blockPos) {
+        Biome biome = this.world.getBiome(blockPos);
         if (this.placeStructures) {
-            if (var1 == MobCategory.MONSTER && this.witchHut.isWitchHut(var2)) {
+            if (mobCategory == MobCategory.MONSTER && this.witchHut.isWitchHut(blockPos)) {
                 return this.witchHut.getSpawnEntries();
             }
 
-            if (var1 == MobCategory.MONSTER && this.options.useMonuments && this.oceanMonument.isInsideBounds(this.world, var2)) {
+            if (mobCategory == MobCategory.MONSTER && this.options.useMonuments && this.oceanMonument.isInsideBounds(this.world, blockPos)) {
                 return this.oceanMonument.getSpawnEntries();
             }
         }
 
-        return var3.getSpawnEntries(var1);
+        return biome.getSpawnEntries(mobCategory);
     }
 
     @Override
-    public BlockPos findNearestStructure(World var1, String var2, BlockPos var3) {
-        return "Stronghold".equals(var2) && this.stronghold != null ? this.stronghold.findNearestPosition(var1, var3) : null;
+    public BlockPos findNearestStructure(World world, String string, BlockPos blockPos) {
+        return "Stronghold".equals(string) && this.stronghold != null ? this.stronghold.findNearestPosition(world, blockPos) : null;
     }
 
     @Override
@@ -466,31 +453,31 @@ public class OverworldChunkGenerator implements ChunkSource {
     }
 
     @Override
-    public void placeStructures(WorldChunk var1, int var2, int var3) {
+    public void placeStructures(WorldChunk worldChunk, int i, int j) {
         if (this.options.useMineshafts && this.placeStructures) {
-            this.mineshaft.place(this, this.world, var2, var3, null);
+            this.mineshaft.place(this, this.world, i, j, null);
         }
 
         if (this.options.useVillages && this.placeStructures) {
-            this.village.place(this, this.world, var2, var3, null);
+            this.village.place(this, this.world, i, j, null);
         }
 
         if (this.options.useStrongholds && this.placeStructures) {
-            this.stronghold.place(this, this.world, var2, var3, null);
+            this.stronghold.place(this, this.world, i, j, null);
         }
 
         if (this.options.useTemples && this.placeStructures) {
-            this.witchHut.place(this, this.world, var2, var3, null);
+            this.witchHut.place(this, this.world, i, j, null);
         }
 
         if (this.options.useMonuments && this.placeStructures) {
-            this.oceanMonument.place(this, this.world, var2, var3, null);
+            this.oceanMonument.place(this, this.world, i, j, null);
         }
     }
 
     @Override
-    public WorldChunk getChunk(BlockPos var1) {
-        return this.getChunk(var1.getX() >> 4, var1.getZ() >> 4);
+    public WorldChunk getChunk(BlockPos blockPos) {
+        return this.getChunk(blockPos.getX() >> 4, blockPos.getZ() >> 4);
     }
 }
 

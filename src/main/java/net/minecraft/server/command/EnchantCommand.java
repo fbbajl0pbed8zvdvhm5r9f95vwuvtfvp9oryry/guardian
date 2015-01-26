@@ -2,15 +2,15 @@ package net.minecraft.server.command;
 
 import java.util.List;
 import net.minecraft.enchantment.Enchantment;
+import net.minecraft.entity.living.player.PlayerEntity;
 import net.minecraft.item.ItemStack;
 import net.minecraft.nbt.NbtList;
 import net.minecraft.server.MinecraftServer;
 import net.minecraft.server.command.exception.CommandException;
 import net.minecraft.server.command.exception.IncorrectUsageException;
 import net.minecraft.server.command.exception.InvalidNumberException;
-import net.minecraft.server.command.source.CommandResults__Type;
+import net.minecraft.server.command.source.CommandResults;
 import net.minecraft.server.command.source.CommandSource;
-import net.minecraft.server.entity.living.player.ServerPlayerEntity;
 import net.minecraft.util.math.BlockPos;
 
 public class EnchantCommand extends AbstractCommand {
@@ -25,60 +25,60 @@ public class EnchantCommand extends AbstractCommand {
     }
 
     @Override
-    public String getUsage(CommandSource var1) {
+    public String getUsage(CommandSource commandSource) {
         return "commands.enchant.usage";
     }
 
     @Override
-    public void run(CommandSource var1, String[] var2) {
-        if (var2.length < 2) {
+    public void run(CommandSource commandSource, String[] strings) throws CommandException {
+        if (strings.length < 2) {
             throw new IncorrectUsageException("commands.enchant.usage");
         }
 
-        ServerPlayerEntity var3 = parsePlayer(var1, var2[0]);
-        var1.addResult(CommandResults__Type.AFFECTED_ITEMS, 0);
+        PlayerEntity playerEntity = parsePlayer(commandSource, strings[0]);
+        commandSource.addResult(CommandResults.Type.AFFECTED_ITEMS, 0);
 
-        int var4;
+        int i;
         try {
-            var4 = parseInt(var2[1], 0);
-        } catch (InvalidNumberException var12) {
-            Enchantment var6 = Enchantment.byKey(var2[1]);
-            if (var6 == null) {
-                throw var12;
+            i = parseInt(strings[1], 0);
+        } catch (InvalidNumberException invalidNumberException) {
+            Enchantment enchantment = Enchantment.byKey(strings[1]);
+            if (enchantment == null) {
+                throw invalidNumberException;
             }
 
-            var4 = var6.id;
+            i = enchantment.id;
         }
 
-        int var5 = 1;
-        ItemStack var13 = var3.getItemInHand();
-        if (var13 == null) {
+        int j = 1;
+        ItemStack itemStack = playerEntity.getItemInHand();
+        if (itemStack == null) {
             throw new CommandException("commands.enchant.noItem");
         }
 
-        Enchantment var7 = Enchantment.byId(var4);
-        if (var7 == null) {
-            throw new InvalidNumberException("commands.enchant.notFound", var4);
+        Enchantment enchantment2 = Enchantment.byId(i);
+        if (enchantment2 == null) {
+            throw new InvalidNumberException("commands.enchant.notFound", i);
         }
 
-        if (!var7.canEnchant(var13)) {
+        if (!enchantment2.canEnchant(itemStack)) {
             throw new CommandException("commands.enchant.cantEnchant");
         }
 
-        if (var2.length >= 3) {
-            var5 = parseInt(var2[2], var7.getMinLevel(), var7.getMaxLevel());
+        if (strings.length >= 3) {
+            j = parseInt(strings[2], enchantment2.getMinLevel(), enchantment2.getMaxLevel());
         }
 
-        if (var13.hasNbt()) {
-            NbtList var8 = var13.getEnchantments();
-            if (var8 != null) {
-                for (int var9 = 0; var9 < var8.size(); var9++) {
-                    short var10 = var8.getCompound(var9).getShort("id");
-                    if (Enchantment.byId(var10) != null) {
-                        Enchantment var11 = Enchantment.byId(var10);
-                        if (!var11.isCompatible(var7)) {
+        if (itemStack.hasNbt()) {
+            NbtList nbtList = itemStack.getEnchantments();
+            if (nbtList != null) {
+                for (int k = 0; k < nbtList.size(); k++) {
+                    int l = nbtList.getCompound(k).getShort("id");
+                    if (Enchantment.byId(l) != null) {
+                        Enchantment enchantment3 = Enchantment.byId(l);
+                        if (!enchantment3.isCompatible(enchantment2)) {
                             throw new CommandException(
-                                "commands.enchant.cantCombine", var7.getName(var5), var11.getName(var8.getCompound(var9).getShort("lvl"))
+                                "commands.enchant.cantCombine", enchantment2.getName(j), enchantment3.getName(nbtList.getCompound(k).getShort("lvl"))
                             );
                         }
                     }
@@ -86,17 +86,17 @@ public class EnchantCommand extends AbstractCommand {
             }
         }
 
-        var13.addEnchantment(var7, var5);
-        sendSuccess(var1, this, "commands.enchant.success");
-        var1.addResult(CommandResults__Type.AFFECTED_ITEMS, 1);
+        itemStack.addEnchantment(enchantment2, j);
+        sendSuccess(commandSource, this, "commands.enchant.success");
+        commandSource.addResult(CommandResults.Type.AFFECTED_ITEMS, 1);
     }
 
     @Override
-    public List getSuggestions(CommandSource var1, String[] var2, BlockPos var3) {
-        if (var2.length == 1) {
-            return suggestMatching(var2, this.getPlayerNames());
+    public List<String> getSuggestions(CommandSource commandSource, String[] strings, BlockPos blockPos) {
+        if (strings.length == 1) {
+            return suggestMatching(strings, this.getPlayerNames());
         } else {
-            return var2.length == 2 ? suggestMatching(var2, Enchantment.getKeys()) : null;
+            return strings.length == 2 ? suggestMatching(strings, Enchantment.getKeys()) : null;
         }
     }
 
@@ -105,8 +105,8 @@ public class EnchantCommand extends AbstractCommand {
     }
 
     @Override
-    public boolean hasTargetSelectorAt(String[] var1, int var2) {
-        return var2 == 0;
+    public boolean hasTargetSelectorAt(String[] strings, int i) {
+        return i == 0;
     }
 }
 

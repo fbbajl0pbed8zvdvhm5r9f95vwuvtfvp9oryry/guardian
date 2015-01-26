@@ -1,8 +1,11 @@
 package net.minecraft.client.render.shaders;
 
+import com.google.common.collect.Maps;
 import java.io.BufferedInputStream;
+import java.io.IOException;
 import java.nio.Buffer;
 import java.nio.ByteBuffer;
+import java.util.Map;
 import net.fabricmc.api.EnvType;
 import net.fabricmc.api.Environment;
 import net.minecraft.client.render.Effect;
@@ -16,23 +19,23 @@ import org.lwjgl.BufferUtils;
 
 @Environment(EnvType.CLIENT)
 public class Program {
-    private final Program__Type type;
+    private final Program.Type type;
     private final String name;
     private int id;
     private int references = 0;
 
-    private Program(Program__Type var1, int var2, String var3) {
-        this.type = var1;
-        this.id = var2;
-        this.name = var3;
+    private Program(Program.Type type, int i, String string) {
+        this.type = type;
+        this.id = i;
+        this.name = string;
     }
 
-    public void attachToEffect(Effect var1) {
+    public void attachToEffect(Effect effect) {
         this.references++;
-        GLX.attachShader(var1.getId(), this.id);
+        GLX.attachShader(effect.getId(), this.id);
     }
 
-    public void close(Effect var1) {
+    public void close(Effect effect) {
         this.references--;
         if (this.references <= 0) {
             GLX.deleteShader(this.id);
@@ -44,37 +47,70 @@ public class Program {
         return this.name;
     }
 
-    public static Program compileShader(ResourceManager var0, Program__Type var1, String var2) {
-        Program var3 = (Program)var1.getPrograms().get(var2);
-        if (var3 == null) {
-            Identifier var4 = new Identifier("shaders/program/" + var2 + var1.getExtension());
-            BufferedInputStream var5 = new BufferedInputStream(var0.getResource(var4).asStream());
-            byte[] var6 = toByteArray(var5);
-            ByteBuffer var7 = BufferUtils.createByteBuffer(var6.length);
-            var7.put(var6);
-            ((Buffer)var7).position(0);
-            int var8 = GLX.createShader(var1.getGlType());
-            GLX.shaderSource(var8, var7);
-            GLX.compileShader(var8);
-            if (GLX.getShader(var8, GLX.GL_COMPILE_STATUS) == 0) {
-                String var9 = StringUtils.trim(GLX.getShaderInfoLog(var8, 32768));
-                ChainedJsonException var10 = new ChainedJsonException("Couldn't compile " + var1.getName() + " program: " + var9);
-                var10.setFileNameAndFlush(var4.getPath());
-                throw var10;
+    public static Program compileShader(ResourceManager resourceManager, Program.Type type, String string) throws IOException {
+        Program program = type.getPrograms().get(string);
+        if (program == null) {
+            Identifier identifier = new Identifier("shaders/program/" + string + type.getExtension());
+            BufferedInputStream bufferedInputStream = new BufferedInputStream(resourceManager.getResource(identifier).asStream());
+            byte[] bs = toByteArray(bufferedInputStream);
+            ByteBuffer byteBuffer = BufferUtils.createByteBuffer(bs.length);
+            byteBuffer.put(bs);
+            ((Buffer)byteBuffer).position(0);
+            int i = GLX.createShader(type.getGlType());
+            GLX.shaderSource(i, byteBuffer);
+            GLX.compileShader(i);
+            if (GLX.getShader(i, GLX.GL_COMPILE_STATUS) == 0) {
+                String string2 = StringUtils.trim(GLX.getShaderInfoLog(i, 32768));
+                ChainedJsonException chainedJsonException = new ChainedJsonException("Couldn't compile " + type.getName() + " program: " + string2);
+                chainedJsonException.setFileNameAndFlush(identifier.getPath());
+                throw chainedJsonException;
             }
 
-            var3 = new Program(var1, var8, var2);
-            var1.getPrograms().put(var2, var3);
+            program = new Program(type, i, string);
+            type.getPrograms().put(string, program);
         }
 
-        return var3;
+        return program;
     }
 
-    protected static byte[] toByteArray(BufferedInputStream var0) {
+    protected static byte[] toByteArray(BufferedInputStream bufferedInputStream) throws IOException {
         try {
-            return IOUtils.toByteArray(var0);
+            return IOUtils.toByteArray(bufferedInputStream);
         } finally {
-            var0.close();
+            bufferedInputStream.close();
+        }
+    }
+
+    @Environment(EnvType.CLIENT)
+    public enum Type {
+        VERTEX("vertex", ".vsh", GLX.GL_VERTEX_SHADER),
+        FRAGMENT("fragment", ".fsh", GLX.GL_FRAGMENT_SHADER);
+
+        private final String name;
+        private final String extension;
+        private final int glType;
+        private final Map<String, Program> programs = Maps.newHashMap();
+
+        Type(String string, String string2, int i) {
+            this.name = string;
+            this.extension = string2;
+            this.glType = i;
+        }
+
+        public String getName() {
+            return this.name;
+        }
+
+        protected String getExtension() {
+            return this.extension;
+        }
+
+        protected int getGlType() {
+            return this.glType;
+        }
+
+        protected Map<String, Program> getPrograms() {
+            return this.programs;
         }
     }
 }

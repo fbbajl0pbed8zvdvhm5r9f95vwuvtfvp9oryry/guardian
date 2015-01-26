@@ -12,27 +12,27 @@ import net.minecraft.world.HitResult;
 import net.minecraft.world.World;
 
 public class EnderPearlEntity extends ThrownEntity {
-    public EnderPearlEntity(World var1) {
-        super(var1);
+    public EnderPearlEntity(World world) {
+        super(world);
     }
 
-    public EnderPearlEntity(World var1, LivingEntity var2) {
-        super(var1, var2);
+    public EnderPearlEntity(World world, LivingEntity livingEntity) {
+        super(world, livingEntity);
     }
 
     @Environment(EnvType.CLIENT)
-    public EnderPearlEntity(World var1, double var2, double var4, double var6) {
-        super(var1, var2, var4, var6);
+    public EnderPearlEntity(World world, double d, double e, double f) {
+        super(world, d, e, f);
     }
 
     @Override
-    protected void onCollision(HitResult var1) {
-        LivingEntity var2 = this.getThrower();
-        if (var1.entity != null) {
-            var1.entity.takeDamage(DamageSource.thrown(this, var2), 0.0F);
+    protected void onCollision(HitResult hitResult) {
+        LivingEntity livingEntity = this.getThrower();
+        if (hitResult.entity != null) {
+            hitResult.entity.takeDamage(DamageSource.thrown(this, livingEntity), 0.0F);
         }
 
-        for (int var3 = 0; var3 < 32; var3++) {
+        for (int i = 0; i < 32; i++) {
             this.world
                 .addParticle(
                     ParticleType.PORTAL, this.x, this.y + this.random.nextDouble() * 2.0, this.z, this.random.nextGaussian(), 0.0, this.random.nextGaussian()
@@ -40,23 +40,25 @@ public class EnderPearlEntity extends ThrownEntity {
         }
 
         if (!this.world.isClient) {
-            if (var2 instanceof ServerPlayerEntity) {
-                ServerPlayerEntity var5 = (ServerPlayerEntity)var2;
-                if (var5.networkHandler.getConnection().isConnected() && var5.world == this.world && !var5.isSleeping()) {
+            if (livingEntity instanceof ServerPlayerEntity) {
+                ServerPlayerEntity serverPlayerEntity = (ServerPlayerEntity)livingEntity;
+                if (serverPlayerEntity.networkHandler.getConnection().isConnected()
+                    && serverPlayerEntity.world == this.world
+                    && !serverPlayerEntity.isSleeping()) {
                     if (this.random.nextFloat() < 0.05F && this.world.getGameRules().getBoolean("doMobSpawning")) {
-                        EndermiteEntity var4 = new EndermiteEntity(this.world);
-                        var4.setPlayerSpawned(true);
-                        var4.setPositionAndAngles(var2.x, var2.y, var2.z, var2.yaw, var2.pitch);
-                        this.world.addEntity(var4);
+                        EndermiteEntity endermiteEntity = new EndermiteEntity(this.world);
+                        endermiteEntity.setPlayerSpawned(true);
+                        endermiteEntity.setPositionAndAngles(livingEntity.x, livingEntity.y, livingEntity.z, livingEntity.yaw, livingEntity.pitch);
+                        this.world.addEntity(endermiteEntity);
                     }
 
-                    if (var2.isRiding()) {
-                        var2.startRiding(null);
+                    if (livingEntity.isRiding()) {
+                        livingEntity.startRiding(null);
                     }
 
-                    var2.teleport(this.x, this.y, this.z);
-                    var2.fallDistance = 0.0F;
-                    var2.takeDamage(DamageSource.FALL, 5.0F);
+                    livingEntity.teleport(this.x, this.y, this.z);
+                    livingEntity.fallDistance = 0.0F;
+                    livingEntity.takeDamage(DamageSource.FALL, 5.0F);
                 }
             }
 
@@ -66,8 +68,8 @@ public class EnderPearlEntity extends ThrownEntity {
 
     @Override
     public void tick() {
-        LivingEntity var1 = this.getThrower();
-        if (var1 != null && var1 instanceof PlayerEntity && !var1.isAlive()) {
+        LivingEntity livingEntity = this.getThrower();
+        if (livingEntity != null && livingEntity instanceof PlayerEntity && !livingEntity.isAlive()) {
             this.remove();
         } else {
             super.tick();

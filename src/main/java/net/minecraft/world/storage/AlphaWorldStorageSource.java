@@ -4,7 +4,6 @@ import com.google.common.collect.Lists;
 import java.io.File;
 import java.io.FileInputStream;
 import java.io.FileOutputStream;
-import java.util.ArrayList;
 import java.util.List;
 import net.fabricmc.api.EnvType;
 import net.fabricmc.api.Environment;
@@ -12,6 +11,7 @@ import net.minecraft.nbt.NbtCompound;
 import net.minecraft.nbt.NbtIo;
 import net.minecraft.util.ProgressListener;
 import net.minecraft.world.WorldData;
+import net.minecraft.world.storage.exception.WorldStorageException;
 import org.apache.logging.log4j.LogManager;
 import org.apache.logging.log4j.Logger;
 
@@ -19,12 +19,12 @@ public class AlphaWorldStorageSource implements WorldStorageSource {
     private static final Logger LOGGER = LogManager.getLogger();
     protected final File dir;
 
-    public AlphaWorldStorageSource(File var1) {
-        if (!var1.exists()) {
-            var1.mkdirs();
+    public AlphaWorldStorageSource(File file) {
+        if (!file.exists()) {
+            file.mkdirs();
         }
 
-        this.dir = var1;
+        this.dir = file;
     }
 
     @Environment(EnvType.CLIENT)
@@ -35,22 +35,29 @@ public class AlphaWorldStorageSource implements WorldStorageSource {
 
     @Environment(EnvType.CLIENT)
     @Override
-    public List getAll() {
-        ArrayList var1 = Lists.newArrayList();
+    public List<WorldSaveInfo> getAll() throws WorldStorageException {
+        List<WorldSaveInfo> list = Lists.newArrayList();
 
-        for (int var2 = 0; var2 < 5; var2++) {
-            String var3 = "World" + (var2 + 1);
-            WorldData var4 = this.getData(var3);
-            if (var4 != null) {
-                var1.add(
+        for (int i = 0; i < 5; i++) {
+            String string = "World" + (i + 1);
+            WorldData worldData = this.getData(string);
+            if (worldData != null) {
+                list.add(
                     new WorldSaveInfo(
-                        var3, "", var4.getLastPlayed(), var4.getSizeOnDisk(), var4.getDefaultGamemode(), false, var4.isHardcore(), var4.allowCommands()
+                        string,
+                        "",
+                        worldData.getLastPlayed(),
+                        worldData.getSizeOnDisk(),
+                        worldData.getDefaultGamemode(),
+                        false,
+                        worldData.isHardcore(),
+                        worldData.allowCommands()
                     )
                 );
             }
         }
 
-        return var1;
+        return list;
     }
 
     @Override
@@ -58,31 +65,31 @@ public class AlphaWorldStorageSource implements WorldStorageSource {
     }
 
     @Override
-    public WorldData getData(String var1) {
-        File var2 = new File(this.dir, var1);
-        if (!var2.exists()) {
+    public WorldData getData(String string) {
+        File file = new File(this.dir, string);
+        if (!file.exists()) {
             return null;
         }
 
-        File var3 = new File(var2, "level.dat");
-        if (var3.exists()) {
+        File file2 = new File(file, "level.dat");
+        if (file2.exists()) {
             try {
-                NbtCompound var9 = NbtIo.readCompressed(new FileInputStream(var3));
-                NbtCompound var10 = var9.getCompound("Data");
-                return new WorldData(var10);
-            } catch (Exception var7) {
-                LOGGER.error("Exception reading " + var3, var7);
+                NbtCompound nbtCompound = NbtIo.readCompressed(new FileInputStream(file2));
+                NbtCompound nbtCompound2 = nbtCompound.getCompound("Data");
+                return new WorldData(nbtCompound2);
+            } catch (Exception exception) {
+                LOGGER.error("Exception reading " + file2, exception);
             }
         }
 
-        var3 = new File(var2, "level.dat_old");
-        if (var3.exists()) {
+        file2 = new File(file, "level.dat_old");
+        if (file2.exists()) {
             try {
-                NbtCompound var4 = NbtIo.readCompressed(new FileInputStream(var3));
-                NbtCompound var5 = var4.getCompound("Data");
-                return new WorldData(var5);
-            } catch (Exception var6) {
-                LOGGER.error("Exception reading " + var3, var6);
+                NbtCompound nbtCompound3 = NbtIo.readCompressed(new FileInputStream(file2));
+                NbtCompound nbtCompound4 = nbtCompound3.getCompound("Data");
+                return new WorldData(nbtCompound4);
+            } catch (Exception exception2) {
+                LOGGER.error("Exception reading " + file2, exception2);
             }
         }
 
@@ -91,18 +98,18 @@ public class AlphaWorldStorageSource implements WorldStorageSource {
 
     @Environment(EnvType.CLIENT)
     @Override
-    public void rename(String var1, String var2) {
-        File var3 = new File(this.dir, var1);
-        if (var3.exists()) {
-            File var4 = new File(var3, "level.dat");
-            if (var4.exists()) {
+    public void rename(String string, String string2) {
+        File file = new File(this.dir, string);
+        if (file.exists()) {
+            File file2 = new File(file, "level.dat");
+            if (file2.exists()) {
                 try {
-                    NbtCompound var5 = NbtIo.readCompressed(new FileInputStream(var4));
-                    NbtCompound var6 = var5.getCompound("Data");
-                    var6.putString("LevelName", var2);
-                    NbtIo.writeCompressed(var5, new FileOutputStream(var4));
-                } catch (Exception var7) {
-                    var7.printStackTrace();
+                    NbtCompound nbtCompound = NbtIo.readCompressed(new FileInputStream(file2));
+                    NbtCompound nbtCompound2 = nbtCompound.getCompound("Data");
+                    nbtCompound2.putString("LevelName", string2);
+                    NbtIo.writeCompressed(nbtCompound, new FileOutputStream(file2));
+                } catch (Exception exception) {
+                    exception.printStackTrace();
                 }
             }
         }
@@ -110,39 +117,39 @@ public class AlphaWorldStorageSource implements WorldStorageSource {
 
     @Environment(EnvType.CLIENT)
     @Override
-    public boolean canCreate(String var1) {
-        File var2 = new File(this.dir, var1);
-        if (var2.exists()) {
+    public boolean canCreate(String string) {
+        File file = new File(this.dir, string);
+        if (file.exists()) {
             return false;
         }
 
         try {
-            var2.mkdir();
-            var2.delete();
+            file.mkdir();
+            file.delete();
             return true;
-        } catch (Throwable var4) {
-            LOGGER.warn("Couldn't make new level", var4);
+        } catch (Throwable throwable) {
+            LOGGER.warn("Couldn't make new level", throwable);
             return false;
         }
     }
 
     @Override
-    public boolean delete(String var1) {
-        File var2 = new File(this.dir, var1);
-        if (!var2.exists()) {
+    public boolean delete(String string) {
+        File file = new File(this.dir, string);
+        if (!file.exists()) {
             return true;
         }
 
-        LOGGER.info("Deleting level " + var1);
+        LOGGER.info("Deleting level " + string);
 
-        for (int var3 = 1; var3 <= 5; var3++) {
-            LOGGER.info("Attempt " + var3 + "...");
-            if (deleteFilesAndDirs(var2.listFiles())) {
+        for (int i = 1; i <= 5; i++) {
+            LOGGER.info("Attempt " + i + "...");
+            if (deleteFilesAndDirs(file.listFiles())) {
                 break;
             }
 
             LOGGER.warn("Unsuccessful in deleting contents.");
-            if (var3 < 5) {
+            if (i < 5) {
                 try {
                     Thread.sleep(500L);
                 } catch (InterruptedException var5) {
@@ -150,20 +157,20 @@ public class AlphaWorldStorageSource implements WorldStorageSource {
             }
         }
 
-        return var2.delete();
+        return file.delete();
     }
 
-    protected static boolean deleteFilesAndDirs(File[] var0) {
-        for (int var1 = 0; var1 < var0.length; var1++) {
-            File var2 = var0[var1];
-            LOGGER.debug("Deleting " + var2);
-            if (var2.isDirectory() && !deleteFilesAndDirs(var2.listFiles())) {
-                LOGGER.warn("Couldn't delete directory " + var2);
+    protected static boolean deleteFilesAndDirs(File[] files) {
+        for (int i = 0; i < files.length; i++) {
+            File file = files[i];
+            LOGGER.debug("Deleting " + file);
+            if (file.isDirectory() && !deleteFilesAndDirs(file.listFiles())) {
+                LOGGER.warn("Couldn't delete directory " + file);
                 return false;
             }
 
-            if (!var2.delete()) {
-                LOGGER.warn("Couldn't delete file " + var2);
+            if (!file.delete()) {
+                LOGGER.warn("Couldn't delete file " + file);
                 return false;
             }
         }
@@ -172,31 +179,31 @@ public class AlphaWorldStorageSource implements WorldStorageSource {
     }
 
     @Override
-    public WorldStorage get(String var1, boolean var2) {
-        return new AlphaWorldStorage(this.dir, var1, var2);
+    public WorldStorage get(String string, boolean bl) {
+        return new AlphaWorldStorage(this.dir, string, bl);
     }
 
     @Override
-    public boolean needsConversion(String var1) {
+    public boolean needsConversion(String string) {
         return false;
     }
 
     @Environment(EnvType.CLIENT)
     @Override
-    public boolean isConvertible(String var1) {
+    public boolean isConvertible(String string) {
         return false;
     }
 
     @Override
-    public boolean convert(String var1, ProgressListener var2) {
+    public boolean convert(String string, ProgressListener progressListener) {
         return false;
     }
 
     @Environment(EnvType.CLIENT)
     @Override
-    public boolean exists(String var1) {
-        File var2 = new File(this.dir, var1);
-        return var2.isDirectory();
+    public boolean exists(String string) {
+        File file = new File(this.dir, string);
+        return file.isDirectory();
     }
 }
 

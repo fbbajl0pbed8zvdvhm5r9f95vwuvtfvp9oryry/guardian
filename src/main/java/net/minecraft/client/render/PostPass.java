@@ -1,6 +1,7 @@
 package net.minecraft.client.render;
 
 import com.google.common.collect.Lists;
+import java.io.IOException;
 import java.util.List;
 import net.fabricmc.api.EnvType;
 import net.fabricmc.api.Environment;
@@ -8,6 +9,7 @@ import net.minecraft.client.Minecraft;
 import net.minecraft.client.render.pipeline.RenderTarget;
 import net.minecraft.client.render.platform.GlStateManager;
 import net.minecraft.client.render.vertex.BufferBuilder;
+import net.minecraft.client.render.vertex.DefaultVertexFormat;
 import net.minecraft.client.render.vertex.Tesselator;
 import net.minecraft.client.resource.manager.ResourceManager;
 import org.lwjgl.util.vector.Matrix4f;
@@ -17,27 +19,27 @@ public class PostPass {
     private final Effect effect;
     public final RenderTarget inTarget;
     public final RenderTarget outTarget;
-    private final List auxAssets = Lists.newArrayList();
-    private final List auxNames = Lists.newArrayList();
-    private final List auxWidths = Lists.newArrayList();
-    private final List auxHeights = Lists.newArrayList();
+    private final List<Object> auxAssets = Lists.newArrayList();
+    private final List<String> auxNames = Lists.newArrayList();
+    private final List<Integer> auxWidths = Lists.newArrayList();
+    private final List<Integer> auxHeights = Lists.newArrayList();
     private Matrix4f shaderOrthoMatrix;
 
-    public PostPass(ResourceManager var1, String var2, RenderTarget var3, RenderTarget var4) {
-        this.effect = new Effect(var1, var2);
-        this.inTarget = var3;
-        this.outTarget = var4;
+    public PostPass(ResourceManager resourceManager, String string, RenderTarget renderTarget, RenderTarget renderTarget2) throws IOException {
+        this.effect = new Effect(resourceManager, string);
+        this.inTarget = renderTarget;
+        this.outTarget = renderTarget2;
     }
 
     public void close() {
         this.effect.close();
     }
 
-    public void addAuxAsset(String var1, Object var2, int var3, int var4) {
-        this.auxNames.add(this.auxNames.size(), var1);
-        this.auxAssets.add(this.auxAssets.size(), var2);
-        this.auxWidths.add(this.auxWidths.size(), var3);
-        this.auxHeights.add(this.auxHeights.size(), var4);
+    public void addAuxAsset(String string, Object object, int i, int j) {
+        this.auxNames.add(this.auxNames.size(), string);
+        this.auxAssets.add(this.auxAssets.size(), object);
+        this.auxWidths.add(this.auxWidths.size(), i);
+        this.auxHeights.add(this.auxHeights.size(), j);
     }
 
     private void prepareState() {
@@ -52,52 +54,51 @@ public class PostPass {
         GlStateManager.bindTexture(0);
     }
 
-    public void setOrthoMatrix(Matrix4f var1) {
-        this.shaderOrthoMatrix = var1;
+    public void setOrthoMatrix(Matrix4f matrix4f) {
+        this.shaderOrthoMatrix = matrix4f;
     }
 
-    public void process(float var1) {
+    public void process(float f) {
         this.prepareState();
         this.inTarget.unbindWrite();
-        float var2 = this.outTarget.width;
-        float var3 = this.outTarget.height;
-        GlStateManager.viewport(0, 0, (int)var2, (int)var3);
+        float g = this.outTarget.width;
+        float h = this.outTarget.height;
+        GlStateManager.viewport(0, 0, (int)g, (int)h);
         this.effect.setSampler("DiffuseSampler", this.inTarget);
 
-        for (int var4 = 0; var4 < this.auxAssets.size(); var4++) {
-            this.effect.setSampler((String)this.auxNames.get(var4), this.auxAssets.get(var4));
-            this.effect.safeGetUniform("AuxSize" + var4).set(((Integer)this.auxWidths.get(var4)).intValue(), ((Integer)this.auxHeights.get(var4)).intValue());
+        for (int i = 0; i < this.auxAssets.size(); i++) {
+            this.effect.setSampler(this.auxNames.get(i), this.auxAssets.get(i));
+            this.effect.safeGetUniform("AuxSize" + i).set(this.auxWidths.get(i).intValue(), this.auxHeights.get(i).intValue());
         }
 
         this.effect.safeGetUniform("ProjMat").set(this.shaderOrthoMatrix);
         this.effect.safeGetUniform("InSize").set(this.inTarget.width, this.inTarget.height);
-        this.effect.safeGetUniform("OutSize").set(var2, var3);
-        this.effect.safeGetUniform("Time").set(var1);
-        Minecraft var9 = Minecraft.getInstance();
-        this.effect.safeGetUniform("ScreenSize").set(var9.width, var9.height);
+        this.effect.safeGetUniform("OutSize").set(g, h);
+        this.effect.safeGetUniform("Time").set(f);
+        Minecraft minecraft = Minecraft.getInstance();
+        this.effect.safeGetUniform("ScreenSize").set(minecraft.width, minecraft.height);
         this.effect.apply();
         this.outTarget.clear();
         this.outTarget.bindWrite(false);
         GlStateManager.depthMask(false);
         GlStateManager.colorMask(true, true, true, true);
-        Tesselator var5 = Tesselator.getInstance();
-        BufferBuilder var6 = var5.getBuffer();
-        var6.begin();
-        var6.color(-1);
-        var6.vertex(0.0, var3, 500.0);
-        var6.vertex(var2, var3, 500.0);
-        var6.vertex(var2, 0.0, 500.0);
-        var6.vertex(0.0, 0.0, 500.0);
-        var5.end();
+        Tesselator tesselator = Tesselator.getInstance();
+        BufferBuilder bufferBuilder = tesselator.getBuffer();
+        bufferBuilder.begin(7, DefaultVertexFormat.POSITION_COLOR);
+        bufferBuilder.vertex(0.0, h, 500.0).color(255, 255, 255, 255).nextVertex();
+        bufferBuilder.vertex(g, h, 500.0).color(255, 255, 255, 255).nextVertex();
+        bufferBuilder.vertex(g, 0.0, 500.0).color(255, 255, 255, 255).nextVertex();
+        bufferBuilder.vertex(0.0, 0.0, 500.0).color(255, 255, 255, 255).nextVertex();
+        tesselator.end();
         GlStateManager.depthMask(true);
         GlStateManager.colorMask(true, true, true, true);
         this.effect.clear();
         this.outTarget.unbindWrite();
         this.inTarget.unbindRead();
 
-        for (Object var8 : this.auxAssets) {
-            if (var8 instanceof RenderTarget) {
-                ((RenderTarget)var8).unbindRead();
+        for (Object object : this.auxAssets) {
+            if (object instanceof RenderTarget) {
+                ((RenderTarget)object).unbindRead();
             }
         }
     }

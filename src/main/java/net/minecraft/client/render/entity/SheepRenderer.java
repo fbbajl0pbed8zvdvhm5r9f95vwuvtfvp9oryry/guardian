@@ -8,15 +8,15 @@ import net.minecraft.entity.living.mob.passive.animal.SheepEntity;
 import net.minecraft.resource.Identifier;
 
 @Environment(EnvType.CLIENT)
-public class SheepRenderer extends MobRenderer {
+public class SheepRenderer extends MobRenderer<SheepEntity> {
     private static final Identifier SHEEP_LOCATION = new Identifier("textures/entity/sheep/sheep.png");
 
-    public SheepRenderer(EntityRenderDispatcher var1, Model var2, float var3) {
-        super(var1, var2, var3);
+    public SheepRenderer(EntityRenderDispatcher entityRenderDispatcher, Model model, float f) {
+        super(entityRenderDispatcher, model, f);
         this.addLayer(new SheepFurLayer(this));
     }
 
-    protected Identifier getTextureLocation(SheepEntity var1) {
+    protected Identifier getTextureLocation(SheepEntity sheepEntity) {
         return SHEEP_LOCATION;
     }
 }

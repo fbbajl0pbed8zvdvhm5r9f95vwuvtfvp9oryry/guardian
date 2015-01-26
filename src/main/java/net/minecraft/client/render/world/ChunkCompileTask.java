@@ -10,19 +10,19 @@ import net.fabricmc.api.Environment;
 public class ChunkCompileTask {
     private final RenderChunk chunk;
     private final ReentrantLock lock = new ReentrantLock();
-    private final List cancelListeners = Lists.newArrayList();
-    private final ChunkCompileTask__Type type;
+    private final List<Runnable> cancelListeners = Lists.newArrayList();
+    private final ChunkCompileTask.Type type;
     private ChunkBufferBuilders buffers;
     private CompiledChunk compiled;
-    private ChunkCompileTask__Status status = ChunkCompileTask__Status.PENDING;
+    private ChunkCompileTask.Status status = ChunkCompileTask.Status.PENDING;
     private boolean cancelled;
 
-    public ChunkCompileTask(RenderChunk var1, ChunkCompileTask__Type var2) {
-        this.chunk = var1;
-        this.type = var2;
+    public ChunkCompileTask(RenderChunk renderChunk, ChunkCompileTask.Type type) {
+        this.chunk = renderChunk;
+        this.type = type;
     }
 
-    public ChunkCompileTask__Status getStatus() {
+    public ChunkCompileTask.Status getStatus() {
         return this.status;
     }
 
@@ -34,23 +34,23 @@ public class ChunkCompileTask {
         return this.compiled;
     }
 
-    public void setCompiledChunk(CompiledChunk var1) {
-        this.compiled = var1;
+    public void setCompiledChunk(CompiledChunk compiledChunk) {
+        this.compiled = compiledChunk;
     }
 
     public ChunkBufferBuilders getBuffers() {
         return this.buffers;
     }
 
-    public void setBuffers(ChunkBufferBuilders var1) {
-        this.buffers = var1;
+    public void setBuffers(ChunkBufferBuilders chunkBufferBuilders) {
+        this.buffers = chunkBufferBuilders;
     }
 
-    public void setStatus(ChunkCompileTask__Status var1) {
+    public void setStatus(ChunkCompileTask.Status status) {
         this.lock.lock();
 
         try {
-            this.status = var1;
+            this.status = status;
         } finally {
             this.lock.unlock();
         }
@@ -60,28 +60,28 @@ public class ChunkCompileTask {
         this.lock.lock();
 
         try {
-            if (this.type == ChunkCompileTask__Type.REBUILD_CHUNK && this.status != ChunkCompileTask__Status.DONE) {
+            if (this.type == ChunkCompileTask.Type.REBUILD_CHUNK && this.status != ChunkCompileTask.Status.DONE) {
                 this.chunk.setDirty(true);
             }
 
             this.cancelled = true;
-            this.status = ChunkCompileTask__Status.DONE;
+            this.status = ChunkCompileTask.Status.DONE;
 
-            for (Runnable var2 : this.cancelListeners) {
-                var2.run();
+            for (Runnable runnable : this.cancelListeners) {
+                runnable.run();
             }
         } finally {
             this.lock.unlock();
         }
     }
 
-    public void registerCancelListener(Runnable var1) {
+    public void registerCancelListener(Runnable runnable) {
         this.lock.lock();
 
         try {
-            this.cancelListeners.add(var1);
+            this.cancelListeners.add(runnable);
             if (this.cancelled) {
-                var1.run();
+                runnable.run();
             }
         } finally {
             this.lock.unlock();
@@ -92,12 +92,26 @@ public class ChunkCompileTask {
         return this.lock;
     }
 
-    public ChunkCompileTask__Type getType() {
+    public ChunkCompileTask.Type getType() {
         return this.type;
     }
 
     public boolean isCancelled() {
         return this.cancelled;
+    }
+
+    @Environment(EnvType.CLIENT)
+    public enum Status {
+        PENDING,
+        COMPILING,
+        UPLOADING,
+        DONE;
+    }
+
+    @Environment(EnvType.CLIENT)
+    public enum Type {
+        REBUILD_CHUNK,
+        RESORT_TRANSPARENCY;
     }
 }
 

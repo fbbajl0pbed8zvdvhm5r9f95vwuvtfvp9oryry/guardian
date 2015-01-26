@@ -6,7 +6,6 @@ import com.google.common.base.Predicates;
 import com.google.common.collect.Lists;
 import com.google.common.collect.Maps;
 import java.lang.reflect.Array;
-import java.util.ArrayList;
 import java.util.List;
 import java.util.Map;
 import java.util.Map.Entry;
@@ -15,8 +14,8 @@ import org.apache.commons.lang3.StringUtils;
 
 public class BlockPatternBuilder {
     private static final Joiner CHAR_JOINER = Joiner.on(",");
-    private final List pattern = Lists.newArrayList();
-    private final Map chars = Maps.newHashMap();
+    private final List<String[]> pattern = Lists.newArrayList();
+    private final Map<Character, Predicate<BlockPointer>> chars = Maps.newHashMap();
     private int height;
     private int width;
 
@@ -24,32 +23,34 @@ public class BlockPatternBuilder {
         this.chars.put(' ', Predicates.alwaysTrue());
     }
 
-    public BlockPatternBuilder aisle(String... var1) {
-        if (!ArrayUtils.isEmpty(var1) && !StringUtils.isEmpty(var1[0])) {
+    public BlockPatternBuilder aisle(String... strings) {
+        if (!ArrayUtils.isEmpty(strings) && !StringUtils.isEmpty(strings[0])) {
             if (this.pattern.isEmpty()) {
-                this.height = var1.length;
-                this.width = var1[0].length();
+                this.height = strings.length;
+                this.width = strings[0].length();
             }
 
-            if (var1.length != this.height) {
-                throw new IllegalArgumentException("Expected aisle with height of " + this.height + ", but was given one with a height of " + var1.length + ")");
+            if (strings.length != this.height) {
+                throw new IllegalArgumentException(
+                    "Expected aisle with height of " + this.height + ", but was given one with a height of " + strings.length + ")"
+                );
             }
 
-            for (String var5 : var1) {
-                if (var5.length() != this.width) {
+            for (String string : strings) {
+                if (string.length() != this.width) {
                     throw new IllegalArgumentException(
-                        "Not all rows in the given aisle are the correct width (expected " + this.width + ", found one with " + var5.length() + ")"
+                        "Not all rows in the given aisle are the correct width (expected " + this.width + ", found one with " + string.length() + ")"
                     );
                 }
 
-                for (char var9 : var5.toCharArray()) {
-                    if (!this.chars.containsKey(var9)) {
-                        this.chars.put(var9, null);
+                for (char c : string.toCharArray()) {
+                    if (!this.chars.containsKey(c)) {
+                        this.chars.put(c, null);
                     }
                 }
             }
 
-            this.pattern.add(var1);
+            this.pattern.add(strings);
             return this;
         } else {
             throw new IllegalArgumentException("Empty pattern for aisle");
@@ -60,8 +61,8 @@ public class BlockPatternBuilder {
         return new BlockPatternBuilder();
     }
 
-    public BlockPatternBuilder with(char var1, Predicate var2) {
-        this.chars.put(var1, var2);
+    public BlockPatternBuilder with(char c, Predicate<BlockPointer> predicate) {
+        this.chars.put(c, predicate);
         return this;
     }
 
@@ -69,32 +70,34 @@ public class BlockPatternBuilder {
         return new BlockPattern(this.buildPattern());
     }
 
-    private Predicate[][][] buildPattern() {
+    private Predicate<BlockPointer>[][][] buildPattern() {
         this.validate();
-        Predicate[][][] var1 = (Predicate[][][])Array.newInstance(Predicate.class, this.pattern.size(), this.height, this.width);
+        Predicate<BlockPointer>[][][] predicates = (Predicate<BlockPointer>[][][])Array.newInstance(
+            Predicate.class, this.pattern.size(), this.height, this.width
+        );
 
-        for (int var2 = 0; var2 < this.pattern.size(); var2++) {
-            for (int var3 = 0; var3 < this.height; var3++) {
-                for (int var4 = 0; var4 < this.width; var4++) {
-                    var1[var2][var3][var4] = (Predicate)this.chars.get(((String[])this.pattern.get(var2))[var3].charAt(var4));
+        for (int i = 0; i < this.pattern.size(); i++) {
+            for (int j = 0; j < this.height; j++) {
+                for (int k = 0; k < this.width; k++) {
+                    predicates[i][j][k] = this.chars.get(this.pattern.get(i)[j].charAt(k));
                 }
             }
         }
 
-        return var1;
+        return predicates;
     }
 
     private void validate() {
-        ArrayList var1 = Lists.newArrayList();
+        List<Character> list = Lists.newArrayList();
 
-        for (Entry var3 : this.chars.entrySet()) {
-            if (var3.getValue() == null) {
-                var1.add(var3.getKey());
+        for (Entry<Character, Predicate<BlockPointer>> entry : this.chars.entrySet()) {
+            if (entry.getValue() == null) {
+                list.add(entry.getKey());
             }
         }
 
-        if (!var1.isEmpty()) {
-            throw new IllegalStateException("Predicates for character(s) " + CHAR_JOINER.join(var1) + " are missing");
+        if (!list.isEmpty()) {
+            throw new IllegalStateException("Predicates for character(s) " + CHAR_JOINER.join(list) + " are missing");
         }
     }
 }

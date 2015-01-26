@@ -8,31 +8,31 @@ import com.google.gson.JsonPrimitive;
 import java.util.Set;
 import net.minecraft.stat.StatProgress;
 
-public class AchievementProgress extends ForwardingSet implements StatProgress {
-    private final Set progress = Sets.newHashSet();
+public class AchievementProgress extends ForwardingSet<String> implements StatProgress {
+    private final Set<String> progress = Sets.newHashSet();
 
     @Override
-    public void update(JsonElement var1) {
-        if (var1.isJsonArray()) {
-            for (JsonElement var3 : var1.getAsJsonArray()) {
-                this.add(var3.getAsString());
+    public void update(JsonElement jsonElement) {
+        if (jsonElement.isJsonArray()) {
+            for (JsonElement jsonElement2 : jsonElement.getAsJsonArray()) {
+                this.add(jsonElement2.getAsString());
             }
         }
     }
 
     @Override
     public JsonElement toJson() {
-        JsonArray var1 = new JsonArray();
+        JsonArray jsonArray = new JsonArray();
 
-        for (String var3 : this) {
-            var1.add(new JsonPrimitive(var3));
+        for (String string : this) {
+            jsonArray.add(new JsonPrimitive(string));
         }
 
-        return var1;
+        return jsonArray;
     }
 
     @Override
-    protected Set delegate() {
+    protected Set<String> delegate() {
         return this.progress;
     }
 }

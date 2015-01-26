@@ -18,43 +18,43 @@ public class HorseScreen extends InventoryMenuScreen {
     private float mouseX;
     private float mouseY;
 
-    public HorseScreen(Inventory var1, Inventory var2, HorseBaseEntity var3) {
-        super(new HorseMenu(var1, var2, var3, Minecraft.getInstance().player));
-        this.armorInventory = var1;
-        this.chestInventory = var2;
-        this.horse = var3;
+    public HorseScreen(Inventory inventory, Inventory inventory2, HorseBaseEntity horseBaseEntity) {
+        super(new HorseMenu(inventory, inventory2, horseBaseEntity, Minecraft.getInstance().player));
+        this.armorInventory = inventory;
+        this.chestInventory = inventory2;
+        this.horse = horseBaseEntity;
         this.passEvents = false;
     }
 
     @Override
-    protected void renderLabels(int var1, int var2) {
+    protected void renderLabels(int i, int j) {
         this.textRenderer.draw(this.chestInventory.getDisplayName().getString(), 8, 6, 4210752);
         this.textRenderer.draw(this.armorInventory.getDisplayName().getString(), 8, this.backgroundHeight - 96 + 2, 4210752);
     }
 
     @Override
-    protected void renderMenuBackground(float var1, int var2, int var3) {
+    protected void renderMenuBackground(float f, int i, int j) {
         GlStateManager.color4f(1.0F, 1.0F, 1.0F, 1.0F);
         this.minecraft.getTextureManager().bind(MENU_LOCATION);
-        int var4 = (this.width - this.backgroundWidth) / 2;
-        int var5 = (this.height - this.backgroundHeight) / 2;
-        this.drawTexture(var4, var5, 0, 0, this.backgroundWidth, this.backgroundHeight);
+        int k = (this.width - this.backgroundWidth) / 2;
+        int l = (this.height - this.backgroundHeight) / 2;
+        this.drawTexture(k, l, 0, 0, this.backgroundWidth, this.backgroundHeight);
         if (this.horse.hasChest()) {
-            this.drawTexture(var4 + 79, var5 + 17, 0, this.backgroundHeight, 90, 54);
+            this.drawTexture(k + 79, l + 17, 0, this.backgroundHeight, 90, 54);
         }
 
         if (this.horse.canHaveArmor()) {
-            this.drawTexture(var4 + 7, var5 + 35, 0, this.backgroundHeight + 54, 18, 18);
+            this.drawTexture(k + 7, l + 35, 0, this.backgroundHeight + 54, 18, 18);
         }
 
-        SurvivalInventoryScreen.renderEntity(var4 + 51, var5 + 60, 17, var4 + 51 - this.mouseX, var5 + 75 - 50 - this.mouseY, this.horse);
+        SurvivalInventoryScreen.renderEntity(k + 51, l + 60, 17, k + 51 - this.mouseX, l + 75 - 50 - this.mouseY, this.horse);
     }
 
     @Override
-    public void render(int var1, int var2, float var3) {
-        this.mouseX = var1;
-        this.mouseY = var2;
-        super.render(var1, var2, var3);
+    public void render(int i, int j, float f) {
+        this.mouseX = i;
+        this.mouseY = j;
+        super.render(i, j, f);
     }
 }
 

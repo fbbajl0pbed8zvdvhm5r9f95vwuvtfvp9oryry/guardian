@@ -5,7 +5,6 @@ import java.util.List;
 import net.fabricmc.api.EnvType;
 import net.fabricmc.api.Environment;
 import net.minecraft.block.Block;
-import net.minecraft.block.Block__OffsetType;
 import net.minecraft.block.state.BlockState;
 import net.minecraft.client.Minecraft;
 import net.minecraft.client.render.GameRenderer;
@@ -27,325 +26,759 @@ import net.minecraft.world.WorldView;
 
 @Environment(EnvType.CLIENT)
 public class BlockModelRenderer {
-    public boolean render(WorldView var1, BakedModel var2, BlockState var3, BlockPos var4, BufferBuilder var5) {
-        Block var6 = var3.getBlock();
-        var6.updateShape(var1, var4);
-        return this.render(var1, var2, var3, var4, var5, true);
+    public boolean render(WorldView worldView, BakedModel bakedModel, BlockState blockState, BlockPos blockPos, BufferBuilder bufferBuilder) {
+        Block block = blockState.getBlock();
+        block.updateShape(worldView, blockPos);
+        return this.render(worldView, bakedModel, blockState, blockPos, bufferBuilder, true);
     }
 
-    public boolean render(WorldView var1, BakedModel var2, BlockState var3, BlockPos var4, BufferBuilder var5, boolean var6) {
-        boolean var7 = Minecraft.isAmbientOcclusionEnabled() && var3.getBlock().getLight() == 0 && var2.useAmbientOcclusion();
+    public boolean render(WorldView worldView, BakedModel bakedModel, BlockState blockState, BlockPos blockPos, BufferBuilder bufferBuilder, boolean bl) {
+        boolean bl2 = Minecraft.isAmbientOcclusionEnabled() && blockState.getBlock().getLight() == 0 && bakedModel.useAmbientOcclusion();
 
         try {
-            Block var8 = var3.getBlock();
-            return var7
-                ? this.tesselateWithAmbientOcclusion(var1, var2, var8, var4, var5, var6)
-                : this.tesselateWithoutAmbientOcclusion(var1, var2, var8, var4, var5, var6);
-        } catch (Throwable var11) {
-            CrashReport var9 = CrashReport.of(var11, "Tesselating block model");
-            CrashReportCategory var10 = var9.addCategory("Block model being tesselated");
-            CrashReportCategory.addBlockDetails(var10, var4, var3);
-            var10.add("Using AO", var7);
-            throw new CrashException(var9);
+            Block block = blockState.getBlock();
+            return bl2
+                ? this.tesselateWithAmbientOcclusion(worldView, bakedModel, block, blockPos, bufferBuilder, bl)
+                : this.tesselateWithoutAmbientOcclusion(worldView, bakedModel, block, blockPos, bufferBuilder, bl);
+        } catch (Throwable throwable) {
+            CrashReport crashReport = CrashReport.of(throwable, "Tesselating block model");
+            CrashReportCategory crashReportCategory = crashReport.addCategory("Block model being tesselated");
+            CrashReportCategory.addBlockDetails(crashReportCategory, blockPos, blockState);
+            crashReportCategory.add("Using AO", bl2);
+            throw new CrashException(crashReport);
         }
     }
 
-    public boolean tesselateWithAmbientOcclusion(WorldView var1, BakedModel var2, Block var3, BlockPos var4, BufferBuilder var5, boolean var6) {
-        boolean var7 = false;
-        var5.brightness(983055);
-        float[] var8 = new float[Direction.values().length * 2];
-        BitSet var9 = new BitSet(3);
-        BlockModelRenderer__AmbientOcclusionFace var10 = new BlockModelRenderer__AmbientOcclusionFace(this);
+    public boolean tesselateWithAmbientOcclusion(
+        WorldView worldView, BakedModel bakedModel, Block block, BlockPos blockPos, BufferBuilder bufferBuilder, boolean bl
+    ) {
+        boolean bl2 = false;
+        float[] fs = new float[Direction.values().length * 2];
+        BitSet bitSet = new BitSet(3);
+        BlockModelRenderer.AmbientOcclusionFace ambientOcclusionFace = new BlockModelRenderer.AmbientOcclusionFace();
 
-        for (Direction var14 : Direction.values()) {
-            List var15 = var2.getQuads(var14);
-            if (!var15.isEmpty()) {
-                BlockPos var16 = var4.offset(var14);
-                if (!var6 || var3.shouldRenderFace(var1, var16, var14)) {
-                    this.tesselateFaceWithAmbientOcclusion(var1, var3, var4, var5, var15, var8, var9, var10);
-                    var7 = true;
+        for (Direction direction : Direction.values()) {
+            List<BakedQuad> list = bakedModel.getQuads(direction);
+            if (!list.isEmpty()) {
+                BlockPos blockPos2 = blockPos.offset(direction);
+                if (!bl || block.shouldRenderFace(worldView, blockPos2, direction)) {
+                    this.tesselateFaceWithAmbientOcclusion(worldView, block, blockPos, bufferBuilder, list, fs, bitSet, ambientOcclusionFace);
+                    bl2 = true;
                 }
             }
         }
 
-        List var17 = var2.getQuads();
-        if (var17.size() > 0) {
-            this.tesselateFaceWithAmbientOcclusion(var1, var3, var4, var5, var17, var8, var9, var10);
-            var7 = true;
+        List<BakedQuad> list2 = bakedModel.getQuads();
+        if (list2.size() > 0) {
+            this.tesselateFaceWithAmbientOcclusion(worldView, block, blockPos, bufferBuilder, list2, fs, bitSet, ambientOcclusionFace);
+            bl2 = true;
         }
 
-        return var7;
+        return bl2;
     }
 
-    public boolean tesselateWithoutAmbientOcclusion(WorldView var1, BakedModel var2, Block var3, BlockPos var4, BufferBuilder var5, boolean var6) {
-        boolean var7 = false;
-        BitSet var8 = new BitSet(3);
+    public boolean tesselateWithoutAmbientOcclusion(
+        WorldView worldView, BakedModel bakedModel, Block block, BlockPos blockPos, BufferBuilder bufferBuilder, boolean bl
+    ) {
+        boolean bl2 = false;
+        BitSet bitSet = new BitSet(3);
 
-        for (Direction var12 : Direction.values()) {
-            List var13 = var2.getQuads(var12);
-            if (!var13.isEmpty()) {
-                BlockPos var14 = var4.offset(var12);
-                if (!var6 || var3.shouldRenderFace(var1, var14, var12)) {
-                    int var15 = var3.getLightColor(var1, var14);
-                    this.tesselateFaceWithoutAmbientOcclusion(var1, var3, var4, var12, var15, false, var5, var13, var8);
-                    var7 = true;
+        for (Direction direction : Direction.values()) {
+            List<BakedQuad> list = bakedModel.getQuads(direction);
+            if (!list.isEmpty()) {
+                BlockPos blockPos2 = blockPos.offset(direction);
+                if (!bl || block.shouldRenderFace(worldView, blockPos2, direction)) {
+                    int k = block.getLightColor(worldView, blockPos2);
+                    this.tesselateFaceWithoutAmbientOcclusion(worldView, block, blockPos, direction, k, false, bufferBuilder, list, bitSet);
+                    bl2 = true;
                 }
             }
         }
 
-        List var16 = var2.getQuads();
-        if (var16.size() > 0) {
-            this.tesselateFaceWithoutAmbientOcclusion(var1, var3, var4, null, -1, true, var5, var16, var8);
-            var7 = true;
+        List<BakedQuad> list2 = bakedModel.getQuads();
+        if (list2.size() > 0) {
+            this.tesselateFaceWithoutAmbientOcclusion(worldView, block, blockPos, null, -1, true, bufferBuilder, list2, bitSet);
+            bl2 = true;
         }
 
-        return var7;
+        return bl2;
     }
 
     private void tesselateFaceWithAmbientOcclusion(
-        WorldView var1, Block var2, BlockPos var3, BufferBuilder var4, List var5, float[] var6, BitSet var7, BlockModelRenderer__AmbientOcclusionFace var8
+        WorldView worldView,
+        Block block,
+        BlockPos blockPos,
+        BufferBuilder bufferBuilder,
+        List<BakedQuad> list,
+        float[] fs,
+        BitSet bitSet,
+        BlockModelRenderer.AmbientOcclusionFace ambientOcclusionFace
     ) {
-        double var9 = var3.getX();
-        double var11 = var3.getY();
-        double var13 = var3.getZ();
-        Block__OffsetType var15 = var2.getOffsetType();
-        if (var15 != Block__OffsetType.NONE) {
-            long var16 = MathHelper.hashCode(var3);
-            var9 += ((float)(var16 >> 16 & 15L) / 15.0F - 0.5) * 0.5;
-            var13 += ((float)(var16 >> 24 & 15L) / 15.0F - 0.5) * 0.5;
-            if (var15 == Block__OffsetType.XYZ) {
-                var11 += ((float)(var16 >> 20 & 15L) / 15.0F - 1.0) * 0.2;
+        double d = blockPos.getX();
+        double e = blockPos.getY();
+        double f = blockPos.getZ();
+        Block.OffsetType offsetType = block.getOffsetType();
+        if (offsetType != Block.OffsetType.NONE) {
+            long l = MathHelper.hashCode(blockPos);
+            d += ((float)(l >> 16 & 15L) / 15.0F - 0.5) * 0.5;
+            f += ((float)(l >> 24 & 15L) / 15.0F - 0.5) * 0.5;
+            if (offsetType == Block.OffsetType.XYZ) {
+                e += ((float)(l >> 20 & 15L) / 15.0F - 1.0) * 0.2;
             }
         }
 
-        for (BakedQuad var17 : var5) {
-            this.computeFaceShape(var2, var17.getVertices(), var17.getFace(), var6, var7);
-            var8.compute(var1, var2, var3, var17.getFace(), var6, var7);
-            var4.vertices(var17.getVertices());
-            var4.lightColor(
-                BlockModelRenderer__AmbientOcclusionFace.m_1090676(var8)[0],
-                BlockModelRenderer__AmbientOcclusionFace.m_1090676(var8)[1],
-                BlockModelRenderer__AmbientOcclusionFace.m_1090676(var8)[2],
-                BlockModelRenderer__AmbientOcclusionFace.m_1090676(var8)[3]
+        for (BakedQuad bakedQuad : list) {
+            this.computeFaceShape(block, bakedQuad.getVertices(), bakedQuad.getFace(), fs, bitSet);
+            ambientOcclusionFace.compute(worldView, block, blockPos, bakedQuad.getFace(), fs, bitSet);
+            bufferBuilder.vertices(bakedQuad.getVertices());
+            bufferBuilder.lightColor(
+                ambientOcclusionFace.lightMap[0], ambientOcclusionFace.lightMap[1], ambientOcclusionFace.lightMap[2], ambientOcclusionFace.lightMap[3]
             );
-            if (var17.hasTint()) {
-                int var18 = var2.getColor(var1, var3, var17.getTintIndex());
+            if (bakedQuad.hasTint()) {
+                int i = block.getColor(worldView, blockPos, bakedQuad.getTintIndex());
                 if (GameRenderer.anaglyphEnabled) {
-                    var18 = TextureUtil.getAnaglyphColor(var18);
+                    i = TextureUtil.getAnaglyphColor(i);
                 }
 
-                float var19 = (var18 >> 16 & 0xFF) / 255.0F;
-                float var20 = (var18 >> 8 & 0xFF) / 255.0F;
-                float var21 = (var18 & 0xFF) / 255.0F;
-                var4.multiplyColor(
-                    BlockModelRenderer__AmbientOcclusionFace.m_4335085(var8)[0] * var19,
-                    BlockModelRenderer__AmbientOcclusionFace.m_4335085(var8)[0] * var20,
-                    BlockModelRenderer__AmbientOcclusionFace.m_4335085(var8)[0] * var21,
-                    4
+                float g = (i >> 16 & 0xFF) / 255.0F;
+                float h = (i >> 8 & 0xFF) / 255.0F;
+                float j = (i & 0xFF) / 255.0F;
+                bufferBuilder.multiplyColor(
+                    ambientOcclusionFace.brightness[0] * g, ambientOcclusionFace.brightness[0] * h, ambientOcclusionFace.brightness[0] * j, 4
                 );
-                var4.multiplyColor(
-                    BlockModelRenderer__AmbientOcclusionFace.m_4335085(var8)[1] * var19,
-                    BlockModelRenderer__AmbientOcclusionFace.m_4335085(var8)[1] * var20,
-                    BlockModelRenderer__AmbientOcclusionFace.m_4335085(var8)[1] * var21,
-                    3
+                bufferBuilder.multiplyColor(
+                    ambientOcclusionFace.brightness[1] * g, ambientOcclusionFace.brightness[1] * h, ambientOcclusionFace.brightness[1] * j, 3
                 );
-                var4.multiplyColor(
-                    BlockModelRenderer__AmbientOcclusionFace.m_4335085(var8)[2] * var19,
-                    BlockModelRenderer__AmbientOcclusionFace.m_4335085(var8)[2] * var20,
-                    BlockModelRenderer__AmbientOcclusionFace.m_4335085(var8)[2] * var21,
-                    2
+                bufferBuilder.multiplyColor(
+                    ambientOcclusionFace.brightness[2] * g, ambientOcclusionFace.brightness[2] * h, ambientOcclusionFace.brightness[2] * j, 2
                 );
-                var4.multiplyColor(
-                    BlockModelRenderer__AmbientOcclusionFace.m_4335085(var8)[3] * var19,
-                    BlockModelRenderer__AmbientOcclusionFace.m_4335085(var8)[3] * var20,
-                    BlockModelRenderer__AmbientOcclusionFace.m_4335085(var8)[3] * var21,
-                    1
+                bufferBuilder.multiplyColor(
+                    ambientOcclusionFace.brightness[3] * g, ambientOcclusionFace.brightness[3] * h, ambientOcclusionFace.brightness[3] * j, 1
                 );
             } else {
-                var4.multiplyColor(
-                    BlockModelRenderer__AmbientOcclusionFace.m_4335085(var8)[0],
-                    BlockModelRenderer__AmbientOcclusionFace.m_4335085(var8)[0],
-                    BlockModelRenderer__AmbientOcclusionFace.m_4335085(var8)[0],
-                    4
-                );
-                var4.multiplyColor(
-                    BlockModelRenderer__AmbientOcclusionFace.m_4335085(var8)[1],
-                    BlockModelRenderer__AmbientOcclusionFace.m_4335085(var8)[1],
-                    BlockModelRenderer__AmbientOcclusionFace.m_4335085(var8)[1],
-                    3
-                );
-                var4.multiplyColor(
-                    BlockModelRenderer__AmbientOcclusionFace.m_4335085(var8)[2],
-                    BlockModelRenderer__AmbientOcclusionFace.m_4335085(var8)[2],
-                    BlockModelRenderer__AmbientOcclusionFace.m_4335085(var8)[2],
-                    2
-                );
-                var4.multiplyColor(
-                    BlockModelRenderer__AmbientOcclusionFace.m_4335085(var8)[3],
-                    BlockModelRenderer__AmbientOcclusionFace.m_4335085(var8)[3],
-                    BlockModelRenderer__AmbientOcclusionFace.m_4335085(var8)[3],
-                    1
-                );
+                bufferBuilder.multiplyColor(ambientOcclusionFace.brightness[0], ambientOcclusionFace.brightness[0], ambientOcclusionFace.brightness[0], 4);
+                bufferBuilder.multiplyColor(ambientOcclusionFace.brightness[1], ambientOcclusionFace.brightness[1], ambientOcclusionFace.brightness[1], 3);
+                bufferBuilder.multiplyColor(ambientOcclusionFace.brightness[2], ambientOcclusionFace.brightness[2], ambientOcclusionFace.brightness[2], 2);
+                bufferBuilder.multiplyColor(ambientOcclusionFace.brightness[3], ambientOcclusionFace.brightness[3], ambientOcclusionFace.brightness[3], 1);
             }
 
-            var4.postPosition(var9, var11, var13);
+            bufferBuilder.postPosition(d, e, f);
         }
     }
 
-    private void computeFaceShape(Block var1, int[] var2, Direction var3, float[] var4, BitSet var5) {
-        float var6 = 32.0F;
-        float var7 = 32.0F;
-        float var8 = 32.0F;
-        float var9 = -32.0F;
-        float var10 = -32.0F;
-        float var11 = -32.0F;
+    private void computeFaceShape(Block block, int[] is, Direction direction, float[] fs, BitSet bitSet) {
+        float f = 32.0F;
+        float g = 32.0F;
+        float h = 32.0F;
+        float i = -32.0F;
+        float j = -32.0F;
+        float k = -32.0F;
 
-        for (int var12 = 0; var12 < 4; var12++) {
-            float var13 = Float.intBitsToFloat(var2[var12 * 7]);
-            float var14 = Float.intBitsToFloat(var2[var12 * 7 + 1]);
-            float var15 = Float.intBitsToFloat(var2[var12 * 7 + 2]);
-            var6 = Math.min(var6, var13);
-            var7 = Math.min(var7, var14);
-            var8 = Math.min(var8, var15);
-            var9 = Math.max(var9, var13);
-            var10 = Math.max(var10, var14);
-            var11 = Math.max(var11, var15);
+        for (int l = 0; l < 4; l++) {
+            float m = Float.intBitsToFloat(is[l * 7]);
+            float n = Float.intBitsToFloat(is[l * 7 + 1]);
+            float o = Float.intBitsToFloat(is[l * 7 + 2]);
+            f = Math.min(f, m);
+            g = Math.min(g, n);
+            h = Math.min(h, o);
+            i = Math.max(i, m);
+            j = Math.max(j, n);
+            k = Math.max(k, o);
         }
 
-        if (var4 != null) {
-            var4[Direction.WEST.getId()] = var6;
-            var4[Direction.EAST.getId()] = var9;
-            var4[Direction.DOWN.getId()] = var7;
-            var4[Direction.UP.getId()] = var10;
-            var4[Direction.NORTH.getId()] = var8;
-            var4[Direction.SOUTH.getId()] = var11;
-            var4[Direction.WEST.getId() + Direction.values().length] = 1.0F - var6;
-            var4[Direction.EAST.getId() + Direction.values().length] = 1.0F - var9;
-            var4[Direction.DOWN.getId() + Direction.values().length] = 1.0F - var7;
-            var4[Direction.UP.getId() + Direction.values().length] = 1.0F - var10;
-            var4[Direction.NORTH.getId() + Direction.values().length] = 1.0F - var8;
-            var4[Direction.SOUTH.getId() + Direction.values().length] = 1.0F - var11;
+        if (fs != null) {
+            fs[Direction.WEST.getId()] = f;
+            fs[Direction.EAST.getId()] = i;
+            fs[Direction.DOWN.getId()] = g;
+            fs[Direction.UP.getId()] = j;
+            fs[Direction.NORTH.getId()] = h;
+            fs[Direction.SOUTH.getId()] = k;
+            fs[Direction.WEST.getId() + Direction.values().length] = 1.0F - f;
+            fs[Direction.EAST.getId() + Direction.values().length] = 1.0F - i;
+            fs[Direction.DOWN.getId() + Direction.values().length] = 1.0F - g;
+            fs[Direction.UP.getId() + Direction.values().length] = 1.0F - j;
+            fs[Direction.NORTH.getId() + Direction.values().length] = 1.0F - h;
+            fs[Direction.SOUTH.getId() + Direction.values().length] = 1.0F - k;
         }
 
-        float var16 = 1.0E-4F;
-        float var17 = 0.9999F;
-        switch (var3) {
+        float p = 1.0E-4F;
+        float q = 0.9999F;
+        switch (direction) {
             case DOWN:
-                var5.set(1, var6 >= 1.0E-4F || var8 >= 1.0E-4F || var9 <= 0.9999F || var11 <= 0.9999F);
-                var5.set(0, (var7 < 1.0E-4F || var1.isCube()) && var7 == var10);
+                bitSet.set(1, f >= 1.0E-4F || h >= 1.0E-4F || i <= 0.9999F || k <= 0.9999F);
+                bitSet.set(0, (g < 1.0E-4F || block.isCube()) && g == j);
                 break;
             case UP:
-                var5.set(1, var6 >= 1.0E-4F || var8 >= 1.0E-4F || var9 <= 0.9999F || var11 <= 0.9999F);
-                var5.set(0, (var10 > 0.9999F || var1.isCube()) && var7 == var10);
+                bitSet.set(1, f >= 1.0E-4F || h >= 1.0E-4F || i <= 0.9999F || k <= 0.9999F);
+                bitSet.set(0, (j > 0.9999F || block.isCube()) && g == j);
                 break;
             case NORTH:
-                var5.set(1, var6 >= 1.0E-4F || var7 >= 1.0E-4F || var9 <= 0.9999F || var10 <= 0.9999F);
-                var5.set(0, (var8 < 1.0E-4F || var1.isCube()) && var8 == var11);
+                bitSet.set(1, f >= 1.0E-4F || g >= 1.0E-4F || i <= 0.9999F || j <= 0.9999F);
+                bitSet.set(0, (h < 1.0E-4F || block.isCube()) && h == k);
                 break;
             case SOUTH:
-                var5.set(1, var6 >= 1.0E-4F || var7 >= 1.0E-4F || var9 <= 0.9999F || var10 <= 0.9999F);
-                var5.set(0, (var11 > 0.9999F || var1.isCube()) && var8 == var11);
+                bitSet.set(1, f >= 1.0E-4F || g >= 1.0E-4F || i <= 0.9999F || j <= 0.9999F);
+                bitSet.set(0, (k > 0.9999F || block.isCube()) && h == k);
                 break;
             case WEST:
-                var5.set(1, var7 >= 1.0E-4F || var8 >= 1.0E-4F || var10 <= 0.9999F || var11 <= 0.9999F);
-                var5.set(0, (var6 < 1.0E-4F || var1.isCube()) && var6 == var9);
+                bitSet.set(1, g >= 1.0E-4F || h >= 1.0E-4F || j <= 0.9999F || k <= 0.9999F);
+                bitSet.set(0, (f < 1.0E-4F || block.isCube()) && f == i);
                 break;
             case EAST:
-                var5.set(1, var7 >= 1.0E-4F || var8 >= 1.0E-4F || var10 <= 0.9999F || var11 <= 0.9999F);
-                var5.set(0, (var9 > 0.9999F || var1.isCube()) && var6 == var9);
+                bitSet.set(1, g >= 1.0E-4F || h >= 1.0E-4F || j <= 0.9999F || k <= 0.9999F);
+                bitSet.set(0, (i > 0.9999F || block.isCube()) && f == i);
         }
     }
 
     private void tesselateFaceWithoutAmbientOcclusion(
-        WorldView var1, Block var2, BlockPos var3, Direction var4, int var5, boolean var6, BufferBuilder var7, List var8, BitSet var9
+        WorldView worldView,
+        Block block,
+        BlockPos blockPos,
+        Direction direction,
+        int i,
+        boolean bl,
+        BufferBuilder bufferBuilder,
+        List<BakedQuad> list,
+        BitSet bitSet
     ) {
-        double var10 = var3.getX();
-        double var12 = var3.getY();
-        double var14 = var3.getZ();
-        Block__OffsetType var16 = var2.getOffsetType();
-        if (var16 != Block__OffsetType.NONE) {
-            int var17 = var3.getX();
-            int var18 = var3.getZ();
-            long var19 = var17 * 3129871 ^ var18 * 116129781L;
-            var19 = var19 * var19 * 42317861L + var19 * 11L;
-            var10 += ((float)(var19 >> 16 & 15L) / 15.0F - 0.5) * 0.5;
-            var14 += ((float)(var19 >> 24 & 15L) / 15.0F - 0.5) * 0.5;
-            if (var16 == Block__OffsetType.XYZ) {
-                var12 += ((float)(var19 >> 20 & 15L) / 15.0F - 1.0) * 0.2;
+        double d = blockPos.getX();
+        double e = blockPos.getY();
+        double f = blockPos.getZ();
+        Block.OffsetType offsetType = block.getOffsetType();
+        if (offsetType != Block.OffsetType.NONE) {
+            int j = blockPos.getX();
+            int k = blockPos.getZ();
+            long l = j * 3129871 ^ k * 116129781L;
+            l = l * l * 42317861L + l * 11L;
+            d += ((float)(l >> 16 & 15L) / 15.0F - 0.5) * 0.5;
+            f += ((float)(l >> 24 & 15L) / 15.0F - 0.5) * 0.5;
+            if (offsetType == Block.OffsetType.XYZ) {
+                e += ((float)(l >> 20 & 15L) / 15.0F - 1.0) * 0.2;
             }
         }
 
-        for (BakedQuad var24 : var8) {
-            if (var6) {
-                this.computeFaceShape(var2, var24.getVertices(), var24.getFace(), null, var9);
-                var5 = var9.get(0) ? var2.getLightColor(var1, var3.offset(var24.getFace())) : var2.getLightColor(var1, var3);
+        for (BakedQuad bakedQuad : list) {
+            if (bl) {
+                this.computeFaceShape(block, bakedQuad.getVertices(), bakedQuad.getFace(), null, bitSet);
+                i = bitSet.get(0) ? block.getLightColor(worldView, blockPos.offset(bakedQuad.getFace())) : block.getLightColor(worldView, blockPos);
             }
 
-            var7.vertices(var24.getVertices());
-            var7.lightColor(var5, var5, var5, var5);
-            if (var24.hasTint()) {
-                int var26 = var2.getColor(var1, var3, var24.getTintIndex());
+            bufferBuilder.vertices(bakedQuad.getVertices());
+            bufferBuilder.lightColor(i, i, i, i);
+            if (bakedQuad.hasTint()) {
+                int m = block.getColor(worldView, blockPos, bakedQuad.getTintIndex());
                 if (GameRenderer.anaglyphEnabled) {
-                    var26 = TextureUtil.getAnaglyphColor(var26);
+                    m = TextureUtil.getAnaglyphColor(m);
                 }
 
-                float var20 = (var26 >> 16 & 0xFF) / 255.0F;
-                float var21 = (var26 >> 8 & 0xFF) / 255.0F;
-                float var22 = (var26 & 0xFF) / 255.0F;
-                var7.multiplyColor(var20, var21, var22, 4);
-                var7.multiplyColor(var20, var21, var22, 3);
-                var7.multiplyColor(var20, var21, var22, 2);
-                var7.multiplyColor(var20, var21, var22, 1);
+                float g = (m >> 16 & 0xFF) / 255.0F;
+                float h = (m >> 8 & 0xFF) / 255.0F;
+                float n = (m & 0xFF) / 255.0F;
+                bufferBuilder.multiplyColor(g, h, n, 4);
+                bufferBuilder.multiplyColor(g, h, n, 3);
+                bufferBuilder.multiplyColor(g, h, n, 2);
+                bufferBuilder.multiplyColor(g, h, n, 1);
             }
 
-            var7.postPosition(var10, var12, var14);
+            bufferBuilder.postPosition(d, e, f);
         }
     }
 
-    public void render(BakedModel var1, float var2, float var3, float var4, float var5) {
-        for (Direction var9 : Direction.values()) {
-            this.renderQuads(var2, var3, var4, var5, var1.getQuads(var9));
+    public void render(BakedModel bakedModel, float f, float g, float h, float i) {
+        for (Direction direction : Direction.values()) {
+            this.renderQuads(f, g, h, i, bakedModel.getQuads(direction));
         }
 
-        this.renderQuads(var2, var3, var4, var5, var1.getQuads());
+        this.renderQuads(f, g, h, i, bakedModel.getQuads());
     }
 
-    public void render(BakedModel var1, BlockState var2, float var3, boolean var4) {
-        Block var5 = var2.getBlock();
-        var5.resetShape();
+    public void render(BakedModel bakedModel, BlockState blockState, float f, boolean bl) {
+        Block block = blockState.getBlock();
+        block.resetShape();
         GlStateManager.rotatef(90.0F, 0.0F, 1.0F, 0.0F);
-        int var6 = var5.getColor(var5.getStateForRendering(var2));
+        int i = block.getColor(block.getStateForRendering(blockState));
         if (GameRenderer.anaglyphEnabled) {
-            var6 = TextureUtil.getAnaglyphColor(var6);
+            i = TextureUtil.getAnaglyphColor(i);
         }
 
-        float var7 = (var6 >> 16 & 0xFF) / 255.0F;
-        float var8 = (var6 >> 8 & 0xFF) / 255.0F;
-        float var9 = (var6 & 0xFF) / 255.0F;
-        if (!var4) {
-            GlStateManager.color4f(var3, var3, var3, 1.0F);
+        float g = (i >> 16 & 0xFF) / 255.0F;
+        float h = (i >> 8 & 0xFF) / 255.0F;
+        float j = (i & 0xFF) / 255.0F;
+        if (!bl) {
+            GlStateManager.color4f(f, f, f, 1.0F);
         }
 
-        this.render(var1, var3, var7, var8, var9);
+        this.render(bakedModel, f, g, h, j);
     }
 
-    private void renderQuads(float var1, float var2, float var3, float var4, List var5) {
-        Tesselator var6 = Tesselator.getInstance();
-        BufferBuilder var7 = var6.getBuffer();
+    private void renderQuads(float f, float g, float h, float i, List<BakedQuad> list) {
+        Tesselator tesselator = Tesselator.getInstance();
+        BufferBuilder bufferBuilder = tesselator.getBuffer();
 
-        for (BakedQuad var9 : var5) {
-            var7.begin();
-            var7.format(DefaultVertexFormat.BLOCK_NORMALS);
-            var7.vertices(var9.getVertices());
-            if (var9.hasTint()) {
-                var7.setQuadColor(var2 * var1, var3 * var1, var4 * var1);
+        for (BakedQuad bakedQuad : list) {
+            bufferBuilder.begin(7, DefaultVertexFormat.BLOCK_NORMALS);
+            bufferBuilder.vertices(bakedQuad.getVertices());
+            if (bakedQuad.hasTint()) {
+                bufferBuilder.setQuadColor(g * f, h * f, i * f);
             } else {
-                var7.setQuadColor(var1, var1, var1);
+                bufferBuilder.setQuadColor(f, f, f);
             }
 
-            Vec3i var10 = var9.getFace().getNormal();
-            var7.postNormal(var10.getX(), var10.getY(), var10.getZ());
-            var6.end();
+            Vec3i vec3i = bakedQuad.getFace().getNormal();
+            bufferBuilder.postNormal(vec3i.getX(), vec3i.getY(), vec3i.getZ());
+            tesselator.end();
+        }
+    }
+
+    @Environment(EnvType.CLIENT)
+    public enum AdjacencyData {
+        DOWN(
+            new Direction[]{Direction.WEST, Direction.EAST, Direction.NORTH, Direction.SOUTH},
+            0.5F,
+            false,
+            new BlockModelRenderer.SizeData[0],
+            new BlockModelRenderer.SizeData[0],
+            new BlockModelRenderer.SizeData[0],
+            new BlockModelRenderer.SizeData[0]
+        ),
+        UP(
+            new Direction[]{Direction.EAST, Direction.WEST, Direction.NORTH, Direction.SOUTH},
+            1.0F,
+            false,
+            new BlockModelRenderer.SizeData[0],
+            new BlockModelRenderer.SizeData[0],
+            new BlockModelRenderer.SizeData[0],
+            new BlockModelRenderer.SizeData[0]
+        ),
+        NORTH(
+            new Direction[]{Direction.UP, Direction.DOWN, Direction.EAST, Direction.WEST},
+            0.8F,
+            true,
+            new BlockModelRenderer.SizeData[]{
+                BlockModelRenderer.SizeData.UP,
+                BlockModelRenderer.SizeData.FLIP_WEST,
+                BlockModelRenderer.SizeData.UP,
+                BlockModelRenderer.SizeData.WEST,
+                BlockModelRenderer.SizeData.FLIP_UP,
+                BlockModelRenderer.SizeData.WEST,
+                BlockModelRenderer.SizeData.FLIP_UP,
+                BlockModelRenderer.SizeData.FLIP_WEST
+            },
+            new BlockModelRenderer.SizeData[]{
+                BlockModelRenderer.SizeData.UP,
+                BlockModelRenderer.SizeData.FLIP_EAST,
+                BlockModelRenderer.SizeData.UP,
+                BlockModelRenderer.SizeData.EAST,
+                BlockModelRenderer.SizeData.FLIP_UP,
+                BlockModelRenderer.SizeData.EAST,
+                BlockModelRenderer.SizeData.FLIP_UP,
+                BlockModelRenderer.SizeData.FLIP_EAST
+            },
+            new BlockModelRenderer.SizeData[]{
+                BlockModelRenderer.SizeData.DOWN,
+                BlockModelRenderer.SizeData.FLIP_EAST,
+                BlockModelRenderer.SizeData.DOWN,
+                BlockModelRenderer.SizeData.EAST,
+                BlockModelRenderer.SizeData.FLIP_DOWN,
+                BlockModelRenderer.SizeData.EAST,
+                BlockModelRenderer.SizeData.FLIP_DOWN,
+                BlockModelRenderer.SizeData.FLIP_EAST
+            },
+            new BlockModelRenderer.SizeData[]{
+                BlockModelRenderer.SizeData.DOWN,
+                BlockModelRenderer.SizeData.FLIP_WEST,
+                BlockModelRenderer.SizeData.DOWN,
+                BlockModelRenderer.SizeData.WEST,
+                BlockModelRenderer.SizeData.FLIP_DOWN,
+                BlockModelRenderer.SizeData.WEST,
+                BlockModelRenderer.SizeData.FLIP_DOWN,
+                BlockModelRenderer.SizeData.FLIP_WEST
+            }
+        ),
+        SOUTH(
+            new Direction[]{Direction.WEST, Direction.EAST, Direction.DOWN, Direction.UP},
+            0.8F,
+            true,
+            new BlockModelRenderer.SizeData[]{
+                BlockModelRenderer.SizeData.UP,
+                BlockModelRenderer.SizeData.FLIP_WEST,
+                BlockModelRenderer.SizeData.FLIP_UP,
+                BlockModelRenderer.SizeData.FLIP_WEST,
+                BlockModelRenderer.SizeData.FLIP_UP,
+                BlockModelRenderer.SizeData.WEST,
+                BlockModelRenderer.SizeData.UP,
+                BlockModelRenderer.SizeData.WEST
+            },
+            new BlockModelRenderer.SizeData[]{
+                BlockModelRenderer.SizeData.DOWN,
+                BlockModelRenderer.SizeData.FLIP_WEST,
+                BlockModelRenderer.SizeData.FLIP_DOWN,
+                BlockModelRenderer.SizeData.FLIP_WEST,
+                BlockModelRenderer.SizeData.FLIP_DOWN,
+                BlockModelRenderer.SizeData.WEST,
+                BlockModelRenderer.SizeData.DOWN,
+                BlockModelRenderer.SizeData.WEST
+            },
+            new BlockModelRenderer.SizeData[]{
+                BlockModelRenderer.SizeData.DOWN,
+                BlockModelRenderer.SizeData.FLIP_EAST,
+                BlockModelRenderer.SizeData.FLIP_DOWN,
+                BlockModelRenderer.SizeData.FLIP_EAST,
+                BlockModelRenderer.SizeData.FLIP_DOWN,
+                BlockModelRenderer.SizeData.EAST,
+                BlockModelRenderer.SizeData.DOWN,
+                BlockModelRenderer.SizeData.EAST
+            },
+            new BlockModelRenderer.SizeData[]{
+                BlockModelRenderer.SizeData.UP,
+                BlockModelRenderer.SizeData.FLIP_EAST,
+                BlockModelRenderer.SizeData.FLIP_UP,
+                BlockModelRenderer.SizeData.FLIP_EAST,
+                BlockModelRenderer.SizeData.FLIP_UP,
+                BlockModelRenderer.SizeData.EAST,
+                BlockModelRenderer.SizeData.UP,
+                BlockModelRenderer.SizeData.EAST
+            }
+        ),
+        WEST(
+            new Direction[]{Direction.UP, Direction.DOWN, Direction.NORTH, Direction.SOUTH},
+            0.6F,
+            true,
+            new BlockModelRenderer.SizeData[]{
+                BlockModelRenderer.SizeData.UP,
+                BlockModelRenderer.SizeData.SOUTH,
+                BlockModelRenderer.SizeData.UP,
+                BlockModelRenderer.SizeData.FLIP_SOUTH,
+                BlockModelRenderer.SizeData.FLIP_UP,
+                BlockModelRenderer.SizeData.FLIP_SOUTH,
+                BlockModelRenderer.SizeData.FLIP_UP,
+                BlockModelRenderer.SizeData.SOUTH
+            },
+            new BlockModelRenderer.SizeData[]{
+                BlockModelRenderer.SizeData.UP,
+                BlockModelRenderer.SizeData.NORTH,
+                BlockModelRenderer.SizeData.UP,
+                BlockModelRenderer.SizeData.FLIP_NORTH,
+                BlockModelRenderer.SizeData.FLIP_UP,
+                BlockModelRenderer.SizeData.FLIP_NORTH,
+                BlockModelRenderer.SizeData.FLIP_UP,
+                BlockModelRenderer.SizeData.NORTH
+            },
+            new BlockModelRenderer.SizeData[]{
+                BlockModelRenderer.SizeData.DOWN,
+                BlockModelRenderer.SizeData.NORTH,
+                BlockModelRenderer.SizeData.DOWN,
+                BlockModelRenderer.SizeData.FLIP_NORTH,
+                BlockModelRenderer.SizeData.FLIP_DOWN,
+                BlockModelRenderer.SizeData.FLIP_NORTH,
+                BlockModelRenderer.SizeData.FLIP_DOWN,
+                BlockModelRenderer.SizeData.NORTH
+            },
+            new BlockModelRenderer.SizeData[]{
+                BlockModelRenderer.SizeData.DOWN,
+                BlockModelRenderer.SizeData.SOUTH,
+                BlockModelRenderer.SizeData.DOWN,
+                BlockModelRenderer.SizeData.FLIP_SOUTH,
+                BlockModelRenderer.SizeData.FLIP_DOWN,
+                BlockModelRenderer.SizeData.FLIP_SOUTH,
+                BlockModelRenderer.SizeData.FLIP_DOWN,
+                BlockModelRenderer.SizeData.SOUTH
+            }
+        ),
+        EAST(
+            new Direction[]{Direction.DOWN, Direction.UP, Direction.NORTH, Direction.SOUTH},
+            0.6F,
+            true,
+            new BlockModelRenderer.SizeData[]{
+                BlockModelRenderer.SizeData.FLIP_DOWN,
+                BlockModelRenderer.SizeData.SOUTH,
+                BlockModelRenderer.SizeData.FLIP_DOWN,
+                BlockModelRenderer.SizeData.FLIP_SOUTH,
+                BlockModelRenderer.SizeData.DOWN,
+                BlockModelRenderer.SizeData.FLIP_SOUTH,
+                BlockModelRenderer.SizeData.DOWN,
+                BlockModelRenderer.SizeData.SOUTH
+            },
+            new BlockModelRenderer.SizeData[]{
+                BlockModelRenderer.SizeData.FLIP_DOWN,
+                BlockModelRenderer.SizeData.NORTH,
+                BlockModelRenderer.SizeData.FLIP_DOWN,
+                BlockModelRenderer.SizeData.FLIP_NORTH,
+                BlockModelRenderer.SizeData.DOWN,
+                BlockModelRenderer.SizeData.FLIP_NORTH,
+                BlockModelRenderer.SizeData.DOWN,
+                BlockModelRenderer.SizeData.NORTH
+            },
+            new BlockModelRenderer.SizeData[]{
+                BlockModelRenderer.SizeData.FLIP_UP,
+                BlockModelRenderer.SizeData.NORTH,
+                BlockModelRenderer.SizeData.FLIP_UP,
+                BlockModelRenderer.SizeData.FLIP_NORTH,
+                BlockModelRenderer.SizeData.UP,
+                BlockModelRenderer.SizeData.FLIP_NORTH,
+                BlockModelRenderer.SizeData.UP,
+                BlockModelRenderer.SizeData.NORTH
+            },
+            new BlockModelRenderer.SizeData[]{
+                BlockModelRenderer.SizeData.FLIP_UP,
+                BlockModelRenderer.SizeData.SOUTH,
+                BlockModelRenderer.SizeData.FLIP_UP,
+                BlockModelRenderer.SizeData.FLIP_SOUTH,
+                BlockModelRenderer.SizeData.UP,
+                BlockModelRenderer.SizeData.FLIP_SOUTH,
+                BlockModelRenderer.SizeData.UP,
+                BlockModelRenderer.SizeData.SOUTH
+            }
+        );
+
+        protected final Direction[] corners;
+        protected final float weight;
+        protected final boolean nonCubicWeight;
+        protected final BlockModelRenderer.SizeData[] vertex1Weights;
+        protected final BlockModelRenderer.SizeData[] vertex2Weights;
+        protected final BlockModelRenderer.SizeData[] vertex3Weights;
+        protected final BlockModelRenderer.SizeData[] vertex4Weights;
+        private static final BlockModelRenderer.AdjacencyData[] ALL = new BlockModelRenderer.AdjacencyData[6];
+
+        AdjacencyData(
+            Direction[] directions,
+            float f,
+            boolean bl,
+            BlockModelRenderer.SizeData[] sizeDatas,
+            BlockModelRenderer.SizeData[] sizeDatas2,
+            BlockModelRenderer.SizeData[] sizeDatas3,
+            BlockModelRenderer.SizeData[] sizeDatas4
+        ) {
+            this.corners = directions;
+            this.weight = f;
+            this.nonCubicWeight = bl;
+            this.vertex1Weights = sizeDatas;
+            this.vertex2Weights = sizeDatas2;
+            this.vertex3Weights = sizeDatas3;
+            this.vertex4Weights = sizeDatas4;
+        }
+
+        public static BlockModelRenderer.AdjacencyData byDirection(Direction direction) {
+            return ALL[direction.getId()];
+        }
+
+        static {
+            ALL[Direction.DOWN.getId()] = DOWN;
+            ALL[Direction.UP.getId()] = UP;
+            ALL[Direction.NORTH.getId()] = NORTH;
+            ALL[Direction.SOUTH.getId()] = SOUTH;
+            ALL[Direction.WEST.getId()] = WEST;
+            ALL[Direction.EAST.getId()] = EAST;
+        }
+    }
+
+    @Environment(EnvType.CLIENT)
+    class AmbientOcclusionFace {
+        private final float[] brightness = new float[4];
+        private final int[] lightMap = new int[4];
+
+        public AmbientOcclusionFace() {
+        }
+
+        public void compute(WorldView worldView, Block block, BlockPos blockPos, Direction direction, float[] fs, BitSet bitSet) {
+            BlockPos blockPos2 = bitSet.get(0) ? blockPos.offset(direction) : blockPos;
+            BlockModelRenderer.AdjacencyData adjacencyData = BlockModelRenderer.AdjacencyData.byDirection(direction);
+            BlockPos blockPos3 = blockPos2.offset(adjacencyData.corners[0]);
+            BlockPos blockPos4 = blockPos2.offset(adjacencyData.corners[1]);
+            BlockPos blockPos5 = blockPos2.offset(adjacencyData.corners[2]);
+            BlockPos blockPos6 = blockPos2.offset(adjacencyData.corners[3]);
+            int i = block.getLightColor(worldView, blockPos3);
+            int j = block.getLightColor(worldView, blockPos4);
+            int k = block.getLightColor(worldView, blockPos5);
+            int l = block.getLightColor(worldView, blockPos6);
+            float f = worldView.getBlockState(blockPos3).getBlock().getAmbientOcclusionLight();
+            float g = worldView.getBlockState(blockPos4).getBlock().getAmbientOcclusionLight();
+            float h = worldView.getBlockState(blockPos5).getBlock().getAmbientOcclusionLight();
+            float m = worldView.getBlockState(blockPos6).getBlock().getAmbientOcclusionLight();
+            boolean bl = worldView.getBlockState(blockPos3.offset(direction)).getBlock().isTranslucent();
+            boolean bl2 = worldView.getBlockState(blockPos4.offset(direction)).getBlock().isTranslucent();
+            boolean bl3 = worldView.getBlockState(blockPos5.offset(direction)).getBlock().isTranslucent();
+            boolean bl4 = worldView.getBlockState(blockPos6.offset(direction)).getBlock().isTranslucent();
+            float p;
+            int q;
+            if (!bl3 && !bl) {
+                p = f;
+                q = i;
+            } else {
+                BlockPos blockPos7 = blockPos3.offset(adjacencyData.corners[2]);
+                p = worldView.getBlockState(blockPos7).getBlock().getAmbientOcclusionLight();
+                q = block.getLightColor(worldView, blockPos7);
+            }
+
+            float t;
+            int u;
+            if (!bl4 && !bl) {
+                t = f;
+                u = i;
+            } else {
+                BlockPos blockPos8 = blockPos3.offset(adjacencyData.corners[3]);
+                t = worldView.getBlockState(blockPos8).getBlock().getAmbientOcclusionLight();
+                u = block.getLightColor(worldView, blockPos8);
+            }
+
+            float x;
+            int y;
+            if (!bl3 && !bl2) {
+                x = g;
+                y = j;
+            } else {
+                BlockPos blockPos9 = blockPos4.offset(adjacencyData.corners[2]);
+                x = worldView.getBlockState(blockPos9).getBlock().getAmbientOcclusionLight();
+                y = block.getLightColor(worldView, blockPos9);
+            }
+
+            float bb;
+            int cb;
+            if (!bl4 && !bl2) {
+                bb = g;
+                cb = j;
+            } else {
+                BlockPos blockPos10 = blockPos4.offset(adjacencyData.corners[3]);
+                bb = worldView.getBlockState(blockPos10).getBlock().getAmbientOcclusionLight();
+                cb = block.getLightColor(worldView, blockPos10);
+            }
+
+            int db = block.getLightColor(worldView, blockPos);
+            if (bitSet.get(0) || !worldView.getBlockState(blockPos.offset(direction)).getBlock().isSolidRender()) {
+                db = block.getLightColor(worldView, blockPos.offset(direction));
+            }
+
+            float eb = bitSet.get(0)
+                ? worldView.getBlockState(blockPos2).getBlock().getAmbientOcclusionLight()
+                : worldView.getBlockState(blockPos).getBlock().getAmbientOcclusionLight();
+            BlockModelRenderer.AmbientVertexRemap ambientVertexRemap = BlockModelRenderer.AmbientVertexRemap.byDirection(direction);
+            if (bitSet.get(1) && adjacencyData.nonCubicWeight) {
+                float jb = (m + f + t + eb) * 0.25F;
+                float kb = (h + f + p + eb) * 0.25F;
+                float lb = (h + g + x + eb) * 0.25F;
+                float mb = (m + g + bb + eb) * 0.25F;
+                float nb = fs[adjacencyData.vertex1Weights[0].shape] * fs[adjacencyData.vertex1Weights[1].shape];
+                float ob = fs[adjacencyData.vertex1Weights[2].shape] * fs[adjacencyData.vertex1Weights[3].shape];
+                float pb = fs[adjacencyData.vertex1Weights[4].shape] * fs[adjacencyData.vertex1Weights[5].shape];
+                float qb = fs[adjacencyData.vertex1Weights[6].shape] * fs[adjacencyData.vertex1Weights[7].shape];
+                float rb = fs[adjacencyData.vertex2Weights[0].shape] * fs[adjacencyData.vertex2Weights[1].shape];
+                float sb = fs[adjacencyData.vertex2Weights[2].shape] * fs[adjacencyData.vertex2Weights[3].shape];
+                float tb = fs[adjacencyData.vertex2Weights[4].shape] * fs[adjacencyData.vertex2Weights[5].shape];
+                float ub = fs[adjacencyData.vertex2Weights[6].shape] * fs[adjacencyData.vertex2Weights[7].shape];
+                float vb = fs[adjacencyData.vertex3Weights[0].shape] * fs[adjacencyData.vertex3Weights[1].shape];
+                float wb = fs[adjacencyData.vertex3Weights[2].shape] * fs[adjacencyData.vertex3Weights[3].shape];
+                float xb = fs[adjacencyData.vertex3Weights[4].shape] * fs[adjacencyData.vertex3Weights[5].shape];
+                float yb = fs[adjacencyData.vertex3Weights[6].shape] * fs[adjacencyData.vertex3Weights[7].shape];
+                float zb = fs[adjacencyData.vertex4Weights[0].shape] * fs[adjacencyData.vertex4Weights[1].shape];
+                float ac = fs[adjacencyData.vertex4Weights[2].shape] * fs[adjacencyData.vertex4Weights[3].shape];
+                float bc = fs[adjacencyData.vertex4Weights[4].shape] * fs[adjacencyData.vertex4Weights[5].shape];
+                float cc = fs[adjacencyData.vertex4Weights[6].shape] * fs[adjacencyData.vertex4Weights[7].shape];
+                this.brightness[ambientVertexRemap.vertex1] = jb * nb + kb * ob + lb * pb + mb * qb;
+                this.brightness[ambientVertexRemap.vertex2] = jb * rb + kb * sb + lb * tb + mb * ub;
+                this.brightness[ambientVertexRemap.vertex3] = jb * vb + kb * wb + lb * xb + mb * yb;
+                this.brightness[ambientVertexRemap.vertex4] = jb * zb + kb * ac + lb * bc + mb * cc;
+                int dc = this.blend(l, i, u, db);
+                int ec = this.blend(k, i, q, db);
+                int fc = this.blend(k, j, y, db);
+                int gc = this.blend(l, j, cb, db);
+                this.lightMap[ambientVertexRemap.vertex1] = this.blend(dc, ec, fc, gc, nb, ob, pb, qb);
+                this.lightMap[ambientVertexRemap.vertex2] = this.blend(dc, ec, fc, gc, rb, sb, tb, ub);
+                this.lightMap[ambientVertexRemap.vertex3] = this.blend(dc, ec, fc, gc, vb, wb, xb, yb);
+                this.lightMap[ambientVertexRemap.vertex4] = this.blend(dc, ec, fc, gc, zb, ac, bc, cc);
+            } else {
+                float fb = (m + f + t + eb) * 0.25F;
+                float gb = (h + f + p + eb) * 0.25F;
+                float hb = (h + g + x + eb) * 0.25F;
+                float ib = (m + g + bb + eb) * 0.25F;
+                this.lightMap[ambientVertexRemap.vertex1] = this.blend(l, i, u, db);
+                this.lightMap[ambientVertexRemap.vertex2] = this.blend(k, i, q, db);
+                this.lightMap[ambientVertexRemap.vertex3] = this.blend(k, j, y, db);
+                this.lightMap[ambientVertexRemap.vertex4] = this.blend(l, j, cb, db);
+                this.brightness[ambientVertexRemap.vertex1] = fb;
+                this.brightness[ambientVertexRemap.vertex2] = gb;
+                this.brightness[ambientVertexRemap.vertex3] = hb;
+                this.brightness[ambientVertexRemap.vertex4] = ib;
+            }
+        }
+
+        private int blend(int i, int j, int k, int l) {
+            if (i == 0) {
+                i = l;
+            }
+
+            if (j == 0) {
+                j = l;
+            }
+
+            if (k == 0) {
+                k = l;
+            }
+
+            return i + j + k + l >> 2 & 16711935;
+        }
+
+        private int blend(int i, int j, int k, int l, float f, float g, float h, float m) {
+            int n = (int)((i >> 16 & 0xFF) * f + (j >> 16 & 0xFF) * g + (k >> 16 & 0xFF) * h + (l >> 16 & 0xFF) * m) & 0xFF;
+            int o = (int)((i & 0xFF) * f + (j & 0xFF) * g + (k & 0xFF) * h + (l & 0xFF) * m) & 0xFF;
+            return n << 16 | o;
+        }
+    }
+
+    @Environment(EnvType.CLIENT)
+    enum AmbientVertexRemap {
+        DOWN(0, 1, 2, 3),
+        UP(2, 3, 0, 1),
+        NORTH(3, 0, 1, 2),
+        SOUTH(0, 1, 2, 3),
+        WEST(3, 0, 1, 2),
+        EAST(1, 2, 3, 0);
+
+        private final int vertex1;
+        private final int vertex2;
+        private final int vertex3;
+        private final int vertex4;
+        private static final BlockModelRenderer.AmbientVertexRemap[] ALL = new BlockModelRenderer.AmbientVertexRemap[6];
+
+        AmbientVertexRemap(int i, int j, int k, int l) {
+            this.vertex1 = i;
+            this.vertex2 = j;
+            this.vertex3 = k;
+            this.vertex4 = l;
+        }
+
+        public static BlockModelRenderer.AmbientVertexRemap byDirection(Direction direction) {
+            return ALL[direction.getId()];
+        }
+
+        static {
+            ALL[Direction.DOWN.getId()] = DOWN;
+            ALL[Direction.UP.getId()] = UP;
+            ALL[Direction.NORTH.getId()] = NORTH;
+            ALL[Direction.SOUTH.getId()] = SOUTH;
+            ALL[Direction.WEST.getId()] = WEST;
+            ALL[Direction.EAST.getId()] = EAST;
+        }
+    }
+
+    @Environment(EnvType.CLIENT)
+    public enum SizeData {
+        DOWN(Direction.DOWN, false),
+        UP(Direction.UP, false),
+        NORTH(Direction.NORTH, false),
+        SOUTH(Direction.SOUTH, false),
+        WEST(Direction.WEST, false),
+        EAST(Direction.EAST, false),
+        FLIP_DOWN(Direction.DOWN, true),
+        FLIP_UP(Direction.UP, true),
+        FLIP_NORTH(Direction.NORTH, true),
+        FLIP_SOUTH(Direction.SOUTH, true),
+        FLIP_WEST(Direction.WEST, true),
+        FLIP_EAST(Direction.EAST, true);
+
+        protected final int shape;
+
+        SizeData(Direction direction, boolean bl) {
+            this.shape = direction.getId() + (bl ? Direction.values().length : 0);
         }
     }
 }

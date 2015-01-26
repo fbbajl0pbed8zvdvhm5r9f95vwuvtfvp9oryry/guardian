@@ -3,7 +3,6 @@ package net.minecraft.client.gui.screen;
 import com.google.common.collect.Lists;
 import java.io.BufferedReader;
 import java.io.InputStreamReader;
-import java.io.Serializable;
 import java.util.List;
 import java.util.Random;
 import net.fabricmc.api.EnvType;
@@ -11,12 +10,11 @@ import net.fabricmc.api.Environment;
 import net.minecraft.client.gui.GuiElement;
 import net.minecraft.client.render.platform.GlStateManager;
 import net.minecraft.client.render.vertex.BufferBuilder;
+import net.minecraft.client.render.vertex.DefaultVertexFormat;
 import net.minecraft.client.render.vertex.Tesselator;
 import net.minecraft.client.sound.MusicManager;
-import net.minecraft.client.sound.MusicManager__Music;
 import net.minecraft.client.sound.system.SoundManager;
 import net.minecraft.network.packet.c2s.play.ClientStatusC2SPacket;
-import net.minecraft.network.packet.c2s.play.ClientStatusC2SPacket__Status;
 import net.minecraft.resource.Identifier;
 import net.minecraft.text.Formatting;
 import org.apache.commons.io.Charsets;
@@ -29,37 +27,37 @@ public class CreditsScreen extends Screen {
     private static final Identifier TITLE_LOCATION = new Identifier("textures/gui/title/minecraft.png");
     private static final Identifier VIGNETTE_LOCATION = new Identifier("textures/misc/vignette.png");
     private int ticksOpen;
-    private List creditTextLines;
+    private List<String> creditTextLines;
     private int creditsHeight;
     private float speed = 0.5F;
 
     @Override
     public void tick() {
-        MusicManager var1 = this.minecraft.getMusicManager();
-        SoundManager var2 = this.minecraft.getSoundManager();
+        MusicManager musicManager = this.minecraft.getMusicManager();
+        SoundManager soundManager = this.minecraft.getSoundManager();
         if (this.ticksOpen == 0) {
-            var1.stopPlaying();
-            var1.startPlaying(MusicManager__Music.CREDITS);
-            var2.resume();
+            musicManager.stopPlaying();
+            musicManager.startPlaying(MusicManager.Music.CREDITS);
+            soundManager.resume();
         }
 
-        var2.tick();
+        soundManager.tick();
         this.ticksOpen++;
-        float var3 = (this.creditsHeight + this.height + this.height + 24) / this.speed;
-        if (this.ticksOpen > var3) {
+        float f = (this.creditsHeight + this.height + this.height + 24) / this.speed;
+        if (this.ticksOpen > f) {
             this.respawn();
         }
     }
 
     @Override
-    protected void keyPressed(char var1, int var2) {
-        if (var2 == 1) {
+    protected void keyPressed(char c, int i) {
+        if (i == 1) {
             this.respawn();
         }
     }
 
     private void respawn() {
-        this.minecraft.player.networkHandler.sendPacket(new ClientStatusC2SPacket(ClientStatusC2SPacket__Status.PERFORM_RESPAWN));
+        this.minecraft.player.networkHandler.sendPacket(new ClientStatusC2SPacket(ClientStatusC2SPacket.Status.PERFORM_RESPAWN));
         this.minecraft.openScreen(null);
     }
 
@@ -74,135 +72,133 @@ public class CreditsScreen extends Screen {
             this.creditTextLines = Lists.newArrayList();
 
             try {
-                String var1 = "";
-                String var2 = "" + Formatting.WHITE + Formatting.OBFUSCATED + Formatting.GREEN + Formatting.AQUA;
-                short var3 = 274;
-                BufferedReader var4 = new BufferedReader(
+                String string = "";
+                String string2 = "" + Formatting.WHITE + Formatting.OBFUSCATED + Formatting.GREEN + Formatting.AQUA;
+                int i = 274;
+                BufferedReader bufferedReader = new BufferedReader(
                     new InputStreamReader(this.minecraft.getResourceManager().getResource(new Identifier("texts/end.txt")).asStream(), Charsets.UTF_8)
                 );
-                Random var5 = new Random(8124371L);
+                Random random = new Random(8124371L);
 
-                while ((var1 = var4.readLine()) != null) {
-                    var1 = var1.replaceAll("PLAYERNAME", this.minecraft.getSession().getUsername());
+                while ((string = bufferedReader.readLine()) != null) {
+                    string = string.replaceAll("PLAYERNAME", this.minecraft.getSession().getUsername());
 
-                    while (var1.contains(var2)) {
-                        int var6 = var1.indexOf(var2);
-                        Serializable var7 = var1.substring(0, var6);
-                        String var8 = var1.substring(var6 + var2.length());
-                        var1 = var7 + Formatting.WHITE + Formatting.OBFUSCATED + "XXXXXXXX".substring(0, var5.nextInt(4) + 3) + var8;
+                    while (string.contains(string2)) {
+                        int j = string.indexOf(string2);
+                        String string3 = string.substring(0, j);
+                        String string4 = string.substring(j + string2.length());
+                        string = string3 + Formatting.WHITE + Formatting.OBFUSCATED + "XXXXXXXX".substring(0, random.nextInt(4) + 3) + string4;
                     }
 
-                    this.creditTextLines.addAll(this.minecraft.textRenderer.split(var1, var3));
+                    this.creditTextLines.addAll(this.minecraft.textRenderer.split(string, i));
                     this.creditTextLines.add("");
                 }
 
-                for (int var16 = 0; var16 < 8; var16++) {
+                for (int k = 0; k < 8; k++) {
                     this.creditTextLines.add("");
                 }
 
-                var4 = new BufferedReader(
+                bufferedReader = new BufferedReader(
                     new InputStreamReader(this.minecraft.getResourceManager().getResource(new Identifier("texts/credits.txt")).asStream(), Charsets.UTF_8)
                 );
 
-                while ((var1 = var4.readLine()) != null) {
-                    var1 = var1.replaceAll("PLAYERNAME", this.minecraft.getSession().getUsername());
-                    var1 = var1.replaceAll("\t", "    ");
-                    this.creditTextLines.addAll(this.minecraft.textRenderer.split(var1, var3));
+                while ((string = bufferedReader.readLine()) != null) {
+                    string = string.replaceAll("PLAYERNAME", this.minecraft.getSession().getUsername());
+                    string = string.replaceAll("\t", "    ");
+                    this.creditTextLines.addAll(this.minecraft.textRenderer.split(string, i));
                     this.creditTextLines.add("");
                 }
 
                 this.creditsHeight = this.creditTextLines.size() * 12;
-            } catch (Exception var9) {
-                LOGGER.error("Couldn't load credits", var9);
+            } catch (Exception exception) {
+                LOGGER.error("Couldn't load credits", exception);
             }
         }
     }
 
-    private void renderBackground(int var1, int var2, float var3) {
-        Tesselator var4 = Tesselator.getInstance();
-        BufferBuilder var5 = var4.getBuffer();
+    private void renderBackground(int i, int j, float f) {
+        Tesselator tesselator = Tesselator.getInstance();
+        BufferBuilder bufferBuilder = tesselator.getBuffer();
         this.minecraft.getTextureManager().bind(GuiElement.BACKGROUND_LOCATION);
-        var5.begin();
-        var5.color(1.0F, 1.0F, 1.0F, 1.0F);
-        int var6 = this.width;
-        float var7 = 0.0F - (this.ticksOpen + var3) * 0.5F * this.speed;
-        float var8 = this.height - (this.ticksOpen + var3) * 0.5F * this.speed;
-        float var9 = 0.015625F;
-        float var10 = (this.ticksOpen + var3 - 0.0F) * 0.02F;
-        float var11 = (this.creditsHeight + this.height + this.height + 24) / this.speed;
-        float var12 = (var11 - 20.0F - (this.ticksOpen + var3)) * 0.005F;
-        if (var12 < var10) {
-            var10 = var12;
+        bufferBuilder.begin(7, DefaultVertexFormat.POSITION_TEX_COLOR);
+        bufferBuilder.color(1.0F, 1.0F, 1.0F, 1.0F);
+        int k = this.width;
+        float g = 0.0F - (this.ticksOpen + f) * 0.5F * this.speed;
+        float h = this.height - (this.ticksOpen + f) * 0.5F * this.speed;
+        float l = 0.015625F;
+        float m = (this.ticksOpen + f - 0.0F) * 0.02F;
+        float n = (this.creditsHeight + this.height + this.height + 24) / this.speed;
+        float o = (n - 20.0F - (this.ticksOpen + f)) * 0.005F;
+        if (o < m) {
+            m = o;
         }
 
-        if (var10 > 1.0F) {
-            var10 = 1.0F;
+        if (m > 1.0F) {
+            m = 1.0F;
         }
 
-        var10 *= var10;
-        var10 = var10 * 96.0F / 255.0F;
-        var5.color(var10, var10, var10);
-        var5.vertex(0.0, this.height, this.drawOffset, 0.0, var7 * var9);
-        var5.vertex(var6, this.height, this.drawOffset, var6 * var9, var7 * var9);
-        var5.vertex(var6, 0.0, this.drawOffset, var6 * var9, var8 * var9);
-        var5.vertex(0.0, 0.0, this.drawOffset, 0.0, var8 * var9);
-        var4.end();
+        m *= m;
+        m = m * 96.0F / 255.0F;
+        int p = (int)(m * 96.0F);
+        bufferBuilder.vertex(0.0, this.height, this.drawOffset).texture(0.0, g * l).color(p, p, p, 255).nextVertex();
+        bufferBuilder.vertex(k, this.height, this.drawOffset).texture(k * l, g * l).color(p, p, p, 255).nextVertex();
+        bufferBuilder.vertex(k, 0.0, this.drawOffset).texture(k * l, h * l).color(p, p, p, 255).nextVertex();
+        bufferBuilder.vertex(0.0, 0.0, this.drawOffset).texture(0.0, h * l).color(p, p, p, 255).nextVertex();
+        tesselator.end();
     }
 
     @Override
-    public void render(int var1, int var2, float var3) {
-        this.renderBackground(var1, var2, var3);
-        Tesselator var4 = Tesselator.getInstance();
-        BufferBuilder var5 = var4.getBuffer();
-        short var6 = 274;
-        int var7 = this.width / 2 - var6 / 2;
-        int var8 = this.height + 50;
-        float var9 = -(this.ticksOpen + var3) * this.speed;
+    public void render(int i, int j, float f) {
+        this.renderBackground(i, j, f);
+        Tesselator tesselator = Tesselator.getInstance();
+        BufferBuilder bufferBuilder = tesselator.getBuffer();
+        int k = 274;
+        int l = this.width / 2 - k / 2;
+        int m = this.height + 50;
+        float g = -(this.ticksOpen + f) * this.speed;
         GlStateManager.pushMatrix();
-        GlStateManager.translatef(0.0F, var9, 0.0F);
+        GlStateManager.translatef(0.0F, g, 0.0F);
         this.minecraft.getTextureManager().bind(TITLE_LOCATION);
         GlStateManager.color4f(1.0F, 1.0F, 1.0F, 1.0F);
-        this.drawTexture(var7, var8, 0, 0, 155, 44);
-        this.drawTexture(var7 + 155, var8, 0, 45, 155, 44);
-        var5.color(16777215);
-        int var10 = var8 + 200;
+        this.drawTexture(l, m, 0, 0, 155, 44);
+        this.drawTexture(l + 155, m, 0, 45, 155, 44);
+        int n = m + 200;
 
-        for (int var11 = 0; var11 < this.creditTextLines.size(); var11++) {
-            if (var11 == this.creditTextLines.size() - 1) {
-                float var12 = var10 + var9 - (this.height / 2 - 6);
-                if (var12 < 0.0F) {
-                    GlStateManager.translatef(0.0F, -var12, 0.0F);
+        for (int o = 0; o < this.creditTextLines.size(); o++) {
+            if (o == this.creditTextLines.size() - 1) {
+                float h = n + g - (this.height / 2 - 6);
+                if (h < 0.0F) {
+                    GlStateManager.translatef(0.0F, -h, 0.0F);
                 }
             }
 
-            if (var10 + var9 + 12.0F + 8.0F > 0.0F && var10 + var9 < this.height) {
-                String var14 = (String)this.creditTextLines.get(var11);
-                if (var14.startsWith("[C]")) {
-                    this.textRenderer.drawWithShadow(var14.substring(3), var7 + (var6 - this.textRenderer.getWidth(var14.substring(3))) / 2, var10, 16777215);
+            if (n + g + 12.0F + 8.0F > 0.0F && n + g < this.height) {
+                String string = this.creditTextLines.get(o);
+                if (string.startsWith("[C]")) {
+                    this.textRenderer.drawWithShadow(string.substring(3), l + (k - this.textRenderer.getWidth(string.substring(3))) / 2, n, 16777215);
                 } else {
-                    this.textRenderer.random.setSeed(var11 * 4238972211L + this.ticksOpen / 4);
-                    this.textRenderer.drawWithShadow(var14, var7, var10, 16777215);
+                    this.textRenderer.random.setSeed(o * 4238972211L + this.ticksOpen / 4);
+                    this.textRenderer.drawWithShadow(string, l, n, 16777215);
                 }
             }
 
-            var10 += 12;
+            n += 12;
         }
 
         GlStateManager.popMatrix();
         this.minecraft.getTextureManager().bind(VIGNETTE_LOCATION);
         GlStateManager.enableBlend();
         GlStateManager.blendFunc(0, 769);
-        var5.begin();
-        var5.color(1.0F, 1.0F, 1.0F, 1.0F);
-        int var13 = this.width;
-        int var15 = this.height;
-        var5.vertex(0.0, var15, this.drawOffset, 0.0, 1.0);
-        var5.vertex(var13, var15, this.drawOffset, 1.0, 1.0);
-        var5.vertex(var13, 0.0, this.drawOffset, 1.0, 0.0);
-        var5.vertex(0.0, 0.0, this.drawOffset, 0.0, 0.0);
-        var4.end();
+        int p = this.width;
+        int q = this.height;
+        bufferBuilder.begin(7, DefaultVertexFormat.POSITION_TEX_COLOR);
+        bufferBuilder.vertex(0.0, q, this.drawOffset).texture(0.0, 1.0).color(1.0F, 1.0F, 1.0F, 1.0F).nextVertex();
+        bufferBuilder.vertex(p, q, this.drawOffset).texture(1.0, 1.0).color(1.0F, 1.0F, 1.0F, 1.0F).nextVertex();
+        bufferBuilder.vertex(p, 0.0, this.drawOffset).texture(1.0, 0.0).color(1.0F, 1.0F, 1.0F, 1.0F).nextVertex();
+        bufferBuilder.vertex(0.0, 0.0, this.drawOffset).texture(0.0, 0.0).color(1.0F, 1.0F, 1.0F, 1.0F).nextVertex();
+        tesselator.end();
         GlStateManager.disableBlend();
-        super.render(var1, var2, var3);
+        super.render(i, j, f);
     }
 }
 

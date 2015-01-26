@@ -8,31 +8,31 @@ import net.fabricmc.api.Environment;
 public class BufferHelper {
     public static final char[] HEX_CHARS_LOOKUP = new char[]{'0', '1', '2', '3', '4', '5', '6', '7', '8', '9', 'a', 'b', 'c', 'd', 'e', 'f'};
 
-    public static String getString(byte[] var0, int var1, int var2) {
-        int var3 = var2 - 1;
-        int var4 = var1 > var3 ? var3 : var1;
+    public static String getString(byte[] bs, int i, int j) {
+        int k = j - 1;
+        int l = i > k ? k : i;
 
-        while (0 != var0[var4] && var4 < var3) {
-            var4++;
+        while (0 != bs[l] && l < k) {
+            l++;
         }
 
-        return new String(var0, var1, var4 - var1, Charsets.UTF_8);
+        return new String(bs, i, l - i, Charsets.UTF_8);
     }
 
-    public static int getIntLE(byte[] var0, int var1) {
-        return getIntLE(var0, var1, var0.length);
+    public static int getIntLE(byte[] bs, int i) {
+        return getIntLE(bs, i, bs.length);
     }
 
-    public static int getIntLE(byte[] var0, int var1, int var2) {
-        return 0 > var2 - var1 - 4 ? 0 : var0[var1 + 3] << 24 | (var0[var1 + 2] & 0xFF) << 16 | (var0[var1 + 1] & 0xFF) << 8 | var0[var1] & 0xFF;
+    public static int getIntLE(byte[] bs, int i, int j) {
+        return 0 > j - i - 4 ? 0 : bs[i + 3] << 24 | (bs[i + 2] & 0xFF) << 16 | (bs[i + 1] & 0xFF) << 8 | bs[i] & 0xFF;
     }
 
-    public static int getIntBE(byte[] var0, int var1, int var2) {
-        return 0 > var2 - var1 - 4 ? 0 : var0[var1] << 24 | (var0[var1 + 1] & 0xFF) << 16 | (var0[var1 + 2] & 0xFF) << 8 | var0[var1 + 3] & 0xFF;
+    public static int getIntBE(byte[] bs, int i, int j) {
+        return 0 > j - i - 4 ? 0 : bs[i] << 24 | (bs[i + 1] & 0xFF) << 16 | (bs[i + 2] & 0xFF) << 8 | bs[i + 3] & 0xFF;
     }
 
-    public static String toHex(byte var0) {
-        return "" + HEX_CHARS_LOOKUP[(var0 & 240) >>> 4] + HEX_CHARS_LOOKUP[var0 & 15];
+    public static String toHex(byte b) {
+        return "" + HEX_CHARS_LOOKUP[(b & 240) >>> 4] + HEX_CHARS_LOOKUP[b & 15];
     }
 }
 

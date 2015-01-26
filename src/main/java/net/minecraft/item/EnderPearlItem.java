@@ -13,19 +13,19 @@ public class EnderPearlItem extends Item {
     }
 
     @Override
-    public ItemStack startUsing(ItemStack var1, World var2, PlayerEntity var3) {
-        if (var3.abilities.creativeMode) {
-            return var1;
+    public ItemStack startUsing(ItemStack itemStack, World world, PlayerEntity playerEntity) {
+        if (playerEntity.abilities.creativeMode) {
+            return itemStack;
         }
 
-        var1.size--;
-        var2.playSound((Entity)var3, "random.bow", 0.5F, 0.4F / (random.nextFloat() * 0.4F + 0.8F));
-        if (!var2.isClient) {
-            var2.addEntity(new EnderPearlEntity(var2, var3));
+        itemStack.size--;
+        world.playSound((Entity)playerEntity, "random.bow", 0.5F, 0.4F / (random.nextFloat() * 0.4F + 0.8F));
+        if (!world.isClient) {
+            world.addEntity(new EnderPearlEntity(world, playerEntity));
         }
 
-        var3.incrementStat(Stats.ITEMS_USED[Item.getId(this)]);
-        return var1;
+        playerEntity.incrementStat(Stats.ITEMS_USED[Item.getId(this)]);
+        return itemStack;
     }
 }
 

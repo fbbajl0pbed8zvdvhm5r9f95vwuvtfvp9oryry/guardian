@@ -11,62 +11,72 @@ public class SkinCustomizationScreen extends Screen {
     private final Screen parent;
     private String title;
 
-    public SkinCustomizationScreen(Screen var1) {
-        this.parent = var1;
+    public SkinCustomizationScreen(Screen screen) {
+        this.parent = screen;
     }
 
     @Override
     public void init() {
-        int var1 = 0;
+        int i = 0;
         this.title = I18n.translate("options.skinCustomisation.title");
 
-        for (PlayerModelPart var5 : PlayerModelPart.values()) {
+        for (PlayerModelPart playerModelPart : PlayerModelPart.values()) {
             this.buttons
                 .add(
-                    new SkinCustomizationScreen__ModelPartButtonWidget(
-                        this, var5.getIndex(), this.width / 2 - 155 + var1 % 2 * 160, this.height / 6 + 24 * (var1 >> 1), 150, 20, var5, null
+                    new SkinCustomizationScreen.ModelPartButtonWidget(
+                        playerModelPart.getIndex(), this.width / 2 - 155 + i % 2 * 160, this.height / 6 + 24 * (i >> 1), 150, 20, playerModelPart
                     )
                 );
-            var1++;
+            i++;
         }
 
-        if (var1 % 2 == 1) {
-            var1++;
+        if (i % 2 == 1) {
+            i++;
         }
 
-        this.buttons.add(new ButtonWidget(200, this.width / 2 - 100, this.height / 6 + 24 * (var1 >> 1), I18n.translate("gui.done")));
+        this.buttons.add(new ButtonWidget(200, this.width / 2 - 100, this.height / 6 + 24 * (i >> 1), I18n.translate("gui.done")));
     }
 
     @Override
-    protected void buttonClicked(ButtonWidget var1) {
-        if (var1.active) {
-            if (var1.id == 200) {
+    protected void buttonClicked(ButtonWidget buttonWidget) {
+        if (buttonWidget.active) {
+            if (buttonWidget.id == 200) {
                 this.minecraft.options.save();
                 this.minecraft.openScreen(this.parent);
-            } else if (var1 instanceof SkinCustomizationScreen__ModelPartButtonWidget) {
-                PlayerModelPart var2 = SkinCustomizationScreen__ModelPartButtonWidget.m_4085476((SkinCustomizationScreen__ModelPartButtonWidget)var1);
-                this.minecraft.options.togglePlayerModelPart(var2);
-                var1.message = this.getButtonLabel(var2);
+            } else if (buttonWidget instanceof SkinCustomizationScreen.ModelPartButtonWidget) {
+                PlayerModelPart playerModelPart = ((SkinCustomizationScreen.ModelPartButtonWidget)buttonWidget).part;
+                this.minecraft.options.togglePlayerModelPart(playerModelPart);
+                buttonWidget.message = this.getButtonLabel(playerModelPart);
             }
         }
     }
 
     @Override
-    public void render(int var1, int var2, float var3) {
+    public void render(int i, int j, float f) {
         this.renderBackground();
         this.drawCenteredString(this.textRenderer, this.title, this.width / 2, 20, 16777215);
-        super.render(var1, var2, var3);
+        super.render(i, j, f);
     }
 
-    private String getButtonLabel(PlayerModelPart var1) {
-        String var2;
-        if (this.minecraft.options.getPlayerModelParts().contains(var1)) {
-            var2 = I18n.translate("options.on");
+    private String getButtonLabel(PlayerModelPart playerModelPart) {
+        String string;
+        if (this.minecraft.options.getPlayerModelParts().contains(playerModelPart)) {
+            string = I18n.translate("options.on");
         } else {
-            var2 = I18n.translate("options.off");
+            string = I18n.translate("options.off");
         }
 
-        return var1.getName().getFormattedString() + ": " + var2;
+        return playerModelPart.getName().getFormattedString() + ": " + string;
+    }
+
+    @Environment(EnvType.CLIENT)
+    class ModelPartButtonWidget extends ButtonWidget {
+        private final PlayerModelPart part;
+
+        private ModelPartButtonWidget(int i, int j, int k, int l, int m, PlayerModelPart playerModelPart) {
+            super(i, j, k, l, m, SkinCustomizationScreen.this.getButtonLabel(playerModelPart));
+            this.part = playerModelPart;
+        }
     }
 }
 

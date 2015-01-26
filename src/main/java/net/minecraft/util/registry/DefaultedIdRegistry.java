@@ -2,21 +2,21 @@ package net.minecraft.util.registry;
 
 import org.apache.commons.lang3.Validate;
 
-public class DefaultedIdRegistry extends IdRegistry {
-    private final Object defaultKey;
-    private Object defaultValue;
+public class DefaultedIdRegistry<K, V> extends IdRegistry<K, V> {
+    private final K defaultKey;
+    private V defaultValue;
 
-    public DefaultedIdRegistry(Object var1) {
-        this.defaultKey = var1;
+    public DefaultedIdRegistry(K object) {
+        this.defaultKey = object;
     }
 
     @Override
-    public void register(int var1, Object var2, Object var3) {
-        if (this.defaultKey.equals(var2)) {
-            this.defaultValue = var3;
+    public void register(int i, K object, V object2) {
+        if (this.defaultKey.equals(object)) {
+            this.defaultValue = object2;
         }
 
-        super.register(var1, var2, var3);
+        super.register(i, object, object2);
     }
 
     public void validate() {
@@ -24,15 +24,15 @@ public class DefaultedIdRegistry extends IdRegistry {
     }
 
     @Override
-    public Object get(Object var1) {
-        Object var2 = super.get(var1);
-        return var2 == null ? this.defaultValue : var2;
+    public V get(K object) {
+        V object2 = super.get(object);
+        return object2 == null ? this.defaultValue : object2;
     }
 
     @Override
-    public Object get(int var1) {
-        Object var2 = super.get(var1);
-        return var2 == null ? this.defaultValue : var2;
+    public V get(int i) {
+        V object = super.get(i);
+        return object == null ? this.defaultValue : object;
     }
 }
 

@@ -10,47 +10,47 @@ import java.util.Collection;
 import java.util.Map;
 import net.minecraft.util.StringSerializable;
 
-public class EnumProperty extends AbstractProperty {
-    private final ImmutableSet values;
-    private final Map valuesByName = Maps.newHashMap();
+public class EnumProperty<T extends Enum<T> & StringSerializable> extends AbstractProperty<T> {
+    private final ImmutableSet<T> values;
+    private final Map<String, T> valuesByName = Maps.newHashMap();
 
-    protected EnumProperty(String var1, Class var2, Collection var3) {
-        super(var1, var2);
-        this.values = ImmutableSet.copyOf(var3);
+    protected EnumProperty(String string, Class<T> class_, Collection<T> collection) {
+        super(string, class_);
+        this.values = ImmutableSet.copyOf(collection);
 
-        for (Enum var5 : var3) {
-            String var6 = ((StringSerializable)var5).serializeToString();
-            if (this.valuesByName.containsKey(var6)) {
-                throw new IllegalArgumentException("Multiple values have the same name '" + var6 + "'");
+        for (T enum_ : collection) {
+            String string2 = enum_.serializeToString();
+            if (this.valuesByName.containsKey(string2)) {
+                throw new IllegalArgumentException("Multiple values have the same name '" + string2 + "'");
             }
 
-            this.valuesByName.put(var6, var5);
+            this.valuesByName.put(string2, enum_);
         }
     }
 
     @Override
-    public Collection values() {
+    public Collection<T> values() {
         return this.values;
     }
 
-    public String getName(Enum var1) {
-        return ((StringSerializable)var1).serializeToString();
+    public String getName(T enum_) {
+        return enum_.serializeToString();
     }
 
-    public static EnumProperty of(String var0, Class var1) {
-        return of(var0, var1, Predicates.alwaysTrue());
+    public static <T extends Enum<T> & StringSerializable> EnumProperty<T> of(String string, Class<T> class_) {
+        return of(string, class_, Predicates.alwaysTrue());
     }
 
-    public static EnumProperty of(String var0, Class var1, Predicate var2) {
-        return of(var0, var1, Collections2.filter(Lists.newArrayList(var1.getEnumConstants()), var2));
+    public static <T extends Enum<T> & StringSerializable> EnumProperty<T> of(String string, Class<T> class_, Predicate<T> predicate) {
+        return of(string, class_, Collections2.filter(Lists.newArrayList(class_.getEnumConstants()), predicate));
     }
 
-    public static EnumProperty of(String var0, Class var1, Enum... var2) {
-        return of(var0, var1, Lists.newArrayList(var2));
+    public static <T extends Enum<T> & StringSerializable> EnumProperty<T> of(String string, Class<T> class_, T... enums) {
+        return of(string, class_, Lists.newArrayList(enums));
     }
 
-    public static EnumProperty of(String var0, Class var1, Collection var2) {
-        return new EnumProperty(var0, var1, var2);
+    public static <T extends Enum<T> & StringSerializable> EnumProperty<T> of(String string, Class<T> class_, Collection<T> collection) {
+        return new EnumProperty<>(string, class_, collection);
     }
 }
 

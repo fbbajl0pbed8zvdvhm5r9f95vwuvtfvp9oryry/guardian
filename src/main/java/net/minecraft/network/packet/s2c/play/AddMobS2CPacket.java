@@ -1,5 +1,6 @@
 package net.minecraft.network.packet.s2c.play;
 
+import java.io.IOException;
 import java.util.List;
 import net.fabricmc.api.EnvType;
 import net.fabricmc.api.Environment;
@@ -11,7 +12,7 @@ import net.minecraft.network.PacketByteBuf;
 import net.minecraft.network.packet.Packet;
 import net.minecraft.util.math.MathHelper;
 
-public class AddMobS2CPacket implements Packet {
+public class AddMobS2CPacket implements Packet<ClientPlayPacketHandler> {
     private int id;
     private int type;
     private int x;
@@ -24,92 +25,92 @@ public class AddMobS2CPacket implements Packet {
     private byte pitch;
     private byte headYaw;
     private SyncedData syncedData;
-    private List dataEntries;
+    private List<SyncedData.Entry> dataEntries;
 
     public AddMobS2CPacket() {
     }
 
-    public AddMobS2CPacket(LivingEntity var1) {
-        this.id = var1.getNetworkId();
-        this.type = (byte)Entities.getId(var1);
-        this.x = MathHelper.floor(var1.x * 32.0);
-        this.y = MathHelper.floor(var1.y * 32.0);
-        this.z = MathHelper.floor(var1.z * 32.0);
-        this.yaw = (byte)(var1.yaw * 256.0F / 360.0F);
-        this.pitch = (byte)(var1.pitch * 256.0F / 360.0F);
-        this.headYaw = (byte)(var1.headYaw * 256.0F / 360.0F);
-        double var2 = 3.9;
-        double var4 = var1.velocityX;
-        double var6 = var1.velocityY;
-        double var8 = var1.velocityZ;
-        if (var4 < -var2) {
-            var4 = -var2;
+    public AddMobS2CPacket(LivingEntity livingEntity) {
+        this.id = livingEntity.getNetworkId();
+        this.type = (byte)Entities.getId(livingEntity);
+        this.x = MathHelper.floor(livingEntity.x * 32.0);
+        this.y = MathHelper.floor(livingEntity.y * 32.0);
+        this.z = MathHelper.floor(livingEntity.z * 32.0);
+        this.yaw = (byte)(livingEntity.yaw * 256.0F / 360.0F);
+        this.pitch = (byte)(livingEntity.pitch * 256.0F / 360.0F);
+        this.headYaw = (byte)(livingEntity.headYaw * 256.0F / 360.0F);
+        double d = 3.9;
+        double e = livingEntity.velocityX;
+        double f = livingEntity.velocityY;
+        double g = livingEntity.velocityZ;
+        if (e < -d) {
+            e = -d;
         }
 
-        if (var6 < -var2) {
-            var6 = -var2;
+        if (f < -d) {
+            f = -d;
         }
 
-        if (var8 < -var2) {
-            var8 = -var2;
+        if (g < -d) {
+            g = -d;
         }
 
-        if (var4 > var2) {
-            var4 = var2;
+        if (e > d) {
+            e = d;
         }
 
-        if (var6 > var2) {
-            var6 = var2;
+        if (f > d) {
+            f = d;
         }
 
-        if (var8 > var2) {
-            var8 = var2;
+        if (g > d) {
+            g = d;
         }
 
-        this.velocityX = (int)(var4 * 8000.0);
-        this.velocityY = (int)(var6 * 8000.0);
-        this.velocityZ = (int)(var8 * 8000.0);
-        this.syncedData = var1.getSyncedData();
+        this.velocityX = (int)(e * 8000.0);
+        this.velocityY = (int)(f * 8000.0);
+        this.velocityZ = (int)(g * 8000.0);
+        this.syncedData = livingEntity.getSyncedData();
     }
 
     @Override
-    public void read(PacketByteBuf var1) {
-        this.id = var1.readVarInt();
-        this.type = var1.readByte() & 255;
-        this.x = var1.readInt();
-        this.y = var1.readInt();
-        this.z = var1.readInt();
-        this.yaw = var1.readByte();
-        this.pitch = var1.readByte();
-        this.headYaw = var1.readByte();
-        this.velocityX = var1.readShort();
-        this.velocityY = var1.readShort();
-        this.velocityZ = var1.readShort();
-        this.dataEntries = SyncedData.read(var1);
+    public void read(PacketByteBuf packetByteBuf) throws IOException {
+        this.id = packetByteBuf.readVarInt();
+        this.type = packetByteBuf.readByte() & 255;
+        this.x = packetByteBuf.readInt();
+        this.y = packetByteBuf.readInt();
+        this.z = packetByteBuf.readInt();
+        this.yaw = packetByteBuf.readByte();
+        this.pitch = packetByteBuf.readByte();
+        this.headYaw = packetByteBuf.readByte();
+        this.velocityX = packetByteBuf.readShort();
+        this.velocityY = packetByteBuf.readShort();
+        this.velocityZ = packetByteBuf.readShort();
+        this.dataEntries = SyncedData.read(packetByteBuf);
     }
 
     @Override
-    public void write(PacketByteBuf var1) {
-        var1.writeVarInt(this.id);
-        var1.writeByte(this.type & 0xFF);
-        var1.writeInt(this.x);
-        var1.writeInt(this.y);
-        var1.writeInt(this.z);
-        var1.writeByte(this.yaw);
-        var1.writeByte(this.pitch);
-        var1.writeByte(this.headYaw);
-        var1.writeShort(this.velocityX);
-        var1.writeShort(this.velocityY);
-        var1.writeShort(this.velocityZ);
-        this.syncedData.write(var1);
+    public void write(PacketByteBuf packetByteBuf) throws IOException {
+        packetByteBuf.writeVarInt(this.id);
+        packetByteBuf.writeByte(this.type & 0xFF);
+        packetByteBuf.writeInt(this.x);
+        packetByteBuf.writeInt(this.y);
+        packetByteBuf.writeInt(this.z);
+        packetByteBuf.writeByte(this.yaw);
+        packetByteBuf.writeByte(this.pitch);
+        packetByteBuf.writeByte(this.headYaw);
+        packetByteBuf.writeShort(this.velocityX);
+        packetByteBuf.writeShort(this.velocityY);
+        packetByteBuf.writeShort(this.velocityZ);
+        this.syncedData.write(packetByteBuf);
     }
 
-    public void handle(ClientPlayPacketHandler var1) {
-        var1.handleAddMob(this);
+    public void handle(ClientPlayPacketHandler clientPlayPacketHandler) {
+        clientPlayPacketHandler.handleAddMob(this);
     }
 
     @Environment(EnvType.CLIENT)
-    public List getDataEntries() {
+    public List<SyncedData.Entry> getDataEntries() {
         if (this.dataEntries == null) {
             this.dataEntries = this.syncedData.getAll();
         }

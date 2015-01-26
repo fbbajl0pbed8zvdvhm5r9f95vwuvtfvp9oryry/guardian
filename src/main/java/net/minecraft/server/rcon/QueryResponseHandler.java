@@ -13,6 +13,7 @@ import java.net.UnknownHostException;
 import java.util.Date;
 import java.util.Iterator;
 import java.util.Map;
+import java.util.Random;
 import java.util.Map.Entry;
 import net.fabricmc.api.EnvType;
 import net.fabricmc.api.Environment;
@@ -30,22 +31,22 @@ public class QueryResponseHandler extends RconBase {
     private DatagramSocket socket;
     private byte[] packetBuffer = new byte[1460];
     private DatagramPacket currentPacket;
-    private Map f_2928450;
+    private Map<SocketAddress, String> f_2928450;
     private String hostIp;
     private String ip;
-    private Map queries;
+    private Map<SocketAddress, QueryResponseHandler.Query> queries;
     private long f_2861636;
     private DataStreamHelper dataStreamHelper;
     private long lastResponseTime;
 
-    public QueryResponseHandler(DedicatedServerAccess var1) {
-        super(var1, "Query Listener");
-        this.queryPort = var1.getIntProperty("query.port", 0);
-        this.ip = var1.getIp();
-        this.port = var1.getPort();
-        this.motd = var1.getMotd();
-        this.maxPlayerCount = var1.getMaxPlayerCount();
-        this.worldSaveName = var1.getWorldSaveName();
+    public QueryResponseHandler(DedicatedServerAccess dedicatedServerAccess) {
+        super(dedicatedServerAccess, "Query Listener");
+        this.queryPort = dedicatedServerAccess.getIntProperty("query.port", 0);
+        this.ip = dedicatedServerAccess.getIp();
+        this.port = dedicatedServerAccess.getPort();
+        this.motd = dedicatedServerAccess.getMotd();
+        this.maxPlayerCount = dedicatedServerAccess.getMaxPlayerCount();
+        this.worldSaveName = dedicatedServerAccess.getWorldSaveName();
         this.lastResponseTime = 0L;
         this.hostIp = "0.0.0.0";
         if (0 != this.ip.length() && !this.hostIp.equals(this.ip)) {
@@ -54,19 +55,24 @@ public class QueryResponseHandler extends RconBase {
             this.ip = "0.0.0.0";
 
             try {
-                InetAddress var2 = InetAddress.getLocalHost();
-                this.hostIp = var2.getHostAddress();
-            } catch (UnknownHostException var3) {
-                this.warn("Unable to determine local host IP, please set server-ip in '" + var1.getPropertiesFilePath() + "' : " + var3.getMessage());
+                InetAddress inetAddress = InetAddress.getLocalHost();
+                this.hostIp = inetAddress.getHostAddress();
+            } catch (UnknownHostException unknownHostException) {
+                this.warn(
+                    "Unable to determine local host IP, please set server-ip in '"
+                        + dedicatedServerAccess.getPropertiesFilePath()
+                        + "' : "
+                        + unknownHostException.getMessage()
+                );
             }
         }
 
         if (0 == this.queryPort) {
             this.queryPort = this.port;
             this.info("Setting default query port to " + this.queryPort);
-            var1.setProperty("query.port", this.queryPort);
-            var1.setProperty("debug", false);
-            var1.saveProperties();
+            dedicatedServerAccess.setProperty("query.port", this.queryPort);
+            dedicatedServerAccess.setProperty("debug", false);
+            dedicatedServerAccess.saveProperties();
         }
 
         this.f_2928450 = Maps.newHashMap();
@@ -75,68 +81,68 @@ public class QueryResponseHandler extends RconBase {
         this.f_2861636 = new Date().getTime();
     }
 
-    private void reply(byte[] var1, DatagramPacket var2) {
-        this.socket.send(new DatagramPacket(var1, var1.length, var2.getSocketAddress()));
+    private void reply(byte[] bs, DatagramPacket datagramPacket) throws IOException {
+        this.socket.send(new DatagramPacket(bs, bs.length, datagramPacket.getSocketAddress()));
     }
 
-    private boolean handle(DatagramPacket var1) {
-        byte[] var2 = var1.getData();
-        int var3 = var1.getLength();
-        SocketAddress var4 = var1.getSocketAddress();
-        this.log("Packet len " + var3 + " [" + var4 + "]");
-        if (3 <= var3 && -2 == var2[0] && -3 == var2[1]) {
-            this.log("Packet '" + BufferHelper.toHex(var2[2]) + "' [" + var4 + "]");
-            switch (var2[2]) {
+    private boolean handle(DatagramPacket datagramPacket) throws IOException {
+        byte[] bs = datagramPacket.getData();
+        int i = datagramPacket.getLength();
+        SocketAddress socketAddress = datagramPacket.getSocketAddress();
+        this.log("Packet len " + i + " [" + socketAddress + "]");
+        if (3 <= i && -2 == bs[0] && -3 == bs[1]) {
+            this.log("Packet '" + BufferHelper.toHex(bs[2]) + "' [" + socketAddress + "]");
+            switch (bs[2]) {
                 case 0:
-                    if (!this.isValidQuery(var1)) {
-                        this.log("Invalid challenge [" + var4 + "]");
+                    if (!this.isValidQuery(datagramPacket)) {
+                        this.log("Invalid challenge [" + socketAddress + "]");
                         return false;
-                    } else if (15 == var3) {
-                        this.reply(this.createRulesReply(var1), var1);
-                        this.log("Rules [" + var4 + "]");
+                    } else if (15 == i) {
+                        this.reply(this.createRulesReply(datagramPacket), datagramPacket);
+                        this.log("Rules [" + socketAddress + "]");
                     } else {
-                        DataStreamHelper var5 = new DataStreamHelper(1460);
-                        var5.write(0);
-                        var5.write(this.getMessageBytes(var1.getSocketAddress()));
-                        var5.writeBytes(this.motd);
-                        var5.writeBytes("SMP");
-                        var5.writeBytes(this.worldSaveName);
-                        var5.writeBytes(Integer.toString(this.getCurrentPlayerCount()));
-                        var5.writeBytes(Integer.toString(this.maxPlayerCount));
-                        var5.writeShort((short)this.port);
-                        var5.writeBytes(this.hostIp);
-                        this.reply(var5.bytes(), var1);
-                        this.log("Status [" + var4 + "]");
+                        DataStreamHelper dataStreamHelper = new DataStreamHelper(1460);
+                        dataStreamHelper.write(0);
+                        dataStreamHelper.write(this.getMessageBytes(datagramPacket.getSocketAddress()));
+                        dataStreamHelper.writeBytes(this.motd);
+                        dataStreamHelper.writeBytes("SMP");
+                        dataStreamHelper.writeBytes(this.worldSaveName);
+                        dataStreamHelper.writeBytes(Integer.toString(this.getCurrentPlayerCount()));
+                        dataStreamHelper.writeBytes(Integer.toString(this.maxPlayerCount));
+                        dataStreamHelper.writeShort((short)this.port);
+                        dataStreamHelper.writeBytes(this.hostIp);
+                        this.reply(dataStreamHelper.bytes(), datagramPacket);
+                        this.log("Status [" + socketAddress + "]");
                     }
                 default:
                     return true;
                 case 9:
-                    this.createQuery(var1);
-                    this.log("Challenge [" + var4 + "]");
+                    this.createQuery(datagramPacket);
+                    this.log("Challenge [" + socketAddress + "]");
                     return true;
             }
         } else {
-            this.log("Invalid packet [" + var4 + "]");
+            this.log("Invalid packet [" + socketAddress + "]");
             return false;
         }
     }
 
-    private byte[] createRulesReply(DatagramPacket var1) {
-        long var2 = MinecraftServer.getTimeMillis();
-        if (var2 < this.lastResponseTime + 5000L) {
-            byte[] var9 = this.dataStreamHelper.bytes();
-            byte[] var10 = this.getMessageBytes(var1.getSocketAddress());
-            var9[1] = var10[0];
-            var9[2] = var10[1];
-            var9[3] = var10[2];
-            var9[4] = var10[3];
-            return var9;
+    private byte[] createRulesReply(DatagramPacket datagramPacket) throws IOException {
+        long l = MinecraftServer.getTimeMillis();
+        if (l < this.lastResponseTime + 5000L) {
+            byte[] bs = this.dataStreamHelper.bytes();
+            byte[] cs = this.getMessageBytes(datagramPacket.getSocketAddress());
+            bs[1] = cs[0];
+            bs[2] = cs[1];
+            bs[3] = cs[2];
+            bs[4] = cs[3];
+            return bs;
         }
 
-        this.lastResponseTime = var2;
+        this.lastResponseTime = l;
         this.dataStreamHelper.reset();
         this.dataStreamHelper.write(0);
-        this.dataStreamHelper.write(this.getMessageBytes(var1.getSocketAddress()));
+        this.dataStreamHelper.write(this.getMessageBytes(datagramPacket.getSocketAddress()));
         this.dataStreamHelper.writeBytes("splitnum");
         this.dataStreamHelper.write(128);
         this.dataStreamHelper.write(0);
@@ -164,47 +170,47 @@ public class QueryResponseHandler extends RconBase {
         this.dataStreamHelper.write(1);
         this.dataStreamHelper.writeBytes("player_");
         this.dataStreamHelper.write(0);
-        String[] var4 = this.server.getPlayerNames();
+        String[] strings = this.server.getPlayerNames();
 
-        for (String var8 : var4) {
-            this.dataStreamHelper.writeBytes(var8);
+        for (String string : strings) {
+            this.dataStreamHelper.writeBytes(string);
         }
 
         this.dataStreamHelper.write(0);
         return this.dataStreamHelper.bytes();
     }
 
-    private byte[] getMessageBytes(SocketAddress var1) {
-        return ((QueryResponseHandler__Query)this.queries.get(var1)).getMessageBytes();
+    private byte[] getMessageBytes(SocketAddress socketAddress) {
+        return this.queries.get(socketAddress).getMessageBytes();
     }
 
-    private Boolean isValidQuery(DatagramPacket var1) {
-        SocketAddress var2 = var1.getSocketAddress();
-        if (!this.queries.containsKey(var2)) {
+    private Boolean isValidQuery(DatagramPacket datagramPacket) {
+        SocketAddress socketAddress = datagramPacket.getSocketAddress();
+        if (!this.queries.containsKey(socketAddress)) {
             return false;
         }
 
-        byte[] var3 = var1.getData();
-        return ((QueryResponseHandler__Query)this.queries.get(var2)).getId() != BufferHelper.getIntBE(var3, 7, var1.getLength()) ? false : true;
+        byte[] bs = datagramPacket.getData();
+        return this.queries.get(socketAddress).getId() != BufferHelper.getIntBE(bs, 7, datagramPacket.getLength()) ? false : true;
     }
 
-    private void createQuery(DatagramPacket var1) {
-        QueryResponseHandler__Query var2 = new QueryResponseHandler__Query(this, var1);
-        this.queries.put(var1.getSocketAddress(), var2);
-        this.reply(var2.getReplyBuf(), var1);
+    private void createQuery(DatagramPacket datagramPacket) throws IOException {
+        QueryResponseHandler.Query query = new QueryResponseHandler.Query(datagramPacket);
+        this.queries.put(datagramPacket.getSocketAddress(), query);
+        this.reply(query.getReplyBuf(), datagramPacket);
     }
 
     private void cleanUp() {
         if (this.running) {
-            long var1 = MinecraftServer.getTimeMillis();
-            if (var1 >= this.lastQueryTime + 30000L) {
-                this.lastQueryTime = var1;
-                Iterator var3 = this.queries.entrySet().iterator();
+            long l = MinecraftServer.getTimeMillis();
+            if (l >= this.lastQueryTime + 30000L) {
+                this.lastQueryTime = l;
+                Iterator<Entry<SocketAddress, QueryResponseHandler.Query>> iterator = this.queries.entrySet().iterator();
 
-                while (var3.hasNext()) {
-                    Entry var4 = (Entry)var3.next();
-                    if (((QueryResponseHandler__Query)var4.getValue()).startedBefore(var1)) {
-                        var3.remove();
+                while (iterator.hasNext()) {
+                    Entry<SocketAddress, QueryResponseHandler.Query> entry = iterator.next();
+                    if (entry.getValue().startedBefore(l)) {
+                        iterator.remove();
                     }
                 }
             }
@@ -223,11 +229,11 @@ public class QueryResponseHandler extends RconBase {
                     this.socket.receive(this.currentPacket);
                     this.cleanUp();
                     this.handle(this.currentPacket);
-                } catch (SocketTimeoutException var7) {
+                } catch (SocketTimeoutException socketTimeoutException) {
                     this.cleanUp();
                 } catch (PortUnreachableException var8) {
-                } catch (IOException var9) {
-                    this.handleIoException(var9);
+                } catch (IOException iOException) {
+                    this.handleIoException(iOException);
                 }
             }
         } finally {
@@ -248,9 +254,9 @@ public class QueryResponseHandler extends RconBase {
         }
     }
 
-    private void handleIoException(Exception var1) {
+    private void handleIoException(Exception exception) {
         if (this.running) {
-            this.warn("Unexpected exception, buggy JRE? (" + var1.toString() + ")");
+            this.warn("Unexpected exception, buggy JRE? (" + exception.toString() + ")");
             if (!this.initialize()) {
                 this.logError("Failed to recover from buggy JRE, shutting down!");
                 this.running = false;
@@ -264,15 +270,52 @@ public class QueryResponseHandler extends RconBase {
             this.registerSocket(this.socket);
             this.socket.setSoTimeout(500);
             return true;
-        } catch (SocketException var2) {
-            this.warn("Unable to initialise query system on " + this.ip + ":" + this.queryPort + " (Socket): " + var2.getMessage());
-        } catch (UnknownHostException var3) {
-            this.warn("Unable to initialise query system on " + this.ip + ":" + this.queryPort + " (Unknown Host): " + var3.getMessage());
-        } catch (Exception var4) {
-            this.warn("Unable to initialise query system on " + this.ip + ":" + this.queryPort + " (E): " + var4.getMessage());
+        } catch (SocketException socketException) {
+            this.warn("Unable to initialise query system on " + this.ip + ":" + this.queryPort + " (Socket): " + socketException.getMessage());
+        } catch (UnknownHostException unknownHostException) {
+            this.warn("Unable to initialise query system on " + this.ip + ":" + this.queryPort + " (Unknown Host): " + unknownHostException.getMessage());
+        } catch (Exception exception) {
+            this.warn("Unable to initialise query system on " + this.ip + ":" + this.queryPort + " (E): " + exception.getMessage());
         }
 
         return false;
+    }
+
+    @Environment(EnvType.SERVER)
+    class Query {
+        private long startTime = new Date().getTime();
+        private int id;
+        private byte[] messageBytes;
+        private byte[] replyBuf;
+        private String message;
+
+        public Query(DatagramPacket datagramPacket) {
+            byte[] bs = datagramPacket.getData();
+            this.messageBytes = new byte[4];
+            this.messageBytes[0] = bs[3];
+            this.messageBytes[1] = bs[4];
+            this.messageBytes[2] = bs[5];
+            this.messageBytes[3] = bs[6];
+            this.message = new String(this.messageBytes);
+            this.id = new Random().nextInt(16777216);
+            this.replyBuf = String.format("\t%s%d\u0000", this.message, this.id).getBytes();
+        }
+
+        public Boolean startedBefore(long l) {
+            return this.startTime < l;
+        }
+
+        public int getId() {
+            return this.id;
+        }
+
+        public byte[] getReplyBuf() {
+            return this.replyBuf;
+        }
+
+        public byte[] getMessageBytes() {
+            return this.messageBytes;
+        }
     }
 }
 

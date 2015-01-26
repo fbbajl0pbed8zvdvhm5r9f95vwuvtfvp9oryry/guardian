@@ -4,10 +4,10 @@ import java.util.Arrays;
 import java.util.List;
 import net.minecraft.entity.living.player.PlayerEntity;
 import net.minecraft.server.MinecraftServer;
+import net.minecraft.server.command.exception.CommandException;
 import net.minecraft.server.command.exception.IncorrectUsageException;
 import net.minecraft.server.command.exception.PlayerNotFoundException;
 import net.minecraft.server.command.source.CommandSource;
-import net.minecraft.server.entity.living.player.ServerPlayerEntity;
 import net.minecraft.text.Formatting;
 import net.minecraft.text.Text;
 import net.minecraft.text.TranslatableText;
@@ -15,7 +15,7 @@ import net.minecraft.util.math.BlockPos;
 
 public class TellCommand extends AbstractCommand {
     @Override
-    public List getAliases() {
+    public List<String> getAliases() {
         return Arrays.asList("w", "msg");
     }
 
@@ -30,38 +30,38 @@ public class TellCommand extends AbstractCommand {
     }
 
     @Override
-    public String getUsage(CommandSource var1) {
+    public String getUsage(CommandSource commandSource) {
         return "commands.message.usage";
     }
 
     @Override
-    public void run(CommandSource var1, String[] var2) {
-        if (var2.length < 2) {
+    public void run(CommandSource commandSource, String[] strings) throws CommandException {
+        if (strings.length < 2) {
             throw new IncorrectUsageException("commands.message.usage");
         }
 
-        ServerPlayerEntity var3 = parsePlayer(var1, var2[0]);
-        if (var3 == var1) {
+        PlayerEntity playerEntity = parsePlayer(commandSource, strings[0]);
+        if (playerEntity == commandSource) {
             throw new PlayerNotFoundException("commands.message.sameTarget");
         }
 
-        Text var4 = parseText(var1, var2, 1, !(var1 instanceof PlayerEntity));
-        TranslatableText var5 = new TranslatableText("commands.message.display.incoming", var1.getDisplayName(), var4.copy());
-        TranslatableText var6 = new TranslatableText("commands.message.display.outgoing", var3.getDisplayName(), var4.copy());
-        var5.getStyle().setColor(Formatting.GRAY).setItalic(true);
-        var6.getStyle().setColor(Formatting.GRAY).setItalic(true);
-        var3.sendMessage(var5);
-        var1.sendMessage(var6);
+        Text text = parseText(commandSource, strings, 1, !(commandSource instanceof PlayerEntity));
+        TranslatableText translatableText = new TranslatableText("commands.message.display.incoming", commandSource.getDisplayName(), text.copy());
+        TranslatableText translatableText2 = new TranslatableText("commands.message.display.outgoing", playerEntity.getDisplayName(), text.copy());
+        translatableText.getStyle().setColor(Formatting.GRAY).setItalic(true);
+        translatableText2.getStyle().setColor(Formatting.GRAY).setItalic(true);
+        playerEntity.sendMessage(translatableText);
+        commandSource.sendMessage(translatableText2);
     }
 
     @Override
-    public List getSuggestions(CommandSource var1, String[] var2, BlockPos var3) {
-        return suggestMatching(var2, MinecraftServer.getInstance().getPlayerNames());
+    public List<String> getSuggestions(CommandSource commandSource, String[] strings, BlockPos blockPos) {
+        return suggestMatching(strings, MinecraftServer.getInstance().getPlayerNames());
     }
 
     @Override
-    public boolean hasTargetSelectorAt(String[] var1, int var2) {
-        return var2 == 0;
+    public boolean hasTargetSelectorAt(String[] strings, int i) {
+        return i == 0;
     }
 }
 
